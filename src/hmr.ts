@@ -1,8 +1,13 @@
 import "./host.ts";
 import type { HotPayload } from "vite";
-import { ESModulesEvaluator, ModuleRunner } from "vite/module-runner";
+import {
+  ESModulesEvaluator,
+  ModuleRunner,
+  ssrImportMetaKey,
+} from "vite/module-runner";
 
 type SharedModules = Readonly<Record<string, () => Promise<unknown>>>;
+type ModuleContext = Parameters<ESModulesEvaluator["runInlinedModule"]>[0];
 
 const viteClient = "swiftui://vite/client";
 const svelteClient = "swiftui://svelte/internal/client";
@@ -48,6 +53,17 @@ class SharedEvaluator extends ESModulesEvaluator {
   constructor(modules: SharedModules) {
     super();
     this.#modules = modules;
+  }
+
+  override async runInlinedModule(
+    context: ModuleContext,
+    code: string,
+  ): Promise<void> {
+    const meta = context[ssrImportMetaKey];
+    context[ssrImportMetaKey] = Object.create(meta, {
+      hot: { enumerable: true, get: () => meta.hot, set: () => {} },
+    }) as typeof meta;
+    await super.runInlinedModule(context, code);
   }
 
   override async runExternalModule(file: string): Promise<unknown> {
