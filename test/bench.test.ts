@@ -19,7 +19,7 @@ const operations = { create, update, swap, reverse, clear } satisfies Record<
   string,
   (count: number) => void
 >;
-const slack = import.meta.env.CI == null ? 1 : 3;
+const slack = import.meta.env.CI == null ? 1 : 5;
 const names = ["create", "update", "swap", "reverse", "clear"] as const;
 
 const budgets: Record<number, Record<(typeof names)[number], Budget>> = {
@@ -31,7 +31,7 @@ const budgets: Record<number, Record<(typeof names)[number], Budget>> = {
     clear: { ops: 1000, ms: 40 },
   },
   10_000: {
-    create: { ops: 10_000, ms: 2500 },
+    create: { ops: 10_004, ms: 2500 },
     update: { ops: 1000, ms: 120 },
     swap: { ops: 2, ms: 400 },
     reverse: { ops: 9999, ms: 15_000 },

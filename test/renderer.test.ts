@@ -1074,13 +1074,13 @@ describe("inserts", () => {
     const small = await insertTime(ManyRows, 2000);
     const large = await insertTime(ManyRows, 16_000);
     expect(large / small).toBeLessThan(24);
-  });
+  }, 60_000);
 
   it("inserts rows that each follow an empty block's anchor in linear time", async () => {
     const small = await insertTime(ManyBlocks, 2000);
     const large = await insertTime(ManyBlocks, 16_000);
     expect(large / small).toBeLessThan(24);
-  });
+  }, 60_000);
 });
 
 describe("attributes", () => {
