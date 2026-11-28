@@ -1,24 +1,41 @@
 import SvelteSwiftUI
 import UIKit
 
+struct Photo: Encodable {
+    let jpeg: Data
+    let width: Int
+    let height: Int
+}
+
+enum CameraError: NativeError {
+    case noCamera
+    case unreadable
+}
+
 @MainActor
 enum CameraModule {
     static var module: NativeModule {
-        NativeModule("camera")
-            .function("isAvailable") { () -> Bool in
-                UIImagePickerController.isSourceTypeAvailable(.camera)
+        NativeModule("camera") {
+            Function("takePhoto") { (maxSize: Double?) async throws(CameraError) -> Photo? in
+                guard UIImagePickerController.isSourceTypeAvailable(.camera) else { throw .noCamera }
+                guard let image = await PhotoPicker.take() else { return nil }
+                guard let photo = await encode(image, fitting: maxSize ?? 1024) else { throw .unreadable }
+                return photo
             }
-            .function("takePhoto") { () async throws -> String? in
-                guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
-                    throw NativeModuleError(code: "unavailable", message: "This device doesn't have a camera.")
-                }
-                guard let image = await PhotoPicker.take(), let data = image.jpegData(compressionQuality: 0.8) else {
-                    return nil
-                }
-                let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).jpg")
-                try data.write(to: url)
-                return url.absoluteString
-            }
+        }
+    }
+
+    @concurrent
+    nonisolated private static func encode(_ image: UIImage, fitting side: Double) async -> Photo? {
+        let scale = min(1, side / max(image.size.width, image.size.height))
+        let size = CGSize(width: (image.size.width * scale).rounded(), height: (image.size.height * scale).rounded())
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let resized = UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: size))
+        }
+        guard let jpeg = resized.jpegData(compressionQuality: 0.8) else { return nil }
+        return Photo(jpeg: jpeg, width: Int(size.width), height: Int(size.height))
     }
 }
 

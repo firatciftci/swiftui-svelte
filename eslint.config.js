@@ -124,6 +124,7 @@ export default antfu({
       "test/jsc/main.ts",
       "test/jsc/run.ts",
       "test/hmr-harness.ts",
+      "test/native-types.test.ts",
       "test/parity.test.ts",
       "test/vite.test.ts",
     ],
@@ -175,7 +176,7 @@ export default antfu({
     files: [
       "src/kit/**",
       "example/src/routes/**",
-      "scripts/routes.ts",
+      "scripts/sync.ts",
       "test/router.test.ts",
       "test/router/**",
     ],

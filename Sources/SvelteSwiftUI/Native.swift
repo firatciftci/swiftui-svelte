@@ -1,138 +1,6 @@
 import Foundation
 import SwiftUI
 
-public struct NativeModuleError: Error, Equatable {
-    public let code: String
-    public let message: String
-
-    public init(code: String, message: String) {
-        self.code = code
-        self.message = message
-    }
-}
-
-@MainActor
-public struct NativeModule {
-    typealias Handler = @MainActor (Data) async throws -> Data?
-
-    public let name: String
-    private(set) var functions: [String: Handler] = [:]
-
-    public init(_ name: String) {
-        self.name = name
-    }
-
-    public func function(_ name: String, _ body: @escaping @MainActor () async throws -> Void) -> Self {
-        adding(name) { _ in
-            try await body()
-            return nil
-        }
-    }
-
-    public func function<Result: Encodable>(
-        _ name: String, _ body: @escaping @MainActor () async throws -> Result
-    ) -> Self {
-        adding(name) { _ in try Self.encode(try await body()) }
-    }
-
-    public func function<A: Decodable>(_ name: String, _ body: @escaping @MainActor (A) async throws -> Void) -> Self {
-        adding(name) { data in
-            let arguments = try Self.decode(Arguments1<A>.self, from: data)
-            try await body(arguments.first)
-            return nil
-        }
-    }
-
-    public func function<A: Decodable, Result: Encodable>(
-        _ name: String, _ body: @escaping @MainActor (A) async throws -> Result
-    ) -> Self {
-        adding(name) { data in
-            let arguments = try Self.decode(Arguments1<A>.self, from: data)
-            return try Self.encode(try await body(arguments.first))
-        }
-    }
-
-    public func function<A: Decodable, B: Decodable>(
-        _ name: String, _ body: @escaping @MainActor (A, B) async throws -> Void
-    ) -> Self {
-        adding(name) { data in
-            let arguments = try Self.decode(Arguments2<A, B>.self, from: data)
-            try await body(arguments.first, arguments.second)
-            return nil
-        }
-    }
-
-    public func function<A: Decodable, B: Decodable, Result: Encodable>(
-        _ name: String, _ body: @escaping @MainActor (A, B) async throws -> Result
-    ) -> Self {
-        adding(name) { data in
-            let arguments = try Self.decode(Arguments2<A, B>.self, from: data)
-            return try Self.encode(try await body(arguments.first, arguments.second))
-        }
-    }
-
-    private func adding(_ name: String, _ handler: @escaping Handler) -> Self {
-        var module = self
-        module.functions[name] = handler
-        return module
-    }
-
-    static func encode(_ value: some Encodable) throws -> Data {
-        try BridgeJSON.encoder().encode(value)
-    }
-
-    private static func decode<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
-        do {
-            return try BridgeJSON.decoder().decode(type, from: data)
-        } catch {
-            throw NativeModuleError(code: "invalidArguments", message: Self.describe(error))
-        }
-    }
-
-    private static func describe(_ error: any Error) -> String {
-        switch error {
-        case let DecodingError.typeMismatch(type, context), let DecodingError.valueNotFound(type, context):
-            "Expected \(type) at \(path(context.codingPath)): \(context.debugDescription)"
-        case let DecodingError.keyNotFound(key, context):
-            "Missing \(key.stringValue) at \(path(context.codingPath))"
-        case let DecodingError.dataCorrupted(context):
-            context.debugDescription
-        default:
-            error.localizedDescription
-        }
-    }
-
-    private static func path(_ keys: Array<any CodingKey>) -> String {
-        let path = keys.map { $0.intValue.map { "argument \($0 + 1)" } ?? $0.stringValue }.joined(separator: ".")
-        return path.isEmpty ? "the arguments" : path
-    }
-}
-
-private struct Arguments1<A: Decodable>: Decodable {
-    let first: A
-
-    init(from decoder: any Decoder) throws {
-        var container = try decoder.unkeyedContainer()
-        first = try next(A.self, in: &container)
-    }
-}
-
-private struct Arguments2<A: Decodable, B: Decodable>: Decodable {
-    let first: A
-    let second: B
-
-    init(from decoder: any Decoder) throws {
-        var container = try decoder.unkeyedContainer()
-        first = try next(A.self, in: &container)
-        second = try next(B.self, in: &container)
-    }
-}
-
-private func next<T: Decodable>(_ type: T.Type, in container: inout any UnkeyedDecodingContainer) throws -> T {
-    if container.isAtEnd, let missing = try? BridgeJSON.decoder().decode(T.self, from: Data("null".utf8)) { return missing }
-    return try container.decode(type)
-}
-
 @MainActor
 public struct NativeElement {
     let node: Node
@@ -223,43 +91,116 @@ struct CustomElement: View {
     }
 }
 
+final class NativeStreamCredit {
+    private var available = 0
+    private var waiter: CheckedContinuation<Bool, Never>?
+    private var isClosed = false
+
+    func take() async -> Bool {
+        if isClosed { return false }
+        if available > 0 {
+            available -= 1
+            return true
+        }
+        return await withCheckedContinuation { waiter = $0 }
+    }
+
+    func grant() {
+        if let waiter {
+            self.waiter = nil
+            waiter.resume(returning: true)
+        } else {
+            available += 1
+        }
+    }
+
+    func close() {
+        isClosed = true
+        waiter?.resume(returning: false)
+        waiter = nil
+    }
+}
+
 extension SvelteRuntime {
-    func callModule(_ id: Int, _ module: String, _ method: String, _ json: String) {
+    func callModule(_ request: NativeRequest) {
+        let (id, module, method) = (request.id, request.module, request.method)
         guard let registered = modules[module] else {
-            let error = NativeModuleError(code: "unknownModule", message: "There's no native module named \(module).")
-            replyToCall(id, error: error, result: nil)
+            reply(id, NativeFailure(NativeModuleError(code: "unknownModule", message: "There's no native module named \(module).")))
             return
         }
-        guard let handler = registered.functions[method] else {
+        guard let function = registered.functions[method] else {
             let error = NativeModuleError(code: "unknownFunction", message: "There's no native function \(module).\(method).")
-            replyToCall(id, error: error, result: nil)
+            reply(id, NativeFailure(error))
             return
         }
+        let call = NativeCall(json: Data(request.json.utf8), buffers: request.buffers, handles: handles)
         let generation = generation
-        Task {
-            let outcome: Result<Data?, NativeModuleError>
+        let credit = NativeStreamCredit()
+        if case .stream = function.body { credits[id] = credit }
+        calls[id] = Task {
+            let failure: NativeFailure?
+            var result: NativePayload?
             do {
-                outcome = .success(try await handler(Data(json.utf8)))
-            } catch let error as NativeModuleError {
-                outcome = .failure(error)
+                switch function.body {
+                case let .value(run):
+                    result = try await run(call)
+                case let .stream(run):
+                    try await run(call) { payload in
+                        guard await credit.take(), !Task.isCancelled, generation == self.generation else { return false }
+                        self.send("__svelteNativeChunk", id, payload)
+                        return true
+                    }
+                }
+                try Task.checkCancellation()
+                failure = nil
             } catch {
-                outcome = .failure(NativeModuleError(code: "native", message: error.localizedDescription))
+                failure = NativeFailure(error)
             }
-            guard generation == self.generation else { return }
-            switch outcome {
-            case let .success(data): replyToCall(id, error: nil, result: data)
-            case let .failure(error): replyToCall(id, error: error, result: nil)
+            credit.close()
+            guard generation == self.generation, !Task.isCancelled else { return }
+            calls[id] = nil
+            credits[id] = nil
+            if let failure {
+                reply(id, failure)
+            } else {
+                send("__svelteNativeReply", id, result, error: .null)
             }
         }
     }
 
-    private func replyToCall(_ id: Int, error: NativeModuleError?, result: Data?) {
-        let errorJSON = error.map { error in
-            (try? JSONEncoder().encode(["code": error.code, "message": error.message])).flatMap {
-                String(bytes: $0, encoding: .utf8)
-            } ?? #"{"code":"native","message":"The native error couldn't be encoded."}"#
-        }
-        let resultJSON = result.flatMap { String(bytes: $0, encoding: .utf8) }
-        call("__svelteNativeReply", [JSONValue(id), errorJSON.map(JSONValue.string) ?? .null, resultJSON.map(JSONValue.string) ?? .null])
+    func cancelCall(_ id: Int) {
+        calls.removeValue(forKey: id)?.cancel()
+        credits.removeValue(forKey: id)?.close()
+    }
+
+    func pullStream(_ id: Int) {
+        credits[id]?.grant()
+    }
+
+    func releaseHandle(_ id: Int) {
+        handles.release(id)
+    }
+
+    func cancelNativeCalls() {
+        for task in calls.values { task.cancel() }
+        for credit in credits.values { credit.close() }
+        calls.removeAll()
+        credits.removeAll()
+        handles.removeAll()
+    }
+
+    private func reply(_ id: Int, _ failure: NativeFailure) {
+        let json = (try? BridgeJSON.encoder().encode(failure)).flatMap { String(bytes: $0, encoding: .utf8) }
+        send(
+            "__svelteNativeReply", id, nil, error: .string(json ?? #"{"code":"native","message":"The native error couldn't be encoded."}"#))
+    }
+
+    private func send(_ function: String, _ id: Int, _ payload: NativePayload?, error: JSONValue? = nil) {
+        let json = payload.flatMap { String(bytes: $0.json, encoding: .utf8) }
+        var arguments: Array<ScriptArgument> = [.json(JSONValue(id))]
+        if let error { arguments.append(.json(error)) }
+        arguments.append(.json(json.map(JSONValue.string) ?? .null))
+        arguments.append(.buffers(payload?.buffers ?? []))
+        call(function, arguments)
     }
 }

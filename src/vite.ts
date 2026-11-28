@@ -1,5 +1,11 @@
-import type { Plugin } from "vite";
-import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
+import type { Logger, Plugin } from "vite";
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+} from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { build } from "vite";
@@ -11,6 +17,7 @@ import {
   serveNative,
   sharedModulesPlugin,
 } from "./native-environment.ts";
+import { syncNativeTypes } from "./native-types.ts";
 import {
   appAliases,
   loadLibrary,
@@ -21,12 +28,29 @@ import {
 } from "./routes.ts";
 import { fixSvelte } from "./svelte-fixes.ts";
 
+function appFolders(root: string, outFile: string): Array<string> {
+  let folder = path.dirname(path.resolve(root, outFile));
+  while (folder.startsWith(`${root}${path.sep}`)) {
+    const names = existsSync(folder) ? readdirSync(folder) : [];
+    if (
+      names.some(
+        (name) => name.endsWith(".xcodeproj") || name === "project.yml",
+      )
+    )
+      return [folder];
+    folder = path.dirname(folder);
+  }
+  return [];
+}
+
 export function swiftui({
   entry = "src/main.ts",
   outFile,
+  swift,
 }: {
   entry?: string;
   outFile: string;
+  swift?: string | Array<string>;
 }): Array<Plugin> {
   if (!outFile.endsWith(".js")) {
     throw new Error(
@@ -42,9 +66,25 @@ export function swiftui({
   const version = String(Date.now());
   const source = (): string => path.resolve(root, path.dirname(entry));
   const native = createNativeChannel(() => path.resolve(root, outFile));
+  const swiftFolders = (): Array<string> =>
+    swift == null
+      ? appFolders(root, outFile)
+      : [swift].flat().map((folder) => path.resolve(root, folder));
+  const reported = { warnings: "" };
+  const syncTypes = (logger?: Logger): Array<string> => {
+    syncRoutes(root, source());
+    const folders = swiftFolders();
+    const warnings = folders.length === 0 ? [] : syncNativeTypes(root, folders);
+    const text = warnings.join("\n");
+    if (logger != null && text !== "" && text !== reported.warnings)
+      logger.warn(`swiftui(): ${text}`);
+    reported.warnings = text;
+    return warnings;
+  };
+  let logger: Logger | undefined;
   const plugin: Plugin = {
     name: "swiftui-svelte",
-    api: { sync: () => syncRoutes(root, source()) },
+    api: { sync: () => syncTypes() },
     config: (user, { command, mode }) => {
       isDevelopment = mode === "development" || user.build?.watch != null;
       isSourceless = !isDevelopment && user.build?.sourcemap == null;
@@ -138,10 +178,10 @@ export function swiftui({
       return routesModule(root, source());
     },
     configResolved(config) {
-      ({ root } = config);
+      ({ root, logger } = config);
     },
     buildStart() {
-      syncRoutes(root, source());
+      syncTypes(logger);
       if (!existsSync(path.resolve(root, entry))) {
         throw new Error(
           `swiftui(): there's no entry file at ${entry}. Pass the file that calls mountApp, such as swiftui({ entry: "src/main.ts", outFile }).`,
@@ -177,9 +217,15 @@ export function swiftui({
         response.end(readFileSync(target));
       });
       const routes = routesWatchPath(source());
-      server.watcher.add(routes);
+      const folders = swiftFolders();
+      server.watcher.add([routes, ...folders]);
       server.watcher.on("all", (_event, file) => {
         if (file.startsWith(`${routes}${path.sep}`)) syncRoutes(root, source());
+        if (
+          file.endsWith(".swift") &&
+          folders.some((folder) => file.startsWith(`${folder}${path.sep}`))
+        )
+          syncTypes(server.config.logger);
       });
       if (Object.hasOwn(server.environments, nativeEnvironment)) {
         serveNative({ server, native, entry: path.resolve(root, entry) });

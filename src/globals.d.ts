@@ -91,14 +91,26 @@ declare function __nativeCall(
   module: string,
   method: string,
   json: string,
+  buffers: Array<Uint8Array>,
 ): void;
+declare function __nativeCancel(id: number): void;
+declare function __nativePull(id: number): void;
+declare function __nativeRelease(id: number): void;
+declare function __nativeModules(): string;
 declare function __svelteNativeReply(
   id: number,
   error: string | null,
   json: string | null,
+  buffers: Array<Uint8Array>,
+): void;
+declare function __svelteNativeChunk(
+  id: number,
+  json: string,
+  buffers: Array<Uint8Array>,
 ): void;
 declare function __svelteNativeEvent(
   module: string,
   event: string,
   json: string | null,
+  buffers: Array<Uint8Array>,
 ): void;

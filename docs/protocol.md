@@ -4,7 +4,7 @@ This document specifies what a host must implement to run a swiftui-svelte app. 
 
 The words "must," "must not," "should," and "may" are normative. Where a statement describes SwiftUI behavior, a Compose host must emulate the observable effect or document why it cannot.
 
-This is protocol version 3. Section 10 explains what the version means and when it changes.
+This is protocol version 4. Section 10 explains what the version means and when it changes.
 
 ## 1. Overview
 
@@ -17,7 +17,7 @@ There are four kinds of traffic:
 3. **Invocations.** The bundle asks the host to do something to a node or to the app, such as focus a field or announce a message. Section 4 defines these.
 4. **Requests.** The bundle asks the host for a service through a global, such as `fetch`, storage, or a native module. Sections 6 and 8 define these.
 
-Everything crosses the boundary as strings, numbers, booleans, `null`, arrays, and objects that have been encoded as JSON. Binary data crosses as `Uint8Array` values, and only in the fetch, WebSocket, random, and digest globals.
+Everything crosses the boundary as strings, numbers, booleans, `null`, arrays, and objects that have been encoded as JSON. Binary data crosses as `Uint8Array` values, and only in the globals of the fetch, WebSocket, random, digest, and native modules.
 
 The engine calls the host synchronously unless a section says otherwise. The host must not call into the engine from inside a call that the engine made to the host, except through the queued mechanisms that this document names.
 
@@ -340,28 +340,38 @@ If the bundle has no `onOpenURL` listener when the URL arrives, the bundle queue
 
 ### 6.1 Calling a module method
 
+Before it calls a module, the bundle reads the host's modules with:
+
+```text
+__nativeModules() → manifestJSON
+```
+
+`manifestJSON` is a JSON object that maps each module name to an object that maps each method name to `"value"` or `"stream"`. The bundle calls a `"value"` method as a promise and a `"stream"` method as an async iterable (Section 6.4). A host that has no modules returns `{}`.
+
 The bundle calls a native module method with:
 
 ```text
-__nativeCall(id, module, method, argsJSON)
+__nativeCall(id, module, method, argsJSON, buffers)
 ```
 
 - `id` is an integer that the bundle chooses and that is unique among pending calls.
 - `module` and `method` are strings. Names are case-sensitive.
-- `argsJSON` is a JSON array of positional arguments.
+- `argsJSON` is a JSON array of positional arguments. A trailing `AbortSignal` is not sent; Section 6.5 describes what it does.
+- `buffers` is an array of `Uint8Array` values. Section 6.6 describes how `argsJSON` refers to them.
 
 The call is asynchronous. The host replies with:
 
 ```text
-__svelteNativeReply(id, errorJSON | null, resultJSON | null)
+__svelteNativeReply(id, errorJSON | null, resultJSON | null, buffers)
 ```
 
 - On success, `errorJSON` is `null` and `resultJSON` is the JSON-encoded result. A method with no result replies with `resultJSON` set to `null`.
-- On failure, `errorJSON` is a JSON object `{ "code": string, "message": string }`, and `resultJSON` is `null`.
+- On failure, `errorJSON` is a JSON object `{ "code": string, "message": string, "details"?: any }`, and `resultJSON` is `null`.
+- `buffers` holds the bytes that `resultJSON` refers to, and is empty when there are none.
 
 The bundle maps a missing `code` to `"native"`. A reply for an ID that the bundle no longer has pending is ignored.
 
-The host must reply to every call, including calls to unknown modules and unknown methods. The host must not hold a reply longer than the native work takes to finish.
+The host must reply to every call, including calls to unknown modules and unknown methods, unless the bundle canceled the call. The host must not hold a reply longer than the native work takes to finish.
 
 ### 6.2 Error codes
 
@@ -372,6 +382,7 @@ The host must reply to every call, including calls to unknown modules and unknow
 | `keychain`         | A secure storage operation failed.                                                                                 |
 | `unknownModule`    | The module is not registered.                                                                                      |
 | `unknownFunction`  | The module is registered, but the method is not.                                                                   |
+| `invalidHandle`    | A call passed a handle that the host has released, or one from an earlier load (Section 6.6).                      |
 | `native`           | Any other failure. This is the default.                                                                            |
 | `unavailable`      | The bundle has no host (`__nativeCall` is missing). The bundle produces this itself. The host must not produce it. |
 
@@ -380,10 +391,10 @@ The host must reply to every call, including calls to unknown modules and unknow
 Native modules can send events to the bundle with:
 
 ```text
-__svelteNativeEvent(module, event, json | null)
+__svelteNativeEvent(module, event, json | null, buffers)
 ```
 
-The bundle delivers the decoded payload to listeners that subscribed to `module` and `event`. No built-in module emits events today.
+The bundle delivers the decoded payload to listeners that subscribed to `module` and `event`, and `buffers` carries the bytes that `json` refers to (Section 6.6). No built-in module emits events today.
 
 #### 6.3.1 Built-in modules
 
@@ -405,6 +416,8 @@ The host must provide these modules and methods. Argument order matches the bund
 | `secureStorage` | `delete`       | key                                                                                       | `null`                |
 | `files`         | `readText`     | path                                                                                      | string or `null`      |
 | `files`         | `writeText`    | path, text                                                                                | `null`                |
+| `files`         | `read`         | path                                                                                      | bytes or `null`       |
+| `files`         | `write`        | path, bytes                                                                               | `null`                |
 | `files`         | `delete`       | path                                                                                      | `null`                |
 | `files`         | `exists`       | path                                                                                      | boolean               |
 | `files`         | `list`         | path (optional; empty or absent lists the file root)                                      | array of strings      |
@@ -427,6 +440,44 @@ A native component is a host view that the bundle can use as an element. The hos
 The bundle's type for a native component is `NativeElement<Attributes, Events>` in `src/elements.ts`. The bundle has no runtime registration for native components, so the host alone decides which names are native.
 
 Reserved names: `listens` is owned by the bundle, so a component must not define its own `listens` attribute. `class` is never sent to the host, and `ref` is never sent as an attribute.
+
+### 6.4 Streams
+
+For a `"stream"` method, the bundle sends `__nativeCall` when JavaScript starts iterating, and then asks for each element with:
+
+```text
+__nativePull(id)
+```
+
+The host sends one element for each pull with:
+
+```text
+__svelteNativeChunk(id, elementJSON, buffers)
+```
+
+The host must not send an element that the bundle has not pulled. When the sequence ends, the host sends `__svelteNativeReply` with `errorJSON` set to `null`, or with an error if the sequence threw. When JavaScript stops iterating early, the bundle cancels the call as Section 6.5 describes.
+
+### 6.5 Cancellation
+
+The bundle cancels a pending call with:
+
+```text
+__nativeCancel(id)
+```
+
+It cancels when an `AbortSignal` passed as the last argument aborts, and when a stream's iteration stops early. The bundle rejects the call itself, so the host must not reply to a canceled call. The host should stop the native work. The host must also cancel every pending call when it reloads the bundle or stops the engine.
+
+### 6.6 Bytes and handles
+
+Bytes cross outside the JSON. Where a value is bytes, the JSON holds `{ "$bytes": index }`, and `index` is a position in the `buffers` array that travels with that JSON. The bundle sends each `ArrayBuffer`, typed array, and `DataView` this way, and it turns each placeholder it receives back into a `Uint8Array`. A host may also accept a base64 string where it expects bytes.
+
+A host can give JavaScript a reference to a native object as `{ "$handle": id, "$type": name }`. The bundle replaces it with an opaque, frozen object. When JavaScript passes that object back, the bundle sends `{ "$handle": id }`. When the engine garbage-collects the object, the bundle calls:
+
+```text
+__nativeRelease(id)
+```
+
+The host must keep the native object alive until it receives `__nativeRelease` for its ID, and it must release every handle when it reloads the bundle or stops the engine. A call that passes an unknown or released handle fails with `invalidHandle`.
 
 ## 7. Environment
 
@@ -688,7 +739,7 @@ Each of these must be a documented no-op or fallback, not a failure.
 
 ### 10.1 What `protocol` means
 
-`protocol` is an integer that names the wire format of the render protocol (Section 3) and the `__native*` and `__svelte*` globals that carry it. It is sent in each `root` record. The `protocol` value in `src/renderer.ts` is `3`.
+`protocol` is an integer that names the wire format of the render protocol (Section 3) and the `__native*` and `__svelte*` globals that carry it. It is sent in each `root` record. The `protocol` value in `src/protocol.ts` is `4`.
 
 `protocol` does not describe the npm package version or the Swift package version. Those are separate, and a release may change one without changing the other.
 

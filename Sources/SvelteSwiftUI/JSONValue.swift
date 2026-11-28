@@ -1,6 +1,6 @@
 import Foundation
 
-public enum JSONValue: Hashable, Sendable {
+nonisolated public enum JSONValue: Hashable, Sendable {
     case null
     case bool(Bool)
     case number(Double)

@@ -66,7 +66,7 @@
         globalThis.drop = () => { ops.push(3, 50); commit(); };
         globalThis.__svelteMount = (id) => {
           const declared = \(Array(samples.keys).sorted())
-          ops.push(0, 1, 3, id);
+          ops.push(0, 1, 4, id);
           const stack = name("vstack"), probe = name("probe"), txt = name("txt");
           const attributes = declared.map((attribute) => [name(attribute), null]);
           attributes.push([name("listens"), \(events)]);
@@ -97,7 +97,7 @@
         };
         const text = (value) => [-(ids++), value];
         globalThis.__svelteMount = (id) => {
-          ops.push(0, 1, 3, id);
+          ops.push(0, 1, 4, id);
           const scene = element("vstack", { font: "largeTitle", spacing: 8 }, [
             element("txt", {}, [text("Hello")]),
             element("btn", {}, [element("sfsymbol", { name: "star" })]),

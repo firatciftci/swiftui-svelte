@@ -39,7 +39,7 @@ struct NodeStoreTests {
         #expect(store.error == nil)
     }
 
-    @Test(arguments: [2, 4])
+    @Test(arguments: [3, 5])
     func refusesAnIncompatibleBundle(version: Int) {
         let store = NodeStore()
         store.apply(batch([0, 1, version, 7, "vstack", 1, 1, 0, 2, 0, 0, 0]))

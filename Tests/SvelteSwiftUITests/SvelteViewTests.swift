@@ -34,7 +34,7 @@
     private let mountingScript = """
         let names = 1;
         const attr = (id, name, value) => __nativeCommit(JSON.stringify([7, name, 4, id, names++, value]));
-        globalThis.__svelteMount = (id) => __nativeCommit(JSON.stringify([0, 1, 3, id, 7, "txt", 1, 1, 0, 2, 0, 0, 0]));
+        globalThis.__svelteMount = (id) => __nativeCommit(JSON.stringify([0, 1, 4, id, 7, "txt", 1, 1, 0, 2, 0, 0, 0]));
         globalThis.__svelteUnmount = () => attr(2, "unmounted", true);
         """
 

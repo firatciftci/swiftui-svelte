@@ -19,8 +19,8 @@ enum BuiltInModules {
     }
 
     static var haptics: NativeModule {
-        NativeModule("haptics")
-            .function("impact") { (options: ImpactOptions?) throws in
+        NativeModule("haptics") {
+            Function("impact") { (options: ImpactOptions?) throws in
                 let name = options?.style ?? "medium"
                 guard ["light", "medium", "heavy", "soft", "rigid"].contains(name) else {
                     throw NativeModuleError(
@@ -40,7 +40,7 @@ enum BuiltInModules {
                     NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
                 #endif
             }
-            .function("notification") { (type: String) throws in
+            Function("notification") { (type: String) throws in
                 guard ["success", "warning", "error"].contains(type) else {
                     throw NativeModuleError(
                         code: "invalidArguments", message: "\(type) isn't a notification type. Use success, warning, or error.")
@@ -57,25 +57,26 @@ enum BuiltInModules {
                     NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
                 #endif
             }
-            .function("selection") {
+            Function("selection") {
                 #if os(iOS)
                     UISelectionFeedbackGenerator().selectionChanged()
                 #elseif os(macOS)
                     NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
                 #endif
             }
+        }
     }
 
     static var clipboard: NativeModule {
-        NativeModule("clipboard")
-            .function("readText") { () -> String? in
+        NativeModule("clipboard") {
+            Function("readText") { () -> String? in
                 #if os(macOS)
                     NSPasteboard.general.string(forType: .string)
                 #else
                     UIPasteboard.general.string
                 #endif
             }
-            .function("writeText") { (text: String) in
+            Function("writeText") { (text: String) in
                 #if os(macOS)
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(text, forType: .string)
@@ -83,13 +84,14 @@ enum BuiltInModules {
                     UIPasteboard.general.string = text
                 #endif
             }
-            .function("hasText") { () -> Bool in
+            Function("hasText") { () -> Bool in
                 #if os(macOS)
                     NSPasteboard.general.string(forType: .string) != nil
                 #else
                     UIPasteboard.general.hasStrings
                 #endif
             }
+        }
     }
 
     struct ShareOptions: Decodable {
@@ -99,14 +101,15 @@ enum BuiltInModules {
     }
 
     static var share: NativeModule {
-        NativeModule("share")
-            .function("share") { (options: ShareOptions) -> Bool in
+        NativeModule("share") {
+            Function("share") { (options: ShareOptions) -> Bool in
                 let items: Array<Any> = [options.text as Any?, options.url.flatMap(URL.init(string:)) as Any?].compactMap(\.self)
                 guard !items.isEmpty else {
                     throw NativeModuleError(code: "invalidArguments", message: "Pass text, a URL, or both to share.")
                 }
                 return await present(items, subject: options.subject)
             }
+        }
     }
 
     private static func present(_ items: Array<Any>, subject: String?) async -> Bool {
@@ -142,8 +145,8 @@ enum BuiltInModules {
     #endif
 
     static var links: NativeModule {
-        NativeModule("links")
-            .function("open") { (address: String) -> Bool in
+        NativeModule("links") {
+            Function("open") { (address: String) -> Bool in
                 guard let url = URL(string: address), let scheme = url.scheme?.lowercased(),
                     ["http", "https", "mailto", "tel"].contains(scheme)
                 else {
@@ -155,7 +158,7 @@ enum BuiltInModules {
                     return await UIApplication.shared.open(url)
                 #endif
             }
-            .function("canOpen") { (address: String) -> Bool in
+            Function("canOpen") { (address: String) -> Bool in
                 guard let url = URL(string: address) else { return false }
                 #if os(macOS)
                     return NSWorkspace.shared.urlForApplication(toOpen: url) != nil
@@ -163,44 +166,37 @@ enum BuiltInModules {
                     return UIApplication.shared.canOpenURL(url)
                 #endif
             }
+        }
     }
 
     static var secureStorage: NativeModule {
-        NativeModule("secureStorage")
-            .function("get") { (key: String) -> String? in try Keychain.read(key) }
-            .function("set") { (key: String, value: String) in try Keychain.write(value, for: key) }
-            .function("delete") { (key: String) in try Keychain.delete(key) }
+        NativeModule("secureStorage") {
+            Function("get") { (key: String) async throws -> String? in try await Keychain.read(key) }
+            Function("set") { (key: String, value: String) async throws in try await Keychain.write(value, for: key) }
+            Function("delete") { (key: String) async throws in try await Keychain.delete(key) }
+        }
     }
 
     static var files: NativeModule {
-        NativeModule("files")
-            .function("readText") { (path: String) -> String? in
-                let url = try AppFiles.url(for: path)
-                guard FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else { return nil }
-                return try String(contentsOf: url, encoding: .utf8)
+        NativeModule("files") {
+            Function("readText") { (path: String) async throws -> String? in
+                guard let data = try await AppFiles.read(path) else { return nil }
+                guard let text = String(bytes: data, encoding: .utf8) else {
+                    throw NativeModuleError(code: "notText", message: "\(path) isn't UTF-8 text. Read it with files.read instead.")
+                }
+                return text
             }
-            .function("writeText") { (path: String, text: String) in
-                let url = try AppFiles.url(for: path)
-                try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try Data(text.utf8).write(to: url, options: .atomic)
-            }
-            .function("delete") { (path: String) in
-                let url = try AppFiles.url(for: path)
-                if FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) { try FileManager.default.removeItem(at: url) }
-            }
-            .function("exists") { (path: String) -> Bool in
-                FileManager.default.fileExists(atPath: try AppFiles.url(for: path).path(percentEncoded: false))
-            }
-            .function("list") { (path: String?) -> Array<String> in
-                var url = AppFiles.root
-                if let path, !path.isEmpty { url = try AppFiles.url(for: path) }
-                let names = (try? FileManager.default.contentsOfDirectory(atPath: url.path(percentEncoded: false))) ?? []
-                return names.sorted()
-            }
+            Function("writeText") { (path: String, text: String) async throws in try await AppFiles.write(Data(text.utf8), to: path) }
+            Function("read") { (path: String) async throws -> Data? in try await AppFiles.read(path) }
+            Function("write") { (path: String, bytes: Data) async throws in try await AppFiles.write(bytes, to: path) }
+            Function("delete") { (path: String) async throws in try await AppFiles.delete(path) }
+            Function("exists") { (path: String) async throws -> Bool in try await AppFiles.exists(path) }
+            Function("list") { (path: String?) async throws -> Array<String> in try await AppFiles.list(path) }
+        }
     }
 }
 
-enum AppFiles {
+nonisolated enum AppFiles {
     static var root: URL {
         URL.applicationSupportDirectory.appending(path: "swiftui-svelte", directoryHint: .isDirectory)
     }
@@ -214,9 +210,37 @@ enum AppFiles {
         for part in parts { url.append(path: String(part)) }
         return url
     }
+
+    @concurrent static func read(_ path: String) async throws -> Data? {
+        let url = try url(for: path)
+        guard FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else { return nil }
+        return try Data(contentsOf: url)
+    }
+
+    @concurrent static func write(_ data: Data, to path: String) async throws {
+        let url = try url(for: path)
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try data.write(to: url, options: .atomic)
+    }
+
+    @concurrent static func delete(_ path: String) async throws {
+        let url = try url(for: path)
+        if FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) { try FileManager.default.removeItem(at: url) }
+    }
+
+    @concurrent static func exists(_ path: String) async throws -> Bool {
+        FileManager.default.fileExists(atPath: try url(for: path).path(percentEncoded: false))
+    }
+
+    @concurrent static func list(_ path: String?) async throws -> Array<String> {
+        var url = root
+        if let path, !path.isEmpty { url = try self.url(for: path) }
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: url.path(percentEncoded: false))) ?? []
+        return names.sorted()
+    }
 }
 
-enum Keychain {
+nonisolated enum Keychain {
     private static var service: String {
         (Bundle.main.bundleIdentifier ?? "swiftui-svelte") + ".secureStorage"
     }
@@ -225,7 +249,7 @@ enum Keychain {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: key]
     }
 
-    static func read(_ key: String) throws -> String? {
+    @concurrent static func read(_ key: String) async throws -> String? {
         var query = query(key)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
@@ -236,7 +260,7 @@ enum Keychain {
         return (item as? Data).flatMap { String(bytes: $0, encoding: .utf8) }
     }
 
-    static func write(_ value: String, for key: String) throws {
+    @concurrent static func write(_ value: String, for key: String) async throws {
         let data = Data(value.utf8)
         let status = SecItemUpdate(query(key) as CFDictionary, [kSecValueData as String: data] as CFDictionary)
         if status == errSecItemNotFound {
@@ -249,7 +273,7 @@ enum Keychain {
         }
     }
 
-    static func delete(_ key: String) throws {
+    @concurrent static func delete(_ key: String) async throws {
         let status = SecItemDelete(query(key) as CFDictionary)
         if status != errSecItemNotFound { try check(status) }
     }

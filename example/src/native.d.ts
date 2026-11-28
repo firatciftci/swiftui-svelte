@@ -8,13 +8,3 @@ declare module "svelte/elements" {
     >;
   }
 }
-
-declare module "swiftui-svelte/native" {
-  interface NativeModules {
-    camera: {
-      isAvailable: () => Promise<boolean>;
-      takePhoto: () => Promise<string | null>;
-    };
-    diagnostics: { memory: () => Promise<number> };
-  }
-}

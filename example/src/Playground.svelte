@@ -2,7 +2,7 @@
   import { stats, withAnimation } from "swiftui-svelte";
   import { announce, onBackground } from "swiftui-svelte/app";
   import { env } from "swiftui-svelte/env";
-  import { files, nativeModule } from "swiftui-svelte/native";
+  import { files, isNativeError, nativeModule } from "swiftui-svelte/native";
   import LongList from "./LongList.svelte";
   import Mail from "./Mail.svelte";
   import Produce from "./Produce.svelte";
@@ -42,12 +42,23 @@
   let savedNote = $state("");
   const camera = nativeModule("camera");
 
+  function base64(bytes: Uint8Array): string {
+    let text = "";
+    for (let start = 0; start < bytes.length; start += 8192)
+      text += String.fromCharCode(...bytes.subarray(start, start + 8192));
+    return btoa(text);
+  }
+
   async function takePhoto() {
-    if (!(await camera.isAvailable())) {
+    try {
+      const taken = await camera.takePhoto(640);
+      if (taken == null) return;
+      photo = `data:image/jpeg;base64,${base64(taken.jpeg)}`;
+      cameraStatus = `${taken.width} × ${taken.height}, ${taken.jpeg.byteLength} bytes`;
+    } catch (error) {
+      if (!isNativeError(error, "camera", "noCamera")) throw error;
       cameraStatus = "This device doesn't have a camera.";
-      return;
     }
-    photo = await camera.takePhoto();
   }
 
   async function saveNote() {

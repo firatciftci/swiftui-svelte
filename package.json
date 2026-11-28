@@ -121,7 +121,7 @@
     "package": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json && publint --strict && attw --pack --profile esm-only --exclude-entrypoints ./kit ./sonner ./mode-watcher ./tailwind/theme.css",
     "prepack": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json",
     "ios:project": "xcodegen generate --spec example/ios/project.yml",
-    "check": "pnpm run compile-paraglide && node scripts/routes.ts && svelte-check --tsconfig ./tsconfig.json",
+    "check": "pnpm run compile-paraglide && node scripts/sync.ts && svelte-check --tsconfig ./tsconfig.json",
     "compile-paraglide": "paraglide-js compile --project ./example/project.inlang --outdir ./example/src/paraglide --strategy preferredLanguage baseLocale --silent",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",

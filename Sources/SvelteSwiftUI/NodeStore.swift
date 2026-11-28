@@ -3,7 +3,7 @@ import SwiftUI
 
 @Observable
 final class NodeStore {
-    nonisolated static let protocolVersion = 3
+    nonisolated static let protocolVersion = 4
 
     private(set) var roots: [Int: Node] = [:]
     private(set) var bundleProtocolVersion: Int?

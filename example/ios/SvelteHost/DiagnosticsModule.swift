@@ -4,8 +4,8 @@ import SvelteSwiftUI
 @MainActor
 enum DiagnosticsModule {
     static var module: NativeModule {
-        NativeModule("diagnostics")
-            .function("memory") { () throws -> Double in
+        NativeModule("diagnostics") {
+            Function("memory") { () throws -> Double in
                 var info = task_vm_info_data_t()
                 var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
                 let result = withUnsafeMutablePointer(to: &info) { pointer in
@@ -18,5 +18,6 @@ enum DiagnosticsModule {
                 }
                 return Double(info.phys_footprint) / 1_048_576
             }
+        }
     }
 }

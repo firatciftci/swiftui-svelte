@@ -57,6 +57,9 @@ public final class SvelteRuntime {
     @ObservationIgnored private let source: URL
     @ObservationIgnored private(set) var modules: [String: NativeModule] = [:]
     @ObservationIgnored private(set) var components: [String: NativeComponent] = [:]
+    @ObservationIgnored var calls: [Int: Task<Void, Never>] = [:]
+    @ObservationIgnored var credits: [Int: NativeStreamCredit] = [:]
+    @ObservationIgnored let handles = NativeHandles()
     private var ownedNames: [String: Set<String>] { components.mapValues(\.owned) }
     @ObservationIgnored private(set) var generation = 0
     @ObservationIgnored private var renderedGeneration = 0
@@ -95,7 +98,9 @@ public final class SvelteRuntime {
         }
         let diagnostics = Diagnostics()
         store = NodeStore(diagnostics: diagnostics)
-        engine = ScriptEngine(storage: LocalStorage(name: storage ?? Self.storageName(for: source)), diagnostics: diagnostics)
+        engine = ScriptEngine(
+            storage: LocalStorage(name: storage ?? Self.storageName(for: source)), diagnostics: diagnostics,
+            modules: Self.manifest(of: self.modules))
         diagnostics.onReport { [weak self] diagnostic, generation in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.show(diagnostic, from: generation) } }
         }
@@ -113,6 +118,7 @@ public final class SvelteRuntime {
         guard isStarted else { return }
         isStarted = false
         generation += 1
+        cancelNativeCalls()
         download?.cancel()
         download = nil
         queuedCalls.removeAll()
@@ -235,7 +241,10 @@ public final class SvelteRuntime {
                 }
             case let .action(mount, name, json) where !isStopped: perform(mount, name, json)
             case let .invoke(id, method, json) where !isStopped: invoke(id, method, json)
-            case let .nativeCall(id, module, method, json) where !isStopped: callModule(id, module, method, json)
+            case let .nativeCall(request) where !isStopped: callModule(request)
+            case let .cancelCall(id): cancelCall(id)
+            case let .pullStream(id): pullStream(id)
+            case let .releaseHandle(id): releaseHandle(id)
             case .requestFrame where !isStopped:
                 isFrameRequested = true
                 frames.resume()
@@ -521,6 +530,7 @@ extension SvelteRuntime {
 
     private func load(_ downloaded: Result<BundleLoader.Bundle, BundleLoader.Failure>?) {
         generation += 1
+        cancelNativeCalls()
         isLoaded = false
         switch downloaded {
         case let .success(bundle): loadedVersion = bundle.version
@@ -577,6 +587,10 @@ extension SvelteRuntime {
         return String(bytes: data, encoding: .utf8) ?? "{}"
     }
 
+    private static func manifest(of modules: [String: NativeModule]) -> String {
+        json(modules.mapValues(\.manifest))
+    }
+
     private func reportConfiguration() {
         for warning in configurationWarnings { store.diagnostics.report(warning) }
     }
@@ -613,14 +627,24 @@ extension SvelteRuntime {
     }
 
     public func emit(_ event: String, from module: String) {
-        queueInputs()
-        call("__svelteNativeEvent", [.string(module), .string(event), .null])
+        emit(event, from: module, json: .null, buffers: [])
     }
 
     public func emit(_ event: String, from module: String, _ payload: some Encodable) {
-        guard let data = try? NativeModule.encode(payload), let json = String(bytes: data, encoding: .utf8) else { return }
+        let context = NativeCall(json: Data(), buffers: [], handles: handles)
+        guard let encoded = try? context.encode(payload), let json = String(bytes: encoded.json, encoding: .utf8) else { return }
+        emit(event, from: module, json: .string(json), buffers: encoded.buffers)
+    }
+
+    private func emit(_ event: String, from module: String, json: JSONValue, buffers: Array<Data>) {
+        #if DEBUG
+            if let declared = modules[module]?.events, !declared.isEmpty, !declared.contains(event) {
+                store.diagnostics.report(
+                    "The native module \(module) emits \(event), but it doesn't declare that event. Add Event(\"\(event)\") to the module.")
+            }
+        #endif
         queueInputs()
-        call("__svelteNativeEvent", [.string(module), .string(event), .string(json)])
+        call("__svelteNativeEvent", [.json(.string(module)), .json(.string(event)), .json(json), .buffers(buffers)])
     }
 }
 

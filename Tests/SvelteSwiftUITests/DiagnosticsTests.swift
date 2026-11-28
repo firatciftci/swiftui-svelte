@@ -96,7 +96,7 @@ struct DiagnosticsTests {
     }
 
     @MainActor @Test func collectsTheRuntimesDiagnosticsForTheCurrentBundle() async throws {
-        let duplicate = NativeModule("clipboard")
+        let duplicate = NativeModule("clipboard") {}
         let runtime = try runtime(
             mountScript + #"__nativeDiagnostic(JSON.stringify({ element: "txt", message: "From the bundle." }));"#,
             modules: [duplicate])

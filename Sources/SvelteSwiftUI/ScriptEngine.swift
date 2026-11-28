@@ -7,13 +7,23 @@ import Synchronization
 nonisolated enum ScriptArgument: Sendable {
     case json(JSONValue)
     case date(Date)
+    case buffers(Array<Data>)
 
-    var bridged: Any {
+    func bridged(in context: JSContext) -> Any {
         switch self {
         case let .json(value): value.object
         case let .date(date): date
+        case let .buffers(buffers): buffers.map { context.bytes($0) }
         }
     }
+}
+
+nonisolated struct NativeRequest: Sendable {
+    let id: Int
+    let module: String
+    let method: String
+    let json: String
+    let buffers: Array<Data>
 }
 
 actor ScriptEngine {
@@ -21,7 +31,10 @@ actor ScriptEngine {
         case commit(String, String?)
         case action(Int, String, String)
         case invoke(Int, String, String)
-        case nativeCall(Int, String, String, String)
+        case nativeCall(NativeRequest)
+        case cancelCall(Int)
+        case pullStream(Int)
+        case releaseHandle(Int)
         case error(ScriptError)
         case recovered
         case loaded(BundleIdentity?)
@@ -57,15 +70,17 @@ actor ScriptEngine {
     private var timers: [Int: ScheduledTimer] = [:]
     private var nextTimerID = 1
     private var environment = "{}"
+    private let modules: String
     let network: NetworkClient
     private let storage: LocalStorage
     private nonisolated let diagnostics: Diagnostics
 
     nonisolated var unownedExecutor: UnownedSerialExecutor { thread.asUnownedSerialExecutor() }
 
-    init(storage: sending LocalStorage, diagnostics: Diagnostics = Diagnostics()) {
+    init(storage: sending LocalStorage, diagnostics: Diagnostics = Diagnostics(), modules: String = "{}") {
         self.storage = storage
         self.diagnostics = diagnostics
+        self.modules = modules
         network = NetworkClient()
         network.engine = self
     }
@@ -158,9 +173,9 @@ actor ScriptEngine {
     }
 
     func call(_ function: String, _ arguments: Array<ScriptArgument>) {
-        guard let callee = context?.objectForKeyedSubscript(function), !callee.isUndefined else { return }
+        guard let context, let callee = context.objectForKeyedSubscript(function), !callee.isUndefined else { return }
         let interval = Diagnostics.signposter.beginInterval("Call", "\(function, privacy: .public)")
-        callee.call(withArguments: arguments.map(\.bridged))
+        callee.call(withArguments: arguments.map { $0.bridged(in: context) })
         Diagnostics.signposter.endInterval("Call", interval)
     }
 
@@ -189,9 +204,15 @@ actor ScriptEngine {
         let invoke: @convention(block) (Int, String, String) -> Void = { [weak self] id, method, json in
             self?.post(.invoke(id, method, json))
         }
-        let nativeCall: @convention(block) (Int, String, String, String) -> Void = { [weak self] id, module, method, json in
-            self?.post(.nativeCall(id, module, method, json))
+        typealias NativeCallBlock = @convention(block) (Int, String, String, String, JSValue) -> Void
+        let nativeCall: NativeCallBlock = { [weak self] id, module, method, json, buffers in
+            let count = buffers.isArray ? Int(buffers.forProperty("length")?.toInt32() ?? 0) : 0
+            let data = (0..<count).map { buffers.atIndex($0)?.bytes ?? Data() }
+            self?.post(.nativeCall(NativeRequest(id: id, module: module, method: method, json: json, buffers: data)))
         }
+        let cancelCall: @convention(block) (Int) -> Void = { [weak self] id in self?.post(.cancelCall(id)) }
+        let pullStream: @convention(block) (Int) -> Void = { [weak self] id in self?.post(.pullStream(id)) }
+        let releaseHandle: @convention(block) (Int) -> Void = { [weak self] id in self?.post(.releaseHandle(id)) }
         let requestFrame: @convention(block) () -> Void = { [weak self] in
             self?.post(.requestFrame)
         }
@@ -218,6 +239,9 @@ actor ScriptEngine {
             "__nativeCommit": commit,
             "__nativeInvoke": invoke,
             "__nativeCall": nativeCall,
+            "__nativeCancel": cancelCall,
+            "__nativePull": pullStream,
+            "__nativeRelease": releaseHandle,
             "__nativeLog": log,
             "__nativeDiagnostic": diagnostic,
             "setTimeout": setTimeout,
@@ -250,10 +274,14 @@ actor ScriptEngine {
         let environment: @convention(block) () -> String = {
             self.environment
         }
+        let modules: @convention(block) () -> String = {
+            self.modules
+        }
         let globals: [String: Any] = [
             "__nativeStorageLoad": loadStorage,
             "__nativeStorageSave": saveStorage,
             "__nativeEnvironment": environment,
+            "__nativeModules": modules,
         ]
         for (name, value) in globals { context.globalObject.setValue(value, forProperty: name) }
     }
