@@ -76,7 +76,7 @@ That component is a real `NavigationStack` with a `List`, a `TextField`, a `Butt
 - **Small updates.** Svelte sends only what changed, and SwiftUI re-renders only the views that changed.
 - **Web APIs.** `fetch`, `WebSocket`, `URL`, `crypto`, `localStorage`, `matchMedia`, and the other browser APIs that npm packages expect are built in. They are backed by `URLSession`, CryptoKit, and `UserDefaults`, so most web code runs unchanged.
 - **Native modules and components.** Call your own Swift functions from Svelte as async functions, and register SwiftUI views, such as a MapKit map, as new elements. Haptics, the clipboard, the share sheet, links, the Keychain, and app files are built in.
-- **Live reload.** In the simulator, the app reloads as soon as Vite rebuilds the bundle, without a rebuild in Xcode.
+- **Hot reload.** Save a component and the simulator shows the change in place, with the app's state intact, without a rebuild in Xcode.
 
 ## Requirements
 

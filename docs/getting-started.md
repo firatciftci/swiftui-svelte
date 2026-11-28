@@ -100,9 +100,9 @@ struct MyApp: App {
 ```
 
 > [!TIP]
-> For live reload, pass `reloadsOnChange: true` and, in the simulator, point `source` at the `app.js` in your source tree instead of the bundled copy. Then run `vite build --watch`, and the app reloads each time you save. [`SvelteHostApp.swift`](../example/ios/SvelteHost/SvelteHostApp.swift) in the example shows how.
+> For live reload, pass `reloadsOnChange: true` and, in the simulator, point `source` at the `app.js` in your source tree instead of the bundled copy. Then run `vite`. While the dev server runs, the `swiftui()` plugin writes a small development bundle to `outFile` that loads your app from the dev server, and the components you edit change in place and keep the state around them, as [Debugging](debugging.md#reloading-as-you-work) describes. [`SvelteHostApp.swift`](../example/ios/SvelteHost/SvelteHostApp.swift) in the example shows how.
 
-To load the app from Vite's dev server instead, which also works on a device, run `vite --host` in place of `vite build --watch`. The `swiftui()` plugin then builds the bundle in watch mode and serves it from the dev server under the file name of `outFile`, with its source map. Point `SvelteView` at the Network address that Vite prints, and the app reloads each time you save:
+To run the app on a device, run `vite --host` instead, so the iPhone can reach the dev server. The plugin also serves the bundle from the dev server under the file name of `outFile`, with its source map. Point `SvelteView` at the Network address that Vite prints:
 
 ```swift
 SvelteView(source: URL(string: "http://192.168.1.20:5173/app.js")!, reloadsOnChange: true)

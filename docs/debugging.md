@@ -2,7 +2,13 @@
 
 ## Reloading as you work
 
-While you work, run the app against a bundle that rebuilds when you save, so you don't rebuild in Xcode after each change. In the simulator, point `SvelteView` at the `app.js` in your source tree and run `vite build --watch`. On a device, run `vite --host` and point `SvelteView` at the dev server. [Getting started](getting-started.md#2-show-it-in-the-ios-app) shows both setups. A reload starts the bundle over, so state that isn't saved, such as a `$state` counter, starts from its initial value again. Keep state that should survive a reload in `restorable`, which [Device environment](environment.md) describes.
+While you work, run Vite's dev server with `vite` (the template's `npm run dev`) and point a Debug build at the bundle it writes, so you don't rebuild in Xcode after each change. In the simulator, point `SvelteView` at the `app.js` in your source tree and pass `reloadsOnChange: true`. On a device, run `vite --host` and point `SvelteView` at the dev server. [Getting started](getting-started.md#2-show-it-in-the-ios-app) shows both setups.
+
+When you save a component, the dev server swaps it in place. The component renders again with the new code, and the components around it keep their state, so a `$state` counter on the parent screen keeps its value and the navigation stack stays where it was. The component you edited starts its own state over, because Svelte mounts it again. A change that can't be swapped reloads the whole bundle instead, and state that isn't saved starts from its initial value. That happens for an edit to the entry file, to a TypeScript module that no component accepts, or to the Tailwind CSS file. Keep state that should survive a reload in `restorable`, which [Device environment](environment.md) describes.
+
+When a save doesn't compile, such as a component with a syntax error, Debug builds show the error over the app, with the file, line, and column, as soon as the dev server reports it. The app keeps running the last code that compiled, and the error goes away by itself after the next save that compiles. If the app hits an error while it starts, so there's no earlier code to keep running, the next save reloads the whole app.
+
+While the app runs from the dev server, it imports packages by name through Vite, which converts CommonJS packages for it. Importing a module by URL, such as from a CDN, doesn't work. `vite build --watch` still works without the dev server, and it's also what the dev server falls back to when `server.hmr` is `false` in your Vite config. It rebuilds the whole bundle on each save, and the app reloads it from the start.
 
 ## Logging
 
@@ -42,7 +48,7 @@ The Swift host adds its own warnings in every build, for problems that only the 
 
 ## Misspelled elements, attributes, and values
 
-While `vite build --watch` runs, or in a build with `--mode development`, the bundle also checks element and attribute names and reports a warning in the tray and in Xcode's console for any it doesn't recognize, such as `<txt> doesn't have an attribute named "paddng". Did you mean "padding"?`. Each name is reported once. An element name that isn't built in renders as a red "Unknown element" label, unless you registered a native component with that name. Release builds leave the checks out.
+While the dev server or `vite build --watch` runs, or in a build with `--mode development`, the bundle also checks element and attribute names and reports a warning in the tray and in Xcode's console for any it doesn't recognize, such as `<txt> doesn't have an attribute named "paddng". Did you mean "padding"?`. Each name is reported once. An element name that isn't built in renders as a red "Unknown element" label, unless you registered a native component with that name. Release builds leave the checks out.
 
 The same builds also check the values of attributes that take one of a fixed set of words, such as `font`, `weight`, and `blendmode`, and they warn about a word that isn't in the set, such as `<txt> font="headlin" isn't a value font accepts, so it has no effect. Did you mean "headline"?`.
 

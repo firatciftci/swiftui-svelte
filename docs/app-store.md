@@ -4,7 +4,7 @@ An app built with swiftui-svelte is a regular SwiftUI app that carries one JavaS
 
 ## Build the bundle for release
 
-`vite build` writes a minified `app.js` and a source map, `app.js.map`, beside it. The map holds file names and positions but no copy of your source code, and `app.js` doesn't link to it. The template's **Bundle the JavaScript** build phase runs `npm run build` for every Release build, so an archive always has a fresh bundle. If you set up the Xcode project yourself, add a Run Script phase before **Copy Bundle Resources** that runs `vite build`, or run it yourself before you archive. A bundle from `vite build --watch` or `--mode development` isn't minified and includes the checks for misspelled attributes, so don't ship one.
+`vite build` writes a minified `app.js` and a source map, `app.js.map`, beside it. The map holds file names and positions but no copy of your source code, and `app.js` doesn't link to it. The template's **Bundle the JavaScript** build phase runs `npm run build` for every Release build, so an archive always has a fresh bundle. If you set up the Xcode project yourself, add a Run Script phase before **Copy Bundle Resources** that runs `vite build`, or run it yourself before you archive. Don't ship the bundle that the dev server writes, which loads your code from your Mac, or one from `vite build --watch` or `--mode development`, which isn't minified and includes the checks for misspelled attributes.
 
 ## Load the bundle from the app
 

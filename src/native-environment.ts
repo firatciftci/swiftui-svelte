@@ -1,0 +1,367 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
+import type {
+  EnvironmentOptions,
+  HotChannel,
+  HotChannelClient,
+  HotChannelListener,
+  HotPayload,
+  Plugin,
+  ResolvedConfig,
+  ViteDevServer,
+} from "vite";
+import { existsSync, readFileSync, utimesSync } from "node:fs";
+import { createRequire } from "node:module";
+import { networkInterfaces } from "node:os";
+import path from "node:path";
+import { build, DevEnvironment } from "vite";
+
+export const nativeEnvironment = "native";
+const sharedPrefix = "swiftui://";
+const viteClient = "swiftui://vite/client";
+const endpointPath = "/@swiftui-svelte";
+const bootstrapId = "virtual:swiftui-svelte/bootstrap";
+const nested = "swiftui-svelte:shared";
+const nodeOnly = new Set([
+  "./eslint",
+  "./hmr",
+  "./preprocess",
+  "./tailwind",
+  "./vite",
+]);
+
+type NativeChannel = {
+  channel: HotChannel & { reload: () => void };
+  connect: (response: ServerResponse) => void;
+  emit: (event: string, data: unknown) => void;
+};
+
+function runtimeExports(
+  file: string,
+  isExcluded: (key: string) => boolean,
+): Array<string> {
+  const { name, exports } = JSON.parse(readFileSync(file, "utf8")) as {
+    name: string;
+    exports: Record<string, string | Record<string, string>>;
+  };
+  const found: Array<string> = [];
+  for (const [key, target] of Object.entries(exports)) {
+    const files =
+      typeof target === "string"
+        ? [target]
+        : Object.entries(target)
+            .filter(([condition]) => condition !== "types")
+            .map(([, value]) => value);
+    if (isExcluded(key) || files.every((value) => !value.endsWith(".js")))
+      continue;
+    found.push(key === "." ? name : `${name}/${key.slice(2)}`);
+  }
+  return found;
+}
+
+export function sharedSpecifiers(root: string): Array<string> {
+  const require = createRequire(path.join(root, "package.json"));
+  return [
+    ...runtimeExports(require.resolve("svelte/package.json"), (key) =>
+      /compiler|server|^\.\/internal$/.test(key),
+    ),
+    ...runtimeExports(
+      path.resolve(import.meta.dirname, "../package.json"),
+      (key) => nodeOnly.has(key),
+    ),
+  ];
+}
+
+export function createNativeChannel(outFile: () => string): NativeChannel {
+  const clients = new Set<ServerResponse>();
+  const listeners = new Map<string, Set<HotChannelListener>>();
+  const broadcast = (payload: HotPayload): void => {
+    const message = `data: ${JSON.stringify(payload)}\n\n`;
+    for (const client of clients) client.write(message);
+  };
+  const client: HotChannelClient = { send: broadcast };
+  const emit = (event: string, data: unknown): void => {
+    const registered = listeners.get(event) ?? [];
+    for (const listener of registered) listener(data, client);
+  };
+  const reload = (): void => {
+    const file = outFile();
+    if (!existsSync(file)) return;
+    const now = new Date();
+    utimesSync(file, now, now);
+  };
+  const channel: HotChannel & { reload: () => void } = {
+    reload,
+    send(payload) {
+      if (payload.type === "full-reload") reload();
+      else broadcast(payload);
+    },
+    on(event: string, listener: HotChannelListener) {
+      const registered = listeners.get(event) ?? new Set();
+      registered.add(listener);
+      listeners.set(event, registered);
+    },
+    off(event: string, listener: HotChannelListener) {
+      listeners.get(event)?.delete(listener);
+    },
+    close() {
+      for (const response of clients) response.end();
+      clients.clear();
+    },
+  };
+  const connect = (response: ServerResponse): void => {
+    response.writeHead(200, {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache",
+      Connection: "keep-alive",
+    });
+    response.write(`data: ${JSON.stringify({ type: "connected" })}\n\n`);
+    clients.add(response);
+    response.on("close", () => clients.delete(response));
+    emit("connection", undefined);
+  };
+  return { channel, connect, emit };
+}
+
+export function nativeEnvironmentOptions({
+  channel,
+  root,
+  entry,
+  optimizeDeps,
+}: {
+  channel: HotChannel;
+  root: string;
+  entry: string;
+  optimizeDeps:
+    | { include?: Array<string>; exclude?: Array<string> }
+    | undefined;
+}): EnvironmentOptions {
+  const shared = sharedSpecifiers(root);
+  return {
+    consumer: "client",
+    optimizeDeps: {
+      entries: [
+        entry,
+        `${path.posix.dirname(entry)}/**/*.{js,ts,svelte}`,
+        `!${path.posix.dirname(entry)}/**/*.d.ts`,
+      ],
+      include: (optimizeDeps?.include ?? []).filter(
+        (dependency) => !shared.includes(dependency),
+      ),
+      exclude: [...(optimizeDeps?.exclude ?? []), ...shared],
+    },
+    dev: {
+      moduleRunnerTransform: true,
+      createEnvironment: (name, config) =>
+        new DevEnvironment(name, config, { hot: true, transport: channel }),
+    },
+  };
+}
+
+function withoutQuery(id: string): string {
+  return id.split("?", 1)[0] ?? id;
+}
+
+export function sharedModulesPlugin(): Plugin {
+  let shared: Promise<Map<string, string>> | null = null;
+  return {
+    name: "swiftui-svelte:shared-modules",
+    resolveId: {
+      order: "pre",
+      async handler(id, importer, options) {
+        if (
+          id.startsWith("\0") ||
+          id.startsWith(sharedPrefix) ||
+          options.custom?.[nested] === true ||
+          this.environment.name !== nativeEnvironment
+        )
+          return null;
+        const custom = { ...options.custom, [nested]: true };
+        const { root } = this.environment.config;
+        const resolveShared = async (): Promise<Map<string, string>> => {
+          const pairs = await Promise.all(
+            sharedSpecifiers(root).map(async (specifier) => {
+              const resolved = await this.resolve(
+                specifier,
+                path.join(root, "index.js"),
+                { skipSelf: true, custom },
+              );
+              return [withoutQuery(resolved?.id ?? ""), specifier] as const;
+            }),
+          );
+          return new Map(pairs);
+        };
+        shared ??= resolveShared();
+        const resolved = await this.resolve(id, importer, {
+          ...options,
+          skipSelf: true,
+          custom,
+        });
+        if (resolved == null) return null;
+        const map = await shared;
+        const specifier = map.get(withoutQuery(resolved.id));
+        return specifier == null
+          ? resolved
+          : { id: sharedPrefix + specifier, external: true };
+      },
+    },
+  };
+}
+
+async function body(request: IncomingMessage): Promise<HotPayload> {
+  let text = "";
+  for await (const chunk of request) text += String(chunk);
+  return JSON.parse(text) as HotPayload;
+}
+
+function isClientRequest(payload: HotPayload, base: string): boolean {
+  if (payload.type !== "custom" || payload.event !== "vite:invoke")
+    return false;
+  const { name, data } = payload.data as { name: string; data: Array<unknown> };
+  return (
+    name === "fetchModule" && data[0] === path.posix.join(base, "@vite/client")
+  );
+}
+
+function origin({ config, httpServer }: ViteDevServer): string {
+  const address = httpServer?.address();
+  const port = typeof address === "object" ? address?.port : null;
+  const { host, https } = config.server;
+  const interfaces = Object.values(networkInterfaces()).flat();
+  const exposed =
+    host === true || ["0.0.0.0", "::"].includes(String(host))
+      ? interfaces.find((entry) => entry?.family === "IPv4" && !entry.internal)
+          ?.address
+      : host;
+  const name =
+    exposed == null || exposed === false || exposed === "127.0.0.1"
+      ? "localhost"
+      : exposed;
+  return `${https == null ? "http" : "https"}://${name}:${port ?? ""}`;
+}
+
+function defines(config: ResolvedConfig): string {
+  const entries: Array<string> = [];
+  const defined = Object.entries(config.define ?? {});
+  for (const [key, value] of defined) {
+    if (key.startsWith("import.meta.")) continue;
+    const code = typeof value === "string" ? value : JSON.stringify(value);
+    entries.push(`[${JSON.stringify(key)}, ${code}]`);
+  }
+  return `for (const [key, value] of [${entries.join(", ")}]) {
+  const segments = key.split(".");
+  const last = segments.pop();
+  let target = globalThis;
+  for (const segment of segments) target = target[segment] ??= {};
+  target[last] = value;
+}`;
+}
+
+function bootstrapModule(server: ViteDevServer, entry: string): string {
+  const { config } = server;
+  const modules = sharedSpecifiers(config.root).map(
+    (specifier) =>
+      `    ${JSON.stringify(sharedPrefix + specifier)}: () => import(${JSON.stringify(specifier)}),`,
+  );
+  return `import "swiftui-svelte/renderer";
+import { startRunner } from "swiftui-svelte/hmr";
+${defines(config)}
+startRunner({
+  endpoint: ${JSON.stringify(`${origin(server)}${endpointPath}`)},
+  entry: ${JSON.stringify(`/${path.relative(config.root, entry)}`)},
+  modules: {
+${modules.join("\n")}
+  },
+});
+`;
+}
+
+function bootstrapPlugin(code: string): Plugin {
+  return {
+    name: "swiftui-svelte:bootstrap",
+    config: () => ({ build: { lib: { entry: bootstrapId } } }),
+    resolveId: (id) =>
+      id.endsWith(bootstrapId) ? `\0${bootstrapId}` : undefined,
+    load: (id) => (id === `\0${bootstrapId}` ? code : undefined),
+  };
+}
+
+export function serveNative({
+  server,
+  native,
+  entry,
+}: {
+  server: ViteDevServer;
+  native: NativeChannel;
+  entry: string;
+}): void {
+  const environment = server.environments[nativeEnvironment];
+  if (!(environment instanceof DevEnvironment)) return;
+  const { config } = server;
+  const answer = async (
+    route: string,
+    request: IncomingMessage,
+  ): Promise<unknown> => {
+    if (route === "/reload") {
+      native.channel.reload();
+      return {};
+    }
+    const payload = await body(request);
+    if (route === "/send") {
+      if (payload.type === "custom") native.emit(payload.event, payload.data);
+      return {};
+    }
+    return isClientRequest(payload, config.base)
+      ? { result: { externalize: viteClient, type: "network" } }
+      : environment.hot.handleInvoke(payload);
+  };
+  const reply = async (
+    route: string,
+    request: IncomingMessage,
+    response: ServerResponse,
+    next: (error?: unknown) => void,
+  ): Promise<void> => {
+    try {
+      const result = await answer(route, request);
+      response.setHeader("Content-Type", "application/json");
+      response.end(JSON.stringify(result));
+    } catch (error) {
+      next(error);
+    }
+  };
+  const bundle = async (): Promise<void> => {
+    const { inlineConfig } = config;
+    try {
+      await build({
+        ...inlineConfig,
+        mode: "development",
+        server: undefined,
+        plugins: [
+          ...(inlineConfig.plugins ?? []),
+          bootstrapPlugin(bootstrapModule(server, entry)),
+        ],
+      });
+    } catch (error) {
+      config.logger.error(
+        `swiftui(): couldn't build the dev bundle. ${String(error)}`,
+      );
+    }
+  };
+  server.middlewares.use(endpointPath, (request, response, next) => {
+    const route = request.url?.split("?", 1)[0] ?? "";
+    if (route === "/events" && request.method === "GET") {
+      native.connect(response);
+      return;
+    }
+    if (
+      request.method !== "POST" ||
+      !["/invoke", "/reload", "/send"].includes(route)
+    ) {
+      next();
+      return;
+    }
+    void reply(route, request, response, next);
+  });
+  server.httpServer?.once("listening", () => {
+    void bundle();
+  });
+}

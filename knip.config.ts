@@ -12,6 +12,7 @@ const config: KnipConfig = {
     "test/element-types.ts",
     "example/src/routes/**/*.{svelte,ts}",
     "test/router/src/**/*.{svelte,ts}",
+    "test/hmr/src/**/*.{svelte,ts}",
   ],
   ignoreDependencies: ["typescript-eslint"],
   ignoreBinaries: ["swiftlint", "xcodegen"],
@@ -22,10 +23,13 @@ const config: KnipConfig = {
     "Tests/SvelteSwiftUITests/Fixtures/**",
     "example/src/app.css",
     "test/jsc/app.css",
+    "test/hmr/src/app.css",
+    "test/hmr/packages/**",
   ],
   ignoreIssues: {
     ".github/**/*.yml": ["binaries"],
     "tsconfig.json": ["unlisted"],
+    "test/hmr/src/App.svelte": ["unlisted"],
   },
 };
 

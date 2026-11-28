@@ -23,7 +23,7 @@ pnpm ios:project
 open example/ios/SvelteHost.xcodeproj
 ```
 
-`pnpm dev` rebuilds the example's JavaScript bundle whenever you save. Run the SvelteHost scheme on a simulator, and the app reloads the bundle by itself when it changes, so most edits to the Svelte side show up without rebuilding in Xcode. Changes to the Swift package need a rebuild.
+`pnpm dev` starts Vite's dev server for the example. Run the SvelteHost scheme on a simulator, and the components you edit on the Svelte side change in place as you save, without rebuilding in Xcode. Changes to the Swift package need a rebuild.
 
 To open one catalog page right away, pass its name after `-catalog` when you launch a Debug build. The name is the page's key in `example/src/catalog/sections.ts`, such as `sonner` or `mode-watcher`. The argument is ignored in Release builds.
 
@@ -33,7 +33,7 @@ xcrun simctl launch --terminate-running-process booted com.example.SvelteHost -c
 
 Use it when you want to check one example without tapping through the Catalog tab.
 
-To try the dev server instead, run `pnpm vite --host` and set `SVELTE_SOURCE` to the bundle's address when you launch a Debug build. In the simulator, that looks like this:
+To load the bundle over the network, run `pnpm vite --host` and set `SVELTE_SOURCE` to the bundle's address when you launch a Debug build. In the simulator, that looks like this:
 
 ```sh
 SIMCTL_CHILD_SVELTE_SOURCE=http://localhost:5173/app.js xcrun simctl launch --terminate-running-process booted com.example.SvelteHost

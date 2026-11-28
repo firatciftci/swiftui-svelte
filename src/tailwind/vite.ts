@@ -1,4 +1,5 @@
-import type { Plugin } from "vite";
+import type { FSWatcher, Plugin } from "vite";
+import path from "node:path";
 
 export type TailwindOptions = {
   css: string;
@@ -17,11 +18,16 @@ export function tailwind({
   ignore = [],
 }: TailwindOptions): Plugin {
   let root = "";
+  let watched: Array<string> = [];
+  let watcher: FSWatcher | null = null;
   return {
     name: "swiftui-svelte:tailwind",
     enforce: "pre",
     configResolved(config) {
       ({ root } = config);
+    },
+    configureServer(server) {
+      ({ watcher } = server);
     },
     resolveId(source) {
       return source === ID ? RESOLVED_ID : null;
@@ -36,9 +42,28 @@ export function tailwind({
         fonts,
         ignore,
       });
-      for (const file of files) this.addWatchFile(file);
+      if (this.environment.mode === "dev") watcher?.add(files);
+      else for (const file of files) this.addWatchFile(file);
       for (const warning of warnings) this.warn(warning);
-      return `import { registerClasses } from "swiftui-svelte/renderer";\nregisterClasses(${JSON.stringify(table)});\n`;
+      watched = files;
+      return `import { registerClasses } from "swiftui-svelte/renderer";\nregisterClasses(${JSON.stringify(table)});\nimport.meta.hot?.accept();\n`;
+    },
+    hotUpdate({ file, modules }) {
+      const { moduleGraph } = this.environment;
+      const module = moduleGraph.getModuleById(RESOLVED_ID);
+      if (
+        module == null ||
+        watched.every(
+          (watch) => file !== watch && !file.startsWith(`${watch}${path.sep}`),
+        )
+      )
+        return;
+      moduleGraph.invalidateModule(module);
+      if (file === path.resolve(root, css)) {
+        this.environment.hot.send({ type: "full-reload" });
+        return [];
+      }
+      return [module, ...modules.filter((other) => other !== module)];
     },
     transform(code, id) {
       if (

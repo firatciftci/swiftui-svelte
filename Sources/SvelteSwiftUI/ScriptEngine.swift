@@ -23,6 +23,7 @@ actor ScriptEngine {
         case invoke(Int, String, String)
         case nativeCall(Int, String, String, String)
         case error(ScriptError)
+        case recovered
         case loaded(BundleIdentity?)
         case failedToLoad(ScriptError)
         case requestFrame
@@ -200,6 +201,9 @@ actor ScriptEngine {
         let watchFrames: @convention(block) (Double) -> Void = { [weak self] milliseconds in
             self?.post(.watchFrames(milliseconds))
         }
+        let recovered: @convention(block) () -> Void = { [weak self] in
+            self?.post(.recovered)
+        }
         let stats: @convention(block) () -> [String: Double] = { [weak self] in
             guard let self else { return [:] }
             return self.stats.withLock { stats in
@@ -209,17 +213,6 @@ actor ScriptEngine {
                 }
                 return ["nodes": Double(stats.nodes), "maxFrameGapMs": stats.maxFrameGap, "applyMs": stats.applyTime]
             }
-        }
-        let loadStorage: @convention(block) () -> String = { [weak context] in
-            guard let context, self.context === context else { return "{}" }
-            return self.storage.load()
-        }
-        let saveStorage: @convention(block) (String) -> Void = { [weak context] json in
-            guard let context, self.context === context else { return }
-            self.storage.save(json)
-        }
-        let environment: @convention(block) () -> String = {
-            self.environment
         }
         let globals: [String: Any] = [
             "__nativeCommit": commit,
@@ -237,13 +230,32 @@ actor ScriptEngine {
             "__nativeAction": action,
             "__nativeStats": stats,
             "__nativeWatchFrames": watchFrames,
-            "__nativeStorageLoad": loadStorage,
-            "__nativeStorageSave": saveStorage,
-            "__nativeEnvironment": environment,
+            "__nativeRecovered": recovered,
             "__nativeProtocols": Array([NodeStore.protocolVersion]),
         ]
         for (name, value) in globals { context.globalObject.setValue(value, forProperty: name) }
+        installStorage(into: context)
         installHostAPIs(into: context)
+    }
+
+    private func installStorage(into context: JSContext) {
+        let loadStorage: @convention(block) () -> String = { [weak context] in
+            guard let context, self.context === context else { return "{}" }
+            return self.storage.load()
+        }
+        let saveStorage: @convention(block) (String) -> Void = { [weak context] json in
+            guard let context, self.context === context else { return }
+            self.storage.save(json)
+        }
+        let environment: @convention(block) () -> String = {
+            self.environment
+        }
+        let globals: [String: Any] = [
+            "__nativeStorageLoad": loadStorage,
+            "__nativeStorageSave": saveStorage,
+            "__nativeEnvironment": environment,
+        ]
+        for (name, value) in globals { context.globalObject.setValue(value, forProperty: name) }
     }
 
     private func installHostAPIs(into context: JSContext) {

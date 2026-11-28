@@ -280,7 +280,7 @@ describe("the Vite plugin", () => {
     );
   }, 60_000);
 
-  it("builds in watch mode and serves the bundle from the dev server", async () => {
+  it("builds in watch mode and serves the bundle when hot replacement is off", async () => {
     const outDir = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-"));
     const server = await createServer({
       configFile: false,
@@ -294,7 +294,7 @@ describe("the Vite plugin", () => {
           "swiftui-svelte": path.resolve(import.meta.dirname, "../src"),
         },
       },
-      server: { port: 0 },
+      server: { port: 0, hmr: false },
     });
     await server.listen();
     try {

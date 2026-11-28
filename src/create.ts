@@ -109,7 +109,7 @@ export function create(directory: string): { app: string; target: string } {
     private: true,
     type: "module",
     scripts: {
-      dev: "vite build --watch",
+      dev: "vite",
       serve: "vite --host",
       build: "vite build",
       check: "swiftui-svelte sync && svelte-check",

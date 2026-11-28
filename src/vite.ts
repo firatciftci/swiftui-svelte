@@ -5,6 +5,13 @@ import process from "node:process";
 import { build } from "vite";
 import { annotate } from "./locations.ts";
 import {
+  createNativeChannel,
+  nativeEnvironment,
+  nativeEnvironmentOptions,
+  serveNative,
+  sharedModulesPlugin,
+} from "./native-environment.ts";
+import {
   appAliases,
   loadLibrary,
   routesModule,
@@ -20,7 +27,7 @@ export function swiftui({
 }: {
   entry?: string;
   outFile: string;
-}): Plugin {
+}): Array<Plugin> {
   if (!outFile.endsWith(".js")) {
     throw new Error(
       `swiftui(): outFile must be the path of a .js file, such as "ios/MyApp/Resources/app.js", not "${outFile}".`,
@@ -34,13 +41,28 @@ export function swiftui({
   let isDevelopment = false;
   const version = String(Date.now());
   const source = (): string => path.resolve(root, path.dirname(entry));
-  return {
+  const native = createNativeChannel(() => path.resolve(root, outFile));
+  const plugin: Plugin = {
     name: "swiftui-svelte",
     api: { sync: () => syncRoutes(root, source()) },
-    config: (user, { mode }) => {
+    config: (user, { command, mode }) => {
       isDevelopment = mode === "development" || user.build?.watch != null;
       isSourceless = !isDevelopment && user.build?.sourcemap == null;
+      const isHot =
+        command === "serve" &&
+        user.server?.hmr !== false &&
+        user.server?.middlewareMode !== true;
       return {
+        ...(isHot && {
+          environments: {
+            [nativeEnvironment]: nativeEnvironmentOptions({
+              channel: native.channel,
+              root: path.resolve(user.root ?? root),
+              entry,
+              optimizeDeps: user.optimizeDeps,
+            }),
+          },
+        }),
         publicDir: false,
         resolve: {
           alias: [
@@ -73,6 +95,16 @@ export function swiftui({
           },
         },
       };
+    },
+    configEnvironment(name, options) {
+      if (name !== nativeEnvironment) return;
+      const optimizer = (options.optimizeDeps ??= {});
+      const rolldown = (optimizer.rolldownOptions ??= {});
+      const plugins = Array.isArray(rolldown.plugins) ? rolldown.plugins : [];
+      rolldown.plugins = [
+        { name: "swiftui-svelte:libraries", load: loadLibrary },
+        ...plugins,
+      ];
     },
     transform: {
       order: "pre",
@@ -149,6 +181,10 @@ export function swiftui({
       server.watcher.on("all", (_event, file) => {
         if (file.startsWith(`${routes}${path.sep}`)) syncRoutes(root, source());
       });
+      if (Object.hasOwn(server.environments, nativeEnvironment)) {
+        serveNative({ server, native, entry: path.resolve(root, entry) });
+        return;
+      }
       const { inlineConfig } = server.config;
       const watcher = await build({
         ...inlineConfig,
@@ -161,4 +197,5 @@ export function swiftui({
       });
     },
   };
+  return [plugin, sharedModulesPlugin()];
 }

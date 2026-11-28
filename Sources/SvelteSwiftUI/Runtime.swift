@@ -243,6 +243,7 @@ public final class SvelteRuntime {
                 watchesFramesUntil = max(watchesFramesUntil, CACurrentMediaTime() + min(max(milliseconds, 0), 60_000) / 1000)
                 frames.resume()
             case let .error(error): report(error)
+            case .recovered where error?.kind == .script: dismissError()
             case let .loaded(identity):
                 bundleIdentity = identity
                 loads += 1

@@ -14,6 +14,8 @@ export default antfu({
     "example/src/paraglide/**",
     "example/src/app.css",
     "test/jsc/app.css",
+    "test/hmr/src/app.css",
+    "test/hmr/packages/**",
     "src/tailwind/theme.css",
     "template/**",
   ],
@@ -121,6 +123,7 @@ export default antfu({
       "test/catalog.test.ts",
       "test/jsc/main.ts",
       "test/jsc/run.ts",
+      "test/hmr-harness.ts",
       "test/parity.test.ts",
       "test/vite.test.ts",
     ],
@@ -129,11 +132,11 @@ export default antfu({
   { files: ["test/jsc/run.ts"], rules: { "node/no-process-env": "off" } },
   ...swiftuiSvelte.map((config) => ({ ...config, files: ["example/src/**"] })),
   {
-    files: ["src/tailwind/vite.ts", "src/vite.ts"],
+    files: ["src/native-environment.ts", "src/tailwind/vite.ts", "src/vite.ts"],
     rules: { "unicorn/no-this-outside-of-class": "off" },
   },
   {
-    files: ["src/host.ts", "src/renderer.ts"],
+    files: ["src/hmr.ts", "src/host.ts", "src/renderer.ts"],
     rules: { "unicorn/no-global-object-property-assignment": "off" },
   },
   {
