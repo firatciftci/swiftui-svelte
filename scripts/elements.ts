@@ -82,6 +82,60 @@ function literals(
   return found.length > 0 ? found : null;
 }
 
+type Binding = Record<string, boolean | null>;
+
+function isBinding(name: string): boolean {
+  return name.startsWith("bind:");
+}
+
+function parseBinding(text: string, where: string): Binding {
+  const events: Binding = {};
+  for (const word of text.trim().split(/\s+/)) {
+    const [event, constant] = word.split("=", 2);
+    if (
+      event == null ||
+      !/^[a-z]+$/.test(event) ||
+      (constant != null && constant !== "true" && constant !== "false")
+    )
+      throw new Error(`${where} has a malformed @bind tag: "${text}".`);
+    events[event] = constant == null ? null : constant === "true";
+  }
+  return events;
+}
+
+function bindingsOf(
+  checker: ts.TypeChecker,
+  type: ts.Type,
+  element: string,
+): Record<string, Binding> {
+  const found: Record<string, Binding> = {};
+  for (const member of variants(type)) {
+    for (const property of checker.getPropertiesOfType(member)) {
+      const name = property.getName();
+      if (!isBinding(name)) continue;
+      const where = `<${element}> ${name}`;
+      const tags = property
+        .getJsDocTags(checker)
+        .filter((tag) => tag.name === "bind");
+      if (tags.length !== 1)
+        throw new Error(`${where} needs exactly one @bind tag.`);
+      const events = parseBinding(
+        ts.displayPartsToString(tags[0]?.text),
+        where,
+      );
+      const attribute = name.slice("bind:".length);
+      const previous = found[attribute];
+      if (
+        previous != null &&
+        JSON.stringify(previous) !== JSON.stringify(events)
+      )
+        throw new Error(`${where} has different @bind tags in its variants.`);
+      found[attribute] = events;
+    }
+  }
+  return found;
+}
+
 export function generate(): string {
   const { checker, file, elements, modifiers } = load();
   const names = (type: ts.Type): Array<string> => [
@@ -123,18 +177,22 @@ export function generate(): string {
   const sharedValues = valuesOf(modifierType, modifiers);
   const own: Record<string, Array<string>> = {};
   const ownValues: Record<string, Record<string, Array<string>>> = {};
+  const ownBindings: Record<string, Record<string, Binding>> = {};
   for (const member of elements.members) {
     if (!ts.isPropertySignature(member) || member.type == null) continue;
     const name = member.name.getText(file).replaceAll('"', "");
     const type = checker.getTypeFromTypeNode(member.type);
     own[name] = names(type)
-      .filter((attribute) => !shared.has(attribute))
+      .filter((attribute) => !shared.has(attribute) && !isBinding(attribute))
       .toSorted((a, b) => a.localeCompare(b));
     const values = Object.entries(valuesOf(type, member)).filter(
       ([attribute, allowed]) =>
+        !isBinding(attribute) &&
         JSON.stringify(allowed) !== JSON.stringify(sharedValues[attribute]),
     );
     if (values.length > 0) ownValues[name] = Object.fromEntries(values);
+    const found = bindingsOf(checker, type, name);
+    if (Object.keys(found).length > 0) ownBindings[name] = found;
   }
   const lines = [
     `export const modifiers: ReadonlySet<string> = new Set(${JSON.stringify([...shared].toSorted((a, b) => a.localeCompare(b)))});`,
@@ -144,6 +202,8 @@ export function generate(): string {
     `export const modifierValues: Readonly<Record<string, ReadonlyArray<string>>> = ${JSON.stringify(sharedValues)};`,
     "",
     `export const elementValues: Readonly<Record<string, Readonly<Record<string, ReadonlyArray<string>>>>> = ${JSON.stringify(ownValues)};`,
+    "",
+    `export const bindings: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, boolean | null>>>>>> = ${JSON.stringify(ownBindings)};`,
     "",
   ];
   return lines.join("\n");

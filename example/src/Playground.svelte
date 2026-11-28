@@ -1,23 +1,6 @@
 <script lang="ts">
   import { stats, withAnimation } from "swiftui-svelte";
   import { announce, onBackground } from "swiftui-svelte/app";
-  import {
-    ColorPicker,
-    ConfirmationDialog,
-    DisclosureGroup,
-    FullScreenCover,
-    Inspector,
-    MultiDatePicker,
-    MultiPicker,
-    NumberField,
-    Popover,
-    SecureField,
-    Sheet,
-    TabView,
-    TextEditor,
-    TextField,
-    Toggle,
-  } from "swiftui-svelte/components";
   import { env } from "swiftui-svelte/env";
   import { files, nativeModule } from "swiftui-svelte/native";
   import LongList from "./LongList.svelte";
@@ -261,12 +244,12 @@
       </vstack>
 
       <vstack alignment="leading" spacing={8}>
-        <TextField
+        <textfield
           placeholder="Your name"
           debounce={150}
           bind:value={() => name, (value) => (name = value.slice(0, 12))}
           bind:focused={editingName}
-        />
+        ></textfield>
         {#if editingName}
           <btn variant="borderless" onclick={() => (editingName = false)}>
             Done editing
@@ -328,7 +311,7 @@
         Show a sheet
       </btn>
 
-      <DisclosureGroup title="Layouts" bind:expanded={showsLayouts}>
+      <disclosuregroup title="Layouts" bind:expanded={showsLayouts}>
         <lazyvgrid columns={[{ adaptive: 44 }]} spacing={8} padding={4}>
           {#each swatches as color, index (color)}
             <zstack width={44} height={44} background={color} radius={10}>
@@ -520,9 +503,9 @@
         <groupbox title="GroupBox">
           <txt>Content inside a GroupBox.</txt>
         </groupbox>
-      </DisclosureGroup>
+      </disclosuregroup>
 
-      <DisclosureGroup title="Content" bind:expanded={showsContent}>
+      <disclosuregroup title="Content" bind:expanded={showsContent}>
         <hstack spacing={16}>
           <imageview
             name="Logo"
@@ -595,9 +578,9 @@
             </txt>
           {/if}
         </hstack>
-      </DisclosureGroup>
+      </disclosuregroup>
 
-      <DisclosureGroup title="Inputs" bind:expanded={showsInputs}>
+      <disclosuregroup title="Inputs" bind:expanded={showsInputs}>
         <hstack spacing={12}>
           <btn variant="glass">Glass</btn>
           <btn variant="glassProminent" bordershape="capsule">
@@ -618,13 +601,13 @@
           </btn>
           <txt testid="repeats" color="secondary">Repeated {repeats} times</txt>
         </hstack>
-        <Toggle variant="button" bind:checked={isFavorite} testid="favorite">
+        <toggle variant="button" bind:checked={isFavorite} testid="favorite">
           <labelview
             title="Favorite"
             symbol={isFavorite ? "star.fill" : "star"}
           />
-        </Toggle>
-        <TextField
+        </toggle>
+        <textfield
           placeholder="Email"
           keyboard="email"
           contenttype="email"
@@ -633,32 +616,33 @@
           submitlabel="next"
           bind:value={email}
           testid="email"
-        />
-        <SecureField
+        ></textfield>
+        <securefield
           placeholder="Password"
           contenttype="password"
           submitlabel="done"
           bind:value={password}
           testid="password"
-        />
-        <NumberField
+        ></securefield>
+        <textfield
           placeholder="Price"
           format={{ currency: "USD" }}
           submitlabel="done"
           bind:value={price}
           testid="price"
-        />
+        ></textfield>
         <txt testid="price-value" color="secondary">
           {price == null ? "No price" : `Price: ${price}`}
         </txt>
-        <TextField
+        <textfield
           placeholder="Notes, up to four lines"
           axis="vertical"
           lines={[2, 4]}
           bind:value={notes}
           testid="notes"
-        />
-        <TextEditor height={80} bind:value={journal} testid="journal" />
+        ></textfield>
+        <texteditor height={80} bind:value={journal} testid="journal"
+        ></texteditor>
         <txt testid="journal-count" font="caption" color="secondary">
           {journal.length} characters
         </txt>
@@ -685,10 +669,11 @@
         >
           <txt>{cappedGuests} guests, up to 4</txt>
         </stepper>
-      </DisclosureGroup>
+      </disclosuregroup>
 
-      <DisclosureGroup title="Pickers and menus" bind:expanded={showsPickers}>
-        <MultiPicker
+      <disclosuregroup title="Pickers and menus" bind:expanded={showsPickers}>
+        <picker
+          multiple
           label="Toppings"
           variant="navigation"
           bind:value={toppings}
@@ -697,15 +682,15 @@
           <choice value="olives">Olives</choice>
           <choice value="peppers">Peppers</choice>
           <choice value="mushrooms">Mushrooms</choice>
-        </MultiPicker>
-        <MultiPicker label="Sides" variant="menu" bind:value={sides}>
+        </picker>
+        <picker multiple label="Sides" variant="menu" bind:value={sides}>
           <choice value="fries">Fries</choice>
           <choice value="salad">Salad</choice>
           <choice value="soup">Soup</choice>
-        </MultiPicker>
-        <ColorPicker bind:value={highlight} supportsopacity={false}>
+        </picker>
+        <colorpicker bind:value={highlight} supportsopacity={false}>
           <labelview title="Highlight color" symbol="paintpalette" />
-        </ColorPicker>
+        </colorpicker>
         <hstack spacing={8}>
           <circleshape fill={highlight} width={20} height={20} />
           <txt testid="highlight" font="caption" color="secondary"
@@ -768,9 +753,9 @@
         <txt testid="last-action" font="caption" color="secondary">
           {lastAction == null ? "No action yet" : `Last action: ${lastAction}`}
         </txt>
-        <MultiDatePicker bind:value={deliveryDays}>
+        <multidatepicker bind:value={deliveryDays}>
           <txt>Delivery days</txt>
-        </MultiDatePicker>
+        </multidatepicker>
         <txt testid="delivery-days" font="caption" color="secondary">
           {deliveryDays.length}
           {deliveryDays.length === 1 ? "day" : "days"} picked
@@ -782,22 +767,22 @@
         >
           <btn variant="bordered">Browse items</btn>
         </contentunavailableview>
-      </DisclosureGroup>
+      </disclosuregroup>
 
-      <DisclosureGroup title="Presentations" bind:expanded={showsPresentations}>
+      <disclosuregroup title="Presentations" bind:expanded={showsPresentations}>
         <btn onclick={() => (showsCover = true)}>Show a full-screen cover</btn>
         <btn onclick={() => (showsPopover = true)}>
           Show a popover
-          <Popover bind:presented={showsPopover} adaptation="popover">
+          <popover bind:presented={showsPopover} adaptation="popover">
             <txt padding width={260}>
               Popovers point at the button that opened them.
             </txt>
-          </Popover>
+          </popover>
         </btn>
         <btn onclick={() => (showsInspector = true)}>Show the inspector</btn>
         <btn role="destructive" onclick={() => (confirmsDeletion = true)}>
           Delete all photos
-          <ConfirmationDialog
+          <confirmationdialog
             bind:presented={confirmsDeletion}
             title="Delete all photos?"
             titlevisibility="visible"
@@ -806,14 +791,14 @@
             <btn role="destructive" onclick={() => (deleted = true)}>Delete</btn
             >
             <btn role="cancel">Cancel</btn>
-          </ConfirmationDialog>
+          </confirmationdialog>
         </btn>
         {#if deleted}
           <txt font="caption" color="secondary">Photos deleted</txt>
         {/if}
         <btn onclick={() => (showsShortSheet = true)}>Show a short sheet</btn>
 
-        <FullScreenCover bind:presented={showsCover}>
+        <fullscreencover bind:presented={showsCover}>
           <vstack spacing={16} padding>
             <sfsymbol name="rectangle.inset.filled" font="largeTitle" />
             <txt font="title2" weight="semibold">A full-screen cover</txt>
@@ -824,8 +809,8 @@
               Close
             </btn>
           </vstack>
-        </FullScreenCover>
-        <Sheet
+        </fullscreencover>
+        <sheet
           bind:presented={showsShortSheet}
           detents={[{ fraction: 0.25 }, "medium"]}
           dragindicator="visible"
@@ -835,10 +820,10 @@
             Drag the handle to resize this sheet. You can still use the list
             behind it.
           </txt>
-        </Sheet>
-      </DisclosureGroup>
+        </sheet>
+      </disclosuregroup>
 
-      <DisclosureGroup title="Navigation" bind:expanded={showsNavigation}>
+      <disclosuregroup title="Navigation" bind:expanded={showsNavigation}>
         <btn onclick={() => (showsToolbars = true)}>
           Open a screen with toolbars
         </btn>
@@ -851,11 +836,11 @@
         <btn onclick={() => (longList = "lazyvstack")}>
           Open 10,000 rows in a lazy stack
         </btn>
-        <FullScreenCover bind:presented={showsMail}>
+        <fullscreencover bind:presented={showsMail}>
           <Mail onclose={() => (showsMail = false)} />
-        </FullScreenCover>
+        </fullscreencover>
         <txt font="caption" color="secondary">Swipe between pages</txt>
-        <TabView
+        <tabview
           bind:selection={slide}
           variant="page"
           indexdisplay="visible"
@@ -872,10 +857,10 @@
               </zstack>
             </tab>
           {/each}
-        </TabView>
-      </DisclosureGroup>
+        </tabview>
+      </disclosuregroup>
 
-      <DisclosureGroup title="Accessibility" bind:expanded={showsAccessibility}>
+      <disclosuregroup title="Accessibility" bind:expanded={showsAccessibility}>
         <hstack
           spacing={4}
           testid="rating"
@@ -920,9 +905,9 @@
             <btn variant="bordered" testid="grouped-second">Second</btn>
           </hstack>
         </vstack>
-      </DisclosureGroup>
+      </disclosuregroup>
 
-      <DisclosureGroup title="Environment" bind:expanded={showsEnvironment}>
+      <disclosuregroup title="Environment" bind:expanded={showsEnvironment}>
         <vstack
           colorscheme="dark"
           background="secondarySystemBackground"
@@ -972,9 +957,9 @@
         >
           Tap for a success haptic
         </btn>
-      </DisclosureGroup>
+      </disclosuregroup>
 
-      <DisclosureGroup title="Gestures" bind:expanded={showsGestures}>
+      <disclosuregroup title="Gestures" bind:expanded={showsGestures}>
         <zstack
           testid="gesture-card"
           height={120}
@@ -1029,9 +1014,9 @@
         <txt font="caption" color="secondary" testid="last-gesture"
           >Last gesture: {lastGesture}</txt
         >
-      </DisclosureGroup>
+      </disclosuregroup>
 
-      <DisclosureGroup title="Lifecycle" bind:expanded={showsLifecycle}>
+      <disclosuregroup title="Lifecycle" bind:expanded={showsLifecycle}>
         <toggle checked={showsTicker} onchange={(next) => (showsTicker = next)}
           >Show the ticker</toggle
         >
@@ -1043,9 +1028,9 @@
         <txt font="caption" color="secondary" testid="ticker-status"
           >{tickerStatus}</txt
         >
-      </DisclosureGroup>
+      </disclosuregroup>
 
-      <DisclosureGroup title="Native" bind:expanded={showsNative}>
+      <disclosuregroup title="Native" bind:expanded={showsNative}>
         <mapview
           testid="map"
           latitude={place.latitude}
@@ -1080,10 +1065,10 @@
             >{savedNote}</txt
           >
         {/if}
-      </DisclosureGroup>
+      </disclosuregroup>
     </list>
 
-    <Inspector
+    <inspector
       bind:presented={showsInspector}
       detents={["medium", "large"]}
       dragindicator="visible"
@@ -1094,8 +1079,8 @@
           On iPad, this opens as a column beside the content.
         </txt>
       </vstack>
-    </Inspector>
-    <Sheet detents={["medium", "large"]} bind:presented={showSheet}>
+    </inspector>
+    <sheet detents={["medium", "large"]} bind:presented={showSheet}>
       <vstack spacing={16} padding>
         <sfsymbol name="sparkles" font="largeTitle" color="accent" />
         <txt font="title2" weight="semibold">Hello from a sheet</txt>
@@ -1124,7 +1109,7 @@
           Done
         </btn>
       </vstack>
-    </Sheet>
+    </sheet>
   </screen>
 
   {#if showsToolbars}
@@ -1142,10 +1127,10 @@
           Toolbar items sit in the navigation bar, the bottom bar, and the More
           menu.
         </txt>
-        <Toggle bind:checked={hidesNavBar}>Hide the navigation bar</Toggle>
-        <Toggle bind:checked={hidesTabBar}>Hide the tab bar</Toggle>
-        <Toggle bind:checked={hidesBackButton}>Hide the back button</Toggle>
-        <Toggle bind:checked={colorsNavBar}>Color the navigation bar</Toggle>
+        <toggle bind:checked={hidesNavBar}>Hide the navigation bar</toggle>
+        <toggle bind:checked={hidesTabBar}>Hide the tab bar</toggle>
+        <toggle bind:checked={hidesBackButton}>Hide the back button</toggle>
+        <toggle bind:checked={colorsNavBar}>Color the navigation bar</toggle>
         <txt testid="bar-action" font="caption" color="secondary">
           {barAction == null ? "No action yet" : `Last action: ${barAction}`}
         </txt>

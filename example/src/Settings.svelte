@@ -1,12 +1,5 @@
 <script lang="ts">
   import { ref } from "swiftui-svelte";
-  import {
-    DatePicker,
-    Picker,
-    Slider,
-    Stepper,
-    Toggle,
-  } from "swiftui-svelte/components";
   import { env } from "swiftui-svelte/env";
   import { language } from "./language.svelte";
   import { m } from "./paraglide/messages.js";
@@ -47,7 +40,7 @@
   <screen title={m.settings_title()}>
     <formview tint={accent} {@attach form}>
       <sectionview header={m.language_header()} footer={m.language_footer()}>
-        <Picker
+        <picker
           label={m.language_label()}
           variant="menu"
           bind:value={
@@ -60,11 +53,11 @@
           <choice value="system">{m.language_system()}</choice>
           <choice value="en">English</choice>
           <choice value="ar">العربية</choice>
-        </Picker>
+        </picker>
       </sectionview>
 
       <sectionview header={m.accent_header()}>
-        <Picker
+        <picker
           label={m.accent_header()}
           variant="segmented"
           bind:value={
@@ -77,47 +70,47 @@
           <choice value="orange">{m.accent_orange()}</choice>
           <choice value="green">{m.accent_green()}</choice>
           <choice value="pink">{m.accent_pink()}</choice>
-        </Picker>
+        </picker>
       </sectionview>
 
       <sectionview header={m.goal_header()} footer={m.goal_footer()}>
-        <Stepper bind:value={goal} min={1} max={20}>
+        <stepper bind:value={goal} min={1} max={20}>
           <txt>{m.goal_count({ count: goal })}</txt>
-        </Stepper>
+        </stepper>
         <progressview value={done} max={goal}>
           <txt>{m.goal_progress({ done: Math.min(done, goal), goal })}</txt>
         </progressview>
       </sectionview>
 
       <sectionview header={m.reminders_header()}>
-        <Toggle bind:checked={reminds}>
+        <toggle bind:checked={reminds}>
           <txt>{m.remind_me()}</txt>
-        </Toggle>
+        </toggle>
         {#if reminds}
-          <DatePicker components="time" bind:value={reminderTime}>
+          <datepicker components="time" bind:value={reminderTime}>
             <txt>{m.time()}</txt>
-          </DatePicker>
-          <Picker label={m.repeat()} variant="menu" bind:value={repeat}>
+          </datepicker>
+          <picker label={m.repeat()} variant="menu" bind:value={repeat}>
             <choice value="daily">{m.repeat_daily()}</choice>
             <choice value="weekdays">{m.repeat_weekdays()}</choice>
             <choice value="weekends">{m.repeat_weekends()}</choice>
-          </Picker>
+          </picker>
         {/if}
       </sectionview>
 
       <sectionview header={m.sound_header()}>
         <hstack spacing={12}>
           <sfsymbol name="speaker.fill" color="secondary" />
-          <Slider bind:value={volume}>
+          <slider bind:value={volume}>
             <txt>{m.volume()}</txt>
-          </Slider>
+          </slider>
           <sfsymbol name="speaker.wave.3.fill" color="secondary" />
         </hstack>
-        <Picker label={m.tone()} variant="navigation" bind:value={tone}>
+        <picker label={m.tone()} variant="navigation" bind:value={tone}>
           <choice value="chime" symbol="bell">{m.tone_chime()}</choice>
           <choice value="glass" symbol="wineglass">{m.tone_glass()}</choice>
           <choice value="pulse" symbol="waveform">{m.tone_pulse()}</choice>
-        </Picker>
+        </picker>
       </sectionview>
 
       <sectionview footer={m.device_footer()}>

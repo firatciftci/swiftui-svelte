@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { NavSplitView } from "swiftui-svelte/components";
-
   const { onclose }: { onclose: () => void } = $props();
 
   const mailboxes = [
@@ -60,7 +58,7 @@
   );
 </script>
 
-<NavSplitView
+<navsplitview
   testid="mail"
   variant="balanced"
   bind:visibility
@@ -122,4 +120,4 @@
       </scrollview>
     {/if}
   </screen>
-</NavSplitView>
+</navsplitview>

@@ -2,7 +2,6 @@
   import SuperDebug, { defaults, superForm } from "sveltekit-superforms";
   import { zod } from "sveltekit-superforms/adapters/zod4";
   import { z } from "zod";
-  import { TextField } from "swiftui-svelte/components";
 
   const schema = z.object({
     name: z.string().min(2, "Enter at least 2 characters."),
@@ -24,19 +23,19 @@
 
 <formview>
   <sectionview>
-    <TextField
+    <textfield
       placeholder="Name"
       bind:value={$form.name}
       testid="superforms-name"
-    />
+    ></textfield>
     {#if $errors.name}
       <txt color="red" font="footnote">{$errors.name[0]}</txt>
     {/if}
-    <TextField
+    <textfield
       placeholder="Email"
       bind:value={$form.email}
       testid="superforms-email"
-    />
+    ></textfield>
     {#if $errors.email}
       <txt color="red" font="footnote">{$errors.email[0]}</txt>
     {/if}

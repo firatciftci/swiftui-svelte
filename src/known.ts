@@ -1321,3 +1321,46 @@ export const elementValues: Readonly<
     order: ["automatic", "fixed", "priority"],
   },
 };
+
+export const bindings: Readonly<
+  Record<
+    string,
+    Readonly<Record<string, Readonly<Record<string, boolean | null>>>>
+  >
+> = {
+  navsplitview: {
+    visibility: { visibilitychange: null },
+    compactcolumn: { compactcolumnchange: null },
+  },
+  sheet: { presented: { dismiss: false } },
+  fullscreencover: { presented: { dismiss: false } },
+  popover: { presented: { dismiss: false } },
+  inspector: { presented: { dismiss: false } },
+  alert: { presented: { dismiss: false } },
+  confirmationdialog: { presented: { dismiss: false } },
+  searchable: {
+    value: { input: null },
+    presented: { presentedchange: null },
+    tokens: { tokenschange: null },
+    selectedscope: { scopechange: null },
+  },
+  tabview: { selection: { change: null } },
+  disclosuregroup: { expanded: { toggle: null } },
+  list: {
+    selection: { selectionchange: null },
+    editing: { editingchange: null },
+  },
+  textfield: { focused: { focus: true, blur: false }, value: { input: null } },
+  securefield: {
+    focused: { focus: true, blur: false },
+    value: { input: null },
+  },
+  texteditor: { focused: { focus: true, blur: false }, value: { input: null } },
+  toggle: { checked: { change: null } },
+  picker: { value: { change: null } },
+  slider: { value: { input: null, change: null } },
+  stepper: { value: { change: null } },
+  datepicker: { value: { change: null } },
+  multidatepicker: { value: { change: null } },
+  colorpicker: { value: { change: null } },
+};

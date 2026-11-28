@@ -1,6 +1,5 @@
 <script lang="ts">
   import { matchURL, onOpenURL, restorable } from "swiftui-svelte/app";
-  import { TabView } from "swiftui-svelte/components";
   import { Router } from "swiftui-svelte/kit";
   import Catalog from "./Catalog.svelte";
   import { language } from "./language.svelte";
@@ -25,7 +24,7 @@
   );
 </script>
 
-<TabView
+<tabview
   bind:selection={tab.value}
   variant="sidebarAdaptable"
   lang={language.locale}
@@ -45,4 +44,4 @@
   <tab title={m.tab_settings()} symbol="gearshape" value="settings">
     <Settings />
   </tab>
-</TabView>
+</tabview>

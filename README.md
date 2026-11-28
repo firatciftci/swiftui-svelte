@@ -51,21 +51,12 @@
   <screen title="To-dos">
     <list>
       <hstack>
-        <textfield
-          placeholder="New to-do"
-          value={draft}
-          oninput={(value) => (draft = value)}
-          onsubmit={add}
-        />
+        <textfield placeholder="New to-do" bind:value={draft} onsubmit={add}
+        ></textfield>
         <btn variant="prominent" onclick={add}>Add</btn>
       </hstack>
       {#each todos as todo, index (index)}
-        <toggle
-          checked={todo.done}
-          onchange={(checked) => (todo.done = checked)}
-        >
-          {todo.title}
-        </toggle>
+        <toggle bind:checked={todo.done}>{todo.title}</toggle>
       {/each}
     </list>
   </screen>
@@ -116,7 +107,7 @@ To add swiftui-svelte to an app you already have, follow [Getting started](docs/
 
 - [Getting started](docs/getting-started.md): create an app from the template, or add swiftui-svelte to an app you already have.
 - [Element reference](docs/reference.md): every element and modifier, with the type of each attribute and an example.
-- [Elements](docs/elements.md): how the elements behave, from rich text, colors, and shapes to bindable components, refs and focus, transitions, presentations, and accessibility.
+- [Elements](docs/elements.md): how the elements behave, from rich text, colors, and shapes to bindings, refs and focus, transitions, presentations, and accessibility.
 - [Navigation](docs/navigation.md): navigation stacks and search.
 - [Forms](docs/forms.md): settings screens and sign-up forms, with text fields, keyboards, focus, and validation.
 - [Loading data](docs/loading-data.md): requests with loading and error states, pull to refresh, paging, saved data, and WebSockets.
@@ -151,7 +142,6 @@ flowchart LR
 
 ## Known gaps
 
-- **No `bind:` on elements.** `bind:` works on the components in `swiftui-svelte/components`, but Svelte doesn't allow it on elements in custom renderer components, so elements are controlled: pass `value` and update it in `oninput`. The control always ends up showing your state. If the handler trims the text, rejects a character, or ignores a toggle, the native control changes back to match, so you can use `oninput={(value) => (name = value.slice(0, 12))}` as a length limit. Update the state synchronously in the handler, because the control reverts to whatever the state holds once the handler returns. A `textfield` with no `value` keeps whatever the user types.
 - **`checked` arrives as a string.** Svelte sends `checked` as `""` or removes it, the way it handles HTML boolean attributes, instead of passing the boolean through ([sveltejs/svelte#19435](https://github.com/sveltejs/svelte/issues/19435)). The host accepts both that and a real boolean, in case [#19437](https://github.com/sveltejs/svelte/pull/19437) is merged.
 - **Large lists take a few frames.** Svelte's work happens off the main thread, but SwiftUI still needs several frames to lay out 1,000 new rows.
 - **Slow keyed reverses.** In Svelte 5.59, reversing a keyed `{#each}` takes time proportional to the square of its length ([sveltejs/svelte#19439](https://github.com/sveltejs/svelte/issues/19439)). With the fix in [#19440](https://github.com/sveltejs/svelte/pull/19440), reversing 1,000 rows on the iPhone takes about 21ms in Svelte's part, down from 122ms, and the longest frame falls from about 140ms to about 70ms.

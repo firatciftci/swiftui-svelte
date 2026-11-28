@@ -2,7 +2,6 @@
   import { untrack } from "svelte";
   import { root } from "virtual:swiftui-svelte/routes";
   import type { AnimationOptions } from "../elements.ts";
-  import Sheet from "../components/Sheet.svelte";
   import { router, start } from "./client.svelte.ts";
   import EntryView from "./EntryView.svelte";
 
@@ -33,7 +32,7 @@
 
 {#snippet sheet()}
   {#if router.sheet != null}
-    <Sheet presented ondismiss={() => router.dismiss()}>
+    <sheet ondismiss={() => router.dismiss()}>
       <navstack>
         <screen
           title={router.sheet.screen.title}
@@ -43,7 +42,7 @@
           <EntryView entry={router.sheet} />
         </screen>
       </navstack>
-    </Sheet>
+    </sheet>
   {/if}
 {/snippet}
 

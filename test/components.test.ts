@@ -1,5 +1,7 @@
 import { flushSync } from "svelte";
+import { compile } from "svelte/compiler";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { rewriteBindings, swiftuiPreprocess } from "swiftui-svelte/preprocess";
 import {
   byTestId,
   dispatch,
@@ -36,7 +38,7 @@ afterEach(() => {
   unmount = undefined;
 });
 
-describe("bindable components", () => {
+describe("bind: on elements", () => {
   it("bind values that the native controls change", async () => {
     await update(() => edit(byTestId("name"), "input", "value", "Ada"));
     await update(() => edit(byTestId("on"), "change", "checked", true));
@@ -110,7 +112,7 @@ describe("bindable components", () => {
     expect(byTestId("tabs")?.attributes.get("selection")).toBe("home");
     expect(byTestId("price")?.attributes.get("value")).toBe(4.5);
     expect(byTestId("toppings")?.attributes.get("value")).toEqual(["cheese"]);
-    expect(byTestId("toppings")?.attributes.get("multiple")).toBe(true);
+    expect(byTestId("toppings")?.attributes.get("multiple")).toBe("");
     expect(byTestId("days")?.attributes.get("value")).toEqual([]);
     expect(byTestId("color")?.attributes.get("value")).toBe("#FF0000");
     expect(byTestId("split")?.attributes.get("visibility")).toBe("all");
@@ -144,6 +146,25 @@ describe("bindable components", () => {
     expect(state().submitted).toBe(1);
   });
 
+  it("update the bound value before the element's own handlers run", async () => {
+    await update(() => edit(byTestId("name"), "input", "value", "Grace"));
+    expect(state().echoed).toBe("Grace");
+  });
+
+  it("bind focus both ways", async () => {
+    const field = byTestId("name");
+    expect(field?.attributes.get("focused")).toBe(false);
+    await update(() => dispatch(field, "focus"));
+    expect(state().isNameFocused).toBe(true);
+    expect(field?.attributes.get("focused")).toBe(true);
+    await update(() => dispatch(byTestId("blur"), "click"));
+    expect(state().isNameFocused).toBe(false);
+    expect(field?.attributes.get("focused")).toBe(false);
+    await update(() => dispatch(field, "focus"));
+    await update(() => dispatch(field, "blur"));
+    expect(state().isNameFocused).toBe(false);
+  });
+
   it("present and dismiss every presentation through bound flags", async () => {
     const names = [
       "sheet",
@@ -175,5 +196,87 @@ describe("bindable components", () => {
       isInspectorPresented: false,
       isDialogPresented: false,
     });
+  });
+});
+
+function compiles(source: string): void {
+  compile(source, {
+    filename: "A.svelte",
+    experimental: { customRenderer: "swiftui-svelte/renderer" },
+  });
+}
+
+describe("the bind: preprocess", () => {
+  it("rewrites bindings into a value and an attachment", () => {
+    const rewritten = rewriteBindings(
+      '<script lang="ts">\n  let name = $state("");\n</script>\n\n<textfield bind:value={name}></textfield>\n',
+      "A.svelte",
+    );
+    expect(rewritten?.code).toBe(
+      '<script lang="ts">import { bind as __swiftuiBind } from "swiftui-svelte/renderer";\n  let name = $state("");\n</script>\n\n<textfield value={name} {@attach __swiftuiBind("value", (__swiftuiValue) => {name = __swiftuiValue;})}></textfield>\n',
+    );
+  });
+
+  it("adds a script, supports getter and setter pairs, and gates presentations", () => {
+    const code =
+      rewriteBindings(
+        "<textfield bind:value={() => text, (next) => (text = next.trim())}></textfield>\n<sheet bind:presented={open}><txt>Hi</txt></sheet>",
+        "A.svelte",
+      )?.code ?? "";
+    expect(code).toContain(
+      '<script>import { bind as __swiftuiBind } from "swiftui-svelte/renderer";</script>',
+    );
+    expect(code).toContain(
+      '<textfield value={(() => text)()} {@attach __swiftuiBind("value", ((next) => (text = next.trim())))}></textfield>',
+    );
+    expect(code).toContain(
+      '{#if open}<sheet {@attach __swiftuiBind("presented", (__swiftuiValue) => {open = __swiftuiValue;})}><txt>Hi</txt></sheet>{/if}',
+    );
+    expect(() => {
+      compiles(code);
+    }).not.toThrow();
+  });
+
+  it("returns a source map for files it leaves alone", async () => {
+    const result = await swiftuiPreprocess().markup?.({
+      content: "<vstack></vstack>",
+      filename: "A.svelte",
+    });
+    expect(result).toMatchObject({
+      code: "<vstack></vstack>",
+      map: { sources: ["A.svelte"] },
+    });
+  });
+
+  it("leaves components and files without element bindings alone", () => {
+    expect(
+      rewriteBindings("<Field bind:value={name} />", "A.svelte"),
+    ).toBeNull();
+    expect(rewriteBindings("<txt>bind:value</txt>", "A.svelte")).toBeNull();
+  });
+
+  it("rejects bindings that the element doesn't support", () => {
+    expect(() =>
+      rewriteBindings("<toggle bind:value={on}></toggle>", "A.svelte"),
+    ).toThrow("A.svelte:1:9: <toggle> supports bind:checked, not bind:value.");
+    expect(() =>
+      rewriteBindings("<textfield bind:checked={on}></textfield>", "A.svelte"),
+    ).toThrow(
+      "<textfield> supports bind:focused or bind:value, not bind:checked.",
+    );
+    expect(() =>
+      rewriteBindings("<vstack bind:spacing={gap}></vstack>", "A.svelte"),
+    ).toThrow("<vstack> has no bindable attributes");
+    expect(() =>
+      rewriteBindings("<vstack bind:this={stack}></vstack>", "A.svelte"),
+    ).toThrow("Use ref()");
+    expect(() =>
+      rewriteBindings(
+        "<textfield bind:value={name + 1}></textfield>",
+        "A.svelte",
+      ),
+    ).toThrow(
+      "bind:value takes a variable, a property, or a getter and a setter",
+    );
   });
 });

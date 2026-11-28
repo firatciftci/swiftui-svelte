@@ -7,7 +7,6 @@ A form in swiftui-svelte is a `formview`, the grouped look of the Settings app, 
 ```svelte
 <script lang="ts">
   import { ref } from "swiftui-svelte";
-  import { Picker, TextField, Toggle } from "swiftui-svelte/components";
 
   let name = $state("");
   let email = $state("");
@@ -23,14 +22,14 @@ A form in swiftui-svelte is a `formview`, the grouped look of the Settings app, 
   <screen title="Sign up">
     <formview>
       <sectionview header="About you">
-        <TextField
+        <textfield
           placeholder="Name"
           contenttype="name"
           submitlabel="next"
           bind:value={name}
           onsubmit={() => emailField.focus()}
-        />
-        <TextField
+        ></textfield>
+        <textfield
           {@attach emailField}
           placeholder="Email"
           keyboard="email"
@@ -39,14 +38,14 @@ A form in swiftui-svelte is a `formview`, the grouped look of the Settings app, 
           autocorrect={false}
           submitlabel="done"
           bind:value={email}
-        />
+        ></textfield>
       </sectionview>
       <sectionview header="Plan" footer="You can change your plan at any time.">
-        <Picker label="Plan" bind:value={plan}>
+        <picker label="Plan" bind:value={plan}>
           <choice value="free">Free</choice>
           <choice value="pro">Pro</choice>
-        </Picker>
-        <Toggle bind:checked={newsletter}>Send me the newsletter</Toggle>
+        </picker>
+        <toggle bind:checked={newsletter}>Send me the newsletter</toggle>
       </sectionview>
       <sectionview>
         <btn disabled={!valid} onclick={() => (submitted = true)}
@@ -65,7 +64,9 @@ A form in swiftui-svelte is a `formview`, the grouped look of the Settings app, 
 
 ## Binding values
 
-Svelte doesn't allow `bind:` on elements in custom renderer components, so each element is controlled: it shows `value` or `checked`, and it reports changes through `oninput` or `onchange`. The components in `swiftui-svelte/components` wrap the controls with bindable props, so `<TextField bind:value={name} />` works as it would on the web. Use elements when you want to change a value before it reaches your state, and components when you just want the value. [Elements](elements.md#bindable-components) lists the components.
+`bind:` works on elements, as it does on the web: `<textfield bind:value={name}></textfield>` keeps `name` in sync with the field, and `<toggle bind:checked={on}></toggle>` keeps `on` in sync with the toggle. It needs `swiftuiPreprocess()` in `svelte.config.js`, as in [Getting started](getting-started.md), which rewrites each `bind:` into the attribute and a handler for the event that changes it. [Elements](elements.md#binding-values) lists what each element can bind.
+
+Elements are controlled. A control shows the value from your state, and when the user changes it, the element reports the change through its event, such as `oninput` or `onchange`. If your state ends up different from what the user entered, the control changes back to match. To change a value before it reaches your state, use a function binding: `bind:value={() => code, (value) => (code = value.replaceAll(/\D/g, ""))}` keeps only the digits, and the field never shows the rejected characters. Without `bind:`, pass `value` and update your state in `oninput`, which works the same way. Update the state synchronously in the handler, because the control reverts to whatever the state holds once the handler returns. A `textfield` with no `value` keeps whatever the user types.
 
 ## Text fields and keyboards
 
@@ -79,11 +80,11 @@ Svelte doesn't allow `bind:` on elements in custom renderer components, so each 
 
 ## Numbers and dates
 
-A `textfield` with a `format` edits a number: `format="integer"`, `format="percent"`, or `format={{ currency: "EUR" }}`. Its value is a number, or `null` when the field is empty, and it changes when the user presses Return or leaves the field. The `NumberField` component binds it. A `stepper` and a `slider` edit numbers with buttons and a track, and a `datepicker` picks a date, a time, or both.
+A `textfield` with a `format` edits a number: `format="integer"`, `format="percent"`, or `format={{ currency: "EUR" }}`. Its value is a number, or `null` when the field is empty, and it changes when the user presses Return or leaves the field. `bind:value` works on it as on any field. A `stepper` and a `slider` edit numbers with buttons and a track, and a `datepicker` picks a date, a time, or both.
 
 ## Moving focus
 
-`ref()` gives you an element's methods, so `field.focus()` moves the cursor to a field and `field.blur()` hides the keyboard. Calling `focus()` in the previous field's `onsubmit`, as in the form above, lets the user move from field to field with the Return key. The `TextField` component also has a bindable `focused` prop for when you'd rather keep focus in your state.
+`ref()` gives you an element's methods, so `field.focus()` moves the cursor to a field and `field.blur()` hides the keyboard. Calling `focus()` in the previous field's `onsubmit`, as in the form above, lets the user move from field to field with the Return key. To track focus in your state instead, use `bind:focused`: it becomes true when the field gains focus and false when it loses it, and setting it moves focus to the field or away from it.
 
 To add a Done button above the keyboard, put a `toolbar` with `placement="keyboard"` in the screen. To let the user hide the keyboard by scrolling, set `scrolldismisseskeyboard="interactively"` on the `formview`.
 

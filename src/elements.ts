@@ -341,6 +341,8 @@ type ListSelection =
       selection?: string | number | null;
       /** Runs when the selection changes, with the selected row's `tag`, or `null`. */
       onselectionchange?: (selection: string | number | null) => void;
+      /** Keeps your state in sync with `selection`, in both directions. @bind selectionchange */
+      "bind:selection"?: string | number | null;
     }
   | {
       /** Set to `true` to let the user select several rows. */
@@ -349,6 +351,8 @@ type ListSelection =
       selection?: Array<string | number>;
       /** Runs when the selection changes, with the array of selected `tag`s. */
       onselectionchange?: (selection: Array<string | number>) => void;
+      /** Keeps your state in sync with `selection`, in both directions. @bind selectionchange */
+      "bind:selection"?: Array<string | number>;
     };
 type Inset = number | boolean;
 type Insets =
@@ -397,8 +401,10 @@ type TextInput = Modifiers & {
   placeholder?: string;
   /** The color of the placeholder text, such as a named color or a CSS color. Without it, the placeholder uses the system's secondary color. */
   placeholdercolor?: ShapeStyle;
-  /** Whether the field has keyboard focus. Use `bind:focused` with the `TextField` component to bind it. */
+  /** Whether the field has keyboard focus. */
   focused?: boolean;
+  /** Keeps your state in sync with `focused`, in both directions. @bind focus=true blur=false */
+  "bind:focused"?: boolean;
   /** The keyboard to show, such as `email`, `url`, `number`, `decimal`, or `phone`. @platform ios */
   keyboard?:
     | "default"
@@ -464,6 +470,8 @@ type TextInput = Modifiers & {
 type TextValue = {
   /** The text in the field. Leave it out to let the field keep whatever the user types. */
   value?: string;
+  /** Keeps your state in sync with `value`, in both directions. @bind input */
+  "bind:value"?: string;
   /** Milliseconds to wait after the user stops typing before `oninput` runs. Defaults to 0, which runs it on every keystroke. */
   debounce?: number;
   /** Runs with the new text on each keystroke, or after the `debounce` delay. */
@@ -542,6 +550,8 @@ type PresentationOptions = {
     | { glass?: "regular" | "clear" };
   /** Runs when the user dismisses the presentation, so you can update your state. */
   ondismiss?: () => void;
+  /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind dismiss=false */
+  "bind:presented"?: boolean;
 };
 type FieldVariant = "automatic" | "plain" | "roundedBorder";
 /** How a number field shows its value: `number`, `integer`, `percent`, or `{ currency }` with an ISO currency code. */
@@ -987,10 +997,14 @@ declare module "svelte/elements" {
       visibility?: SplitVisibility;
       /** Runs when SwiftUI or the user changes the column visibility, with the new value. */
       onvisibilitychange?: (visibility: SplitVisibility) => void;
+      /** Keeps your state in sync with `visibility`, in both directions. @bind visibilitychange */
+      "bind:visibility"?: SplitVisibility;
       /** The column that shows on iPhone, where the columns collapse into a stack: `sidebar`, `content`, or `detail`. @platform ios */
       compactcolumn?: SplitColumn;
       /** Runs when the user goes back to another column on iPhone, with the column they went back to. */
       oncompactcolumnchange?: (column: SplitColumn) => void;
+      /** Keeps your state in sync with `compactcolumn`, in both directions. @bind compactcolumnchange */
+      "bind:compactcolumn"?: SplitColumn;
       /** The split view style: `automatic`, `balanced`, or `prominentDetail`. */
       variant?: "automatic" | "balanced" | "prominentDetail";
     };
@@ -1023,6 +1037,8 @@ declare module "svelte/elements" {
       dismissible?: boolean;
       /** Runs when the cover is dismissed, so you can update your state. */
       ondismiss?: () => void;
+      /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind dismiss=false */
+      "bind:presented"?: boolean;
     };
     /** A `.popover` anchored to the element it's inside, such as a `btn`. */
     popover: Modifiers &
@@ -1049,6 +1065,8 @@ declare module "svelte/elements" {
       title: string;
       /** Runs when the alert is dismissed, so you can update your state. */
       ondismiss?: () => void;
+      /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind dismiss=false */
+      "bind:presented"?: boolean;
     };
     /** A `.confirmationDialog` anchored to the element it's inside, with `btn` children as its actions. */
     confirmationdialog: {
@@ -1058,6 +1076,8 @@ declare module "svelte/elements" {
       titlevisibility?: BarVisibility;
       /** Runs when the dialog is dismissed, so you can update your state. */
       ondismiss?: () => void;
+      /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind dismiss=false */
+      "bind:presented"?: boolean;
     };
     /** A `.searchable` search field, added to the navigation bar of the nearest screen. */
     searchable: {
@@ -1065,6 +1085,8 @@ declare module "svelte/elements" {
       value?: string;
       /** Runs with the new text on each change. */
       oninput?: (value: string) => void;
+      /** Keeps your state in sync with `value`, in both directions. @bind input */
+      "bind:value"?: string;
       /** Runs when the user presses Search or picks a suggestion. */
       onsubmit?: () => void;
       /** The placeholder text of the search field. */
@@ -1073,14 +1095,18 @@ declare module "svelte/elements" {
       placement?: "automatic" | "toolbar" | "sidebar" | "navigationBarDrawer";
       /** In the `navigationBarDrawer` placement, `always` keeps the field showing on iOS 26 and later. `automatic` lets it hide until the user scrolls down. */
       drawer?: "automatic" | "always";
-      /** Whether the user is searching, such as after tapping the field. Use `bind:presented` with the `Searchable` component to bind it. */
+      /** Whether the user is searching, such as after tapping the field. */
       presented?: boolean;
       /** Runs when the user starts or cancels a search, with the new `presented` value. */
       onpresentedchange?: (presented: boolean) => void;
+      /** Keeps your state in sync with `presented`, in both directions. @bind presentedchange */
+      "bind:presented"?: boolean;
       /** The tokens in the search field. */
       tokens?: Array<SearchToken>;
       /** Runs when the user adds or removes a token, with the new list of tokens. */
       ontokenschange?: (tokens: Array<SearchToken>) => void;
+      /** Keeps your state in sync with `tokens`, in both directions. @bind tokenschange */
+      "bind:tokens"?: Array<SearchToken>;
       /** Tokens the user can add, shown as suggestions. */
       suggestedtokens?: Array<SearchToken>;
       /** The scope buttons shown below the search field. */
@@ -1089,6 +1115,8 @@ declare module "svelte/elements" {
       selectedscope?: string;
       /** Runs when the user picks a scope, with the scope's value. */
       onscopechange?: (scope: string) => void;
+      /** Keeps your state in sync with `selectedscope`, in both directions. @bind scopechange */
+      "bind:selectedscope"?: string;
       /** When the scope buttons appear: `automatic`, `onTextEntry`, or `onSearchPresentation`. */
       scopeactivation?: "automatic" | "onTextEntry" | "onSearchPresentation";
       /** On iOS 26 and later, `always` collapses the search field into a toolbar button. Defaults to `automatic`, which lets the system decide. */
@@ -1112,6 +1140,8 @@ declare module "svelte/elements" {
       selection?: string | number;
       /** Runs when the user switches tabs, with the `value` of the new tab. */
       onchange?: (selection: string | number) => void;
+      /** Keeps your state in sync with `selection`, in both directions. @bind change */
+      "bind:selection"?: string | number;
       /** The tab view style: `automatic`, `page`, `sidebarAdaptable`, or `tabBarOnly`. */
       variant?: "automatic" | "page" | "sidebarAdaptable" | "tabBarOnly";
       /** Shows page dots below the tabs when `variant` is `page`: `automatic`, `visible`, or `hidden`, or a boolean. */
@@ -1293,10 +1323,12 @@ declare module "svelte/elements" {
     disclosuregroup: Modifiers & {
       /** The title of the group. Use a `label` child for a custom title. */
       title?: string;
-      /** Whether the group is expanded. Use `bind:expanded` with the `DisclosureGroup` component to bind it. */
+      /** Whether the group is expanded. */
       expanded?: boolean;
       /** Runs when the user expands or collapses the group, with the new `expanded` value. */
       ontoggle?: (expanded: boolean) => void;
+      /** Keeps your state in sync with `expanded`, in both directions. @bind toggle */
+      "bind:expanded"?: boolean;
     };
     /** A `ScrollView`: scrolls its children, vertically by default. */
     scrollview: Modifiers &
@@ -1319,10 +1351,12 @@ declare module "svelte/elements" {
           | "grouped"
           | "insetGrouped"
           | "sidebar";
-        /** Turns edit mode on or off. Use `bind:editing` with the `List` component to bind it. */
+        /** Turns edit mode on or off. */
         editing?: boolean;
         /** Runs when SwiftUI turns edit mode on or off, with the new `editing` value. */
         oneditingchange?: (editing: boolean) => void;
+        /** Keeps your state in sync with `editing`, in both directions. @bind editingchange */
+        "bind:editing"?: boolean;
         /** Shows or hides the section index along the trailing edge, for sections that have an `indexlabel`. */
         sectionindex?: BarVisibility;
       };
@@ -1508,6 +1542,8 @@ declare module "svelte/elements" {
             variant?: FieldVariant;
             /** The number in the field, or `null` when it's empty. */
             value?: number | null;
+            /** Keeps your state in sync with `value`, in both directions. @bind input */
+            "bind:value"?: number | null;
             /** Runs when the user presses Return or leaves the field, with the parsed number, or `null` if they cleared it. */
             oninput?: (value: number | null) => void;
           }
@@ -1526,12 +1562,14 @@ declare module "svelte/elements" {
       };
     /** A `Toggle`: an on-off control, drawn as a switch or a button. */
     toggle: Modifiers & {
-      /** Whether the toggle is on. Use `bind:checked` with the `Toggle` component to bind it. */
+      /** Whether the toggle is on. */
       checked?: boolean;
       /** The toggle style: `automatic`, `switch`, or `button`. `switch` always draws a switch, and `button` draws a button that stays highlighted while it's on. */
       variant?: "automatic" | "switch" | "button";
       /** Runs when the user turns the toggle on or off, with the new `checked` value. */
       onchange?: (checked: boolean) => void;
+      /** Keeps your state in sync with `checked`, in both directions. @bind change */
+      "bind:checked"?: boolean;
     };
     /** A `Form`: a screen with the grouped look of the Settings app. */
     formview: Modifiers;
@@ -1594,6 +1632,8 @@ declare module "svelte/elements" {
               | "navigation";
             /** Runs when the user picks an option, with the option's `value`. */
             onchange?: (value: string | number) => void;
+            /** Keeps your state in sync with `value`, in both directions. @bind change */
+            "bind:value"?: string | number;
           }
         | {
             /** Set it to `true` to let the user choose several options. */
@@ -1606,6 +1646,8 @@ declare module "svelte/elements" {
             variant?: "inline" | "menu" | "navigation";
             /** Runs when the selection changes, with the new array of values. */
             onchange?: (value: Array<string | number>) => void;
+            /** Keeps your state in sync with `value`, in both directions. @bind change */
+            "bind:value"?: Array<string | number>;
           }
       );
     /** One option of a `picker`: its text is the title, and its `value` is what the picker's `onchange` receives. */
@@ -1629,6 +1671,8 @@ declare module "svelte/elements" {
       oninput?: (value: number) => void;
       /** Runs when the user lets go of the slider, with the final value. */
       onchange?: (value: number) => void;
+      /** Keeps your state in sync with `value`, in both directions. @bind input change */
+      "bind:value"?: number;
     };
     /** A `Stepper`: changes a number by `step` with plus and minus buttons. */
     stepper: Modifiers & {
@@ -1642,6 +1686,8 @@ declare module "svelte/elements" {
       step?: number;
       /** Runs when the value changes, with the new value. */
       onchange?: (value: number) => void;
+      /** Keeps your state in sync with `value`, in both directions. @bind change */
+      "bind:value"?: number;
     };
     /** A `DatePicker`: lets the user pick a date, a time, or both. */
     datepicker: Modifiers & {
@@ -1657,6 +1703,8 @@ declare module "svelte/elements" {
       variant?: "automatic" | "compact" | "graphical" | "wheel";
       /** Runs when the user picks a date, with a `Date`. */
       onchange?: (value: Date) => void;
+      /** Keeps your state in sync with `value`, in both directions. @bind change */
+      "bind:value"?: Date;
     };
     /** A `ProgressView`: shows a bar filled to `value` out of `max`, or a spinner when there's no `value`. */
     progressview: Modifiers & {
@@ -1675,6 +1723,8 @@ declare module "svelte/elements" {
       max?: Date | string;
       /** Runs when the user taps a day on or off, with the new array of days. */
       onchange?: (value: Array<string>) => void;
+      /** Keeps your state in sync with `value`, in both directions. @bind change */
+      "bind:value"?: Array<string>;
     };
     /** A `ColorPicker`: lets the user pick a color. */
     colorpicker: Modifiers & {
@@ -1684,6 +1734,8 @@ declare module "svelte/elements" {
       supportsopacity?: boolean;
       /** Runs when the user picks a color, with a hex string such as `#FF9500`, or `#FF950080` when the color is partly transparent. */
       onchange?: (value: `#${string}`) => void;
+      /** Keeps your state in sync with `value`, in both directions. @bind change */
+      "bind:value"?: string;
     };
     /** A `Gauge`: shows a value between `min` and `max` on a circular or linear scale. */
     gauge: Modifiers & {

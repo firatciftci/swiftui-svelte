@@ -1,7 +1,6 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { move, ref } from "swiftui-svelte";
-  import { Searchable } from "swiftui-svelte/components";
   import { useScreen } from "swiftui-svelte/kit";
   import { addTodo, removeTodo, todos } from "../todos.svelte";
 
@@ -129,7 +128,7 @@
   </txt>
 </list>
 
-<Searchable
+<searchable
   bind:value={query}
   bind:selectedscope={filter}
   onpresentedchange={(presented) => {
@@ -143,7 +142,7 @@
     { value: "open", title: "Open" },
     { value: "done", title: "Done" },
   ]}
-/>
+></searchable>
 
 <toolbar placement="leading">
   <btn onclick={() => (editing = !editing)}>

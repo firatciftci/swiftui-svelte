@@ -22,10 +22,13 @@ Install the package alongside Svelte and Vite:
 npm install -D swiftui-svelte svelte vite @sveltejs/vite-plugin-svelte
 ```
 
-Point the Svelte compiler at the renderer in `svelte.config.js`:
+Point the Svelte compiler at the renderer in `svelte.config.js`, and add the preprocess that makes `bind:` work on elements:
 
 ```js
+import { swiftuiPreprocess } from "swiftui-svelte/preprocess";
+
 export default {
+  preprocess: [swiftuiPreprocess()],
   compilerOptions: {
     experimental: { customRenderer: "swiftui-svelte/renderer" },
   },

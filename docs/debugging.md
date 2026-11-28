@@ -51,7 +51,8 @@ The same builds also check the values of attributes that take one of a fixed set
 ## Common problems
 
 - **The screen is blank.** Check Xcode's console for an error from the bundle, and check that `app.js` is in the app target. If the bundle fails to load, throws before it mounts, or never mounts, the app shows a message in place of the view in every build.
-- **A control snaps back.** Elements are controlled, so a `textfield` shows `value` and a `toggle` shows `checked`. Update your state in `oninput` or `onchange`, or use a component from `swiftui-svelte/components` with `bind:`.
+- **"`bind:` is not compatible with `customRenderer`."** Svelte compiled a component without the swiftui-svelte preprocess. Add `preprocess: [swiftuiPreprocess()]` to `svelte.config.js`, as in [Getting started](getting-started.md).
+- **A control snaps back.** Elements are controlled, so a `textfield` shows `value` and a `toggle` shows `checked`. Use `bind:value` or `bind:checked`, or update your state in `oninput` or `onchange`.
 - **`document` or `window.location` is undefined.** There's no page, so the DOM APIs aren't there. [Web APIs](web-apis.md) lists what is, and the ESLint preset reports the globals that are missing.
 - **A list is slow to scroll.** Give each `{#each}` a key, and put long lists in a `list` or a lazy stack. [Performance](performance.md) has more.
 - **The simulator is fast but the device is slow.** Devices run JavaScriptCore without its JIT compiler. To see device-like speed in the simulator, launch the app with the JIT turned off, as [Performance](performance.md) shows.

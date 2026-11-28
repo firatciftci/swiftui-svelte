@@ -102,7 +102,7 @@ matchURL("notes/*", "sveltehost://notes/a/b"); // { "*": "a/b" }
   );
 </script>
 
-<TabView bind:selection={tab.value}>...</TabView>
+<tabview bind:selection={tab.value}>...</tabview>
 ```
 
 ## Localization

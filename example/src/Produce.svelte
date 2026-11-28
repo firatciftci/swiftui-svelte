@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { SearchToken } from "swiftui-svelte";
-  import { List, Searchable } from "swiftui-svelte/components";
 
   const kinds = [
     { id: "fruit", label: "Fruit", symbol: "basket" },
@@ -48,7 +47,7 @@
 </script>
 
 <screen title="Produce" titledisplaymode="inline">
-  <List bind:selection={picked} sectionindex="visible">
+  <list bind:selection={picked} sectionindex="visible">
     <txt color="secondary" rowseparator="hidden">
       Type a name, or pick Fruit or Vegetable to filter by kind.
     </txt>
@@ -85,8 +84,8 @@
     {#if matches.length === 0}
       <contentunavailableview variant="search" {query} />
     {/if}
-  </List>
-  <Searchable
+  </list>
+  <searchable
     bind:value={query}
     bind:tokens
     bind:presented={searching}
@@ -110,5 +109,5 @@
         completion={item.name}
       />
     {/each}
-  </Searchable>
+  </searchable>
 </screen>

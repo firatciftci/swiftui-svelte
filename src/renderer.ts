@@ -18,6 +18,7 @@ import {
   isMarkup,
   warnOnce,
 } from "./dev.ts";
+import { bindings } from "./known.ts";
 import { textContainers } from "./markup.ts";
 import { opcodes, protocol, version } from "./protocol.ts";
 import { attributesOf, resolveWith } from "./tailwind/runtime.ts";
@@ -629,6 +630,51 @@ function listenerIndex(
   return -1;
 }
 
+function listen(
+  element: ElementNode,
+  type: string,
+  handler: Handler,
+  isBinding: boolean,
+): void {
+  if (listenerIndex(element, type, handler) !== -1) return;
+  index(element);
+  const isFirst = listenerIndex(element, type) === -1;
+  if (element.listeners == null) element.listeners = [type, handler];
+  else if (isBinding) element.listeners.unshift(type, handler);
+  else element.listeners.push(type, handler);
+  if (isFirst && observedEvents.has(type)) updateListens(element);
+}
+
+function unlisten(element: ElementNode, type: string, handler: Handler): void {
+  const index = listenerIndex(element, type, handler);
+  if (index === -1 || element.listeners == null) return;
+  if (element.listeners.length === 2) element.listeners = null;
+  else element.listeners.splice(index, 2);
+  if (observedEvents.has(type) && listenerIndex(element, type) === -1)
+    updateListens(element);
+}
+
+export function bind(
+  attribute: string,
+  set: (value: unknown) => void,
+): (node: unknown) => () => void {
+  return (element) => {
+    if (!isElement(element)) return () => {};
+    const events = bindings[element.name]?.[attribute] ?? {};
+    const handlers: Array<[string, Handler]> = [];
+    for (const [type, constant] of Object.entries(events)) {
+      const handler: Handler = (payload) => {
+        set(constant ?? payload);
+      };
+      handlers.push([type, handler]);
+      listen(element, type, handler, true);
+    }
+    return () => {
+      for (const [type, handler] of handlers) unlisten(element, type, handler);
+    };
+  };
+}
+
 function setOwnAttribute(
   element: ElementNode,
   name: string,
@@ -967,40 +1013,22 @@ const renderer = createRenderer<{
   },
 
   addEventListener(element, type, handler: Handler) {
-    if (listenerIndex(element, type, handler) !== -1) return;
-    index(element);
-    const isFirst = listenerIndex(element, type) === -1;
-    if (element.listeners == null) element.listeners = [type, handler];
-    else element.listeners.push(type, handler);
-    if (isFirst && observedEvents.has(type)) updateListens(element);
+    listen(element, type, handler, false);
   },
   removeEventListener(element, type, handler: Handler) {
-    const index = listenerIndex(element, type, handler);
-    if (index === -1 || element.listeners == null) return;
-    if (element.listeners.length === 2) element.listeners = null;
-    else element.listeners.splice(index, 2);
-    if (observedEvents.has(type) && listenerIndex(element, type) === -1)
-      updateListens(element);
+    unlisten(element, type, handler);
   },
 });
 
-const controlledAttributes = new Map<string, Record<string, string>>([
-  ["toggle", { change: "checked" }],
-  ["tabview", { change: "selection" }],
-  ["list", { editingchange: "editing", selectionchange: "selection" }],
-  [
-    "searchable",
-    {
-      presentedchange: "presented",
-      scopechange: "selectedscope",
-      tokenschange: "tokens",
-    },
-  ],
-  [
-    "navsplitview",
-    { visibilitychange: "visibility", compactcolumnchange: "compactcolumn" },
-  ],
-]);
+const controlledAttributes = new Map<string, Record<string, string>>(
+  Object.entries(bindings).map(([element, attributes]) => {
+    const events: Record<string, string> = {};
+    for (const [attribute, bound] of Object.entries(attributes)) {
+      for (const type of Object.keys(bound)) events[type] = attribute;
+    }
+    return [element, events];
+  }),
+);
 
 const tasks = new Map<number, AbortController>();
 

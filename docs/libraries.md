@@ -10,7 +10,7 @@ swiftui-svelte runs real npm packages. It doesn't ship its own versions of them.
 2. Libraries that write markup run unchanged when the host draws their tags. That covers Markdown from mdsvex and SVG charts built with d3. The host adds tags like these only when the mapping is small and general.
 3. Component libraries that build on the DOM, such as bits-ui and shadcn-svelte, don't run, and there's no browser emulation to make them run. A component gets a native adapter only when it maps one-to-one onto a SwiftUI control, as svelte-sonner and mode-watcher do, and each adapter lists the options it doesn't support.
 
-A library also can't run if it uses `bind:` on elements, `on:` directives, or other syntax that Svelte's custom renderer doesn't compile. LayerChart is one example. Before you depend on a library, import it in a small screen and build the app. Svelte reports these errors when it compiles the library.
+A library also can't run if it uses `bind:` on HTML elements, `on:` directives, or other syntax that Svelte's custom renderer doesn't compile. LayerChart is one example. Before you depend on a library, import it in a small screen and build the app. Svelte reports these errors when it compiles the library.
 
 ## TanStack Query
 
@@ -230,13 +230,12 @@ Some SVG features don't draw: gradients, patterns, clip paths, masks, filters, m
 
 ## Superforms and zod
 
-zod runs unchanged, and the client side of [Superforms](https://superforms.rocks) runs too: `superForm`, its stores, and client validation with a schema adapter such as zod's. Use Superforms in SPA mode and bind the fields with the bindable components from `swiftui-svelte/components`:
+zod runs unchanged, and the client side of [Superforms](https://superforms.rocks) runs too: `superForm`, its stores, and client validation with a schema adapter such as zod's. Use Superforms in SPA mode and bind the fields with `bind:value`:
 
 ```svelte
 <script lang="ts">
   import { defaults, superForm } from "sveltekit-superforms";
   import { zod } from "sveltekit-superforms/adapters/zod4";
-  import { TextField } from "swiftui-svelte/components";
   import { z } from "zod";
 
   const schema = z.object({ name: z.string().min(2), email: z.email() });
@@ -253,9 +252,9 @@ zod runs unchanged, and the client side of [Superforms](https://superforms.rocks
 </script>
 
 <formview>
-  <TextField placeholder="Name" bind:value={$form.name} />
+  <textfield placeholder="Name" bind:value={$form.name}></textfield>
   {#if $errors.name}<txt color="red">{$errors.name[0]}</txt>{/if}
-  <TextField placeholder="Email" bind:value={$form.email} />
+  <textfield placeholder="Email" bind:value={$form.email}></textfield>
   {#if $errors.email}<txt color="red">{$errors.email[0]}</txt>{/if}
   <btn onclick={save}>Sign up</btn>
 </formview>

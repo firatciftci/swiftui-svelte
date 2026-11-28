@@ -1,29 +1,5 @@
 <script lang="ts">
   import type { SearchToken } from "swiftui-svelte";
-  import {
-    Alert,
-    ColorPicker,
-    ConfirmationDialog,
-    DatePicker,
-    DisclosureGroup,
-    FullScreenCover,
-    Inspector,
-    MultiDatePicker,
-    MultiPicker,
-    NavSplitView,
-    NumberField,
-    Picker,
-    Popover,
-    Searchable,
-    SecureField,
-    Sheet,
-    Slider,
-    Stepper,
-    TabView,
-    TextEditor,
-    TextField,
-    Toggle,
-  } from "swiftui-svelte/components";
 
   let name = $state("");
   let short = $state("");
@@ -57,38 +33,49 @@
   let tokens = $state<Array<SearchToken>>([{ id: 1, label: "Fruit" }]);
   let scope = $state("all");
   let searches = $state(0);
+  let isNameFocused = $state(false);
+  let echoed = $state("");
 </script>
 
-<TextField testid="name" bind:value={name} onsubmit={() => submitted++} />
-<TextField
+<textfield
+  testid="name"
+  bind:value={name}
+  bind:focused={isNameFocused}
+  oninput={() => (echoed = name)}
+  onsubmit={() => submitted++}
+></textfield>
+<btn testid="blur" onclick={() => (isNameFocused = false)}>Done</btn>
+<textfield
   testid="short"
   bind:value={() => short, (next) => (short = next.slice(0, 3))}
-/>
-<SecureField testid="password" bind:value={password} contenttype="password" />
-<TextEditor testid="notes" bind:value={notes} />
-<NumberField testid="price" bind:value={price} format={{ currency: "USD" }} />
-<MultiPicker testid="toppings" label="Toppings" bind:value={toppings}>
+></textfield>
+<securefield testid="password" bind:value={password} contenttype="password"
+></securefield>
+<texteditor testid="notes" bind:value={notes}></texteditor>
+<textfield testid="price" bind:value={price} format={{ currency: "USD" }}
+></textfield>
+<picker multiple testid="toppings" label="Toppings" bind:value={toppings}>
   <choice value="cheese">Cheese</choice>
   <choice value="olives">Olives</choice>
-</MultiPicker>
-<MultiDatePicker testid="days" bind:value={days}>Days</MultiDatePicker>
-<ColorPicker testid="color" bind:value={color}>Color</ColorPicker>
-<Toggle testid="on" bind:checked={isOn} onchange={() => changes++}>Wi-Fi</Toggle
+</picker>
+<multidatepicker testid="days" bind:value={days}>Days</multidatepicker>
+<colorpicker testid="color" bind:value={color}>Color</colorpicker>
+<toggle testid="on" bind:checked={isOn} onchange={() => changes++}>Wi-Fi</toggle
 >
-<Picker testid="flavor" bind:value={flavor}>
+<picker testid="flavor" bind:value={flavor}>
   <choice value="vanilla">Vanilla</choice>
   <choice value="mint">Mint</choice>
-</Picker>
-<Slider testid="volume" bind:value={volume} />
-<Stepper testid="count" bind:value={count} min={0} max={3}>Count</Stepper>
-<DatePicker testid="date" bind:value={date} />
-<NavSplitView testid="split" bind:visibility bind:compactcolumn={column}>
+</picker>
+<slider testid="volume" bind:value={volume}></slider>
+<stepper testid="count" bind:value={count} min={0} max={3}>Count</stepper>
+<datepicker testid="date" bind:value={date}></datepicker>
+<navsplitview testid="split" bind:visibility bind:compactcolumn={column}>
   <screen title="Sidebar" />
   <screen title="Content" />
   <screen title="Detail" />
-</NavSplitView>
+</navsplitview>
 <vstack>
-  <Searchable
+  <searchable
     bind:value={query}
     bind:presented={isSearching}
     bind:tokens
@@ -97,12 +84,12 @@
     onsubmit={() => searches++}
   >
     <txt completion="Apple">Apple</txt>
-  </Searchable>
+  </searchable>
 </vstack>
-<TabView testid="tabs" bind:selection={tab}>
+<tabview testid="tabs" bind:selection={tab}>
   <tab title="Home" value="home"><txt>Home</txt></tab>
   <tab title="Settings" value="settings"><txt>Settings</txt></tab>
-</TabView>
+</tabview>
 <btn
   testid="open"
   onclick={() => {
@@ -114,27 +101,27 @@
     isDialogPresented = true;
   }}>Open</btn
 >
-<DisclosureGroup testid="more" title="More" bind:expanded={isExpanded}>
+<disclosuregroup testid="more" title="More" bind:expanded={isExpanded}>
   <txt>Details</txt>
-</DisclosureGroup>
-<Sheet bind:presented={isSheetPresented}><txt>In a sheet</txt></Sheet>
-<Alert bind:presented={isAlertPresented} title="Saved"><btn>OK</btn></Alert>
-<FullScreenCover bind:presented={isCoverPresented}
-  ><txt>Cover</txt></FullScreenCover
+</disclosuregroup>
+<sheet bind:presented={isSheetPresented}><txt>In a sheet</txt></sheet>
+<alert bind:presented={isAlertPresented} title="Saved"><btn>OK</btn></alert>
+<fullscreencover bind:presented={isCoverPresented}
+  ><txt>Cover</txt></fullscreencover
 >
-<Popover
+<popover
   bind:presented={isPopoverPresented}
   adaptation="popover"
   detents={[{ fraction: 0.3 }, { points: 200 }]}
 >
   <txt>Popover</txt>
-</Popover>
-<Inspector bind:presented={isInspectorPresented} columnwidth={{ ideal: 300 }}>
+</popover>
+<inspector bind:presented={isInspectorPresented} columnwidth={{ ideal: 300 }}>
   <txt>Inspector</txt>
-</Inspector>
-<ConfirmationDialog bind:presented={isDialogPresented} title="Delete?">
+</inspector>
+<confirmationdialog bind:presented={isDialogPresented} title="Delete?">
   <btn role="destructive">Delete</btn>
-</ConfirmationDialog>
+</confirmationdialog>
 <txt testid="state"
   >{JSON.stringify({
     name,
@@ -167,5 +154,7 @@
     tokens,
     scope,
     searches,
+    isNameFocused,
+    echoed,
   })}</txt
 >

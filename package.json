@@ -37,11 +37,6 @@
       "types": "./dist/renderer.d.ts",
       "default": "./dist/renderer.js"
     },
-    "./components": {
-      "types": "./dist/components/index.d.ts",
-      "svelte": "./dist/components/index.js",
-      "default": "./dist/components/index.js"
-    },
     "./sonner": {
       "types": "./dist/sonner/index.d.ts",
       "svelte": "./dist/sonner/index.js",
@@ -96,6 +91,10 @@
       "types": "./dist/vite.d.ts",
       "default": "./dist/vite.js"
     },
+    "./preprocess": {
+      "types": "./dist/preprocess.d.ts",
+      "default": "./dist/preprocess.js"
+    },
     "./tailwind": {
       "types": "./dist/tailwind/vite.d.ts",
       "default": "./dist/tailwind/vite.js"
@@ -115,7 +114,7 @@
     "dev": "vite build --watch",
     "bench": "vite build --mode bench",
     "bench:jsc": "node scripts/jsc-bench.ts",
-    "package": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json && publint --strict && attw --pack --profile esm-only --exclude-entrypoints ./components ./kit ./sonner ./mode-watcher ./tailwind/theme.css",
+    "package": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json && publint --strict && attw --pack --profile esm-only --exclude-entrypoints ./kit ./sonner ./mode-watcher ./tailwind/theme.css",
     "prepack": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json",
     "ios:project": "xcodegen generate --spec example/ios/project.yml",
     "check": "pnpm run compile-paraglide && node scripts/routes.ts && svelte-check --tsconfig ./tsconfig.json",
