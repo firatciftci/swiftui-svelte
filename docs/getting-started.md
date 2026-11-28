@@ -6,9 +6,10 @@ The quickest start is a new app from the template:
 npx swiftui-svelte create my-app
 cd my-app
 npm install
-npm run build
-open ios/MyApp.xcodeproj
+npm run ios
 ```
+
+`npm run ios` bundles the JavaScript, builds the Xcode project with its build files under `.swiftui-svelte/ios`, boots a simulator, and installs and launches the app there. It picks the simulator you pass with `--simulator`, by name or UDID, or the one in `SWIFTUI_SVELTE_SIM`. Without either, it uses an iPhone simulator that's already running, or else the first iPhone on the newest iOS runtime. To open a screen at launch, pass its route: `npm run ios -- --route /todos/2`. To work in Xcode instead, open `ios/MyApp.xcodeproj`.
 
 The template has a Svelte app with TypeScript, ESLint, and the presets below, and an Xcode project that depends on the Swift package. A build phase in the Xcode project bundles the JavaScript for Release builds, and for any build that doesn't have a bundle yet. Run `npm run dev` while you work, and the app in the simulator reloads each time you save. Use `npm run serve` for an app on a device. It starts Vite's dev server.
 

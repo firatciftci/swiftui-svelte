@@ -114,6 +114,7 @@ export function create(directory: string): { app: string; target: string } {
       build: "vite build",
       check: "swiftui-svelte sync && svelte-check",
       lint: "eslint .",
+      ios: "swiftui-svelte ios",
     },
     devDependencies: sorted,
   };
@@ -124,26 +125,39 @@ export function create(directory: string): { app: string; target: string } {
   return { app, target };
 }
 
+async function attempt(work: () => Promise<void> | void): Promise<void> {
+  try {
+    await work();
+  } catch (error) {
+    console.warn(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
+}
+
 export async function run(args: Array<string>): Promise<void> {
   const [command, directory = "my-app"] = args;
   if (command === "sync") {
-    try {
+    await attempt(async () => {
       const { sync } = await import("./sync.ts");
       await sync();
-    } catch (error) {
-      console.warn(error instanceof Error ? error.message : String(error));
-      process.exitCode = 1;
-    }
+    });
+    return;
+  }
+  if (command === "ios") {
+    await attempt(async () => {
+      const { ios } = await import("./ios.ts");
+      await ios(args.slice(1));
+    });
     return;
   }
   if (command !== "create") {
     console.warn(
-      "Usage: swiftui-svelte create [folder]\n       swiftui-svelte sync",
+      "Usage: swiftui-svelte create [folder]\n       swiftui-svelte sync\n       swiftui-svelte ios [--simulator <name or UDID>] [--route <path>]",
     );
     process.exitCode = 1;
     return;
   }
-  try {
+  await attempt(() => {
     const { app } = create(directory);
     const lines = [
       `Created ${app} in ${directory}.`,
@@ -151,14 +165,10 @@ export async function run(args: Array<string>): Promise<void> {
       "Next steps:",
       `  cd ${directory}`,
       "  npm install",
-      "  npm run build",
-      `  open ios/${app}.xcodeproj`,
+      "  npm run ios",
       "",
       "Run npm run dev while you work, and the simulator reloads when you save.",
     ];
     process.stdout.write(`${lines.join("\n")}\n`);
-  } catch (error) {
-    console.warn(error instanceof Error ? error.message : String(error));
-    process.exitCode = 1;
-  }
+  });
 }

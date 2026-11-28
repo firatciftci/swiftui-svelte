@@ -130,7 +130,10 @@ export default antfu({
     ],
     rules: { "no-restricted-imports": "off" },
   },
-  { files: ["test/jsc/run.ts"], rules: { "node/no-process-env": "off" } },
+  {
+    files: ["test/jsc/run.ts", "src/ios.ts"],
+    rules: { "node/no-process-env": "off" },
+  },
   ...swiftuiSvelte.map((config) => ({ ...config, files: ["example/src/**"] })),
   {
     files: ["src/native-environment.ts", "src/tailwind/vite.ts", "src/vite.ts"],

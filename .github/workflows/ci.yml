@@ -278,6 +278,10 @@ jobs:
             exit 1
           fi
 
+      - name: Build, install, and launch the app with swiftui-svelte ios
+        working-directory: build/template/hello-app
+        run: npm run ios
+
   platforms:
     name: Build for ${{ matrix.platform }}
     needs: changes
