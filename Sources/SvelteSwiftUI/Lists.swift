@@ -79,11 +79,7 @@ struct Rows: View {
     @Environment(SvelteRuntime.self) private var runtime
 
     var body: some View {
-        if node.hasMultiViewChild {
-            editable(ForEach(node.renderedChildren) { NodeView(node: $0) })
-        } else {
-            editable(ForEach(node.renderedChildren) { SingleNodeView(node: $0) })
-        }
+        editable(ForEach(node.renderedChildren) { NodeView(node: $0) })
     }
 
     private func editable(_ rows: some DynamicViewContent) -> some View {

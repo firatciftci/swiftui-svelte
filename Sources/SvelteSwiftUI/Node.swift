@@ -42,7 +42,6 @@ final class Node: Identifiable {
             for child in children where child.kind == .element {
                 if let set = ModifierSet.byAttachment[child.name] { attached.formUnion(set) }
                 if !hostsPresentations, Presenting.anchored.contains(child.name) { hostsPresentations = true }
-                if !hasMultiViewChild, Self.multiViewChildren.contains(child.name) { hasMultiViewChild = true }
             }
             enable(attached)
         }
@@ -57,7 +56,6 @@ final class Node: Identifiable {
     let kind: Kind
     private(set) var isBlank: Bool
     var hostsPresentations: Bool
-    private(set) var hasMultiViewChild = false
     var hostsInspector: Bool
     var isMeasured = false {
         didSet { if isMeasured { enable(.measured) } }
@@ -178,7 +176,6 @@ final class Node: Identifiable {
         "background", "contextmenu", "maskview", "overlay", "safeareainset", "searchable", "swipeactions", "toolbar",
         "toolbarspacer",
     ])
-    private static let multiViewChildren = NodeView.multiView.subtracting(attachments)
     private static let slots: [String: Set<String>] = [
         "asyncimage": ["placeholder", "failure"], "contextmenu": ["preview"], "controlgroup": ["label"], "labelview": ["icon"],
         "disclosuregroup": ["label"],

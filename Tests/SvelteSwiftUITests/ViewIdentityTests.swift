@@ -184,7 +184,18 @@
             #expect(Set(samples.keys) == Set(ModifierSet.byAttribute.keys))
         }
 
-        @Test(arguments: ["group", "disclosuregroup", "popover", "confirmationdialog"])
+        @Test(arguments: ["group", "disclosuregroup", "sectionview", "tab", "gridrow"])
+        func keepsSiblingsWhenAChildRendersSeveralViews(tag: String) async throws {
+            let identities = Identities()
+            let (runtime, host) = try await render(identities)
+            for _ in 0..<3 {
+                await run("add(\"\(tag)\")", on: runtime, host)
+                await run("drop()", on: runtime, host)
+            }
+            #expect(Set(identities.seen).count == 1, "Recreated the sibling when <\(tag)> came or went")
+        }
+
+        @Test(arguments: ["popover", "confirmationdialog"])
         func restructuresAParentOnlyTheFirstTimeAChildChangesItsShape(tag: String) async throws {
             let identities = Identities()
             let (runtime, host) = try await render(identities)

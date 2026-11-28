@@ -7,42 +7,21 @@ struct NodeView: View {
     static let multiple: Set<String> = [
         "sheet", "fullscreencover", "popover", "inspector", "swipeactions", "tab", "toolbar", "sectionview", "group",
     ]
-    static let multiView = multiple.union(["disclosuregroup", "gridrow"])
 
     var body: AnyView {
         AnyView(NodeShape.view(of: node, placement: placement))
     }
-}
-
-struct SingleNodeView: View {
-    let node: Node
-    var placement: CSSPlacement?
-
-    var body: AnyView {
-        AnyView(NodeShape.view(of: node, placement: placement))
-    }
-
-    nonisolated static func _viewListCount(inputs _: _ViewListCountInputs) -> Int? { 1 }
 }
 
 struct Children: View {
     let node: Node
 
     var body: some View {
-        if node.hasMultiViewChild {
-            ForEach(node.renderedChildren) { child in
-                let placement = CSSPlacement.of(child, in: node)
-                NodeView(node: child, placement: placement)
-                    .layoutValue(key: CSSPlacementKey.self, value: placement)
-                    .layoutValue(key: CSSGrowthKey.self, value: CSSGrowth.of(child))
-            }
-        } else {
-            ForEach(node.renderedChildren) { child in
-                let placement = CSSPlacement.of(child, in: node)
-                SingleNodeView(node: child, placement: placement)
-                    .layoutValue(key: CSSPlacementKey.self, value: placement)
-                    .layoutValue(key: CSSGrowthKey.self, value: CSSGrowth.of(child))
-            }
+        ForEach(node.renderedChildren) { child in
+            let placement = CSSPlacement.of(child, in: node)
+            NodeView(node: child, placement: placement)
+                .layoutValue(key: CSSPlacementKey.self, value: placement)
+                .layoutValue(key: CSSGrowthKey.self, value: CSSGrowth.of(child))
         }
     }
 }

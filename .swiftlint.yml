@@ -88,7 +88,7 @@ analyzer_rules:
 
 identifier_name:
   min_length: 1
-  excluded: [x, y, id, to, _viewListCount]
+  excluded: [x, y, id, to]
 
 type_name:
   min_length: 1
