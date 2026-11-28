@@ -6,29 +6,69 @@ import SwiftUI
     import AppKit
 #endif
 
-enum Fonts {
-    static let textStyleSizes: [String: Double] = [
-        "largeTitle": 34, "title": 28, "title2": 22, "title3": 20, "headline": 17, "subheadline": 15, "body": 17,
-        "callout": 16, "footnote": 13, "caption": 12, "caption2": 11,
-    ]
+enum TextStyle: String, CaseIterable {
+    case largeTitle, title, title2, title3, headline, subheadline, body, callout, footnote, caption, caption2
 
+    init?(_ value: JSONValue?) {
+        guard let name = value?.string else { return nil }
+        self.init(rawValue: name)
+    }
+
+    var style: Font.TextStyle { metrics.style }
+    var pointSize: Double { metrics.pointSize }
+    var font: Font { .system(style) }
+
+    private var metrics: (style: Font.TextStyle, pointSize: Double) {
+        switch self {
+        case .largeTitle: (.largeTitle, 34)
+        case .title: (.title, 28)
+        case .title2: (.title2, 22)
+        case .title3: (.title3, 20)
+        case .headline: (.headline, 17)
+        case .subheadline: (.subheadline, 15)
+        case .body: (.body, 17)
+        case .callout: (.callout, 16)
+        case .footnote: (.footnote, 13)
+        case .caption: (.caption, 12)
+        case .caption2: (.caption2, 11)
+        }
+    }
+
+    #if canImport(UIKit)
+        var uiStyle: UIFont.TextStyle {
+            switch self {
+            case .largeTitle: .largeTitle
+            case .title: .title1
+            case .title2: .title2
+            case .title3: .title3
+            case .headline: .headline
+            case .subheadline: .subheadline
+            case .body: .body
+            case .callout: .callout
+            case .footnote: .footnote
+            case .caption: .caption1
+            case .caption2: .caption2
+            }
+        }
+    #endif
+}
+
+enum Fonts {
     static func custom(_ name: String, size: Double?, style: String?, fallbacks: Array<String>) -> Font {
+        let textStyle = style.flatMap(TextStyle.init(rawValue:))
         guard !fallbacks.isEmpty else {
-            guard let style, let textStyle = Styles.textStyle(style) else {
+            guard let textStyle else {
                 return size.map { .custom(name, fixedSize: CGFloat($0)) } ?? .custom(name, size: 17, relativeTo: .body)
             }
-            return .custom(name, size: CGFloat(size ?? textStyleSizes[style, default: 17]), relativeTo: textStyle)
+            return .custom(name, size: CGFloat(size ?? textStyle.pointSize), relativeTo: textStyle.style)
         }
-        let base = CGFloat(size ?? textStyleSizes[style ?? "body", default: 17])
-        let font = cascade(name, size: base, fallbacks: fallbacks)
+        let font = cascade(name, size: CGFloat(size ?? (textStyle ?? .body).pointSize), fallbacks: fallbacks)
         #if canImport(UIKit)
-            if let scaling = uiTextStyle(style ?? (size == nil ? "body" : nil)) {
-                return Font(UIFontMetrics(forTextStyle: scaling).scaledFont(for: font))
+            if let scaling = textStyle ?? (size == nil ? .body : nil) {
+                return Font(UIFontMetrics(forTextStyle: scaling.uiStyle).scaledFont(for: font))
             }
-            return Font(font)
-        #else
-            return Font(font)
         #endif
+        return Font(font)
     }
 
     static func descriptor(_ name: String, size: CGFloat, fallbacks: Array<String>) -> PlatformFontDescriptor {
@@ -51,25 +91,6 @@ enum Fonts {
             return NSFont(descriptor: descriptor, size: size) ?? .systemFont(ofSize: size)
         #endif
     }
-
-    #if canImport(UIKit)
-        private static func uiTextStyle(_ name: String?) -> UIFont.TextStyle? {
-            switch name {
-            case "largeTitle": .largeTitle
-            case "title": .title1
-            case "title2": .title2
-            case "title3": .title3
-            case "headline": .headline
-            case "subheadline": .subheadline
-            case "body": .body
-            case "callout": .callout
-            case "footnote": .footnote
-            case "caption": .caption1
-            case "caption2": .caption2
-            default: nil
-            }
-        }
-    #endif
 }
 
 #if canImport(UIKit)

@@ -91,7 +91,7 @@ enum Palette {
             else { return nil }
             return Color(.sRGB, red: red, green: green, blue: blue, opacity: opacity)
         case "hsl", "hsla":
-            guard let hue = Double(arguments[0].replacingOccurrences(of: "deg", with: "")),
+            guard let hue = Double(arguments[0].replacingOccurrences(of: "deg", with: "")), hue.isFinite,
                 let saturation = fraction(arguments[1], scale: 100), let lightness = fraction(arguments[2], scale: 100),
                 let opacity
             else { return nil }

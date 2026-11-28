@@ -43,7 +43,7 @@ struct MotionCurve: Equatable {
             speed = options["speed"]?.number.flatMap { $0 > 0 ? $0 : nil } ?? 1
             switch options["repeat"] {
             case .bool(true): repeatCount = -1
-            case let .number(count) where count >= 1: repeatCount = Int(count)
+            case let .number(count) where count >= 1: repeatCount = options["repeat"]?.integer ?? 1
             default: break
             }
             autoreverses = options["autoreverses"]?.isTrue ?? true

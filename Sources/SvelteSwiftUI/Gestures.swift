@@ -51,7 +51,7 @@ struct GestureHandlers: ViewModifier {
     func body(content: Content) -> some View {
         let attributes = node.attributes
         content
-            .modifier(Taps(node: node, count: max(Int(attributes["tapcount"]?.number ?? 1), 1)))
+            .modifier(Taps(node: node, count: max(attributes["tapcount"]?.integer ?? 1, 1)))
             .modifier(Drags(node: node, minimumDistance: max(attributes["dragdistance"]?.number ?? 10, 0)))
             .modifier(Pinches(node: node))
     }

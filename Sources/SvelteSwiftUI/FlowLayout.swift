@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct FlowLayout: SwiftUI.Layout {
+struct FlowLayout: Layout {
     var spacing: CGFloat
     var lineSpacing: CGFloat
     var fraction: CGFloat
@@ -11,7 +11,7 @@ struct FlowLayout: SwiftUI.Layout {
         var height: CGFloat = 0
     }
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: SwiftUI.Layout.Subviews, cache _: inout ()) -> CGSize {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Layout.Subviews, cache _: inout ()) -> CGSize {
         let rows = rows(in: subviews, width: proposal.width ?? .infinity)
         var width: CGFloat = 0
         var height = CGFloat(max(rows.count - 1, 0)) * lineSpacing
@@ -22,7 +22,7 @@ struct FlowLayout: SwiftUI.Layout {
         return CGSize(width: proposal.width ?? width, height: height)
     }
 
-    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: SwiftUI.Layout.Subviews, cache _: inout ()) {
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Layout.Subviews, cache _: inout ()) {
         var y = bounds.minY
         for row in rows(in: subviews, width: bounds.width) {
             var x = bounds.minX + (bounds.width - row.width) * fraction
@@ -35,7 +35,7 @@ struct FlowLayout: SwiftUI.Layout {
         }
     }
 
-    private func rows(in subviews: SwiftUI.Layout.Subviews, width: CGFloat) -> Array<Row> {
+    private func rows(in subviews: Layout.Subviews, width: CGFloat) -> Array<Row> {
         var rows: Array<Row> = []
         var current = Row()
         for index in subviews.indices {
@@ -77,11 +77,11 @@ struct FlowElement: View {
     }
 }
 
-struct ReflowLayout: SwiftUI.Layout {
+struct ReflowLayout: Layout {
     var spacing: CGFloat
     var anchor: UnitPoint
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: SwiftUI.Layout.Subviews, cache _: inout ()) -> CGSize {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Layout.Subviews, cache _: inout ()) -> CGSize {
         let ideals = subviews.map { $0.sizeThatFits(.unspecified) }
         let width = rowWidth(ideals)
         guard width > (proposal.width ?? .infinity) else {
@@ -96,7 +96,7 @@ struct ReflowLayout: SwiftUI.Layout {
         return size
     }
 
-    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: SwiftUI.Layout.Subviews, cache _: inout ()) {
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Layout.Subviews, cache _: inout ()) {
         let ideals = subviews.map { $0.sizeThatFits(.unspecified) }
         if rowWidth(ideals) <= bounds.width + 0.5 {
             var x = bounds.minX
@@ -141,27 +141,30 @@ struct ReflowElement: View {
     }
 }
 
-struct LineBoxLayout: SwiftUI.Layout {
+struct LineBoxLayout: Layout {
+    private static let roundingSlack: CGFloat = 1
+    private static let wrapThreshold: CGFloat = 0.5
+
     var height: CGFloat
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: SwiftUI.Layout.Subviews, cache _: inout ()) -> CGSize {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Layout.Subviews, cache _: inout ()) -> CGSize {
         guard let subview = subviews.first else { return .zero }
         let ideal = subview.sizeThatFits(.unspecified)
-        let width = proposal.width.map { $0 + 1 >= ideal.width ? ideal.width : $0 }
+        let width = proposal.width.map { $0 + Self.roundingSlack >= ideal.width ? ideal.width : $0 }
         let fitted = subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
         return CGSize(
             width: min(fitted.width, proposal.width ?? .infinity),
-            height: fitted.height > ideal.height + 0.5 ? max(height, fitted.height) : height
+            height: fitted.height > ideal.height + Self.wrapThreshold ? max(height, fitted.height) : height
         )
     }
 
-    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: SwiftUI.Layout.Subviews, cache _: inout ()) {
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Layout.Subviews, cache _: inout ()) {
         guard let subview = subviews.first else { return }
         let ideal = subview.sizeThatFits(.unspecified).width
         subview.place(
             at: CGPoint(x: bounds.minX, y: bounds.midY),
             anchor: .leading,
-            proposal: ProposedViewSize(width: bounds.width + 1 >= ideal ? ideal : bounds.width, height: nil)
+            proposal: ProposedViewSize(width: bounds.width + Self.roundingSlack >= ideal ? ideal : bounds.width, height: nil)
         )
     }
 }

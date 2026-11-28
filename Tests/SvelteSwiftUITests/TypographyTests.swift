@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import Testing
 
@@ -13,6 +14,30 @@ struct TypographyTests {
         node.setOwnAttributes(attributes)
         node.children = children
         return node
+    }
+
+    @Test func mapsEveryTextStyleTheSchemaAccepts() throws {
+        let known = try String(
+            contentsOf: URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../src/known.ts"), encoding: .utf8)
+        let start = try #require(known.range(of: "  font: ["))
+        let end = try #require(known[start.upperBound...].range(of: "],"))
+        let names = known[start.upperBound..<end.lowerBound].matches(of: /"([A-Za-z0-9]+)"/).map { String($0.output.1) }
+        #expect(names == TextStyle.allCases.map(\.rawValue))
+        #expect(TextStyle.title.font == .title)
+        #expect(TextStyle.caption2.font == .caption2)
+        #expect(TextStyle.largeTitle.pointSize == 34)
+        #expect(TextStyle(.string("bogus")) == nil)
+    }
+
+    @Test func numbersOrderedListsFromAnyStartTheListCanHold() {
+        #expect(MarkupList.start(nil) == 1)
+        #expect(MarkupList.start(.number(3)) == 3)
+        #expect(MarkupList.start(.string(" 5 ")) == 5)
+        #expect(MarkupList.start(.number(2.7)) == 2)
+        #expect(MarkupList.start(.number(-4)) == -4)
+        for value: JSONValue in [.string("1e400"), .number(.infinity), .number(.nan), .number(1e30), .string("first")] {
+            #expect(MarkupList.start(value) == 1, "\(value)")
+        }
     }
 
     private func run(_ string: AttributedString, _ substring: String) -> AttributedString.Runs.Run? {

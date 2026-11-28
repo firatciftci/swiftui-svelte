@@ -123,8 +123,12 @@ struct MarkupList: View {
     let node: Node
     @Environment(\.markupListDepth) private var depth
 
+    static func start(_ value: JSONValue?) -> Int {
+        value?.integer ?? 1
+    }
+
     var body: some View {
-        let start = node.attributes["start"].flatMap { $0.number ?? $0.string.flatMap(Double.init) }.map { Int($0) } ?? 1
+        let start = Self.start(node.attributes["start"])
         let isOrdered = node.name == "ol"
         VStack(alignment: .leading, spacing: 4) {
             ForEach(Array(node.renderedChildren.enumerated()), id: \.element.id) { index, item in

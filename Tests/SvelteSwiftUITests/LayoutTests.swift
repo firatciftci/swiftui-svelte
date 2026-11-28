@@ -14,15 +14,18 @@ struct LayoutTests {
     }
 
     @Test func readsAColumnCountAsFlexibleColumns() {
-        let items = Layout.gridItems(.number(3))
+        let items = LayoutOptions.gridItems(.number(3))
         #expect(items.map(describe) == Array(repeating: "flexible 10.0 inf", count: 3))
-        #expect(Layout.gridItems(nil).map(describe) == ["flexible 10.0 inf"])
-        #expect(Layout.gridItems(.number(0)).count == 1)
-        #expect(Layout.gridItems(.array([])).count == 1)
+        #expect(LayoutOptions.gridItems(nil).map(describe) == ["flexible 10.0 inf"])
+        #expect(LayoutOptions.gridItems(.number(0)).count == 1)
+        #expect(LayoutOptions.gridItems(.number(2.5)).count == 2)
+        #expect(LayoutOptions.gridItems(.number(.infinity)).count == 1)
+        #expect(LayoutOptions.gridItems(.number(1e300)).count == 1)
+        #expect(LayoutOptions.gridItems(.array([])).count == 1)
     }
 
     @Test func readsFixedFlexibleAndAdaptiveItems() {
-        let items = Layout.gridItems(
+        let items = LayoutOptions.gridItems(
             .array([
                 .number(44),
                 .object(["fixed": .number(60), "spacing": .number(4), "alignment": .string("leading")]),
@@ -38,11 +41,11 @@ struct LayoutTests {
     }
 
     @Test func readsPinnedViewsAndAxes() {
-        #expect(Layout.pinnedViews(.string("headers")) == .sectionHeaders)
-        #expect(Layout.pinnedViews(.string("both")) == [.sectionHeaders, .sectionFooters])
-        #expect(Layout.pinnedViews(nil).isEmpty)
-        #expect(Layout.axes(.string("vertical")) == .vertical)
-        #expect(Layout.axes(nil) == [.horizontal, .vertical])
+        #expect(LayoutOptions.pinnedViews(.string("headers")) == .sectionHeaders)
+        #expect(LayoutOptions.pinnedViews(.string("both")) == [.sectionHeaders, .sectionFooters])
+        #expect(LayoutOptions.pinnedViews(nil).isEmpty)
+        #expect(LayoutOptions.axes(.string("vertical")) == .vertical)
+        #expect(LayoutOptions.axes(nil) == [.horizontal, .vertical])
     }
 
     @Test func keepsLabelsOutOfGroupContent() {

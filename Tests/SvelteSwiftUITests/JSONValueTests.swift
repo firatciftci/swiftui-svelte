@@ -62,6 +62,16 @@ struct JSONValueTests {
         #expect(throws: DecodingError.self) { try JSONValue.string("soon").decode(Date.self) }
     }
 
+    @Test func readsOnlyFiniteNumbersAndIntegersThatFitAnInt() {
+        #expect(JSONValue.string(" 2.5 ").number == 2.5)
+        for text in ["inf", "infinity", "-inf", "nan", "1e400"] { #expect(JSONValue.string(text).number == nil, "\(text)") }
+        #expect(JSONValue.number(3.9).integer == 3)
+        #expect(JSONValue.number(-3.9).integer == -3)
+        #expect(JSONValue.string("12").integer == 12)
+        #expect(JSONValue.number(1e300).integer == nil)
+        #expect(JSONValue.bool(true).integer == nil)
+    }
+
     @Test func keepsNumbersAndBooleansApart() throws {
         #expect(try decode("1") != .bool(true))
         #expect(try decode("true") != .number(1))

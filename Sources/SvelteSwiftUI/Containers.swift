@@ -1,10 +1,10 @@
 import SwiftUI
 
-enum Layout {
+enum LayoutOptions {
     static func gridItems(_ value: JSONValue?) -> Array<GridItem> {
         switch value {
         case let .number(count) where count >= 1:
-            Array(repeating: GridItem(.flexible()), count: Int(count))
+            Array(repeating: GridItem(.flexible()), count: value?.integer ?? 1)
         case let .array(items) where !items.isEmpty:
             items.map(gridItem)
         default:
@@ -56,7 +56,7 @@ struct Container: View {
         let attributes = node.attributes
         let spacing = attributes["spacing"]?.number.map { CGFloat($0) }
         let alignment = attributes["alignment"]?.string
-        let pinned = Layout.pinnedViews(attributes["pinned"])
+        let pinned = LayoutOptions.pinnedViews(attributes["pinned"])
         switch node.name {
         case "lazyvstack":
             LazyVStack(alignment: Styles.horizontalAlignment(alignment), spacing: spacing, pinnedViews: pinned) { children }
@@ -64,14 +64,14 @@ struct Container: View {
             LazyHStack(alignment: Styles.verticalAlignment(alignment), spacing: spacing, pinnedViews: pinned) { children }
         case "lazyvgrid":
             LazyVGrid(
-                columns: Layout.gridItems(attributes["columns"]),
+                columns: LayoutOptions.gridItems(attributes["columns"]),
                 alignment: Styles.horizontalAlignment(alignment),
                 spacing: spacing,
                 pinnedViews: pinned
             ) { children }
         case "lazyhgrid":
             LazyHGrid(
-                rows: Layout.gridItems(attributes["rows"]),
+                rows: LayoutOptions.gridItems(attributes["rows"]),
                 alignment: Styles.verticalAlignment(alignment),
                 spacing: spacing,
                 pinnedViews: pinned
@@ -85,7 +85,7 @@ struct Container: View {
         case "gridrow":
             GridRow(alignment: alignment.map(Styles.verticalAlignment)) { children }
         case "viewthatfits":
-            ViewThatFits(in: Layout.axes(attributes["axes"])) { children }
+            ViewThatFits(in: LayoutOptions.axes(attributes["axes"])) { children }
         case "groupbox":
             GroupBox {
                 children
@@ -144,7 +144,7 @@ struct GridCell: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .gridCellColumns(attributes["colspan"]?.number.flatMap { $0 >= 1 ? Int($0) : nil } ?? 1)
+            .gridCellColumns(max(attributes["colspan"]?.integer ?? 1, 1))
             .ifLet(attributes["columnalignment"]?.string.map(Styles.horizontalAlignment)) { $0.gridColumnAlignment($1) }
             .ifLet(UnitPoint(anchor: attributes["cellanchor"]?.string)) { $0.gridCellAnchor($1) }
     }
@@ -270,18 +270,18 @@ nonisolated enum CSSTrack {
     }
 }
 
-struct CSSColumn: SwiftUI.Layout {
+struct CSSColumn: Layout {
     let spacing: CGFloat
     let fills: Bool
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: SwiftUI.Layout.Subviews, cache _: inout Void) -> CGSize {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Layout.Subviews, cache _: inout Void) -> CGSize {
         let content = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
         let width = fills ? (proposal.width ?? content) : min(content, proposal.width ?? content)
         let heights = Self.heights(proposal.height, subviews, width: width, spacing: spacing)
         return CGSize(width: width, height: CSSTrack.sum(heights) + spacing * CGFloat(max(subviews.count - 1, 0)))
     }
 
-    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: SwiftUI.Layout.Subviews, cache _: inout Void) {
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Layout.Subviews, cache _: inout Void) {
         let heights = Self.heights(bounds.height, subviews, width: bounds.width, spacing: spacing)
         var y = bounds.minY
         for (subview, height) in zip(subviews, heights) {
@@ -295,8 +295,7 @@ struct CSSColumn: SwiftUI.Layout {
         }
     }
 
-    private static func heights(_ limit: CGFloat?, _ subviews: SwiftUI.Layout.Subviews, width: CGFloat, spacing: CGFloat) -> Array<CGFloat>
-    {
+    private static func heights(_ limit: CGFloat?, _ subviews: Layout.Subviews, width: CGFloat, spacing: CGFloat) -> Array<CGFloat> {
         var ideal: Array<CGFloat> = []
         var grows: Array<Bool> = []
         for subview in subviews {
@@ -307,18 +306,18 @@ struct CSSColumn: SwiftUI.Layout {
     }
 }
 
-struct CSSRow: SwiftUI.Layout {
+struct CSSRow: Layout {
     let spacing: CGFloat
     let fills: Bool
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: SwiftUI.Layout.Subviews, cache _: inout Void) -> CGSize {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Layout.Subviews, cache _: inout Void) -> CGSize {
         let widths = Self.widths(proposal.width, subviews, spacing: spacing)
         let total = CSSTrack.sum(widths) + spacing * CGFloat(max(widths.count - 1, 0))
         let width = fills ? (proposal.width ?? total) : min(total, proposal.width ?? total)
         return CGSize(width: width, height: Self.height(widths, subviews))
     }
 
-    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: SwiftUI.Layout.Subviews, cache _: inout Void) {
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Layout.Subviews, cache _: inout Void) {
         let widths = Self.widths(bounds.width, subviews, spacing: spacing)
         let height = Self.height(widths, subviews)
         var x = bounds.minX
@@ -333,7 +332,7 @@ struct CSSRow: SwiftUI.Layout {
         }
     }
 
-    private static func widths(_ limit: CGFloat?, _ subviews: SwiftUI.Layout.Subviews, spacing: CGFloat) -> Array<CGFloat> {
+    private static func widths(_ limit: CGFloat?, _ subviews: Layout.Subviews, spacing: CGFloat) -> Array<CGFloat> {
         var ideal: Array<CGFloat> = []
         var minimum: Array<CGFloat> = []
         var grows: Array<Bool> = []
@@ -345,7 +344,7 @@ struct CSSRow: SwiftUI.Layout {
         return CSSTrack.sizes(limit, ideal: ideal, minimum: minimum, grows: grows, spacing: spacing)
     }
 
-    private static func height(_ widths: Array<CGFloat>, _ subviews: SwiftUI.Layout.Subviews) -> CGFloat {
+    private static func height(_ widths: Array<CGFloat>, _ subviews: Layout.Subviews) -> CGFloat {
         var height: CGFloat = 0
         for (subview, width) in zip(subviews, widths) {
             height = max(height, subview.sizeThatFits(ProposedViewSize(width: width, height: nil)).height)

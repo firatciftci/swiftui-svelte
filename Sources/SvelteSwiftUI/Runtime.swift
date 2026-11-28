@@ -273,7 +273,7 @@ public final class SvelteRuntime {
             (try? JSONValue(parsing: json)).flatMap { value -> [String: JSONValue]? in
                 if case let .object(options) = value { options } else { nil }
             } ?? [:]
-        let request = options["request"]?.number.map { Int($0) }
+        let request = options["request"]?.integer
         if method == "settled" {
             if let request { settlements.removeValue(forKey: request)?.resume() }
             return

@@ -16,7 +16,7 @@ struct Symbol: View {
         image
             .symbolVariant(Self.variants(attributes["variant"]?.string))
             .ifLet(Self.rendering(attributes["rendering"]?.string)) { $0.symbolRenderingMode($1) }
-            .modifier(Palette3(colors: Self.colors(attributes["colors"])))
+            .modifier(SymbolPalette(colors: Self.colors(attributes["colors"])))
             .modifier(SymbolEffect(effect: attributes["effect"]?.string, trigger: attributes["trigger"], attributes: attributes))
             .ifLet(attributes["label"]?.string) { $0.accessibilityLabel($1) }
     }
@@ -52,7 +52,7 @@ struct Symbol: View {
     }
 }
 
-private struct Palette3: ViewModifier {
+private struct SymbolPalette: ViewModifier {
     let colors: Array<Color>
 
     func body(content: Content) -> some View {

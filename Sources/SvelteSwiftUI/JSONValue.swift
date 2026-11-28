@@ -41,9 +41,13 @@ public enum JSONValue: Hashable, Sendable {
     var number: Double? {
         switch self {
         case let .number(value): value
-        case let .string(value): Double(value.trimmingCharacters(in: .whitespaces))
+        case let .string(value): Double(value.trimmingCharacters(in: .whitespaces)).flatMap { $0.isFinite ? $0 : nil }
         case .null, .bool, .array, .object: nil
         }
+    }
+
+    var integer: Int? {
+        number.flatMap { Int(exactly: $0.rounded(.towardZero)) }
     }
 
     var isTrue: Bool {

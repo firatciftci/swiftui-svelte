@@ -324,9 +324,15 @@ struct SplitView: View {
         }
     }
 
+    private static let visibilityEncoder: JSONEncoder = {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        return encoder
+    }()
+    private static let automatic = try? visibilityEncoder.encode(NavigationSplitViewVisibility.automatic)
+
     static func name(of visibility: NavigationSplitViewVisibility) -> String {
-        let isAutomatic = Mirror(reflecting: visibility).children.contains { $0.label == "isAutomatic" && $0.value as? Bool == true }
-        if isAutomatic { return "automatic" }
+        if let automatic, (try? visibilityEncoder.encode(visibility)) == automatic { return "automatic" }
         return switch visibility {
         case .all: "all"
         case .doubleColumn: "doubleColumn"

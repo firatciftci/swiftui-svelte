@@ -1,23 +1,6 @@
 import SwiftUI
 
 enum Styles {
-    static func font(_ name: String?) -> Font? {
-        switch name {
-        case "largeTitle": .largeTitle
-        case "title": .title
-        case "title2": .title2
-        case "title3": .title3
-        case "headline": .headline
-        case "subheadline": .subheadline
-        case "body": .body
-        case "callout": .callout
-        case "footnote": .footnote
-        case "caption": .caption
-        case "caption2": .caption2
-        default: nil
-        }
-    }
-
     static func font(_ attributes: [String: JSONValue]) -> Font? {
         if let name = attributes["fontname"]?.string {
             return Fonts.custom(
@@ -27,7 +10,7 @@ enum Styles {
         if let size = attributes["size"]?.number {
             return .system(size: size, design: design(attributes["design"]?.string))
         }
-        return font(attributes["font"]?.string)
+        return TextStyle(attributes["font"])?.font
     }
 
     static func font(_ attributes: [String: JSONValue], inheriting base: TextBase) -> Font? {
@@ -53,23 +36,6 @@ enum Styles {
         case let .string(text): Double(text) ?? (value?.isTrue == true ? 16 : 0)
         case .bool(true): 16
         default: 0
-        }
-    }
-
-    static func textStyle(_ name: String?) -> Font.TextStyle? {
-        switch name {
-        case "largeTitle": .largeTitle
-        case "title": .title
-        case "title2": .title2
-        case "title3": .title3
-        case "headline": .headline
-        case "subheadline": .subheadline
-        case "body": .body
-        case "callout": .callout
-        case "footnote": .footnote
-        case "caption": .caption
-        case "caption2": .caption2
-        default: nil
         }
     }
 

@@ -30,6 +30,8 @@ struct PaletteTests {
         #expect(Palette.color("hsl(120 100% 50%)") == srgb(0, 1, 0))
         #expect(Palette.color("hsl(240deg, 100%, 50%, 0.5)") == srgb(0, 0, 1, 0.5))
         #expect(Palette.color("rgb(1 2)") == nil)
+        #expect(Palette.color("hsl(inf 50% 50%)") == nil)
+        #expect(Palette.color("hsl(nan, 50%, 50%)") == nil)
         #expect(Palette.color("lab(50 0 0)") == nil)
     }
 

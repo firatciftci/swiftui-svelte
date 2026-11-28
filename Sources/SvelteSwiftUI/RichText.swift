@@ -121,8 +121,9 @@ struct Span {
     private var resolvedFont: Font {
         if let fontName { return Fonts.custom(fontName, size: size, style: font, fallbacks: fontFallbacks) }
         if let size { return .system(size: size, design: design) }
-        if let design { return .system(Styles.textStyle(font) ?? .body, design: design) }
-        return Styles.font(font) ?? .body
+        let style = font.flatMap(TextStyle.init(rawValue:)) ?? .body
+        if let design { return .system(style.style, design: design) }
+        return style.font
     }
 
     var container: AttributeContainer {
@@ -162,12 +163,12 @@ struct TextView: View {
         let balancing = BalancedLayout(alignment: alignment)
         Styles.text(node, base: base)
             .gated(attributes["monospaceddigit"]?.isTrue == true) { $0.monospacedDigit() }
-            .lineLimit(attributes["lines"]?.number.map { Int($0) })
+            .lineLimit(attributes["lines"]?.integer)
             .multilineTextAlignment(alignment)
             .ifLet(attributes["linespacing"]?.number) { $0.lineSpacing($1) }
             .ifLet(Styles.truncationMode(attributes["truncation"]?.string)) { $0.truncationMode($1) }
             .ifLet(attributes["minscale"]?.number) { $0.minimumScaleFactor($1) }
-            .ifLet(attributes["selectable"]?.isTrue == true ? true : nil) { view, _ in view.textSelection(.enabled) }
+            .gated(attributes["selectable"]?.isTrue == true) { $0.textSelection(.enabled) }
             .gated(attributes["balanced"]?.isTrue == true) { view in balancing { view } }
     }
 
@@ -180,24 +181,26 @@ struct TextView: View {
     }
 }
 
-struct BalancedLayout: SwiftUI.Layout {
+struct BalancedLayout: Layout {
     struct Balance {
         let limit: CGFloat?
         let width: CGFloat
     }
 
+    private static let precision: CGFloat = 0.5
+
     let alignment: TextAlignment
 
-    func makeCache(subviews _: SwiftUI.Layout.Subviews) -> Balance? { nil }
+    func makeCache(subviews _: Layout.Subviews) -> Balance? { nil }
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: SwiftUI.Layout.Subviews, cache: inout Balance?) -> CGSize {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Layout.Subviews, cache: inout Balance?) -> CGSize {
         guard let text = subviews.first else { return .zero }
         let width = Self.width(of: text, within: proposal.width, cache: &cache)
         let size = text.sizeThatFits(ProposedViewSize(width: width, height: nil))
         return CGSize(width: proposal.width ?? size.width, height: size.height)
     }
 
-    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: SwiftUI.Layout.Subviews, cache: inout Balance?) {
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Layout.Subviews, cache: inout Balance?) {
         guard let text = subviews.first else { return }
         let width = Self.width(of: text, within: bounds.width, cache: &cache)
         let proposal = ProposedViewSize(width: width, height: nil)
@@ -210,7 +213,7 @@ struct BalancedLayout: SwiftUI.Layout {
         text.place(at: CGPoint(x: x, y: bounds.minY), anchor: anchor, proposal: proposal)
     }
 
-    private static func width(of text: SwiftUI.LayoutSubview, within limit: CGFloat?, cache: inout Balance?) -> CGFloat {
+    private static func width(of text: LayoutSubview, within limit: CGFloat?, cache: inout Balance?) -> CGFloat {
         if let cache, cache.limit == limit { return cache.width }
         let natural = text.sizeThatFits(ProposedViewSize(width: limit, height: nil))
         let width = balancedWidth(of: natural) { text.sizeThatFits(ProposedViewSize(width: $0, height: nil)) }
@@ -223,7 +226,7 @@ struct BalancedLayout: SwiftUI.Layout {
         var narrowest: CGFloat = 0
         var widest = natural.width
         for _ in 0..<32 {
-            guard widest - narrowest > 0.5 else { break }
+            guard widest - narrowest > precision else { break }
             let middle = (narrowest + widest) / 2
             if measuring(middle).height <= natural.height {
                 widest = middle
