@@ -282,6 +282,10 @@ jobs:
         working-directory: build/template/hello-app
         run: npm run ios
 
+      - name: Check the app with swiftui-svelte doctor
+        working-directory: build/template/hello-app
+        run: npx swiftui-svelte doctor
+
   platforms:
     name: Build for ${{ matrix.platform }}
     needs: changes

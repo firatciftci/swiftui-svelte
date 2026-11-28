@@ -56,6 +56,14 @@ The same builds also check the values of attributes that take one of a fixed set
 
 ## Common problems
 
+Start with `swiftui-svelte doctor`, run from the app's folder:
+
+```sh
+npx swiftui-svelte doctor
+```
+
+It checks Node, Xcode, and that there's a simulator to run on. Then it checks the bundle: that it exists, that the installed npm package built it, and that the Xcode target includes it as a resource. It compares the Swift package's version and bridge protocol with the npm package's, and when the app uses `<Router>`, it checks that Info.plist registers a URL scheme. Each problem prints a line that starts with `Fix:`, and the command exits with an error when a check fails, so that a script or CI job can run it too.
+
 - **The screen is blank.** Check Xcode's console for an error from the bundle, and check that `app.js` is in the app target. If the bundle fails to load, throws before it mounts, or never mounts, the app shows a message in place of the view in every build.
 - **"`bind:` is not compatible with `customRenderer`."** Svelte compiled a component without the swiftui-svelte preprocess. Add `preprocess: [swiftuiPreprocess()]` to `svelte.config.js`, as in [Getting started](getting-started.md).
 - **A control snaps back.** Elements are controlled, so a `textfield` shows `value` and a `toggle` shows `checked`. Use `bind:value` or `bind:checked`, or update your state in `oninput` or `onchange`.

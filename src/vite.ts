@@ -84,7 +84,10 @@ export function swiftui({
   let logger: Logger | undefined;
   const plugin: Plugin = {
     name: "swiftui-svelte",
-    api: { sync: () => syncTypes() },
+    api: {
+      sync: () => syncTypes(),
+      outFile: () => path.resolve(root, outFile),
+    },
     config: (user, { command, mode }) => {
       isDevelopment = mode === "development" || user.build?.watch != null;
       isSourceless = !isDevelopment && user.build?.sourcemap == null;

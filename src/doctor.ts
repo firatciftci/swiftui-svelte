@@ -1,0 +1,441 @@
+import { execFileSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import process from "node:process";
+import type { DeviceList, Run } from "./ios.ts";
+import { pickSimulator, project } from "./ios.ts";
+import { protocol, version } from "./protocol.ts";
+import { pluginApi } from "./sync.ts";
+
+type Check = { status: "ok" | "warn" | "fail"; title: string; fix?: string };
+
+type Options = {
+  root: string;
+  run: Run;
+  node: string;
+  home: string;
+  print: (line: string) => void;
+};
+
+type SwiftPackage =
+  | { kind: "version"; version: string; sources: Array<string> }
+  | { kind: "local"; version: string | null; folder: string }
+  | { kind: "pinned"; pin: string; sources: Array<string> };
+
+const marks = { ok: "✓", warn: "!", fail: "✗" } as const;
+
+function numbers(text: string): Array<number> {
+  return text.split(".").map((part) => Math.trunc(Number(part)) || 0);
+}
+
+function nodeCheck(node: string): Check {
+  const [major = 0, minor = 0] = numbers(node);
+  const isSupported =
+    (major === 20 && minor >= 19) ||
+    (major === 22 && minor >= 12) ||
+    major > 22;
+  return isSupported
+    ? { status: "ok", title: `Node ${node}` }
+    : {
+        status: "fail",
+        title: `Node ${node} is older than Vite supports.`,
+        fix: "install Node 22.12 or later, or 20.19 or later.",
+      };
+}
+
+function xcodeCheck(run: Run): Check {
+  const fix =
+    "install Xcode 26 or later, then run sudo xcode-select -s /Applications/Xcode.app.";
+  let output: string;
+  try {
+    output = run("xcodebuild", ["-version"]);
+  } catch {
+    return {
+      status: "fail",
+      title:
+        "Xcode isn't installed, or xcode-select points at the Command Line Tools.",
+      fix,
+    };
+  }
+  const xcode = /Xcode ([\d.]+)/.exec(output)?.[1] ?? "";
+  const [major = 0] = numbers(xcode);
+  return major >= 26
+    ? { status: "ok", title: `Xcode ${xcode}` }
+    : {
+        status: "fail",
+        title: `Xcode ${xcode} is older than the Xcode 26 that swiftui-svelte needs.`,
+        fix,
+      };
+}
+
+function simulatorCheck(run: Run): Check {
+  let device;
+  try {
+    device = pickSimulator(
+      JSON.parse(
+        run("xcrun", ["simctl", "list", "devices", "available", "--json"]),
+      ) as DeviceList,
+      undefined,
+    );
+  } catch {
+    device = undefined;
+  }
+  return device == null
+    ? {
+        status: "fail",
+        title: "There's no available iPhone simulator.",
+        fix: "add one in Xcode's Devices and Simulators window.",
+      }
+    : { status: "ok", title: `A simulator to run on: ${device.name}` };
+}
+
+function bundleInfo(
+  code: string,
+): { version: string; protocol: number } | null {
+  const match =
+    /__svelteBundle\s*=\s*\{\s*version\s*:\s*(?:["'`]([^"'`]+)["'`]|([\w$]+))\s*,\s*protocol\s*:\s*(\d+)\s*\}/.exec(
+      code,
+    );
+  if (match == null) return null;
+  const [, literal, name, number = "0"] = match;
+  const named =
+    name == null
+      ? null
+      : new RegExp(
+          String.raw`(?:^|[\s,;{(])${name.replaceAll("$", String.raw`\$`)}\s*=\s*["'\`]([^"'\`]+)["'\`]`,
+        ).exec(code)?.[1];
+  const found = literal ?? named;
+  return found == null
+    ? null
+    : { version: found, protocol: Math.trunc(Number(number)) };
+}
+
+function bundleCheck(root: string, outFile: string): Check {
+  const shown = path.relative(root, outFile);
+  if (!existsSync(outFile))
+    return {
+      status: "fail",
+      title: `There's no bundle at ${shown}.`,
+      fix: "run npm run build.",
+    };
+  const info = bundleInfo(readFileSync(outFile, "utf8"));
+  if (info == null)
+    return {
+      status: "fail",
+      title: `The bundle at ${shown} doesn't say which swiftui-svelte built it.`,
+      fix: "run npm run build.",
+    };
+  if (info.version !== version || info.protocol !== protocol)
+    return {
+      status: "fail",
+      title: `The bundle was built with swiftui-svelte ${info.version} (protocol ${String(info.protocol)}), but the installed package is ${version} (protocol ${String(protocol)}).`,
+      fix: "run npm run build.",
+    };
+  return {
+    status: "ok",
+    title: `The bundle at ${shown}, built with swiftui-svelte ${version} (protocol ${String(protocol)})`,
+  };
+}
+
+function bundleFolders(ios: string, outFile: string): Set<string> {
+  const names = new Set<string>();
+  let folder = path.dirname(outFile);
+  while (folder.startsWith(`${ios}${path.sep}`)) {
+    const parts = path.relative(ios, folder).split(path.sep);
+    for (const index of parts.keys()) names.add(parts.slice(index).join("/"));
+    folder = path.dirname(folder);
+  }
+  return names;
+}
+
+function isInResources(pbxproj: string, id: string): boolean {
+  return new RegExp(
+    String.raw`in Resources \*/ = \{isa = PBXBuildFile; fileRef = ${id}\b`,
+  ).test(pbxproj);
+}
+
+function isBundled(pbxproj: string, ios: string, outFile: string): boolean {
+  const folders = bundleFolders(ios, outFile);
+  const file = path.basename(outFile);
+  const references =
+    /(\w+) \/\*[^*]*\*\/ = \{\s*isa = (PBXFileReference|PBXFileSystemSynchronizedRootGroup);([^}]*)\}/g;
+  for (const [, id = "", isa, body = ""] of pbxproj.matchAll(references)) {
+    const value = /\bpath = "?([^";]+)"?;/.exec(body)?.[1];
+    if (value == null) continue;
+    if (isa === "PBXFileSystemSynchronizedRootGroup") {
+      if (folders.has(value)) return true;
+      continue;
+    }
+    const isFolder = body.includes("lastKnownFileType = folder;");
+    const isMatch = isFolder
+      ? folders.has(value)
+      : value === file || value.endsWith(`/${file}`);
+    if (isMatch && isInResources(pbxproj, id)) return true;
+  }
+  return false;
+}
+
+function resourcesCheck(
+  xcodeproj: string,
+  outFile: string,
+  root: string,
+): Check {
+  const pbxproj = readFileSync(path.join(xcodeproj, "project.pbxproj"), "utf8");
+  const shown = path.relative(root, path.dirname(outFile));
+  return isBundled(pbxproj, path.dirname(xcodeproj), outFile)
+    ? { status: "ok", title: "The bundle's folder is in the app's resources" }
+    : {
+        status: "fail",
+        title: `The Xcode project doesn't include the bundle's folder, ${shown}, so the app can't load app.js.`,
+        fix: `in Xcode, add ${shown} to the app target as a folder reference, or set outFile to a folder the target already includes.`,
+      };
+}
+
+function swiftVersion(folder: string): string | null {
+  const file = path.join(folder, "Sources", "SvelteSwiftUI", "Version.swift");
+  if (!existsSync(file)) return null;
+  return /version = "([^"]+)"/.exec(readFileSync(file, "utf8"))?.[1] ?? null;
+}
+
+function checkouts(root: string, home: string, name: string): Array<string> {
+  const derived = path.join(
+    home,
+    "Library",
+    "Developer",
+    "Xcode",
+    "DerivedData",
+  );
+  const builds = existsSync(derived)
+    ? readdirSync(derived)
+        .filter((entry) => entry.startsWith(`${name}-`))
+        .map((entry) => path.join(derived, entry))
+    : [];
+  return [path.join(root, ".swiftui-svelte", "ios"), ...builds]
+    .map((build) =>
+      path.join(build, "SourcePackages", "checkouts", "swiftui-svelte"),
+    )
+    .filter((checkout) => existsSync(checkout));
+}
+
+function swiftPackage(
+  xcodeproj: string,
+  root: string,
+  home: string,
+): SwiftPackage | null {
+  const pbxproj = readFileSync(path.join(xcodeproj, "project.pbxproj"), "utf8");
+  for (const [, relative = ""] of pbxproj.matchAll(
+    /isa = XCLocalSwiftPackageReference;[^}]*?relativePath = "?([^";]+)"?;/g,
+  )) {
+    const folder = path.resolve(path.dirname(xcodeproj), relative);
+    if (existsSync(path.join(folder, "Sources", "SvelteSwiftUI")))
+      return { kind: "local", version: swiftVersion(folder), folder };
+  }
+  const resolved = path.join(
+    xcodeproj,
+    "project.xcworkspace",
+    "xcshareddata",
+    "swiftpm",
+    "Package.resolved",
+  );
+  if (!existsSync(resolved)) return null;
+  const { pins = [] } = JSON.parse(readFileSync(resolved, "utf8")) as {
+    pins?: Array<{
+      identity?: string;
+      location?: string;
+      state?: { version?: string; branch?: string; revision?: string };
+    }>;
+  };
+  const pin = pins.find(
+    ({ identity, location }) =>
+      identity === "swiftui-svelte" ||
+      location?.includes("swiftui-svelte") === true,
+  );
+  if (pin == null) return null;
+  const sources = checkouts(root, home, path.basename(xcodeproj, ".xcodeproj"));
+  if (pin.state?.version != null)
+    return { kind: "version", version: pin.state.version, sources };
+  const what = pin.state?.branch ?? pin.state?.revision?.slice(0, 7) ?? "";
+  return { kind: "pinned", pin: what, sources };
+}
+
+function swiftCheck(swift: SwiftPackage | null): Check {
+  if (swift == null)
+    return {
+      status: "fail",
+      title:
+        "The Xcode project doesn't depend on the SvelteSwiftUI package, or Xcode hasn't resolved it yet.",
+      fix: "add https://github.com/firatciftci/swiftui-svelte as a package dependency, or build the app once so Xcode resolves it.",
+    };
+  if (swift.kind === "pinned")
+    return {
+      status: "warn",
+      title: `The Swift package is pinned to ${swift.pin}, not a version, so doctor can't compare it with the npm package.`,
+      fix: `pin the Swift package to version ${version}.`,
+    };
+  if (swift.kind === "local")
+    return swift.version === version
+      ? {
+          status: "ok",
+          title: `The Swift package at ${swift.folder} is ${version}, the same as the npm package`,
+        }
+      : {
+          status: "fail",
+          title: `The Swift package at ${swift.folder} is ${swift.version ?? "unknown"}, but the npm package is ${version}.`,
+          fix: "use the same swiftui-svelte checkout for both, or install the npm package from it.",
+        };
+  return swift.version === version
+    ? {
+        status: "ok",
+        title: `The Swift package resolves to ${version}, the same as the npm package`,
+      }
+    : {
+        status: "fail",
+        title: `The Swift package resolves to ${swift.version}, but the npm package is ${version}.`,
+        fix: `run npm install -D swiftui-svelte@${swift.version} to match the Swift package, or update the Swift package to ${version} in Xcode's Package Dependencies (or from: in project.yml).`,
+      };
+}
+
+function protocolCheck(swift: SwiftPackage | null): Check | null {
+  if (swift == null) return null;
+  const folders = swift.kind === "local" ? [swift.folder] : swift.sources;
+  const [folder] = folders;
+  if (folder == null) return null;
+  const file = path.join(folder, "Sources", "SvelteSwiftUI", "NodeStore.swift");
+  if (!existsSync(file)) return null;
+  const found = /protocolVersion = (\d+)/.exec(readFileSync(file, "utf8"))?.[1];
+  const isSameVersion =
+    (swift.kind === "version" || swift.kind === "local") &&
+    swift.version === version;
+  const fix = isSameVersion
+    ? `the Swift and npm packages both say ${version} but come from different commits. Pin the Swift package to the commit the npm package came from, or install a release where both match.`
+    : `update the Swift package to ${version}.`;
+  if (found == null)
+    return {
+      status: "fail",
+      title: `The Swift package predates bridge protocol checks, so it can't run a bundle that needs protocol ${String(protocol)}.`,
+      fix,
+    };
+  return Math.trunc(Number(found)) === protocol
+    ? {
+        status: "ok",
+        title: `The Swift package speaks bridge protocol ${String(protocol)}, like the bundle`,
+      }
+    : {
+        status: "fail",
+        title: `The Swift package speaks bridge protocol ${found}, but the bundle needs protocol ${String(protocol)}.`,
+        fix,
+      };
+}
+
+function files(folder: string, extension: string): Array<string> {
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter(
+      (entry) =>
+        entry.isFile() &&
+        entry.name.endsWith(extension) &&
+        path
+          .relative(folder, entry.parentPath)
+          .split(path.sep)
+          .every((part) => !(part === "node_modules" || part === "build")),
+    )
+    .map((entry) => path.join(entry.parentPath, entry.name));
+}
+
+function schemeCheck(root: string, xcodeproj: string): Check | null {
+  const isUsesRouter = files(path.join(root, "src"), ".svelte").some((file) =>
+    readFileSync(file, "utf8").includes("<Router"),
+  );
+  if (!isUsesRouter) return null;
+  const ios = path.dirname(xcodeproj);
+  const sources = [
+    ...files(ios, ".plist"),
+    path.join(ios, "project.yml"),
+    path.join(xcodeproj, "project.pbxproj"),
+  ].filter((file) => existsSync(file));
+  const isRegistered = sources.some((file) =>
+    readFileSync(file, "utf8").includes("CFBundleURLSchemes"),
+  );
+  const scheme = path.basename(xcodeproj, ".xcodeproj").toLowerCase();
+  return isRegistered
+    ? { status: "ok", title: "Info.plist registers a URL scheme for <Router>" }
+    : {
+        status: "warn",
+        title: `The app uses <Router>, but Info.plist registers no URL scheme, so links that start with ${scheme}:// don't open it.`,
+        fix: "add CFBundleURLTypes with a CFBundleURLSchemes entry to Info.plist, or to info.properties in project.yml.",
+      };
+}
+
+async function appChecks(
+  root: string,
+  home: string,
+): Promise<Array<Check | null>> {
+  let xcodeproj: string;
+  try {
+    xcodeproj = project(root);
+  } catch {
+    return [
+      {
+        status: "fail",
+        title: "There's no Xcode project in ios/.",
+        fix: "run doctor from the app's folder, the one with package.json and ios/.",
+      },
+    ];
+  }
+  let outFile: string | null;
+  try {
+    const api = await pluginApi(root, "doctor");
+    outFile = api.outFile();
+  } catch {
+    outFile = null;
+  }
+  const swift = swiftPackage(xcodeproj, root, home);
+  return [
+    outFile == null
+      ? {
+          status: "fail",
+          title:
+            "The Vite config doesn't use the swiftui() plugin, so doctor can't find the bundle.",
+          fix: "add swiftui({ outFile }) to the plugins in vite.config.ts.",
+        }
+      : bundleCheck(root, outFile),
+    outFile == null ? null : resourcesCheck(xcodeproj, outFile, root),
+    swiftCheck(swift),
+    protocolCheck(swift),
+    schemeCheck(root, xcodeproj),
+  ];
+}
+
+function system(): Options {
+  return {
+    root: process.cwd(),
+    run: (command, args) =>
+      execFileSync(command, args, {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+      }),
+    node: process.versions.node,
+    home: os.homedir(),
+    print: (line) => process.stdout.write(`${line}\n`),
+  };
+}
+
+export async function doctor(
+  { root, run, node, home, print }: Options = system(),
+): Promise<{ isHealthy: boolean }> {
+  const checks = [
+    nodeCheck(node),
+    xcodeCheck(run),
+    simulatorCheck(run),
+    ...(await appChecks(root, home)),
+  ];
+  let isHealthy = true;
+  for (const check of checks) {
+    if (check == null) continue;
+    print(`${marks[check.status]} ${check.title}`);
+    if (check.fix != null) print(`  Fix: ${check.fix}`);
+    if (check.status === "fail") isHealthy = false;
+  }
+  return { isHealthy };
+}

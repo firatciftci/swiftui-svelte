@@ -1,22 +1,34 @@
 import process from "node:process";
 import { resolveConfig } from "vite";
 
-function hasSync(api: unknown): api is { sync: () => Array<string> } {
+type PluginApi = { sync: () => Array<string>; outFile: () => string };
+
+function isPluginApi(api: unknown): api is PluginApi {
   return (
     typeof api === "object" &&
     api != null &&
     "sync" in api &&
-    typeof api.sync === "function"
+    typeof api.sync === "function" &&
+    "outFile" in api &&
+    typeof api.outFile === "function"
   );
 }
 
-export async function sync(root = process.cwd()): Promise<void> {
+export async function pluginApi(
+  root: string,
+  command: string,
+): Promise<PluginApi> {
   const config = await resolveConfig({ root, logLevel: "silent" }, "build");
   const plugin = config.plugins.find(({ name }) => name === "swiftui-svelte");
-  if (plugin == null || !hasSync(plugin.api)) {
+  if (plugin == null || !isPluginApi(plugin.api)) {
     throw new Error(
-      `swiftui-svelte sync: the Vite config in ${root} doesn't use the swiftui() plugin, so there are no types to write. Run sync from the folder with your vite.config.ts.`,
+      `swiftui-svelte ${command}: the Vite config in ${root} doesn't use the swiftui() plugin. Run ${command} from the folder with your vite.config.ts.`,
     );
   }
-  for (const warning of plugin.api.sync()) console.warn(warning);
+  return plugin.api;
+}
+
+export async function sync(root = process.cwd()): Promise<void> {
+  const api = await pluginApi(root, "sync");
+  for (const warning of api.sync()) console.warn(warning);
 }

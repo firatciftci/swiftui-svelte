@@ -11,9 +11,9 @@ type Device = {
   isAvailable: boolean;
 };
 
-type DeviceList = { devices: Record<string, Array<Device>> };
+export type DeviceList = { devices: Record<string, Array<Device>> };
 
-type Run = (
+export type Run = (
   command: string,
   args: Array<string>,
   isVisible?: boolean,
@@ -64,7 +64,7 @@ export function pickSimulator(
   return phones.find(({ state }) => state === "Booted") ?? phones[0];
 }
 
-function project(cwd: string): string {
+export function project(cwd: string): string {
   const folder = path.join(cwd, "ios");
   const found = existsSync(folder)
     ? readdirSync(folder).filter((name) => name.endsWith(".xcodeproj"))

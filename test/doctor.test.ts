@@ -1,0 +1,291 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import type { DeviceList } from "swiftui-svelte/ios";
+import { doctor } from "swiftui-svelte/doctor";
+import { protocol, version } from "swiftui-svelte/protocol";
+
+const devices: DeviceList = {
+  devices: {
+    "com.apple.CoreSimulator.SimRuntime.iOS-27-2": [
+      {
+        udid: "PRO",
+        name: "iPhone 18 Pro",
+        state: "Shutdown",
+        isAvailable: true,
+      },
+    ],
+  },
+};
+
+const pbxproj = `
+		10 /* JavaScript in Resources */ = {isa = PBXBuildFile; fileRef = 11 /* JavaScript */; };
+		11 /* JavaScript */ = {isa = PBXFileReference; lastKnownFileType = folder; name = JavaScript; path = HelloApp/JavaScript; sourceTree = SOURCE_ROOT; };
+		22 /* SvelteSwiftUI */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/firatciftci/swiftui-svelte"; };
+`;
+
+function resolved(pin: Record<string, string>): string {
+  return JSON.stringify({
+    pins: [
+      {
+        identity: "swift-collections",
+        location: "https://github.com/apple/swift-collections",
+        state: { version: "1.0.0" },
+      },
+      {
+        identity: "swiftui-svelte",
+        location: "https://github.com/firatciftci/swiftui-svelte",
+        state: pin,
+      },
+    ],
+    version: 3,
+  });
+}
+
+function app({
+  bundle = `globalThis.__svelteBundle={version:jg,protocol:${String(protocol)}};var a=1,jg=\`${version}\`,Mg=2;`,
+  pin = { version, revision: "abc" },
+  project = pbxproj,
+  router = false,
+  scheme = false,
+}: {
+  bundle?: string | null;
+  pin?: Record<string, string> | null;
+  project?: string;
+  router?: boolean;
+  scheme?: boolean;
+} = {}): string {
+  const cache = path.resolve(import.meta.dirname, "../node_modules/.cache");
+  mkdirSync(cache, { recursive: true });
+  const root = mkdtempSync(path.join(cache, "doctor-"));
+  const plugin = JSON.stringify(
+    path.resolve(import.meta.dirname, "../src/vite.ts"),
+  );
+  writeFileSync(
+    path.join(root, "vite.config.ts"),
+    `import { swiftui } from ${plugin};\nexport default { plugins: [swiftui({ outFile: "ios/HelloApp/JavaScript/app.js" })] };\n`,
+  );
+  mkdirSync(path.join(root, "src"));
+  writeFileSync(
+    path.join(root, "src", "App.svelte"),
+    router ? "<Router />\n" : "<txt>Hi</txt>\n",
+  );
+  mkdirSync(path.join(root, "ios", "HelloApp", "JavaScript"), {
+    recursive: true,
+  });
+  if (bundle != null)
+    writeFileSync(
+      path.join(root, "ios", "HelloApp", "JavaScript", "app.js"),
+      bundle,
+    );
+  const swiftpm = path.join(
+    root,
+    "ios",
+    "HelloApp.xcodeproj",
+    "project.xcworkspace",
+    "xcshareddata",
+    "swiftpm",
+  );
+  mkdirSync(swiftpm, { recursive: true });
+  writeFileSync(
+    path.join(root, "ios", "HelloApp.xcodeproj", "project.pbxproj"),
+    project,
+  );
+  if (pin != null)
+    writeFileSync(path.join(swiftpm, "Package.resolved"), resolved(pin));
+  writeFileSync(
+    path.join(root, "ios", "HelloApp", "Info.plist"),
+    scheme
+      ? "<key>CFBundleURLSchemes</key><array><string>helloapp</string></array>"
+      : "<dict></dict>",
+  );
+  return root;
+}
+
+function machine({
+  xcode = "Xcode 27.2\nBuild version 27C5\n",
+  list = devices,
+} = {}): (command: string, args: Array<string>) => string {
+  return (command, args) => {
+    if (command === "xcodebuild" && args[0] === "-version") {
+      if (xcode === "")
+        throw new Error(
+          "xcode-select: error: tool 'xcodebuild' requires Xcode",
+        );
+      return xcode;
+    }
+    if (command === "xcrun") return JSON.stringify(list);
+    throw new Error(`unexpected ${command} ${args.join(" ")}`);
+  };
+}
+
+async function report(
+  root: string,
+  options: { run?: ReturnType<typeof machine>; node?: string } = {},
+) {
+  const lines: Array<string> = [];
+  const { isHealthy } = await doctor({
+    root,
+    run: options.run ?? machine(),
+    node: options.node ?? "24.1.0",
+    home: root,
+    print: (line: string) => {
+      lines.push(line);
+    },
+  });
+  return { isHealthy, lines };
+}
+
+describe("swiftui-svelte doctor", () => {
+  it("passes a healthy app and prints one line per check", async () => {
+    const { isHealthy, lines } = await report(app());
+    expect(lines).toEqual([
+      "✓ Node 24.1.0",
+      "✓ Xcode 27.2",
+      "✓ A simulator to run on: iPhone 18 Pro",
+      `✓ The bundle at ios/HelloApp/JavaScript/app.js, built with swiftui-svelte ${version} (protocol ${String(protocol)})`,
+      "✓ The bundle's folder is in the app's resources",
+      `✓ The Swift package resolves to ${version}, the same as the npm package`,
+    ]);
+    expect(isHealthy).toBe(true);
+  }, 60_000);
+
+  it("names the version mismatch and the npm version a broken app needs", async () => {
+    const { isHealthy, lines } = await report(
+      app({ pin: { version: "0.1.0", revision: "abc" } }),
+    );
+    expect(isHealthy).toBe(false);
+    expect(lines).toContain(
+      `✗ The Swift package resolves to 0.1.0, but the npm package is ${version}.`,
+    );
+    expect(lines).toContain(
+      `  Fix: run npm install -D swiftui-svelte@0.1.0 to match the Swift package, or update the Swift package to ${version} in Xcode's Package Dependencies (or from: in project.yml).`,
+    );
+  }, 60_000);
+
+  it("reports a missing or stale bundle, and a bundle outside the app's resources", async () => {
+    const missing = await report(app({ bundle: null }));
+    expect(missing.lines).toContain(
+      "✗ There's no bundle at ios/HelloApp/JavaScript/app.js.",
+    );
+    expect(missing.lines).toContain("  Fix: run npm run build.");
+    const stale = await report(
+      app({
+        bundle: 'globalThis.__svelteBundle={version:"0.0.9",protocol:1};',
+      }),
+    );
+    expect(stale.lines).toContain(
+      `✗ The bundle was built with swiftui-svelte 0.0.9 (protocol 1), but the installed package is ${version} (protocol ${String(protocol)}).`,
+    );
+    const file = await report(
+      app({
+        project:
+          '\t\t12 /* app.js in Resources */ = {isa = PBXBuildFile; fileRef = 13 /* app.js */; };\n\t\t13 /* app.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = app.js; sourceTree = "<group>"; };\n',
+      }),
+    );
+    expect(file.lines).toContain(
+      "✓ The bundle's folder is in the app's resources",
+    );
+    const outside = await report(app({ project: "", pin: null }));
+    expect(outside.lines).toContain(
+      "✗ The Xcode project doesn't include the bundle's folder, ios/HelloApp/JavaScript, so the app can't load app.js.",
+    );
+    expect(outside.lines).toContain(
+      "✗ The Xcode project doesn't depend on the SvelteSwiftUI package, or Xcode hasn't resolved it yet.",
+    );
+  }, 60_000);
+
+  it("reports old Node, missing Xcode, and no simulator, each with a fix", async () => {
+    const { isHealthy, lines } = await report(app(), {
+      node: "20.11.0",
+      run: machine({ xcode: "", list: { devices: {} } }),
+    });
+    expect(isHealthy).toBe(false);
+    expect(lines.slice(0, 6)).toEqual([
+      "✗ Node 20.11.0 is older than Vite supports.",
+      "  Fix: install Node 22.12 or later, or 20.19 or later.",
+      "✗ Xcode isn't installed, or xcode-select points at the Command Line Tools.",
+      "  Fix: install Xcode 26 or later, then run sudo xcode-select -s /Applications/Xcode.app.",
+      "✗ There's no available iPhone simulator.",
+      "  Fix: add one in Xcode's Devices and Simulators window.",
+    ]);
+  }, 60_000);
+
+  it("compares the bridge protocol of a local or checked-out Swift package", async () => {
+    const root = app({
+      project: `${pbxproj}\t\t33 /* local */ = {isa = XCLocalSwiftPackageReference; relativePath = ../swift; };\n`,
+    });
+    const sources = path.join(root, "swift", "Sources", "SvelteSwiftUI");
+    mkdirSync(sources, { recursive: true });
+    writeFileSync(
+      path.join(sources, "Version.swift"),
+      `public nonisolated static let version = "${version}"`,
+    );
+    writeFileSync(
+      path.join(sources, "NodeStore.swift"),
+      "nonisolated static let protocolVersion = 3",
+    );
+    const local = await report(root);
+    expect(local.lines).toContain(
+      `✓ The Swift package at ${path.join(root, "swift")} is ${version}, the same as the npm package`,
+    );
+    expect(local.lines).toContain(
+      `✗ The Swift package speaks bridge protocol 3, but the bundle needs protocol ${String(protocol)}.`,
+    );
+    const tagged = app({ pin: { version: "0.1.0", revision: "abc" } });
+    const checkout = path.join(
+      tagged,
+      ".swiftui-svelte",
+      "ios",
+      "SourcePackages",
+      "checkouts",
+      "swiftui-svelte",
+      "Sources",
+      "SvelteSwiftUI",
+    );
+    mkdirSync(checkout, { recursive: true });
+    writeFileSync(
+      path.join(checkout, "NodeStore.swift"),
+      "final class NodeStore {}",
+    );
+    const old = await report(tagged);
+    expect(old.lines).toContain(
+      `✗ The Swift package predates bridge protocol checks, so it can't run a bundle that needs protocol ${String(protocol)}.`,
+    );
+    expect(old.lines).toContain(
+      `  Fix: update the Swift package to ${version}.`,
+    );
+    const same = app();
+    const sameCheckout = path.join(
+      same,
+      ".swiftui-svelte",
+      "ios",
+      "SourcePackages",
+      "checkouts",
+      "swiftui-svelte",
+      "Sources",
+      "SvelteSwiftUI",
+    );
+    mkdirSync(sameCheckout, { recursive: true });
+    writeFileSync(
+      path.join(sameCheckout, "NodeStore.swift"),
+      "final class NodeStore {}",
+    );
+    const sameReport = await report(same);
+    expect(sameReport.lines.at(-1)).toBe(
+      `  Fix: the Swift and npm packages both say ${version} but come from different commits. Pin the Swift package to the commit the npm package came from, or install a release where both match.`,
+    );
+  }, 60_000);
+
+  it("warns when an app with a Router registers no URL scheme", async () => {
+    const without = await report(app({ router: true }));
+    expect(without.isHealthy).toBe(true);
+    expect(without.lines).toContain(
+      "! The app uses <Router>, but Info.plist registers no URL scheme, so links that start with helloapp:// don't open it.",
+    );
+    const withScheme = await report(app({ router: true, scheme: true }));
+    expect(withScheme.lines.at(-1)).toBe(
+      "✓ Info.plist registers a URL scheme for <Router>",
+    );
+  }, 60_000);
+});

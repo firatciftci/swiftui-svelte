@@ -150,9 +150,17 @@ export async function run(args: Array<string>): Promise<void> {
     });
     return;
   }
+  if (command === "doctor") {
+    await attempt(async () => {
+      const { doctor } = await import("./doctor.ts");
+      const { isHealthy } = await doctor();
+      if (!isHealthy) process.exitCode = 1;
+    });
+    return;
+  }
   if (command !== "create") {
     console.warn(
-      "Usage: swiftui-svelte create [folder]\n       swiftui-svelte sync\n       swiftui-svelte ios [--simulator <name or UDID>] [--route <path>]",
+      "Usage: swiftui-svelte create [folder]\n       swiftui-svelte sync\n       swiftui-svelte ios [--simulator <name or UDID>] [--route <path>]\n       swiftui-svelte doctor",
     );
     process.exitCode = 1;
     return;
