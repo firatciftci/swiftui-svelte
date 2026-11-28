@@ -6,23 +6,39 @@
 mountApp({ App, Profile, Badge });
 ```
 
-A `SvelteView` shows the component called `default` unless you pass `component`, which is what `mountApp(App)` registers. Pass `props` to give the component values from Swift, as a dictionary of `JSONValue`. Literals work as they are, and `JSONValue(_:)` converts a number, a `Date` (to an ISO 8601 string), or a `URL` (to a string). When props change, the component updates as it would with new props from a parent. Pass `actions` to give it functions that call back into Swift. Each action arrives as a function prop, and whatever the component passes to it reaches your closure as a `JSONValue`. The component always calls the closures from the latest `SvelteView`, so a closure can read the current values of your view's state, and adding or removing an action adds or removes the component's prop. Switch over its cases, or decode it into your own `Decodable` type with `decode(_:)`. It reads `Date` properties from ISO 8601 strings or from milliseconds since 1970, the two ways JavaScript writes dates.
+A `SvelteView` shows the component called `default` unless you pass `component`, which is what `mountApp(App)` registers. Pass `props` to give the component values from Swift. Props can be any `Encodable` value that encodes as an object, such as a struct of your own or a dictionary of `JSONValue`. A `Date` arrives as an ISO 8601 string, and `Data` as a base64 string. When props change, the component updates as it would with new props from a parent.
+
+Pass `actions` to give it functions that call back into Swift. Each `SvelteAction` arrives as a function prop with its name. An action whose closure takes a parameter decodes what the component passes into that parameter's `Decodable` type. It reads `Date` properties from ISO 8601 strings or from milliseconds since 1970, the two ways JavaScript writes dates. If the value doesn't decode, the action doesn't run, and Debug builds report the problem as a development warning. To take whatever the component passes, use `JSONValue` as the parameter's type. The component always calls the closures from the latest `SvelteView`, so a closure can read the current values of your view's state, and adding or removing an action adds or removes the component's prop.
 
 ```swift
+struct Badge: Encodable {
+    let count: Int
+    let since: Date
+}
+
 SvelteView(
     source: bundleURL,
     component: "Badge",
-    props: ["count": JSONValue(count), "since": JSONValue(startDate)],
-    actions: ["onreset": { _ in count = 0 }]
+    props: Badge(count: count, since: startDate),
+    actions: [
+        SvelteAction("onreset") { count = 0 },
+        SvelteAction("onadd") { (amount: Int) in count += amount },
+    ]
 )
 ```
 
 ```svelte
 <script lang="ts">
-  const { count, onreset }: { count: number; onreset: () => void } = $props();
+  const {
+    count,
+    onreset,
+    onadd,
+  }: { count: number; onreset: () => void; onadd: (amount: number) => void } =
+    $props();
 </script>
 
 <btn onclick={() => onreset()}>Reset {count}</btn>
+<btn onclick={() => onadd(5)}>Add 5</btn>
 ```
 
 Each `SvelteView(source:)` starts its own runtime, with its own JavaScript context, its own copy of the bundle, and its own module state. To have several views share one context, and with it the same module state and stores, create a `SvelteRuntime` once and pass it to each view:

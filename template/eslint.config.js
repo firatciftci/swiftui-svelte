@@ -4,7 +4,7 @@ import ts from "typescript-eslint";
 import svelteConfig from "./svelte.config.js";
 
 export default ts.config(
-  { ignores: ["ios/"] },
+  { ignores: ["ios/", ".swiftui-svelte/"] },
   ...ts.configs.recommended,
   ...svelte.configs.recommended,
   {

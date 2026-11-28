@@ -152,40 +152,44 @@ For `canOpen` to see a custom URL scheme, list the scheme under `LSApplicationQu
 
 ## Native components
 
-To show a SwiftUI view that the library doesn't include, such as a map, register a `NativeComponent` under an element name:
+To show a SwiftUI view that the library doesn't include, such as a map, register a `NativeComponent` under an element name. Describe its attributes with a `Decodable` struct, and list the events it sends:
 
 ```swift
-let map = NativeComponent("mapview") { element in
-    MapElement(element: element)
+struct MapAttributes: Decodable {
+    let latitude: Double
+    let longitude: Double
+    var marker: String?
+}
+
+struct MapRegion: Encodable {
+    let latitude: Double
+    let longitude: Double
+}
+
+let map = NativeComponent("mapview", of: MapAttributes.self, events: [Event("regionchange", of: MapRegion.self)]) { element, attributes in
+    MapElement(element: element, attributes: attributes)
 }
 
 SvelteView(source: bundle, components: [map])
 ```
 
-`element` reads attributes with `string`, `number`, `bool`, `value`, which returns the attribute as a `JSONValue`, and `decode(_:_:)`. It renders the element's children with `children`, or one named child with `slot(name)`, and it sends events to `on<event>` handlers with `send`. The view updates when an attribute changes, and modifiers like `padding` and `frame` still apply. To type the element in Svelte, add it to `SvelteHTMLElements` with the `NativeElement` helper:
+Each time an attribute changes, the library decodes the element's attributes into the struct and renders your view with it. When an attribute is missing or has the wrong type, Debug builds show the problem in red where the view would be, such as "<mapview> needs the latitude attribute.", and report it as a development warning. Release builds render nothing in its place. Optional properties can be left out in Svelte.
 
-```ts
-import type { NativeElement } from "swiftui-svelte/elements";
+`element` renders the element's children with `children`, or one named child with `slot(name)`, and it sends events to `on<event>` handlers with `send`. Modifiers like `padding` and `frame` still apply.
 
-declare module "svelte/elements" {
-  interface SvelteHTMLElements {
-    mapview: NativeElement<
-      { latitude: number; longitude: number },
-      { regionchange: { latitude: number; longitude: number } }
-    >;
-  }
-}
-```
+You don't write TypeScript for the element. The plugin reads the same `NativeComponent` declaration that it reads for [modules](#types-from-your-swift-code), and adds the element to `SvelteHTMLElements` in `.swiftui-svelte/types/native.d.ts`. Its attributes come from the struct, with `CodingKeys` followed, and its `on<event>` handlers come from `events`. An event without `of:` gets a handler with no argument. If you rename `marker` in Swift, `npm run check` fails where Svelte still passes `marker`.
 
-A native component can also own names that the built-in modifiers use. Pass the names in `attributes` and `events` when you create it:
+The element owns the names in its struct and its events, so the library drops them from its modifier chain for this element. A struct with a `color` property gets the `color` attribute, which doesn't go to the `foregroundStyle` modifier, and a `hover` event goes to your `onhover` handler and not to the library's pointer handler. Every other attribute and event still works as usual. The generated element type also removes the matching built-in modifiers.
+
+To read attributes one at a time instead, leave out `of:`, and list the names the element owns in `attributes`:
 
 ```swift
-let probe = NativeComponent("probe", attributes: ["color"], events: ["hover"]) { element in
+let probe = NativeComponent("probe", attributes: ["color"], events: [Event("hover")]) { element in
     ProbeElement(element: element)
 }
 ```
 
-For this element, the library drops those names from its modifier chain. A `color` attribute goes to your view and not to the `foregroundStyle` modifier, and a `hover` event goes to your `onhover` handler and not to the library's pointer handler. Every other attribute and event still works as usual. In Svelte, type the element with the same names, and the `NativeElement` helper removes the matching built-in modifiers from its type:
+This kind of component reads attributes with `string`, `number`, `bool`, `value`, and `decode(_:_:)`. Each one returns `nil` when the attribute is missing or isn't of that type, and `value` returns the attribute as a `JSONValue`. The plugin can't type this kind of element, so type it yourself with the `NativeElement` helper, which removes the matching built-in modifiers from its type:
 
 ```ts
 import type { NativeElement } from "swiftui-svelte/elements";
@@ -198,3 +202,10 @@ declare module "svelte/elements" {
 ```
 
 The example app's `mapview` shows a complete component built on MapKit.
+
+## Names
+
+The Swift API follows two patterns:
+
+- Accessors that read a value from JavaScript return an optional, which is `nil` when the value is missing or has another type. That covers `NativeElement`'s `value`, `string`, `number`, `bool`, and `decode(_:_:)`. To get an error that says what's wrong, decode into a `Decodable` type instead, as typed components, typed actions, and module functions do.
+- Errors are named for the side that throws them. `ScriptError` is an error that JavaScript threw, which reaches `onError`. `NativeError` is the protocol for errors that Swift throws to JavaScript, and `NativeModuleError` is a ready-made one for when you don't want to declare an enum. In JavaScript, both arrive as a `NativeError`, which `isNativeError` checks.

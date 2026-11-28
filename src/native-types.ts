@@ -49,10 +49,19 @@ type FunctionDeclaration = {
   where: string;
 };
 
+type EventDeclaration = { name: string; payload: SwiftType | null };
+
 type ModuleDeclaration = {
   name: string;
   functions: Array<FunctionDeclaration>;
-  events: Array<{ name: string; payload: SwiftType | null }>;
+  events: Array<EventDeclaration>;
+  where: string;
+};
+
+type ComponentDeclaration = {
+  name: string;
+  attributes: SwiftType;
+  events: Array<EventDeclaration>;
   where: string;
 };
 
@@ -907,15 +916,72 @@ function parseModuleMember(
     return matching(tokens, call + 1);
   }
   if (token?.text === "Event") {
-    const isOf =
-      tokens[member + 3]?.text === "," && tokens[member + 4]?.text === "of";
-    module.events.push({
-      name: name.text,
-      payload: isOf ? parseType(tokens, member + 6).type : null,
-    });
+    module.events.push(parseEvent(tokens, member));
     return call;
   }
   return member;
+}
+
+function parseEvent(tokens: Array<Token>, member: number): EventDeclaration {
+  const isOf =
+    tokens[member + 3]?.text === "," && tokens[member + 4]?.text === "of";
+  return {
+    name: tokens[member + 2]?.text ?? "",
+    payload: isOf ? parseType(tokens, member + 6).type : null,
+  };
+}
+
+function parseComponentEvents(
+  tokens: Array<Token>,
+  start: number,
+  end: number,
+): Array<EventDeclaration> {
+  const events: Array<EventDeclaration> = [];
+  for (let index = start; index < end; index += 1) {
+    if (
+      tokens[index]?.text !== "Event" ||
+      tokens[index + 1]?.text !== "(" ||
+      tokens[index + 2]?.kind !== "string"
+    )
+      continue;
+    events.push(parseEvent(tokens, index));
+    index = matching(tokens, index + 1);
+  }
+  return events;
+}
+
+function parseComponentAt(
+  source: Source,
+  index: number,
+  found: Array<ComponentDeclaration>,
+): number {
+  const { tokens } = source;
+  if (
+    tokens[index]?.text !== "NativeComponent" ||
+    tokens[index + 1]?.text !== "(" ||
+    tokens[index + 2]?.kind !== "string" ||
+    tokens[index + 3]?.text !== "," ||
+    tokens[index + 4]?.text !== "of" ||
+    tokens[index + 5]?.text !== ":"
+  )
+    return index;
+  const close = matching(tokens, index + 1);
+  found.push({
+    name: tokens[index + 2]?.text ?? "",
+    attributes: parseType(tokens, index + 6).type,
+    events: parseComponentEvents(tokens, index + 6, close),
+    where: locate(source, tokens[index]),
+  });
+  return close;
+}
+
+function parseComponents(
+  source: Source,
+  found: Array<ComponentDeclaration>,
+): void {
+  let index = 0;
+  while (index < source.tokens.length)
+    index = parseComponentAt(source, index, found) + 1;
 }
 
 function parseModuleAt(
@@ -1167,6 +1233,17 @@ class Emitter {
     }
   }
 
+  hasNoFields(type: SwiftType): boolean {
+    if (type.kind !== "name") return false;
+    const declaration = this.lookup(type.name);
+    return (
+      declaration != null &&
+      declaration.kind !== "enum" &&
+      declaration.alias == null &&
+      declaration.fields.length === 0
+    );
+  }
+
   isStream(type: SwiftType | null): boolean {
     if (type == null) return false;
     if (type.kind === "opaque") return this.isStream(type.type);
@@ -1229,9 +1306,14 @@ function canBeMissing(type: SwiftType): boolean {
 function readSources(
   directories: Array<string>,
   root: string,
-): { declarations: Array<Declaration>; modules: Array<ModuleDeclaration> } {
+): {
+  declarations: Array<Declaration>;
+  modules: Array<ModuleDeclaration>;
+  components: Array<ComponentDeclaration>;
+} {
   const declarations: Array<Declaration> = [];
   const modules: Array<ModuleDeclaration> = [];
+  const components: Array<ComponentDeclaration> = [];
   for (const directory of directories) {
     for (const file of swiftFiles(directory)) {
       const source = {
@@ -1240,9 +1322,10 @@ function readSources(
       };
       parseMembers(source, 0, source.tokens.length, "", declarations);
       parseModules(source, modules);
+      parseComponents(source, components);
     }
   }
-  return { declarations, modules };
+  return { declarations, modules, components };
 }
 
 function parameterList(
@@ -1299,19 +1382,58 @@ function moduleMembers(
 
 function eventMembers(
   emitter: Emitter,
-  module: ModuleDeclaration,
+  events: Array<EventDeclaration>,
+  where: string,
 ): Array<string> {
-  return module.events.map(
+  return events.map(
     ({ name, payload }) =>
-      `${identifier(name)}: ${payload == null ? "unknown" : emitter.type(payload, module.where)};`,
+      `${identifier(name)}: ${payload == null ? "void" : emitter.type(payload, where)};`,
   );
+}
+
+function componentElements(
+  emitter: Emitter,
+  components: Array<ComponentDeclaration>,
+): Array<string> {
+  const elements: Array<string> = [];
+  const seen = new Set<string>();
+  for (const { name, attributes, events, where } of components) {
+    if (seen.has(name)) {
+      emitter.warnings.push(
+        `${where}: another NativeComponent is also named "${name}". Only the first one gets types.`,
+      );
+      continue;
+    }
+    seen.add(name);
+    const shape = emitter.hasNoFields(attributes)
+      ? "Record<never, never>"
+      : emitter.type(attributes, where);
+    const members = eventMembers(emitter, events, where);
+    const handlers =
+      members.length === 0
+        ? "Record<never, never>"
+        : `{ ${members.join(" ").slice(0, -1)} }`;
+    elements.push(
+      `${identifier(name)}: NativeElement<${shape === "unknown" ? "Record<string, unknown>" : shape}, ${handlers}>;`,
+    );
+  }
+  return elements;
+}
+
+function elementsAugmentation(elements: Array<string>): string {
+  if (elements.length === 0) return "";
+  return `
+declare module "svelte/elements" {
+${indent(block("interface SvelteHTMLElements", elements, ""))}
+}
+`;
 }
 
 export function nativeTypes(
   directories: Array<string>,
   root = process.cwd(),
 ): { code: string; warnings: Array<string> } {
-  const { declarations, modules } = readSources(directories, root);
+  const { declarations, modules, components } = readSources(directories, root);
   const emitter = new Emitter(declarations);
   const functions: Array<string> = [];
   const events: Array<string> = [];
@@ -1329,21 +1451,29 @@ export function nativeTypes(
     const { members, codes } = moduleMembers(emitter, module);
     functions.push(block(`${key}:`, members));
     if (module.events.length > 0)
-      events.push(block(`${key}:`, eventMembers(emitter, module)));
+      events.push(
+        block(`${key}:`, eventMembers(emitter, module.events, module.where)),
+      );
     if (codes.size > 0) errors.push(block(`${key}:`, [...codes]));
   }
+  const elements = componentElements(emitter, components);
   const sections = [
     block("interface NativeModules", functions, ""),
     block("interface NativeEvents", events, ""),
     block("interface NativeErrors", errors, ""),
     block("namespace NativeTypes", emitter.types(), ""),
   ];
-  const code = `import type { NativeHandle } from "swiftui-svelte/native";
+  const imports =
+    elements.length === 0
+      ? `import type { NativeHandle } from "swiftui-svelte/native";`
+      : `import type { NativeElement } from "swiftui-svelte/elements";
+import type { NativeHandle, NativeTypes } from "swiftui-svelte/native";`;
+  const code = `${imports}
 
 declare module "swiftui-svelte/native" {
 ${indent(sections.join("\n"))}
 }
-`;
+${elementsAugmentation(elements)}`;
   return { code, warnings: emitter.warnings };
 }
 

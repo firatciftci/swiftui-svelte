@@ -1,18 +1,35 @@
 import SwiftUI
 
+typealias ActionBody = @MainActor (JSONValue) throws -> Void
+
+public struct SvelteAction {
+    let name: String
+    let body: ActionBody
+
+    public init(_ name: String, _ body: @escaping @MainActor () -> Void) {
+        self.name = name
+        self.body = { _ in body() }
+    }
+
+    public init<Payload: Decodable>(_ name: String, _ body: @escaping @MainActor (Payload) -> Void) {
+        self.name = name
+        self.body = { value in body(try value.decode(Payload.self)) }
+    }
+}
+
 public struct SvelteView: View {
     @State private var owner = RuntimeOwner()
     private let runtime: RuntimeSource
     private let component: String
-    private let props: String
-    private let actions: [String: @MainActor (JSONValue) -> Void]
+    private let props: Props
+    private let actions: [String: ActionBody]
     var urlHandling = URLHandling.automatic
 
     public init(
         source: URL,
         component: String = "default",
-        props: [String: JSONValue] = [:],
-        actions: [String: @MainActor (JSONValue) -> Void] = [:],
+        props: some Encodable = JSONValue.object([:]),
+        actions: Array<SvelteAction> = [],
         reloadsOnChange: Bool = false,
         storage: String? = nil,
         modules: Array<NativeModule> = [],
@@ -24,20 +41,20 @@ public struct SvelteView: View {
                 source: source, reloadsOnChange: reloadsOnChange, storage: storage, modules: modules,
                 components: components, onError: onError))
         self.component = component
-        self.props = Self.json(props)
-        self.actions = actions
+        self.props = Props(props)
+        self.actions = Self.table(actions)
     }
 
     public init(
         runtime: SvelteRuntime,
         component: String = "default",
-        props: [String: JSONValue] = [:],
-        actions: [String: @MainActor (JSONValue) -> Void] = [:]
+        props: some Encodable = JSONValue.object([:]),
+        actions: Array<SvelteAction> = []
     ) {
         self.runtime = .shared(runtime)
         self.component = component
-        self.props = Self.json(props)
-        self.actions = actions
+        self.props = Props(props)
+        self.actions = Self.table(actions)
     }
 
     public var body: some View {
@@ -46,16 +63,42 @@ public struct SvelteView: View {
             .id(ObjectIdentifier(runtime))
     }
 
-    static func json(_ props: [String: JSONValue]) -> String {
-        (try? BridgeJSON.encoder().encode(props)).flatMap { String(bytes: $0, encoding: .utf8) } ?? "{}"
+    static func table(_ actions: Array<SvelteAction>) -> [String: ActionBody] {
+        Dictionary(actions.map { ($0.name, $0.body) }) { _, last in last }
+    }
+}
+
+struct Props: Equatable {
+    let json: String
+    let problem: String?
+
+    init(_ value: some Encodable) {
+        do {
+            let data = try BridgeJSON.encoder().encode(value)
+            guard data.first == UInt8(ascii: "{"), let json = String(bytes: data, encoding: .utf8) else {
+                self.init(
+                    json: "{}",
+                    problem:
+                        "SvelteView's props must encode as a JSON object, like a struct or a dictionary, so the component got no props.")
+                return
+            }
+            self.init(json: json, problem: nil)
+        } catch {
+            self.init(json: "{}", problem: "SvelteView's props didn't encode, so the component got no props. \(error)")
+        }
+    }
+
+    private init(json: String, problem: String?) {
+        self.json = json
+        self.problem = problem
     }
 }
 
 private struct MountedView: View {
     let runtime: SvelteRuntime
     let component: String
-    let props: String
-    let actions: [String: @MainActor (JSONValue) -> Void]
+    let props: Props
+    let actions: [String: ActionBody]
     let urlHandling: SvelteView.URLHandling
     @State private var handle: MountHandle?
     @State private var appearance: Int?
@@ -85,6 +128,10 @@ private struct MountedView: View {
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.verticalSizeClass) private var verticalSizeClass
     #endif
+
+    private func reportProps(_ props: Props) {
+        if let problem = props.problem { runtime.store.diagnostics.report(problem, value: component) }
+    }
 
     private static let appLanguage = Bundle.main.preferredLocalizations.first.map { Locale.Language(identifier: $0) }
 
@@ -171,15 +218,17 @@ private struct MountedView: View {
             if appearance == nil { appearance = URLRouter.shared.nextAppearance() }
             runtime.updateEnvironment(environment.dictionary)
             if handle == nil {
-                let id = runtime.mount(component, props: props, actions: box.forwarding)
+                reportProps(props)
+                let id = runtime.mount(component, props: props.json, actions: box.forwarding)
                 handle = MountHandle(runtime: runtime, id: id)
             }
         }
         .onChange(of: props) { _, props in
-            if let handle { runtime.update(handle.id, props: props, actions: box.forwarding) }
+            reportProps(props)
+            if let handle { runtime.update(handle.id, props: props.json, actions: box.forwarding) }
         }
         .onChange(of: box.names) {
-            if let handle { runtime.update(handle.id, props: props, actions: box.forwarding) }
+            if let handle { runtime.update(handle.id, props: props.json, actions: box.forwarding) }
         }
         .onChange(of: environment) { _, environment in
             runtime.updateEnvironment(environment.dictionary)
@@ -306,19 +355,19 @@ private final class RuntimeOwner {
 }
 
 final class ActionBox {
-    var actions: [String: @MainActor (JSONValue) -> Void] = [:]
+    var actions: [String: ActionBody] = [:]
 
     var names: Array<String> { actions.keys.sorted() }
 
-    func holding(_ actions: [String: @MainActor (JSONValue) -> Void]) -> ActionBox {
+    func holding(_ actions: [String: ActionBody]) -> ActionBox {
         self.actions = actions
         return self
     }
 
-    var forwarding: [String: @MainActor (JSONValue) -> Void] {
-        var forwarding: [String: @MainActor (JSONValue) -> Void] = [:]
+    var forwarding: [String: ActionBody] {
+        var forwarding: [String: ActionBody] = [:]
         for name in actions.keys {
-            forwarding[name] = { [weak self] value in self?.actions[name]?(value) }
+            forwarding[name] = { [weak self] value in try self?.actions[name]?(value) }
         }
         return forwarding
     }

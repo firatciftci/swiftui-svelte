@@ -2,32 +2,42 @@ import MapKit
 import SvelteSwiftUI
 import SwiftUI
 
+struct MapAttributes: Decodable {
+    let latitude: Double
+    let longitude: Double
+    var span: Double?
+    var marker: String?
+}
+
+struct MapRegion: Encodable {
+    let latitude: Double
+    let longitude: Double
+}
+
 struct MapElement: View {
     let element: NativeElement
+    let attributes: MapAttributes
     @State private var position = MapCameraPosition.automatic
 
-    private struct Region: Encodable {
-        let latitude: Double
-        let longitude: Double
+    static let component = NativeComponent("mapview", of: MapAttributes.self, events: [Event("regionchange", of: MapRegion.self)]) {
+        Self(element: $0, attributes: $1)
     }
 
     var body: some View {
-        let latitude = element.number("latitude") ?? 0
-        let longitude = element.number("longitude") ?? 0
-        let span = element.number("span") ?? 0.1
-        let center = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+        let span = attributes.span ?? 0.1
+        let center = CLLocationCoordinate2D(latitude: attributes.latitude, longitude: attributes.longitude)
         Map(position: $position) {
-            if let title = element.string("marker") {
+            if let title = attributes.marker {
                 Marker(title, coordinate: center)
             }
         }
         .onAppear { position = .region(Self.region(center, span)) }
-        .onChange(of: [latitude, longitude, span]) {
+        .onChange(of: [attributes.latitude, attributes.longitude, span]) {
             withAnimation { position = .region(Self.region(center, span)) }
         }
         .onMapCameraChange(frequency: .onEnd) { context in
             let center = context.region.center
-            element.send("regionchange", Region(latitude: center.latitude, longitude: center.longitude))
+            element.send("regionchange", MapRegion(latitude: center.latitude, longitude: center.longitude))
         }
     }
 

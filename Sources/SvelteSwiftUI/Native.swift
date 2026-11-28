@@ -20,8 +20,9 @@ public struct NativeElement {
         node.nativeAttributes[name]?.number
     }
 
-    public func bool(_ name: String) -> Bool {
-        node.nativeAttributes[name]?.isTrue ?? false
+    public func bool(_ name: String) -> Bool? {
+        guard case let .bool(value) = node.nativeAttributes[name] else { return nil }
+        return value
     }
 
     public func decode<T: Decodable>(_: T.Type, _ name: String) -> T? {
@@ -61,12 +62,62 @@ public struct NativeComponent {
     public init(
         _ name: String,
         attributes: Array<String> = [],
-        events: Array<String> = [],
+        events: Array<Event> = [],
         @ViewBuilder body: @escaping @MainActor (NativeElement) -> some View
     ) {
         self.name = name
-        owned = Set(attributes).union(events)
+        owned = Set(attributes).union(events.map(\.name))
         self.body = { AnyView(body($0)) }
+    }
+
+    public init<Attributes: Decodable>(
+        _ name: String,
+        of _: Attributes.Type,
+        events: Array<Event> = [],
+        @ViewBuilder body: @escaping @MainActor (NativeElement, Attributes) -> some View
+    ) {
+        self.name = name
+        owned = AttributeNames.of(Attributes.self).union(events.map(\.name))
+        self.body = { element in
+            do {
+                let attributes = try JSONValue.object(element.node.nativeAttributes).decode(Attributes.self)
+                return AnyView(body(element, attributes))
+            } catch {
+                return AnyView(AttributeError(element: element, error: error, in: name))
+            }
+        }
+    }
+}
+
+private struct AttributeError: View {
+    let element: NativeElement
+    private let attribute: String?
+    private let value: String?
+    let message: String
+
+    init(element: NativeElement, error: any Error, in name: String) {
+        self.element = element
+        attribute = AttributeNames.path(error)
+        value = attribute.flatMap { element.node.nativeAttributes[$0] }.flatMap { try? BridgeJSON.encoder().encode($0) }
+            .flatMap { String(bytes: $0, encoding: .utf8) }
+        message = AttributeNames.describe(error, in: name)
+    }
+
+    var body: some View {
+        Group {
+            #if DEBUG
+                Text(message).foregroundStyle(.red)
+            #else
+                EmptyView()
+            #endif
+        }
+        .onAppear { report() }
+        .onChange(of: message) { report() }
+    }
+
+    private func report() {
+        element.runtime.store.diagnostics.report(
+            message, element: element.node.name, attribute: attribute, value: value, location: element.node.location)
     }
 }
 

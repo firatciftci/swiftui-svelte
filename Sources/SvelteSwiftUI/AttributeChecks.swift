@@ -19,6 +19,7 @@ enum AttributeChecks {
     private static var knownFonts: Set<String> = []
 
     static func check(_ name: String, _ value: JSONValue, on node: Node, diagnostics: Diagnostics) {
+        guard !node.owned.contains(name) else { return }
         guard case let .string(text) = value, !text.isEmpty, !vector.contains(node.name) else {
             if name == "fontfallbacks", case let .array(fonts) = value {
                 for case let .string(font) in fonts { checkFont(font, attribute: name, on: node, diagnostics: diagnostics) }

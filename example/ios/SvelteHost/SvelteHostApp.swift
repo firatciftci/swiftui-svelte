@@ -16,7 +16,7 @@ struct SvelteHostApp: App {
 
     private static let isNativeBench = ProcessInfo.processInfo.arguments.contains("-NativeBench")
     private static let modules = [CameraModule.module, DiagnosticsModule.module]
-    private static let components = [NativeComponent("mapview") { MapElement(element: $0) }]
+    private static let components = [MapElement.component]
 
     private static var source: URL {
         #if DEBUG

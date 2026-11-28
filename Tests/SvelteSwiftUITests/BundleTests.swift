@@ -112,7 +112,7 @@ struct BundleTests {
     }
 
     @Test func encodesPropsAsJSON() {
-        let json = SvelteView.json([
+        let props: [String: JSONValue] = [
             "name": "Ada",
             "count": 3,
             "on": true,
@@ -120,11 +120,11 @@ struct BundleTests {
             "url": JSONValue(URL(string: "https://svelte.dev/docs")!),
             "nested": ["list": [1, "two", .null]],
             "ratio": JSONValue(0.5),
-        ])
+        ]
         #expect(
-            json
+            Props(props).json
                 == #"{"at":"1970-01-01T00:00:00.000Z","count":3,"name":"Ada","nested":{"list":[1,"two",null]},"on":true,"ratio":0.5,"url":"https://svelte.dev/docs"}"#
         )
-        #expect(SvelteView.json(["count": JSONValue(Int64(7))]) == #"{"count":7}"#)
+        #expect(Props(["count": JSONValue(Int64(7))]).json == #"{"count":7}"#)
     }
 }

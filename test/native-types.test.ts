@@ -58,10 +58,30 @@ enum CameraError: NativeError {
 
 final class Session {}
 
+struct Pin: Decodable {
+    let latitude: Double
+    var label: String?
+
+    enum CodingKeys: String, CodingKey {
+        case latitude, label = "title"
+    }
+}
+
+struct Blank: Decodable {}
+
+let components = [
+    NativeComponent("blankview", of: Blank.self) { _, _ in EmptyView() },
+    NativeComponent("pinview", of: Pin.self, events: [Event("move", of: Pin.self), Event("tap")]) { _, pin in
+        Text(pin.label ?? "")
+    },
+    NativeComponent("plainview", attributes: ["color"]) { _ in EmptyView() },
+]
+
 enum Module {
     static var module: NativeModule {
         NativeModule("camera") {
             Event("taken", of: Photo.self)
+            Event("cleared")
             Function("take") { @MainActor (filter: Filter, level: Level?) async throws(CameraError) -> Photo in
                 throw .denied
             }
@@ -78,7 +98,8 @@ enum Module {
 }
 `.replaceAll("\\`", "`");
 
-const usage = `import { isNativeError, nativeModule } from "swiftui-svelte/native";
+const usage = `import type { SvelteHTMLElements } from "svelte/elements";
+import { isNativeError, nativeModule } from "swiftui-svelte/native";
 import type { NativeTypes } from "swiftui-svelte/native";
 
 const camera = nativeModule("camera");
@@ -94,12 +115,25 @@ for await (const shape of camera.frames()) {
 const session = await camera.open();
 await camera.close(session, null, "bye");
 camera.on("taken", (taken) => void taken.taken_at.toUpperCase());
+camera.on("cleared", () => {});
 try {
   await camera.lookup("key");
 } catch (error) {
   if (isNativeError(error, "camera", "busy")) void error.details.seconds;
 }
 void [width, title, bytes, page];
+
+const pin: SvelteHTMLElements["pinview"] = {
+  latitude: 1,
+  title: "Home",
+  padding: 8,
+  onmove: (moved) => void moved.latitude.toFixed(),
+  ontap: () => {},
+};
+void pin;
+
+const blank: SvelteHTMLElements["blankview"] = { padding: 8 };
+void blank;
 `;
 
 function check(files: Record<string, string>): Array<string> {
@@ -122,7 +156,16 @@ function check(files: Record<string, string>): Array<string> {
       allowImportingTsExtensions: true,
       lib: ["lib.es2024.d.ts", "lib.dom.d.ts", "lib.esnext.disposable.d.ts"],
       types: [],
-      paths: { "swiftui-svelte/native": [path.join(source, "native.ts")] },
+      paths: {
+        "swiftui-svelte/native": [path.join(source, "native.ts")],
+        "swiftui-svelte/elements": [path.join(source, "elements.ts")],
+        "svelte/elements": [
+          path.resolve(
+            import.meta.dirname,
+            "../node_modules/svelte/elements.d.ts",
+          ),
+        ],
+      },
     },
   });
   return ts
@@ -171,9 +214,20 @@ describe("native module types from Swift", () => {
     expect(code).toContain(
       "busy: { seconds: number };\n      failed: [string, number];",
     );
+    expect(code).toContain("cleared: void;");
+    expect(code).toContain(
+      "pinview: NativeElement<NativeTypes.Pin, { move: NativeTypes.Pin; tap: void }>;",
+    );
+    expect(code).toContain(
+      "type Pin = { latitude: number; title?: string | null };",
+    );
+    expect(code).toContain(
+      "blankview: NativeElement<Record<never, never>, Record<never, never>>;",
+    );
+    expect(code).not.toContain("plainview");
     expect(code).not.toContain("Session =");
     expect(warnings).toEqual([
-      "App/Camera.swift:65: camera.loose has no closure signature, so TypeScript gets () => Promise<unknown>. Write the closure's types, like { (id: String) -> Photo in … }.",
+      "App/Camera.swift:85: camera.loose has no closure signature, so TypeScript gets () => Promise<unknown>. Write the closure's types, like { (id: String) -> Photo in … }.",
     ]);
   });
 
@@ -189,8 +243,20 @@ describe("native module types from Swift", () => {
       "take: (filter: number,",
     );
     expect(check({ "native.d.ts": changed, "usage.ts": usage })).toEqual([
-      "5: Argument of type 'string' is not assignable to parameter of type 'number'.",
-      "9: Argument of type 'string' is not assignable to parameter of type 'number'.",
+      "6: Argument of type 'string' is not assignable to parameter of type 'number'.",
+      "10: Argument of type 'string' is not assignable to parameter of type 'number'.",
+    ]);
+  });
+
+  it("fails the type check when a component's Swift attribute is renamed", () => {
+    const { code } = generate();
+    const renamed = code.replace(
+      "latitude: number; title?",
+      "lat: number; title?",
+    );
+    expect(check({ "native.d.ts": renamed, "usage.ts": usage })).toEqual([
+      "27: Object literal may only specify known properties, and 'latitude' does not exist in type 'NativeElement<Pin, { move: Pin; tap: void; }>'.",
+      "30: Property 'latitude' does not exist on type 'Pin'.",
     ]);
   });
 

@@ -15,7 +15,7 @@ public final class SvelteRuntime {
     private struct Mount {
         let component: String
         var props: String
-        var actions: [String: @MainActor (JSONValue) -> Void]
+        var actions: [String: ActionBody]
     }
 
     private(set) var store: NodeStore
@@ -176,7 +176,7 @@ public final class SvelteRuntime {
         }
     }
 
-    func mount(_ component: String, props: String, actions: [String: @MainActor (JSONValue) -> Void]) -> Int {
+    func mount(_ component: String, props: String, actions: [String: ActionBody]) -> Int {
         let id = nextMountID
         nextMountID += 1
         mounts[id] = Mount(component: component, props: props, actions: actions)
@@ -184,7 +184,7 @@ public final class SvelteRuntime {
         return id
     }
 
-    func update(_ id: Int, props: String, actions: [String: @MainActor (JSONValue) -> Void]) {
+    func update(_ id: Int, props: String, actions: [String: ActionBody]) {
         guard let mount = mounts[id] else { return }
         mounts[id]?.actions = actions
         let names = actions.keys.sorted()
@@ -392,7 +392,13 @@ public final class SvelteRuntime {
 
     private func perform(_ mount: Int, _ name: String, _ json: String) {
         guard let action = mounts[mount]?.actions[name] else { return }
-        action((try? JSONValue(parsing: json)) ?? .null)
+        do {
+            try action((try? JSONValue(parsing: json)) ?? .null)
+        } catch {
+            store.diagnostics.report(
+                "The \(name) action's payload didn't decode, so the action didn't run. \(AttributeNames.describe(error))",
+                value: json)
+        }
     }
 
     private func frame(_ timestamp: CFTimeInterval, gap: Double) -> Bool {

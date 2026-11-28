@@ -43,7 +43,7 @@ struct NativeComponentTests {
     }
 
     @Test func declaresOwnedNamesFromItsAttributesAndEvents() {
-        let component = NativeComponent("probe", attributes: ["color"], events: ["hover"]) { _ in EmptyView() }
+        let component = NativeComponent("probe", attributes: ["color"], events: [Event("hover")]) { _ in EmptyView() }
         #expect(component.owned == ["color", "hover"])
     }
 }
