@@ -21,8 +21,12 @@ describe("hot module replacement", () => {
   });
 
   it("writes a dev bundle that runs the app from the dev server", async () => {
-    await until(() => (existsSync(app.outFile) ? true : null));
-    const bundle = readFileSync(app.outFile, "utf8");
+    const bundle = await until(() => {
+      const text = existsSync(app.outFile)
+        ? readFileSync(app.outFile, "utf8")
+        : "";
+      return text.includes(app.endpoint) ? text : null;
+    });
     expect(bundle).toContain(app.endpoint);
     expect(bundle).toContain('"/src/main.ts"');
     expect(bundle).toContain("swiftui://svelte/internal/client");
