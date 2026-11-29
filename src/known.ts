@@ -590,6 +590,9 @@ export const modifierValues: Readonly<Record<string, ReadonlyArray<string>>> = {
     "snappy",
     "timingCurve",
   ],
+  transition: ["opacity", "scale", "blur", "slide", "move", "push"],
+  in: ["opacity", "scale", "blur", "slide", "move", "push"],
+  out: ["opacity", "scale", "blur", "slide", "move", "push"],
   a11ytraits: [
     "link",
     "button",

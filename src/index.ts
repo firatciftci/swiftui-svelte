@@ -11,6 +11,8 @@ export type {
   SearchToken,
   ShapeStyle,
   Size,
+  Transition,
+  TransitionPart,
 } from "./elements.ts";
 export type { Ref } from "./renderer.ts";
 export {

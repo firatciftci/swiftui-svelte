@@ -96,26 +96,38 @@ struct MotionTransition: Equatable {
     let parts: Array<Part>
 
     init?(_ value: JSONValue?) {
-        guard let spec = value?.string else { return nil }
-        var parts: Array<Part> = []
-        for token in spec.split(whereSeparator: { $0 == " " || $0 == "+" || $0 == "," }) {
-            let pieces = token.split(separator: "-", maxSplits: 1).map(String.init)
-            let edge = pieces.count > 1 ? Self.edge(pieces[1]) : nil
-            switch pieces[0] {
-            case "opacity", "fade": parts.append(.opacity)
-            case "scale": parts.append(.scale)
-            case "slide": parts.append(.slide)
-            case "blur": parts.append(.blur)
-            case "move": parts.append(.move(edge ?? .bottom))
-            case "push": parts.append(.push(edge ?? .trailing))
-            default: continue
+        let items: Array<JSONValue> =
+            switch value {
+            case let .array(items): items
+            case let .some(item): [item]
+            case nil: []
             }
-        }
+        let parts = items.compactMap(Self.part)
         guard !parts.isEmpty else { return nil }
         self.parts = parts
     }
 
-    private static func edge(_ name: String) -> Edge? {
+    private static func part(_ value: JSONValue) -> Part? {
+        switch value {
+        case .string("opacity"): .opacity
+        case .string("scale"): .scale
+        case .string("slide"): .slide
+        case .string("blur"): .blur
+        case .string("move"): .move(.bottom)
+        case .string("push"): .push(.trailing)
+        case let .object(options) where options.count == 1:
+            if let edge = edge(options["move"]?.string) {
+                .move(edge)
+            } else if let edge = edge(options["push"]?.string) {
+                .push(edge)
+            } else {
+                nil
+            }
+        default: nil
+        }
+    }
+
+    private static func edge(_ name: String?) -> Edge? {
         switch name {
         case "top": .top
         case "bottom": .bottom

@@ -16,7 +16,7 @@
         color="white"
         background="blue"
         radius={8}
-        transition="scale opacity">{item}</txt
+        transition={["scale", "opacity"]}>{item}</txt
       >
     {/each}
   </hstack>
@@ -83,7 +83,7 @@
   </vstack>
   {#if saved}
     <txt
-      in="move-top"
+      in={{ move: "top" }}
       out="opacity"
       animation={{ type: "spring", bounce: 0.4 }}
     >

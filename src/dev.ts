@@ -177,12 +177,50 @@ function quotedList(values: ReadonlyArray<string>): string {
   return `${quoted.slice(0, -1).join(", ")}, or ${quoted.at(-1)}`;
 }
 
+const transitionAttributes = new Set(["transition", "in", "out"]);
+const edges = new Set<unknown>(["top", "bottom", "leading", "trailing"]);
+
+function isTransitionPart(part: unknown): boolean {
+  if (typeof part === "string")
+    return modifierValues.transition?.includes(part) === true;
+  if (typeof part !== "object" || part == null) return false;
+  const entries = Object.entries(part);
+  const [key, edge] = entries[0] ?? [];
+  return (
+    entries.length === 1 &&
+    (key === "move" || key === "push") &&
+    edges.has(edge)
+  );
+}
+
+function checkTransition(
+  element: string,
+  name: string,
+  value: unknown,
+  location: string | undefined,
+): void {
+  const parts: Array<unknown> = Array.isArray(value) ? value : [value];
+  for (const part of parts) {
+    if (isTransitionPart(part)) continue;
+    const shown = JSON.stringify(part);
+    warnOnce(
+      `<${element}> ${name}=${shown}`,
+      `<${element}> ${name} has a part, ${shown}, that isn't a transition, so that part doesn't play. Use "opacity", "scale", "slide", "blur", "move", "push", { move: edge }, or { push: edge }, where edge is "top", "bottom", "leading", or "trailing". To play parts together, pass an array such as ["scale", "opacity"].`,
+      { element, attribute: name, value: shown, location },
+    );
+  }
+}
+
 export function checkValue(
   element: string,
   name: string,
   value: unknown,
   location?: string,
 ): void {
+  if (value != null && transitionAttributes.has(name)) {
+    checkTransition(element, name, value, location);
+    return;
+  }
   if (Array.isArray(value)) {
     for (const item of value) checkValue(element, name, item, location);
     return;

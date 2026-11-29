@@ -58,19 +58,21 @@ describe("transitions and animations", () => {
       animation: { type: "linear", duration: 400 },
     });
     expect(attributes("fly")).toMatchObject({
-      in: "move-bottom opacity",
+      in: [{ move: "bottom" }, "opacity"],
       out: "opacity",
       animation: { type: "easeOut", duration: 300 },
     });
     expect(attributes("fly-left")).toMatchObject({
-      transition: "move-leading",
+      transition: { move: "leading" },
       animation: { type: "easeOut", duration: 400 },
     });
     expect(attributes("scale")).toMatchObject({
-      transition: "scale opacity",
+      transition: ["scale", "opacity"],
       animation: { type: "easeIn", duration: 400, delay: 50 },
     });
-    expect(attributes("slide")).toMatchObject({ out: "move-leading opacity" });
+    expect(attributes("slide")).toMatchObject({
+      out: [{ move: "leading" }, "opacity"],
+    });
     expect(attributes("blur")).toMatchObject({
       transition: "blur",
       animation: "bouncy",

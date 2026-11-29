@@ -1,5 +1,9 @@
 import * as easing from "svelte/easing";
-import type { AnimationOptions } from "./elements.ts";
+import type {
+  AnimationOptions,
+  Transition,
+  TransitionPart,
+} from "./elements.ts";
 
 type Kind = "fade" | "fly" | "scale" | "slide" | "blur" | "flip";
 type Curve = "linear" | "easeIn" | "easeOut" | "easeInOut" | "bouncy";
@@ -29,41 +33,36 @@ function number(value: unknown): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-function name(kind: Kind, params: Record<string, unknown>): string {
-  const isFaded = params.opacity !== 1;
-  const faded = (base: string): string =>
-    [base, isFaded ? "opacity" : ""].filter((part) => part !== "").join(" ");
-  switch (kind) {
-    case "fade": {
-      return "opacity";
-    }
-    case "blur": {
-      return "blur";
-    }
-    case "scale": {
-      return faded("scale");
-    }
-    case "slide": {
-      return params.axis === "x" ? "move-leading opacity" : "move-top opacity";
-    }
-    case "fly": {
-      const x = number(params.x);
-      const y = number(params.y);
-      if (x === 0 && y === 0) return faded("");
-      if (Math.abs(y) >= Math.abs(x))
-        return faded(y > 0 ? "move-bottom" : "move-top");
-      return faded(x > 0 ? "move-trailing" : "move-leading");
-    }
-    case "flip": {
-      return "";
-    }
-  }
+function flyMove(params: Record<string, unknown>): Array<TransitionPart> {
+  const x = number(params.x);
+  const y = number(params.y);
+  if (y !== 0 && Math.abs(y) >= Math.abs(x))
+    return [{ move: y > 0 ? "bottom" : "top" }];
+  if (x !== 0) return [{ move: x > 0 ? "trailing" : "leading" }];
+  return [];
+}
+
+function transition(
+  kind: Kind,
+  params: Record<string, unknown>,
+): Transition | undefined {
+  if (kind === "flip") return undefined;
+  const fading: Array<TransitionPart> = params.opacity === 1 ? [] : ["opacity"];
+  const parts: Record<Exclude<Kind, "flip">, Array<TransitionPart>> = {
+    fade: ["opacity"],
+    blur: ["blur"],
+    scale: ["scale", ...fading],
+    slide: [{ move: params.axis === "x" ? "leading" : "top" }, "opacity"],
+    fly: [...flyMove(params), ...fading],
+  };
+  const chosen = parts[kind];
+  return chosen.length > 1 ? chosen : chosen[0];
 }
 
 export function motion(
   kind: Kind,
   params: Record<string, unknown> = {},
-): { name: string; animation: AnimationOptions } {
+): { transition: Transition | undefined; animation: AnimationOptions } {
   const type = curves.get(params.easing) ?? defaults[kind];
   const duration =
     typeof params.duration === "number"
@@ -73,7 +72,7 @@ export function motion(
         : 400;
   const delay = number(params.delay);
   return {
-    name: name(kind, params),
+    transition: transition(kind, params),
     animation: {
       type,
       ...(duration != null && { duration }),

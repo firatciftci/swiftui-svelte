@@ -179,17 +179,24 @@ type BlendMode =
   | "plus-darker";
 type SymbolVariant = "fill" | "slash" | "circle" | "square" | "rectangle";
 type Edge = "top" | "bottom" | "leading" | "trailing";
-type TransitionName =
+/** One part of a transition: a name, or a move or push from an edge. */
+export type TransitionPart =
   | "opacity"
-  | "fade"
   | "scale"
   | "slide"
   | "blur"
   | "move"
   | "push"
-  | `move-${Edge}`
-  | `push-${Edge}`;
-type Transition = TransitionName | `${TransitionName} ${string}`;
+  | {
+      /** Moves the element in from this edge and out toward it. */
+      move: Edge;
+    }
+  | {
+      /** Pushes the element in from this edge, and out toward the opposite edge. */
+      push: Edge;
+    };
+/** A transition: one part, or an array of parts that play together. */
+export type Transition = TransitionPart | Array<TransitionPart>;
 type Curve =
   | "default"
   | "linear"
@@ -812,7 +819,7 @@ type Modifiers = {
   animation?: AnimationOptions;
   /** Turns off animations for the element and everything inside it, so its changes happen at once. */
   disablesanimations?: boolean;
-  /** The transition that plays when the element is added and removed, such as `scale opacity` or `move-top`. */
+  /** The transition that plays when the element is added and removed: a part such as `scale`, or an array of parts that play together, such as `[{ move: "top" }, "opacity"]`. */
   transition?: Transition;
   /** The transition that plays only when the element is added. */
   in?: Transition;

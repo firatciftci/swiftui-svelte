@@ -20,6 +20,7 @@
 
 - `contentmode` is gone. `aspectratio` now always fits the element inside its space, which is what `contentmode="fit"` did. To fill the space instead, put the element in a frame and clip it, or use an `imageview` or `asyncimage` with `fit="fill"`.
 - The `smooth` animation curve is gone. Use `spring`, which SwiftUI's `smooth` curve was a variant of.
+- `transition`, `in`, and `out` take one part or an array of parts. Write `transition={["scale", "opacity"]}` instead of `transition="scale opacity"`, `{ move: "top" }` instead of `move-top`, `{ push: "leading" }` instead of `push-leading`, and `opacity` instead of `fade`. A string with spaces, `+`, or commas is no longer split into parts.
 - A grid's `columns` or `rows` array no longer takes a bare number for an item. Write `{ fixed: 80 }` for a fixed column.
 - `shadow` no longer takes a bare color. Write `{ color: "red" }`.
 - The object form of `sensoryfeedback` no longer takes `type: "impact"`. An object is always an impact, so drop the key.

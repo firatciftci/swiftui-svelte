@@ -235,12 +235,12 @@ Svelte's `transition:`, `in:`, and `out:` directives work with `fade`, `fly`, `s
 
 ```svelte
 {#if saved}
-  <txt transition="scale opacity" animation="bouncy">Saved!</txt>
+  <txt transition={["scale", "opacity"]} animation="bouncy">Saved!</txt>
 {/if}
 
 {#if open}
   <vstack
-    in="move-top"
+    in={{ move: "top" }}
     out="opacity"
     animation={{ type: "easeOut", duration: 250 }}
   >
@@ -250,7 +250,7 @@ Svelte's `transition:`, `in:`, and `out:` directives work with `fade`, `fly`, `s
 ```
 
 - `transition` plays when the element is added and when it's removed. `in` plays only when it's added, and `out` only when it's removed, the way Svelte's directives do.
-- The names are `opacity` (or `fade`), `scale`, `slide`, `blur`, `move`, and `push`. `move` and `push` take an edge: `move-top`, `move-bottom`, `move-leading`, `move-trailing`, and the same for `push`. Without an edge, `move` comes from the bottom and `push` from the trailing edge. Separate names with spaces to combine them, as in `"scale opacity"`.
+- A transition is one part, or an array of parts that play together, as in `["scale", "opacity"]`. The parts are `opacity`, `scale`, `slide`, `blur`, `move`, and `push`. To pick the edge that `move` or `push` uses, write `{ move: "top" }` or `{ push: "leading" }`, with an edge of `top`, `bottom`, `leading`, or `trailing`. Without an edge, `move` comes from the bottom and `push` from the trailing edge. In debug builds, a part swiftui-svelte doesn't know prints a warning.
 - `animation` sets the curve: `default`, `linear`, `easeIn`, `easeOut`, `easeInOut`, `spring`, `snappy`, or `bouncy`. For more control, pass an object. Its `type` is the curve, `duration` and `delay` are in milliseconds, and `bounce` goes from -1 to 1 for the spring curves. It also takes `speed`, `repeat` (a count, or `true` to repeat forever), and `autoreverses`.
 - `animation` also sets the curve that `animated` uses when a container's children change.
 

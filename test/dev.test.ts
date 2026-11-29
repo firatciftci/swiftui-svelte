@@ -175,6 +175,31 @@ describe("development checks", () => {
     ]);
   });
 
+  it("warns once about each part of a transition that isn't one", () => {
+    checkValue("txt", "transition", "scale foo");
+    checkValue("txt", "in", ["scale", "move-top"]);
+    checkValue("txt", "out", [{ move: "sideways" }, "opacity"]);
+    checkValue("txt", "transition", { fly: "top" });
+    checkValue("txt", "transition", [{ move: "top", push: "top" }]);
+    checkValue("txt", "transition", [{ move: "top" }, { push: "leading" }]);
+    checkValue("txt", "transition", "opacity");
+    checkValue("txt", "transition", "scale foo");
+    const advice = `Use "opacity", "scale", "slide", "blur", "move", "push", { move: edge }, or { push: edge }, where edge is "top", "bottom", "leading", or "trailing". To play parts together, pass an array such as ["scale", "opacity"].`;
+    expect(
+      warn.mock.calls
+        .map(([message]: Array<unknown>) => String(message))
+        .filter((message) => message.includes("isn't a transition")),
+    ).toEqual(
+      [
+        `<txt> transition has a part, "scale foo", that isn't a transition, so that part doesn't play.`,
+        `<txt> in has a part, "move-top", that isn't a transition, so that part doesn't play.`,
+        `<txt> out has a part, {"move":"sideways"}, that isn't a transition, so that part doesn't play.`,
+        `<txt> transition has a part, {"fly":"top"}, that isn't a transition, so that part doesn't play.`,
+        `<txt> transition has a part, {"move":"top","push":"top"}, that isn't a transition, so that part doesn't play.`,
+      ].map((problem) => `${problem} ${advice}`),
+    );
+  });
+
   it("knows every element and modifier in elements.ts", () => {
     expect(modifiers.has("padding")).toBe(true);
     expect(elements.btn).toContain("onclick");

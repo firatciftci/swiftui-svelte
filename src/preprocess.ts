@@ -290,7 +290,7 @@ function rewriteTransition(
   code.overwrite(
     directive.start,
     directive.end,
-    `${attribute}=${motionCall(rewrite, directive, "name")}${timing}`,
+    `${attribute}=${motionCall(rewrite, directive, "transition")}${timing}`,
   );
 }
 

@@ -36,3 +36,14 @@ export const notAColor: SvelteHTMLElements["colorpicker"] = {
 export const pickedColor: SvelteHTMLElements["colorpicker"] = {
   value: "#FF9500",
 };
+// @ts-expect-error a transition string is one part; pass an array to combine parts
+export const spaced: SvelteHTMLElements["txt"] = { transition: "scale foo" };
+// @ts-expect-error a move takes its edge as an object, { move: "top" }
+export const kebab: SvelteHTMLElements["txt"] = { transition: "move-top" };
+// @ts-expect-error opacity is the one name for a fade
+export const fade: SvelteHTMLElements["txt"] = { transition: "fade" };
+export const combined: SvelteHTMLElements["txt"] = {
+  transition: [{ move: "top" }, "opacity"],
+  in: { push: "leading" },
+  out: "scale",
+};

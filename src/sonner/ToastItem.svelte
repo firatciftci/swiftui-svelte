@@ -119,7 +119,7 @@
 </script>
 
 <hstack
-  transition={isBottom ? "move-bottom opacity" : "move-top opacity"}
+  transition={[{ move: isBottom ? "bottom" : "top" }, "opacity"]}
   animation={{ type: "easeInOut", duration: 250 }}
   offset={{ x: 0, y: stackShift }}
   scale={stackScale}

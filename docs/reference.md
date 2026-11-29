@@ -2887,7 +2887,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `disablesanimations` | `boolean`          | Turns off animations for the element and everything inside it, so its changes happen at once.                                                                                                                                          |
 | `namespace`          | `boolean`          | Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other.                                                            |
 | `matchedid`          | `string`           | Matches this element with the element that has the same `matchedid` in the same namespace, so the two animate between their positions when one replaces the other.                                                                     |
-| `transition`         | `Transition`       | The transition that plays when the element is added and removed, such as `scale opacity` or `move-top`.                                                                                                                                |
+| `transition`         | `Transition`       | The transition that plays when the element is added and removed: a part such as `scale`, or an array of parts that play together, such as `[{ move: "top" }, "opacity"]`.                                                              |
 | `in`                 | `Transition`       | The transition that plays only when the element is added.                                                                                                                                                                              |
 | `out`                | `Transition`       | The transition that plays only when the element is removed.                                                                                                                                                                            |
 
@@ -2910,7 +2910,7 @@ Every element takes these attributes, except the few whose entries say they don'
         color="white"
         background="blue"
         radius={8}
-        transition="scale opacity">{item}</txt
+        transition={["scale", "opacity"]}>{item}</txt
       >
     {/each}
   </hstack>
@@ -2977,7 +2977,7 @@ Every element takes these attributes, except the few whose entries say they don'
   </vstack>
   {#if saved}
     <txt
-      in="move-top"
+      in={{ move: "top" }}
       out="opacity"
       animation={{ type: "spring", bounce: 0.4 }}
     >
@@ -4352,23 +4352,32 @@ type ToolbarPlacement =
 
 ### `Transition`
 
+A transition: one part, or an array of parts that play together.
+
 ```ts
-type Transition = TransitionName | `${TransitionName} ${string}`;
+type Transition = TransitionPart | Array<TransitionPart>;
 ```
 
-### `TransitionName`
+### `TransitionPart`
+
+One part of a transition: a name, or a move or push from an edge.
 
 ```ts
-type TransitionName =
+type TransitionPart =
   | "opacity"
-  | "fade"
   | "scale"
   | "slide"
   | "blur"
   | "move"
   | "push"
-  | `move-${Edge}`
-  | `push-${Edge}`;
+  | {
+      /** Moves the element in from this edge and out toward it. */
+      move: Edge;
+    }
+  | {
+      /** Pushes the element in from this edge, and out toward the opposite edge. */
+      push: Edge;
+    };
 ```
 
 ### `UnitPointName`

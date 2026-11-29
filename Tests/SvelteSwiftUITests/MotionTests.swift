@@ -4,14 +4,21 @@ import Testing
 @testable import SvelteSwiftUI
 
 struct MotionTests {
-    @Test func readsTransitionNamesAndCombinations() {
+    @Test func readsTransitionPartsAndArraysOfThem() {
         #expect(MotionTransition(.string("opacity"))?.parts == [.opacity])
-        #expect(MotionTransition(.string("fade scale"))?.parts == [.opacity, .scale])
-        #expect(MotionTransition(.string("move-top+push-leading"))?.parts == [.move(.top), .push(.leading)])
-        #expect(MotionTransition(.string("move push"))?.parts == [.move(.bottom), .push(.trailing)])
-        #expect(MotionTransition(.string("slide blur"))?.parts == [.slide, .blur])
-        #expect(MotionTransition(.string("wobble opacity"))?.parts == [.opacity])
-        #expect(MotionTransition(.string("wobble")) == nil)
+        #expect(MotionTransition(.string("move"))?.parts == [.move(.bottom)])
+        #expect(MotionTransition(.string("push"))?.parts == [.push(.trailing)])
+        #expect(MotionTransition(.object(["move": .string("top")]))?.parts == [.move(.top)])
+        #expect(
+            MotionTransition(.array([.object(["push": .string("leading")]), .string("slide"), .string("blur")]))?.parts
+                == [.push(.leading), .slide, .blur])
+        #expect(MotionTransition(.array([.string("wobble"), .string("opacity")]))?.parts == [.opacity])
+        #expect(MotionTransition(.array([.object(["move": .string("sideways")]), .string("scale")]))?.parts == [.scale])
+        #expect(MotionTransition(.object(["move": .string("top"), "push": .string("top")])) == nil)
+        #expect(MotionTransition(.string("scale opacity")) == nil)
+        #expect(MotionTransition(.string("fade")) == nil)
+        #expect(MotionTransition(.string("move-top")) == nil)
+        #expect(MotionTransition(.array([])) == nil)
         #expect(MotionTransition(nil) == nil)
     }
 

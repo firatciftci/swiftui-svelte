@@ -1112,7 +1112,7 @@
             label="Party popper"
             font="largeTitle"
             color="orange"
-            transition="scale opacity"
+            transition={["scale", "opacity"]}
             animation="bouncy"
           />
         {/if}
