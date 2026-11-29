@@ -122,6 +122,12 @@ All-edge `border` follows the same model. A class-sized element keeps its size w
 
 `shadow-*`, `inset-shadow-*`, and `inset-ring-*` set `boxshadow` with every layer of the theme's shadow, including its spread, so `shadow-md` draws both of its layers. Their color and opacity classes work too, such as `shadow-red-500/50`, `inset-shadow-red-500`, and `shadow-lg/20`. `drop-shadow-*` sets `shadow`, which follows the element's content, as a CSS `drop-shadow()` filter does.
 
+## Filters
+
+`grayscale-*`, `saturate-*`, `contrast-*`, `brightness-*`, `hue-rotate-*`, and `blur-*` set the `grayscale`, `saturation`, `contrast`, `brightness`, `huerotation`, and `blur` modifiers. `invert` sets `colorinvert`. SwiftUI can only invert colors fully, so `invert` and `invert-0` work, and a partial value such as `invert-50` produces a warning, as `sepia` does.
+
+`backdrop-blur-*` sets `background` to the system material with the closest blur: `backdrop-blur-xs` becomes `ultraThinMaterial`, `sm` becomes `thinMaterial`, `md` and `lg` become `regularMaterial`, `xl` becomes `thickMaterial`, and `2xl` and larger become `ultraThickMaterial`. A material already tints what's behind it, so it replaces a `bg-*` color on the same element, and `bg-white/30 backdrop-blur-md` draws `regularMaterial`. Other backdrop filters, such as `backdrop-grayscale`, produce a warning.
+
 ## Container queries
 
 Container queries apply a class based on the width of an enclosing element, not the window. An element becomes a container with `@container`, or with `@container/name` when you want to name it:

@@ -347,6 +347,12 @@ private struct Compositing: ViewModifier {
             .opacity(attributes["opacity"]?.number ?? 1)
             .brightness(attributes["brightness"]?.number ?? 0)
             .colorMultiply(Palette.color(attributes["colormultiply"]?.string) ?? .white)
+            .grayscale(attributes["grayscale"]?.number ?? (attributes["grayscale"]?.isTrue == true ? 1 : 0))
+            .saturation(attributes["saturation"]?.number ?? 1)
+            .contrast(attributes["contrast"]?.number ?? 1)
+            .hueRotation(.degrees(attributes["huerotation"]?.number ?? 0))
+            .gated(attributes["colorinvert"]?.isTrue == true) { $0.colorInvert() }
+            .gated(attributes["luminancetoalpha"]?.isTrue == true) { $0.luminanceToAlpha() }
             .blendMode(Effects.blendMode(attributes["blendmode"]?.string) ?? .normal)
             .gated(attributes["compositinggroup"]?.isTrue == true) { $0.compositingGroup() }
             .gated(attributes["geometrygroup"]?.isTrue == true) { $0.geometryGroup() }

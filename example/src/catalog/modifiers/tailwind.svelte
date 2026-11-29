@@ -49,3 +49,39 @@
     Borders take space, like padding
   </txt>
 </vstack>
+<hstack class="mt-2 items-start gap-3">
+  <vstack class="items-center gap-1">
+    <vstack class="h-12 w-12 rounded-lg bg-red-500" testid="original-tile" />
+    <txt class="text-xs">Original</txt>
+  </vstack>
+  <vstack class="items-center gap-1">
+    <vstack
+      class="h-12 w-12 rounded-lg bg-red-500 grayscale"
+      testid="grayscale-tile"
+    />
+    <txt class="text-xs">grayscale</txt>
+  </vstack>
+  <vstack class="items-center gap-1">
+    <vstack class="h-12 w-12 rounded-lg bg-red-500 saturate-50" />
+    <txt class="text-xs">saturate-50</txt>
+  </vstack>
+  <vstack class="items-center gap-1">
+    <vstack class="h-12 w-12 rounded-lg bg-red-500 hue-rotate-90" />
+    <txt class="text-xs">hue-rotate-90</txt>
+  </vstack>
+  <vstack class="items-center gap-1">
+    <vstack class="h-12 w-12 rounded-lg bg-red-500 invert" />
+    <txt class="text-xs">invert</txt>
+  </vstack>
+</hstack>
+<zstack class="mt-2">
+  <hstack class="gap-4">
+    <circleshape fill="orange" width={64} height={64} />
+    <circleshape fill="teal" width={64} height={64} />
+    <circleshape fill="purple" width={64} height={64} />
+  </hstack>
+  <txt
+    class="rounded-xl bg-white/30 px-4 py-2 backdrop-blur-md"
+    testid="frosted-glass">Frosted with backdrop-blur-md</txt
+  >
+</zstack>

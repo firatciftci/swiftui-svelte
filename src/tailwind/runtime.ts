@@ -337,6 +337,7 @@ function finish(output: Attributes): Attributes {
     $insetRingColor,
     $stop,
     $direction,
+    $backdrop,
     $duration,
     ...rest
   } = output;
@@ -364,6 +365,7 @@ function finish(output: Attributes): Attributes {
     const gradient = gradientOf($stop, $direction);
     if (gradient != null) result.background = gradient;
   }
+  if (typeof $backdrop === "string") result.background = $backdrop;
   if (typeof $duration === "number") animate(result, $duration);
   return result;
 }
@@ -465,6 +467,7 @@ const composed: Readonly<Record<string, string>> = {
   $insetRingColor: "boxshadow",
   $stop: "background",
   $direction: "background",
+  $backdrop: "background",
 };
 
 export function attributesOf(tag: string, value: string): Set<string> {

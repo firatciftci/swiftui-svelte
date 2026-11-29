@@ -3,6 +3,7 @@ import type { Lookup, Rgba } from "./values.ts";
 import { SYSTEM_COLORS } from "./system-colors.ts";
 import {
   compact,
+  degreesOf,
   fixedPixels,
   numberOf,
   parseColor,
@@ -614,6 +615,12 @@ const HANDLERS = new Map<string, Handler>([
     },
   ],
   [
+    "backdrop-filter",
+    (value, context) => {
+      return backdropFilters(value, context);
+    },
+  ],
+  [
     "color",
     (value, context) => {
       return [{ attrs: { color: colorOf(value, context) } }];
@@ -1195,27 +1202,73 @@ function filters(value: string, context: Context): Array<Patch> {
     const open = token.indexOf("(");
     const name = open === -1 ? token : token.slice(0, open);
     const argument = open === -1 ? "" : token.slice(open + 1, -1).trim();
-    switch (name) {
-      case "blur": {
-        patches.push({ attrs: { blur: pixels(argument, context.fontSize) } });
-        break;
-      }
-      case "brightness": {
-        patches.push({ attrs: { brightness: numberOf(argument) - 1 } });
-        break;
-      }
-      case "drop-shadow": {
-        const [layer] = layers(argument, context);
-        if (layer != null) patches.push({ attrs: { shadow: shadowOf(layer) } });
-
-        break;
-      }
-      default: {
-        throw new Unsupported(`filter: ${name}() has no native equivalent`);
-      }
-    }
+    const attrs = filterOf(name, argument, context);
+    if (attrs != null) patches.push({ attrs });
   }
   return patches.length > 0 ? patches : [{ attrs: {} }];
+}
+
+function filterOf(
+  name: string,
+  argument: string,
+  context: Context,
+): Attributes | null {
+  switch (name) {
+    case "blur": {
+      return { blur: pixels(argument, context.fontSize) };
+    }
+    case "brightness": {
+      return { brightness: numberOf(argument) - 1 };
+    }
+    case "grayscale": {
+      return { grayscale: numberOf(argument) };
+    }
+    case "saturate": {
+      return { saturation: numberOf(argument) };
+    }
+    case "contrast": {
+      return { contrast: numberOf(argument) };
+    }
+    case "hue-rotate": {
+      return { huerotation: degreesOf(argument) };
+    }
+    case "invert": {
+      const amount = numberOf(argument);
+      if (amount !== 0 && amount !== 1)
+        throw new Unsupported(
+          `filter: only invert(0) or invert(100%) has a native equivalent`,
+        );
+      return { colorinvert: amount === 1 };
+    }
+    case "drop-shadow": {
+      const [layer] = layers(argument, context);
+      return layer == null ? null : { shadow: shadowOf(layer) };
+    }
+    default: {
+      throw new Unsupported(`filter: ${name}() has no native equivalent`);
+    }
+  }
+}
+
+function backdropFilters(value: string, context: Context): Array<Patch> {
+  const text = resolved(value, context).trim();
+  if (text === "" || text === "none") return [{ attrs: { $backdrop: null } }];
+  const [token, ...rest] = spread(text);
+  const blur = token == null ? null : /^blur\((.*)\)$/.exec(token);
+  if (blur?.[1] == null || rest.length > 0)
+    throw new Unsupported(
+      `backdrop-filter: only blur() has a native equivalent, a material background`,
+    );
+  const radius = fixedPixels(blur[1], context.fontSize);
+  return [{ attrs: { $backdrop: radius === 0 ? null : materialOf(radius) } }];
+}
+
+function materialOf(radius: number): string {
+  if (radius <= 4) return "ultraThinMaterial";
+  if (radius <= 8) return "thinMaterial";
+  if (radius <= 16) return "regularMaterial";
+  if (radius <= 24) return "thickMaterial";
+  return "ultraThickMaterial";
 }
 
 function scale(raw: string): Array<Patch> {

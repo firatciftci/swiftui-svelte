@@ -31,7 +31,8 @@
         "controlsize": "\"large\"", "background": "\"red\"", "opacity": "0.5", "radius": "8", "cornerstyle": "\"circular\"",
         "brightness": "0.2", "colormultiply": "\"red\"", "blendmode": "\"multiply\"", "compositinggroup": "true", "drawinggroup": "true",
         "geometrygroup": "true", "redacted": "\"placeholder\"", "unredacted": "true", "privacysensitive": "true", "labelshidden": "true",
-        "lighten": "0.2",
+        "lighten": "0.2", "grayscale": "1", "saturation": "0.5", "contrast": "1.5", "huerotation": "90", "colorinvert": "true",
+        "luminancetoalpha": "true",
         "boxshadow": "{ y: 2, blur: 4 }", "clipshape": "\"circle\"", "shadow": "4", "blur": "2", "contentshape": "\"circle\"",
         "ring": "{ width: 2 }", "glasseffect": "true", "glassid": "\"a\"", "glassunion": "\"u\"", "offset": "{ x: 4 }",
         "position": "{ x: 4, y: 4 }", "rotation": "10", "rotationanchor": "\"top\"", "scale": "2", "scaleanchor": "\"top\"",
@@ -55,7 +56,7 @@
     private let restructuring: Set<String> = [
         "a11ychildren", "aspectratio", "cellanchor", "columnalignment", "compositinggroup", "containerrelativeframe", "contentshape",
         "drawinggroup",
-        "geometrygroup", "labelshidden", "privacysensitive",
+        "geometrygroup", "labelshidden", "privacysensitive", "colorinvert", "luminancetoalpha",
         "hidden", "lighten", "linebox", "position", "tag", "listens a11yactivate", "listens a11yadjust", "listens a11yescape",
     ]
 

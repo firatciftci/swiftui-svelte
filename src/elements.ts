@@ -911,6 +911,18 @@ type Modifiers = {
   brightness?: number;
   /** Multiplies the colors of the element by this color, which darkens or tints the element. Takes a color only. */
   colormultiply?: Color;
+  /** Removes color from the element, from 0 (unchanged, the default) to 1 (fully gray). `true` means 1. */
+  grayscale?: number | boolean;
+  /** Scales how vivid the element's colors are. 0 removes all color, 1 (the default) leaves them unchanged, and values above 1 make them more vivid. */
+  saturation?: number;
+  /** Scales the difference between the element's light and dark colors. 0 turns every color into the same gray, 1 (the default) leaves them unchanged, and values above 1 raise the contrast. */
+  contrast?: number;
+  /** Shifts every color of the element around the color wheel by this many degrees, so 120 turns red into green. Defaults to 0. */
+  huerotation?: number;
+  /** Inverts every color of the element, so white becomes black and red becomes cyan. */
+  colorinvert?: boolean;
+  /** Turns the element into a black mask whose opacity follows the brightness of each color: white becomes opaque black, and black becomes transparent. */
+  luminancetoalpha?: boolean;
   /** How the element's colors blend with the views behind it, such as `multiply` or `screen`. Defaults to `normal`. */
   blendmode?: BlendMode;
   /** Draws the element and its children as one layer before blending, so `opacity` and `blendmode` apply to the group as a whole. */

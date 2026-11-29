@@ -737,6 +737,77 @@ describe("native Tailwind utilities", () => {
   }, 60_000);
 });
 
+describe("tailwind filters", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-filters-"));
+  writeFileSync(
+    path.join(dir, "app.css"),
+    `@import "tailwindcss";
+@import "${path.resolve("src/tailwind/theme.css")}";
+`,
+  );
+  writeFileSync(
+    path.join(dir, "Filters.svelte"),
+    '<vstack class="grayscale grayscale-50 grayscale-0 saturate-150 contrast-125 invert invert-0 invert-50 hue-rotate-90 -hue-rotate-15 sepia brightness-50 backdrop-blur-xs backdrop-blur-sm backdrop-blur-md backdrop-blur-lg backdrop-blur-xl backdrop-blur-2xl backdrop-blur-none backdrop-grayscale bg-white/30"></vstack>\n',
+  );
+  it("maps color filters and backdrop blurs", async () => {
+    const { table, warnings } = await buildClassTable({
+      root: process.cwd(),
+      css: path.join(dir, "app.css"),
+      sources: [dir],
+      fonts: {},
+    });
+    const attrs = (classes: string): Record<string, unknown> =>
+      resolveClasses(table, "vstack", classes, base).attrs;
+    expect(attrs("grayscale")).toEqual({ grayscale: 1 });
+    expect(attrs("grayscale-50")).toEqual({ grayscale: 0.5 });
+    expect(attrs("grayscale grayscale-0")).toEqual({ grayscale: 0 });
+    expect(attrs("saturate-150")).toEqual({ saturation: 1.5 });
+    expect(attrs("contrast-125")).toEqual({ contrast: 1.25 });
+    expect(attrs("invert")).toEqual({ colorinvert: true });
+    expect(attrs("invert invert-0")).toEqual({ colorinvert: false });
+    expect(attrs("hue-rotate-90")).toEqual({ huerotation: 90 });
+    expect(attrs("-hue-rotate-15")).toEqual({ huerotation: -15 });
+    expect(attrs("brightness-50")).toEqual({ brightness: -0.5 });
+    expect(attrs("grayscale contrast-125 hue-rotate-90")).toEqual({
+      grayscale: 1,
+      contrast: 1.25,
+      huerotation: 90,
+    });
+    expect(attrs("backdrop-blur-xs")).toEqual({
+      background: "ultraThinMaterial",
+    });
+    expect(attrs("backdrop-blur-sm")).toEqual({ background: "thinMaterial" });
+    expect(attrs("backdrop-blur-md")).toEqual({
+      background: "regularMaterial",
+    });
+    expect(attrs("backdrop-blur-lg")).toEqual({
+      background: "regularMaterial",
+    });
+    expect(attrs("backdrop-blur-xl")).toEqual({ background: "thickMaterial" });
+    expect(attrs("backdrop-blur-2xl")).toEqual({
+      background: "ultraThickMaterial",
+    });
+    expect(attrs("backdrop-blur-md backdrop-blur-none")).toEqual({});
+    expect(attrs("bg-white/30 backdrop-blur-md")).toEqual({
+      background: "regularMaterial",
+    });
+    expect(attrs("bg-white/30 backdrop-blur-md backdrop-blur-none")).toEqual({
+      background: "#ffffff4d",
+    });
+    expect(warnings).toEqual([
+      expect.stringMatching(
+        /^Tailwind class "invert-50" .+ only invert\(0\) or invert\(100%\)/,
+      ),
+      expect.stringMatching(
+        /^Tailwind class "sepia" .+ sepia\(\) has no native equivalent/,
+      ),
+      expect.stringMatching(
+        /^Tailwind class "backdrop-grayscale" .+ only blur\(\)/,
+      ),
+    ]);
+  }, 60_000);
+});
+
 describe("tailwind layout, lengths, and containers", () => {
   const dir = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-layout-"));
   writeFileSync(

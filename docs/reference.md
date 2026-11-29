@@ -3626,6 +3626,12 @@ Every element takes these attributes, except the few whose entries say they don'
 | `opacity`          | `number`                                                                         | The opacity of the element, from 0 (transparent) to 1 (opaque). Defaults to 1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `brightness`       | `number`                                                                         | Adds brightness to the element, from -1 (darker) to 1 (brighter). Defaults to 0, which leaves the element unchanged.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `colormultiply`    | `Color`                                                                          | Multiplies the colors of the element by this color, which darkens or tints the element. Takes a color only.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `grayscale`        | `number \| boolean`                                                              | Removes color from the element, from 0 (unchanged, the default) to 1 (fully gray). `true` means 1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `saturation`       | `number`                                                                         | Scales how vivid the element's colors are. 0 removes all color, 1 (the default) leaves them unchanged, and values above 1 make them more vivid.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `contrast`         | `number`                                                                         | Scales the difference between the element's light and dark colors. 0 turns every color into the same gray, 1 (the default) leaves them unchanged, and values above 1 raise the contrast.                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `huerotation`      | `number`                                                                         | Shifts every color of the element around the color wheel by this many degrees, so 120 turns red into green. Defaults to 0.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `colorinvert`      | `boolean`                                                                        | Inverts every color of the element, so white becomes black and red becomes cyan.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `luminancetoalpha` | `boolean`                                                                        | Turns the element into a black mask whose opacity follows the brightness of each color: white becomes opaque black, and black becomes transparent.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `blendmode`        | `BlendMode`                                                                      | How the element's colors blend with the views behind it, such as `multiply` or `screen`. Defaults to `normal`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `compositinggroup` | `boolean`                                                                        | Draws the element and its children as one layer before blending, so `opacity` and `blendmode` apply to the group as a whole.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `drawinggroup`     | `boolean`                                                                        | Draws the element's content into one offscreen image with Metal before showing it, like SwiftUI's `drawingGroup`. This speeds up complex drawing, such as hundreds of shapes, but cuts off anything drawn outside the element's frame, such as an offset child. The element's own background, shadows, and transforms are drawn outside the image, so they aren't cut off.                                                                                                                                                                                                                                                        |
@@ -3640,104 +3646,217 @@ Every element takes these attributes, except the few whose entries say they don'
 | `controlsize`      | `"mini" \| "small" \| "regular" \| "large" \| "extraLarge"`                      | The size of the controls inside the element: `mini`, `small`, `regular`, `large`, or `extraLarge`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 ```svelte
-<vstack spacing={16} padding>
-  <txt
-    font="title"
-    weight="bold"
-    color={{ linear: ["pink", "purple"], start: "leading", end: "trailing" }}
-  >
-    Gradient text
-  </txt>
-  <txt
-    padding
-    background="yellow"
-    radius={8}
-    border={{ color: "orange", width: 2 }}>Bordered</txt
-  >
-  <txt
-    padding
-    background="systemBackground"
-    radius={12}
-    shadow={{ color: "#00000033", radius: 8, y: 4 }}>Shadow</txt
-  >
-  <hstack spacing={16}>
-    <txt padding background="yellow" radius={16} cornerstyle="continuous"
-      >Continuous</txt
+<scrollview>
+  <vstack spacing={16} padding>
+    <txt
+      font="title"
+      weight="bold"
+      color={{ linear: ["pink", "purple"], start: "leading", end: "trailing" }}
     >
-    <txt padding background="yellow" radius={16} cornerstyle="circular"
-      >Circular</txt
+      Gradient text
+    </txt>
+    <txt
+      padding
+      background="yellow"
+      radius={8}
+      border={{ color: "orange", width: 2 }}>Bordered</txt
     >
-  </hstack>
-  <hstack spacing={16}>
-    <txt opacity={0.4}>Faded</txt>
-    <txt blur={2}>Blurred</txt>
-  </hstack>
-  <hstack spacing={16}>
-    <txt padding background="orange" radius={8} brightness={0.3}>Brighter</txt>
-    <txt padding background="orange" radius={8} lighten={0.125}>Lightened</txt>
-    <txt padding background="orange" radius={8} colormultiply="blue">Tinted</txt
-    >
-    <txt padding background="white" radius={8} blendmode="multiply" color="red"
-      >Multiplied</txt
-    >
-  </hstack>
-  <hstack
-    spacing={16}
-    padding
-    background="white"
-    radius={12}
-    hovered={{ lighten: 0.125 }}
-  >
-    <txt>Lightened on hover</txt>
-    <rectangle
-      background="clear"
+    <txt
+      padding
+      background="systemBackground"
       radius={12}
-      boxshadow={{ inset: true, y: 2, blur: 6, color: "#00000026" }}
-    />
-  </hstack>
-  <txt
-    padding
-    background="white"
-    radius={12}
-    boxshadow={[
-      { y: 4, blur: 6, spread: -1, color: "#0000001a" },
-      { y: 2, blur: 4, spread: -2, color: "#0000001a" },
-    ]}>Two-layer box shadow</txt
-  >
-  <txt ring={{ width: 2, color: "orange" }} radius={8} padding={8}>Ringed</txt>
-  <zstack drawinggroup width={160} height={60}>
-    {#each Array.from({ length: 24 }, (_, index) => index) as index (index)}
-      <circleshape
-        fill="purple"
-        opacity={0.15}
-        width={30}
-        height={30}
-        offset={{ x: index * 5 - 58, y: Math.sin(index / 3) * 14 }}
+      shadow={{ color: "#00000033", radius: 8, y: 4 }}>Shadow</txt
+    >
+    <hstack spacing={16}>
+      <txt padding background="yellow" radius={16} cornerstyle="continuous"
+        >Continuous</txt
+      >
+      <txt padding background="yellow" radius={16} cornerstyle="circular"
+        >Circular</txt
+      >
+    </hstack>
+    <hstack spacing={16}>
+      <txt opacity={0.4}>Faded</txt>
+      <txt blur={2}>Blurred</txt>
+    </hstack>
+    <hstack spacing={8} font="subheadline">
+      <txt padding={8} background="orange" radius={8} brightness={0.3}
+        >Brighter</txt
+      >
+      <txt padding={8} background="orange" radius={8} lighten={0.125}
+        >Lightened</txt
+      >
+      <txt padding={8} background="orange" radius={8} colormultiply="blue"
+        >Tinted</txt
+      >
+      <txt
+        padding={8}
+        background="white"
+        radius={8}
+        blendmode="multiply"
+        color="red">Multiplied</txt
+      >
+    </hstack>
+    <hstack spacing={12} alignment="top">
+      <vstack spacing={4}>
+        <rectangle
+          width={56}
+          height={56}
+          radius={12}
+          fill={{
+            linear: ["orange", "pink", "purple"],
+            start: "topLeading",
+            end: "bottomTrailing",
+          }}
+        />
+        <txt font="caption2">Original</txt>
+      </vstack>
+      <vstack spacing={4}>
+        <rectangle
+          width={56}
+          height={56}
+          radius={12}
+          fill={{
+            linear: ["orange", "pink", "purple"],
+            start: "topLeading",
+            end: "bottomTrailing",
+          }}
+          grayscale
+        />
+        <txt font="caption2">Grayscale</txt>
+      </vstack>
+      <vstack spacing={4}>
+        <rectangle
+          width={56}
+          height={56}
+          radius={12}
+          fill={{
+            linear: ["orange", "pink", "purple"],
+            start: "topLeading",
+            end: "bottomTrailing",
+          }}
+          saturation={1.8}
+        />
+        <txt font="caption2">Saturated</txt>
+      </vstack>
+      <vstack spacing={4}>
+        <rectangle
+          width={56}
+          height={56}
+          radius={12}
+          fill={{
+            linear: ["orange", "pink", "purple"],
+            start: "topLeading",
+            end: "bottomTrailing",
+          }}
+          contrast={0.5}
+        />
+        <txt font="caption2">Low contrast</txt>
+      </vstack>
+    </hstack>
+    <hstack spacing={12} alignment="top">
+      <vstack spacing={4}>
+        <rectangle
+          width={56}
+          height={56}
+          radius={12}
+          fill={{
+            linear: ["orange", "pink", "purple"],
+            start: "topLeading",
+            end: "bottomTrailing",
+          }}
+          huerotation={120}
+        />
+        <txt font="caption2">Hue +120°</txt>
+      </vstack>
+      <vstack spacing={4}>
+        <rectangle
+          width={56}
+          height={56}
+          radius={12}
+          fill={{
+            linear: ["orange", "pink", "purple"],
+            start: "topLeading",
+            end: "bottomTrailing",
+          }}
+          colorinvert
+        />
+        <txt font="caption2">Inverted</txt>
+      </vstack>
+      <vstack spacing={4}>
+        <rectangle
+          width={56}
+          height={56}
+          radius={12}
+          fill={{
+            linear: ["orange", "pink", "purple"],
+            start: "topLeading",
+            end: "bottomTrailing",
+          }}
+          luminancetoalpha
+        />
+        <txt font="caption2">Luminance</txt>
+      </vstack>
+    </hstack>
+    <hstack
+      spacing={16}
+      padding
+      background="white"
+      radius={12}
+      hovered={{ lighten: 0.125 }}
+    >
+      <txt>Lightened on hover</txt>
+      <rectangle
+        fill="clear"
+        radius={12}
+        boxshadow={{ inset: true, y: 2, blur: 6, color: "#00000026" }}
       />
-    {/each}
-  </zstack>
-  <hstack spacing={12}>
-    <zstack
-      drawinggroup
-      width={50}
-      height={50}
-      alignment="leading"
-      background="green"
-      testid="clipped-group"
+    </hstack>
+    <txt
+      padding
+      background="white"
+      radius={12}
+      boxshadow={[
+        { y: 4, blur: 6, spread: -1, color: "#0000001a" },
+        { y: 2, blur: 4, spread: -2, color: "#0000001a" },
+      ]}>Two-layer box shadow</txt
     >
-      <rectangle width={40} height={40} fill="red" offset={{ x: 30, y: 0 }} />
+    <txt ring={{ width: 2, color: "orange" }} radius={8} padding={8}>Ringed</txt
+    >
+    <zstack drawinggroup width={160} height={60}>
+      {#each Array.from({ length: 24 }, (_, index) => index) as index (index)}
+        <circleshape
+          fill="purple"
+          opacity={0.15}
+          width={30}
+          height={30}
+          offset={{ x: index * 5 - 58, y: Math.sin(index / 3) * 14 }}
+        />
+      {/each}
     </zstack>
-    <txt font="footnote" color="secondary"
-      >A drawing group cuts off what's outside its frame</txt
-    >
-  </hstack>
-  <txt compositinggroup opacity={0.5}>
-    <txt color="red">Grouped</txt> <txt color="blue">spans</txt>
-  </txt>
-  <btn variant="prominent" tint="green" controlsize="large">
-    Large green button
-  </btn>
-</vstack>
+    <hstack spacing={12}>
+      <zstack
+        drawinggroup
+        width={50}
+        height={50}
+        alignment="leading"
+        background="green"
+        testid="clipped-group"
+      >
+        <rectangle width={40} height={40} fill="red" offset={{ x: 30, y: 0 }} />
+      </zstack>
+      <txt font="footnote" color="secondary"
+        >A drawing group cuts off what's outside its frame</txt
+      >
+    </hstack>
+    <txt compositinggroup opacity={0.5}>
+      <txt color="red">Grouped</txt> <txt color="blue">spans</txt>
+    </txt>
+    <btn variant="prominent" tint="green" controlsize="large">
+      Large green button
+    </btn>
+  </vstack>
+</scrollview>
 ```
 
 ### Frame and layout
@@ -4755,6 +4874,42 @@ Every element takes these attributes, except the few whose entries say they don'
     Borders take space, like padding
   </txt>
 </vstack>
+<hstack class="mt-2 items-start gap-3">
+  <vstack class="items-center gap-1">
+    <vstack class="h-12 w-12 rounded-lg bg-red-500" testid="original-tile" />
+    <txt class="text-xs">Original</txt>
+  </vstack>
+  <vstack class="items-center gap-1">
+    <vstack
+      class="h-12 w-12 rounded-lg bg-red-500 grayscale"
+      testid="grayscale-tile"
+    />
+    <txt class="text-xs">grayscale</txt>
+  </vstack>
+  <vstack class="items-center gap-1">
+    <vstack class="h-12 w-12 rounded-lg bg-red-500 saturate-50" />
+    <txt class="text-xs">saturate-50</txt>
+  </vstack>
+  <vstack class="items-center gap-1">
+    <vstack class="h-12 w-12 rounded-lg bg-red-500 hue-rotate-90" />
+    <txt class="text-xs">hue-rotate-90</txt>
+  </vstack>
+  <vstack class="items-center gap-1">
+    <vstack class="h-12 w-12 rounded-lg bg-red-500 invert" />
+    <txt class="text-xs">invert</txt>
+  </vstack>
+</hstack>
+<zstack class="mt-2">
+  <hstack class="gap-4">
+    <circleshape fill="orange" width={64} height={64} />
+    <circleshape fill="teal" width={64} height={64} />
+    <circleshape fill="purple" width={64} height={64} />
+  </hstack>
+  <txt
+    class="rounded-xl bg-white/30 px-4 py-2 backdrop-blur-md"
+    testid="frosted-glass">Frosted with backdrop-blur-md</txt
+  >
+</zstack>
 ```
 
 ### Tailwind native utilities

@@ -369,6 +369,13 @@ export function numberOf(text: string): number {
   return round(quantity.value);
 }
 
+export function degreesOf(text: string): number {
+  const quantity = quantityOf(text.trim(), REM);
+  if (typeof quantity.value !== "number" || quantity.unit !== "deg")
+    throw new Unsupported(`"${text}" isn't an angle in degrees`);
+  return round(quantity.value);
+}
+
 export function parseColor(text: string): Rgba | "currentcolor" {
   const value = text.trim();
   const lower = value.toLowerCase();
