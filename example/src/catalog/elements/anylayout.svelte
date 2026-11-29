@@ -1,0 +1,47 @@
+<script lang="ts">
+  import { withAnimation } from "swiftui-svelte";
+
+  const layouts = ["vstack", "hstack", "zstack", "flowstack"] as const;
+  const tiles = [
+    { title: "One", color: "blue", size: 100 },
+    { title: "Two", color: "teal", size: 76 },
+    { title: "Three", color: "indigo", size: 56 },
+  ] as const;
+  let index = $state(0);
+  let created = $state(0);
+</script>
+
+<scrollview>
+  <vstack
+    spacing={16}
+    alignment="leading"
+    maxwidth="infinity"
+    framealignment="leading"
+    padding
+  >
+    <btn
+      variant="bordered"
+      onclick={() =>
+        withAnimation(() => (index = (index + 1) % layouts.length), "bouncy")}
+      >Switch layout</btn
+    >
+    <txt font="headline" design="monospaced" testid="layout-name"
+      >{layouts[index]}</txt
+    >
+    <anylayout layout={layouts[index]} spacing={12} alignment="topLeading">
+      {#each tiles as tile (tile.title)}
+        <txt
+          width={tile.size}
+          height={tile.size}
+          font="subheadline"
+          background={tile.color}
+          color="white"
+          radius={10}
+          testid="tile-{tile.title}"
+          onappear={() => created++}>{tile.title}</txt
+        >
+      {/each}
+    </anylayout>
+    <txt color="secondary" testid="tiles-created">Tiles created: {created}</txt>
+  </vstack>
+</scrollview>

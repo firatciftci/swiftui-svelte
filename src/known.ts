@@ -223,6 +223,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   vstack: ["alignment", "css", "direction", "spacing"],
   hstack: ["alignment", "css", "direction", "spacing"],
   flowstack: ["alignment", "linespacing", "spacing"],
+  anylayout: ["alignment", "layout", "linespacing", "spacing"],
   reflowstack: ["alignment", "spacing"],
   zstack: ["alignment"],
   rectangle: [
@@ -826,6 +827,26 @@ export const elementValues: Readonly<
     ],
   },
   flowstack: { alignment: ["center", "leading", "trailing"] },
+  anylayout: {
+    layout: ["vstack", "hstack", "zstack", "flowstack"],
+    alignment: [
+      "center",
+      "top",
+      "bottom",
+      "leading",
+      "trailing",
+      "topLeading",
+      "topTrailing",
+      "bottomLeading",
+      "bottomTrailing",
+      "leadingFirstTextBaseline",
+      "centerFirstTextBaseline",
+      "trailingFirstTextBaseline",
+      "leadingLastTextBaseline",
+      "centerLastTextBaseline",
+      "trailingLastTextBaseline",
+    ],
+  },
   reflowstack: {
     alignment: [
       "center",

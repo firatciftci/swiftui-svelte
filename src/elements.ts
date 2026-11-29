@@ -1451,6 +1451,17 @@ export interface NativeElements {
     /** How each row sits in the width: `leading`, `center`, or `trailing`. */
     alignment?: "leading" | "center" | "trailing";
   };
+  /** An `AnyLayout`: lays out its children as a `vstack`, `hstack`, `zstack`, or `flowstack`, picked by `layout`. Changing `layout` moves the same children to their new places instead of creating them again, so they keep their state and, inside `withAnimation`, slide to where the new layout puts them. */
+  anylayout: Modifiers & {
+    /** The layout to use: `vstack`, `hstack`, `zstack`, or `flowstack`. Defaults to `vstack`. */
+    layout?: "vstack" | "hstack" | "zstack" | "flowstack";
+    /** The space between children, in points. Leave it out for SwiftUI's default spacing, or 8 points in a `flowstack`. A `zstack` ignores it. */
+    spacing?: number;
+    /** The space between rows of a `flowstack`, in points. Defaults to `spacing`. */
+    linespacing?: number;
+    /** Where the children sit, such as `topLeading`. A `vstack` uses the horizontal part, an `hstack` uses the vertical part, a `zstack` uses both, and a `flowstack` uses the horizontal part to align each row. Each layout defaults to `center`, except a `flowstack`, which defaults to `leading`. */
+    alignment?: LayerAlignment;
+  };
   /** A layout that puts its children in one row when their ideal widths fit the width, and in a column otherwise. It keeps one set of children, so a child with a `matchedid` keeps morphing when the layout switches, which a `viewthatfits` with two copies of the children can't do. */
   reflowstack: Modifiers & {
     /** The space between children in either direction, in points. Defaults to 8. */

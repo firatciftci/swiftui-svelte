@@ -9,7 +9,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Navigation](#navigation): [`navstack`](#navstack), [`screen`](#screen), [`navsplitview`](#navsplitview), [`tabview`](#tabview), [`tab`](#tab), [`tabsection`](#tabsection)
 - [Toolbars and search](#toolbars-and-search): [`toolbar`](#toolbar), [`toolbarspacer`](#toolbarspacer), [`searchable`](#searchable)
 - [Presentations](#presentations): [`sheet`](#sheet), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`contextmenu`](#contextmenu), [`preview`](#preview)
-- [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack)
+- [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout)
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
 - [Lists and forms](#lists-and-forms): [`list`](#list), [`sectionview`](#sectionview), [`swipeactions`](#swipeactions), [`formview`](#formview), [`labeledcontent`](#labeledcontent), [`disclosuregroup`](#disclosuregroup), [`groupbox`](#groupbox), [`controlgroup`](#controlgroup)
 - [Text and images](#text-and-images): [`txt`](#txt), [`datetext`](#datetext), [`timelineview`](#timelineview), [`sfsymbol`](#sfsymbol), [`labelview`](#labelview), [`icon`](#icon), [`imageview`](#imageview), [`asyncimage`](#asyncimage), [`placeholder`](#placeholder), [`failure`](#failure), [`contentunavailableview`](#contentunavailableview)
@@ -905,6 +905,67 @@ A layout that puts its children in one row when their ideal widths fit the width
     >
   </reflowstack>
 </vstack>
+```
+
+### `anylayout`
+
+An `AnyLayout`: lays out its children as a `vstack`, `hstack`, `zstack`, or `flowstack`, picked by `layout`. Changing `layout` moves the same children to their new places instead of creating them again, so they keep their state and, inside `withAnimation`, slide to where the new layout puts them.
+
+| Attribute     | Type                                              | Description                                                                                                                                                                                                                                                                                     |
+| ------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `layout`      | `"vstack" \| "hstack" \| "zstack" \| "flowstack"` | The layout to use: `vstack`, `hstack`, `zstack`, or `flowstack`. Defaults to `vstack`.                                                                                                                                                                                                          |
+| `spacing`     | `number`                                          | The space between children, in points. Leave it out for SwiftUI's default spacing, or 8 points in a `flowstack`. A `zstack` ignores it.                                                                                                                                                         |
+| `linespacing` | `number`                                          | The space between rows of a `flowstack`, in points. Defaults to `spacing`.                                                                                                                                                                                                                      |
+| `alignment`   | `LayerAlignment`                                  | Where the children sit, such as `topLeading`. A `vstack` uses the horizontal part, an `hstack` uses the vertical part, a `zstack` uses both, and a `flowstack` uses the horizontal part to align each row. Each layout defaults to `center`, except a `flowstack`, which defaults to `leading`. |
+
+```svelte
+<script lang="ts">
+  import { withAnimation } from "swiftui-svelte";
+
+  const layouts = ["vstack", "hstack", "zstack", "flowstack"] as const;
+  const tiles = [
+    { title: "One", color: "blue", size: 100 },
+    { title: "Two", color: "teal", size: 76 },
+    { title: "Three", color: "indigo", size: 56 },
+  ] as const;
+  let index = $state(0);
+  let created = $state(0);
+</script>
+
+<scrollview>
+  <vstack
+    spacing={16}
+    alignment="leading"
+    maxwidth="infinity"
+    framealignment="leading"
+    padding
+  >
+    <btn
+      variant="bordered"
+      onclick={() =>
+        withAnimation(() => (index = (index + 1) % layouts.length), "bouncy")}
+      >Switch layout</btn
+    >
+    <txt font="headline" design="monospaced" testid="layout-name"
+      >{layouts[index]}</txt
+    >
+    <anylayout layout={layouts[index]} spacing={12} alignment="topLeading">
+      {#each tiles as tile (tile.title)}
+        <txt
+          width={tile.size}
+          height={tile.size}
+          font="subheadline"
+          background={tile.color}
+          color="white"
+          radius={10}
+          testid="tile-{tile.title}"
+          onappear={() => created++}>{tile.title}</txt
+        >
+      {/each}
+    </anylayout>
+    <txt color="secondary" testid="tiles-created">Tiles created: {created}</txt>
+  </vstack>
+</scrollview>
 ```
 
 ## Scrolling and lazy containers

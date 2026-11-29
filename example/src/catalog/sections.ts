@@ -47,6 +47,7 @@ export const sections: Array<{
       "safeareainset",
       "flowstack",
       "reflowstack",
+      "anylayout",
     ],
   },
   {

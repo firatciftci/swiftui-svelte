@@ -134,6 +134,7 @@ enum NodeShape {
         case "rectangle", "roundedrectangle", "unevenroundedrectangle", "circleshape", "ellipseshape", "capsule", "pathshape":
             return ShapeElement(node: node)
         case "flowstack": return FlowElement(node: node)
+        case "anylayout": return AnyLayoutElement(node: node)
         case "reflowstack": return ReflowElement(node: node)
         case "scrollview": return ScrollElement(node: node)
         case "list": return ListElement(node: node)
