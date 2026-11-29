@@ -1358,7 +1358,7 @@ A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
   <safeareainset edge="bottom">
     <hstack spacing={12} padding background="thinMaterial">
       <btn variant="bordered" onclick={() => (topTask = "Task 25")}
-        >Show Task 25</btn
+        >Show task 25</btn
       >
       <txt testid="list-top" font="caption" color="secondary"
         >Top: {topTask ?? "none"}</txt
