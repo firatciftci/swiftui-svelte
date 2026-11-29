@@ -1,3 +1,16 @@
+<script lang="ts">
+  import type { TapValue } from "swiftui-svelte";
+
+  let tapped = $state("Nothing tapped yet");
+  let pointing = $state(false);
+
+  function measure(label: string, tap: TapValue) {
+    const count = tap.rects?.length ?? 0;
+    const lines = count === 1 ? "1 line" : `${count} lines`;
+    tapped = `Tapped “${label}” at ${tap.rect?.x ?? 0}, ${tap.rect?.y ?? 0} on ${lines}`;
+  }
+</script>
+
 <vstack alignment="leading" spacing={12} padding>
   <txt font="title" weight="bold">Rich text</txt>
   <txt color="secondary">
@@ -17,6 +30,29 @@
     <txt underline underlinestyle="dashed" underlinecolor="blue">dashed</txt>
     underlines.</txt
   >
+  <txt font="body" testid="span-text"
+    ><txt
+      underline
+      underlinestyle="dotted"
+      color="accent"
+      ontap={(tap) => measure("This word", tap)}>This word</txt
+    >
+    and
+    <txt
+      underline
+      underlinestyle="dotted"
+      color="accent"
+      ontap={(tap) => measure("this longer phrase", tap)}
+      >this longer phrase, which wraps onto the next line,</txt
+    >
+    report where they are when you tap them, and
+    <txt
+      background={pointing ? "yellow" : "clear"}
+      onhover={(hover) => (pointing = hover.phase !== "exit")}>this one</txt
+    >
+    lights up under a trackpad pointer.</txt
+  >
+  <txt testid="span-result" font="caption" color="secondary">{tapped}</txt>
   <txt monospaceddigit font="title2">12:34</txt>
   <txt font="body"
     >Spans can use <txt fontname="Georgia-Italic">Georgia italic</txt> too.</txt

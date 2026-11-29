@@ -1512,6 +1512,19 @@ A `Text`: displays text. Its `txt` children style spans of it, and it can render
 | `selectable`      | `boolean`                             | Lets the user select and copy the text.                                                                                                              |
 
 ```svelte
+<script lang="ts">
+  import type { TapValue } from "swiftui-svelte";
+
+  let tapped = $state("Nothing tapped yet");
+  let pointing = $state(false);
+
+  function measure(label: string, tap: TapValue) {
+    const count = tap.rects?.length ?? 0;
+    const lines = count === 1 ? "1 line" : `${count} lines`;
+    tapped = `Tapped “${label}” at ${tap.rect?.x ?? 0}, ${tap.rect?.y ?? 0} on ${lines}`;
+  }
+</script>
+
 <vstack alignment="leading" spacing={12} padding>
   <txt font="title" weight="bold">Rich text</txt>
   <txt color="secondary">
@@ -1531,6 +1544,29 @@ A `Text`: displays text. Its `txt` children style spans of it, and it can render
     <txt underline underlinestyle="dashed" underlinecolor="blue">dashed</txt>
     underlines.</txt
   >
+  <txt font="body" testid="span-text"
+    ><txt
+      underline
+      underlinestyle="dotted"
+      color="accent"
+      ontap={(tap) => measure("This word", tap)}>This word</txt
+    >
+    and
+    <txt
+      underline
+      underlinestyle="dotted"
+      color="accent"
+      ontap={(tap) => measure("this longer phrase", tap)}
+      >this longer phrase, which wraps onto the next line,</txt
+    >
+    report where they are when you tap them, and
+    <txt
+      background={pointing ? "yellow" : "clear"}
+      onhover={(hover) => (pointing = hover.phase !== "exit")}>this one</txt
+    >
+    lights up under a trackpad pointer.</txt
+  >
+  <txt testid="span-result" font="caption" color="secondary">{tapped}</txt>
   <txt monospaceddigit font="title2">12:34</txt>
   <txt font="body"
     >Spans can use <txt fontname="Georgia-Italic">Georgia italic</txt> too.</txt
@@ -4335,7 +4371,7 @@ Every element takes these attributes, except the few whose entries say they don'
 
 | Attribute             | Type                                     | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | --------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ontap`               | `(location: GesturePoint) => void`       | Runs when the element is tapped, with the tap's `{ x, y }` position in the element's coordinates.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `ontap`               | `(tap: TapValue) => void`                | Runs when the element is tapped, with the tap's `{ x, y }` position in the element's coordinates. A span inside a `txt` or a `p` also gets its `rect` and `rects` in window coordinates, so a popover or a highlight can sit next to it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `tapcount`            | `number`                                 | The number of taps that trigger `ontap`. Defaults to 1, so 2 means a double tap.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `onlongpress`         | `() => void`                             | Runs when the user holds a finger down on the element for `longpressduration` milliseconds.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `longpressduration`   | `number`                                 | How long the user must hold a finger down, in milliseconds, before `onlongpress` runs. Defaults to 500.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -4343,7 +4379,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `dragdistance`        | `number`                                 | The distance in points the finger must move before a drag starts. Defaults to 10.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `onmagnify`           | `(magnify: MagnifyValue) => void`        | Runs during a pinch gesture, with the pinch's phase, magnification, and velocity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `onrotate`            | `(rotate: RotateValue) => void`          | Runs during a two-finger rotation, with the rotation's phase, angle, and velocity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `onhover`             | `(event: HoverValue) => void`            | Runs as the pointer moves over the element: `enter` when it arrives, `move` as it moves, and `exit` when it leaves. `location` is the pointer's `{ x, y }` in points, and it's missing on `exit`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `onhover`             | `(event: HoverValue) => void`            | Runs as the pointer moves over the element: `enter` when it arrives, `move` as it moves, and `exit` when it leaves. `location` is the pointer's `{ x, y }` in points, and it's missing on `exit`. A span inside a `txt` or a `p` also gets its `rect` and `rects` in window coordinates.                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `onscrollvisibility`  | `(event: { visible: boolean; }) => void` | Runs when the element scrolls into or out of view in its `scrollview` or `list`, with `visible`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `visibilitythreshold` | `number`                                 | The share of the element that must be on screen to count as visible, from 0 to 1. Defaults to 0, which counts any part of the element.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `hittestable`         | `boolean`                                | Whether the element responds to touches and the pointer. Set it to `false` to let touches pass through it to the views behind.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
@@ -5540,6 +5576,10 @@ type HoverValue = {
   phase: "enter" | "move" | "exit";
   /** The pointer's `{ x, y }` in the element's coordinates. */
   location?: GesturePoint;
+  /** The span's bounds in window coordinates. Only a span gets it, and not on `exit`. */
+  rect?: Rect;
+  /** The span's bounds on each of its lines, in window coordinates. Only a span gets it, and not on `exit`. */
+  rects?: Array<Rect>;
 };
 ```
 
@@ -5729,6 +5769,19 @@ type PresentationOptions = {
   onpresentedchange?: (presented: boolean) => void;
   /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
   "bind:presented"?: boolean;
+};
+```
+
+### `Rect`
+
+A rectangle in points: its top-left corner and its size.
+
+```ts
+type Rect = Size & {
+  /** The distance of the left edge from the left of the window, in points. */
+  x: number;
+  /** The distance of the top edge from the top of the window, in points. */
+  y: number;
 };
 ```
 
@@ -6006,6 +6059,19 @@ type SystemColor =
   | "systemGray4"
   | "systemGray5"
   | "systemGray6";
+```
+
+### `TapValue`
+
+The payload of `ontap`: where the tap landed, in points from the element's top-left corner. A tap on a span, such as a `txt` inside a `txt` or a `span` inside a `p`, also gets the span's bounds.
+
+```ts
+type TapValue = GesturePoint & {
+  /** The span's bounds in window coordinates. Only a span gets it. */
+  rect?: Rect;
+  /** The span's bounds on each of its lines, in window coordinates, so a span that wraps onto two lines has two. Only a span gets it. */
+  rects?: Array<Rect>;
+};
 ```
 
 ### `ToolbarPlacement`

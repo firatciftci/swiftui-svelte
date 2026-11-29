@@ -825,12 +825,30 @@ type SensoryFeedback =
     };
 type GesturePoint = { x: number; y: number };
 type GesturePhase = "changed" | "ended";
+/** A rectangle in points: its top-left corner and its size. */
+export type Rect = Size & {
+  /** The distance of the left edge from the left of the window, in points. */
+  x: number;
+  /** The distance of the top edge from the top of the window, in points. */
+  y: number;
+};
+/** The payload of `ontap`: where the tap landed, in points from the element's top-left corner. A tap on a span, such as a `txt` inside a `txt` or a `span` inside a `p`, also gets the span's bounds. */
+export type TapValue = GesturePoint & {
+  /** The span's bounds in window coordinates. Only a span gets it. */
+  rect?: Rect;
+  /** The span's bounds on each of its lines, in window coordinates, so a span that wraps onto two lines has two. Only a span gets it. */
+  rects?: Array<Rect>;
+};
 /** The payload of `onhover`: the pointer's phase, and its position in points unless the phase is `exit`. */
 export type HoverValue = {
   /** `enter` when the pointer arrives, `move` while it moves over the element, and `exit` when it leaves. */
   phase: "enter" | "move" | "exit";
   /** The pointer's `{ x, y }` in the element's coordinates. */
   location?: GesturePoint;
+  /** The span's bounds in window coordinates. Only a span gets it, and not on `exit`. */
+  rect?: Rect;
+  /** The span's bounds on each of its lines, in window coordinates. Only a span gets it, and not on `exit`. */
+  rects?: Array<Rect>;
 };
 /** The payload of `ondrag`: the drag's phase, positions in points, and velocity in points per second. */
 export type DragValue = {
@@ -1148,8 +1166,8 @@ type Modifiers = {
   movedisabled?: boolean;
   /** Runs with the element's `{ width, height }` in points when it first appears and whenever its size changes. */
   onresize?: (size: Size) => void;
-  /** Runs when the element is tapped, with the tap's `{ x, y }` position in the element's coordinates. */
-  ontap?: (location: GesturePoint) => void;
+  /** Runs when the element is tapped, with the tap's `{ x, y }` position in the element's coordinates. A span inside a `txt` or a `p` also gets its `rect` and `rects` in window coordinates, so a popover or a highlight can sit next to it. */
+  ontap?: (tap: TapValue) => void;
   /** The number of taps that trigger `ontap`. Defaults to 1, so 2 means a double tap. */
   tapcount?: number;
   /** Runs when the user holds a finger down on the element for `longpressduration` milliseconds. */
@@ -1160,7 +1178,7 @@ type Modifiers = {
   ondrag?: (drag: DragValue) => void;
   /** The distance in points the finger must move before a drag starts. Defaults to 10. */
   dragdistance?: number;
-  /** Runs as the pointer moves over the element: `enter` when it arrives, `move` as it moves, and `exit` when it leaves. `location` is the pointer's `{ x, y }` in points, and it's missing on `exit`. */
+  /** Runs as the pointer moves over the element: `enter` when it arrives, `move` as it moves, and `exit` when it leaves. `location` is the pointer's `{ x, y }` in points, and it's missing on `exit`. A span inside a `txt` or a `p` also gets its `rect` and `rects` in window coordinates. */
   onhover?: (event: HoverValue) => void;
   /** Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other. */
   namespace?: boolean;

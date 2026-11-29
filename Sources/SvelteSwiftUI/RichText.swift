@@ -57,6 +57,8 @@ struct Span {
     var tracking: Double?
     var link: URL?
     var language: String?
+    var tapTarget: Int?
+    var hoverTarget: Int?
 
     init(root attributes: [String: JSONValue], base: TextBase = TextBase()) {
         let inherited = base.merged(attributes)
@@ -147,6 +149,8 @@ struct Span {
         if let tracking { container.swiftUI.tracking = tracking }
         if let link { container.link = link }
         if let language, !language.isEmpty { container.languageIdentifier = language }
+        if let tapTarget { container[SpanTapKey.self] = tapTarget }
+        if let hoverTarget { container[SpanHoverKey.self] = hoverTarget }
         return container
     }
 }
@@ -159,6 +163,7 @@ struct TextView: View {
         let attributes = node.attributes
         let alignment = Self.alignment(attributes["alignment"]?.string)
         let balancing = BalancedLayout(alignment: alignment)
+        let spans = Styles.interactiveSpans(node.children)
         Styles.text(node, base: base)
             .gated(attributes["monospaceddigit"]?.isTrue == true) { $0.monospacedDigit() }
             .lineLimit(attributes["lines"]?.integer)
@@ -167,6 +172,7 @@ struct TextView: View {
             .ifLet(Styles.truncationMode(attributes["truncation"]?.string)) { $0.truncationMode($1) }
             .ifLet(attributes["minscale"]?.number) { $0.minimumScaleFactor($1) }
             .gated(attributes["selectable"]?.isTrue == true) { $0.textSelection(.enabled) }
+            .gated(!spans.isEmpty) { $0.modifier(SpanEvents(spans: spans)) }
             .gated(attributes["balanced"]?.isTrue == true) { view in balancing { view } }
     }
 
@@ -244,7 +250,7 @@ extension Styles {
 
     @MainActor static func text(_ node: Node, base: TextBase = TextBase()) -> Text {
         if let plain = plainText(node) { return Text(base.merged(node.attributes).isCapitalized ? capitalized(plain) : plain) }
-        return Text(attributedString(node, base: base))
+        return spanText(attributedString(node, base: base))
     }
 
     static func capitalized(_ text: String) -> String {
@@ -338,7 +344,10 @@ extension Styles {
             case .element where Markup.inline.contains(child.name):
                 let attributes = Markup.attributes(of: child)
                 let nested = attributes["whitespace"].map { Whitespace($0.string) } ?? whitespace
-                result.append(runs(child.children, span.merged(attributes), whitespace: nested, isAfterSpace: &isAfterSpace))
+                var inner = span.merged(attributes)
+                if child.listens(to: "tap") { inner.tapTarget = child.id }
+                if child.listens(to: "hover") { inner.hoverTarget = child.id }
+                result.append(runs(child.children, inner, whitespace: nested, isAfterSpace: &isAfterSpace))
             case .element, .fragment:
                 continue
             }

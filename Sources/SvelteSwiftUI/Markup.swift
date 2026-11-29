@@ -93,7 +93,10 @@ struct MarkupFlow: View {
         let flow = VStack(alignment: .leading, spacing: 8) {
             ForEach(Markup.pieces(of: node)) { piece in
                 switch piece {
-                case let .inline(children): Text(Styles.flow(children, span, whitespace: whitespace))
+                case let .inline(children):
+                    let spans = Styles.interactiveSpans(children)
+                    Styles.spanText(Styles.flow(children, span, whitespace: whitespace))
+                        .gated(!spans.isEmpty) { $0.modifier(SpanEvents(spans: spans)) }
                 case let .block(child): NodeView(node: child)
                 }
             }

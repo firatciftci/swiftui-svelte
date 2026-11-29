@@ -79,6 +79,20 @@ A custom font can also list fallbacks with `fontfallbacks`, an array of PostScri
 
 Spans also take `italic`, `underline`, and `strikethrough`, and `href` turns a span into a link that opens in the browser. A span can turn a decoration back off with `underline={false}`.
 
+A span can also take `ontap` and `onhover`, so a word or phrase responds on its own while the paragraph still wraps as one `Text`. This works for a `txt` inside a `txt`, and for inline HTML elements such as `span`, `a`, and `b` inside a `p`. The handler gets the span's bounds in window coordinates, along with the usual `x` and `y`, which are measured from the span's top-left corner: `rect` covers the whole span, and `rects` has one rectangle per line, so a span that wraps onto two lines has two. Use them to place a popover or a highlight next to the span:
+
+```svelte
+<txt>
+  Look up
+  <txt underline underlinestyle="dotted" ontap={(tap) => (anchor = tap.rect)}>
+    sultan
+  </txt>
+  in the dictionary.
+</txt>
+```
+
+Spans respond only to `ontap` and `onhover`; other gestures, such as `ondrag` and `onlongpress`, need their own element. When spans are nested, only the innermost span with a handler runs. VoiceOver lists each tappable span as an action on the text, named after the span's text.
+
 For text from Markdown, set `markdown` to the source, or set it with no value to read the text inside the element:
 
 ```svelte
