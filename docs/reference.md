@@ -18,6 +18,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Pickers](#pickers): [`picker`](#picker), [`choice`](#choice), [`datepicker`](#datepicker), [`multidatepicker`](#multidatepicker), [`colorpicker`](#colorpicker)
 - [Shapes](#shapes): [`rectangle`](#rectangle), [`roundedrectangle`](#roundedrectangle), [`unevenroundedrectangle`](#unevenroundedrectangle), [`circleshape`](#circleshape), [`ellipseshape`](#ellipseshape), [`capsule`](#capsule), [`pathshape`](#pathshape)
 - [Layers and Liquid Glass](#layers-and-liquid-glass): [`background`](#background), [`overlay`](#overlay), [`maskview`](#maskview), [`glasseffectcontainer`](#glasseffectcontainer)
+- [HTML and SVG](#html-and-svg)
 - [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [appearing, tasks, and size](#appearing-tasks-and-size), [accessibility](#accessibility), [grid cells](#grid-cells), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [search suggestions](#search-suggestions), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
 - [Value types](#value-types)
 
@@ -2620,6 +2621,830 @@ A `GlassEffectContainer`: renders the Liquid Glass of its children together on i
 </zstack>
 ```
 
+## HTML and SVG
+
+Besides its own elements, swiftui-svelte draws the HTML and SVG elements below, and each one takes only the attributes in its table. With `svelteOptions.namespace` set to `swiftuiSvelte` in `tsconfig.json`, as the template sets it, `svelte-check` reports any other HTML or SVG element or attribute. Most HTML elements also take the modifiers. The elements inside an `svg` take only their SVG attributes, and an `svg` passes its own presentation attributes, such as `fill` and `stroke`, down to them.
+
+### `a`
+
+A link inside text, which opens `href`. Inside an `svg`, a group.
+
+| Attribute           | Type                                                                                 | Description                                                                                                                              |
+| ------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `opacity`           | `number`                                                                             | The opacity of the element, from 0 (transparent) to 1 (opaque). Defaults to 1. The opacity of the element and its children, from 0 to 1. |
+| `underline`         | `boolean`                                                                            | Underlines the text.                                                                                                                     |
+| `strikethrough`     | `boolean`                                                                            | Draws a line through the text.                                                                                                           |
+| `tracking`          | `number`                                                                             | Adjusts the tracking of the text, which is the space between letters, in points.                                                         |
+| `baselineoffset`    | `number`                                                                             | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.                |
+| `underlinestyle`    | `"solid" \| "dotted" \| "dashed"`                                                    | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                                        |
+| `underlinecolor`    | `Color`                                                                              | The color of the underline. Applies when `underline` is set.                                                                             |
+| `monospaceddigit`   | `boolean`                                                                            | Uses digits of equal width, so numbers that change don't shift the text around them.                                                     |
+| `fill`              | `SVGPaint`                                                                           | The paint inside a shape. Defaults to black.                                                                                             |
+| `fill-opacity`      | `SVGNumber`                                                                          | The opacity of the fill, from 0 to 1.                                                                                                    |
+| `fill-rule`         | `"nonzero" \| "evenodd"`                                                             | How a path that crosses itself is filled: `nonzero` or `evenodd`.                                                                        |
+| `stroke`            | `SVGPaint`                                                                           | The paint along a shape's outline. Defaults to none.                                                                                     |
+| `stroke-opacity`    | `SVGNumber`                                                                          | The opacity of the stroke, from 0 to 1.                                                                                                  |
+| `stroke-width`      | `SVGNumber`                                                                          | The width of the stroke. Defaults to 1.                                                                                                  |
+| `stroke-linecap`    | `"butt" \| "round" \| "square"`                                                      | The shape of the stroke's ends: `butt`, `round`, or `square`.                                                                            |
+| `stroke-linejoin`   | `"miter" \| "round" \| "bevel"`                                                      | The shape of the stroke's corners: `miter`, `round`, or `bevel`.                                                                         |
+| `stroke-dasharray`  | `number \| string`                                                                   | The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`.                                                                   |
+| `stroke-dashoffset` | `SVGNumber`                                                                          | How far into the dash pattern the stroke starts.                                                                                         |
+| `font-size`         | `SVGLength`                                                                          | The size of `text`, in points or `em`. Defaults to 16.                                                                                   |
+| `font-weight`       | `SVGNumber \| "normal" \| "bold" \| "lighter" \| "bolder"`                           | The weight of `text`: `normal`, `bold`, or a number from 100 to 900.                                                                     |
+| `font-family`       | `string`                                                                             | The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font.      |
+| `text-anchor`       | `"start" \| "middle" \| "end"`                                                       | Where `text` sits relative to its `x`: `start`, `middle`, or `end`.                                                                      |
+| `dominant-baseline` | `"auto" \| "alphabetic" \| "middle" \| "central" \| "hanging" \| "text-before-edge"` | Where `text` sits relative to its `y`.                                                                                                   |
+| `style`             | `string`                                                                             | Presentation attributes as CSS declarations, such as `fill: red; stroke-width: 2`.                                                       |
+| `transform`         | `string`                                                                             | An SVG transform list, such as `translate(10 20) rotate(45)`.                                                                            |
+| `display`           | `"none" \| "inline"`                                                                 | `none` hides the element and its children.                                                                                               |
+| `visibility`        | `"visible" \| "hidden"`                                                              | `hidden` hides the element and its children.                                                                                             |
+| `href`              | `string`                                                                             | The URL that the link opens.                                                                                                             |
+
+### `b`
+
+Bold text.
+
+| Attribute         | Type                              | Description                                                                                                               |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                      |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                            |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                          |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                         |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                              |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                      |
+
+### `blockquote`
+
+A quotation, indented with a bar beside it.
+
+| Attribute         | Type                              | Description                                                                                                                 |
+| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+
+### `br`
+
+A line break inside text.
+
+This element has no attributes of its own.
+
+This element doesn't take modifiers.
+
+### `code`
+
+Monospaced text.
+
+| Attribute         | Type                              | Description                                                                                                               |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                      |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                            |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                          |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                         |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                              |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                      |
+
+### `del`
+
+Struck-through text.
+
+| Attribute         | Type                              | Description                                                                                                               |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                      |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                            |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                          |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                         |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                              |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                      |
+
+### `em`
+
+Italic text.
+
+| Attribute         | Type                              | Description                                                                                                               |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                      |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                            |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                          |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                         |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                              |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                      |
+
+### `h1`
+
+A heading in the `title` text style.
+
+| Attribute         | Type                              | Description                                                                                                                 |
+| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+
+### `h2`
+
+A heading in the `title2` text style.
+
+| Attribute         | Type                              | Description                                                                                                                 |
+| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+
+### `h3`
+
+A heading in the `title3` text style.
+
+| Attribute         | Type                              | Description                                                                                                                 |
+| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+
+### `h4`
+
+A heading in the `headline` text style.
+
+| Attribute         | Type                              | Description                                                                                                                 |
+| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+
+### `h5`
+
+A heading in the `subheadline` text style.
+
+| Attribute         | Type                              | Description                                                                                                                 |
+| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+
+### `h6`
+
+A heading in the `footnote` text style.
+
+| Attribute         | Type                              | Description                                                                                                                 |
+| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+
+### `hr`
+
+A divider.
+
+This element has no attributes of its own.
+
+### `i`
+
+Italic text.
+
+| Attribute         | Type                              | Description                                                                                                               |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                      |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                            |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                          |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                         |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                              |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                      |
+
+### `img`
+
+An image from a URL, like an `asyncimage`, with `alt` as its VoiceOver label.
+
+| Attribute | Type                                     | Description                                                                                                                                                    |
+| --------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src`     | `string`                                 | The URL of the image to load.                                                                                                                                  |
+| `fit`     | `"fit" \| "fill" \| "stretch" \| "tile"` | Scales the image: `fit` keeps its proportions inside the frame, `fill` covers the frame, `stretch` fills it exactly, and `tile` repeats it. Defaults to `fit`. |
+| `onload`  | `() => void`                             | Runs when the image has loaded and appears.                                                                                                                    |
+| `onerror` | `(message: string) => void`              | Runs when the image can't be loaded, with the error message. An empty `src`, or one that isn't a full URL, runs it too.                                        |
+| `alt`     | `string`                                 | The label that VoiceOver reads for the image.                                                                                                                  |
+
+### `ins`
+
+Underlined text.
+
+| Attribute         | Type                              | Description                                                                                                               |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                      |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                            |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                          |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                         |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                              |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                      |
+
+### `kbd`
+
+Monospaced text, for keys.
+
+| Attribute         | Type                              | Description                                                                                                               |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                      |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                            |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                          |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                         |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                              |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                      |
+
+### `li`
+
+An item of a `ul` or `ol`.
+
+| Attribute         | Type                              | Description                                                                                                                 |
+| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+
+### `mark`
+
+Text with a yellow background.
+
+| Attribute         | Type                              | Description                                                                                                               |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                      |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                            |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                          |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                         |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                              |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                      |
+
+### `ol`
+
+A numbered list.
+
+| Attribute | Type     | Description                                  |
+| --------- | -------- | -------------------------------------------- |
+| `start`   | `number` | The number of the first item. Defaults to 1. |
+
+### `p`
+
+A paragraph.
+
+| Attribute         | Type                              | Description                                                                                                                 |
+| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+
+### `pre`
+
+Preformatted text, monospaced and kept as written, which scrolls sideways.
+
+| Attribute         | Type                              | Description                                                                                                                 |
+| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+
+### `s`
+
+Struck-through text.
+
+| Attribute         | Type                              | Description                                                                                                               |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                      |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                            |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                          |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                         |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                              |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                      |
+
+### `span`
+
+Text with no style of its own.
+
+| Attribute         | Type                              | Description                                                                                                               |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                      |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                            |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                          |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                         |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                              |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                      |
+
+### `strong`
+
+Bold text.
+
+| Attribute         | Type                              | Description                                                                                                               |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                      |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                            |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                          |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                         |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                              |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                      |
+
+### `sub`
+
+Subscript text.
+
+| Attribute         | Type                              | Description                                                                                                               |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                      |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                            |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                          |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                         |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                              |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                      |
+
+### `sup`
+
+Superscript text.
+
+| Attribute         | Type                              | Description                                                                                                               |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                      |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                            |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                          |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                         |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                              |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                      |
+
+### `table`
+
+A table of `tr` rows, or of `thead`, `tbody`, and `tfoot` sections. A `thead` has a divider below it.
+
+This element has no attributes of its own.
+
+### `tbody`
+
+A section of a `table`.
+
+This element has no attributes of its own.
+
+This element doesn't take modifiers.
+
+### `td`
+
+A cell of a `tr`.
+
+| Attribute         | Type                              | Description                                                                                                                 |
+| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+
+### `tfoot`
+
+A section of a `table`.
+
+This element has no attributes of its own.
+
+This element doesn't take modifiers.
+
+### `th`
+
+A header cell of a `tr`, in bold.
+
+| Attribute         | Type                              | Description                                                                                                                 |
+| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+
+### `thead`
+
+The header section of a `table`.
+
+This element has no attributes of its own.
+
+This element doesn't take modifiers.
+
+### `tr`
+
+A row of a `table`.
+
+This element has no attributes of its own.
+
+This element doesn't take modifiers.
+
+### `u`
+
+Underlined text.
+
+| Attribute         | Type                              | Description                                                                                                               |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                      |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                            |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                          |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                         |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                              |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                      |
+
+### `ul`
+
+A bulleted list.
+
+This element has no attributes of its own.
+
+### `svg`
+
+A vector graphic, drawn natively. Without `width` or `height`, it fills the width it's offered at the aspect ratio of its `viewBox`.
+
+| Attribute             | Type                                                                                 | Description                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `fill`                | `SVGPaint`                                                                           | The paint inside a shape. Defaults to black.                                                                                        |
+| `fill-opacity`        | `SVGNumber`                                                                          | The opacity of the fill, from 0 to 1.                                                                                               |
+| `fill-rule`           | `"nonzero" \| "evenodd"`                                                             | How a path that crosses itself is filled: `nonzero` or `evenodd`.                                                                   |
+| `stroke`              | `SVGPaint`                                                                           | The paint along a shape's outline. Defaults to none.                                                                                |
+| `stroke-opacity`      | `SVGNumber`                                                                          | The opacity of the stroke, from 0 to 1.                                                                                             |
+| `stroke-width`        | `SVGNumber`                                                                          | The width of the stroke. Defaults to 1.                                                                                             |
+| `stroke-linecap`      | `"butt" \| "round" \| "square"`                                                      | The shape of the stroke's ends: `butt`, `round`, or `square`.                                                                       |
+| `stroke-linejoin`     | `"miter" \| "round" \| "bevel"`                                                      | The shape of the stroke's corners: `miter`, `round`, or `bevel`.                                                                    |
+| `stroke-dasharray`    | `number \| string`                                                                   | The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`.                                                              |
+| `stroke-dashoffset`   | `SVGNumber`                                                                          | How far into the dash pattern the stroke starts.                                                                                    |
+| `font-size`           | `SVGLength`                                                                          | The size of `text`, in points or `em`. Defaults to 16.                                                                              |
+| `font-weight`         | `SVGNumber \| "normal" \| "bold" \| "lighter" \| "bolder"`                           | The weight of `text`: `normal`, `bold`, or a number from 100 to 900.                                                                |
+| `font-family`         | `string`                                                                             | The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font. |
+| `text-anchor`         | `"start" \| "middle" \| "end"`                                                       | Where `text` sits relative to its `x`: `start`, `middle`, or `end`.                                                                 |
+| `dominant-baseline`   | `"auto" \| "alphabetic" \| "middle" \| "central" \| "hanging" \| "text-before-edge"` | Where `text` sits relative to its `y`.                                                                                              |
+| `style`               | `string`                                                                             | Presentation attributes as CSS declarations, such as `fill: red; stroke-width: 2`.                                                  |
+| `viewBox`             | `string`                                                                             | The coordinates of the drawing, such as `0 0 24 24`, which scale to fit the frame.                                                  |
+| `preserveAspectRatio` | `"none" \| "xMidYMid" \| "xMidYMid meet"`                                            | `none` stretches the drawing to the frame. Otherwise it keeps its aspect ratio, centered.                                           |
+| `width`               | `SVGLength`                                                                          | The width of the frame.                                                                                                             |
+| `height`              | `SVGLength`                                                                          | The height of the frame.                                                                                                            |
+| `xmlns`               | `"http://www.w3.org/2000/svg"`                                                       | The SVG namespace, which the host doesn't need.                                                                                     |
+| `aria-hidden`         | `boolean \| "true" \| "false"`                                                       | Hides the drawing from VoiceOver.                                                                                                   |
+| `aria-label`          | `string`                                                                             | The label that VoiceOver reads for the drawing. Defaults to the text of its `title`.                                                |
+
+### `g`
+
+A group, which passes its presentation attributes down to its children.
+
+| Attribute           | Type                                                                                 | Description                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `fill`              | `SVGPaint`                                                                           | The paint inside a shape. Defaults to black.                                                                                        |
+| `fill-opacity`      | `SVGNumber`                                                                          | The opacity of the fill, from 0 to 1.                                                                                               |
+| `fill-rule`         | `"nonzero" \| "evenodd"`                                                             | How a path that crosses itself is filled: `nonzero` or `evenodd`.                                                                   |
+| `stroke`            | `SVGPaint`                                                                           | The paint along a shape's outline. Defaults to none.                                                                                |
+| `stroke-opacity`    | `SVGNumber`                                                                          | The opacity of the stroke, from 0 to 1.                                                                                             |
+| `stroke-width`      | `SVGNumber`                                                                          | The width of the stroke. Defaults to 1.                                                                                             |
+| `stroke-linecap`    | `"butt" \| "round" \| "square"`                                                      | The shape of the stroke's ends: `butt`, `round`, or `square`.                                                                       |
+| `stroke-linejoin`   | `"miter" \| "round" \| "bevel"`                                                      | The shape of the stroke's corners: `miter`, `round`, or `bevel`.                                                                    |
+| `stroke-dasharray`  | `number \| string`                                                                   | The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`.                                                              |
+| `stroke-dashoffset` | `SVGNumber`                                                                          | How far into the dash pattern the stroke starts.                                                                                    |
+| `font-size`         | `SVGLength`                                                                          | The size of `text`, in points or `em`. Defaults to 16.                                                                              |
+| `font-weight`       | `SVGNumber \| "normal" \| "bold" \| "lighter" \| "bolder"`                           | The weight of `text`: `normal`, `bold`, or a number from 100 to 900.                                                                |
+| `font-family`       | `string`                                                                             | The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font. |
+| `text-anchor`       | `"start" \| "middle" \| "end"`                                                       | Where `text` sits relative to its `x`: `start`, `middle`, or `end`.                                                                 |
+| `dominant-baseline` | `"auto" \| "alphabetic" \| "middle" \| "central" \| "hanging" \| "text-before-edge"` | Where `text` sits relative to its `y`.                                                                                              |
+| `style`             | `string`                                                                             | Presentation attributes as CSS declarations, such as `fill: red; stroke-width: 2`.                                                  |
+| `opacity`           | `SVGNumber`                                                                          | The opacity of the element and its children, from 0 to 1.                                                                           |
+| `transform`         | `string`                                                                             | An SVG transform list, such as `translate(10 20) rotate(45)`.                                                                       |
+| `display`           | `"none" \| "inline"`                                                                 | `none` hides the element and its children.                                                                                          |
+| `visibility`        | `"visible" \| "hidden"`                                                              | `hidden` hides the element and its children.                                                                                        |
+
+This element doesn't take modifiers.
+
+### `path`
+
+A path from SVG path data.
+
+| Attribute           | Type                                                                                 | Description                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `fill`              | `SVGPaint`                                                                           | The paint inside a shape. Defaults to black.                                                                                        |
+| `fill-opacity`      | `SVGNumber`                                                                          | The opacity of the fill, from 0 to 1.                                                                                               |
+| `fill-rule`         | `"nonzero" \| "evenodd"`                                                             | How a path that crosses itself is filled: `nonzero` or `evenodd`.                                                                   |
+| `stroke`            | `SVGPaint`                                                                           | The paint along a shape's outline. Defaults to none.                                                                                |
+| `stroke-opacity`    | `SVGNumber`                                                                          | The opacity of the stroke, from 0 to 1.                                                                                             |
+| `stroke-width`      | `SVGNumber`                                                                          | The width of the stroke. Defaults to 1.                                                                                             |
+| `stroke-linecap`    | `"butt" \| "round" \| "square"`                                                      | The shape of the stroke's ends: `butt`, `round`, or `square`.                                                                       |
+| `stroke-linejoin`   | `"miter" \| "round" \| "bevel"`                                                      | The shape of the stroke's corners: `miter`, `round`, or `bevel`.                                                                    |
+| `stroke-dasharray`  | `number \| string`                                                                   | The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`.                                                              |
+| `stroke-dashoffset` | `SVGNumber`                                                                          | How far into the dash pattern the stroke starts.                                                                                    |
+| `font-size`         | `SVGLength`                                                                          | The size of `text`, in points or `em`. Defaults to 16.                                                                              |
+| `font-weight`       | `SVGNumber \| "normal" \| "bold" \| "lighter" \| "bolder"`                           | The weight of `text`: `normal`, `bold`, or a number from 100 to 900.                                                                |
+| `font-family`       | `string`                                                                             | The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font. |
+| `text-anchor`       | `"start" \| "middle" \| "end"`                                                       | Where `text` sits relative to its `x`: `start`, `middle`, or `end`.                                                                 |
+| `dominant-baseline` | `"auto" \| "alphabetic" \| "middle" \| "central" \| "hanging" \| "text-before-edge"` | Where `text` sits relative to its `y`.                                                                                              |
+| `style`             | `string`                                                                             | Presentation attributes as CSS declarations, such as `fill: red; stroke-width: 2`.                                                  |
+| `opacity`           | `SVGNumber`                                                                          | The opacity of the element and its children, from 0 to 1.                                                                           |
+| `transform`         | `string`                                                                             | An SVG transform list, such as `translate(10 20) rotate(45)`.                                                                       |
+| `display`           | `"none" \| "inline"`                                                                 | `none` hides the element and its children.                                                                                          |
+| `visibility`        | `"visible" \| "hidden"`                                                              | `hidden` hides the element and its children.                                                                                        |
+| `d`                 | `string`                                                                             | The path data. Every path command is supported, including arcs.                                                                     |
+
+This element doesn't take modifiers.
+
+### `rect`
+
+A rectangle, with rounded corners when `rx` or `ry` is set.
+
+| Attribute           | Type                                                                                 | Description                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `fill`              | `SVGPaint`                                                                           | The paint inside a shape. Defaults to black.                                                                                        |
+| `fill-opacity`      | `SVGNumber`                                                                          | The opacity of the fill, from 0 to 1.                                                                                               |
+| `fill-rule`         | `"nonzero" \| "evenodd"`                                                             | How a path that crosses itself is filled: `nonzero` or `evenodd`.                                                                   |
+| `stroke`            | `SVGPaint`                                                                           | The paint along a shape's outline. Defaults to none.                                                                                |
+| `stroke-opacity`    | `SVGNumber`                                                                          | The opacity of the stroke, from 0 to 1.                                                                                             |
+| `stroke-width`      | `SVGNumber`                                                                          | The width of the stroke. Defaults to 1.                                                                                             |
+| `stroke-linecap`    | `"butt" \| "round" \| "square"`                                                      | The shape of the stroke's ends: `butt`, `round`, or `square`.                                                                       |
+| `stroke-linejoin`   | `"miter" \| "round" \| "bevel"`                                                      | The shape of the stroke's corners: `miter`, `round`, or `bevel`.                                                                    |
+| `stroke-dasharray`  | `number \| string`                                                                   | The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`.                                                              |
+| `stroke-dashoffset` | `SVGNumber`                                                                          | How far into the dash pattern the stroke starts.                                                                                    |
+| `font-size`         | `SVGLength`                                                                          | The size of `text`, in points or `em`. Defaults to 16.                                                                              |
+| `font-weight`       | `SVGNumber \| "normal" \| "bold" \| "lighter" \| "bolder"`                           | The weight of `text`: `normal`, `bold`, or a number from 100 to 900.                                                                |
+| `font-family`       | `string`                                                                             | The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font. |
+| `text-anchor`       | `"start" \| "middle" \| "end"`                                                       | Where `text` sits relative to its `x`: `start`, `middle`, or `end`.                                                                 |
+| `dominant-baseline` | `"auto" \| "alphabetic" \| "middle" \| "central" \| "hanging" \| "text-before-edge"` | Where `text` sits relative to its `y`.                                                                                              |
+| `style`             | `string`                                                                             | Presentation attributes as CSS declarations, such as `fill: red; stroke-width: 2`.                                                  |
+| `opacity`           | `SVGNumber`                                                                          | The opacity of the element and its children, from 0 to 1.                                                                           |
+| `transform`         | `string`                                                                             | An SVG transform list, such as `translate(10 20) rotate(45)`.                                                                       |
+| `display`           | `"none" \| "inline"`                                                                 | `none` hides the element and its children.                                                                                          |
+| `visibility`        | `"visible" \| "hidden"`                                                              | `hidden` hides the element and its children.                                                                                        |
+| `x`                 | `SVGNumber`                                                                          | The x coordinate.                                                                                                                   |
+| `y`                 | `SVGNumber`                                                                          | The y coordinate.                                                                                                                   |
+| `width`             | `SVGNumber`                                                                          | The width.                                                                                                                          |
+| `height`            | `SVGNumber`                                                                          | The height.                                                                                                                         |
+| `rx`                | `SVGNumber`                                                                          | The horizontal corner radius. Defaults to `ry`.                                                                                     |
+| `ry`                | `SVGNumber`                                                                          | The vertical corner radius. Defaults to `rx`.                                                                                       |
+
+This element doesn't take modifiers.
+
+### `circle`
+
+A circle around `cx` and `cy`.
+
+| Attribute           | Type                                                                                 | Description                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `fill`              | `SVGPaint`                                                                           | The paint inside a shape. Defaults to black.                                                                                        |
+| `fill-opacity`      | `SVGNumber`                                                                          | The opacity of the fill, from 0 to 1.                                                                                               |
+| `fill-rule`         | `"nonzero" \| "evenodd"`                                                             | How a path that crosses itself is filled: `nonzero` or `evenodd`.                                                                   |
+| `stroke`            | `SVGPaint`                                                                           | The paint along a shape's outline. Defaults to none.                                                                                |
+| `stroke-opacity`    | `SVGNumber`                                                                          | The opacity of the stroke, from 0 to 1.                                                                                             |
+| `stroke-width`      | `SVGNumber`                                                                          | The width of the stroke. Defaults to 1.                                                                                             |
+| `stroke-linecap`    | `"butt" \| "round" \| "square"`                                                      | The shape of the stroke's ends: `butt`, `round`, or `square`.                                                                       |
+| `stroke-linejoin`   | `"miter" \| "round" \| "bevel"`                                                      | The shape of the stroke's corners: `miter`, `round`, or `bevel`.                                                                    |
+| `stroke-dasharray`  | `number \| string`                                                                   | The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`.                                                              |
+| `stroke-dashoffset` | `SVGNumber`                                                                          | How far into the dash pattern the stroke starts.                                                                                    |
+| `font-size`         | `SVGLength`                                                                          | The size of `text`, in points or `em`. Defaults to 16.                                                                              |
+| `font-weight`       | `SVGNumber \| "normal" \| "bold" \| "lighter" \| "bolder"`                           | The weight of `text`: `normal`, `bold`, or a number from 100 to 900.                                                                |
+| `font-family`       | `string`                                                                             | The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font. |
+| `text-anchor`       | `"start" \| "middle" \| "end"`                                                       | Where `text` sits relative to its `x`: `start`, `middle`, or `end`.                                                                 |
+| `dominant-baseline` | `"auto" \| "alphabetic" \| "middle" \| "central" \| "hanging" \| "text-before-edge"` | Where `text` sits relative to its `y`.                                                                                              |
+| `style`             | `string`                                                                             | Presentation attributes as CSS declarations, such as `fill: red; stroke-width: 2`.                                                  |
+| `opacity`           | `SVGNumber`                                                                          | The opacity of the element and its children, from 0 to 1.                                                                           |
+| `transform`         | `string`                                                                             | An SVG transform list, such as `translate(10 20) rotate(45)`.                                                                       |
+| `display`           | `"none" \| "inline"`                                                                 | `none` hides the element and its children.                                                                                          |
+| `visibility`        | `"visible" \| "hidden"`                                                              | `hidden` hides the element and its children.                                                                                        |
+| `cx`                | `SVGNumber`                                                                          | The x coordinate of the center.                                                                                                     |
+| `cy`                | `SVGNumber`                                                                          | The y coordinate of the center.                                                                                                     |
+| `r`                 | `SVGNumber`                                                                          | The radius.                                                                                                                         |
+
+This element doesn't take modifiers.
+
+### `ellipse`
+
+An ellipse around `cx` and `cy`.
+
+| Attribute           | Type                                                                                 | Description                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `fill`              | `SVGPaint`                                                                           | The paint inside a shape. Defaults to black.                                                                                        |
+| `fill-opacity`      | `SVGNumber`                                                                          | The opacity of the fill, from 0 to 1.                                                                                               |
+| `fill-rule`         | `"nonzero" \| "evenodd"`                                                             | How a path that crosses itself is filled: `nonzero` or `evenodd`.                                                                   |
+| `stroke`            | `SVGPaint`                                                                           | The paint along a shape's outline. Defaults to none.                                                                                |
+| `stroke-opacity`    | `SVGNumber`                                                                          | The opacity of the stroke, from 0 to 1.                                                                                             |
+| `stroke-width`      | `SVGNumber`                                                                          | The width of the stroke. Defaults to 1.                                                                                             |
+| `stroke-linecap`    | `"butt" \| "round" \| "square"`                                                      | The shape of the stroke's ends: `butt`, `round`, or `square`.                                                                       |
+| `stroke-linejoin`   | `"miter" \| "round" \| "bevel"`                                                      | The shape of the stroke's corners: `miter`, `round`, or `bevel`.                                                                    |
+| `stroke-dasharray`  | `number \| string`                                                                   | The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`.                                                              |
+| `stroke-dashoffset` | `SVGNumber`                                                                          | How far into the dash pattern the stroke starts.                                                                                    |
+| `font-size`         | `SVGLength`                                                                          | The size of `text`, in points or `em`. Defaults to 16.                                                                              |
+| `font-weight`       | `SVGNumber \| "normal" \| "bold" \| "lighter" \| "bolder"`                           | The weight of `text`: `normal`, `bold`, or a number from 100 to 900.                                                                |
+| `font-family`       | `string`                                                                             | The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font. |
+| `text-anchor`       | `"start" \| "middle" \| "end"`                                                       | Where `text` sits relative to its `x`: `start`, `middle`, or `end`.                                                                 |
+| `dominant-baseline` | `"auto" \| "alphabetic" \| "middle" \| "central" \| "hanging" \| "text-before-edge"` | Where `text` sits relative to its `y`.                                                                                              |
+| `style`             | `string`                                                                             | Presentation attributes as CSS declarations, such as `fill: red; stroke-width: 2`.                                                  |
+| `opacity`           | `SVGNumber`                                                                          | The opacity of the element and its children, from 0 to 1.                                                                           |
+| `transform`         | `string`                                                                             | An SVG transform list, such as `translate(10 20) rotate(45)`.                                                                       |
+| `display`           | `"none" \| "inline"`                                                                 | `none` hides the element and its children.                                                                                          |
+| `visibility`        | `"visible" \| "hidden"`                                                              | `hidden` hides the element and its children.                                                                                        |
+| `cx`                | `SVGNumber`                                                                          | The x coordinate of the center.                                                                                                     |
+| `cy`                | `SVGNumber`                                                                          | The y coordinate of the center.                                                                                                     |
+| `rx`                | `SVGNumber`                                                                          | The horizontal radius.                                                                                                              |
+| `ry`                | `SVGNumber`                                                                          | The vertical radius.                                                                                                                |
+
+This element doesn't take modifiers.
+
+### `line`
+
+A line from `x1`, `y1` to `x2`, `y2`.
+
+| Attribute           | Type                                                                                 | Description                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `fill`              | `SVGPaint`                                                                           | The paint inside a shape. Defaults to black.                                                                                        |
+| `fill-opacity`      | `SVGNumber`                                                                          | The opacity of the fill, from 0 to 1.                                                                                               |
+| `fill-rule`         | `"nonzero" \| "evenodd"`                                                             | How a path that crosses itself is filled: `nonzero` or `evenodd`.                                                                   |
+| `stroke`            | `SVGPaint`                                                                           | The paint along a shape's outline. Defaults to none.                                                                                |
+| `stroke-opacity`    | `SVGNumber`                                                                          | The opacity of the stroke, from 0 to 1.                                                                                             |
+| `stroke-width`      | `SVGNumber`                                                                          | The width of the stroke. Defaults to 1.                                                                                             |
+| `stroke-linecap`    | `"butt" \| "round" \| "square"`                                                      | The shape of the stroke's ends: `butt`, `round`, or `square`.                                                                       |
+| `stroke-linejoin`   | `"miter" \| "round" \| "bevel"`                                                      | The shape of the stroke's corners: `miter`, `round`, or `bevel`.                                                                    |
+| `stroke-dasharray`  | `number \| string`                                                                   | The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`.                                                              |
+| `stroke-dashoffset` | `SVGNumber`                                                                          | How far into the dash pattern the stroke starts.                                                                                    |
+| `font-size`         | `SVGLength`                                                                          | The size of `text`, in points or `em`. Defaults to 16.                                                                              |
+| `font-weight`       | `SVGNumber \| "normal" \| "bold" \| "lighter" \| "bolder"`                           | The weight of `text`: `normal`, `bold`, or a number from 100 to 900.                                                                |
+| `font-family`       | `string`                                                                             | The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font. |
+| `text-anchor`       | `"start" \| "middle" \| "end"`                                                       | Where `text` sits relative to its `x`: `start`, `middle`, or `end`.                                                                 |
+| `dominant-baseline` | `"auto" \| "alphabetic" \| "middle" \| "central" \| "hanging" \| "text-before-edge"` | Where `text` sits relative to its `y`.                                                                                              |
+| `style`             | `string`                                                                             | Presentation attributes as CSS declarations, such as `fill: red; stroke-width: 2`.                                                  |
+| `opacity`           | `SVGNumber`                                                                          | The opacity of the element and its children, from 0 to 1.                                                                           |
+| `transform`         | `string`                                                                             | An SVG transform list, such as `translate(10 20) rotate(45)`.                                                                       |
+| `display`           | `"none" \| "inline"`                                                                 | `none` hides the element and its children.                                                                                          |
+| `visibility`        | `"visible" \| "hidden"`                                                              | `hidden` hides the element and its children.                                                                                        |
+| `x1`                | `SVGNumber`                                                                          | The x coordinate of the start.                                                                                                      |
+| `y1`                | `SVGNumber`                                                                          | The y coordinate of the start.                                                                                                      |
+| `x2`                | `SVGNumber`                                                                          | The x coordinate of the end.                                                                                                        |
+| `y2`                | `SVGNumber`                                                                          | The y coordinate of the end.                                                                                                        |
+
+This element doesn't take modifiers.
+
+### `polyline`
+
+Connected lines through `points`, such as `0,0 10,5 20,0`.
+
+| Attribute           | Type                                                                                 | Description                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `fill`              | `SVGPaint`                                                                           | The paint inside a shape. Defaults to black.                                                                                        |
+| `fill-opacity`      | `SVGNumber`                                                                          | The opacity of the fill, from 0 to 1.                                                                                               |
+| `fill-rule`         | `"nonzero" \| "evenodd"`                                                             | How a path that crosses itself is filled: `nonzero` or `evenodd`.                                                                   |
+| `stroke`            | `SVGPaint`                                                                           | The paint along a shape's outline. Defaults to none.                                                                                |
+| `stroke-opacity`    | `SVGNumber`                                                                          | The opacity of the stroke, from 0 to 1.                                                                                             |
+| `stroke-width`      | `SVGNumber`                                                                          | The width of the stroke. Defaults to 1.                                                                                             |
+| `stroke-linecap`    | `"butt" \| "round" \| "square"`                                                      | The shape of the stroke's ends: `butt`, `round`, or `square`.                                                                       |
+| `stroke-linejoin`   | `"miter" \| "round" \| "bevel"`                                                      | The shape of the stroke's corners: `miter`, `round`, or `bevel`.                                                                    |
+| `stroke-dasharray`  | `number \| string`                                                                   | The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`.                                                              |
+| `stroke-dashoffset` | `SVGNumber`                                                                          | How far into the dash pattern the stroke starts.                                                                                    |
+| `font-size`         | `SVGLength`                                                                          | The size of `text`, in points or `em`. Defaults to 16.                                                                              |
+| `font-weight`       | `SVGNumber \| "normal" \| "bold" \| "lighter" \| "bolder"`                           | The weight of `text`: `normal`, `bold`, or a number from 100 to 900.                                                                |
+| `font-family`       | `string`                                                                             | The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font. |
+| `text-anchor`       | `"start" \| "middle" \| "end"`                                                       | Where `text` sits relative to its `x`: `start`, `middle`, or `end`.                                                                 |
+| `dominant-baseline` | `"auto" \| "alphabetic" \| "middle" \| "central" \| "hanging" \| "text-before-edge"` | Where `text` sits relative to its `y`.                                                                                              |
+| `style`             | `string`                                                                             | Presentation attributes as CSS declarations, such as `fill: red; stroke-width: 2`.                                                  |
+| `opacity`           | `SVGNumber`                                                                          | The opacity of the element and its children, from 0 to 1.                                                                           |
+| `transform`         | `string`                                                                             | An SVG transform list, such as `translate(10 20) rotate(45)`.                                                                       |
+| `display`           | `"none" \| "inline"`                                                                 | `none` hides the element and its children.                                                                                          |
+| `visibility`        | `"visible" \| "hidden"`                                                              | `hidden` hides the element and its children.                                                                                        |
+| `points`            | `string`                                                                             |                                                                                                                                     |
+
+This element doesn't take modifiers.
+
+### `polygon`
+
+A closed shape through `points`.
+
+| Attribute           | Type                                                                                 | Description                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `fill`              | `SVGPaint`                                                                           | The paint inside a shape. Defaults to black.                                                                                        |
+| `fill-opacity`      | `SVGNumber`                                                                          | The opacity of the fill, from 0 to 1.                                                                                               |
+| `fill-rule`         | `"nonzero" \| "evenodd"`                                                             | How a path that crosses itself is filled: `nonzero` or `evenodd`.                                                                   |
+| `stroke`            | `SVGPaint`                                                                           | The paint along a shape's outline. Defaults to none.                                                                                |
+| `stroke-opacity`    | `SVGNumber`                                                                          | The opacity of the stroke, from 0 to 1.                                                                                             |
+| `stroke-width`      | `SVGNumber`                                                                          | The width of the stroke. Defaults to 1.                                                                                             |
+| `stroke-linecap`    | `"butt" \| "round" \| "square"`                                                      | The shape of the stroke's ends: `butt`, `round`, or `square`.                                                                       |
+| `stroke-linejoin`   | `"miter" \| "round" \| "bevel"`                                                      | The shape of the stroke's corners: `miter`, `round`, or `bevel`.                                                                    |
+| `stroke-dasharray`  | `number \| string`                                                                   | The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`.                                                              |
+| `stroke-dashoffset` | `SVGNumber`                                                                          | How far into the dash pattern the stroke starts.                                                                                    |
+| `font-size`         | `SVGLength`                                                                          | The size of `text`, in points or `em`. Defaults to 16.                                                                              |
+| `font-weight`       | `SVGNumber \| "normal" \| "bold" \| "lighter" \| "bolder"`                           | The weight of `text`: `normal`, `bold`, or a number from 100 to 900.                                                                |
+| `font-family`       | `string`                                                                             | The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font. |
+| `text-anchor`       | `"start" \| "middle" \| "end"`                                                       | Where `text` sits relative to its `x`: `start`, `middle`, or `end`.                                                                 |
+| `dominant-baseline` | `"auto" \| "alphabetic" \| "middle" \| "central" \| "hanging" \| "text-before-edge"` | Where `text` sits relative to its `y`.                                                                                              |
+| `style`             | `string`                                                                             | Presentation attributes as CSS declarations, such as `fill: red; stroke-width: 2`.                                                  |
+| `opacity`           | `SVGNumber`                                                                          | The opacity of the element and its children, from 0 to 1.                                                                           |
+| `transform`         | `string`                                                                             | An SVG transform list, such as `translate(10 20) rotate(45)`.                                                                       |
+| `display`           | `"none" \| "inline"`                                                                 | `none` hides the element and its children.                                                                                          |
+| `visibility`        | `"visible" \| "hidden"`                                                              | `hidden` hides the element and its children.                                                                                        |
+| `points`            | `string`                                                                             |                                                                                                                                     |
+
+This element doesn't take modifiers.
+
+### `text`
+
+Text at `x` and `y`, moved by `dx` and `dy`.
+
+| Attribute           | Type                                                                                 | Description                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `fill`              | `SVGPaint`                                                                           | The paint inside a shape. Defaults to black.                                                                                        |
+| `fill-opacity`      | `SVGNumber`                                                                          | The opacity of the fill, from 0 to 1.                                                                                               |
+| `fill-rule`         | `"nonzero" \| "evenodd"`                                                             | How a path that crosses itself is filled: `nonzero` or `evenodd`.                                                                   |
+| `stroke`            | `SVGPaint`                                                                           | The paint along a shape's outline. Defaults to none.                                                                                |
+| `stroke-opacity`    | `SVGNumber`                                                                          | The opacity of the stroke, from 0 to 1.                                                                                             |
+| `stroke-width`      | `SVGNumber`                                                                          | The width of the stroke. Defaults to 1.                                                                                             |
+| `stroke-linecap`    | `"butt" \| "round" \| "square"`                                                      | The shape of the stroke's ends: `butt`, `round`, or `square`.                                                                       |
+| `stroke-linejoin`   | `"miter" \| "round" \| "bevel"`                                                      | The shape of the stroke's corners: `miter`, `round`, or `bevel`.                                                                    |
+| `stroke-dasharray`  | `number \| string`                                                                   | The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`.                                                              |
+| `stroke-dashoffset` | `SVGNumber`                                                                          | How far into the dash pattern the stroke starts.                                                                                    |
+| `font-size`         | `SVGLength`                                                                          | The size of `text`, in points or `em`. Defaults to 16.                                                                              |
+| `font-weight`       | `SVGNumber \| "normal" \| "bold" \| "lighter" \| "bolder"`                           | The weight of `text`: `normal`, `bold`, or a number from 100 to 900.                                                                |
+| `font-family`       | `string`                                                                             | The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font. |
+| `text-anchor`       | `"start" \| "middle" \| "end"`                                                       | Where `text` sits relative to its `x`: `start`, `middle`, or `end`.                                                                 |
+| `dominant-baseline` | `"auto" \| "alphabetic" \| "middle" \| "central" \| "hanging" \| "text-before-edge"` | Where `text` sits relative to its `y`.                                                                                              |
+| `style`             | `string`                                                                             | Presentation attributes as CSS declarations, such as `fill: red; stroke-width: 2`.                                                  |
+| `opacity`           | `SVGNumber`                                                                          | The opacity of the element and its children, from 0 to 1.                                                                           |
+| `transform`         | `string`                                                                             | An SVG transform list, such as `translate(10 20) rotate(45)`.                                                                       |
+| `display`           | `"none" \| "inline"`                                                                 | `none` hides the element and its children.                                                                                          |
+| `visibility`        | `"visible" \| "hidden"`                                                              | `hidden` hides the element and its children.                                                                                        |
+| `x`                 | `number \| string`                                                                   | The x coordinate.                                                                                                                   |
+| `y`                 | `number \| string`                                                                   | The y coordinate.                                                                                                                   |
+| `dx`                | `SVGLength`                                                                          | Moves the text right, in points or `em`.                                                                                            |
+| `dy`                | `SVGLength`                                                                          | Moves the text down, in points or `em`.                                                                                             |
+
+This element doesn't take modifiers.
+
+### `tspan`
+
+Text inside a `text`, which draws in the style of its `text`.
+
+This element has no attributes of its own.
+
+This element doesn't take modifiers.
+
+### `title`
+
+The label that VoiceOver reads for the `svg` it's in.
+
+This element has no attributes of its own.
+
+This element doesn't take modifiers.
+
 ## Modifiers
 
 Every element takes these attributes, except the few whose entries say they don't. They're grouped by what they do, and each group ends with an example.
@@ -3717,6 +4542,162 @@ type Color =
 type ColumnWidth = number | { min?: number; ideal?: number; max?: number };
 ```
 
+### `CSSColorName`
+
+A CSS named color, which SVG paint accepts.
+
+```ts
+type CSSColorName =
+  | "aliceblue"
+  | "antiquewhite"
+  | "aqua"
+  | "aquamarine"
+  | "azure"
+  | "beige"
+  | "bisque"
+  | "black"
+  | "blanchedalmond"
+  | "blue"
+  | "blueviolet"
+  | "brown"
+  | "burlywood"
+  | "cadetblue"
+  | "chartreuse"
+  | "chocolate"
+  | "coral"
+  | "cornflowerblue"
+  | "cornsilk"
+  | "crimson"
+  | "cyan"
+  | "darkblue"
+  | "darkcyan"
+  | "darkgoldenrod"
+  | "darkgray"
+  | "darkgreen"
+  | "darkgrey"
+  | "darkkhaki"
+  | "darkmagenta"
+  | "darkolivegreen"
+  | "darkorange"
+  | "darkorchid"
+  | "darkred"
+  | "darksalmon"
+  | "darkseagreen"
+  | "darkslateblue"
+  | "darkslategray"
+  | "darkslategrey"
+  | "darkturquoise"
+  | "darkviolet"
+  | "deeppink"
+  | "deepskyblue"
+  | "dimgray"
+  | "dimgrey"
+  | "dodgerblue"
+  | "firebrick"
+  | "floralwhite"
+  | "forestgreen"
+  | "fuchsia"
+  | "gainsboro"
+  | "ghostwhite"
+  | "gold"
+  | "goldenrod"
+  | "gray"
+  | "green"
+  | "greenyellow"
+  | "grey"
+  | "honeydew"
+  | "hotpink"
+  | "indianred"
+  | "indigo"
+  | "ivory"
+  | "khaki"
+  | "lavender"
+  | "lavenderblush"
+  | "lawngreen"
+  | "lemonchiffon"
+  | "lightblue"
+  | "lightcoral"
+  | "lightcyan"
+  | "lightgoldenrodyellow"
+  | "lightgray"
+  | "lightgreen"
+  | "lightgrey"
+  | "lightpink"
+  | "lightsalmon"
+  | "lightseagreen"
+  | "lightskyblue"
+  | "lightslategray"
+  | "lightslategrey"
+  | "lightsteelblue"
+  | "lightyellow"
+  | "lime"
+  | "limegreen"
+  | "linen"
+  | "magenta"
+  | "maroon"
+  | "mediumaquamarine"
+  | "mediumblue"
+  | "mediumorchid"
+  | "mediumpurple"
+  | "mediumseagreen"
+  | "mediumslateblue"
+  | "mediumspringgreen"
+  | "mediumturquoise"
+  | "mediumvioletred"
+  | "midnightblue"
+  | "mintcream"
+  | "mistyrose"
+  | "moccasin"
+  | "navajowhite"
+  | "navy"
+  | "oldlace"
+  | "olive"
+  | "olivedrab"
+  | "orange"
+  | "orangered"
+  | "orchid"
+  | "palegoldenrod"
+  | "palegreen"
+  | "paleturquoise"
+  | "palevioletred"
+  | "papayawhip"
+  | "peachpuff"
+  | "peru"
+  | "pink"
+  | "plum"
+  | "powderblue"
+  | "purple"
+  | "rebeccapurple"
+  | "red"
+  | "rosybrown"
+  | "royalblue"
+  | "saddlebrown"
+  | "salmon"
+  | "sandybrown"
+  | "seagreen"
+  | "seashell"
+  | "sienna"
+  | "silver"
+  | "skyblue"
+  | "slateblue"
+  | "slategray"
+  | "slategrey"
+  | "snow"
+  | "springgreen"
+  | "steelblue"
+  | "tan"
+  | "teal"
+  | "thistle"
+  | "tomato"
+  | "turquoise"
+  | "violet"
+  | "wheat"
+  | "white"
+  | "whitesmoke"
+  | "yellow"
+  | "yellowgreen";
+```
+
 ### `Curve`
 
 ```ts
@@ -4291,6 +5272,26 @@ type SplitColumn = "sidebar" | "content" | "detail";
 
 ```ts
 type SplitVisibility = "automatic" | "all" | "doubleColumn" | "detailOnly";
+```
+
+### `SVGLength`
+
+```ts
+type SVGLength = SVGNumber | `${number}px` | `${number}em`;
+```
+
+### `SVGNumber`
+
+```ts
+type SVGNumber = number | `${number}`;
+```
+
+### `SVGPaint`
+
+SVG paint: a color, `currentColor` for the element's foreground color, or `none`.
+
+```ts
+type SVGPaint = Color | CSSColorName | "none" | "transparent" | "currentColor";
 ```
 
 ### `SymbolVariant`

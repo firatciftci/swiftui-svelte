@@ -22,6 +22,7 @@
       "swiftui-svelte/*": ["./src/*.ts"]
     }
   },
+  "svelteOptions": { "namespace": "swiftuiSvelte" },
   "include": [
     "src",
     "example/src",
@@ -31,5 +32,5 @@
     "*.ts",
     "*.js"
   ],
-  "exclude": ["test/async"]
+  "exclude": ["test/async", "test/markup"]
 }

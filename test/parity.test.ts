@@ -2,7 +2,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { elements, modifiers } from "swiftui-svelte/known";
-import { colorAttributes } from "../scripts/elements.ts";
+import {
+  colorAttributes,
+  cssColorNames,
+  markupAttributes,
+} from "../scripts/elements.ts";
 
 function captures(text: string, pattern: RegExp): Array<string> {
   const names: Array<string> = [];
@@ -99,6 +103,50 @@ describe("the element schema and the Swift host", () => {
     for (const name of groupedAttributes)
       if (!modifiers.has(name)) unknown.push(name);
     expect(unknown).toEqual([]);
+  });
+});
+
+describe("the markup subset and the Swift host", () => {
+  const readers = files.filter(({ file }) => htmlAndSvgReaders.has(file));
+  const read = new Set(
+    readers.flatMap(({ text }) =>
+      captures(text, /(?:attributes\[|value\(|first\(|offset\()\s*"([\w-]+)"/g),
+    ),
+  );
+  const inherited = new Set([
+    ...modifiers,
+    ...(elements.txt ?? []),
+    ...(elements.asyncimage ?? []),
+  ]);
+  const accepted = new Set(["xmlns"]);
+  const own = new Set(
+    Object.values(markupAttributes())
+      .flat()
+      .filter((name) => !inherited.has(name)),
+  );
+
+  it("has a Swift reader for every attribute the markup types add", () => {
+    expect(
+      [...own].filter((name) => !quoted.has(name) && !accepted.has(name)),
+    ).toEqual([]);
+  });
+
+  it("types every attribute that Markup.swift and Vector.swift read", () => {
+    expect(
+      [...read].filter((name) => !own.has(name) && !inherited.has(name)),
+    ).toEqual([]);
+  });
+
+  it("types the CSS color names that SVG paint reads", () => {
+    const vector =
+      readers.find(({ file }) => file === "Vector.swift")?.text ?? "";
+    const table = vector.slice(
+      vector.indexOf(`let table = """`) + 15,
+      vector.indexOf(`"""`, vector.indexOf(`let table = """`) + 15),
+    );
+    expect(captures(table, /\b([a-z]+) [\da-f]{6}\b/g)).toEqual(
+      cssColorNames(),
+    );
   });
 });
 

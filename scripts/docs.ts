@@ -57,11 +57,11 @@ function anchor(title: string): string {
 
 function checkListed(
   kind: string,
-  known: Array<string>,
+  known: ReadonlySet<string>,
   listed: Array<string>,
 ): void {
-  const missing = known.filter((name) => !listed.includes(name));
-  const unknown = listed.filter((name) => !known.includes(name));
+  const missing = [...known].filter((name) => !listed.includes(name));
+  const unknown = listed.filter((name) => !known.has(name));
   if (
     missing.length === 0 &&
     unknown.length === 0 &&
@@ -195,7 +195,7 @@ class Reader {
   }
 }
 
-function elementSection(name: string, entry: Entry): Array<string> {
+function entrySection(name: string, entry: Entry): Array<string> {
   return [
     "",
     `### \`${name}\``,
@@ -206,51 +206,68 @@ function elementSection(name: string, entry: Entry): Array<string> {
       ? ["This element has no attributes of its own."]
       : table(entry.own)),
     ...(entry.isModified ? [] : ["", "This element doesn't take modifiers."]),
-    "",
-    example("elements", name, [name]),
   ];
+}
+
+function elementSection(name: string, entry: Entry): Array<string> {
+  return [...entrySection(name, entry), "", example("elements", name, [name])];
 }
 
 function read(): {
   entries: Map<string, Entry>;
+  markup: Map<string, Entry>;
   shared: Array<Attribute>;
   reader: Reader;
 } {
-  const { checker, file, elements, modifiers } = load();
+  const { checker, file, elements, markup: markupElements, modifiers } = load();
   const reader = new Reader(checker, file, modifiers);
   const shared = reader.attributes(checker.getTypeAtLocation(modifiers));
   const modifierNames = shared.map((attribute) => attribute.name);
-  const entries = new Map<string, Entry>();
-  const names: Array<string> = [];
-  for (const member of elements.members) {
-    if (!ts.isPropertySignature(member) || member.type == null) continue;
-    const all = reader.attributes(checker.getTypeFromTypeNode(member.type));
-    const own = all.filter(
-      (attribute) => !modifierNames.includes(attribute.name),
+  const sharedByName = new Map(
+    shared.map((attribute) => [attribute.name, attribute]),
+  );
+  const isShared = (attribute: Attribute): boolean => {
+    const modifier = sharedByName.get(attribute.name);
+    return (
+      modifier?.doc === attribute.doc &&
+      union(modifier.types) === union(attribute.types)
     );
-    const name = member.name.getText(file).replaceAll('"', "");
-    names.push(name);
-    entries.set(name, {
-      doc: reader.doc(checker.getSymbolAtLocation(member.name)),
-      own,
-      isModified: all.length - own.length === modifierNames.length,
-    });
-  }
+  };
+  const collect = (
+    declaration: ts.InterfaceDeclaration,
+  ): Map<string, Entry> => {
+    const found = new Map<string, Entry>();
+    for (const member of declaration.members) {
+      if (!ts.isPropertySignature(member) || member.type == null) continue;
+      const all = reader.attributes(checker.getTypeFromTypeNode(member.type));
+      const own = all.filter((attribute) => !isShared(attribute));
+      found.set(member.name.getText(file).replaceAll('"', ""), {
+        doc: reader.doc(checker.getSymbolAtLocation(member.name)),
+        own,
+        isModified: modifierNames.every((name) =>
+          all.some((attribute) => attribute.name === name),
+        ),
+      });
+    }
+    return found;
+  };
+  const entries = collect(elements);
+  const markup = collect(markupElements);
   checkListed(
     "element",
-    names,
+    new Set(entries.keys()),
     sections.flatMap((section) => section.elements),
   );
   checkListed(
     "modifier",
-    modifierNames,
+    new Set(modifierNames),
     modifierGroups.flatMap((group) => group.modifiers),
   );
-  return { entries, shared, reader };
+  return { entries, markup, shared, reader };
 }
 
 export function generate(): string {
-  const { entries, shared, reader } = read();
+  const { entries, markup, shared, reader } = read();
   const contents = sections.map((section) => {
     const links = section.elements.map((name) => `[\`${name}\`](#${name})`);
     return `- [${section.title}](#${anchor(section.title)}): ${links.join(", ")}`;
@@ -268,6 +285,7 @@ export function generate(): string {
     "Descriptions that end in _iOS-specific_ use iOS names or features, so a host for another platform might not support them.",
     "",
     ...contents,
+    "- [HTML and SVG](#html-and-svg)",
     `- [Modifiers](#modifiers): ${groups.join(", ")}`,
     "- [Value types](#value-types)",
     ...sections.flatMap((section) => [
@@ -278,6 +296,11 @@ export function generate(): string {
         return entry == null ? [] : elementSection(name, entry);
       }),
     ]),
+    "",
+    "## HTML and SVG",
+    "",
+    "Besides its own elements, swiftui-svelte draws the HTML and SVG elements below, and each one takes only the attributes in its table. With `svelteOptions.namespace` set to `swiftuiSvelte` in `tsconfig.json`, as the template sets it, `svelte-check` reports any other HTML or SVG element or attribute. Most HTML elements also take the modifiers. The elements inside an `svg` take only their SVG attributes, and an `svg` passes its own presentation attributes, such as `fill` and `stroke`, down to them.",
+    ...[...markup].flatMap(([name, entry]) => entrySection(name, entry)),
     "",
     "## Modifiers",
     "",

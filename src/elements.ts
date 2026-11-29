@@ -1,4 +1,6 @@
+import type { SvelteHTMLElements } from "svelte/elements";
 import type { HostEnvironment } from "./web/environment.ts";
+
 export type { SvelteHTMLElements } from "svelte/elements";
 
 /** An Apple text style, which scales with Dynamic Type. @platform ios */
@@ -982,813 +984,1289 @@ export type NativeElement<
     ) => void;
   };
 
-declare module "svelte/elements" {
-  interface SvelteHTMLElements {
-    /** A `NavigationStack`: the root of a navigation hierarchy, where each `screen` after the first is pushed on top of the stack. */
-    navstack: Modifiers & {
-      /** Runs when the user pops a screen, with the number of pushed screens that are left, so you can trim your state to match. */
-      onpop?: (depth: number) => void;
-      /** The width of the stack when it's a column of a `navsplitview`, in points, or `{ min, ideal, max }`. */
+/** The native elements, by name. Augment it to add your own, which `NativeElement` types. */
+export interface NativeElements {
+  /** A `NavigationStack`: the root of a navigation hierarchy, where each `screen` after the first is pushed on top of the stack. */
+  navstack: Modifiers & {
+    /** Runs when the user pops a screen, with the number of pushed screens that are left, so you can trim your state to match. */
+    onpop?: (depth: number) => void;
+    /** The width of the stack when it's a column of a `navsplitview`, in points, or `{ min, ideal, max }`. */
+    columnwidth?: ColumnWidth;
+  };
+  /** A `NavigationSplitView`: a sidebar, content, and detail layout that collapses into a stack on iPhone. */
+  navsplitview: Modifiers & {
+    /** The visibility of the columns: `automatic`, `all`, `doubleColumn`, or `detailOnly`. */
+    visibility?: SplitVisibility;
+    /** Runs when SwiftUI or the user changes the column visibility, with the new value. */
+    onvisibilitychange?: (visibility: SplitVisibility) => void;
+    /** Keeps your state in sync with `visibility`, in both directions. @bind visibilitychange */
+    "bind:visibility"?: SplitVisibility;
+    /** The column that shows on iPhone, where the columns collapse into a stack: `sidebar`, `content`, or `detail`. @platform ios */
+    compactcolumn?: SplitColumn;
+    /** Runs when the user goes back to another column on iPhone, with the column they went back to. */
+    oncompactcolumnchange?: (column: SplitColumn) => void;
+    /** Keeps your state in sync with `compactcolumn`, in both directions. @bind compactcolumnchange */
+    "bind:compactcolumn"?: SplitColumn;
+    /** The split view style: `automatic`, `balanced`, or `prominentDetail`. */
+    variant?: "automatic" | "balanced" | "prominentDetail";
+  };
+  /** A screen in a navigation stack, a tab, or a split view column, with options for its title and bars. */
+  screen: Modifiers & {
+    /** The width of the screen when it's a column of a `navsplitview`, in points, or `{ min, ideal, max }`. */
+    columnwidth?: ColumnWidth;
+    /** The title in the navigation bar. */
+    title?: string;
+    /** A line under the title, shown on iOS 26 and later. */
+    subtitle?: string;
+    /** How the title is displayed: `automatic`, `inline`, or `large`. */
+    titledisplaymode?: "automatic" | "inline" | "large";
+    /** Hides the back button. */
+    backbuttonhidden?: boolean;
+    /** Shows, hides, or automates the navigation bar: `visible`, `hidden`, or `automatic`. */
+    navbarvisibility?: BarVisibility;
+    /** Shows, hides, or automates the tab bar: `visible`, `hidden`, or `automatic`. */
+    tabbarvisibility?: BarVisibility;
+    /** Fills the navigation bar with a color or a material. */
+    navbarbackground?: ShapeStyle;
+  };
+  /** A `.sheet` presented from the nearest screen, tab, or presentation for as long as it's rendered. */
+  sheet: Modifiers & PresentationOptions;
+  /** A `.fullScreenCover` presented for as long as it's rendered. */
+  fullscreencover: Modifiers & {
+    /** The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background. @platform ios */
+    presentationbackground?: PresentationOptions["presentationbackground"];
+    /** Whether the user can dismiss the cover. */
+    dismissible?: boolean;
+    /** Runs with `false` when the cover is dismissed, so you can update your state. */
+    onpresentedchange?: (presented: boolean) => void;
+    /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
+    "bind:presented"?: boolean;
+  };
+  /** A `.popover` anchored to the element it's inside, such as a `btn`. */
+  popover: Modifiers &
+    PresentationOptions & {
+      /** The edge of the anchor that the arrow points from: `top`, `bottom`, `leading`, or `trailing`. */
+      arrowedge?: Edge;
+      /** How the popover adapts on iPhone, where it opens as a sheet by default: `automatic`, `none`, `popover`, `sheet`, or `fullScreenCover`. @platform ios */
+      adaptation?:
+        | "automatic"
+        | "none"
+        | "popover"
+        | "sheet"
+        | "fullScreenCover";
+    };
+  /** An `.inspector` shown as a column beside the content on iPad and as a sheet on iPhone, for as long as it's rendered. */
+  inspector: Modifiers &
+    PresentationOptions & {
+      /** The width of the inspector column on iPad, in points, or `{ min, ideal, max }`. */
       columnwidth?: ColumnWidth;
     };
-    /** A `NavigationSplitView`: a sidebar, content, and detail layout that collapses into a stack on iPhone. */
-    navsplitview: Modifiers & {
-      /** The visibility of the columns: `automatic`, `all`, `doubleColumn`, or `detailOnly`. */
-      visibility?: SplitVisibility;
-      /** Runs when SwiftUI or the user changes the column visibility, with the new value. */
-      onvisibilitychange?: (visibility: SplitVisibility) => void;
-      /** Keeps your state in sync with `visibility`, in both directions. @bind visibilitychange */
-      "bind:visibility"?: SplitVisibility;
-      /** The column that shows on iPhone, where the columns collapse into a stack: `sidebar`, `content`, or `detail`. @platform ios */
-      compactcolumn?: SplitColumn;
-      /** Runs when the user goes back to another column on iPhone, with the column they went back to. */
-      oncompactcolumnchange?: (column: SplitColumn) => void;
-      /** Keeps your state in sync with `compactcolumn`, in both directions. @bind compactcolumnchange */
-      "bind:compactcolumn"?: SplitColumn;
-      /** The split view style: `automatic`, `balanced`, or `prominentDetail`. */
-      variant?: "automatic" | "balanced" | "prominentDetail";
-    };
-    /** A screen in a navigation stack, a tab, or a split view column, with options for its title and bars. */
-    screen: Modifiers & {
-      /** The width of the screen when it's a column of a `navsplitview`, in points, or `{ min, ideal, max }`. */
-      columnwidth?: ColumnWidth;
-      /** The title in the navigation bar. */
-      title?: string;
-      /** A line under the title, shown on iOS 26 and later. */
-      subtitle?: string;
-      /** How the title is displayed: `automatic`, `inline`, or `large`. */
-      titledisplaymode?: "automatic" | "inline" | "large";
-      /** Hides the back button. */
-      backbuttonhidden?: boolean;
-      /** Shows, hides, or automates the navigation bar: `visible`, `hidden`, or `automatic`. */
-      navbarvisibility?: BarVisibility;
-      /** Shows, hides, or automates the tab bar: `visible`, `hidden`, or `automatic`. */
-      tabbarvisibility?: BarVisibility;
-      /** Fills the navigation bar with a color or a material. */
-      navbarbackground?: ShapeStyle;
-    };
-    /** A `.sheet` presented from the nearest screen, tab, or presentation for as long as it's rendered. */
-    sheet: Modifiers & PresentationOptions;
-    /** A `.fullScreenCover` presented for as long as it's rendered. */
-    fullscreencover: Modifiers & {
-      /** The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background. @platform ios */
-      presentationbackground?: PresentationOptions["presentationbackground"];
-      /** Whether the user can dismiss the cover. */
-      dismissible?: boolean;
-      /** Runs with `false` when the cover is dismissed, so you can update your state. */
-      onpresentedchange?: (presented: boolean) => void;
-      /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
-      "bind:presented"?: boolean;
-    };
-    /** A `.popover` anchored to the element it's inside, such as a `btn`. */
-    popover: Modifiers &
-      PresentationOptions & {
-        /** The edge of the anchor that the arrow points from: `top`, `bottom`, `leading`, or `trailing`. */
-        arrowedge?: Edge;
-        /** How the popover adapts on iPhone, where it opens as a sheet by default: `automatic`, `none`, `popover`, `sheet`, or `fullScreenCover`. @platform ios */
-        adaptation?:
-          | "automatic"
-          | "none"
-          | "popover"
-          | "sheet"
-          | "fullScreenCover";
-      };
-    /** An `.inspector` shown as a column beside the content on iPad and as a sheet on iPhone, for as long as it's rendered. */
-    inspector: Modifiers &
-      PresentationOptions & {
-        /** The width of the inspector column on iPad, in points, or `{ min, ideal, max }`. */
-        columnwidth?: ColumnWidth;
-      };
-    /** An `.alert` presented for as long as it's rendered, with `txt` children as its message and `btn` children as its actions. */
-    alert: {
-      /** The title of the alert. */
-      title: string;
-      /** Runs with `false` when the alert is dismissed, so you can update your state. */
-      onpresentedchange?: (presented: boolean) => void;
-      /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
-      "bind:presented"?: boolean;
-    };
-    /** A `.confirmationDialog` anchored to the element it's inside, with `btn` children as its actions. */
-    confirmationdialog: {
-      /** The title of the dialog. */
-      title: string;
-      /** Shows or hides the title: `automatic`, `visible`, or `hidden`, or a boolean. */
-      titlevisibility?: BarVisibility;
-      /** Runs with `false` when the dialog is dismissed, so you can update your state. */
-      onpresentedchange?: (presented: boolean) => void;
-      /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
-      "bind:presented"?: boolean;
-    };
-    /** A `.searchable` search field, added to the navigation bar of the nearest screen. */
-    searchable: {
-      /** The text in the search field. */
-      value?: string;
-      /** Runs with the new text on each change. */
-      oninput?: (value: string) => void;
-      /** Keeps your state in sync with `value`, in both directions. @bind input */
-      "bind:value"?: string;
-      /** Runs when the user presses Search or picks a suggestion. */
-      onsubmit?: () => void;
-      /** The placeholder text of the search field. */
-      prompt?: string;
-      /** Where the search field appears: `automatic`, `toolbar`, `sidebar`, or `navigationBarDrawer`. */
-      placement?: "automatic" | "toolbar" | "sidebar" | "navigationBarDrawer";
-      /** In the `navigationBarDrawer` placement, `always` keeps the field showing on iOS 26 and later. `automatic` lets it hide until the user scrolls down. */
-      drawer?: "automatic" | "always";
-      /** Whether the user is searching, such as after tapping the field. */
-      presented?: boolean;
-      /** Runs when the user starts or cancels a search, with the new `presented` value. */
-      onpresentedchange?: (presented: boolean) => void;
-      /** Keeps your state in sync with `presented`, in both directions. @bind presentedchange */
-      "bind:presented"?: boolean;
-      /** The tokens in the search field. */
-      tokens?: Array<SearchToken>;
-      /** Runs when the user adds or removes a token, with the new list of tokens. */
-      ontokenschange?: (tokens: Array<SearchToken>) => void;
-      /** Keeps your state in sync with `tokens`, in both directions. @bind tokenschange */
-      "bind:tokens"?: Array<SearchToken>;
-      /** Tokens the user can add, shown as suggestions. */
-      suggestedtokens?: Array<SearchToken>;
-      /** The scope buttons shown below the search field. */
-      scopes?: Array<SearchScope>;
-      /** The `value` of the selected scope. */
-      scope?: string;
-      /** Runs when the user picks a scope, with the scope's value. */
-      onscopechange?: (scope: string) => void;
-      /** Keeps your state in sync with `scope`, in both directions. @bind scopechange */
-      "bind:scope"?: string;
-      /** When the scope buttons appear: `automatic`, `onTextEntry`, or `onSearchPresentation`. */
-      scopeactivation?: "automatic" | "onTextEntry" | "onSearchPresentation";
-      /** On iOS 26 and later, `always` collapses the search field into a toolbar button. Defaults to `automatic`, which lets the system decide. */
-      minimize?: "automatic" | "always";
-    };
-    /** A `.toolbar` whose children become toolbar items of the element it sits in, such as a screen, a dialog, or a section of a page. Put it next to a `textfield` with `placement="keyboard"` to show a bar above the keyboard while the field has focus. */
-    toolbar: {
-      /** Where the toolbar items go: `trailing` (the default), `leading`, `principal`, `bottom`, `keyboard`, or a semantic placement such as `primaryAction`. */
-      placement?: ToolbarPlacement;
-    };
-    /** A `ToolbarSpacer` that separates toolbar items on iOS 26 and later. */
-    toolbarspacer: {
-      /** The placement of the toolbar that the spacer sits in. Use the same placement as the toolbar items around it. */
-      placement?: ToolbarPlacement;
-      /** `flexible` pushes the items apart, and `fixed` leaves a fixed gap between them. */
-      variant?: "flexible" | "fixed";
-    };
-    /** A `TabView` that shows the `tab` whose `value` matches `selection`. */
-    tabview: Modifiers & {
-      /** The `value` of the selected tab. Without it, the first tab is selected. */
-      selection?: string | number;
-      /** Runs when the user switches tabs, with the `value` of the new tab. */
-      onselectionchange?: (selection: string | number) => void;
-      /** Keeps your state in sync with `selection`, in both directions. @bind selectionchange */
-      "bind:selection"?: string | number;
-      /** The tab view style: `automatic`, `page`, `sidebarAdaptable`, or `tabBarOnly`. */
-      variant?: "automatic" | "page" | "sidebarAdaptable" | "tabBarOnly";
-      /** Shows page dots below the tabs when `variant` is `page`: `automatic`, `visible`, or `hidden`, or a boolean. */
-      indexdisplay?: BarVisibility;
-      /** On iOS 26 and later, shrinks the tab bar while the user scrolls: `automatic`, `never`, `onScrollDown`, or `onScrollUp`. */
-      minimize?: "automatic" | "never" | "onScrollDown" | "onScrollUp";
-    };
-    /** A `TabSection` that groups `tab` children under a heading. */
-    tabsection: {
-      /** The title of the section. On iPad with `sidebarAdaptable`, it's a group in the sidebar. */
-      title: string;
-    };
-    /** A `Tab` that appears in the nearest `tabview`. */
-    tab: Modifiers & {
-      /** The title of the tab. */
-      title: string;
-      /** The SF Symbol name for the tab's icon. @platform ios */
-      symbol?: string;
-      /** The value that `selection` and `onselectionchange` use for this tab. Without it, the tab's position, starting at 0, is used. */
-      value?: string | number;
-      /** A number or a short label shown on the tab. `0` or an empty string hides it. */
-      badge?: string | number;
-      /** `search` makes this the search tab, which iOS 26 sets apart at the end of the tab bar. */
-      role?: "search";
-    };
-    /** A `.swipeActions` modifier that adds its `btn` children as the swipe actions of the enclosing list row. */
-    swipeactions: {
-      /** The edge of the row that the swipe starts from: `leading` or `trailing`. */
-      edge?: "leading" | "trailing";
-    };
-    /** A `.contextMenu` that opens its children as a menu when the user touches and holds the element, or right-clicks it on Mac. */
-    contextmenu: Record<string, never>;
-    /** The `.contextMenu` preview: a custom view shown above the menu in place of the element. */
-    preview: Record<string, never>;
-    /** A `VStack`: lays out its children in a vertical column. */
-    vstack: Modifiers &
-      CSSStack & {
-        /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
-        spacing?: number;
-        /** The horizontal alignment of the children, such as `leading`, `center`, or `trailing`. */
-        alignment?: HorizontalAlignment;
-      };
-    /** An `HStack`: lays out its children in a horizontal row. */
-    hstack: Modifiers &
-      CSSStack & {
-        /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
-        spacing?: number;
-        /** The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`. */
-        alignment?: VerticalAlignment;
-      };
-    /** A wrapping layout: it puts its children in rows and starts a new row when the next child doesn't fit the width, the way words wrap in a paragraph. `spacing` sets the gap between children in a row, `linespacing` sets the gap between rows, and `alignment` sets how each row is aligned. */
-    flowstack: Modifiers & {
-      /** The space between children in a row, in points. Defaults to 8. */
+  /** An `.alert` presented for as long as it's rendered, with `txt` children as its message and `btn` children as its actions. */
+  alert: {
+    /** The title of the alert. */
+    title: string;
+    /** Runs with `false` when the alert is dismissed, so you can update your state. */
+    onpresentedchange?: (presented: boolean) => void;
+    /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
+    "bind:presented"?: boolean;
+  };
+  /** A `.confirmationDialog` anchored to the element it's inside, with `btn` children as its actions. */
+  confirmationdialog: {
+    /** The title of the dialog. */
+    title: string;
+    /** Shows or hides the title: `automatic`, `visible`, or `hidden`, or a boolean. */
+    titlevisibility?: BarVisibility;
+    /** Runs with `false` when the dialog is dismissed, so you can update your state. */
+    onpresentedchange?: (presented: boolean) => void;
+    /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
+    "bind:presented"?: boolean;
+  };
+  /** A `.searchable` search field, added to the navigation bar of the nearest screen. */
+  searchable: {
+    /** The text in the search field. */
+    value?: string;
+    /** Runs with the new text on each change. */
+    oninput?: (value: string) => void;
+    /** Keeps your state in sync with `value`, in both directions. @bind input */
+    "bind:value"?: string;
+    /** Runs when the user presses Search or picks a suggestion. */
+    onsubmit?: () => void;
+    /** The placeholder text of the search field. */
+    prompt?: string;
+    /** Where the search field appears: `automatic`, `toolbar`, `sidebar`, or `navigationBarDrawer`. */
+    placement?: "automatic" | "toolbar" | "sidebar" | "navigationBarDrawer";
+    /** In the `navigationBarDrawer` placement, `always` keeps the field showing on iOS 26 and later. `automatic` lets it hide until the user scrolls down. */
+    drawer?: "automatic" | "always";
+    /** Whether the user is searching, such as after tapping the field. */
+    presented?: boolean;
+    /** Runs when the user starts or cancels a search, with the new `presented` value. */
+    onpresentedchange?: (presented: boolean) => void;
+    /** Keeps your state in sync with `presented`, in both directions. @bind presentedchange */
+    "bind:presented"?: boolean;
+    /** The tokens in the search field. */
+    tokens?: Array<SearchToken>;
+    /** Runs when the user adds or removes a token, with the new list of tokens. */
+    ontokenschange?: (tokens: Array<SearchToken>) => void;
+    /** Keeps your state in sync with `tokens`, in both directions. @bind tokenschange */
+    "bind:tokens"?: Array<SearchToken>;
+    /** Tokens the user can add, shown as suggestions. */
+    suggestedtokens?: Array<SearchToken>;
+    /** The scope buttons shown below the search field. */
+    scopes?: Array<SearchScope>;
+    /** The `value` of the selected scope. */
+    scope?: string;
+    /** Runs when the user picks a scope, with the scope's value. */
+    onscopechange?: (scope: string) => void;
+    /** Keeps your state in sync with `scope`, in both directions. @bind scopechange */
+    "bind:scope"?: string;
+    /** When the scope buttons appear: `automatic`, `onTextEntry`, or `onSearchPresentation`. */
+    scopeactivation?: "automatic" | "onTextEntry" | "onSearchPresentation";
+    /** On iOS 26 and later, `always` collapses the search field into a toolbar button. Defaults to `automatic`, which lets the system decide. */
+    minimize?: "automatic" | "always";
+  };
+  /** A `.toolbar` whose children become toolbar items of the element it sits in, such as a screen, a dialog, or a section of a page. Put it next to a `textfield` with `placement="keyboard"` to show a bar above the keyboard while the field has focus. */
+  toolbar: {
+    /** Where the toolbar items go: `trailing` (the default), `leading`, `principal`, `bottom`, `keyboard`, or a semantic placement such as `primaryAction`. */
+    placement?: ToolbarPlacement;
+  };
+  /** A `ToolbarSpacer` that separates toolbar items on iOS 26 and later. */
+  toolbarspacer: {
+    /** The placement of the toolbar that the spacer sits in. Use the same placement as the toolbar items around it. */
+    placement?: ToolbarPlacement;
+    /** `flexible` pushes the items apart, and `fixed` leaves a fixed gap between them. */
+    variant?: "flexible" | "fixed";
+  };
+  /** A `TabView` that shows the `tab` whose `value` matches `selection`. */
+  tabview: Modifiers & {
+    /** The `value` of the selected tab. Without it, the first tab is selected. */
+    selection?: string | number;
+    /** Runs when the user switches tabs, with the `value` of the new tab. */
+    onselectionchange?: (selection: string | number) => void;
+    /** Keeps your state in sync with `selection`, in both directions. @bind selectionchange */
+    "bind:selection"?: string | number;
+    /** The tab view style: `automatic`, `page`, `sidebarAdaptable`, or `tabBarOnly`. */
+    variant?: "automatic" | "page" | "sidebarAdaptable" | "tabBarOnly";
+    /** Shows page dots below the tabs when `variant` is `page`: `automatic`, `visible`, or `hidden`, or a boolean. */
+    indexdisplay?: BarVisibility;
+    /** On iOS 26 and later, shrinks the tab bar while the user scrolls: `automatic`, `never`, `onScrollDown`, or `onScrollUp`. */
+    minimize?: "automatic" | "never" | "onScrollDown" | "onScrollUp";
+  };
+  /** A `TabSection` that groups `tab` children under a heading. */
+  tabsection: {
+    /** The title of the section. On iPad with `sidebarAdaptable`, it's a group in the sidebar. */
+    title: string;
+  };
+  /** A `Tab` that appears in the nearest `tabview`. */
+  tab: Modifiers & {
+    /** The title of the tab. */
+    title: string;
+    /** The SF Symbol name for the tab's icon. @platform ios */
+    symbol?: string;
+    /** The value that `selection` and `onselectionchange` use for this tab. Without it, the tab's position, starting at 0, is used. */
+    value?: string | number;
+    /** A number or a short label shown on the tab. `0` or an empty string hides it. */
+    badge?: string | number;
+    /** `search` makes this the search tab, which iOS 26 sets apart at the end of the tab bar. */
+    role?: "search";
+  };
+  /** A `.swipeActions` modifier that adds its `btn` children as the swipe actions of the enclosing list row. */
+  swipeactions: {
+    /** The edge of the row that the swipe starts from: `leading` or `trailing`. */
+    edge?: "leading" | "trailing";
+  };
+  /** A `.contextMenu` that opens its children as a menu when the user touches and holds the element, or right-clicks it on Mac. */
+  contextmenu: Record<string, never>;
+  /** The `.contextMenu` preview: a custom view shown above the menu in place of the element. */
+  preview: Record<string, never>;
+  /** A `VStack`: lays out its children in a vertical column. */
+  vstack: Modifiers &
+    CSSStack & {
+      /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
       spacing?: number;
-      /** The space between rows, in points. Defaults to `spacing`. */
-      linespacing?: number;
-      /** How each row sits in the width: `leading`, `center`, or `trailing`. */
-      alignment?: "leading" | "center" | "trailing";
-    };
-    /** A layout that puts its children in one row when their ideal widths fit the width, and in a column otherwise. It keeps one set of children, so a child with a `matchedid` keeps morphing when the layout switches, which a `viewthatfits` with two copies of the children can't do. */
-    reflowstack: Modifiers & {
-      /** The space between children in either direction, in points. Defaults to 8. */
-      spacing?: number;
-      /** Where the children sit: the vertical part, such as `top` or `bottom`, aligns them in a row, and the horizontal part, such as `leading` or `trailing`, aligns them in a column. Defaults to `center`. */
-      alignment?: LayerAlignment;
-    };
-    /** A `ZStack`: layers its children on top of each other. */
-    zstack: Modifiers & {
-      /** The alignment of the children on both axes, such as `center`, `topLeading`, or `leadingFirstTextBaseline`. */
-      alignment?: LayerAlignment;
-    };
-    /** A `Rectangle` shape. */
-    rectangle: ShapeAttributes;
-    /** A `RoundedRectangle` shape. */
-    roundedrectangle: ShapeAttributes & {
-      /** The corner radius in points. Defaults to 8. */
-      cornerradius?: number;
-    };
-    /** An `UnevenRoundedRectangle` shape, with its own radius for each corner. */
-    unevenroundedrectangle: ShapeAttributes & {
-      /** The radius in points of the top leading corner. Defaults to 0. */
-      topleading?: number;
-      /** The radius in points of the top trailing corner. Defaults to 0. */
-      toptrailing?: number;
-      /** The radius in points of the bottom leading corner. Defaults to 0. */
-      bottomleading?: number;
-      /** The radius in points of the bottom trailing corner. Defaults to 0. */
-      bottomtrailing?: number;
-    };
-    /** A `Circle` shape. */
-    circleshape: ShapeAttributes;
-    /** An `Ellipse` shape. */
-    ellipseshape: ShapeAttributes;
-    /** A `Capsule` shape, with fully rounded ends. */
-    capsule: ShapeAttributes;
-    /** A `Path` shape drawn from SVG path data. */
-    pathshape: ShapeAttributes & {
-      /** SVG path data for the shape. Every path command is supported, including arcs. */
-      d: string;
-      /** The SVG `viewBox`, such as `0 0 24 24`. With it, the path scales to fit the frame. Without it, the path is drawn at its own coordinates. */
-      viewBox?: string;
-    };
-    /** A `LazyVStack`: a vertical stack that creates its children as they scroll into view. */
-    lazyvstack: Modifiers &
-      CSSStack & {
-        /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
-        spacing?: number;
-        /** The horizontal alignment of the children, such as `leading`, `center`, or `trailing`. */
-        alignment?: HorizontalAlignment;
-        /** Keeps the headers, the footers, or both on screen while their rows scroll: `headers`, `footers`, or `both`. */
-        pinned?: Pinned;
-      };
-    /** A `LazyHStack`: a horizontal stack that creates its children as they scroll into view. */
-    lazyhstack: Modifiers &
-      CSSStack & {
-        /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
-        spacing?: number;
-        /** The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`. */
-        alignment?: VerticalAlignment;
-        /** Keeps the headers, the footers, or both on screen while their items scroll: `headers`, `footers`, or `both`. */
-        pinned?: Pinned;
-      };
-    /** A `LazyVGrid`: a grid of columns that creates its children as they scroll into view. */
-    lazyvgrid: Modifiers & {
-      /** The columns: a number of equal flexible columns, or an array of column items. An item is a number for a fixed width, `{ min, max }` for a flexible column, `{ fixed }` for a fixed width, or `{ adaptive }` for as many columns of at least that width as fit. */
-      columns?: number | Array<GridItem>;
-      /** The space between columns and rows, in points. */
-      spacing?: number;
-      /** The horizontal alignment of the content in each column. */
+      /** The horizontal alignment of the children, such as `leading`, `center`, or `trailing`. */
       alignment?: HorizontalAlignment;
-      /** Keeps the headers, the footers, or both on screen while their items scroll: `headers`, `footers`, or `both`. */
+    };
+  /** An `HStack`: lays out its children in a horizontal row. */
+  hstack: Modifiers &
+    CSSStack & {
+      /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
+      spacing?: number;
+      /** The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`. */
+      alignment?: VerticalAlignment;
+    };
+  /** A wrapping layout: it puts its children in rows and starts a new row when the next child doesn't fit the width, the way words wrap in a paragraph. `spacing` sets the gap between children in a row, `linespacing` sets the gap between rows, and `alignment` sets how each row is aligned. */
+  flowstack: Modifiers & {
+    /** The space between children in a row, in points. Defaults to 8. */
+    spacing?: number;
+    /** The space between rows, in points. Defaults to `spacing`. */
+    linespacing?: number;
+    /** How each row sits in the width: `leading`, `center`, or `trailing`. */
+    alignment?: "leading" | "center" | "trailing";
+  };
+  /** A layout that puts its children in one row when their ideal widths fit the width, and in a column otherwise. It keeps one set of children, so a child with a `matchedid` keeps morphing when the layout switches, which a `viewthatfits` with two copies of the children can't do. */
+  reflowstack: Modifiers & {
+    /** The space between children in either direction, in points. Defaults to 8. */
+    spacing?: number;
+    /** Where the children sit: the vertical part, such as `top` or `bottom`, aligns them in a row, and the horizontal part, such as `leading` or `trailing`, aligns them in a column. Defaults to `center`. */
+    alignment?: LayerAlignment;
+  };
+  /** A `ZStack`: layers its children on top of each other. */
+  zstack: Modifiers & {
+    /** The alignment of the children on both axes, such as `center`, `topLeading`, or `leadingFirstTextBaseline`. */
+    alignment?: LayerAlignment;
+  };
+  /** A `Rectangle` shape. */
+  rectangle: ShapeAttributes;
+  /** A `RoundedRectangle` shape. */
+  roundedrectangle: ShapeAttributes & {
+    /** The corner radius in points. Defaults to 8. */
+    cornerradius?: number;
+  };
+  /** An `UnevenRoundedRectangle` shape, with its own radius for each corner. */
+  unevenroundedrectangle: ShapeAttributes & {
+    /** The radius in points of the top leading corner. Defaults to 0. */
+    topleading?: number;
+    /** The radius in points of the top trailing corner. Defaults to 0. */
+    toptrailing?: number;
+    /** The radius in points of the bottom leading corner. Defaults to 0. */
+    bottomleading?: number;
+    /** The radius in points of the bottom trailing corner. Defaults to 0. */
+    bottomtrailing?: number;
+  };
+  /** A `Circle` shape. */
+  circleshape: ShapeAttributes;
+  /** An `Ellipse` shape. */
+  ellipseshape: ShapeAttributes;
+  /** A `Capsule` shape, with fully rounded ends. */
+  capsule: ShapeAttributes;
+  /** A `Path` shape drawn from SVG path data. */
+  pathshape: ShapeAttributes & {
+    /** SVG path data for the shape. Every path command is supported, including arcs. */
+    d: string;
+    /** The SVG `viewBox`, such as `0 0 24 24`. With it, the path scales to fit the frame. Without it, the path is drawn at its own coordinates. */
+    viewBox?: string;
+  };
+  /** A `LazyVStack`: a vertical stack that creates its children as they scroll into view. */
+  lazyvstack: Modifiers &
+    CSSStack & {
+      /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
+      spacing?: number;
+      /** The horizontal alignment of the children, such as `leading`, `center`, or `trailing`. */
+      alignment?: HorizontalAlignment;
+      /** Keeps the headers, the footers, or both on screen while their rows scroll: `headers`, `footers`, or `both`. */
       pinned?: Pinned;
     };
-    /** A `LazyHGrid`: a grid of rows that creates its children as they scroll into view. */
-    lazyhgrid: Modifiers & {
-      /** The rows: a number of equal flexible rows, or an array of row items. An item is a number for a fixed height, `{ min, max }` for a flexible row, `{ fixed }` for a fixed height, or `{ adaptive }` for as many rows of at least that height as fit. */
-      rows?: number | Array<GridItem>;
-      /** The space between rows and columns, in points. */
+  /** A `LazyHStack`: a horizontal stack that creates its children as they scroll into view. */
+  lazyhstack: Modifiers &
+    CSSStack & {
+      /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
       spacing?: number;
-      /** The vertical alignment of the content in each row. */
+      /** The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`. */
       alignment?: VerticalAlignment;
       /** Keeps the headers, the footers, or both on screen while their items scroll: `headers`, `footers`, or `both`. */
       pinned?: Pinned;
     };
-    /** A `Grid`: lays out its `gridrow` children as a table whose columns line up across rows. */
-    grid: Modifiers & {
-      /** The alignment of each child within its grid cell, such as `center` or `topLeading`. */
-      alignment?: LayerAlignment;
-      /** The horizontal and vertical space between cells, in points. `hspacing` and `vspacing` override each one. */
-      spacing?: number;
-      /** The horizontal space between columns, in points. Overrides `spacing`. */
-      hspacing?: number;
-      /** The vertical space between rows, in points. Overrides `spacing`. */
-      vspacing?: number;
+  /** A `LazyVGrid`: a grid of columns that creates its children as they scroll into view. */
+  lazyvgrid: Modifiers & {
+    /** The columns: a number of equal flexible columns, or an array of column items. An item is a number for a fixed width, `{ min, max }` for a flexible column, `{ fixed }` for a fixed width, or `{ adaptive }` for as many columns of at least that width as fit. */
+    columns?: number | Array<GridItem>;
+    /** The space between columns and rows, in points. */
+    spacing?: number;
+    /** The horizontal alignment of the content in each column. */
+    alignment?: HorizontalAlignment;
+    /** Keeps the headers, the footers, or both on screen while their items scroll: `headers`, `footers`, or `both`. */
+    pinned?: Pinned;
+  };
+  /** A `LazyHGrid`: a grid of rows that creates its children as they scroll into view. */
+  lazyhgrid: Modifiers & {
+    /** The rows: a number of equal flexible rows, or an array of row items. An item is a number for a fixed height, `{ min, max }` for a flexible row, `{ fixed }` for a fixed height, or `{ adaptive }` for as many rows of at least that height as fit. */
+    rows?: number | Array<GridItem>;
+    /** The space between rows and columns, in points. */
+    spacing?: number;
+    /** The vertical alignment of the content in each row. */
+    alignment?: VerticalAlignment;
+    /** Keeps the headers, the footers, or both on screen while their items scroll: `headers`, `footers`, or `both`. */
+    pinned?: Pinned;
+  };
+  /** A `Grid`: lays out its `gridrow` children as a table whose columns line up across rows. */
+  grid: Modifiers & {
+    /** The alignment of each child within its grid cell, such as `center` or `topLeading`. */
+    alignment?: LayerAlignment;
+    /** The horizontal and vertical space between cells, in points. `hspacing` and `vspacing` override each one. */
+    spacing?: number;
+    /** The horizontal space between columns, in points. Overrides `spacing`. */
+    hspacing?: number;
+    /** The vertical space between rows, in points. Overrides `spacing`. */
+    vspacing?: number;
+  };
+  /** A `GridRow`: one row of a `grid`. */
+  gridrow: Modifiers & {
+    /** The vertical alignment of the cells in this row. */
+    alignment?: VerticalAlignment;
+  };
+  /** A `ViewThatFits`: shows the first child that fits in the available space. */
+  viewthatfits: Modifiers & {
+    /** The axes checked for fit: `horizontal`, `vertical`, or `both`. */
+    axes?: "horizontal" | "vertical" | "both";
+  };
+  /** A `Group`: applies its modifiers to its children without adding a container. */
+  group: Modifiers;
+  /** A `GroupBox`: draws its children in a box. */
+  groupbox: Modifiers & {
+    /** The title shown above the box. Use a `label` child for a custom title. */
+    title?: string;
+  };
+  /** A `ControlGroup`: joins its controls, such as buttons, into one control. */
+  controlgroup: Modifiers & {
+    /** The title of the group. Use a `label` child for a custom title. */
+    title?: string;
+  };
+  /** A `DisclosureGroup`: shows its children when the user expands it. */
+  disclosuregroup: Modifiers & {
+    /** The title of the group. Use a `label` child for a custom title. */
+    title?: string;
+    /** Whether the group is expanded. */
+    expanded?: boolean;
+    /** Runs when the user expands or collapses the group, with the new `expanded` value. */
+    onexpandedchange?: (expanded: boolean) => void;
+    /** Keeps your state in sync with `expanded`, in both directions. @bind expandedchange */
+    "bind:expanded"?: boolean;
+  };
+  /** A `ScrollView`: scrolls its children, vertically by default. */
+  scrollview: Modifiers &
+    ScrollOptions & {
+      /** The directions in which the content scrolls: `vertical` (the default), `horizontal`, or `both`. */
+      axes?: "vertical" | "horizontal" | "both";
+      /** Stops scrolling at each screen-sized page with `paging`, or at the start of each child of the stack inside it with `view`. */
+      snap?: "paging" | "view";
     };
-    /** A `GridRow`: one row of a `grid`. */
-    gridrow: Modifiers & {
-      /** The vertical alignment of the cells in this row. */
-      alignment?: VerticalAlignment;
-    };
-    /** A `ViewThatFits`: shows the first child that fits in the available space. */
-    viewthatfits: Modifiers & {
-      /** The axes checked for fit: `horizontal`, `vertical`, or `both`. */
-      axes?: "horizontal" | "vertical" | "both";
-    };
-    /** A `Group`: applies its modifiers to its children without adding a container. */
-    group: Modifiers;
-    /** A `GroupBox`: draws its children in a box. */
-    groupbox: Modifiers & {
-      /** The title shown above the box. Use a `label` child for a custom title. */
-      title?: string;
-    };
-    /** A `ControlGroup`: joins its controls, such as buttons, into one control. */
-    controlgroup: Modifiers & {
-      /** The title of the group. Use a `label` child for a custom title. */
-      title?: string;
-    };
-    /** A `DisclosureGroup`: shows its children when the user expands it. */
-    disclosuregroup: Modifiers & {
-      /** The title of the group. Use a `label` child for a custom title. */
-      title?: string;
-      /** Whether the group is expanded. */
-      expanded?: boolean;
-      /** Runs when the user expands or collapses the group, with the new `expanded` value. */
-      onexpandedchange?: (expanded: boolean) => void;
-      /** Keeps your state in sync with `expanded`, in both directions. @bind expandedchange */
-      "bind:expanded"?: boolean;
-    };
-    /** A `ScrollView`: scrolls its children, vertically by default. */
-    scrollview: Modifiers &
-      ScrollOptions & {
-        /** The directions in which the content scrolls: `vertical` (the default), `horizontal`, or `both`. */
-        axes?: "vertical" | "horizontal" | "both";
-        /** Stops scrolling at each screen-sized page with `paging`, or at the start of each child of the stack inside it with `view`. */
-        snap?: "paging" | "view";
-      };
-    /** A `List`: a scrolling list of rows that can be selected, edited, and refreshed. */
-    list: Modifiers &
-      ScrollOptions &
-      RowEdits &
-      ListSelection & {
-        /** The list style: `automatic`, `plain`, `inset`, `grouped`, `insetGrouped`, or `sidebar`. */
-        variant?:
-          | "automatic"
-          | "plain"
-          | "inset"
-          | "grouped"
-          | "insetGrouped"
-          | "sidebar";
-        /** Turns edit mode on or off. */
-        editing?: boolean;
-        /** Runs when SwiftUI turns edit mode on or off, with the new `editing` value. */
-        oneditingchange?: (editing: boolean) => void;
-        /** Keeps your state in sync with `editing`, in both directions. @bind editingchange */
-        "bind:editing"?: boolean;
-        /** Shows or hides the section index along the trailing edge, for sections that have an `indexlabel`. */
-        sectionindex?: BarVisibility;
-      };
-    /** A `Spacer`: takes up the free space along the axis of its stack. */
-    spacer: Modifiers & {
-      /** The minimum length of the spacer in points. It never shrinks below this length. */
-      minlength?: number;
-    };
-    /** A `Divider`: a thin line that separates content. */
-    divider: Modifiers;
-    /** A `Text`: displays text. Its `txt` children style spans of it, and it can render Markdown. */
-    txt: Modifiers & {
-      /** The maximum number of lines. Leave it out for no limit. */
-      lines?: number;
-      /** Balances the lines of the text, so they come out an even width. The text-balance class sets this. */
-      balanced?: boolean;
-      /** The alignment of wrapped lines: `leading`, `center`, or `trailing`. */
-      alignment?: "leading" | "center" | "trailing";
-      /** Underlines the text. */
-      underline?: boolean;
-      /** Draws a line through the text. */
-      strikethrough?: boolean;
-      /** Makes the text a link that opens this URL in the browser. */
-      href?: string;
-      /** Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source. */
-      markdown?: boolean | string;
-      /** How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. */
-      whitespace?: "normal" | "pre-line" | "pre";
-      /** Adjusts the tracking of the text, which is the space between letters, in points. */
-      tracking?: number;
-      /** Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. */
-      baselineoffset?: number;
-      /** The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set. */
-      underlinestyle?: "solid" | "dotted" | "dashed";
-      /** The color of the underline. Applies when `underline` is set. */
-      underlinecolor?: Color;
-      /** Uses digits of equal width, so numbers that change don't shift the text around them. */
-      monospaceddigit?: boolean;
-      /** The extra space between lines, in points. */
-      linespacing?: number;
-      /** Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`. */
-      truncation?: "head" | "middle" | "tail";
-      /** The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`. */
-      minscale?: number;
-      /** Lets the user select and copy the text. */
-      selectable?: boolean;
-    };
-    /** An `AsyncImage`: loads an image from `src` and shows it in the element's frame. */
-    asyncimage: Modifiers & {
-      /** The URL of the image to load. */
-      src: string;
-      /** Scales the image: `fit` keeps its proportions inside the frame, `fill` covers the frame, `stretch` fills it exactly, and `tile` repeats it. Defaults to `fit`. */
-      fit?: "fit" | "fill" | "stretch" | "tile";
-      /** Runs when the image has loaded and appears. */
-      onload?: () => void;
-      /** Runs when the image can't be loaded, with the error message. An empty `src`, or one that isn't a full URL, runs it too. */
-      onerror?: (message: string) => void;
-    };
-    /** An `Image`: shows an image from the asset catalog or the app bundle. */
-    imageview: Modifiers & {
-      /** The name of an image in the asset catalog. */
-      name?: string;
-      /** The path of an image file in the app bundle, such as `photos/beach.jpg`. */
-      file?: string;
-      /** How the image is scaled into its frame: `fit`, `fill`, `stretch`, or `tile`. Without it, the image keeps its own size. */
-      fit?: "fit" | "fill" | "stretch" | "tile";
-      /** `template` draws the image in the foreground color, and `original` draws it as it is. */
-      renderingmode?: "original" | "template";
-      /** How smoothly the image is scaled: `none`, `low`, `medium`, or `high`. Use `high` for logos and other raster art drawn much smaller than its pixel size. */
-      interpolation?: "none" | "low" | "medium" | "high";
-      /** The accessibility label that VoiceOver reads. Without it, VoiceOver reads the name of an asset-catalog image. */
-      label?: string;
-      /** Hides the image from VoiceOver. */
-      decorative?: boolean;
-    };
-    /** A `Label`: shows a title with an icon. */
-    labelview: Modifiers & {
-      /** The title of the label. */
-      title?: string;
-      /** The SF Symbol name for the icon. @platform ios */
-      symbol?: string;
-      /** The name of an asset-catalog image for the icon. */
-      name?: string;
-      /** What the label shows: `automatic`, `titleOnly`, `iconOnly`, or `titleAndIcon`. */
-      variant?: "automatic" | "titleOnly" | "iconOnly" | "titleAndIcon";
-    };
-    /** A `Link`: opens its `href` in the browser when tapped. */
-    linkview: Modifiers & {
-      /** The URL to open in the browser. */
-      href: string;
-      /** The text of the link. Use children instead to set a custom label. */
-      title?: string;
-    };
-    /** A `ShareLink`: opens the share sheet for its `item` when tapped. */
-    sharelink: Modifiers & {
-      /** The URL or text to share. */
-      item: string;
-      /** The subject line of a shared email. */
-      subject?: string;
-      /** The message that is shared with the item. */
-      message?: string;
-      /** The text of the link. Use children instead to set a custom label. */
-      title?: string;
-    };
-    /** The content that an `asyncimage` shows while the image loads. Its children are the content. */
-    placeholder: Record<string, never>;
-    /** The content that an `asyncimage` shows when the image can't be loaded. Its children are the content. */
-    failure: Record<string, never>;
-    /** The icon of a `labelview`. Its children are the icon. */
-    icon: Record<string, never>;
-    /** A `Button`: runs `onclick` when tapped. */
-    btn: Modifiers & {
-      /** The button style: `automatic`, `borderless` (the default), `plain`, `bordered`, `prominent`, `glass`, or `glassProminent`. The glass styles need iOS 26 and fall back to `bordered` and `prominent` on earlier versions. */
+  /** A `List`: a scrolling list of rows that can be selected, edited, and refreshed. */
+  list: Modifiers &
+    ScrollOptions &
+    RowEdits &
+    ListSelection & {
+      /** The list style: `automatic`, `plain`, `inset`, `grouped`, `insetGrouped`, or `sidebar`. */
       variant?:
         | "automatic"
-        | "borderless"
         | "plain"
-        | "bordered"
-        | "prominent"
-        | "glass"
-        | "glassProminent";
-      /** The role of the button: `destructive` or `cancel`, or `confirm` and `close` on iOS 26 and later. */
-      role?: "destructive" | "cancel" | "confirm" | "close";
-      /** The shape of a bordered or glass button: `automatic`, `capsule`, `roundedRectangle`, `circle`, or a corner radius in points. */
-      bordershape?:
-        | "automatic"
-        | "capsule"
-        | "roundedRectangle"
-        | "circle"
-        | number;
-      /** Runs `onclick` again and again while the button is held down, as a stepper does. */
-      repeat?: boolean;
-      /** Runs when the button is tapped. */
-      onclick?: () => void;
+        | "inset"
+        | "grouped"
+        | "insetGrouped"
+        | "sidebar";
+      /** Turns edit mode on or off. */
+      editing?: boolean;
+      /** Runs when SwiftUI turns edit mode on or off, with the new `editing` value. */
+      oneditingchange?: (editing: boolean) => void;
+      /** Keeps your state in sync with `editing`, in both directions. @bind editingchange */
+      "bind:editing"?: boolean;
+      /** Shows or hides the section index along the trailing edge, for sections that have an `indexlabel`. */
+      sectionindex?: BarVisibility;
     };
-    /** An SF Symbol, rendered as an `Image(systemName:)`. @platform ios */
-    sfsymbol: Modifiers & {
-      /** The SF Symbol name, such as `trash` or `wifi`. */
-      name: string;
-      /** The accessibility label that VoiceOver reads, such as `Delete to-do`. Without it, VoiceOver reads the symbol's built-in description. */
-      label?: string;
-      /** A value from 0 to 1 that fills a variable symbol, such as `wifi`, part of the way. */
-      value?: number;
-      /** Symbol variants: `fill`, `slash`, `circle`, `square`, or `rectangle`. Combine them with a space, such as `circle fill`. */
-      variant?: SymbolVariant | `${SymbolVariant} ${SymbolVariant}`;
-      /** The rendering mode: `monochrome`, `hierarchical`, `palette`, or `multicolor`. */
-      rendering?: "monochrome" | "hierarchical" | "palette" | "multicolor";
-      /** Up to three colors for the `palette` rendering mode. */
-      colors?: Array<Color>;
-      /** An animation for the symbol: `bounce`, `pulse`, `variableColor`, `breathe`, `rotate`, `wiggle`, or `scale`. Without `trigger`, it repeats while `active` is `true`. */
-      effect?:
-        | "bounce"
-        | "pulse"
-        | "variableColor"
-        | "breathe"
-        | "rotate"
-        | "wiggle"
-        | "scale";
-      /** When this value changes, `effect` plays once instead of repeating. `scale` scales the symbol up and back down. */
-      trigger?: string | number | boolean;
-      /** Whether a repeating `effect` runs. Defaults to `true`. */
-      active?: boolean;
+  /** A `Spacer`: takes up the free space along the axis of its stack. */
+  spacer: Modifiers & {
+    /** The minimum length of the spacer in points. It never shrinks below this length. */
+    minlength?: number;
+  };
+  /** A `Divider`: a thin line that separates content. */
+  divider: Modifiers;
+  /** A `Text`: displays text. Its `txt` children style spans of it, and it can render Markdown. */
+  txt: Modifiers & {
+    /** The maximum number of lines. Leave it out for no limit. */
+    lines?: number;
+    /** Balances the lines of the text, so they come out an even width. The text-balance class sets this. */
+    balanced?: boolean;
+    /** The alignment of wrapped lines: `leading`, `center`, or `trailing`. */
+    alignment?: "leading" | "center" | "trailing";
+    /** Underlines the text. */
+    underline?: boolean;
+    /** Draws a line through the text. */
+    strikethrough?: boolean;
+    /** Makes the text a link that opens this URL in the browser. */
+    href?: string;
+    /** Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source. */
+    markdown?: boolean | string;
+    /** How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. */
+    whitespace?: "normal" | "pre-line" | "pre";
+    /** Adjusts the tracking of the text, which is the space between letters, in points. */
+    tracking?: number;
+    /** Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. */
+    baselineoffset?: number;
+    /** The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set. */
+    underlinestyle?: "solid" | "dotted" | "dashed";
+    /** The color of the underline. Applies when `underline` is set. */
+    underlinecolor?: Color;
+    /** Uses digits of equal width, so numbers that change don't shift the text around them. */
+    monospaceddigit?: boolean;
+    /** The extra space between lines, in points. */
+    linespacing?: number;
+    /** Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`. */
+    truncation?: "head" | "middle" | "tail";
+    /** The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`. */
+    minscale?: number;
+    /** Lets the user select and copy the text. */
+    selectable?: boolean;
+  };
+  /** An `AsyncImage`: loads an image from `src` and shows it in the element's frame. */
+  asyncimage: Modifiers & {
+    /** The URL of the image to load. */
+    src: string;
+    /** Scales the image: `fit` keeps its proportions inside the frame, `fill` covers the frame, `stretch` fills it exactly, and `tile` repeats it. Defaults to `fit`. */
+    fit?: "fit" | "fill" | "stretch" | "tile";
+    /** Runs when the image has loaded and appears. */
+    onload?: () => void;
+    /** Runs when the image can't be loaded, with the error message. An empty `src`, or one that isn't a full URL, runs it too. */
+    onerror?: (message: string) => void;
+  };
+  /** An `Image`: shows an image from the asset catalog or the app bundle. */
+  imageview: Modifiers & {
+    /** The name of an image in the asset catalog. */
+    name?: string;
+    /** The path of an image file in the app bundle, such as `photos/beach.jpg`. */
+    file?: string;
+    /** How the image is scaled into its frame: `fit`, `fill`, `stretch`, or `tile`. Without it, the image keeps its own size. */
+    fit?: "fit" | "fill" | "stretch" | "tile";
+    /** `template` draws the image in the foreground color, and `original` draws it as it is. */
+    renderingmode?: "original" | "template";
+    /** How smoothly the image is scaled: `none`, `low`, `medium`, or `high`. Use `high` for logos and other raster art drawn much smaller than its pixel size. */
+    interpolation?: "none" | "low" | "medium" | "high";
+    /** The accessibility label that VoiceOver reads. Without it, VoiceOver reads the name of an asset-catalog image. */
+    label?: string;
+    /** Hides the image from VoiceOver. */
+    decorative?: boolean;
+  };
+  /** A `Label`: shows a title with an icon. */
+  labelview: Modifiers & {
+    /** The title of the label. */
+    title?: string;
+    /** The SF Symbol name for the icon. @platform ios */
+    symbol?: string;
+    /** The name of an asset-catalog image for the icon. */
+    name?: string;
+    /** What the label shows: `automatic`, `titleOnly`, `iconOnly`, or `titleAndIcon`. */
+    variant?: "automatic" | "titleOnly" | "iconOnly" | "titleAndIcon";
+  };
+  /** A `Link`: opens its `href` in the browser when tapped. */
+  linkview: Modifiers & {
+    /** The URL to open in the browser. */
+    href: string;
+    /** The text of the link. Use children instead to set a custom label. */
+    title?: string;
+  };
+  /** A `ShareLink`: opens the share sheet for its `item` when tapped. */
+  sharelink: Modifiers & {
+    /** The URL or text to share. */
+    item: string;
+    /** The subject line of a shared email. */
+    subject?: string;
+    /** The message that is shared with the item. */
+    message?: string;
+    /** The text of the link. Use children instead to set a custom label. */
+    title?: string;
+  };
+  /** The content that an `asyncimage` shows while the image loads. Its children are the content. */
+  placeholder: Record<string, never>;
+  /** The content that an `asyncimage` shows when the image can't be loaded. Its children are the content. */
+  failure: Record<string, never>;
+  /** The icon of a `labelview`. Its children are the icon. */
+  icon: Record<string, never>;
+  /** A `Button`: runs `onclick` when tapped. */
+  btn: Modifiers & {
+    /** The button style: `automatic`, `borderless` (the default), `plain`, `bordered`, `prominent`, `glass`, or `glassProminent`. The glass styles need iOS 26 and fall back to `bordered` and `prominent` on earlier versions. */
+    variant?:
+      | "automatic"
+      | "borderless"
+      | "plain"
+      | "bordered"
+      | "prominent"
+      | "glass"
+      | "glassProminent";
+    /** The role of the button: `destructive` or `cancel`, or `confirm` and `close` on iOS 26 and later. */
+    role?: "destructive" | "cancel" | "confirm" | "close";
+    /** The shape of a bordered or glass button: `automatic`, `capsule`, `roundedRectangle`, `circle`, or a corner radius in points. */
+    bordershape?:
+      | "automatic"
+      | "capsule"
+      | "roundedRectangle"
+      | "circle"
+      | number;
+    /** Runs `onclick` again and again while the button is held down, as a stepper does. */
+    repeat?: boolean;
+    /** Runs when the button is tapped. */
+    onclick?: () => void;
+  };
+  /** An SF Symbol, rendered as an `Image(systemName:)`. @platform ios */
+  sfsymbol: Modifiers & {
+    /** The SF Symbol name, such as `trash` or `wifi`. */
+    name: string;
+    /** The accessibility label that VoiceOver reads, such as `Delete to-do`. Without it, VoiceOver reads the symbol's built-in description. */
+    label?: string;
+    /** A value from 0 to 1 that fills a variable symbol, such as `wifi`, part of the way. */
+    value?: number;
+    /** Symbol variants: `fill`, `slash`, `circle`, `square`, or `rectangle`. Combine them with a space, such as `circle fill`. */
+    variant?: SymbolVariant | `${SymbolVariant} ${SymbolVariant}`;
+    /** The rendering mode: `monochrome`, `hierarchical`, `palette`, or `multicolor`. */
+    rendering?: "monochrome" | "hierarchical" | "palette" | "multicolor";
+    /** Up to three colors for the `palette` rendering mode. */
+    colors?: Array<Color>;
+    /** An animation for the symbol: `bounce`, `pulse`, `variableColor`, `breathe`, `rotate`, `wiggle`, or `scale`. Without `trigger`, it repeats while `active` is `true`. */
+    effect?:
+      | "bounce"
+      | "pulse"
+      | "variableColor"
+      | "breathe"
+      | "rotate"
+      | "wiggle"
+      | "scale";
+    /** When this value changes, `effect` plays once instead of repeating. `scale` scales the symbol up and back down. */
+    trigger?: string | number | boolean;
+    /** Whether a repeating `effect` runs. Defaults to `true`. */
+    active?: boolean;
+  };
+  /** A `TextField`: an editable text field, or a number field when `format` is set. */
+  textfield: TextInput &
+    (
+      | (TextValue & {
+          /** Leave out `format` for a text field. */
+          format?: undefined;
+          /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
+          variant?: FieldVariant;
+          /** Set to `vertical` to let the field grow as the user types more lines, up to `lines`. */
+          axis?: "horizontal" | "vertical";
+          /** The maximum number of lines when `axis` is `vertical`, such as `4`, or a range such as `[2, 4]` for a minimum and a maximum. */
+          lines?: number | [number, number];
+        })
+      | {
+          /** How the number is formatted: `number`, `integer`, `percent`, or `{ currency }` with an ISO currency code, such as `EUR`. */
+          format: NumberFormat;
+          /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
+          variant?: FieldVariant;
+          /** The number in the field, or `null` when it's empty. */
+          value?: number | null;
+          /** Keeps your state in sync with `value`, in both directions. @bind input */
+          "bind:value"?: number | null;
+          /** Runs when the user presses Return or leaves the field, with the parsed number, or `null` if they cleared it. */
+          oninput?: (value: number | null) => void;
+        }
+    );
+  /** A `SecureField`: a text field that hides what the user types, for passwords. */
+  securefield: TextInput &
+    TextValue & {
+      /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
+      variant?: FieldVariant;
     };
-    /** A `TextField`: an editable text field, or a number field when `format` is set. */
-    textfield: TextInput &
-      (
-        | (TextValue & {
-            /** Leave out `format` for a text field. */
-            format?: undefined;
-            /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
-            variant?: FieldVariant;
-            /** Set to `vertical` to let the field grow as the user types more lines, up to `lines`. */
-            axis?: "horizontal" | "vertical";
-            /** The maximum number of lines when `axis` is `vertical`, such as `4`, or a range such as `[2, 4]` for a minimum and a maximum. */
-            lines?: number | [number, number];
-          })
-        | {
-            /** How the number is formatted: `number`, `integer`, `percent`, or `{ currency }` with an ISO currency code, such as `EUR`. */
-            format: NumberFormat;
-            /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
-            variant?: FieldVariant;
-            /** The number in the field, or `null` when it's empty. */
-            value?: number | null;
-            /** Keeps your state in sync with `value`, in both directions. @bind input */
-            "bind:value"?: number | null;
-            /** Runs when the user presses Return or leaves the field, with the parsed number, or `null` if they cleared it. */
-            oninput?: (value: number | null) => void;
-          }
-      );
-    /** A `SecureField`: a text field that hides what the user types, for passwords. */
-    securefield: TextInput &
-      TextValue & {
-        /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
-        variant?: FieldVariant;
-      };
-    /** A `TextEditor`: an editable area for many lines of text that scrolls. Give it a `height`. */
-    texteditor: Omit<TextInput, "placeholder"> &
-      TextValue & {
-        /** `hidden` or `false` removes the editor's system background so the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`. */
-        scrollcontentbackground?: BarVisibility;
-      };
-    /** A `Toggle`: an on-off control, drawn as a switch or a button. */
-    toggle: Modifiers & {
-      /** Whether the toggle is on. */
-      checked?: boolean;
-      /** The toggle style: `automatic`, `switch`, or `button`. `switch` always draws a switch, and `button` draws a button that stays highlighted while it's on. */
-      variant?: "automatic" | "switch" | "button";
-      /** Runs when the user turns the toggle on or off, with the new `checked` value. */
-      onchange?: (checked: boolean) => void;
-      /** Keeps your state in sync with `checked`, in both directions. @bind change */
-      "bind:checked"?: boolean;
+  /** A `TextEditor`: an editable area for many lines of text that scrolls. Give it a `height`. */
+  texteditor: Omit<TextInput, "placeholder"> &
+    TextValue & {
+      /** `hidden` or `false` removes the editor's system background so the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`. */
+      scrollcontentbackground?: BarVisibility;
     };
-    /** A `Form`: a screen with the grouped look of the Settings app. */
-    formview: Modifiers;
-    /** A `Section`: groups rows under an optional `header` and `footer`, in a `formview` or a `list`. */
-    sectionview: Modifiers &
-      RowEdits & {
-        /** The header shown above the rows. A `header` child can replace it with custom content. */
-        header?: string;
-        /** The footer shown below the rows. A `footer` child can replace it with custom content. */
-        footer?: string;
-        /** A letter for this section in the list's section index, on iOS 26 and later. */
-        indexlabel?: string;
-      };
-    /** The background of its parent element, drawn behind the parent at its size. The parent's opacity and transforms apply to it too, but its clip shape, border, and shadow don't. */
-    background: {
-      /** Where the background sits, such as `center` (the default) or a corner such as `bottomTrailing`. */
-      alignment?: LayerAlignment;
+  /** A `Toggle`: an on-off control, drawn as a switch or a button. */
+  toggle: Modifiers & {
+    /** Whether the toggle is on. */
+    checked?: boolean;
+    /** The toggle style: `automatic`, `switch`, or `button`. `switch` always draws a switch, and `button` draws a button that stays highlighted while it's on. */
+    variant?: "automatic" | "switch" | "button";
+    /** Runs when the user turns the toggle on or off, with the new `checked` value. */
+    onchange?: (checked: boolean) => void;
+    /** Keeps your state in sync with `checked`, in both directions. @bind change */
+    "bind:checked"?: boolean;
+  };
+  /** A `Form`: a screen with the grouped look of the Settings app. */
+  formview: Modifiers;
+  /** A `Section`: groups rows under an optional `header` and `footer`, in a `formview` or a `list`. */
+  sectionview: Modifiers &
+    RowEdits & {
+      /** The header shown above the rows. A `header` child can replace it with custom content. */
+      header?: string;
+      /** The footer shown below the rows. A `footer` child can replace it with custom content. */
+      footer?: string;
+      /** A letter for this section in the list's section index, on iOS 26 and later. */
+      indexlabel?: string;
     };
-    /** The overlay of its parent element, drawn in front of the parent at its size. The parent's opacity and transforms apply to it too, but its clip shape, border, and shadow don't. */
-    overlay: {
-      /** Where the overlay sits, such as `center` (the default) or a corner such as `bottomTrailing`. */
-      alignment?: LayerAlignment;
+  /** The background of its parent element, drawn behind the parent at its size. The parent's opacity and transforms apply to it too, but its clip shape, border, and shadow don't. */
+  background: {
+    /** Where the background sits, such as `center` (the default) or a corner such as `bottomTrailing`. */
+    alignment?: LayerAlignment;
+  };
+  /** The overlay of its parent element, drawn in front of the parent at its size. The parent's opacity and transforms apply to it too, but its clip shape, border, and shadow don't. */
+  overlay: {
+    /** Where the overlay sits, such as `center` (the default) or a corner such as `bottomTrailing`. */
+    alignment?: LayerAlignment;
+  };
+  /** The mask of its parent element: the parent is masked by this element's content. */
+  maskview: {
+    /** Where the mask sits relative to the parent, such as `center` or `bottom`. */
+    alignment?: LayerAlignment;
+  };
+  /** A `GlassEffectContainer`: renders the Liquid Glass of its children together on iOS 26 and later. @platform ios */
+  glasseffectcontainer: Modifiers & {
+    /** The distance in points at which nearby glass shapes blend into one. */
+    spacing?: number;
+  };
+  /** A `.safeAreaInset`: pins its content to one edge of its parent and insets the rest of the parent's content to make room. */
+  safeareainset: {
+    /** The edge of the parent to pin the content to: `top`, `bottom` (the default), `leading`, or `trailing`. */
+    edge?: Edge;
+    /** The alignment of the content along the edge. */
+    alignment?: HorizontalAlignment | VerticalAlignment;
+    /** The space in points between the content and the rest of the parent's content. */
+    spacing?: number;
+  };
+  /** A `Picker`: lets the user choose one option, or several with `multiple`, from its `choice` children. */
+  picker: Modifiers &
+    (
+      | {
+          /** Leave it out, or set it to `false`, to let the user choose one option. */
+          multiple?: false;
+          /** The label of the picker, shown next to the picked value. Use a `label` child for a custom label. */
+          label?: string;
+          /** The `value` of the selected `choice`. */
+          value?: string | number;
+          /** The picker style: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside a `navstack`. */
+          variant?:
+            | "automatic"
+            | "menu"
+            | "segmented"
+            | "wheel"
+            | "inline"
+            | "navigation";
+          /** Runs when the user picks an option, with the option's `value`. */
+          onchange?: (value: string | number) => void;
+          /** Keeps your state in sync with `value`, in both directions. @bind change */
+          "bind:value"?: string | number;
+        }
+      | {
+          /** Set it to `true` to let the user choose several options. */
+          multiple: true;
+          /** The label of the picker, shown next to the picked values. Use a `label` child for a custom label. */
+          label?: string;
+          /** The `value`s of the selected `choice`s, in the order of the choices. */
+          value?: Array<string | number>;
+          /** The picker style for several options: `inline`, `menu`, or `navigation`. */
+          variant?: "inline" | "menu" | "navigation";
+          /** Runs when the selection changes, with the new array of values. */
+          onchange?: (value: Array<string | number>) => void;
+          /** Keeps your state in sync with `value`, in both directions. @bind change */
+          "bind:value"?: Array<string | number>;
+        }
+    );
+  /** One option of a `picker`: its text is the title, and its `value` is what the picker's `onchange` receives. */
+  choice: {
+    /** The value that the picker's `onchange` receives when this option is picked. */
+    value: string | number;
+    /** The SF Symbol shown beside the option's title. @platform ios */
+    symbol?: string;
+  };
+  /** A `Slider`: lets the user pick a number between `min` and `max`. */
+  slider: Modifiers & {
+    /** The current value of the slider. */
+    value?: number;
+    /** The lowest value. Defaults to 0. */
+    min?: number;
+    /** The highest value. Defaults to 1. */
+    max?: number;
+    /** Snaps the value to multiples of this number. */
+    step?: number;
+    /** Runs while the user drags the slider, with the new value. */
+    oninput?: (value: number) => void;
+    /** Runs when the user lets go of the slider, with the final value. */
+    onchange?: (value: number) => void;
+    /** Keeps your state in sync with `value`, in both directions. @bind input change */
+    "bind:value"?: number;
+  };
+  /** A `Stepper`: changes a number by `step` with plus and minus buttons. */
+  stepper: Modifiers & {
+    /** The current value of the stepper. */
+    value?: number;
+    /** The lowest value. Without it, there's no lower limit. */
+    min?: number;
+    /** The highest value. Without it, there's no upper limit. */
+    max?: number;
+    /** The amount that each press adds or subtracts. Defaults to 1. */
+    step?: number;
+    /** Runs when the value changes, with the new value. */
+    onchange?: (value: number) => void;
+    /** Keeps your state in sync with `value`, in both directions. @bind change */
+    "bind:value"?: number;
+  };
+  /** A `DatePicker`: lets the user pick a date, a time, or both. */
+  datepicker: Modifiers & {
+    /** The date to show, as a `Date` or an ISO 8601 string. */
+    value?: Date | string;
+    /** The earliest date the user can pick, as a `Date` or an ISO 8601 string. */
+    min?: Date | string;
+    /** The latest date the user can pick, as a `Date` or an ISO 8601 string. */
+    max?: Date | string;
+    /** Which parts the user picks: `date`, `time`, or `datetime`. Defaults to `datetime`. */
+    components?: "date" | "time" | "datetime";
+    /** The picker style: `automatic`, `compact`, `graphical`, or `wheel`. */
+    variant?: "automatic" | "compact" | "graphical" | "wheel";
+    /** Runs when the user picks a date, with a `Date`. */
+    onchange?: (value: Date) => void;
+    /** Keeps your state in sync with `value`, in both directions. @bind change */
+    "bind:value"?: Date;
+  };
+  /** A `ProgressView`: shows a bar filled to `value` out of `max`, or a spinner when there's no `value`. */
+  progressview: Modifiers & {
+    /** The progress so far, up to `max`. Leave it out for a spinner. */
+    value?: number;
+    /** The value that means complete. Defaults to 1. */
+    max?: number;
+  };
+  /** A `MultiDatePicker`: a calendar where the user taps days on and off. */
+  multidatepicker: Modifiers & {
+    /** The picked days, as `YYYY-MM-DD` strings. These don't depend on the time zone. */
+    value?: Array<string>;
+    /** The earliest day the user can pick, as a `Date` or an ISO 8601 string. */
+    min?: Date | string;
+    /** The latest day the user can pick, as a `Date` or an ISO 8601 string. */
+    max?: Date | string;
+    /** Runs when the user taps a day on or off, with the new array of days. */
+    onchange?: (value: Array<string>) => void;
+    /** Keeps your state in sync with `value`, in both directions. @bind change */
+    "bind:value"?: Array<string>;
+  };
+  /** A `ColorPicker`: lets the user pick a color. */
+  colorpicker: Modifiers & {
+    /** The starting color, as any color value. Defaults to black. */
+    value?: Color;
+    /** Whether the user can change the opacity. Defaults to `true`. */
+    supportsopacity?: boolean;
+    /** Runs when the user picks a color, with a hex string such as `#FF9500`, or `#FF950080` when the color is partly transparent. */
+    onchange?: (value: `#${string}`) => void;
+    /** Keeps your state in sync with `value`, in both directions. @bind change */
+    "bind:value"?: string;
+  };
+  /** A `Gauge`: shows a value between `min` and `max` on a circular or linear scale. */
+  gauge: Modifiers & {
+    /** The current value, kept between `min` and `max`. */
+    value?: number;
+    /** The lowest value. Defaults to 0. */
+    min?: number;
+    /** The highest value. Defaults to 1. */
+    max?: number;
+    /** Short text shown for the current value. */
+    current?: string;
+    /** Short text shown at the low end of the gauge. */
+    minlabel?: string;
+    /** Short text shown at the high end of the gauge. */
+    maxlabel?: string;
+    /** The gauge style: `automatic`, `circular`, `circularCapacity`, `linear`, or `linearCapacity`. */
+    variant?:
+      | "automatic"
+      | "circular"
+      | "circularCapacity"
+      | "linear"
+      | "linearCapacity";
+  };
+  /** A `LabeledContent`: shows a title with a value on the trailing side, like a row in Settings. */
+  labeledcontent: Modifiers & {
+    /** The label on the leading side. Use a `label` child for a custom label. */
+    title?: string;
+    /** The value on the trailing side. Without it, the children are the content. */
+    value?: string | number;
+  };
+  /** A `ContentUnavailableView`: an empty state with a symbol, a title, a description, and optional action buttons. */
+  contentunavailableview: Modifiers & {
+    /** The title of the empty state. */
+    title?: string;
+    /** The SF Symbol shown above the title. @platform ios */
+    symbol?: string;
+    /** Explanatory text shown below the title. */
+    description?: string;
+    /** `search` shows the system's "No Results" message, and mentions `query` when it's set. */
+    variant?: "automatic" | "search";
+    /** The search text to mention in the `search` message. */
+    query?: string;
+  };
+  /** A `Menu`: opens a menu of its children when tapped. */
+  menuview: Modifiers & {
+    /** The label of the menu, shown with `symbol`. Use a `label` child for a custom label. */
+    title?: string;
+    /** The SF Symbol shown beside the title. @platform ios */
+    symbol?: string;
+    /** The menu button style: `automatic`, `button`, or `borderlessButton`. */
+    variant?: "automatic" | "button" | "borderlessButton";
+    /** The order of the menu items: `automatic`, `fixed`, or `priority`. */
+    order?: "automatic" | "fixed" | "priority";
+    /** Runs when the menu is tapped, instead of opening it. A long press still opens the menu. */
+    onprimaryaction?: () => void;
+  };
+}
+
+/** A CSS named color, which SVG paint accepts. */
+type CSSColorName =
+  | "aliceblue"
+  | "antiquewhite"
+  | "aqua"
+  | "aquamarine"
+  | "azure"
+  | "beige"
+  | "bisque"
+  | "black"
+  | "blanchedalmond"
+  | "blue"
+  | "blueviolet"
+  | "brown"
+  | "burlywood"
+  | "cadetblue"
+  | "chartreuse"
+  | "chocolate"
+  | "coral"
+  | "cornflowerblue"
+  | "cornsilk"
+  | "crimson"
+  | "cyan"
+  | "darkblue"
+  | "darkcyan"
+  | "darkgoldenrod"
+  | "darkgray"
+  | "darkgreen"
+  | "darkgrey"
+  | "darkkhaki"
+  | "darkmagenta"
+  | "darkolivegreen"
+  | "darkorange"
+  | "darkorchid"
+  | "darkred"
+  | "darksalmon"
+  | "darkseagreen"
+  | "darkslateblue"
+  | "darkslategray"
+  | "darkslategrey"
+  | "darkturquoise"
+  | "darkviolet"
+  | "deeppink"
+  | "deepskyblue"
+  | "dimgray"
+  | "dimgrey"
+  | "dodgerblue"
+  | "firebrick"
+  | "floralwhite"
+  | "forestgreen"
+  | "fuchsia"
+  | "gainsboro"
+  | "ghostwhite"
+  | "gold"
+  | "goldenrod"
+  | "gray"
+  | "green"
+  | "greenyellow"
+  | "grey"
+  | "honeydew"
+  | "hotpink"
+  | "indianred"
+  | "indigo"
+  | "ivory"
+  | "khaki"
+  | "lavender"
+  | "lavenderblush"
+  | "lawngreen"
+  | "lemonchiffon"
+  | "lightblue"
+  | "lightcoral"
+  | "lightcyan"
+  | "lightgoldenrodyellow"
+  | "lightgray"
+  | "lightgreen"
+  | "lightgrey"
+  | "lightpink"
+  | "lightsalmon"
+  | "lightseagreen"
+  | "lightskyblue"
+  | "lightslategray"
+  | "lightslategrey"
+  | "lightsteelblue"
+  | "lightyellow"
+  | "lime"
+  | "limegreen"
+  | "linen"
+  | "magenta"
+  | "maroon"
+  | "mediumaquamarine"
+  | "mediumblue"
+  | "mediumorchid"
+  | "mediumpurple"
+  | "mediumseagreen"
+  | "mediumslateblue"
+  | "mediumspringgreen"
+  | "mediumturquoise"
+  | "mediumvioletred"
+  | "midnightblue"
+  | "mintcream"
+  | "mistyrose"
+  | "moccasin"
+  | "navajowhite"
+  | "navy"
+  | "oldlace"
+  | "olive"
+  | "olivedrab"
+  | "orange"
+  | "orangered"
+  | "orchid"
+  | "palegoldenrod"
+  | "palegreen"
+  | "paleturquoise"
+  | "palevioletred"
+  | "papayawhip"
+  | "peachpuff"
+  | "peru"
+  | "pink"
+  | "plum"
+  | "powderblue"
+  | "purple"
+  | "rebeccapurple"
+  | "red"
+  | "rosybrown"
+  | "royalblue"
+  | "saddlebrown"
+  | "salmon"
+  | "sandybrown"
+  | "seagreen"
+  | "seashell"
+  | "sienna"
+  | "silver"
+  | "skyblue"
+  | "slateblue"
+  | "slategray"
+  | "slategrey"
+  | "snow"
+  | "springgreen"
+  | "steelblue"
+  | "tan"
+  | "teal"
+  | "thistle"
+  | "tomato"
+  | "turquoise"
+  | "violet"
+  | "wheat"
+  | "white"
+  | "whitesmoke"
+  | "yellow"
+  | "yellowgreen";
+type SVGNumber = number | `${number}`;
+type SVGLength = SVGNumber | `${number}px` | `${number}em`;
+/** SVG paint: a color, `currentColor` for the element's foreground color, or `none`. */
+type SVGPaint = Color | CSSColorName | "none" | "transparent" | "currentColor";
+/** The presentation attributes, which an SVG element passes down to the shapes inside it. */
+type SVGPresentation = {
+  /** The paint inside a shape. Defaults to black. */
+  fill?: SVGPaint;
+  /** The opacity of the fill, from 0 to 1. */
+  "fill-opacity"?: SVGNumber;
+  /** How a path that crosses itself is filled: `nonzero` or `evenodd`. */
+  "fill-rule"?: "nonzero" | "evenodd";
+  /** The paint along a shape's outline. Defaults to none. */
+  stroke?: SVGPaint;
+  /** The opacity of the stroke, from 0 to 1. */
+  "stroke-opacity"?: SVGNumber;
+  /** The width of the stroke. Defaults to 1. */
+  "stroke-width"?: SVGNumber;
+  /** The shape of the stroke's ends: `butt`, `round`, or `square`. */
+  "stroke-linecap"?: "butt" | "round" | "square";
+  /** The shape of the stroke's corners: `miter`, `round`, or `bevel`. */
+  "stroke-linejoin"?: "miter" | "round" | "bevel";
+  /** The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`. */
+  "stroke-dasharray"?: number | string;
+  /** How far into the dash pattern the stroke starts. */
+  "stroke-dashoffset"?: SVGNumber;
+  /** The size of `text`, in points or `em`. Defaults to 16. */
+  "font-size"?: SVGLength;
+  /** The weight of `text`: `normal`, `bold`, or a number from 100 to 900. */
+  "font-weight"?: SVGNumber | "normal" | "bold" | "lighter" | "bolder";
+  /** The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font. */
+  "font-family"?: string;
+  /** Where `text` sits relative to its `x`: `start`, `middle`, or `end`. */
+  "text-anchor"?: "start" | "middle" | "end";
+  /** Where `text` sits relative to its `y`. */
+  "dominant-baseline"?:
+    | "auto"
+    | "alphabetic"
+    | "middle"
+    | "central"
+    | "hanging"
+    | "text-before-edge";
+  /** Presentation attributes as CSS declarations, such as `fill: red; stroke-width: 2`. */
+  style?: string;
+};
+/** The attributes of an SVG element inside an `svg`. */
+type SVGContent = SVGPresentation & {
+  /** The opacity of the element and its children, from 0 to 1. */
+  opacity?: SVGNumber;
+  /** An SVG transform list, such as `translate(10 20) rotate(45)`. */
+  transform?: string;
+  /** `none` hides the element and its children. */
+  display?: "none" | "inline";
+  /** `hidden` hides the element and its children. */
+  visibility?: "visible" | "hidden";
+};
+/** The text attributes that a span of markup reads, beside the shared typography modifiers. */
+type MarkupText = Modifiers &
+  Pick<
+    NativeElements["txt"],
+    | "underline"
+    | "strikethrough"
+    | "tracking"
+    | "baselineoffset"
+    | "underlinestyle"
+    | "underlinecolor"
+    | "monospaceddigit"
+  >;
+/** A block of markup, which lays out its inline children as text. */
+type MarkupBlock = MarkupText & Pick<NativeElements["txt"], "whitespace">;
+type Bare = Record<string, never>;
+
+/** The HTML and SVG elements that the host draws, with the attributes it reads. Any other HTML or SVG element or attribute fails `svelte-check` once `tsconfig.json` sets `svelteOptions.namespace` to `swiftuiSvelte`. */
+export interface MarkupElements {
+  /** A link inside text, which opens `href`. Inside an `svg`, a group. */
+  a: MarkupText &
+    SVGContent & {
+      /** The URL that the link opens. */
+      href?: string;
     };
-    /** The mask of its parent element: the parent is masked by this element's content. */
-    maskview: {
-      /** Where the mask sits relative to the parent, such as `center` or `bottom`. */
-      alignment?: LayerAlignment;
+  /** Bold text. */
+  b: MarkupText;
+  /** A quotation, indented with a bar beside it. */
+  blockquote: MarkupBlock;
+  /** A line break inside text. */
+  br: Bare;
+  /** Monospaced text. */
+  code: MarkupText;
+  /** Struck-through text. */
+  del: MarkupText;
+  /** Italic text. */
+  em: MarkupText;
+  /** A heading in the `title` text style. */
+  h1: MarkupBlock;
+  /** A heading in the `title2` text style. */
+  h2: MarkupBlock;
+  /** A heading in the `title3` text style. */
+  h3: MarkupBlock;
+  /** A heading in the `headline` text style. */
+  h4: MarkupBlock;
+  /** A heading in the `subheadline` text style. */
+  h5: MarkupBlock;
+  /** A heading in the `footnote` text style. */
+  h6: MarkupBlock;
+  /** A divider. */
+  hr: Modifiers;
+  /** Italic text. */
+  i: MarkupText;
+  /** An image from a URL, like an `asyncimage`, with `alt` as its VoiceOver label. */
+  img: NativeElements["asyncimage"] & {
+    /** The label that VoiceOver reads for the image. */
+    alt?: string;
+  };
+  /** Underlined text. */
+  ins: MarkupText;
+  /** Monospaced text, for keys. */
+  kbd: MarkupText;
+  /** An item of a `ul` or `ol`. */
+  li: MarkupBlock;
+  /** Text with a yellow background. */
+  mark: MarkupText;
+  /** A numbered list. */
+  ol: Modifiers & {
+    /** The number of the first item. Defaults to 1. */
+    start?: number;
+  };
+  /** A paragraph. */
+  p: MarkupBlock;
+  /** Preformatted text, monospaced and kept as written, which scrolls sideways. */
+  pre: MarkupBlock;
+  /** Struck-through text. */
+  s: MarkupText;
+  /** Text with no style of its own. */
+  span: MarkupText;
+  /** Bold text. */
+  strong: MarkupText;
+  /** Subscript text. */
+  sub: MarkupText;
+  /** Superscript text. */
+  sup: MarkupText;
+  /** A table of `tr` rows, or of `thead`, `tbody`, and `tfoot` sections. A `thead` has a divider below it. */
+  table: Modifiers;
+  /** A section of a `table`. */
+  tbody: Bare;
+  /** A cell of a `tr`. */
+  td: MarkupBlock;
+  /** A section of a `table`. */
+  tfoot: Bare;
+  /** A header cell of a `tr`, in bold. */
+  th: MarkupBlock;
+  /** The header section of a `table`. */
+  thead: Bare;
+  /** A row of a `table`. */
+  tr: Bare;
+  /** Underlined text. */
+  u: MarkupText;
+  /** A bulleted list. */
+  ul: Modifiers;
+  /** A vector graphic, drawn natively. Without `width` or `height`, it fills the width it's offered at the aspect ratio of its `viewBox`. */
+  svg: Omit<Modifiers, "width" | "height"> &
+    SVGPresentation & {
+      /** The coordinates of the drawing, such as `0 0 24 24`, which scale to fit the frame. */
+      viewBox?: string;
+      /** `none` stretches the drawing to the frame. Otherwise it keeps its aspect ratio, centered. */
+      preserveAspectRatio?: "none" | "xMidYMid" | "xMidYMid meet";
+      /** The width of the frame. */
+      width?: SVGLength;
+      /** The height of the frame. */
+      height?: SVGLength;
+      /** The SVG namespace, which the host doesn't need. */
+      xmlns?: "http://www.w3.org/2000/svg";
+      /** Hides the drawing from VoiceOver. */
+      "aria-hidden"?: boolean | "true" | "false";
+      /** The label that VoiceOver reads for the drawing. Defaults to the text of its `title`. */
+      "aria-label"?: string;
     };
-    /** A `GlassEffectContainer`: renders the Liquid Glass of its children together on iOS 26 and later. @platform ios */
-    glasseffectcontainer: Modifiers & {
-      /** The distance in points at which nearby glass shapes blend into one. */
-      spacing?: number;
-    };
-    /** A `.safeAreaInset`: pins its content to one edge of its parent and insets the rest of the parent's content to make room. */
-    safeareainset: {
-      /** The edge of the parent to pin the content to: `top`, `bottom` (the default), `leading`, or `trailing`. */
-      edge?: Edge;
-      /** The alignment of the content along the edge. */
-      alignment?: HorizontalAlignment | VerticalAlignment;
-      /** The space in points between the content and the rest of the parent's content. */
-      spacing?: number;
-    };
-    /** A `Picker`: lets the user choose one option, or several with `multiple`, from its `choice` children. */
-    picker: Modifiers &
-      (
-        | {
-            /** Leave it out, or set it to `false`, to let the user choose one option. */
-            multiple?: false;
-            /** The label of the picker, shown next to the picked value. Use a `label` child for a custom label. */
-            label?: string;
-            /** The `value` of the selected `choice`. */
-            value?: string | number;
-            /** The picker style: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside a `navstack`. */
-            variant?:
-              | "automatic"
-              | "menu"
-              | "segmented"
-              | "wheel"
-              | "inline"
-              | "navigation";
-            /** Runs when the user picks an option, with the option's `value`. */
-            onchange?: (value: string | number) => void;
-            /** Keeps your state in sync with `value`, in both directions. @bind change */
-            "bind:value"?: string | number;
-          }
-        | {
-            /** Set it to `true` to let the user choose several options. */
-            multiple: true;
-            /** The label of the picker, shown next to the picked values. Use a `label` child for a custom label. */
-            label?: string;
-            /** The `value`s of the selected `choice`s, in the order of the choices. */
-            value?: Array<string | number>;
-            /** The picker style for several options: `inline`, `menu`, or `navigation`. */
-            variant?: "inline" | "menu" | "navigation";
-            /** Runs when the selection changes, with the new array of values. */
-            onchange?: (value: Array<string | number>) => void;
-            /** Keeps your state in sync with `value`, in both directions. @bind change */
-            "bind:value"?: Array<string | number>;
-          }
-      );
-    /** One option of a `picker`: its text is the title, and its `value` is what the picker's `onchange` receives. */
-    choice: {
-      /** The value that the picker's `onchange` receives when this option is picked. */
-      value: string | number;
-      /** The SF Symbol shown beside the option's title. @platform ios */
-      symbol?: string;
-    };
-    /** A `Slider`: lets the user pick a number between `min` and `max`. */
-    slider: Modifiers & {
-      /** The current value of the slider. */
-      value?: number;
-      /** The lowest value. Defaults to 0. */
-      min?: number;
-      /** The highest value. Defaults to 1. */
-      max?: number;
-      /** Snaps the value to multiples of this number. */
-      step?: number;
-      /** Runs while the user drags the slider, with the new value. */
-      oninput?: (value: number) => void;
-      /** Runs when the user lets go of the slider, with the final value. */
-      onchange?: (value: number) => void;
-      /** Keeps your state in sync with `value`, in both directions. @bind input change */
-      "bind:value"?: number;
-    };
-    /** A `Stepper`: changes a number by `step` with plus and minus buttons. */
-    stepper: Modifiers & {
-      /** The current value of the stepper. */
-      value?: number;
-      /** The lowest value. Without it, there's no lower limit. */
-      min?: number;
-      /** The highest value. Without it, there's no upper limit. */
-      max?: number;
-      /** The amount that each press adds or subtracts. Defaults to 1. */
-      step?: number;
-      /** Runs when the value changes, with the new value. */
-      onchange?: (value: number) => void;
-      /** Keeps your state in sync with `value`, in both directions. @bind change */
-      "bind:value"?: number;
-    };
-    /** A `DatePicker`: lets the user pick a date, a time, or both. */
-    datepicker: Modifiers & {
-      /** The date to show, as a `Date` or an ISO 8601 string. */
-      value?: Date | string;
-      /** The earliest date the user can pick, as a `Date` or an ISO 8601 string. */
-      min?: Date | string;
-      /** The latest date the user can pick, as a `Date` or an ISO 8601 string. */
-      max?: Date | string;
-      /** Which parts the user picks: `date`, `time`, or `datetime`. Defaults to `datetime`. */
-      components?: "date" | "time" | "datetime";
-      /** The picker style: `automatic`, `compact`, `graphical`, or `wheel`. */
-      variant?: "automatic" | "compact" | "graphical" | "wheel";
-      /** Runs when the user picks a date, with a `Date`. */
-      onchange?: (value: Date) => void;
-      /** Keeps your state in sync with `value`, in both directions. @bind change */
-      "bind:value"?: Date;
-    };
-    /** A `ProgressView`: shows a bar filled to `value` out of `max`, or a spinner when there's no `value`. */
-    progressview: Modifiers & {
-      /** The progress so far, up to `max`. Leave it out for a spinner. */
-      value?: number;
-      /** The value that means complete. Defaults to 1. */
-      max?: number;
-    };
-    /** A `MultiDatePicker`: a calendar where the user taps days on and off. */
-    multidatepicker: Modifiers & {
-      /** The picked days, as `YYYY-MM-DD` strings. These don't depend on the time zone. */
-      value?: Array<string>;
-      /** The earliest day the user can pick, as a `Date` or an ISO 8601 string. */
-      min?: Date | string;
-      /** The latest day the user can pick, as a `Date` or an ISO 8601 string. */
-      max?: Date | string;
-      /** Runs when the user taps a day on or off, with the new array of days. */
-      onchange?: (value: Array<string>) => void;
-      /** Keeps your state in sync with `value`, in both directions. @bind change */
-      "bind:value"?: Array<string>;
-    };
-    /** A `ColorPicker`: lets the user pick a color. */
-    colorpicker: Modifiers & {
-      /** The starting color, as any color value. Defaults to black. */
-      value?: Color;
-      /** Whether the user can change the opacity. Defaults to `true`. */
-      supportsopacity?: boolean;
-      /** Runs when the user picks a color, with a hex string such as `#FF9500`, or `#FF950080` when the color is partly transparent. */
-      onchange?: (value: `#${string}`) => void;
-      /** Keeps your state in sync with `value`, in both directions. @bind change */
-      "bind:value"?: string;
-    };
-    /** A `Gauge`: shows a value between `min` and `max` on a circular or linear scale. */
-    gauge: Modifiers & {
-      /** The current value, kept between `min` and `max`. */
-      value?: number;
-      /** The lowest value. Defaults to 0. */
-      min?: number;
-      /** The highest value. Defaults to 1. */
-      max?: number;
-      /** Short text shown for the current value. */
-      current?: string;
-      /** Short text shown at the low end of the gauge. */
-      minlabel?: string;
-      /** Short text shown at the high end of the gauge. */
-      maxlabel?: string;
-      /** The gauge style: `automatic`, `circular`, `circularCapacity`, `linear`, or `linearCapacity`. */
-      variant?:
-        | "automatic"
-        | "circular"
-        | "circularCapacity"
-        | "linear"
-        | "linearCapacity";
-    };
-    /** A `LabeledContent`: shows a title with a value on the trailing side, like a row in Settings. */
-    labeledcontent: Modifiers & {
-      /** The label on the leading side. Use a `label` child for a custom label. */
-      title?: string;
-      /** The value on the trailing side. Without it, the children are the content. */
-      value?: string | number;
-    };
-    /** A `ContentUnavailableView`: an empty state with a symbol, a title, a description, and optional action buttons. */
-    contentunavailableview: Modifiers & {
-      /** The title of the empty state. */
-      title?: string;
-      /** The SF Symbol shown above the title. @platform ios */
-      symbol?: string;
-      /** Explanatory text shown below the title. */
-      description?: string;
-      /** `search` shows the system's "No Results" message, and mentions `query` when it's set. */
-      variant?: "automatic" | "search";
-      /** The search text to mention in the `search` message. */
-      query?: string;
-    };
-    /** A `Menu`: opens a menu of its children when tapped. */
-    menuview: Modifiers & {
-      /** The label of the menu, shown with `symbol`. Use a `label` child for a custom label. */
-      title?: string;
-      /** The SF Symbol shown beside the title. @platform ios */
-      symbol?: string;
-      /** The menu button style: `automatic`, `button`, or `borderlessButton`. */
-      variant?: "automatic" | "button" | "borderlessButton";
-      /** The order of the menu items: `automatic`, `fixed`, or `priority`. */
-      order?: "automatic" | "fixed" | "priority";
-      /** Runs when the menu is tapped, instead of opening it. A long press still opens the menu. */
-      onprimaryaction?: () => void;
-    };
+  /** A group, which passes its presentation attributes down to its children. */
+  g: SVGContent;
+  /** A path from SVG path data. */
+  path: SVGContent & {
+    /** The path data. Every path command is supported, including arcs. */
+    d: string;
+  };
+  /** A rectangle, with rounded corners when `rx` or `ry` is set. */
+  rect: SVGContent & {
+    /** The x coordinate. */
+    x?: SVGNumber;
+    /** The y coordinate. */
+    y?: SVGNumber;
+    /** The width. */
+    width?: SVGNumber;
+    /** The height. */
+    height?: SVGNumber;
+    /** The horizontal corner radius. Defaults to `ry`. */
+    rx?: SVGNumber;
+    /** The vertical corner radius. Defaults to `rx`. */
+    ry?: SVGNumber;
+  };
+  /** A circle around `cx` and `cy`. */
+  circle: SVGContent & {
+    /** The x coordinate of the center. */
+    cx?: SVGNumber;
+    /** The y coordinate of the center. */
+    cy?: SVGNumber;
+    /** The radius. */
+    r?: SVGNumber;
+  };
+  /** An ellipse around `cx` and `cy`. */
+  ellipse: SVGContent & {
+    /** The x coordinate of the center. */
+    cx?: SVGNumber;
+    /** The y coordinate of the center. */
+    cy?: SVGNumber;
+    /** The horizontal radius. */
+    rx?: SVGNumber;
+    /** The vertical radius. */
+    ry?: SVGNumber;
+  };
+  /** A line from `x1`, `y1` to `x2`, `y2`. */
+  line: SVGContent & {
+    /** The x coordinate of the start. */
+    x1?: SVGNumber;
+    /** The y coordinate of the start. */
+    y1?: SVGNumber;
+    /** The x coordinate of the end. */
+    x2?: SVGNumber;
+    /** The y coordinate of the end. */
+    y2?: SVGNumber;
+  };
+  /** Connected lines through `points`, such as `0,0 10,5 20,0`. */
+  polyline: SVGContent & { points: string };
+  /** A closed shape through `points`. */
+  polygon: SVGContent & { points: string };
+  /** Text at `x` and `y`, moved by `dx` and `dy`. */
+  text: SVGContent & {
+    /** The x coordinate. */
+    x?: number | string;
+    /** The y coordinate. */
+    y?: number | string;
+    /** Moves the text right, in points or `em`. */
+    dx?: SVGLength;
+    /** Moves the text down, in points or `em`. */
+    dy?: SVGLength;
+  };
+  /** Text inside a `text`, which draws in the style of its `text`. */
+  tspan: Bare;
+  /** The label that VoiceOver reads for the `svg` it's in. */
+  title: Bare;
+}
+
+/** The child elements that fill a slot of the element around them, whose names are also HTML elements. */
+interface SlotElements {
+  /** The header of a `sectionview`. */
+  header: Bare;
+  /** The footer of a `sectionview`. */
+  footer: Bare;
+  /** The custom label of the element around it, such as a `picker` or a `disclosuregroup`. */
+  label: Bare;
+}
+
+type BoundName<Attributes> = keyof Attributes extends infer Key
+  ? Key extends `bind:${infer Name}`
+    ? Name
+    : never
+  : never;
+type Bindable<Attributes> = Attributes extends unknown
+  ? [BoundName<Attributes>] extends [never]
+    ? Attributes
+    : Omit<Attributes, BoundName<Attributes>> & {
+        [Name in BoundName<Attributes>]?:
+          | (Name extends keyof Attributes ? Attributes[Name] : never)
+          | Attributes[`bind:${Name}` & keyof Attributes];
+      }
+  : never;
+
+type ElementName<Elements, Key> = string extends Key
+  ? Key
+  : Key extends keyof Elements
+    ? Key
+    : keyof Elements;
+type ElementAttributes<Elements, Key> = string extends Key
+  ? Modifiers & Record<string, unknown>
+  : Key extends keyof Elements
+    ? Bindable<Elements[Key]>
+    : never;
+
+type SvelteSpecialElements = {
+  [
+    Name in keyof SvelteHTMLElements as Name extends `svelte:${string}`
+      ? Name
+      : never
+  ]: SvelteHTMLElements[Name];
+};
+
+declare global {
+  /** The element types that `svelte-check` uses when `tsconfig.json` sets `svelteOptions.namespace` to `swiftuiSvelte`: the native elements, the HTML and SVG subset that the host draws, and Svelte's own elements. */
+  namespace swiftuiSvelte {
+    interface IntrinsicElements
+      extends
+        NativeElements,
+        MarkupElements,
+        SlotElements,
+        SvelteSpecialElements {}
+    function mapElementTag(tag: string): never;
+    function createElement<
+      Elements extends IntrinsicElements,
+      Key extends keyof Elements | string,
+    >(
+      element: ElementName<Elements, Key> | undefined | null,
+      attributes: ElementAttributes<Elements, Key>,
+    ): unknown;
+    function createElement<
+      Elements extends IntrinsicElements,
+      Key extends keyof Elements | string,
+      Enhancers,
+    >(
+      element: ElementName<Elements, Key> | undefined | null,
+      enhancers: Enhancers,
+      attributes: ElementAttributes<Elements, Key> & Enhancers,
+    ): unknown;
   }
+}
+
+declare module "svelte/elements" {
+  interface SvelteHTMLElements extends NativeElements {}
 }

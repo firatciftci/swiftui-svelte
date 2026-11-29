@@ -6,32 +6,36 @@ const source = path.join(root, "src/elements.ts");
 
 function declarations(file: ts.SourceFile): {
   elements: ts.InterfaceDeclaration;
+  markup: ts.InterfaceDeclaration;
   modifiers: ts.TypeAliasDeclaration;
+  cssColors: ts.TypeAliasDeclaration;
 } {
-  let elements: ts.InterfaceDeclaration | undefined;
-  let modifiers: ts.TypeAliasDeclaration | undefined;
+  const interfaces = new Map<string, ts.InterfaceDeclaration>();
+  const aliases = new Map<string, ts.TypeAliasDeclaration>();
   const visit = (node: ts.Node): void => {
-    if (
-      ts.isInterfaceDeclaration(node) &&
-      node.name.text === "SvelteHTMLElements"
-    )
-      elements = node;
-    if (ts.isTypeAliasDeclaration(node) && node.name.text === "Modifiers")
-      modifiers = node;
+    if (ts.isInterfaceDeclaration(node)) interfaces.set(node.name.text, node);
+    if (ts.isTypeAliasDeclaration(node)) aliases.set(node.name.text, node);
     ts.forEachChild(node, visit);
   };
   visit(file);
-  if (elements == null || modifiers == null)
+  const elements = interfaces.get("NativeElements");
+  const markup = interfaces.get("MarkupElements");
+  const modifiers = aliases.get("Modifiers");
+  const cssColors = aliases.get("CSSColorName");
+  if (
+    elements == null ||
+    markup == null ||
+    modifiers == null ||
+    cssColors == null
+  )
     throw new Error("src/elements.ts changed shape.");
-  return { elements, modifiers };
+  return { elements, markup, modifiers, cssColors };
 }
 
 export function load(): {
   checker: ts.TypeChecker;
   file: ts.SourceFile;
-  elements: ts.InterfaceDeclaration;
-  modifiers: ts.TypeAliasDeclaration;
-} {
+} & ReturnType<typeof declarations> {
   const program = ts.createProgram([source], {
     strict: true,
     noEmit: true,
@@ -236,6 +240,24 @@ export function colorAttributes(): Array<string> {
       collect(checker.getTypeFromTypeNode(member.type), member);
   }
   return [...found].toSorted((a, b) => a.localeCompare(b));
+}
+
+export function markupAttributes(): Record<string, Array<string>> {
+  const { checker, markup } = load();
+  const found: Record<string, Array<string>> = {};
+  for (const member of markup.members) {
+    if (!ts.isPropertySignature(member) || member.type == null) continue;
+    const type = checker.getTypeFromTypeNode(member.type);
+    found[member.name.getText()] = checker
+      .getPropertiesOfType(type)
+      .map((property) => property.getName());
+  }
+  return found;
+}
+
+export function cssColorNames(): Array<string> {
+  const { checker, cssColors } = load();
+  return literals(checker, checker.getTypeAtLocation(cssColors)) ?? [];
 }
 
 if (import.meta.main) {

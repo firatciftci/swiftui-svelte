@@ -18,6 +18,7 @@ export default antfu({
     "test/hmr/packages/**",
     "src/tailwind/theme.css",
     "template/**",
+    "test/markup/**",
   ],
   stylistic: false,
   markdown: false,
@@ -159,7 +160,11 @@ export default antfu({
   },
   {
     files: ["src/elements.ts"],
-    rules: { "unicorn/consistent-boolean-name": "off", "vars-on-top": "off" },
+    rules: {
+      "ts/no-namespace": ["error", { allowDeclarations: true }],
+      "unicorn/consistent-boolean-name": "off",
+      "vars-on-top": "off",
+    },
   },
   {
     files: ["test/**"],

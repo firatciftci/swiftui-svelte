@@ -177,7 +177,7 @@ Each time an attribute changes, the library decodes the element's attributes int
 
 `element` renders the element's children with `children`, or one named child with `slot(name)`, and it sends events to `on<event>` handlers with `send`. Modifiers like `padding` and `frame` still apply.
 
-You don't write TypeScript for the element. The plugin reads the same `NativeComponent` declaration that it reads for [modules](#types-from-your-swift-code), and adds the element to `SvelteHTMLElements` in `.swiftui-svelte/types/native.d.ts`. Its attributes come from the struct, with `CodingKeys` followed, and its `on<event>` handlers come from `events`. An event without `of:` gets a handler with no argument. If you rename `marker` in Swift, `npm run check` fails where Svelte still passes `marker`.
+You don't write TypeScript for the element. The plugin reads the same `NativeComponent` declaration that it reads for [modules](#types-from-your-swift-code), and adds the element to `NativeElements` in `.swiftui-svelte/types/native.d.ts`. Its attributes come from the struct, with `CodingKeys` followed, and its `on<event>` handlers come from `events`. An event without `of:` gets a handler with no argument. If you rename `marker` in Swift, `npm run check` fails where Svelte still passes `marker`.
 
 The element owns the names in its struct and its events, so the library drops them from its modifier chain for this element. A struct with a `color` property gets the `color` attribute, which doesn't go to the `foregroundStyle` modifier, and a `hover` event goes to your `onhover` handler and not to the library's pointer handler. Every other attribute and event still works as usual. The generated element type also removes the matching built-in modifiers.
 
@@ -194,8 +194,8 @@ This kind of component reads attributes with `string`, `number`, `bool`, `value`
 ```ts
 import type { NativeElement } from "swiftui-svelte/elements";
 
-declare module "svelte/elements" {
-  interface SvelteHTMLElements {
+declare module "swiftui-svelte/elements" {
+  interface NativeElements {
     probe: NativeElement<{ color: string }, { hover: { phase: string } }>;
   }
 }

@@ -1423,8 +1423,8 @@ function componentElements(
 function elementsAugmentation(elements: Array<string>): string {
   if (elements.length === 0) return "";
   return `
-declare module "svelte/elements" {
-${indent(block("interface SvelteHTMLElements", elements, ""))}
+declare module "swiftui-svelte/elements" {
+${indent(block("interface NativeElements", elements, ""))}
 }
 `;
 }

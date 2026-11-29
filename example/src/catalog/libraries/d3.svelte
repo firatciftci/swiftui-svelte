@@ -45,9 +45,9 @@
   );
 
   const shares = [
-    { name: "Web", value: 5, color: "steelblue" },
-    { name: "iOS", value: 3, color: "tomato" },
-    { name: "Android", value: 2, color: "goldenrod" },
+    { name: "Web", value: 5, color: "steelblue" as const },
+    { name: "iOS", value: 3, color: "tomato" as const },
+    { name: "Android", value: 2, color: "goldenrod" as const },
   ];
   const slices = pie<(typeof shares)[number]>().value((d) => d.value)(shares);
   const slice = arc<(typeof slices)[number]>().innerRadius(40).outerRadius(80);
@@ -127,7 +127,7 @@
     >
       {#each slices as d (d.data.name)}
         <path
-          d={slice(d)}
+          d={slice(d) ?? ""}
           fill={d.data.color}
           stroke="white"
           stroke-width="2"

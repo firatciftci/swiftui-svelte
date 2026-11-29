@@ -72,9 +72,12 @@ The package also has presets for TypeScript and ESLint. To start from compiler o
 {
   "extends": "swiftui-svelte/tsconfig",
   "compilerOptions": { "rootDirs": [".", "./.swiftui-svelte/types"] },
+  "svelteOptions": { "namespace": "swiftuiSvelte" },
   "include": ["src", ".swiftui-svelte/types"]
 }
 ```
+
+`svelteOptions` has to be in your own `tsconfig.json`, because `svelte-check` doesn't read it from a config you extend. It makes `svelte-check` use swiftui-svelte's element types, so an HTML or SVG element or attribute that the app doesn't draw, such as `<div>` or `<img srcset>`, is a type error.
 
 Run `swiftui-svelte sync` before `svelte-check`, as the template's `check` script does, so the generated types exist before the first build.
 

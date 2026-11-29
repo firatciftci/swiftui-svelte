@@ -42,3 +42,8 @@ The payload types of gesture and scroll events now end in `Value`, like the payl
 | `MagnifyEvent`     | `MagnifyValue`     |
 | `RotateEvent`      | `RotateValue`      |
 | `ScrollPhaseEvent` | `ScrollPhaseValue` |
+
+## Type checking
+
+- Add `"svelteOptions": { "namespace": "swiftuiSvelte" }` to your `tsconfig.json`. With it, `svelte-check` uses swiftui-svelte's element types, so it reports HTML and SVG elements and attributes that the app doesn't draw, such as `<div>` or `<img srcset>`. It also lets the HTML elements that the app does draw take their attributes, such as `font` on a `p`, which `svelte-check` used to reject.
+- To type a native component yourself, add it to `NativeElements` in `swiftui-svelte/elements`, not to `SvelteHTMLElements` in `svelte/elements`. The generated types in `.swiftui-svelte/types` already do.
