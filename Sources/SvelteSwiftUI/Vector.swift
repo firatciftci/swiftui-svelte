@@ -10,7 +10,7 @@ struct VectorGraphic: View {
         let preservesAspectRatio = attributes["preserveAspectRatio"]?.string != "none"
         let canvas = Canvas { context, size in
             if let viewBox { context.concatenate(Vector.fit(viewBox, in: size, preservingAspectRatio: preservesAspectRatio)) }
-            Vector.draw(tree.children, in: context, style: Vector.Style())
+            Vector.draw(tree.children, in: context, style: Vector.rootStyle(tree))
         }
         let aspect = viewBox.map { $0.width / max($0.height, 1) }
         let width = Vector.length(attributes["width"])
@@ -33,7 +33,7 @@ private struct VectorAccessibility: ViewModifier {
     let title: String?
 
     func body(content: Content) -> some View {
-        if attributes["aria-hidden"]?.string == "true" {
+        if Vector.isHidden(attributes) {
             content.accessibilityHidden(true)
         } else if let label = attributes["aria-label"]?.string ?? title {
             content.accessibilityElement(children: .ignore).accessibilityLabel(label).accessibilityAddTraits(.isImage)
@@ -44,6 +44,18 @@ private struct VectorAccessibility: ViewModifier {
 }
 
 enum Vector {
+    static func rootStyle(_ tree: Item) -> Style {
+        Style().merged(tree.attributes)
+    }
+
+    static func isHidden(_ attributes: [String: JSONValue]) -> Bool {
+        switch attributes["aria-hidden"] {
+        case let .bool(flag): flag
+        case let .string(text): text == "true"
+        default: false
+        }
+    }
+
     struct Item {
         let name: String
         let attributes: [String: String]
