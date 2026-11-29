@@ -53,10 +53,10 @@ extension SvelteHostUITests {
         let result = app.staticTexts["lift-result"]
         waitFor(card)
         let center = card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        center.press(forDuration: 0.05, thenDragTo: center.withOffset(CGVector(dx: 120, dy: 0)))
+        center.press(forDuration: 0.05, thenDragTo: center.withOffset(CGVector(dx: -60, dy: 0)))
         sleep(1)
         XCTAssertEqual(result.label, "Picked up: no, drag events: 0", "A quick drag moved the card.")
-        center.press(forDuration: 1.2, thenDragTo: center.withOffset(CGVector(dx: 120, dy: 0)))
+        center.press(forDuration: 1.2, thenDragTo: center.withOffset(CGVector(dx: -60, dy: 0)))
         sleep(1)
         XCTAssertTrue(result.label.hasPrefix("Picked up: no, drag events: "), "The card stayed picked up: \(result.label).")
         XCTAssertFalse(result.label.hasSuffix("drag events: 0"), "The held drag didn't move the card: \(result.label).")
