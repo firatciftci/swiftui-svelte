@@ -118,6 +118,8 @@ Alignment follows these rules:
 
 All-edge `border` follows the same model. A class-sized element keeps its size with the border inside it, as CSS does with Tailwind's `border-box` sizing: `w-40 border-2` is 160 points wide, including the 2-point border on each side. An element sized with attributes, such as `width={160}`, keeps SwiftUI's sizing, so its border is added outside the width, unless you set `boxsizing="border-box"`.
 
+`overflow-hidden` and `overflow-clip` set `clipped`, which cuts the content off at the element's frame, and `overflow-visible` turns it off. With a `rounded-*` class, the content is clipped to the rounded corners too.
+
 `ring-*` draws a ring outside the element's bounds, in the color that `ring-{color}` sets. Like a CSS ring, it takes no space, so the element and its neighbors don't move.
 
 `shadow-*`, `inset-shadow-*`, and `inset-ring-*` set `boxshadow` with every layer of the theme's shadow, including its spread, so `shadow-md` draws both of its layers. Their color and opacity classes work too, such as `shadow-red-500/50`, `inset-shadow-red-500`, and `shadow-lg/20`. `drop-shadow-*` sets `shadow`, which follows the element's content, as a CSS `drop-shadow()` filter does.

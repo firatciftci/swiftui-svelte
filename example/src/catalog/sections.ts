@@ -219,6 +219,7 @@ export const modifierGroups: Array<{
       "scrolltransition",
       "parallax",
       "clipshape",
+      "clipped",
       "contentshape",
     ],
   },

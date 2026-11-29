@@ -3971,6 +3971,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `scrolltransition` | `{ opacity?: ScrollRange; scale?: ScrollRange; blur?: ScrollRange; rotation?: ScrollRange; x?: ScrollRange; y?: ScrollRange; brightness?: ScrollRange; axis?: "horizontal" \| "vertical"; animated?: boolean; threshold?: number; }` | Changes the element as it scrolls into and out of view, like SwiftUI's `scrollTransition`. Swift computes each frame, so no JavaScript runs while the user scrolls. Each effect takes `[edge, identity]`: its value when the element sits at the edge of the scroll view, and its value when the element is in view, such as `opacity: [0, 1]`. Pass `[top, identity, bottom]` for different values at the top or leading edge and at the bottom or trailing edge. |
 | `parallax`         | `{ axis?: "horizontal" \| "vertical"; factor: number; }`                                                                                                                                                                             | Moves the element against the scroll by a fraction of the distance it has scrolled from the top or leading edge of its scroll view, like a `visualEffect` offset in SwiftUI. With `factor: 0.2`, the element lags 20% behind the scroll. A negative factor moves it ahead. Swift computes each frame, so no JavaScript runs while the user scrolls.                                                                                                                |
 | `clipshape`        | `ClipShape`                                                                                                                                                                                                                          | Clips the element to a shape: `rectangle`, `circle`, `capsule`, `ellipse`, a corner radius in points, an object with corner radii, or an SVG path as `{ d, viewBox }`.                                                                                                                                                                                                                                                                                             |
+| `clipped`          | `boolean`                                                                                                                                                                                                                            | Clips the element's content to its frame, so a child that's scaled, offset, or larger than the element is cut off at the frame's edges. To clip to another shape, use `clipshape`.                                                                                                                                                                                                                                                                                 |
 | `contentshape`     | `ClipShape`                                                                                                                                                                                                                          | The shape that responds to taps, using the same values as `clipshape`.                                                                                                                                                                                                                                                                                                                                                                                             |
 
 ```svelte
@@ -3979,71 +3980,103 @@ Every element takes these attributes, except the few whose entries say they don'
   let taps = $state(0);
 </script>
 
-<vstack spacing={32} padding>
-  <hstack spacing={32}>
-    <roundedrectangle fill="orange" width={60} height={60} rotation={30} />
-    <roundedrectangle
-      fill="pink"
-      width={60}
-      height={60}
-      rotation={-15}
-      rotationanchor="bottomLeading"
-    />
-    <roundedrectangle
-      fill="purple"
-      width={60}
-      height={60}
-      scale={{ x: 1.2, y: 0.8 }}
-      scaleanchor="bottom"
-    />
-  </hstack>
-  <zstack width={200} height={80} background="quaternarySystemFill" radius={12}>
-    <circleshape
-      fill="teal"
-      width={24}
-      height={24}
-      position={{ x: 40, y: 40 }}
-    />
-    <circleshape fill="teal" width={24} height={24} offset={{ x: 40 }} />
-  </zstack>
-  <imageview
-    name="Logo"
-    fit="fill"
-    width={80}
-    height={80}
-    clipshape="circle"
-    label="swiftui-svelte logo"
-  />
-  <scrollview
-    axes="horizontal"
-    snap="view"
-    indicators={false}
-    safeareapadding={{ horizontal: 16 }}
-  >
-    <hstack spacing={12}>
-      {#each cards as color (color)}
-        <zstack
-          width={160}
-          height={100}
-          background={color}
-          radius={16}
-          scrolltransition={{ opacity: [0.3, 1], scale: [0.85, 1] }}
-        >
-          <txt
-            font="headline"
-            color="white"
-            parallax={{ axis: "horizontal", factor: 0.3 }}>{color}</txt
-          >
-        </zstack>
-      {/each}
+<scrollview>
+  <vstack spacing={32} padding>
+    <hstack spacing={32}>
+      <roundedrectangle fill="orange" width={60} height={60} rotation={30} />
+      <roundedrectangle
+        fill="pink"
+        width={60}
+        height={60}
+        rotation={-15}
+        rotationanchor="bottomLeading"
+      />
+      <roundedrectangle
+        fill="purple"
+        width={60}
+        height={60}
+        scale={{ x: 1.2, y: 0.8 }}
+        scaleanchor="bottom"
+      />
     </hstack>
-  </scrollview>
-  <hstack padding contentshape="rectangle" ontap={() => taps++}>
-    <txt>Tap anywhere in this row</txt>
-    <spacer />
-    <txt>{taps}</txt>
-  </hstack>
-</vstack>
+    <zstack
+      width={200}
+      height={80}
+      background="quaternarySystemFill"
+      radius={12}
+    >
+      <circleshape
+        fill="teal"
+        width={24}
+        height={24}
+        position={{ x: 40, y: 40 }}
+      />
+      <circleshape fill="teal" width={24} height={24} offset={{ x: 40 }} />
+    </zstack>
+    <imageview
+      name="Logo"
+      fit="fill"
+      width={80}
+      height={80}
+      clipshape="circle"
+      label="swiftui-svelte logo"
+    />
+    <hstack spacing={64} padding={{ vertical: 20 }}>
+      <vstack spacing={32}>
+        <zstack
+          width={60}
+          height={60}
+          background="quaternarySystemFill"
+          testid="unclipped-box"
+        >
+          <circleshape fill="orange" width={50} height={50} scale={2} />
+        </zstack>
+        <txt font="caption">Not clipped</txt>
+      </vstack>
+      <vstack spacing={32}>
+        <zstack
+          width={60}
+          height={60}
+          background="quaternarySystemFill"
+          clipped
+          testid="clipped-box"
+        >
+          <circleshape fill="orange" width={50} height={50} scale={2} />
+        </zstack>
+        <txt font="caption">Clipped</txt>
+      </vstack>
+    </hstack>
+    <scrollview
+      axes="horizontal"
+      snap="view"
+      indicators={false}
+      safeareapadding={{ horizontal: 16 }}
+    >
+      <hstack spacing={12}>
+        {#each cards as color (color)}
+          <zstack
+            width={160}
+            height={100}
+            background={color}
+            radius={16}
+            scrolltransition={{ opacity: [0.3, 1], scale: [0.85, 1] }}
+          >
+            <txt
+              font="headline"
+              color="white"
+              parallax={{ axis: "horizontal", factor: 0.3 }}>{color}</txt
+            >
+          </zstack>
+        {/each}
+      </hstack>
+    </scrollview>
+    <hstack padding contentshape="rectangle" ontap={() => taps++}>
+      <txt>Tap anywhere in this row</txt>
+      <spacer />
+      <txt>{taps}</txt>
+    </hstack>
+  </vstack>
+</scrollview>
 ```
 
 ### Animation and transitions

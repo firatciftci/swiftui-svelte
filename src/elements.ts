@@ -1029,6 +1029,8 @@ type Modifiers = {
   zindex?: number;
   /** Clips the element to a shape: `rectangle`, `circle`, `capsule`, `ellipse`, a corner radius in points, an object with corner radii, or an SVG path as `{ d, viewBox }`. */
   clipshape?: ClipShape;
+  /** Clips the element's content to its frame, so a child that's scaled, offset, or larger than the element is cut off at the frame's edges. To clip to another shape, use `clipshape`. */
+  clipped?: boolean;
   /** The shape that responds to taps, using the same values as `clipshape`. */
   contentshape?: ClipShape;
   /** Draws a border in a color, or as `{ color, width }`, where `width` is in points and defaults to 1. */

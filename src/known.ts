@@ -22,6 +22,7 @@ export const modifiers: ReadonlySet<string> = new Set([
   "brightness",
   "cellanchor",
   "class",
+  "clipped",
   "clipshape",
   "color",
   "colorinvert",

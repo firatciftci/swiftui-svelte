@@ -55,7 +55,8 @@ struct ModifierSet: OptionSet, Hashable {
                 "luminancetoalpha",
             ],
             .decorations: [
-                "clipshape", "border", "shadow", "boxshadow", "blur", "contentshape", "ring", "boxsizing", "radius", "cornerstyle",
+                "clipshape", "clipped", "border", "shadow", "boxshadow", "blur", "contentshape", "ring", "boxsizing", "radius",
+                "cornerstyle",
             ],
             .glass: ["glasseffect", "glassid", "glassunion"],
             .transforms: ["offset", "position", "rotation", "rotationanchor", "scale", "scaleanchor"],

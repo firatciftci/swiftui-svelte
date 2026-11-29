@@ -365,7 +365,9 @@ const HANDLERS = new Map<string, Handler>([
   [
     "overflow",
     (_value, _context, raw) => {
-      return raw === "hidden" ? [{ attrs: { clipshape: "rectangle" } }] : null;
+      if (raw === "hidden" || raw === "clip")
+        return [{ attrs: { clipped: true } }];
+      return raw === "visible" ? [{ attrs: { clipped: false } }] : null;
     },
   ],
   [

@@ -265,7 +265,10 @@ struct Decorations: ViewModifier {
         let shadow = Effects.shadow(attributes["shadow"])
         let ring = Effects.ring(attributes["ring"])
         content
-            .clipShape(Unclipped(shape: Effects.shape(attributes["clipshape"])))
+            .clipShape(
+                Unclipped(
+                    shape: Effects.shape(attributes["clipshape"]) ?? (attributes["clipped"]?.isTrue == true ? AnyShape(Rectangle()) : nil))
+            )
             .shadow(color: shadow?.color ?? .clear, radius: shadow?.radius ?? 0, x: shadow?.x ?? 0, y: shadow?.y ?? 0)
             .background {
                 let outer = Effects.boxShadows(attributes["boxshadow"]).filter { !$0.isInset }
