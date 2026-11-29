@@ -158,7 +158,8 @@ describe("router", () => {
 
   afterEach(async () => {
     while (findAll("screen").length > 1 || find("sheet") != null) {
-      if (find("sheet") != null) dispatch(find("sheet"), "dismiss");
+      if (find("sheet") != null)
+        dispatch(find("sheet"), "presentedchange", false);
       else dispatch(find("navstack"), "pop", 0);
       await tick();
     }
@@ -256,7 +257,7 @@ describe("router", () => {
     expect(find("sheet")).toBeDefined();
     expect(text("about")).toBe("About this app");
     expect(text("static-layout")).toBe("Static layout");
-    dispatch(find("sheet"), "dismiss");
+    dispatch(find("sheet"), "presentedchange", false);
     await tick();
     expect(find("sheet")).toBeUndefined();
   });

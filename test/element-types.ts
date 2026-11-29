@@ -5,7 +5,34 @@ export const text: SvelteHTMLElements["txt"] = { balanced: true };
 export const stack: SvelteHTMLElements["vstack"] = { balanced: true };
 export const row: SvelteHTMLElements["hstack"] = {
   css: true,
-  axis: "vertical",
+  direction: "vertical",
 };
 // @ts-expect-error only CSS stacks read css, so it does nothing on a txt
 export const flexText: SvelteHTMLElements["txt"] = { css: true };
+export const anyColorGradient: SvelteHTMLElements["roundedrectangle"] = {
+  fill: "#ff3e00.gradient",
+};
+export const radial: SvelteHTMLElements["circleshape"] = {
+  // @ts-expect-error a radial gradient needs endRadius, because it doesn't scale to the frame
+  fill: { radial: ["red", "blue"] },
+};
+// @ts-expect-error a bare number inside columns is ambiguous; use { fixed: 80 }
+export const bareColumn: SvelteHTMLElements["lazyvgrid"] = { columns: [80] };
+export const columns: SvelteHTMLElements["lazyvgrid"] = {
+  columns: [{ fixed: 80 }, { adaptive: 40 }],
+};
+export const impact: SvelteHTMLElements["txt"] = {
+  // @ts-expect-error the object form of sensoryfeedback is always an impact
+  sensoryfeedback: { type: "impact" },
+};
+// @ts-expect-error shadow takes a radius or an object, so write { color: "red" }
+export const shadowColor: SvelteHTMLElements["txt"] = { shadow: "red" };
+// @ts-expect-error smooth was the same curve as spring
+export const smooth: SvelteHTMLElements["txt"] = { animation: "smooth" };
+export const notAColor: SvelteHTMLElements["colorpicker"] = {
+  // @ts-expect-error a color picker's value is a color
+  value: "notacolor",
+};
+export const pickedColor: SvelteHTMLElements["colorpicker"] = {
+  value: "#FF9500",
+};

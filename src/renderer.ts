@@ -13,6 +13,7 @@ import type { HostEnvironment } from "./web/environment.ts";
 import {
   checkAttribute,
   checkElement,
+  checkEvent,
   checkFont,
   checkValue,
   isMarkup,
@@ -1013,6 +1014,7 @@ const renderer = createRenderer<{
   },
 
   addEventListener(element, type, handler: Handler) {
+    if (isDevelopment) checkEvent(element.name, type, locationOf(element));
     listen(element, type, handler, false);
   },
   removeEventListener(element, type, handler: Handler) {

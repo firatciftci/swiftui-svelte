@@ -7,7 +7,7 @@
   <disclosuregroup
     title="Advanced"
     {expanded}
-    ontoggle={(next) => (expanded = next)}
+    onexpandedchange={(next) => (expanded = next)}
   >
     <toggle checked={logging} onchange={(next) => (logging = next)}>
       Debug logging

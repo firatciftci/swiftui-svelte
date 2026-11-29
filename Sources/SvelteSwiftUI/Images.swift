@@ -281,7 +281,7 @@ struct LabelElement: View {
                 Children(node: icon)
             } else if let symbol = attributes["symbol"]?.string {
                 Image(systemName: symbol)
-            } else if let name = attributes["image"]?.string {
+            } else if let name = attributes["name"]?.string {
                 Image(name)
             }
         }

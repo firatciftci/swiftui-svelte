@@ -7,7 +7,7 @@
   variant="page"
   indexdisplay="visible"
   selection={page}
-  onchange={(value) => (page = value)}
+  onselectionchange={(value) => (page = value)}
   background="indigo"
 >
   {#each pages as title (title)}

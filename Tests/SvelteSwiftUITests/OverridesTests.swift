@@ -11,7 +11,6 @@ struct OverridesTests {
         #expect(Overrides.feedback(.object(["weight": .string("heavy")])) == .impact(weight: .heavy, intensity: 1))
         let soft = Overrides.feedback(.object(["flexibility": .string("soft"), "intensity": .number(2)]))
         #expect(soft == .impact(flexibility: .soft, intensity: 1))
-        #expect(Overrides.feedback(.object(["type": .string("warning")])) == .warning)
         #expect(Overrides.feedback(nil) == nil)
     }
 

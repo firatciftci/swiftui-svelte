@@ -8,29 +8,7 @@ import {
 } from "swiftui-svelte/known";
 import { load } from "../scripts/elements.ts";
 
-const pending = new Set([
-  "camelCase clipshape: topleading",
-  "camelCase clipshape: toptrailing",
-  "camelCase clipshape: bottomleading",
-  "camelCase clipshape: bottomtrailing",
-  "one name: kerning, not tracking",
-  "one name: contentmode, not fit",
-  "one name: viewbox, not viewBox",
-  "one name: labelview image, not name",
-  "pair: sheet presented",
-  "pair: fullscreencover presented",
-  "pair: popover presented",
-  "pair: inspector presented",
-  "pair: alert presented",
-  "pair: confirmationdialog presented",
-  "pair: searchable selectedscope",
-  "pair: tabview selection",
-  "pair: disclosuregroup expanded",
-  "direction: vstack axis",
-  "direction: hstack axis",
-  "direction: lazyvstack axis",
-  "direction: lazyhstack axis",
-]);
+const pending = new Set<string>();
 
 const lowercase = /^(?:bind:)?[a-z][a-z\d]*$/;
 const camelCase = /^[a-z][a-z\d]*(?:[A-Z][a-z\d]*)*$/;

@@ -130,7 +130,7 @@
 
 <searchable
   bind:value={query}
-  bind:selectedscope={filter}
+  bind:scope={filter}
   onpresentedchange={(presented) => {
     if (!presented) filter = "all";
   }}
@@ -157,7 +157,10 @@
 {/if}
 
 {#if confirming}
-  <alert title="Clear finished to-dos?" ondismiss={() => (confirming = false)}>
+  <alert
+    title="Clear finished to-dos?"
+    onpresentedchange={() => (confirming = false)}
+  >
     <txt
       >{finished === 1 ? "1 to-do" : `${finished} to-dos`} will be removed.</txt
     >

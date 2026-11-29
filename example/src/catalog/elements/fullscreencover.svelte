@@ -7,7 +7,7 @@
   <fullscreencover
     dismissible={false}
     presentationbackground="clear"
-    ondismiss={() => (open = false)}
+    onpresentedchange={() => (open = false)}
   >
     <vstack spacing={16} padding>
       <txt font="title2" weight="semibold">A full-screen cover</txt>

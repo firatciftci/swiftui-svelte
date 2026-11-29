@@ -13,9 +13,7 @@ enum LayoutOptions {
     }
 
     private static func gridItem(_ value: JSONValue) -> GridItem {
-        guard case let .object(options) = value else {
-            return GridItem(.fixed(max(value.number ?? 0, 0)))
-        }
+        guard case let .object(options) = value else { return GridItem(.flexible()) }
         let size: GridItem.Size =
             if let fixed = options["fixed"]?.number {
                 .fixed(max(fixed, 0))
@@ -129,7 +127,7 @@ private struct DisclosureControl: View {
             isExpanded: Binding {
                 node.attributes["expanded"]?.isTrue ?? false
             } set: { value in
-                runtime.edit(node, "expanded", to: .bool(value), event: "toggle")
+                runtime.edit(node, "expanded", to: .bool(value), event: "expandedchange")
             }
         ) {
             Children(node: node)
@@ -236,7 +234,7 @@ struct CSSStack: View {
     }
 
     static func isColumn(_ node: Node) -> Bool {
-        switch node.attributes["axis"]?.string {
+        switch node.attributes["direction"]?.string {
         case "vertical": true
         case "horizontal": false
         default: node.name == "vstack"

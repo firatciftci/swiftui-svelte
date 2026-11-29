@@ -2,7 +2,7 @@ import SwiftUI
 
 struct MotionCurve: Equatable {
     enum Kind: String {
-        case `default`, linear, easeIn, easeOut, easeInOut, spring, bouncy, smooth, snappy, timingCurve
+        case `default`, linear, easeIn, easeOut, easeInOut, spring, bouncy, snappy, timingCurve
     }
 
     var kind = Kind.default
@@ -62,7 +62,7 @@ struct MotionCurve: Equatable {
             case .easeIn: .easeIn(duration: duration ?? 0.35)
             case .easeOut: .easeOut(duration: duration ?? 0.35)
             case .easeInOut: .easeInOut(duration: duration ?? 0.35)
-            case .spring, .smooth: .spring(duration: duration ?? 0.5, bounce: bounce ?? 0)
+            case .spring: .spring(duration: duration ?? 0.5, bounce: bounce ?? 0)
             case .bouncy: .spring(duration: duration ?? 0.5, bounce: bounce ?? 0.3)
             case .snappy: .spring(duration: duration ?? 0.5, bounce: bounce ?? 0.15)
             case .timingCurve:

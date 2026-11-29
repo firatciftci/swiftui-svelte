@@ -25,12 +25,7 @@
       maxheight={60}
       background="cyan">Flexible frame</txt
     >
-    <roundedrectangle
-      fill="indigo"
-      aspectratio={16 / 9}
-      contentmode="fit"
-      maxwidth={200}
-    />
+    <roundedrectangle fill="indigo" aspectratio={16 / 9} maxwidth={200} />
     <zstack>
       <circleshape
         fill="red"

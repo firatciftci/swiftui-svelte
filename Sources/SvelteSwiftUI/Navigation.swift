@@ -151,7 +151,7 @@ struct Tabs: View {
         let selection = Binding {
             node.attributes["selection"] ?? tabs.first.map { Self.value(of: $0, in: tabs) } ?? .null
         } set: { value in
-            runtime.edit(node, "selection", to: value, event: "change")
+            runtime.edit(node, "selection", to: value, event: "selectionchange")
         }
         switch node.attributes["variant"]?.string {
         case "page":

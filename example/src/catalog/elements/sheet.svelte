@@ -8,7 +8,7 @@
     detents={["medium", "large"]}
     dragindicator="visible"
     presentationbackground={{ glass: "regular" }}
-    ondismiss={() => (open = false)}
+    onpresentedchange={() => (open = false)}
   >
     <vstack spacing={12} padding>
       <txt font="title2" weight="semibold">A sheet</txt>

@@ -828,7 +828,7 @@ describe("tailwind layout, lengths, and containers", () => {
     ]);
   }, 60_000);
 
-  it("sets the axis of a CSS stack from its display and flex direction", async () => {
+  it("sets the direction of a CSS stack from its display and flex direction", async () => {
     const { table } = await buildClassTable({
       root: process.cwd(),
       css: path.join(dir, "app.css"),
@@ -837,19 +837,19 @@ describe("tailwind layout, lengths, and containers", () => {
     });
     expect(resolveClasses(table, "hstack", "grid gap-1", base).attrs).toEqual({
       css: true,
-      axis: "vertical",
+      direction: "vertical",
       spacing: 4,
     });
     expect(resolveClasses(table, "vstack", "flex", base).attrs).toEqual({
       css: true,
-      axis: "horizontal",
+      direction: "horizontal",
     });
     expect(
       resolveClasses(table, "vstack", "flex flex-col gap-2", base).attrs,
-    ).toEqual({ css: true, axis: "vertical", spacing: 8 });
+    ).toEqual({ css: true, direction: "vertical", spacing: 8 });
     expect(
       resolveClasses(table, "hstack", "flex flex-col", base).attrs,
-    ).toEqual({ css: true, axis: "horizontal" });
+    ).toEqual({ css: true, direction: "horizontal" });
   }, 60_000);
 
   it("sizes with border-box and draws rings and shadows without layout space", async () => {

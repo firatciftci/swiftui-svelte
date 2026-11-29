@@ -27,13 +27,17 @@ struct LayoutTests {
     @Test func readsFixedFlexibleAndAdaptiveItems() {
         let items = LayoutOptions.gridItems(
             .array([
-                .number(44),
+                .object(["fixed": .number(44)]),
                 .object(["fixed": .number(60), "spacing": .number(4), "alignment": .string("leading")]),
                 .object(["adaptive": .number(80), "max": .number(120)]),
                 .object(["min": .number(50)]),
-                .number(-5),
+                .object(["fixed": .number(-5)]),
+                .number(44),
             ]))
-        #expect(items.map(describe) == ["fixed 44.0", "fixed 60.0", "adaptive 80.0 120.0", "flexible 50.0 inf", "fixed 0.0"])
+        #expect(
+            items.map(describe) == [
+                "fixed 44.0", "fixed 60.0", "adaptive 80.0 120.0", "flexible 50.0 inf", "fixed 0.0", "flexible 10.0 inf",
+            ])
         #expect(items[1].spacing == 4)
         #expect(items[1].alignment == .leading)
         #expect(items[0].spacing == nil)
@@ -73,11 +77,11 @@ struct LayoutTests {
     @Test func readsTheAxisOfACSSStack() {
         let row = Node(id: 1, kind: .element, name: "hstack", text: "")
         #expect(!CSSStack.isColumn(row))
-        row.setOwnAttributes(["axis": .string("vertical")])
+        row.setOwnAttributes(["direction": .string("vertical")])
         #expect(CSSStack.isColumn(row))
         let column = Node(id: 2, kind: .element, name: "vstack", text: "")
         #expect(CSSStack.isColumn(column))
-        column.setOwnAttributes(["axis": .string("horizontal")])
+        column.setOwnAttributes(["direction": .string("horizontal")])
         #expect(!CSSStack.isColumn(column))
         let child = Node(id: 3, kind: .element, name: "txt", text: "")
         row.setOwnAttribute("css", .bool(true))

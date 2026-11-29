@@ -129,9 +129,9 @@ private struct Scopes: ViewModifier {
         } else {
             content.searchScopes(
                 Binding {
-                    node.attributes["selectedscope"]?.string ?? scopes[0].value
+                    node.attributes["scope"]?.string ?? scopes[0].value
                 } set: { scope in
-                    runtime.edit(node, "selectedscope", to: .string(scope), event: "scopechange")
+                    runtime.edit(node, "scope", to: .string(scope), event: "scopechange")
                 },
                 activation: Searches.activation(node.attributes["scopeactivation"]?.string)
             ) {

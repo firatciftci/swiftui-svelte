@@ -30,7 +30,7 @@ struct ShapeElement: View {
             draw(
                 SVGShape(
                     path: SVGPathCache.path(attributes["d"]?.string ?? ""),
-                    viewBox: SVGShape.viewBox(attributes["viewbox"]?.string)
+                    viewBox: SVGShape.viewBox(attributes["viewBox"]?.string)
                 ))
         default:
             draw(Rectangle())

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Color, DragEvent } from "swiftui-svelte/elements";
+  import type { Color, DragValue } from "swiftui-svelte/elements";
   import { env } from "swiftui-svelte/env";
   import { withAnimation } from "swiftui-svelte/renderer";
   import type { Position, ToastT, ToastType } from "./types.ts";
@@ -76,7 +76,7 @@
     return isBottom ? Math.max(value, 0) : Math.min(value, 0);
   }
 
-  function onDrag(drag: DragEvent): void {
+  function onDrag(drag: DragValue): void {
     if (drag.phase === "changed") {
       isDragging = true;
       axis ??=

@@ -43,9 +43,9 @@ enum Effects {
 
     private static func shape(_ options: [String: JSONValue]) -> AnyShape? {
         if let data = options["d"]?.string {
-            return AnyShape(SVGShape(path: SVGPathCache.path(data), viewBox: SVGShape.viewBox(options["viewbox"]?.string)))
+            return AnyShape(SVGShape(path: SVGPathCache.path(data), viewBox: SVGShape.viewBox(options["viewBox"]?.string)))
         }
-        let corners = ["topleading", "bottomleading", "bottomtrailing", "toptrailing"].map { max(options[$0]?.number ?? 0, 0) }
+        let corners = ["topLeading", "bottomLeading", "bottomTrailing", "topTrailing"].map { max(options[$0]?.number ?? 0, 0) }
         guard corners.contains(where: { $0 > 0 }) else { return nil }
         return AnyShape(
             UnevenRoundedRectangle(
@@ -105,8 +105,6 @@ enum Effects {
         switch value {
         case let .number(radius):
             return Shadow(color: fallback, radius: max(radius, 0), x: 0, y: 0)
-        case let .string(name):
-            return Palette.color(name).map { Shadow(color: $0, radius: 4, x: 0, y: 0) }
         case let .object(options):
             return Shadow(
                 color: Palette.color(options["color"]?.string) ?? fallback,

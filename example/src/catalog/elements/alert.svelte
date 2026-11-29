@@ -12,7 +12,7 @@
   {/if}
 </vstack>
 {#if open}
-  <alert title="Clear your history?" ondismiss={() => (open = false)}>
+  <alert title="Clear your history?" onpresentedchange={() => (open = false)}>
     <txt>This can't be undone.</txt>
     <btn role="cancel">Cancel</btn>
     <btn role="destructive" onclick={() => (cleared = true)}>Clear</btn>

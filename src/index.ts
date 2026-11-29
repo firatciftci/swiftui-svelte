@@ -1,10 +1,10 @@
 export type {
   AnimationOptions,
   Color,
-  DragEvent,
-  MagnifyEvent,
+  DragValue,
+  MagnifyValue,
   NumberFormat,
-  RotateEvent,
+  RotateValue,
   RowMove,
   ScrollGeometry,
   SearchScope,

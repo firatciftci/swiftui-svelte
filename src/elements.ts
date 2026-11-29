@@ -100,7 +100,7 @@ type GradientStop =
 /** A fill or foreground style: a color, a hierarchical style, a material, a color's gradient, or a gradient object. */
 export type ShapeStyle =
   | Color
-  | `${NamedColor}.gradient`
+  | `${Color}.gradient`
   | "tertiary"
   | "quaternary"
   | "quinary"
@@ -125,8 +125,8 @@ export type ShapeStyle =
       center?: UnitPointName;
       /** The radius in points where the gradient starts. */
       startRadius?: number;
-      /** The radius in points where the gradient ends. */
-      endRadius?: number;
+      /** The radius in points where the gradient ends. Required, because SwiftUI's radial gradients don't scale to the frame. */
+      endRadius: number;
     }
   | {
       /** The stops of an angular gradient, which sweeps around `center`. */
@@ -198,7 +198,6 @@ type Curve =
   | "easeInOut"
   | "spring"
   | "bouncy"
-  | "smooth"
   | "snappy"
   | "timingCurve";
 /** An animation: a curve name, or an object that sets the curve and its timing. `true` uses the default curve, and `false` turns the animation off. */
@@ -259,7 +258,6 @@ type GridItemOptions = {
   alignment?: LayerAlignment;
 };
 type GridItem =
-  | number
   | (GridItemOptions & {
       /** A column or row of this fixed width in points. */
       fixed: number;
@@ -313,10 +311,10 @@ type ScrollOptions = {
   /** Stops the content from scrolling, and keeps it in place. */
   scrolldisabled?: boolean;
   /** Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`. */
-  onscrollphase?: (event: ScrollPhaseEvent) => void;
+  onscrollphase?: (event: ScrollPhaseValue) => void;
 };
 /** The payload of `onscrollphase`: the scroll phase the content is in now. */
-export type ScrollPhaseEvent = {
+export type ScrollPhaseValue = {
   /** The phase: `idle`, `tracking`, `interacting`, `decelerating`, or `animating`. */
   phase: "idle" | "tracking" | "interacting" | "decelerating" | "animating";
 };
@@ -375,7 +373,7 @@ type CSSStack = {
   /** Marks a stack as a CSS grid or flex container, so its children stretch across it as they do in CSS. The grid and flex classes set this. */
   css?: boolean;
   /** The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this. */
-  axis?: "horizontal" | "vertical";
+  direction?: "horizontal" | "vertical";
 };
 type MarginEdge = number | "auto";
 type Margin =
@@ -522,7 +520,7 @@ export type SearchToken =
 export type SearchScope =
   | string
   | {
-      /** The value that `selectedscope` and `onscopechange` use for this scope. */
+      /** The value that `scope` and `onscopechange` use for this scope. */
       value: string;
       /** The text shown on the scope button. Defaults to `value`. */
       title?: string;
@@ -548,9 +546,9 @@ type PresentationOptions = {
     | ShapeStyle
     | "clear"
     | { glass?: "regular" | "clear" };
-  /** Runs when the user dismisses the presentation, so you can update your state. */
-  ondismiss?: () => void;
-  /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind dismiss=false */
+  /** Runs with `false` when the user dismisses the presentation, so you can update your state. */
+  onpresentedchange?: (presented: boolean) => void;
+  /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
   "bind:presented"?: boolean;
 };
 type FieldVariant = "automatic" | "plain" | "roundedBorder";
@@ -571,19 +569,19 @@ type ClipShape =
   | number
   | {
       /** The radius in points of the top leading corner. */
-      topleading?: number;
+      topLeading?: number;
       /** The radius in points of the top trailing corner. */
-      toptrailing?: number;
+      topTrailing?: number;
       /** The radius in points of the bottom leading corner. */
-      bottomleading?: number;
+      bottomLeading?: number;
       /** The radius in points of the bottom trailing corner. */
-      bottomtrailing?: number;
+      bottomTrailing?: number;
     }
   | {
       /** SVG path data for the shape. */
       d: string;
       /** The SVG `viewBox` that the path scales to fit. */
-      viewbox?: string;
+      viewBox?: string;
     };
 type EdgeSet = Edge | "all" | "horizontal" | "vertical";
 type SafeAreaIgnoring =
@@ -629,8 +627,6 @@ type SensoryFeedback =
   | "levelChange"
   | "impact"
   | {
-      /** The feedback type, which is `impact`. */
-      type?: "impact";
       /** The weight of the impact: `light`, `medium`, or `heavy`. */
       weight?: "light" | "medium" | "heavy";
       /** How rigid the impact feels: `rigid`, `solid`, or `soft`. */
@@ -641,14 +637,14 @@ type SensoryFeedback =
 type GesturePoint = { x: number; y: number };
 type GesturePhase = "changed" | "ended";
 /** The payload of `onhover`: the pointer's phase, and its position in points unless the phase is `exit`. */
-export type HoverEvent = {
+export type HoverValue = {
   /** `enter` when the pointer arrives, `move` while it moves over the element, and `exit` when it leaves. */
   phase: "enter" | "move" | "exit";
   /** The pointer's `{ x, y }` in the element's coordinates. */
   location?: GesturePoint;
 };
 /** The payload of `ondrag`: the drag's phase, positions in points, and velocity in points per second. */
-export type DragEvent = {
+export type DragValue = {
   /** `changed` while the finger moves, and `ended` when it lifts. */
   phase: GesturePhase;
   /** The current position of the finger in the element's coordinates. */
@@ -663,7 +659,7 @@ export type DragEvent = {
   predictedEnd: GesturePoint;
 };
 /** The payload of `onmagnify`: the pinch's phase, its magnification, and its velocity. */
-export type MagnifyEvent = {
+export type MagnifyValue = {
   /** `changed` while the pinch continues, and `ended` when the fingers lift. */
   phase: GesturePhase;
   /** The scale of the pinch relative to its start. */
@@ -672,7 +668,7 @@ export type MagnifyEvent = {
   velocity: number;
 };
 /** The payload of `onrotate`: the rotation's phase, its angle, and its velocity. */
-export type RotateEvent = {
+export type RotateValue = {
   /** `changed` while the rotation continues, and `ended` when the fingers lift. */
   phase: GesturePhase;
   /** The angle of the rotation in degrees since it started. */
@@ -760,8 +756,6 @@ type Modifiers = {
   framealignment?: LayerAlignment;
   /** The ratio of width to height that the element keeps. */
   aspectratio?: number;
-  /** Fits the element inside its space (`fit`), or fills the space (`fill`), keeping the aspect ratio. */
-  contentmode?: "fit" | "fill";
   /** Keeps the element at its ideal size instead of letting its parent shrink it: `true` for both axes, or `horizontal` or `vertical`. */
   fixedsize?: boolean | "horizontal" | "vertical";
   /** The priority the element has when its parent doesn't have room for every child. Higher values keep their size first. */
@@ -782,7 +776,7 @@ type Modifiers = {
   scaleanchor?: UnitPointName;
   /** The stacking order of the element among its siblings. Higher values draw in front. */
   zindex?: number;
-  /** Clips the element to a shape: `rectangle`, `circle`, `capsule`, `ellipse`, a corner radius in points, an object with corner radii, or an SVG path as `{ d, viewbox }`. */
+  /** Clips the element to a shape: `rectangle`, `circle`, `capsule`, `ellipse`, a corner radius in points, an object with corner radii, or an SVG path as `{ d, viewBox }`. */
   clipshape?: ClipShape;
   /** The shape that responds to taps, using the same values as `clipshape`. */
   contentshape?: ClipShape;
@@ -794,7 +788,6 @@ type Modifiers = {
   shadow?:
     | false
     | number
-    | Color
     | {
         /** The color of the shadow. */
         color?: Color;
@@ -892,11 +885,11 @@ type Modifiers = {
   /** How long the user must hold a finger down, in milliseconds, before `onlongpress` runs. Defaults to 500. */
   longpressduration?: number;
   /** Runs as the user drags the element, with the drag's phase, position, and velocity. */
-  ondrag?: (drag: DragEvent) => void;
+  ondrag?: (drag: DragValue) => void;
   /** The distance in points the finger must move before a drag starts. Defaults to 10. */
   dragdistance?: number;
   /** Runs as the pointer moves over the element: `enter` when it arrives, `move` as it moves, and `exit` when it leaves. `location` is the pointer's `{ x, y }` in points, and it's missing on `exit`. */
-  onhover?: (event: HoverEvent) => void;
+  onhover?: (event: HoverValue) => void;
   /** Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other. */
   namespace?: boolean;
   /** Matches this element with the element that has the same `matchedid` in the same namespace, so the two animate between their positions when one replaces the other. */
@@ -906,9 +899,9 @@ type Modifiers = {
   /** The share of the element that must be on screen to count as visible, from 0 to 1. Defaults to 0, which counts any part of the element. */
   visibilitythreshold?: number;
   /** Runs during a pinch gesture, with the pinch's phase, magnification, and velocity. */
-  onmagnify?: (magnify: MagnifyEvent) => void;
+  onmagnify?: (magnify: MagnifyValue) => void;
   /** Runs during a two-finger rotation, with the rotation's phase, angle, and velocity. */
-  onrotate?: (rotate: RotateEvent) => void;
+  onrotate?: (rotate: RotateValue) => void;
   /** Runs when SwiftUI shows the element, such as when a list row scrolls into view. */
   onappear?: () => void;
   /** Runs when SwiftUI hides the element. */
@@ -1035,9 +1028,9 @@ declare module "svelte/elements" {
       presentationbackground?: PresentationOptions["presentationbackground"];
       /** Whether the user can dismiss the cover. */
       dismissible?: boolean;
-      /** Runs when the cover is dismissed, so you can update your state. */
-      ondismiss?: () => void;
-      /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind dismiss=false */
+      /** Runs with `false` when the cover is dismissed, so you can update your state. */
+      onpresentedchange?: (presented: boolean) => void;
+      /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
       "bind:presented"?: boolean;
     };
     /** A `.popover` anchored to the element it's inside, such as a `btn`. */
@@ -1063,9 +1056,9 @@ declare module "svelte/elements" {
     alert: {
       /** The title of the alert. */
       title: string;
-      /** Runs when the alert is dismissed, so you can update your state. */
-      ondismiss?: () => void;
-      /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind dismiss=false */
+      /** Runs with `false` when the alert is dismissed, so you can update your state. */
+      onpresentedchange?: (presented: boolean) => void;
+      /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
       "bind:presented"?: boolean;
     };
     /** A `.confirmationDialog` anchored to the element it's inside, with `btn` children as its actions. */
@@ -1074,9 +1067,9 @@ declare module "svelte/elements" {
       title: string;
       /** Shows or hides the title: `automatic`, `visible`, or `hidden`, or a boolean. */
       titlevisibility?: BarVisibility;
-      /** Runs when the dialog is dismissed, so you can update your state. */
-      ondismiss?: () => void;
-      /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind dismiss=false */
+      /** Runs with `false` when the dialog is dismissed, so you can update your state. */
+      onpresentedchange?: (presented: boolean) => void;
+      /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
       "bind:presented"?: boolean;
     };
     /** A `.searchable` search field, added to the navigation bar of the nearest screen. */
@@ -1112,11 +1105,11 @@ declare module "svelte/elements" {
       /** The scope buttons shown below the search field. */
       scopes?: Array<SearchScope>;
       /** The `value` of the selected scope. */
-      selectedscope?: string;
+      scope?: string;
       /** Runs when the user picks a scope, with the scope's value. */
       onscopechange?: (scope: string) => void;
-      /** Keeps your state in sync with `selectedscope`, in both directions. @bind scopechange */
-      "bind:selectedscope"?: string;
+      /** Keeps your state in sync with `scope`, in both directions. @bind scopechange */
+      "bind:scope"?: string;
       /** When the scope buttons appear: `automatic`, `onTextEntry`, or `onSearchPresentation`. */
       scopeactivation?: "automatic" | "onTextEntry" | "onSearchPresentation";
       /** On iOS 26 and later, `always` collapses the search field into a toolbar button. Defaults to `automatic`, which lets the system decide. */
@@ -1139,8 +1132,8 @@ declare module "svelte/elements" {
       /** The `value` of the selected tab. Without it, the first tab is selected. */
       selection?: string | number;
       /** Runs when the user switches tabs, with the `value` of the new tab. */
-      onchange?: (selection: string | number) => void;
-      /** Keeps your state in sync with `selection`, in both directions. @bind change */
+      onselectionchange?: (selection: string | number) => void;
+      /** Keeps your state in sync with `selection`, in both directions. @bind selectionchange */
       "bind:selection"?: string | number;
       /** The tab view style: `automatic`, `page`, `sidebarAdaptable`, or `tabBarOnly`. */
       variant?: "automatic" | "page" | "sidebarAdaptable" | "tabBarOnly";
@@ -1160,7 +1153,7 @@ declare module "svelte/elements" {
       title: string;
       /** The SF Symbol name for the tab's icon. @platform ios */
       symbol?: string;
-      /** The value that `selection` and `onchange` use for this tab. Without it, the tab's position, starting at 0, is used. */
+      /** The value that `selection` and `onselectionchange` use for this tab. Without it, the tab's position, starting at 0, is used. */
       value?: string | number;
       /** A number or a short label shown on the tab. `0` or an empty string hides it. */
       badge?: string | number;
@@ -1242,7 +1235,7 @@ declare module "svelte/elements" {
       /** SVG path data for the shape. Every path command is supported, including arcs. */
       d: string;
       /** The SVG `viewBox`, such as `0 0 24 24`. With it, the path scales to fit the frame. Without it, the path is drawn at its own coordinates. */
-      viewbox?: string;
+      viewBox?: string;
     };
     /** A `LazyVStack`: a vertical stack that creates its children as they scroll into view. */
     lazyvstack: Modifiers &
@@ -1326,8 +1319,8 @@ declare module "svelte/elements" {
       /** Whether the group is expanded. */
       expanded?: boolean;
       /** Runs when the user expands or collapses the group, with the new `expanded` value. */
-      ontoggle?: (expanded: boolean) => void;
-      /** Keeps your state in sync with `expanded`, in both directions. @bind toggle */
+      onexpandedchange?: (expanded: boolean) => void;
+      /** Keeps your state in sync with `expanded`, in both directions. @bind expandedchange */
       "bind:expanded"?: boolean;
     };
     /** A `ScrollView`: scrolls its children, vertically by default. */
@@ -1385,8 +1378,6 @@ declare module "svelte/elements" {
       markdown?: boolean | string;
       /** How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. */
       whitespace?: "normal" | "pre-line" | "pre";
-      /** Adjusts the space between letters, in points. */
-      kerning?: number;
       /** Adjusts the tracking of the text, which is the space between letters, in points. */
       tracking?: number;
       /** Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. */
@@ -1441,7 +1432,7 @@ declare module "svelte/elements" {
       /** The SF Symbol name for the icon. @platform ios */
       symbol?: string;
       /** The name of an asset-catalog image for the icon. */
-      image?: string;
+      name?: string;
       /** What the label shows: `automatic`, `titleOnly`, `iconOnly`, or `titleAndIcon`. */
       variant?: "automatic" | "titleOnly" | "iconOnly" | "titleAndIcon";
     };
@@ -1729,7 +1720,7 @@ declare module "svelte/elements" {
     /** A `ColorPicker`: lets the user pick a color. */
     colorpicker: Modifiers & {
       /** The starting color, as any color value. Defaults to black. */
-      value?: string;
+      value?: Color;
       /** Whether the user can change the opacity. Defaults to `true`. */
       supportsopacity?: boolean;
       /** Runs when the user picks a color, with a hex string such as `#FF9500`, or `#FF950080` when the color is partly transparent. */

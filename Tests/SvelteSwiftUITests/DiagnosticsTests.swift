@@ -95,6 +95,26 @@ struct DiagnosticsTests {
         try await eventually { runtime.diagnostics == expected }
     }
 
+    @MainActor @Test func checksTheColorOfAColorPickerButNotOtherValues() async throws {
+        let picker = try runtime(
+            mountScript.replacingOccurrences(of: #""txt""#, with: #""colorpicker""#) + """
+                attr(2, "value", "#FF9500");
+                attr(2, "value", "notacolor");
+                """)
+        let expected = [
+            Diagnostic(
+                element: "colorpicker", attribute: "value", value: "notacolor",
+                message:
+                    "<colorpicker> value=\"notacolor\" isn't a color or style, so it has no effect. Use a color name such as \"blue\", a system color such as \"systemGray4\", or a CSS color such as \"#3366ff\" or \"rgb(51 102 255)\"."
+            )
+        ]
+        try await eventually { picker.diagnostics == expected }
+        let field = try runtime(
+            mountScript.replacingOccurrences(of: #""txt""#, with: #""textfield""#) + #"attr(2, "value", "notacolor");"#)
+        field.settle()
+        #expect(field.diagnostics.isEmpty)
+    }
+
     @MainActor @Test func collectsTheRuntimesDiagnosticsForTheCurrentBundle() async throws {
         let duplicate = NativeModule("clipboard") {}
         let runtime = try runtime(

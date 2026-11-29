@@ -107,7 +107,7 @@
 </navstack>
 
 {#if cover != null}
-  <fullscreencover ondismiss={() => (cover = null)}>
+  <fullscreencover onpresentedchange={() => (cover = null)}>
     <vstack spacing={0}>
       <cover.component />
       <btn

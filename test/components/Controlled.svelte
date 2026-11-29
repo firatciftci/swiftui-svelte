@@ -20,7 +20,7 @@
 />
 <toggle testid="locked" checked={locked} onchange={() => {}} />
 <toggle testid="free" checked={free} onchange={(value) => (free = value)} />
-<tabview testid="pinned" selection="first" onchange={() => {}}>
+<tabview testid="pinned" selection="first" onselectionchange={() => {}}>
   <tab title="First" value="first" />
   <tab title="Second" value="second" />
 </tabview>
@@ -43,7 +43,7 @@
     tokens={["Fruit"]}
     ontokenschange={() => {}}
     scopes={["all", "recent"]}
-    selectedscope="all"
+    scope="all"
     onscopechange={() => {}}
   />
 </vstack>

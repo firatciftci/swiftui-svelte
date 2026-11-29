@@ -77,6 +77,52 @@ export function checkElement(name: string, location?: string): void {
   );
 }
 
+const renamed: Readonly<Record<string, string>> = {
+  "* kerning": "tracking",
+  "* viewbox": "viewBox",
+  "* ondismiss": "onpresentedchange",
+  "labelview image": "name",
+  "vstack axis": "direction",
+  "hstack axis": "direction",
+  "lazyvstack axis": "direction",
+  "lazyhstack axis": "direction",
+  "disclosuregroup ontoggle": "onexpandedchange",
+  "tabview onchange": "onselectionchange",
+  "searchable selectedscope": "scope",
+};
+
+function renaming(element: string, name: string): string | undefined {
+  const replacement =
+    renamed[`${element} ${name}`] ?? renamed[`* ${name}`] ?? "";
+  const own = elements[element] ?? [];
+  return modifiers.has(replacement) || own.includes(replacement)
+    ? replacement
+    : undefined;
+}
+
+function wasRenamed(
+  element: string,
+  name: string,
+  location: string | undefined,
+): boolean {
+  const replacement = renaming(element, name);
+  if (replacement == null) return false;
+  warnOnce(
+    `<${element}> ${name}`,
+    `<${element}> doesn't have an attribute named "${name}". It was renamed to "${replacement}".`,
+    { element, attribute: name, location },
+  );
+  return true;
+}
+
+export function checkEvent(
+  element: string,
+  type: string,
+  location?: string,
+): void {
+  wasRenamed(element, `on${type}`, location);
+}
+
 export function checkAttribute(
   element: string,
   name: string,
@@ -91,7 +137,13 @@ export function checkAttribute(
     return;
   }
   const own = elements[element];
-  if (own == null || modifiers.has(name) || own.includes(name)) return;
+  if (
+    own == null ||
+    modifiers.has(name) ||
+    own.includes(name) ||
+    wasRenamed(element, name, location)
+  )
+    return;
   const suggestion = closest(
     name,
     [...modifiers, ...own],

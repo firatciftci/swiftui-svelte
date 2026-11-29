@@ -32,7 +32,7 @@
 
 {#snippet sheet()}
   {#if router.sheet != null}
-    <sheet ondismiss={() => router.dismiss()}>
+    <sheet onpresentedchange={() => router.dismiss()}>
       <navstack>
         <screen
           title={router.sheet.screen.title}

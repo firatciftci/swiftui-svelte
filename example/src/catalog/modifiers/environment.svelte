@@ -45,7 +45,7 @@
   </vstack>
 </scrollview>
 {#if darkSheet}
-  <sheet detents={["medium"]} ondismiss={() => (darkSheet = false)}>
+  <sheet detents={["medium"]} onpresentedchange={() => (darkSheet = false)}>
     <txt preferredcolorscheme="dark">This sheet asks for dark mode.</txt>
   </sheet>
 {/if}

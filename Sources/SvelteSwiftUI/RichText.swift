@@ -52,7 +52,6 @@ struct Span {
     var isMonospacedDigit = false
     var baselineOffset: Double?
     var isStruckThrough = false
-    var kerning: Double?
     var tracking: Double?
     var link: URL?
     var language: String?
@@ -64,7 +63,6 @@ struct Span {
         fontFallbacks = inherited.fontFallbacks
         size = inherited.size
         design = inherited.design
-        kerning = attributes["kerning"]?.number
         tracking = attributes["tracking"]?.number
         language = attributes["lang"]?.string
         apply(decorations: attributes)
@@ -91,7 +89,6 @@ struct Span {
         span.weight = Styles.weight(attributes["weight"]?.string) ?? weight
         span.color = Palette.color(attributes["color"]?.string) ?? color
         span.background = Palette.color(attributes["background"]?.string) ?? background
-        span.kerning = attributes["kerning"]?.number ?? kerning
         span.tracking = attributes["tracking"]?.number ?? tracking
         span.language = attributes["lang"]?.string ?? span.language
         span.apply(decorations: attributes)
@@ -145,7 +142,6 @@ struct Span {
         if isUnderlined { container.swiftUI.underlineStyle = Text.LineStyle(pattern: underlinePattern ?? .solid, color: underlineColor) }
         if let baselineOffset { container.baselineOffset = baselineOffset }
         if isStruckThrough { container.swiftUI.strikethroughStyle = .single }
-        if let kerning { container.swiftUI.kern = kerning }
         if let tracking { container.swiftUI.tracking = tracking }
         if let link { container.link = link }
         if let language, !language.isEmpty { container.languageIdentifier = language }
@@ -240,7 +236,7 @@ struct BalancedLayout: Layout {
 
 extension Styles {
     private static let spanAttributes = [
-        "kerning", "tracking", "italic", "underline", "underlinestyle", "underlinecolor", "monospaceddigit", "baselineoffset",
+        "tracking", "italic", "underline", "underlinestyle", "underlinecolor", "monospaceddigit", "baselineoffset",
         "strikethrough", "href",
     ]
 

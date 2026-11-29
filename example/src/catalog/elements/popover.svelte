@@ -8,7 +8,7 @@
     <popover
       adaptation="popover"
       arrowedge="top"
-      ondismiss={() => (open = false)}
+      onpresentedchange={() => (open = false)}
     >
       <txt padding width={240}
         >Popovers point at the button that opens them.</txt

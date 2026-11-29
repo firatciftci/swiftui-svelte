@@ -690,9 +690,9 @@ A ShapeStyle is one of:
 - A hierarchical style: `tertiary`, `quaternary`, or `quinary`.
 - A material: `ultraThinMaterial`, `thinMaterial`, `regularMaterial`, `thickMaterial`, `ultraThickMaterial`, or `bar`.
 - A gradient object of one of these kinds: `{ linear, start, end }`, `{ radial, center, startRadius, endRadius }`, or `{ angular, center, startAngle, endAngle }`. Each gradient also carries its color stops, in the form that `src/elements.ts` defines. A stop is a color, or a color with a location.
-- A named color with a `.gradient` suffix, which the iOS host also accepts.
+- Any color with a `.gradient` suffix, such as `blue.gradient` or `#3366ff.gradient`.
 
-Defaults that the TypeScript types do not show: a radial gradient's start radius is `0` and its end radius is `100`; an angular gradient runs from `0` to `360` degrees; a single stop sits at location `0`; a linear gradient with no start and end runs from top to bottom.
+Defaults that the TypeScript types do not show: a radial gradient's start radius is `0`, and the host uses an end radius of `100` when a message leaves it out, though the types require one; an angular gradient runs from `0` to `360` degrees; a single stop sits at location `0`; a linear gradient runs from top to bottom when start and end are left out.
 
 If a ShapeStyle is not recognized, the host must render the element without that style, and it must report the value as unsupported (Section 9.5). It must not substitute a default color without a report.
 

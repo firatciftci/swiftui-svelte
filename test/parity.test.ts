@@ -90,7 +90,8 @@ describe("the element schema and the Swift host", () => {
     );
     expect(
       captures(styles, /"([a-z]+)"/g).toSorted((a, b) => a.localeCompare(b)),
-    ).toEqual(colorAttributes());
+    ).toEqual(colorAttributes().filter((name) => name !== "value"));
+    expect(checks).toContain('name == "value" && node.name == "colorpicker"');
   });
 
   it("groups only typed modifiers", () => {

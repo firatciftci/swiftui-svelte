@@ -49,9 +49,11 @@ describe("bind: on elements", () => {
       edit(byTestId("date"), "change", "value", new Date(86_400_000)),
     );
     await update(() =>
-      edit(byTestId("tabs"), "change", "selection", "settings"),
+      edit(byTestId("tabs"), "selectionchange", "selection", "settings"),
     );
-    await update(() => edit(byTestId("more"), "toggle", "expanded", true));
+    await update(() =>
+      edit(byTestId("more"), "expandedchange", "expanded", true),
+    );
     await update(() => edit(byTestId("password"), "input", "value", "hunter2"));
     await update(() => edit(byTestId("notes"), "input", "value", "Line\nTwo"));
     await update(() => edit(byTestId("price"), "input", "value", 12.25));
@@ -72,7 +74,7 @@ describe("bind: on elements", () => {
     await update(() => edit(search, "input", "value", "app"));
     await update(() => edit(search, "presentedchange", "presented", true));
     await update(() => edit(search, "tokenschange", "tokens", []));
-    await update(() => edit(search, "scopechange", "selectedscope", "recent"));
+    await update(() => edit(search, "scopechange", "scope", "recent"));
     await update(() => dispatch(search, "submit"));
     expect(state()).toMatchObject({
       query: "app",
@@ -121,7 +123,7 @@ describe("bind: on elements", () => {
     expect(search?.attributes.get("tokens")).toEqual([
       { id: 1, label: "Fruit" },
     ]);
-    expect(search?.attributes.get("selectedscope")).toBe("all");
+    expect(search?.attributes.get("scope")).toBe("all");
     expect(search?.attributes.get("scopes")).toEqual([
       "all",
       { value: "recent", title: "Recent" },
@@ -186,7 +188,7 @@ describe("bind: on elements", () => {
       ideal: 300,
     });
     for (const name of names)
-      await update(() => dispatch(find(name), "dismiss"));
+      await update(() => dispatch(find(name), "presentedchange", false));
     for (const name of names) expect(find(name)).toBeUndefined();
     expect(state()).toMatchObject({
       isSheetPresented: false,

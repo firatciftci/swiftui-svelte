@@ -54,7 +54,10 @@ A form in swiftui-svelte is a `formview`, the grouped look of the Settings app, 
       </sectionview>
     </formview>
     {#if submitted}
-      <alert title="Welcome, {name}!" ondismiss={() => (submitted = false)}>
+      <alert
+        title="Welcome, {name}!"
+        onpresentedchange={() => (submitted = false)}
+      >
         <btn role="cancel">OK</btn>
       </alert>
     {/if}

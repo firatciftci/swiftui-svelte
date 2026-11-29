@@ -79,7 +79,7 @@
     bind:value={query}
     bind:presented={isSearching}
     bind:tokens
-    bind:selectedscope={scope}
+    bind:scope
     scopes={["all", { value: "recent", title: "Recent" }]}
     onsubmit={() => searches++}
   >

@@ -10,7 +10,7 @@
       <confirmationdialog
         title="Change the photo"
         titlevisibility="visible"
-        ondismiss={() => (open = false)}
+        onpresentedchange={() => (open = false)}
       >
         <btn onclick={() => (source = "the camera")}>Take a photo</btn>
         <btn onclick={() => (source = "the library")}

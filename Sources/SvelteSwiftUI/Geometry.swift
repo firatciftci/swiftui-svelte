@@ -80,15 +80,9 @@ struct Framing: ViewModifier {
             isBounded: isBounded
         )
         let ratio = attributes["aspectratio"]?.number.flatMap { $0 > 0 ? CGFloat($0) : nil }
-        let mode: ContentMode? =
-            switch attributes["contentmode"]?.string {
-            case "fill": .fill
-            case "fit": .fit
-            default: ratio == nil ? nil : .fit
-            }
         content
             .ifLet(attributes["linebox"]?.number) { view, height in LineBoxLayout(height: CGFloat(max(height, 0))) { view } }
-            .ifLet(mode) { $0.aspectRatio(ratio, contentMode: $1) }
+            .ifLet(ratio) { $0.aspectRatio($1, contentMode: .fit) }
             .modifier(frame)
             .padding(padding)
             .padding(border)

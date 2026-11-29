@@ -124,14 +124,14 @@ A `NavigationSplitView`: a sidebar, content, and detail layout that collapses in
 
 A `TabView` that shows the `tab` whose `value` matches `selection`.
 
-| Attribute        | Type                                                          | Description                                                                                                             |
-| ---------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `selection`      | `string \| number`                                            | The `value` of the selected tab. Without it, the first tab is selected.                                                 |
-| `onchange`       | `(selection: string \| number) => void`                       | Runs when the user switches tabs, with the `value` of the new tab.                                                      |
-| `bind:selection` | `string \| number`                                            | Keeps your state in sync with `selection`, in both directions.                                                          |
-| `variant`        | `"automatic" \| "page" \| "sidebarAdaptable" \| "tabBarOnly"` | The tab view style: `automatic`, `page`, `sidebarAdaptable`, or `tabBarOnly`.                                           |
-| `indexdisplay`   | `BarVisibility`                                               | Shows page dots below the tabs when `variant` is `page`: `automatic`, `visible`, or `hidden`, or a boolean.             |
-| `minimize`       | `"automatic" \| "never" \| "onScrollDown" \| "onScrollUp"`    | On iOS 26 and later, shrinks the tab bar while the user scrolls: `automatic`, `never`, `onScrollDown`, or `onScrollUp`. |
+| Attribute           | Type                                                          | Description                                                                                                             |
+| ------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `selection`         | `string \| number`                                            | The `value` of the selected tab. Without it, the first tab is selected.                                                 |
+| `onselectionchange` | `(selection: string \| number) => void`                       | Runs when the user switches tabs, with the `value` of the new tab.                                                      |
+| `bind:selection`    | `string \| number`                                            | Keeps your state in sync with `selection`, in both directions.                                                          |
+| `variant`           | `"automatic" \| "page" \| "sidebarAdaptable" \| "tabBarOnly"` | The tab view style: `automatic`, `page`, `sidebarAdaptable`, or `tabBarOnly`.                                           |
+| `indexdisplay`      | `BarVisibility`                                               | Shows page dots below the tabs when `variant` is `page`: `automatic`, `visible`, or `hidden`, or a boolean.             |
+| `minimize`          | `"automatic" \| "never" \| "onScrollDown" \| "onScrollUp"`    | On iOS 26 and later, shrinks the tab bar while the user scrolls: `automatic`, `never`, `onScrollDown`, or `onScrollUp`. |
 
 ```svelte
 <script lang="ts">
@@ -143,7 +143,7 @@ A `TabView` that shows the `tab` whose `value` matches `selection`.
   variant="page"
   indexdisplay="visible"
   selection={page}
-  onchange={(value) => (page = value)}
+  onselectionchange={(value) => (page = value)}
   background="indigo"
 >
   {#each pages as title (title)}
@@ -158,13 +158,13 @@ A `TabView` that shows the `tab` whose `value` matches `selection`.
 
 A `Tab` that appears in the nearest `tabview`.
 
-| Attribute | Type               | Description                                                                                                         |
-| --------- | ------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| `title`   | `string`           | The title of the tab.                                                                                               |
-| `symbol`  | `string`           | The SF Symbol name for the tab's icon. _iOS-specific._                                                              |
-| `value`   | `string \| number` | The value that `selection` and `onchange` use for this tab. Without it, the tab's position, starting at 0, is used. |
-| `badge`   | `string \| number` | A number or a short label shown on the tab. `0` or an empty string hides it.                                        |
-| `role`    | `"search"`         | `search` makes this the search tab, which iOS 26 sets apart at the end of the tab bar.                              |
+| Attribute | Type               | Description                                                                                                                  |
+| --------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `title`   | `string`           | The title of the tab.                                                                                                        |
+| `symbol`  | `string`           | The SF Symbol name for the tab's icon. _iOS-specific._                                                                       |
+| `value`   | `string \| number` | The value that `selection` and `onselectionchange` use for this tab. Without it, the tab's position, starting at 0, is used. |
+| `badge`   | `string \| number` | A number or a short label shown on the tab. `0` or an empty string hides it.                                                 |
+| `role`    | `"search"`         | `search` makes this the search tab, which iOS 26 sets apart at the end of the tab bar.                                       |
 
 ```svelte
 <script lang="ts">
@@ -278,28 +278,28 @@ This element doesn't take modifiers.
 
 A `.searchable` search field, added to the navigation bar of the nearest screen.
 
-| Attribute            | Type                                                             | Description                                                                                                                                         |
-| -------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`              | `string`                                                         | The text in the search field.                                                                                                                       |
-| `oninput`            | `(value: string) => void`                                        | Runs with the new text on each change.                                                                                                              |
-| `bind:value`         | `string`                                                         | Keeps your state in sync with `value`, in both directions.                                                                                          |
-| `onsubmit`           | `() => void`                                                     | Runs when the user presses Search or picks a suggestion.                                                                                            |
-| `prompt`             | `string`                                                         | The placeholder text of the search field.                                                                                                           |
-| `placement`          | `"automatic" \| "toolbar" \| "sidebar" \| "navigationBarDrawer"` | Where the search field appears: `automatic`, `toolbar`, `sidebar`, or `navigationBarDrawer`.                                                        |
-| `drawer`             | `"automatic" \| "always"`                                        | In the `navigationBarDrawer` placement, `always` keeps the field showing on iOS 26 and later. `automatic` lets it hide until the user scrolls down. |
-| `presented`          | `boolean`                                                        | Whether the user is searching, such as after tapping the field.                                                                                     |
-| `onpresentedchange`  | `(presented: boolean) => void`                                   | Runs when the user starts or cancels a search, with the new `presented` value.                                                                      |
-| `bind:presented`     | `boolean`                                                        | Keeps your state in sync with `presented`, in both directions.                                                                                      |
-| `tokens`             | `Array<SearchToken>`                                             | The tokens in the search field.                                                                                                                     |
-| `ontokenschange`     | `(tokens: Array<SearchToken>) => void`                           | Runs when the user adds or removes a token, with the new list of tokens.                                                                            |
-| `bind:tokens`        | `Array<SearchToken>`                                             | Keeps your state in sync with `tokens`, in both directions.                                                                                         |
-| `suggestedtokens`    | `Array<SearchToken>`                                             | Tokens the user can add, shown as suggestions.                                                                                                      |
-| `scopes`             | `Array<SearchScope>`                                             | The scope buttons shown below the search field.                                                                                                     |
-| `selectedscope`      | `string`                                                         | The `value` of the selected scope.                                                                                                                  |
-| `onscopechange`      | `(scope: string) => void`                                        | Runs when the user picks a scope, with the scope's value.                                                                                           |
-| `bind:selectedscope` | `string`                                                         | Keeps your state in sync with `selectedscope`, in both directions.                                                                                  |
-| `scopeactivation`    | `"automatic" \| "onTextEntry" \| "onSearchPresentation"`         | When the scope buttons appear: `automatic`, `onTextEntry`, or `onSearchPresentation`.                                                               |
-| `minimize`           | `"automatic" \| "always"`                                        | On iOS 26 and later, `always` collapses the search field into a toolbar button. Defaults to `automatic`, which lets the system decide.              |
+| Attribute           | Type                                                             | Description                                                                                                                                         |
+| ------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`             | `string`                                                         | The text in the search field.                                                                                                                       |
+| `oninput`           | `(value: string) => void`                                        | Runs with the new text on each change.                                                                                                              |
+| `bind:value`        | `string`                                                         | Keeps your state in sync with `value`, in both directions.                                                                                          |
+| `onsubmit`          | `() => void`                                                     | Runs when the user presses Search or picks a suggestion.                                                                                            |
+| `prompt`            | `string`                                                         | The placeholder text of the search field.                                                                                                           |
+| `placement`         | `"automatic" \| "toolbar" \| "sidebar" \| "navigationBarDrawer"` | Where the search field appears: `automatic`, `toolbar`, `sidebar`, or `navigationBarDrawer`.                                                        |
+| `drawer`            | `"automatic" \| "always"`                                        | In the `navigationBarDrawer` placement, `always` keeps the field showing on iOS 26 and later. `automatic` lets it hide until the user scrolls down. |
+| `presented`         | `boolean`                                                        | Whether the user is searching, such as after tapping the field.                                                                                     |
+| `onpresentedchange` | `(presented: boolean) => void`                                   | Runs when the user starts or cancels a search, with the new `presented` value.                                                                      |
+| `bind:presented`    | `boolean`                                                        | Keeps your state in sync with `presented`, in both directions.                                                                                      |
+| `tokens`            | `Array<SearchToken>`                                             | The tokens in the search field.                                                                                                                     |
+| `ontokenschange`    | `(tokens: Array<SearchToken>) => void`                           | Runs when the user adds or removes a token, with the new list of tokens.                                                                            |
+| `bind:tokens`       | `Array<SearchToken>`                                             | Keeps your state in sync with `tokens`, in both directions.                                                                                         |
+| `suggestedtokens`   | `Array<SearchToken>`                                             | Tokens the user can add, shown as suggestions.                                                                                                      |
+| `scopes`            | `Array<SearchScope>`                                             | The scope buttons shown below the search field.                                                                                                     |
+| `scope`             | `string`                                                         | The `value` of the selected scope.                                                                                                                  |
+| `onscopechange`     | `(scope: string) => void`                                        | Runs when the user picks a scope, with the scope's value.                                                                                           |
+| `bind:scope`        | `string`                                                         | Keeps your state in sync with `scope`, in both directions.                                                                                          |
+| `scopeactivation`   | `"automatic" \| "onTextEntry" \| "onSearchPresentation"`         | When the scope buttons appear: `automatic`, `onTextEntry`, or `onSearchPresentation`.                                                               |
+| `minimize`          | `"automatic" \| "always"`                                        | On iOS 26 and later, `always` collapses the search field into a toolbar button. Defaults to `automatic`, which lets the system decide.              |
 
 This element doesn't take modifiers.
 
@@ -343,7 +343,7 @@ A `.sheet` presented from the nearest screen, tab, or presentation for as long a
 | `backgroundinteraction`  | `boolean \| "automatic" \| "enabled" \| "disabled" \| Detent` | Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height.                                                     |
 | `cornerradius`           | `number`                                                      | The corner radius of the presentation in points.                                                                                                                                                                |
 | `presentationbackground` | `ShapeStyle \| "clear" \| { glass?: "regular" \| "clear"; }`  | The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that). _iOS-specific._ |
-| `ondismiss`              | `() => void`                                                  | Runs when the user dismisses the presentation, so you can update your state.                                                                                                                                    |
+| `onpresentedchange`      | `(presented: boolean) => void`                                | Runs with `false` when the user dismisses the presentation, so you can update your state.                                                                                                                       |
 | `bind:presented`         | `boolean`                                                     | Presents the element while the bound value is true, and sets the value to false when the user dismisses it.                                                                                                     |
 
 ```svelte
@@ -357,7 +357,7 @@ A `.sheet` presented from the nearest screen, tab, or presentation for as long a
     detents={["medium", "large"]}
     dragindicator="visible"
     presentationbackground={{ glass: "regular" }}
-    ondismiss={() => (open = false)}
+    onpresentedchange={() => (open = false)}
   >
     <vstack spacing={12} padding>
       <txt font="title2" weight="semibold">A sheet</txt>
@@ -376,7 +376,7 @@ A `.fullScreenCover` presented for as long as it's rendered.
 | ------------------------ | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `presentationbackground` | `PresentationOptions["presentationbackground"]` | The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background. _iOS-specific._ |
 | `dismissible`            | `boolean`                                       | Whether the user can dismiss the cover.                                                                                                            |
-| `ondismiss`              | `() => void`                                    | Runs when the cover is dismissed, so you can update your state.                                                                                    |
+| `onpresentedchange`      | `(presented: boolean) => void`                  | Runs with `false` when the cover is dismissed, so you can update your state.                                                                       |
 | `bind:presented`         | `boolean`                                       | Presents the element while the bound value is true, and sets the value to false when the user dismisses it.                                        |
 
 ```svelte
@@ -389,7 +389,7 @@ A `.fullScreenCover` presented for as long as it's rendered.
   <fullscreencover
     dismissible={false}
     presentationbackground="clear"
-    ondismiss={() => (open = false)}
+    onpresentedchange={() => (open = false)}
   >
     <vstack spacing={16} padding>
       <txt font="title2" weight="semibold">A full-screen cover</txt>
@@ -411,7 +411,7 @@ A `.popover` anchored to the element it's inside, such as a `btn`.
 | `backgroundinteraction`  | `boolean \| "automatic" \| "enabled" \| "disabled" \| Detent`        | Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height.                                                     |
 | `cornerradius`           | `number`                                                             | The corner radius of the presentation in points.                                                                                                                                                                |
 | `presentationbackground` | `ShapeStyle \| "clear" \| { glass?: "regular" \| "clear"; }`         | The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that). _iOS-specific._ |
-| `ondismiss`              | `() => void`                                                         | Runs when the user dismisses the presentation, so you can update your state.                                                                                                                                    |
+| `onpresentedchange`      | `(presented: boolean) => void`                                       | Runs with `false` when the user dismisses the presentation, so you can update your state.                                                                                                                       |
 | `bind:presented`         | `boolean`                                                            | Presents the element while the bound value is true, and sets the value to false when the user dismisses it.                                                                                                     |
 | `arrowedge`              | `Edge`                                                               | The edge of the anchor that the arrow points from: `top`, `bottom`, `leading`, or `trailing`.                                                                                                                   |
 | `adaptation`             | `"automatic" \| "none" \| "popover" \| "sheet" \| "fullScreenCover"` | How the popover adapts on iPhone, where it opens as a sheet by default: `automatic`, `none`, `popover`, `sheet`, or `fullScreenCover`. _iOS-specific._                                                          |
@@ -427,7 +427,7 @@ A `.popover` anchored to the element it's inside, such as a `btn`.
     <popover
       adaptation="popover"
       arrowedge="top"
-      ondismiss={() => (open = false)}
+      onpresentedchange={() => (open = false)}
     >
       <txt padding width={240}
         >Popovers point at the button that opens them.</txt
@@ -449,7 +449,7 @@ An `.inspector` shown as a column beside the content on iPad and as a sheet on i
 | `backgroundinteraction`  | `boolean \| "automatic" \| "enabled" \| "disabled" \| Detent` | Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height.                                                     |
 | `cornerradius`           | `number`                                                      | The corner radius of the presentation in points.                                                                                                                                                                |
 | `presentationbackground` | `ShapeStyle \| "clear" \| { glass?: "regular" \| "clear"; }`  | The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that). _iOS-specific._ |
-| `ondismiss`              | `() => void`                                                  | Runs when the user dismisses the presentation, so you can update your state.                                                                                                                                    |
+| `onpresentedchange`      | `(presented: boolean) => void`                                | Runs with `false` when the user dismisses the presentation, so you can update your state.                                                                                                                       |
 | `bind:presented`         | `boolean`                                                     | Presents the element while the bound value is true, and sets the value to false when the user dismisses it.                                                                                                     |
 | `columnwidth`            | `ColumnWidth`                                                 | The width of the inspector column on iPad, in points, or `{ min, ideal, max }`.                                                                                                                                 |
 
@@ -463,7 +463,7 @@ An `.inspector` shown as a column beside the content on iPad and as a sheet on i
   <inspector
     columnwidth={{ min: 240, ideal: 300 }}
     detents={["medium", "large"]}
-    ondismiss={() => (open = false)}
+    onpresentedchange={() => (open = false)}
   >
     <formview>
       <labeledcontent title="Kind" value="PNG image" />
@@ -477,11 +477,11 @@ An `.inspector` shown as a column beside the content on iPad and as a sheet on i
 
 An `.alert` presented for as long as it's rendered, with `txt` children as its message and `btn` children as its actions.
 
-| Attribute        | Type         | Description                                                                                                 |
-| ---------------- | ------------ | ----------------------------------------------------------------------------------------------------------- |
-| `title`          | `string`     | The title of the alert.                                                                                     |
-| `ondismiss`      | `() => void` | Runs when the alert is dismissed, so you can update your state.                                             |
-| `bind:presented` | `boolean`    | Presents the element while the bound value is true, and sets the value to false when the user dismisses it. |
+| Attribute           | Type                           | Description                                                                                                 |
+| ------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `title`             | `string`                       | The title of the alert.                                                                                     |
+| `onpresentedchange` | `(presented: boolean) => void` | Runs with `false` when the alert is dismissed, so you can update your state.                                |
+| `bind:presented`    | `boolean`                      | Presents the element while the bound value is true, and sets the value to false when the user dismisses it. |
 
 This element doesn't take modifiers.
 
@@ -500,7 +500,7 @@ This element doesn't take modifiers.
   {/if}
 </vstack>
 {#if open}
-  <alert title="Clear your history?" ondismiss={() => (open = false)}>
+  <alert title="Clear your history?" onpresentedchange={() => (open = false)}>
     <txt>This can't be undone.</txt>
     <btn role="cancel">Cancel</btn>
     <btn role="destructive" onclick={() => (cleared = true)}>Clear</btn>
@@ -512,12 +512,12 @@ This element doesn't take modifiers.
 
 A `.confirmationDialog` anchored to the element it's inside, with `btn` children as its actions.
 
-| Attribute         | Type            | Description                                                                                                 |
-| ----------------- | --------------- | ----------------------------------------------------------------------------------------------------------- |
-| `title`           | `string`        | The title of the dialog.                                                                                    |
-| `titlevisibility` | `BarVisibility` | Shows or hides the title: `automatic`, `visible`, or `hidden`, or a boolean.                                |
-| `ondismiss`       | `() => void`    | Runs when the dialog is dismissed, so you can update your state.                                            |
-| `bind:presented`  | `boolean`       | Presents the element while the bound value is true, and sets the value to false when the user dismisses it. |
+| Attribute           | Type                           | Description                                                                                                 |
+| ------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `title`             | `string`                       | The title of the dialog.                                                                                    |
+| `titlevisibility`   | `BarVisibility`                | Shows or hides the title: `automatic`, `visible`, or `hidden`, or a boolean.                                |
+| `onpresentedchange` | `(presented: boolean) => void` | Runs with `false` when the dialog is dismissed, so you can update your state.                               |
+| `bind:presented`    | `boolean`                      | Presents the element while the bound value is true, and sets the value to false when the user dismisses it. |
 
 This element doesn't take modifiers.
 
@@ -534,7 +534,7 @@ This element doesn't take modifiers.
       <confirmationdialog
         title="Change the photo"
         titlevisibility="visible"
-        ondismiss={() => (open = false)}
+        onpresentedchange={() => (open = false)}
       >
         <btn onclick={() => (source = "the camera")}>Take a photo</btn>
         <btn onclick={() => (source = "the library")}
@@ -610,7 +610,7 @@ A `VStack`: lays out its children in a vertical column.
 | Attribute   | Type                         | Description                                                                                                                                 |
 | ----------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `css`       | `boolean`                    | Marks a stack as a CSS grid or flex container, so its children stretch across it as they do in CSS. The grid and flex classes set this.     |
-| `axis`      | `"horizontal" \| "vertical"` | The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this. |
+| `direction` | `"horizontal" \| "vertical"` | The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this. |
 | `spacing`   | `number`                     | The space between children, in points. Leave it out for SwiftUI's default spacing.                                                          |
 | `alignment` | `HorizontalAlignment`        | The horizontal alignment of the children, such as `leading`, `center`, or `trailing`.                                                       |
 
@@ -628,7 +628,7 @@ An `HStack`: lays out its children in a horizontal row.
 | Attribute   | Type                         | Description                                                                                                                                 |
 | ----------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `css`       | `boolean`                    | Marks a stack as a CSS grid or flex container, so its children stretch across it as they do in CSS. The grid and flex classes set this.     |
-| `axis`      | `"horizontal" \| "vertical"` | The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this. |
+| `direction` | `"horizontal" \| "vertical"` | The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this. |
 | `spacing`   | `number`                     | The space between children, in points. Leave it out for SwiftUI's default spacing.                                                          |
 | `alignment` | `VerticalAlignment`          | The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`.                              |
 
@@ -917,7 +917,7 @@ A `ScrollView`: scrolls its children, vertically by default.
 | `onscroll`       | `(scroll: ScrollGeometry) => void`                           | Runs as the content scrolls, with the scroll position and sizes in points.                                                                                                                                                                       |
 | `onrefresh`      | `(signal: AbortSignal) => Promise<unknown> \| void`          | Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request.                   |
 | `scrolldisabled` | `boolean`                                                    | Stops the content from scrolling, and keeps it in place.                                                                                                                                                                                         |
-| `onscrollphase`  | `(event: ScrollPhaseEvent) => void`                          | Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`.                                                                                                |
+| `onscrollphase`  | `(event: ScrollPhaseValue) => void`                          | Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`.                                                                                                |
 | `axes`           | `"vertical" \| "horizontal" \| "both"`                       | The directions in which the content scrolls: `vertical` (the default), `horizontal`, or `both`.                                                                                                                                                  |
 | `snap`           | `"paging" \| "view"`                                         | Stops scrolling at each screen-sized page with `paging`, or at the start of each child of the stack inside it with `view`.                                                                                                                       |
 
@@ -1002,7 +1002,7 @@ A `LazyVStack`: a vertical stack that creates its children as they scroll into v
 | Attribute   | Type                         | Description                                                                                                                                 |
 | ----------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `css`       | `boolean`                    | Marks a stack as a CSS grid or flex container, so its children stretch across it as they do in CSS. The grid and flex classes set this.     |
-| `axis`      | `"horizontal" \| "vertical"` | The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this. |
+| `direction` | `"horizontal" \| "vertical"` | The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this. |
 | `spacing`   | `number`                     | The space between children, in points. Leave it out for SwiftUI's default spacing.                                                          |
 | `alignment` | `HorizontalAlignment`        | The horizontal alignment of the children, such as `leading`, `center`, or `trailing`.                                                       |
 | `pinned`    | `Pinned`                     | Keeps the headers, the footers, or both on screen while their rows scroll: `headers`, `footers`, or `both`.                                 |
@@ -1042,7 +1042,7 @@ A `LazyHStack`: a horizontal stack that creates its children as they scroll into
 | Attribute   | Type                         | Description                                                                                                                                 |
 | ----------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `css`       | `boolean`                    | Marks a stack as a CSS grid or flex container, so its children stretch across it as they do in CSS. The grid and flex classes set this.     |
-| `axis`      | `"horizontal" \| "vertical"` | The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this. |
+| `direction` | `"horizontal" \| "vertical"` | The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this. |
 | `spacing`   | `number`                     | The space between children, in points. Leave it out for SwiftUI's default spacing.                                                          |
 | `alignment` | `VerticalAlignment`          | The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`.                              |
 | `pinned`    | `Pinned`                     | Keeps the headers, the footers, or both on screen while their items scroll: `headers`, `footers`, or `both`.                                |
@@ -1147,7 +1147,7 @@ A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
 | `onscroll`          | `(scroll: ScrollGeometry) => void`                                                                  | Runs as the content scrolls, with the scroll position and sizes in points.                                                                                                                                                                       |
 | `onrefresh`         | `(signal: AbortSignal) => Promise<unknown> \| void`                                                 | Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request.                   |
 | `scrolldisabled`    | `boolean`                                                                                           | Stops the content from scrolling, and keeps it in place.                                                                                                                                                                                         |
-| `onscrollphase`     | `(event: ScrollPhaseEvent) => void`                                                                 | Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`.                                                                                                |
+| `onscrollphase`     | `(event: ScrollPhaseValue) => void`                                                                 | Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`.                                                                                                |
 | `ondelete`          | `(indices: Array<number>) => void`                                                                  | Runs when the user deletes rows, with the positions of the deleted rows among the element's children.                                                                                                                                            |
 | `onmove`            | `(move: RowMove) => void`                                                                           | Runs when the user moves a row, with the rows that moved and the position they moved to.                                                                                                                                                         |
 | `multiple`          | `false \| true`                                                                                     | Set to `false`, or leave it out, to allow only one selected row. Set to `true` to let the user select several rows.                                                                                                                              |
@@ -1313,12 +1313,12 @@ A `LabeledContent`: shows a title with a value on the trailing side, like a row 
 
 A `DisclosureGroup`: shows its children when the user expands it.
 
-| Attribute       | Type                          | Description                                                                       |
-| --------------- | ----------------------------- | --------------------------------------------------------------------------------- |
-| `title`         | `string`                      | The title of the group. Use a `label` child for a custom title.                   |
-| `expanded`      | `boolean`                     | Whether the group is expanded.                                                    |
-| `ontoggle`      | `(expanded: boolean) => void` | Runs when the user expands or collapses the group, with the new `expanded` value. |
-| `bind:expanded` | `boolean`                     | Keeps your state in sync with `expanded`, in both directions.                     |
+| Attribute          | Type                          | Description                                                                       |
+| ------------------ | ----------------------------- | --------------------------------------------------------------------------------- |
+| `title`            | `string`                      | The title of the group. Use a `label` child for a custom title.                   |
+| `expanded`         | `boolean`                     | Whether the group is expanded.                                                    |
+| `onexpandedchange` | `(expanded: boolean) => void` | Runs when the user expands or collapses the group, with the new `expanded` value. |
+| `bind:expanded`    | `boolean`                     | Keeps your state in sync with `expanded`, in both directions.                     |
 
 ```svelte
 <script lang="ts">
@@ -1330,7 +1330,7 @@ A `DisclosureGroup`: shows its children when the user expands it.
   <disclosuregroup
     title="Advanced"
     {expanded}
-    ontoggle={(next) => (expanded = next)}
+    onexpandedchange={(next) => (expanded = next)}
   >
     <toggle checked={logging} onchange={(next) => (logging = next)}>
       Debug logging
@@ -1397,7 +1397,6 @@ A `Text`: displays text. Its `txt` children style spans of it, and it can render
 | `href`            | `string`                              | Makes the text a link that opens this URL in the browser.                                                                                            |
 | `markdown`        | `boolean \| string`                   | Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source. |
 | `whitespace`      | `"normal" \| "pre-line" \| "pre"`     | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space.                          |
-| `kerning`         | `number`                              | Adjusts the space between letters, in points.                                                                                                        |
 | `tracking`        | `number`                              | Adjusts the tracking of the text, which is the space between letters, in points.                                                                     |
 | `baselineoffset`  | `number`                              | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.                            |
 | `underlinestyle`  | `"solid" \| "dotted" \| "dashed"`     | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                                                    |
@@ -1482,13 +1481,13 @@ A `Label`: shows a title with an icon.
 | --------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------ |
 | `title`   | `string`                                                     | The title of the label.                                                        |
 | `symbol`  | `string`                                                     | The SF Symbol name for the icon. _iOS-specific._                               |
-| `image`   | `string`                                                     | The name of an asset-catalog image for the icon.                               |
+| `name`    | `string`                                                     | The name of an asset-catalog image for the icon.                               |
 | `variant` | `"automatic" \| "titleOnly" \| "iconOnly" \| "titleAndIcon"` | What the label shows: `automatic`, `titleOnly`, `iconOnly`, or `titleAndIcon`. |
 
 ```svelte
 <vstack alignment="leading" spacing={12}>
   <labelview title="Favorites" symbol="star.fill" />
-  <labelview title="swiftui-svelte" image="Logo" />
+  <labelview title="swiftui-svelte" name="Logo" />
   <labelview title="Alerts" symbol="bell" variant="iconOnly" />
 </vstack>
 ```
@@ -2284,7 +2283,7 @@ A `ColorPicker`: lets the user pick a color.
 
 | Attribute         | Type                            | Description                                                                                                                 |
 | ----------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `value`           | `string`                        | The starting color, as any color value. Defaults to black.                                                                  |
+| `value`           | `Color`                         | The starting color, as any color value. Defaults to black.                                                                  |
 | `supportsopacity` | `boolean`                       | Whether the user can change the opacity. Defaults to `true`.                                                                |
 | `onchange`        | `(value: `#${string}`) => void` | Runs when the user picks a color, with a hex string such as `#FF9500`, or `#FF950080` when the color is partly transparent. |
 | `bind:value`      | `string`                        | Keeps your state in sync with `value`, in both directions.                                                                  |
@@ -2484,12 +2483,12 @@ A `Path` shape drawn from SVG path data.
 | `dashphase`    | `number`                        | The offset in points into the dash pattern where the outline starts. Defaults to 0.                                                      |
 | `fillrule`     | `"nonzero" \| "evenodd"`        | How the fill decides which areas are inside the shape: `nonzero` or `evenodd`.                                                           |
 | `d`            | `string`                        | SVG path data for the shape. Every path command is supported, including arcs.                                                            |
-| `viewbox`      | `string`                        | The SVG `viewBox`, such as `0 0 24 24`. With it, the path scales to fit the frame. Without it, the path is drawn at its own coordinates. |
+| `viewBox`      | `string`                        | The SVG `viewBox`, such as `0 0 24 24`. With it, the path scales to fit the frame. Without it, the path is drawn at its own coordinates. |
 
 ```svelte
 <pathshape
   d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"
-  viewbox="0 0 24 24"
+  viewBox="0 0 24 24"
   fill="yellow"
   stroke="orange"
   linejoin="round"
@@ -2659,25 +2658,25 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ### Color and style
 
-| Attribute          | Type                                                                                      | Description                                                                                                                                                                                                                                                                                              |
-| ------------------ | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `color`            | `ShapeStyle`                                                                              | The foreground style of the content, such as a named color, a CSS color, or a gradient.                                                                                                                                                                                                                  |
-| `tint`             | `Color`                                                                                   | The tint of the controls inside the element. Takes a color only.                                                                                                                                                                                                                                         |
-| `background`       | `ShapeStyle`                                                                              | The background style, such as a color, a material, or a gradient, drawn behind the element.                                                                                                                                                                                                              |
-| `opacity`          | `number`                                                                                  | The opacity of the element, from 0 (transparent) to 1 (opaque). Defaults to 1.                                                                                                                                                                                                                           |
-| `brightness`       | `number`                                                                                  | Adds brightness to the element, from -1 (darker) to 1 (brighter). Defaults to 0, which leaves the element unchanged.                                                                                                                                                                                     |
-| `colormultiply`    | `Color`                                                                                   | Multiplies the colors of the element by this color, which darkens or tints the element. Takes a color only.                                                                                                                                                                                              |
-| `blendmode`        | `BlendMode`                                                                               | How the element's colors blend with the views behind it, such as `multiply` or `screen`. Defaults to `normal`.                                                                                                                                                                                           |
-| `compositinggroup` | `boolean`                                                                                 | Draws the element and its children as one layer before blending, so `opacity` and `blendmode` apply to the group as a whole.                                                                                                                                                                             |
-| `lighten`          | `number`                                                                                  | Brightens the element by blending a copy of it over itself with the plus-lighter mode at this opacity, from 0 to 1. Unlike brightness, which adds the same amount to every color, the copy's opacity sets the strength, so 0.125 adds an eighth of the element's color again.                            |
-| `insetshadow`      | `boolean`                                                                                 | Draws a soft inner edge along the element's `clipshape`, or along the rounded corners set by `radius` when there is no `clipshape`, like an inset shadow. Combine it with `opacity` and `pressed`, such as `opacity={0}` with `pressed={{ opacity: 1 }}`, to fade the edge in while a button is pressed. |
-| `border`           | `Color \| { color?: ShapeStyle; width?: number; }`                                        | Draws a border in a color, or as `{ color, width }`, where `width` is in points and defaults to 1.                                                                                                                                                                                                       |
-| `ring`             | `{ width: number; color?: ShapeStyle; }`                                                  | Draws a ring around the element, outside its bounds, in `color` (the current color by default) with the given `width` in points. The ring takes no space in the layout, as a CSS ring doesn't. The ring-* classes set this.                                                                              |
-| `shadow`           | `false \| number \| Color \| { color?: Color; radius?: number; x?: number; y?: number; }` | Draws a shadow. A number sets the blur radius, and an object sets the `color`, `radius`, `x`, and `y` of the shadow in points. `false` draws no shadow, which removes the shadow that a button's label has.                                                                                              |
-| `blur`             | `number`                                                                                  | Blurs the element by this radius in points.                                                                                                                                                                                                                                                              |
-| `radius`           | `number`                                                                                  | Rounds the corners of the element to this radius in points.                                                                                                                                                                                                                                              |
-| `cornerstyle`      | `"continuous" \| "circular"`                                                              | The style of the corners that `radius` rounds, and of the corners of `roundedrectangle`, `unevenroundedrectangle`, and `capsule`: `"continuous"` (the default, Apple's smooth squircle curve) or `"circular"` (quarter-circle arcs).                                                                     |
-| `controlsize`      | `"mini" \| "small" \| "regular" \| "large" \| "extraLarge"`                               | The size of the controls inside the element: `mini`, `small`, `regular`, `large`, or `extraLarge`.                                                                                                                                                                                                       |
+| Attribute          | Type                                                                             | Description                                                                                                                                                                                                                                                                                              |
+| ------------------ | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `color`            | `ShapeStyle`                                                                     | The foreground style of the content, such as a named color, a CSS color, or a gradient.                                                                                                                                                                                                                  |
+| `tint`             | `Color`                                                                          | The tint of the controls inside the element. Takes a color only.                                                                                                                                                                                                                                         |
+| `background`       | `ShapeStyle`                                                                     | The background style, such as a color, a material, or a gradient, drawn behind the element.                                                                                                                                                                                                              |
+| `opacity`          | `number`                                                                         | The opacity of the element, from 0 (transparent) to 1 (opaque). Defaults to 1.                                                                                                                                                                                                                           |
+| `brightness`       | `number`                                                                         | Adds brightness to the element, from -1 (darker) to 1 (brighter). Defaults to 0, which leaves the element unchanged.                                                                                                                                                                                     |
+| `colormultiply`    | `Color`                                                                          | Multiplies the colors of the element by this color, which darkens or tints the element. Takes a color only.                                                                                                                                                                                              |
+| `blendmode`        | `BlendMode`                                                                      | How the element's colors blend with the views behind it, such as `multiply` or `screen`. Defaults to `normal`.                                                                                                                                                                                           |
+| `compositinggroup` | `boolean`                                                                        | Draws the element and its children as one layer before blending, so `opacity` and `blendmode` apply to the group as a whole.                                                                                                                                                                             |
+| `lighten`          | `number`                                                                         | Brightens the element by blending a copy of it over itself with the plus-lighter mode at this opacity, from 0 to 1. Unlike brightness, which adds the same amount to every color, the copy's opacity sets the strength, so 0.125 adds an eighth of the element's color again.                            |
+| `insetshadow`      | `boolean`                                                                        | Draws a soft inner edge along the element's `clipshape`, or along the rounded corners set by `radius` when there is no `clipshape`, like an inset shadow. Combine it with `opacity` and `pressed`, such as `opacity={0}` with `pressed={{ opacity: 1 }}`, to fade the edge in while a button is pressed. |
+| `border`           | `Color \| { color?: ShapeStyle; width?: number; }`                               | Draws a border in a color, or as `{ color, width }`, where `width` is in points and defaults to 1.                                                                                                                                                                                                       |
+| `ring`             | `{ width: number; color?: ShapeStyle; }`                                         | Draws a ring around the element, outside its bounds, in `color` (the current color by default) with the given `width` in points. The ring takes no space in the layout, as a CSS ring doesn't. The ring-* classes set this.                                                                              |
+| `shadow`           | `false \| number \| { color?: Color; radius?: number; x?: number; y?: number; }` | Draws a shadow. A number sets the blur radius, and an object sets the `color`, `radius`, `x`, and `y` of the shadow in points. `false` draws no shadow, which removes the shadow that a button's label has.                                                                                              |
+| `blur`             | `number`                                                                         | Blurs the element by this radius in points.                                                                                                                                                                                                                                                              |
+| `radius`           | `number`                                                                         | Rounds the corners of the element to this radius in points.                                                                                                                                                                                                                                              |
+| `cornerstyle`      | `"continuous" \| "circular"`                                                     | The style of the corners that `radius` rounds, and of the corners of `roundedrectangle`, `unevenroundedrectangle`, and `capsule`: `"continuous"` (the default, Apple's smooth squircle curve) or `"circular"` (quarter-circle arcs).                                                                     |
+| `controlsize`      | `"mini" \| "small" \| "regular" \| "large" \| "extraLarge"`                      | The size of the controls inside the element: `mini`, `small`, `regular`, `large`, or `extraLarge`.                                                                                                                                                                                                       |
 
 ```svelte
 <vstack spacing={16} padding>
@@ -2759,7 +2758,6 @@ Every element takes these attributes, except the few whose entries say they don'
 | `layoutpriority`  | `number`                                | The priority the element has when its parent doesn't have room for every child. Higher values keep their size first.                                                                                                                                                                                                                                                                                                                       |
 | `framealignment`  | `LayerAlignment`                        | Where the content sits inside a flexible frame, such as `center` or `topLeading`.                                                                                                                                                                                                                                                                                                                                                          |
 | `aspectratio`     | `number`                                | The ratio of width to height that the element keeps.                                                                                                                                                                                                                                                                                                                                                                                       |
-| `contentmode`     | `"fit" \| "fill"`                       | Fits the element inside its space (`fit`), or fills the space (`fill`), keeping the aspect ratio.                                                                                                                                                                                                                                                                                                                                          |
 | `ignoressafearea` | `SafeAreaIgnoring`                      | Lets the element extend under the safe area: `true` for every edge, `keyboard` or `container` for only that region, an edge, an array of edges, or `{ regions, edges }`.                                                                                                                                                                                                                                                                   |
 | `zindex`          | `number`                                | The stacking order of the element among its siblings. Higher values draw in front.                                                                                                                                                                                                                                                                                                                                                         |
 | `hidden`          | `boolean`                               | Hides the element but keeps its space in the layout.                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -2792,12 +2790,7 @@ Every element takes these attributes, except the few whose entries say they don'
       maxheight={60}
       background="cyan">Flexible frame</txt
     >
-    <roundedrectangle
-      fill="indigo"
-      aspectratio={16 / 9}
-      contentmode="fit"
-      maxwidth={200}
-    />
+    <roundedrectangle fill="indigo" aspectratio={16 / 9} maxwidth={200} />
     <zstack>
       <circleshape
         fill="red"
@@ -2834,7 +2827,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `rotationanchor` | `UnitPointName`   | The point the element rotates around, as a unit point such as `center` or `topLeading`. Defaults to `center`.                                                          |
 | `scale`          | `number \| Point` | Scales the element by a number, or by `{ x, y }` for each axis, around `scaleanchor`.                                                                                  |
 | `scaleanchor`    | `UnitPointName`   | The point the element scales around, as a unit point such as `center`. Defaults to `center`.                                                                           |
-| `clipshape`      | `ClipShape`       | Clips the element to a shape: `rectangle`, `circle`, `capsule`, `ellipse`, a corner radius in points, an object with corner radii, or an SVG path as `{ d, viewbox }`. |
+| `clipshape`      | `ClipShape`       | Clips the element to a shape: `rectangle`, `circle`, `capsule`, `ellipse`, a corner radius in points, an object with corner radii, or an SVG path as `{ d, viewBox }`. |
 | `contentshape`   | `ClipShape`       | The shape that responds to taps, using the same values as `clipshape`.                                                                                                 |
 
 ```svelte
@@ -3002,11 +2995,11 @@ Every element takes these attributes, except the few whose entries say they don'
 | `tapcount`            | `number`                                 | The number of taps that trigger `ontap`. Defaults to 1, so 2 means a double tap.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `onlongpress`         | `() => void`                             | Runs when the user holds a finger down on the element for `longpressduration` milliseconds.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `longpressduration`   | `number`                                 | How long the user must hold a finger down, in milliseconds, before `onlongpress` runs. Defaults to 500.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `ondrag`              | `(drag: DragEvent) => void`              | Runs as the user drags the element, with the drag's phase, position, and velocity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `ondrag`              | `(drag: DragValue) => void`              | Runs as the user drags the element, with the drag's phase, position, and velocity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `dragdistance`        | `number`                                 | The distance in points the finger must move before a drag starts. Defaults to 10.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `onmagnify`           | `(magnify: MagnifyEvent) => void`        | Runs during a pinch gesture, with the pinch's phase, magnification, and velocity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `onrotate`            | `(rotate: RotateEvent) => void`          | Runs during a two-finger rotation, with the rotation's phase, angle, and velocity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `onhover`             | `(event: HoverEvent) => void`            | Runs as the pointer moves over the element: `enter` when it arrives, `move` as it moves, and `exit` when it leaves. `location` is the pointer's `{ x, y }` in points, and it's missing on `exit`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `onmagnify`           | `(magnify: MagnifyValue) => void`        | Runs during a pinch gesture, with the pinch's phase, magnification, and velocity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `onrotate`            | `(rotate: RotateValue) => void`          | Runs during a two-finger rotation, with the rotation's phase, angle, and velocity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `onhover`             | `(event: HoverValue) => void`            | Runs as the pointer moves over the element: `enter` when it arrives, `move` as it moves, and `exit` when it leaves. `location` is the pointer's `{ x, y }` in points, and it's missing on `exit`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `onscrollvisibility`  | `(event: { visible: boolean; }) => void` | Runs when the element scrolls into or out of view in its `scrollview` or `list`, with `visible`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `visibilitythreshold` | `number`                                 | The share of the element that must be on screen to count as visible, from 0 to 1. Defaults to 0, which counts any part of the element.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `hittestable`         | `boolean`                                | Whether the element responds to touches and the pointer. Set it to `false` to let touches pass through it to the views behind.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
@@ -3410,7 +3403,7 @@ Every element takes these attributes, except the few whose entries say they don'
   </vstack>
 </scrollview>
 {#if darkSheet}
-  <sheet detents={["medium"]} ondismiss={() => (darkSheet = false)}>
+  <sheet detents={["medium"]} onpresentedchange={() => (darkSheet = false)}>
     <txt preferredcolorscheme="dark">This sheet asks for dark mode.</txt>
   </sheet>
 {/if}
@@ -3548,7 +3541,7 @@ Every element takes these attributes, except the few whose entries say they don'
 <vstack
   class="mt-2 gap-2 rounded-lg border-t border-neutral-300 pt-2 dark:border-neutral-700"
   css
-  axis="vertical"
+  direction="vertical"
   container=""
 >
   <txt
@@ -3687,19 +3680,19 @@ type ClipShape =
   | number
   | {
       /** The radius in points of the top leading corner. */
-      topleading?: number;
+      topLeading?: number;
       /** The radius in points of the top trailing corner. */
-      toptrailing?: number;
+      topTrailing?: number;
       /** The radius in points of the bottom leading corner. */
-      bottomleading?: number;
+      bottomLeading?: number;
       /** The radius in points of the bottom trailing corner. */
-      bottomtrailing?: number;
+      bottomTrailing?: number;
     }
   | {
       /** SVG path data for the shape. */
       d: string;
       /** The SVG `viewBox` that the path scales to fit. */
-      viewbox?: string;
+      viewBox?: string;
     };
 ```
 
@@ -3735,7 +3728,6 @@ type Curve =
   | "easeInOut"
   | "spring"
   | "bouncy"
-  | "smooth"
   | "snappy"
   | "timingCurve";
 ```
@@ -3758,12 +3750,12 @@ type Detent =
     };
 ```
 
-### `DragEvent`
+### `DragValue`
 
 The payload of `ondrag`: the drag's phase, positions in points, and velocity in points per second.
 
 ```ts
-type DragEvent = {
+type DragValue = {
   /** `changed` while the finger moves, and `ended` when it lifts. */
   phase: GesturePhase;
   /** The current position of the finger in the element's coordinates. */
@@ -3863,7 +3855,6 @@ type GradientStop =
 
 ```ts
 type GridItem =
-  | number
   | (GridItemOptions & {
       /** A column or row of this fixed width in points. */
       fixed: number;
@@ -3904,12 +3895,12 @@ type HorizontalAlignment =
   | "listRowSeparatorTrailing";
 ```
 
-### `HoverEvent`
+### `HoverValue`
 
 The payload of `onhover`: the pointer's phase, and its position in points unless the phase is `exit`.
 
 ```ts
-type HoverEvent = {
+type HoverValue = {
   /** `enter` when the pointer arrives, `move` while it moves over the element, and `exit` when it leaves. */
   phase: "enter" | "move" | "exit";
   /** The pointer's `{ x, y }` in the element's coordinates. */
@@ -3971,12 +3962,12 @@ type LayerAlignment =
 type Length = number | "infinity";
 ```
 
-### `MagnifyEvent`
+### `MagnifyValue`
 
 The payload of `onmagnify`: the pinch's phase, its magnification, and its velocity.
 
 ```ts
-type MagnifyEvent = {
+type MagnifyValue = {
   /** `changed` while the pinch continues, and `ended` when the fingers lift. */
   phase: GesturePhase;
   /** The scale of the pinch relative to its start. */
@@ -4089,19 +4080,19 @@ type PresentationOptions = {
     | ShapeStyle
     | "clear"
     | { glass?: "regular" | "clear" };
-  /** Runs when the user dismisses the presentation, so you can update your state. */
-  ondismiss?: () => void;
-  /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind dismiss=false */
+  /** Runs with `false` when the user dismisses the presentation, so you can update your state. */
+  onpresentedchange?: (presented: boolean) => void;
+  /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
   "bind:presented"?: boolean;
 };
 ```
 
-### `RotateEvent`
+### `RotateValue`
 
 The payload of `onrotate`: the rotation's phase, its angle, and its velocity.
 
 ```ts
-type RotateEvent = {
+type RotateValue = {
   /** `changed` while the rotation continues, and `ended` when the fingers lift. */
   phase: GesturePhase;
   /** The angle of the rotation in degrees since it started. */
@@ -4162,12 +4153,12 @@ type ScrollGeometry = {
 };
 ```
 
-### `ScrollPhaseEvent`
+### `ScrollPhaseValue`
 
 The payload of `onscrollphase`: the scroll phase the content is in now.
 
 ```ts
-type ScrollPhaseEvent = {
+type ScrollPhaseValue = {
   /** The phase: `idle`, `tracking`, `interacting`, `decelerating`, or `animating`. */
   phase: "idle" | "tracking" | "interacting" | "decelerating" | "animating";
 };
@@ -4181,7 +4172,7 @@ A scope button for a `searchable` field: a string, or an object with a `value` a
 type SearchScope =
   | string
   | {
-      /** The value that `selectedscope` and `onscopechange` use for this scope. */
+      /** The value that `scope` and `onscopechange` use for this scope. */
       value: string;
       /** The text shown on the scope button. Defaults to `value`. */
       title?: string;
@@ -4221,8 +4212,6 @@ type SensoryFeedback =
   | "levelChange"
   | "impact"
   | {
-      /** The feedback type, which is `impact`. */
-      type?: "impact";
       /** The weight of the impact: `light`, `medium`, or `heavy`. */
       weight?: "light" | "medium" | "heavy";
       /** How rigid the impact feels: `rigid`, `solid`, or `soft`. */
@@ -4239,7 +4228,7 @@ A fill or foreground style: a color, a hierarchical style, a material, a color's
 ```ts
 type ShapeStyle =
   | Color
-  | `${NamedColor}.gradient`
+  | `${Color}.gradient`
   | "tertiary"
   | "quaternary"
   | "quinary"
@@ -4264,8 +4253,8 @@ type ShapeStyle =
       center?: UnitPointName;
       /** The radius in points where the gradient starts. */
       startRadius?: number;
-      /** The radius in points where the gradient ends. */
-      endRadius?: number;
+      /** The radius in points where the gradient ends. Required, because SwiftUI's radial gradients don't scale to the frame. */
+      endRadius: number;
     }
   | {
       /** The stops of an angular gradient, which sweeps around `center`. */

@@ -123,10 +123,10 @@ const IGNORED = new Set([
 ]);
 
 const CORNERS: Record<string, string> = {
-  "border-top-left-radius": "topleading",
-  "border-top-right-radius": "toptrailing",
-  "border-bottom-left-radius": "bottomleading",
-  "border-bottom-right-radius": "bottomtrailing",
+  "border-top-left-radius": "topLeading",
+  "border-top-right-radius": "topTrailing",
+  "border-bottom-left-radius": "bottomLeading",
+  "border-bottom-right-radius": "bottomTrailing",
 };
 
 const PADDING_EDGES: Record<string, Array<string>> = {
@@ -189,10 +189,10 @@ const ALIGNMENTS: Record<string, { horizontal: string; vertical: string }> = {
 };
 
 function stack(
-  axis: "horizontal" | "vertical",
+  direction: "horizontal" | "vertical",
   only?: Array<string>,
 ): Array<Patch> {
-  return [{ attrs: { css: true, axis }, only }];
+  return [{ attrs: { css: true, direction }, only }];
 }
 
 const ALIGN_CONTENT = new Set([

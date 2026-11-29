@@ -111,19 +111,18 @@ struct RichTextTests {
     @Test func sizesAndDesignsSpans() throws {
         let string = Styles.attributedString(
             txt(
-                ["font": .string("title"), "kerning": .number(2)],
+                ["font": .string("title"), "tracking": .number(2)],
                 [
                     text("A"),
                     txt(["design": .string("rounded")], [text("B")]),
                     txt(["size": .number(12), "design": .string("monospaced"), "tracking": .number(1)], [text("C")]),
                 ]))
         #expect(run(string, "A")?.swiftUI.font == nil)
-        #expect(run(string, "A")?.swiftUI.kern == 2)
+        #expect(run(string, "A")?.swiftUI.tracking == 2)
         #expect(run(string, "B")?.swiftUI.font == Font.system(.title, design: .rounded))
         let small = try #require(run(string, "C"))
         #expect(small.swiftUI.font == Font.system(size: 12, design: .monospaced))
         #expect(small.swiftUI.tracking == 1)
-        #expect(small.swiftUI.kern == 2)
     }
 
     @Test func readsFontsLikeSwiftUI() {

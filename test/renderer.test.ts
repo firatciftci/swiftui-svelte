@@ -822,9 +822,9 @@ describe("withAnimation", () => {
   it("applies a withAnimation from an effect of the change after the change, with its own animation", async () => {
     await render(NestedAnimation);
     reset();
-    const result = withAnimation(() => (state.show = false), "smooth");
+    const result = withAnimation(() => (state.show = false), "spring");
     expect(result).toBe(false);
-    expect(animations).toEqual(['"smooth"', '"snappy"']);
+    expect(animations).toEqual(['"spring"', '"snappy"']);
     expect(find("txt")).toBeUndefined();
     expect(find("circle")?.attributes.get("opacity")).toBe(0);
   });
@@ -836,9 +836,9 @@ describe("withAnimation", () => {
       withAnimation(() => {
         state.show = false;
         throw new Error("boom");
-      }, "smooth"),
+      }, "spring"),
     ).toThrow("boom");
-    expect(animations).toEqual(['"smooth"', '"snappy"']);
+    expect(animations).toEqual(['"spring"', '"snappy"']);
     expect(find("txt")).toBeUndefined();
     expect(find("circle")?.attributes.get("opacity")).toBe(0);
     withAnimation(() => (state.show = true), "bouncy");
@@ -849,9 +849,9 @@ describe("withAnimation", () => {
   it("leaves later commits unanimated", async () => {
     await render(Items);
     reset();
-    withAnimation(() => (state.show = false), "smooth");
+    withAnimation(() => (state.show = false), "spring");
     await update(() => (state.show = true));
-    expect(animations).toEqual(['"smooth"', undefined]);
+    expect(animations).toEqual(['"spring"', undefined]);
   });
 });
 
@@ -919,7 +919,7 @@ describe("controlled inputs", () => {
   it("returns to the selected tab when the handler rejects a switch", async () => {
     await render(Controlled);
     await update(() =>
-      edit(byTestId("pinned"), "change", "selection", "second"),
+      edit(byTestId("pinned"), "selectionchange", "selection", "second"),
     );
     expect(byTestId("pinned")?.attributes.get("selection")).toBe("first");
   });
@@ -942,11 +942,11 @@ describe("controlled inputs", () => {
     await update(() => edit(search, "input", "value", "other"));
     await update(() => edit(search, "presentedchange", "presented", true));
     await update(() => edit(search, "tokenschange", "tokens", []));
-    await update(() => edit(search, "scopechange", "selectedscope", "recent"));
+    await update(() => edit(search, "scopechange", "scope", "recent"));
     expect(search?.attributes.get("value")).toBe("fixed");
     expect(search?.attributes.get("presented")).toBe(false);
     expect(search?.attributes.get("tokens")).toEqual(["Fruit"]);
-    expect(search?.attributes.get("selectedscope")).toBe("all");
+    expect(search?.attributes.get("scope")).toBe("all");
   });
 
   it("keeps a toggle on when the handler accepts it", async () => {

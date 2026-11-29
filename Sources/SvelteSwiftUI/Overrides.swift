@@ -30,7 +30,6 @@ enum Overrides {
 
     @available(visionOS 26, *)
     private static func impact(_ options: [String: JSONValue]) -> SensoryFeedback? {
-        guard options["type"]?.string ?? "impact" == "impact" else { return named(options["type"]?.string ?? "") }
         let intensity = min(max(options["intensity"]?.number ?? 1, 0), 1)
         switch options["flexibility"]?.string {
         case "rigid": return .impact(flexibility: .rigid, intensity: intensity)

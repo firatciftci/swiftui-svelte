@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type { DragEvent } from "swiftui-svelte";
+  import type { DragValue } from "swiftui-svelte";
 
   let taps = $state(0);
-  let drag = $state<DragEvent | null>(null);
+  let drag = $state<DragValue | null>(null);
   let scale = $state(1);
 </script>
 
