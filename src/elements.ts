@@ -1052,6 +1052,13 @@ type Modifiers = {
   animation?: AnimationOptions;
   /** Turns off animations for the element and everything inside it, so its changes happen at once. */
   disablesanimations?: boolean;
+  /** How text and symbols inside the element change, like SwiftUI's `contentTransition`. `numeric` rolls the digits of a counter up or down, `symbol` replaces an `sfsymbol` with its replace effect, `interpolate` blends the glyphs, `opacity` crossfades, and `identity` switches at once. The element animates its own content changes with its `animation` curve, so you don't need `withAnimation`. */
+  contenttransition?:
+    | "identity"
+    | "opacity"
+    | "interpolate"
+    | "numeric"
+    | "symbol";
   /** The transition that plays when the element is added and removed: a part such as `scale`, or an array of parts that play together, such as `[{ move: "top" }, "opacity"]`. */
   transition?: Transition;
   /** The transition that plays only when the element is added. */

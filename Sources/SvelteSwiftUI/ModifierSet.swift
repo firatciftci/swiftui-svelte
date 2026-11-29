@@ -71,7 +71,7 @@ struct ModifierSet: OptionSet, Hashable {
                 "sensoryfeedback",
             ],
             .availability: ["disabled", "hidden", "ignoressafearea", "hittestable"],
-            .animated: ["animated", "animation", "disablesanimations"],
+            .animated: ["animated", "animation", "disablesanimations", "contenttransition"],
             .safeArea: ["safeareapadding", "contentmargins"],
             .scrolling: ["visibilitythreshold"],
             .scrollEffects: ["scrolltransition", "parallax"],

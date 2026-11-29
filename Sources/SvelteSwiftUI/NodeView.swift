@@ -272,7 +272,10 @@ private struct AnimatedChildren: ViewModifier {
         let attributes = node.attributes
         let animation = MotionCurve.from(attributes["animation"])?.animation
         let disablesAnimations = attributes["disablesanimations"]?.isTrue == true
+        let transition = ContentTransitions.transition(attributes["contenttransition"], for: node)
         content
+            .transformEnvironment(\.contentTransition) { if let transition { $0 = transition } }
+            .animation(animation ?? .default, value: transition != nil ? ContentTransitions.content(of: node) : nil)
             .animation(animation, value: attributes["animated"]?.isTrue == true ? node.children.map(\.id) : nil)
             .transaction { if disablesAnimations { $0.disablesAnimations = true } }
     }

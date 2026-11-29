@@ -219,6 +219,7 @@ export const modifierGroups: Array<{
       "animated",
       "animation",
       "disablesanimations",
+      "contenttransition",
       "namespace",
       "matchedid",
       "matchedtransitionsource",

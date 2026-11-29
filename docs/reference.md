@@ -3772,17 +3772,18 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ### Animation and transitions
 
-| Attribute                 | Type               | Description                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `animated`                | `boolean`          | Animates the element's children as they're added, removed, or reordered, using the curve from `animation`.                                                                                                                                                                                                                                                                              |
-| `animation`               | `AnimationOptions` | The animation curve for `animated` and `transition`: a curve name, or an object with `type`, `duration`, `delay`, `bounce`, `speed`, `repeat`, and `autoreverses`. `true` uses the default curve, and `false` turns the animation off.                                                                                                                                                  |
-| `disablesanimations`      | `boolean`          | Turns off animations for the element and everything inside it, so its changes happen at once.                                                                                                                                                                                                                                                                                           |
-| `namespace`               | `boolean`          | Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other.                                                                                                                                                                                                             |
-| `matchedid`               | `string`           | Matches this element with the element that has the same `matchedid` in the same namespace, so the two animate between their positions when one replaces the other.                                                                                                                                                                                                                      |
-| `matchedtransitionsource` | `string \| number` | Marks this element as the source of a zoom transition, like SwiftUI's `matchedTransitionSource`. A `screen`, `sheet`, or `fullscreencover` with `navigationtransition={{ zoom }}` set to the same ID zooms out of this element when it appears, and back into it when it goes away. The zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID. |
-| `transition`              | `Transition`       | The transition that plays when the element is added and removed: a part such as `scale`, or an array of parts that play together, such as `[{ move: "top" }, "opacity"]`.                                                                                                                                                                                                               |
-| `in`                      | `Transition`       | The transition that plays only when the element is added.                                                                                                                                                                                                                                                                                                                               |
-| `out`                     | `Transition`       | The transition that plays only when the element is removed.                                                                                                                                                                                                                                                                                                                             |
+| Attribute                 | Type                                                                | Description                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `animated`                | `boolean`                                                           | Animates the element's children as they're added, removed, or reordered, using the curve from `animation`.                                                                                                                                                                                                                                                                                           |
+| `animation`               | `AnimationOptions`                                                  | The animation curve for `animated` and `transition`: a curve name, or an object with `type`, `duration`, `delay`, `bounce`, `speed`, `repeat`, and `autoreverses`. `true` uses the default curve, and `false` turns the animation off.                                                                                                                                                               |
+| `disablesanimations`      | `boolean`                                                           | Turns off animations for the element and everything inside it, so its changes happen at once.                                                                                                                                                                                                                                                                                                        |
+| `contenttransition`       | `"identity" \| "opacity" \| "interpolate" \| "numeric" \| "symbol"` | How text and symbols inside the element change, like SwiftUI's `contentTransition`. `numeric` rolls the digits of a counter up or down, `symbol` replaces an `sfsymbol` with its replace effect, `interpolate` blends the glyphs, `opacity` crossfades, and `identity` switches at once. The element animates its own content changes with its `animation` curve, so you don't need `withAnimation`. |
+| `namespace`               | `boolean`                                                           | Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other.                                                                                                                                                                                                                          |
+| `matchedid`               | `string`                                                            | Matches this element with the element that has the same `matchedid` in the same namespace, so the two animate between their positions when one replaces the other.                                                                                                                                                                                                                                   |
+| `matchedtransitionsource` | `string \| number`                                                  | Marks this element as the source of a zoom transition, like SwiftUI's `matchedTransitionSource`. A `screen`, `sheet`, or `fullscreencover` with `navigationtransition={{ zoom }}` set to the same ID zooms out of this element when it appears, and back into it when it goes away. The zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID.              |
+| `transition`              | `Transition`                                                        | The transition that plays when the element is added and removed: a part such as `scale`, or an array of parts that play together, such as `[{ move: "top" }, "opacity"]`.                                                                                                                                                                                                                            |
+| `in`                      | `Transition`                                                        | The transition that plays only when the element is added.                                                                                                                                                                                                                                                                                                                                            |
+| `out`                     | `Transition`                                                        | The transition that plays only when the element is removed.                                                                                                                                                                                                                                                                                                                                          |
 
 ```svelte
 <script lang="ts">
@@ -3792,6 +3793,8 @@ Every element takes these attributes, except the few whose entries say they don'
   let saved = $state(false);
   let shifted = $state(false);
   let zoomed = $state(false);
+  let count = $state(0);
+  let liked = $state(false);
   let next = 4;
 </script>
 
@@ -3869,6 +3872,25 @@ Every element takes these attributes, except the few whose entries say they don'
       >
     {/if}
   </vstack>
+  <hstack spacing={16}>
+    <btn variant="bordered" onclick={() => count--}>−</btn>
+    <txt
+      testid="rolling-count"
+      font="title"
+      monospaceddigit
+      contenttransition="numeric">{count}</txt
+    >
+    <btn variant="bordered" onclick={() => count++}>+</btn>
+    <btn onclick={() => (liked = !liked)}>
+      <sfsymbol
+        name={liked ? "heart.fill" : "heart"}
+        label={liked ? "Unlike" : "Like"}
+        color="pink"
+        font="title2"
+        contenttransition="symbol"
+      />
+    </btn>
+  </hstack>
   <btn testid="zoom-card" onclick={() => (zoomed = true)}>
     <hstack
       spacing={12}

@@ -5,6 +5,8 @@
   let saved = $state(false);
   let shifted = $state(false);
   let zoomed = $state(false);
+  let count = $state(0);
+  let liked = $state(false);
   let next = 4;
 </script>
 
@@ -82,6 +84,25 @@
       >
     {/if}
   </vstack>
+  <hstack spacing={16}>
+    <btn variant="bordered" onclick={() => count--}>−</btn>
+    <txt
+      testid="rolling-count"
+      font="title"
+      monospaceddigit
+      contenttransition="numeric">{count}</txt
+    >
+    <btn variant="bordered" onclick={() => count++}>+</btn>
+    <btn onclick={() => (liked = !liked)}>
+      <sfsymbol
+        name={liked ? "heart.fill" : "heart"}
+        label={liked ? "Unlike" : "Like"}
+        color="pink"
+        font="title2"
+        contenttransition="symbol"
+      />
+    </btn>
+  </hstack>
   <btn testid="zoom-card" onclick={() => (zoomed = true)}>
     <hstack
       spacing={12}

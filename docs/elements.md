@@ -293,6 +293,8 @@ A pushed `screen`, a `sheet`, or a `fullscreencover` can zoom out of the element
 </navstack>
 ```
 
+`contenttransition` animates a change to the text or symbol inside an element instead of the element itself. `contenttransition="numeric"` on a `txt` rolls each digit of a counter, and when the text is a number, the digits roll up as it grows and down as it shrinks. `contenttransition="symbol"` on an `sfsymbol` swaps one symbol for another with the replace effect when its `name` changes. `interpolate` blends the glyphs of the old and new text, and `opacity` crossfades them. A `txt` or `sfsymbol` with `contenttransition` animates its own changes using its `animation` curve, so `<txt contenttransition="numeric">{count}</txt>` animates each time `count` changes, without needing `withAnimation`. On a stack or a `btn`, it sets the transition for the text and symbols inside, which animate when you wrap the change in `withAnimation`.
+
 ### Animating a state change
 
 To animate everything that one state change does to the screen, wrap the change in `withAnimation`, the way you would in SwiftUI:
