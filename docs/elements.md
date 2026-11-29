@@ -395,6 +395,34 @@ On an iPad with a keyboard attached, or an iPhone with one connected, people exp
 
 `onsubmit` on a container runs when the user presses Return in any text field inside it, so a form can save once for all of its fields. `submitscope` keeps the Return key in the fields inside an element from reaching the `onsubmit` of the elements around it, such as a search field inside a form.
 
+## Drag and drop
+
+`draggable` lets the user touch and hold an element, then drag it onto another element. Its value is what the drop receives: a string, a number, or an object, as long as it can be encoded as JSON. `ondrop` on the element underneath is called with `{ items, location }`. `items` holds the dropped values, and `location` is where they landed, in points from the element's top-left corner. Text and links that the user drags in from another app, such as Safari, arrive as strings, and a string value drops into other apps as text. `ondroptargetchange` is called with `true` when a drag moves over the element and with `false` when it leaves or drops, so the element can highlight itself:
+
+```svelte
+<script lang="ts">
+  const tasks = ["Groceries", "Taxes"];
+  let done: Array<string> = $state([]);
+  let isTargeted = $state(false);
+</script>
+
+{#each tasks as task (task)}
+  <txt padding background="yellow" radius={8} draggable={task}>{task}</txt>
+{/each}
+<vstack
+  padding
+  background={isTargeted ? "mint" : "secondarySystemBackground"}
+  ondrop={(drop) => done.push(...drop.items.map(String))}
+  ondroptargetchange={(targeted) => (isTargeted = targeted)}
+>
+  <txt>Done: {done.join(", ")}</txt>
+</vstack>
+```
+
+An object value, such as `draggable={{ id: 7, title: task }}`, arrives in `items` as the same object. `draggable={false}` turns dragging off, so `draggable={editing && task}` lets the user drag tasks only while editing. iOS shows the element itself under the finger. To show something else, put a `dragpreview` inside the element, with the view you want to show as its children.
+
+Dragged values travel as the `dev.swiftui-svelte.value` type, which conforms to JSON. Apps made with `npm create swiftui-svelte` declare it in their Info.plist. In an app you set up yourself, add a `UTExportedTypeDeclarations` entry with `UTTypeIdentifier` set to `dev.swiftui-svelte.value` and `UTTypeConformsTo` set to `public.json`. `swiftui-svelte doctor` warns when an app uses `draggable` without it.
+
 ## Transitions and animation
 
 Svelte's `transition:`, `in:`, and `out:` directives work with `fade`, `fly`, `scale`, `slide`, and `blur` from `svelte/transition`, and `animate:flip` works in a keyed `{#each}` block. `swiftuiPreprocess()` turns them into the attributes below, as [Svelte features](svelte-features.md#what-swiftuipreprocess-translates) explains. The `transition`, `in`, and `out` attributes give you all of SwiftUI's transitions, and they work on any element:

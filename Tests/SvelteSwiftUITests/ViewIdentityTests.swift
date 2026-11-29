@@ -44,7 +44,7 @@
         "a11yinputlabels": "[\"Probe\"]", "a11ylabel": "\"Probe\"", "a11yremovetraits": "[\"button\"]", "a11ysortpriority": "1",
         "a11ytraits": "[\"header\"]", "a11yvalue": "\"Value\"", "a11yactions": "[\"Act\"]", "taskid": "1", "dragdistance": "5",
         "tapcount": "2", "gesture": "{ \"priority\": \"high\" }", "focus": "\"email\"", "focusid": "\"email\"", "focusable": "true",
-        "focused": "false", "keys": "[\"left\"]",
+        "focused": "false", "keys": "[\"left\"]", "draggable": "{ id: 1 }",
         "submitscope": "true", "longpressduration": "1", "cellanchor": "\"top\"", "colspan": "2",
         "columnalignment": "\"leading\"",
         "dir": "\"rtl\"", "lang": "\"tr\"", "colorscheme": "\"dark\"", "dynamictypesize": "\"large\"", "feedbacktrigger": "1",
@@ -65,7 +65,8 @@
         "drawinggroup",
         "geometrygroup", "labelshidden", "privacysensitive", "colorinvert", "luminancetoalpha", "backgroundextensioneffect", "shader",
         "phases", "keyframes",
-        "hidden", "lighten", "linebox", "position", "tag", "focusable", "listens a11yactivate", "listens a11yadjust", "listens a11yescape",
+        "hidden", "lighten", "linebox", "position", "tag", "focusable", "draggable", "listens drop", "listens a11yactivate",
+        "listens a11yadjust", "listens a11yescape",
     ]
 
     private let restructuringOnce = Set(ModifierSet.byValue.keys)

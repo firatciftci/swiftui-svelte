@@ -36,6 +36,7 @@ struct ModifierSet: OptionSet, Hashable {
     static let sequenced = Self(rawValue: 1 << 32)
     static let aligned = Self(rawValue: 1 << 33)
     static let keyboard = Self(rawValue: 1 << 34)
+    static let dragDrop = Self(rawValue: 1 << 35)
     static let traits: Self = [.gridCell, .rowTraits, .aligned]
 
     static let byValue: [String: Self] = [
@@ -74,6 +75,7 @@ struct ModifierSet: OptionSet, Hashable {
             .lifecycle: ["taskid"],
             .gestures: ["dragdistance", "gesture", "tapcount", "longpressduration"],
             .keyboard: ["focus", "focusable", "focused", "focusid", "keys", "submitscope"],
+            .dragDrop: ["draggable"],
             .gridCell: ["cellanchor", "colspan", "columnalignment"],
             .localized: ["dir", "lang"],
             .preferences: [
@@ -108,13 +110,15 @@ struct ModifierSet: OptionSet, Hashable {
         "longpress": .gestures, "tap": .gestures, "drag": .gestures, "magnify": .gestures, "rotate": .gestures,
         "hover": .pointer,
         "keypress": .keyboard, "submit": .keyboard, "focus": .keyboard, "blur": .keyboard, "focuschange": .keyboard,
+        "drop": .dragDrop, "droptargetchange": .dragDrop,
         "scrollvisibility": .scrolling,
         "resize": .resizing,
     ]
 
     static let byAttachment: [String: Self] = [
         "background": .layers, "overlay": .layers, "maskview": .decorations, "safeareainset": .safeArea, "safeareabar": .safeArea,
-        "searchable": .attachments, "contextmenu": .attachments, "swipeactions": .rowTraits, "toolbar": .attachments,
+        "searchable": .attachments, "contextmenu": .attachments, "dragpreview": .dragDrop, "swipeactions": .rowTraits,
+        "toolbar": .attachments,
         "toolbarspacer": .attachments,
     ]
 

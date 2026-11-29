@@ -43,6 +43,11 @@ targets:
           - CFBundleURLName: com.example.SvelteHost
             CFBundleURLSchemes:
               - sveltehost
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: dev.swiftui-svelte.value
+            UTTypeDescription: swiftui-svelte value
+            UTTypeConformsTo:
+              - public.json
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

@@ -48,12 +48,16 @@ function app({
   project = pbxproj,
   router = false,
   scheme = false,
+  draggable = false,
+  dragType = false,
 }: {
   bundle?: string | null;
   pin?: Record<string, string> | null;
   project?: string;
   router?: boolean;
   scheme?: boolean;
+  draggable?: boolean;
+  dragType?: boolean;
 } = {}): string {
   const cache = path.resolve(import.meta.dirname, "../node_modules/.cache");
   mkdirSync(cache, { recursive: true });
@@ -68,7 +72,10 @@ function app({
   mkdirSync(path.join(root, "src"));
   writeFileSync(
     path.join(root, "src", "App.svelte"),
-    router ? "<Router />\n" : "<txt>Hi</txt>\n",
+    [
+      router ? "<Router />" : "<txt>Hi</txt>",
+      ...(draggable ? ["<txt draggable={{ id: 1 }}>Card</txt>"] : []),
+    ].join("\n"),
   );
   mkdirSync(path.join(root, "ios", "HelloApp", "JavaScript"), {
     recursive: true,
@@ -95,9 +102,20 @@ function app({
     writeFileSync(path.join(swiftpm, "Package.resolved"), resolved(pin));
   writeFileSync(
     path.join(root, "ios", "HelloApp", "Info.plist"),
-    scheme
-      ? "<key>CFBundleURLSchemes</key><array><string>helloapp</string></array>"
-      : "<dict></dict>",
+    [
+      "<dict>",
+      ...(scheme
+        ? [
+            "<key>CFBundleURLSchemes</key><array><string>helloapp</string></array>",
+          ]
+        : []),
+      ...(dragType
+        ? [
+            "<key>UTTypeIdentifier</key><string>dev.swiftui-svelte.value</string>",
+          ]
+        : []),
+      "</dict>",
+    ].join(""),
   );
   return root;
 }
@@ -287,5 +305,19 @@ describe("swiftui-svelte doctor", () => {
     expect(withScheme.lines.at(-1)).toBe(
       "✓ Info.plist registers a URL scheme for <Router>",
     );
+  }, 60_000);
+
+  it("warns when an app with draggable elements doesn't declare their type", async () => {
+    const without = await report(app({ draggable: true }));
+    expect(without.isHealthy).toBe(true);
+    expect(without.lines).toContain(
+      "! The app uses draggable, but Info.plist doesn't declare dev.swiftui-svelte.value, the type of dragged values, so iOS doesn't know they're JSON.",
+    );
+    const declared = await report(app({ draggable: true, dragType: true }));
+    expect(declared.lines.at(-1)).toBe(
+      "✓ Info.plist declares dev.swiftui-svelte.value for draggable",
+    );
+    const unused = await report(app());
+    expect(unused.lines.join("\n")).not.toContain("draggable");
   }, 60_000);
 });

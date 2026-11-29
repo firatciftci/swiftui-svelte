@@ -40,7 +40,7 @@ const base: State = {
   containers: {},
 };
 
-const budget = { minified: 196_250, gzipped: 61_000 };
+const budget = { minified: 196_750, gzipped: 61_000 };
 
 async function bundle(
   options: { mode?: string; entry?: string } = {},

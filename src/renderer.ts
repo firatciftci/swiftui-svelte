@@ -587,6 +587,8 @@ const observedEvents = new Set([
   "delete",
   "disappear",
   "drag",
+  "drop",
+  "droptargetchange",
   "focus",
   "focuschange",
   "hover",

@@ -49,6 +49,11 @@ targets:
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         NSLocalNetworkUsageDescription: "__DISPLAY_NAME__ loads its JavaScript from the Vite dev server on your Mac while you develop."
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: dev.swiftui-svelte.value
+            UTTypeDescription: swiftui-svelte value
+            UTTypeConformsTo:
+              - public.json
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: __BUNDLE_ID__

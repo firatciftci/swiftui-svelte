@@ -38,5 +38,18 @@
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>__DISPLAY_NAME__ loads its JavaScript from the Vite dev server on your Mac while you develop.</string>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.json</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>swiftui-svelte value</string>
+			<key>UTTypeIdentifier</key>
+			<string>dev.swiftui-svelte.value</string>
+		</dict>
+	</array>
 </dict>
 </plist>

@@ -938,6 +938,21 @@ export type DragValue = {
   /** Where the drag would end if the finger kept moving at its current speed and slowed down. */
   predictedEnd: GesturePoint;
 };
+/** A value that survives a trip through JSON: `null`, a boolean, a number, a string, or an array or object of these. */
+export type JSONValue =
+  | null
+  | boolean
+  | number
+  | string
+  | Array<JSONValue>
+  | { [key: string]: JSONValue };
+/** The payload of `ondrop`: the dropped values, and where they landed. */
+export type DropValue = {
+  /** The dropped values. Each one is the `draggable` value of an element in this app, or a string for text or a link from another app. */
+  items: Array<JSONValue>;
+  /** Where the values landed, in points from the element's top-left corner. */
+  location: GesturePoint;
+};
 type KeyName =
   | "return"
   | "escape"
@@ -1307,6 +1322,12 @@ type Modifiers = {
     priority?: "normal" | "high" | "simultaneous";
     sequence?: ["longpress", "drag"];
   };
+  /** Lets the user touch and hold the element, then drag it onto an element with `ondrop`, which receives this value. Any JSON value works, such as a string, a number, or an object. A string also drops into other apps as text. `false` turns dragging off. To show something other than the element under the finger, add a `dragpreview` child. */
+  draggable?: JSONValue;
+  /** Runs when the user drops values on the element: the `draggable` values of elements in this app, or text and links from other apps as strings. */
+  ondrop?: (drop: DropValue) => void;
+  /** Runs with `true` when a drag that the element can take moves over it, and with `false` when the drag leaves or drops, so the element can highlight itself. */
+  ondroptargetchange?: (targeted: boolean) => void;
   /** Lets the element take focus from a hardware keyboard, so `onkeypress`, `focused`, `onfocus`, and `onblur` work on it. Fields can always take focus. */
   focusable?: boolean;
   /** Whether the field, or an element with `focusable`, has keyboard focus. */
@@ -1649,6 +1670,8 @@ export interface NativeElements {
   contextmenu: Record<string, never>;
   /** The `.contextMenu` preview: a custom view shown above the menu in place of the element. */
   preview: Record<string, never>;
+  /** The view under the finger while the user drags its parent, which has `draggable`, in place of the parent itself. */
+  dragpreview: Record<string, never>;
   /** A `VStack`: lays out its children in a vertical column. */
   vstack: Modifiers &
     CSSStack & {

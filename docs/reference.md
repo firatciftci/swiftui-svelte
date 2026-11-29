@@ -8,7 +8,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 
 - [Navigation](#navigation): [`navstack`](#navstack), [`navlink`](#navlink), [`screen`](#screen), [`navsplitview`](#navsplitview), [`tabview`](#tabview), [`tab`](#tab), [`tabsection`](#tabsection)
 - [Toolbars and search](#toolbars-and-search): [`toolbar`](#toolbar), [`toolbarspacer`](#toolbarspacer), [`searchable`](#searchable)
-- [Presentations](#presentations): [`sheet`](#sheet), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`contextmenu`](#contextmenu), [`preview`](#preview)
+- [Presentations](#presentations): [`sheet`](#sheet), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`contextmenu`](#contextmenu), [`preview`](#preview), [`dragpreview`](#dragpreview)
 - [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout)
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
 - [Lists and forms](#lists-and-forms): [`list`](#list), [`editbutton`](#editbutton), [`sectionview`](#sectionview), [`swipeactions`](#swipeactions), [`formview`](#formview), [`labeledcontent`](#labeledcontent), [`disclosuregroup`](#disclosuregroup), [`groupbox`](#groupbox), [`controlgroup`](#controlgroup)
@@ -19,7 +19,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Shapes](#shapes): [`rectangle`](#rectangle), [`roundedrectangle`](#roundedrectangle), [`unevenroundedrectangle`](#unevenroundedrectangle), [`circleshape`](#circleshape), [`ellipseshape`](#ellipseshape), [`capsule`](#capsule), [`pathshape`](#pathshape), [`canvasview`](#canvasview)
 - [Layers and Liquid Glass](#layers-and-liquid-glass): [`background`](#background), [`overlay`](#overlay), [`maskview`](#maskview), [`glasseffectcontainer`](#glasseffectcontainer)
 - [HTML and SVG](#html-and-svg)
-- [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [gesture composition](#gesture-composition), [hardware keyboards](#hardware-keyboards), [focus across fields](#focus-across-fields), [appearing, tasks, and size](#appearing-tasks-and-size), [accessibility](#accessibility), [grid cells](#grid-cells), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [phases and keyframes](#phases-and-keyframes), [metal shaders](#metal-shaders), [search suggestions](#search-suggestions), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
+- [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [gesture composition](#gesture-composition), [drag and drop](#drag-and-drop), [hardware keyboards](#hardware-keyboards), [focus across fields](#focus-across-fields), [appearing, tasks, and size](#appearing-tasks-and-size), [accessibility](#accessibility), [grid cells](#grid-cells), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [phases and keyframes](#phases-and-keyframes), [metal shaders](#metal-shaders), [search suggestions](#search-suggestions), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
 - [Value types](#value-types)
 
 ## Navigation
@@ -648,6 +648,53 @@ This element doesn't take modifiers.
       </vstack>
     </preview>
   </contextmenu>
+</vstack>
+```
+
+### `dragpreview`
+
+The view under the finger while the user drags its parent, which has `draggable`, in place of the parent itself.
+
+This element has no attributes of its own.
+
+This element doesn't take modifiers.
+
+```svelte
+<script lang="ts">
+  let moved = $state("Drag the ticket onto the board");
+</script>
+
+<vstack spacing={16} padding alignment="leading">
+  <hstack
+    testid="ticket"
+    spacing={8}
+    padding
+    background="orange"
+    radius={8}
+    draggable="Ticket 42"
+  >
+    <sfsymbol name="ticket" />
+    <txt>Ticket 42</txt>
+    <dragpreview>
+      <labelview
+        title="Moving ticket 42"
+        symbol="arrow.up.and.down.and.arrow.left.and.right"
+        padding
+        background="yellow"
+        radius={16}
+      />
+    </dragpreview>
+  </hstack>
+  <vstack
+    padding
+    maxwidth="infinity"
+    minheight={120}
+    background="secondarySystemBackground"
+    radius={12}
+    ondrop={(drop) => (moved = `Moved ${drop.items.join(", ")} to the board`)}
+  >
+    <txt testid="board-status">{moved}</txt>
+  </vstack>
 </vstack>
 ```
 
@@ -4964,6 +5011,86 @@ Every element takes these attributes, except the few whose entries say they don'
 </scrollview>
 ```
 
+### Drag and drop
+
+| Attribute            | Type                          | Description                                                                                                                                                                                                                                                                                                                                     |
+| -------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `draggable`          | `JSONValue`                   | Lets the user touch and hold the element, then drag it onto an element with `ondrop`, which receives this value. Any JSON value works, such as a string, a number, or an object. A string also drops into other apps as text. `false` turns dragging off. To show something other than the element under the finger, add a `dragpreview` child. |
+| `ondrop`             | `(drop: DropValue) => void`   | Runs when the user drops values on the element: the `draggable` values of elements in this app, or text and links from other apps as strings.                                                                                                                                                                                                   |
+| `ondroptargetchange` | `(targeted: boolean) => void` | Runs with `true` when a drag that the element can take moves over it, and with `false` when the drag leaves or drops, so the element can highlight itself.                                                                                                                                                                                      |
+
+```svelte
+<script lang="ts">
+  import type { DropValue } from "swiftui-svelte";
+
+  const fruits = [
+    { name: "Apple", color: "red" },
+    { name: "Pear", color: "green" },
+    { name: "Plum", color: "purple" },
+  ] as const;
+  const basket: Array<string> = $state([]);
+  let isTargeted = $state(false);
+  let highlights = $state(0);
+
+  function drop(event: DropValue): void {
+    for (const item of event.items) {
+      if (typeof item === "string") basket.push(item);
+      else if (
+        item != null &&
+        typeof item === "object" &&
+        "name" in item &&
+        typeof item.name === "string"
+      )
+        basket.push(item.name);
+    }
+  }
+</script>
+
+<vstack spacing={16} padding alignment="leading">
+  <txt font="headline">Drag a fruit into the basket</txt>
+  <hstack spacing={8}>
+    {#each fruits as fruit (fruit.name)}
+      <txt
+        testid={`fruit-${fruit.name}`}
+        padding
+        color="white"
+        background={fruit.color}
+        radius={8}
+        draggable={fruit}>{fruit.name}</txt
+      >
+    {/each}
+    <txt
+      testid="fruit-word"
+      padding
+      background="secondarySystemBackground"
+      radius={8}
+      draggable="Banana">Banana</txt
+    >
+  </hstack>
+  <vstack
+    spacing={8}
+    padding
+    maxwidth="infinity"
+    minheight={120}
+    background={isTargeted ? "mint" : "secondarySystemBackground"}
+    radius={12}
+    ondrop={drop}
+    ondroptargetchange={(targeted) => {
+      isTargeted = targeted;
+      if (targeted) highlights += 1;
+    }}
+  >
+    <sfsymbol name="basket" font="largeTitle" color="secondary" />
+    <txt testid="basket-contents"
+      >{basket.length === 0 ? "The basket is empty" : basket.join(", ")}</txt
+    >
+  </vstack>
+  <txt testid="basket-highlights" font="caption" color="secondary"
+    >Highlights: {highlights}</txt
+  >
+</vstack>
+```
+
 ### Hardware keyboards
 
 | Attribute      | Type                             | Description                                                                                                                                                                                                            |
@@ -6191,6 +6318,19 @@ type DragValue = {
 };
 ```
 
+### `DropValue`
+
+The payload of `ondrop`: the dropped values, and where they landed.
+
+```ts
+type DropValue = {
+  /** The dropped values. Each one is the `draggable` value of an element in this app, or a string for text or a link from another app. */
+  items: Array<JSONValue>;
+  /** Where the values landed, in points from the element's top-left corner. */
+  location: GesturePoint;
+};
+```
+
 ### `DynamicTypeSize`
 
 ```ts
@@ -6358,6 +6498,14 @@ type Insets =
       /** The inset of the top and bottom edges, in points. A shorthand for `top` and `bottom`. */
       vertical?: Inset;
     };
+```
+
+### `JSONValue`
+
+A value that survives a trip through JSON: `null`, a boolean, a number, a string, or an array or object of these.
+
+```ts
+type JSONValue = JSONValue;
 ```
 
 ### `Keyframe`

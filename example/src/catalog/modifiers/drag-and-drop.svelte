@@ -1,0 +1,69 @@
+<script lang="ts">
+  import type { DropValue } from "swiftui-svelte";
+
+  const fruits = [
+    { name: "Apple", color: "red" },
+    { name: "Pear", color: "green" },
+    { name: "Plum", color: "purple" },
+  ] as const;
+  const basket: Array<string> = $state([]);
+  let isTargeted = $state(false);
+  let highlights = $state(0);
+
+  function drop(event: DropValue): void {
+    for (const item of event.items) {
+      if (typeof item === "string") basket.push(item);
+      else if (
+        item != null &&
+        typeof item === "object" &&
+        "name" in item &&
+        typeof item.name === "string"
+      )
+        basket.push(item.name);
+    }
+  }
+</script>
+
+<vstack spacing={16} padding alignment="leading">
+  <txt font="headline">Drag a fruit into the basket</txt>
+  <hstack spacing={8}>
+    {#each fruits as fruit (fruit.name)}
+      <txt
+        testid={`fruit-${fruit.name}`}
+        padding
+        color="white"
+        background={fruit.color}
+        radius={8}
+        draggable={fruit}>{fruit.name}</txt
+      >
+    {/each}
+    <txt
+      testid="fruit-word"
+      padding
+      background="secondarySystemBackground"
+      radius={8}
+      draggable="Banana">Banana</txt
+    >
+  </hstack>
+  <vstack
+    spacing={8}
+    padding
+    maxwidth="infinity"
+    minheight={120}
+    background={isTargeted ? "mint" : "secondarySystemBackground"}
+    radius={12}
+    ondrop={drop}
+    ondroptargetchange={(targeted) => {
+      isTargeted = targeted;
+      if (targeted) highlights += 1;
+    }}
+  >
+    <sfsymbol name="basket" font="largeTitle" color="secondary" />
+    <txt testid="basket-contents"
+      >{basket.length === 0 ? "The basket is empty" : basket.join(", ")}</txt
+    >
+  </vstack>
+  <txt testid="basket-highlights" font="caption" color="secondary"
+    >Highlights: {highlights}</txt
+  >
+</vstack>

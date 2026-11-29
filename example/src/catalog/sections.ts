@@ -31,6 +31,7 @@ export const sections: Array<{
       "confirmationdialog",
       "contextmenu",
       "preview",
+      "dragpreview",
     ],
   },
   {
@@ -272,6 +273,11 @@ export const modifierGroups: Array<{
     name: "gesture-composition",
     title: "Gesture composition",
     modifiers: ["gesture"],
+  },
+  {
+    name: "drag-and-drop",
+    title: "Drag and drop",
+    modifiers: ["draggable", "ondrop", "ondroptargetchange"],
   },
   {
     name: "keyboard",

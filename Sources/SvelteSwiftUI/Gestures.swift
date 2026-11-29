@@ -5,7 +5,7 @@ enum Gestures {
         isEnabled ? .all : .subviews
     }
 
-    static func point(_ point: CGPoint) -> JSONValue {
+    nonisolated static func point(_ point: CGPoint) -> JSONValue {
         ["x": .number(rounded(point.x)), "y": .number(rounded(point.y))]
     }
 
@@ -13,7 +13,7 @@ enum Gestures {
         ["x": .number(rounded(size.width)), "y": .number(rounded(size.height))]
     }
 
-    static func rounded(_ value: CGFloat) -> Double {
+    nonisolated static func rounded(_ value: CGFloat) -> Double {
         (Double(value) * 100).rounded() / 100
     }
 

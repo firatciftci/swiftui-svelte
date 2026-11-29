@@ -343,20 +343,39 @@ function files(folder: string, extension: string): Array<string> {
     .map((entry) => path.join(entry.parentPath, entry.name));
 }
 
+function isDeclared(xcodeproj: string, key: string): boolean {
+  const ios = path.dirname(xcodeproj);
+  return [
+    ...files(ios, ".plist"),
+    path.join(ios, "project.yml"),
+    path.join(xcodeproj, "project.pbxproj"),
+  ]
+    .filter((file) => existsSync(file))
+    .some((file) => readFileSync(file, "utf8").includes(key));
+}
+
+const dragType = "dev.swiftui-svelte.value";
+
+function dragTypeCheck(root: string, xcodeproj: string): Check | null {
+  const isUsesDraggable = files(path.join(root, "src"), ".svelte").some(
+    (file) => /\sdraggable\b/.test(readFileSync(file, "utf8")),
+  );
+  if (!isUsesDraggable) return null;
+  return isDeclared(xcodeproj, dragType)
+    ? { status: "ok", title: `Info.plist declares ${dragType} for draggable` }
+    : {
+        status: "warn",
+        title: `The app uses draggable, but Info.plist doesn't declare ${dragType}, the type of dragged values, so iOS doesn't know they're JSON.`,
+        fix: `add a UTExportedTypeDeclarations entry with UTTypeIdentifier ${dragType} and UTTypeConformsTo public.json to Info.plist, or to info.properties in project.yml.`,
+      };
+}
+
 function schemeCheck(root: string, xcodeproj: string): Check | null {
   const isUsesRouter = files(path.join(root, "src"), ".svelte").some((file) =>
     readFileSync(file, "utf8").includes("<Router"),
   );
   if (!isUsesRouter) return null;
-  const ios = path.dirname(xcodeproj);
-  const sources = [
-    ...files(ios, ".plist"),
-    path.join(ios, "project.yml"),
-    path.join(xcodeproj, "project.pbxproj"),
-  ].filter((file) => existsSync(file));
-  const isRegistered = sources.some((file) =>
-    readFileSync(file, "utf8").includes("CFBundleURLSchemes"),
-  );
+  const isRegistered = isDeclared(xcodeproj, "CFBundleURLSchemes");
   const scheme = path.basename(xcodeproj, ".xcodeproj").toLowerCase();
   return isRegistered
     ? { status: "ok", title: "Info.plist registers a URL scheme for <Router>" }
@@ -404,6 +423,7 @@ async function appChecks(
     swiftCheck(swift),
     protocolCheck(swift),
     schemeCheck(root, xcodeproj),
+    dragTypeCheck(root, xcodeproj),
   ];
 }
 
