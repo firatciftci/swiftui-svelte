@@ -12,6 +12,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { createServer } from "vite";
 import { startRunner } from "swiftui-svelte/hmr";
 import { sharedSpecifiers } from "../src/native-environment.ts";
@@ -68,9 +69,40 @@ export function label(): string | undefined {
   return byTestId("label")?.children[0]?.text;
 }
 
-export function edit(file: string, change: (source: string) => string): string {
+const changeThrottle = 50;
+const watchedRoots = new Set<string>();
+const lastChanges = new Map<string, number>();
+const changeWaiters = new Map<string, Array<() => void>>();
+
+function watch(server: ViteDevServer, root: string): void {
+  watchedRoots.add(root);
+  server.watcher.on("change", (file) => {
+    lastChanges.set(file, performance.now());
+    const waiters = changeWaiters.get(file) ?? [];
+    changeWaiters.delete(file);
+    for (const resolve of waiters) resolve();
+  });
+}
+
+export async function edit(
+  file: string,
+  change: (source: string) => string,
+): Promise<string> {
+  const lastChange = lastChanges.get(file);
+  if (lastChange != null) {
+    await sleep(lastChange + changeThrottle * 2 - performance.now());
+  }
   const source = readFileSync(file, "utf8");
+  const isWatched = [...watchedRoots].some((root) =>
+    file.startsWith(root + path.sep),
+  );
+  const changed = isWatched
+    ? new Promise<void>((resolve) => {
+        changeWaiters.set(file, [...(changeWaiters.get(file) ?? []), resolve]);
+      })
+    : null;
   writeFileSync(file, change(source));
+  await changed;
   return source;
 }
 
@@ -85,7 +117,7 @@ export type App = {
 };
 
 export async function startApp(
-  prepare: (root: string) => void = () => {},
+  prepare: (root: string) => void | Promise<void> = () => {},
 ): Promise<App> {
   const root = realpathSync(
     mkdtempSync(path.join(tmpdir(), "swiftui-svelte-hmr-")),
@@ -124,7 +156,7 @@ export default {
 };
 `,
   );
-  prepare(root);
+  await prepare(root);
   const server: ViteDevServer = await createServer({
     root,
     configFile: path.join(root, "vite.config.mjs"),
@@ -132,6 +164,7 @@ export default {
     server: { port: 0 },
   });
   await server.listen();
+  watch(server, root);
   const address = server.httpServer?.address();
   const port = typeof address === "object" ? address?.port : null;
   const endpoint = `http://localhost:${port}/@swiftui-svelte`;
@@ -169,6 +202,7 @@ export default {
     recoveries: () => recoveries,
     close: async () => {
       await server.close();
+      watchedRoots.delete(root);
       rmSync(root, { recursive: true, force: true });
     },
   };

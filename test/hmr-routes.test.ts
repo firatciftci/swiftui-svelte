@@ -23,7 +23,7 @@ function page(): string | undefined {
 }
 
 beforeAll(async () => {
-  app = await startApp((root) => {
+  app = await startApp(async (root) => {
     writeFileSync(
       path.join(root, "src", "App.svelte"),
       '<script lang="ts">\n  import { Router } from "swiftui-svelte/kit";\n</script>\n\n<Router />\n',
@@ -44,7 +44,7 @@ afterAll(async () => {
 it("loads route pages from the dev server and swaps an edited one", async () => {
   expect(await until(() => page())).toBe("Home page");
   expect(readFileSync(app.outFile, "utf8")).not.toContain("Home page");
-  edit(path.join(app.root, "src", "routes", "+page.svelte"), (source) =>
+  await edit(path.join(app.root, "src", "routes", "+page.svelte"), (source) =>
     source.replace("Home page", "Edited page"),
   );
   expect(await until(() => (page() === "Edited page" ? page() : null))).toBe(

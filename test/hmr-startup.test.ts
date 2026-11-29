@@ -9,8 +9,8 @@ describe("hot module replacement after a failed start", () => {
   let restore = "";
 
   beforeAll(async () => {
-    app = await startApp((root) => {
-      restore = edit(path.join(root, "src", "Label.svelte"), (source) =>
+    app = await startApp(async (root) => {
+      restore = await edit(path.join(root, "src", "Label.svelte"), (source) =>
         source.replace("</txt>", "</txt"),
       );
     });
@@ -26,7 +26,7 @@ describe("hot module replacement after a failed start", () => {
     expect(label()).toBeUndefined();
     await until(() => (existsSync(app.outFile) ? true : null));
     const before = statSync(app.outFile).mtimeMs;
-    edit(path.join(app.root, "src", "Label.svelte"), () => restore);
+    await edit(path.join(app.root, "src", "Label.svelte"), () => restore);
     await until(() => (statSync(app.outFile).mtimeMs > before ? true : null));
   }, 30_000);
 });

@@ -53,7 +53,7 @@ describe("hot module replacement", () => {
     dispatch(byTestId("increment"), "click");
     await settle();
     expect(label()).toBe("Count: 2");
-    edit(labelFile, (source) => source.replace("Count:", "Total:"));
+    await edit(labelFile, (source) => source.replace("Count:", "Total:"));
     await until(() => (label() === "Total: 2" ? true : null));
     expect(app.errors).toEqual([]);
     expect(app.recoveries()).toBe(0);
@@ -63,7 +63,7 @@ describe("hot module replacement", () => {
     dispatch(byTestId("details"), "click");
     await settle();
     expect(byTestId("details-screen")?.attributes.get("title")).toBe("Details");
-    edit(path.join(app.root, "src", "Details.svelte"), (source) =>
+    await edit(path.join(app.root, "src", "Details.svelte"), (source) =>
       source.replace('title="Details"', 'title="More"'),
     );
     await until(() =>
@@ -75,14 +75,14 @@ describe("hot module replacement", () => {
   }, 30_000);
 
   it("reports a syntax error and recovers when it's fixed", async () => {
-    const fixed = edit(labelFile, (source) =>
+    const fixed = await edit(labelFile, (source) =>
       source.replace("</txt>", "</txt"),
     );
     const error = await until(() => app.errors[0]);
     expect(error.message).toMatch(/^Expected token >/);
     expect(error.stack).toBe(`@${labelFile}:5:39`);
     expect(label()).toBe("Total: 2");
-    edit(labelFile, () => fixed.replace("Total:", "Sum:"));
+    await edit(labelFile, () => fixed.replace("Total:", "Sum:"));
     await until(() => (label() === "Sum: 2" ? true : null));
     await until(() => (app.recoveries() === 1 ? true : null));
     expect(app.errors).toHaveLength(1);
@@ -90,7 +90,7 @@ describe("hot module replacement", () => {
 
   it("applies a class that the edit uses for the first time", async () => {
     expect(byTestId("label")?.attributes.has("padding")).toBe(false);
-    edit(labelFile, (source) =>
+    await edit(labelFile, (source) =>
       source.replace('testid="label"', 'testid="label" class="p-4"'),
     );
     const padding = await until(() =>
@@ -103,7 +103,7 @@ describe("hot module replacement", () => {
   it("swaps a child again after its parent was swapped", async () => {
     const title = (id: string): unknown =>
       byTestId(id)?.attributes.get("title");
-    edit(path.join(app.root, "src", "App.svelte"), (source) =>
+    await edit(path.join(app.root, "src", "App.svelte"), (source) =>
       source.replace('title="Home"', 'title="Start"'),
     );
     await until(() => (title("home") === "Start" ? true : null));
@@ -111,7 +111,7 @@ describe("hot module replacement", () => {
     dispatch(byTestId("details"), "click");
     await settle();
     expect(title("details-screen")).toBe("More");
-    edit(path.join(app.root, "src", "Details.svelte"), (source) =>
+    await edit(path.join(app.root, "src", "Details.svelte"), (source) =>
       source.replace('title="More"', 'title="Most"'),
     );
     await until(() => (title("details-screen") === "Most" ? true : null));
@@ -120,7 +120,10 @@ describe("hot module replacement", () => {
   it("reloads the whole app when a module can't be swapped", async () => {
     await until(() => (existsSync(app.outFile) ? true : null));
     const before = statSync(app.outFile).mtimeMs;
-    edit(path.join(app.root, "src", "main.ts"), (source) => `${source}\n`);
+    await edit(
+      path.join(app.root, "src", "main.ts"),
+      (source) => `${source}\n`,
+    );
     await until(() => (statSync(app.outFile).mtimeMs > before ? true : null));
   }, 30_000);
 });
