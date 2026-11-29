@@ -1,5 +1,5 @@
 struct ModifierSet: OptionSet, Hashable {
-    let rawValue: UInt32
+    let rawValue: UInt64
 
     static let framing = Self(rawValue: 1 << 0)
     static let typography = Self(rawValue: 1 << 1)
@@ -32,6 +32,7 @@ struct ModifierSet: OptionSet, Hashable {
     static let colored = Self(rawValue: 1 << 28)
     static let bounded = Self(rawValue: 1 << 29)
     static let centered = Self(rawValue: 1 << 30)
+    static let scrollEffects = Self(rawValue: 1 << 31)
     static let traits: Self = [.gridCell, .rowTraits]
 
     static let byValue: [String: Self] = [
@@ -73,6 +74,7 @@ struct ModifierSet: OptionSet, Hashable {
             .animated: ["animated", "animation", "disablesanimations"],
             .safeArea: ["safeareapadding", "contentmargins"],
             .scrolling: ["visibilitythreshold"],
+            .scrollEffects: ["scrolltransition", "parallax"],
             .resizing: ["container"],
             .shared: ["namespace", "matchedid"],
             .rowTraits: [
@@ -102,7 +104,7 @@ struct ModifierSet: OptionSet, Hashable {
         "toolbarspacer": .attachments,
     ]
 
-    init(rawValue: UInt32) {
+    init(rawValue: UInt64) {
         self.rawValue = rawValue
     }
 

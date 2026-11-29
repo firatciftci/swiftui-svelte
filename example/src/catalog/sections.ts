@@ -206,6 +206,8 @@ export const modifierGroups: Array<{
       "rotationanchor",
       "scale",
       "scaleanchor",
+      "scrolltransition",
+      "parallax",
       "clipshape",
       "contentshape",
     ],

@@ -406,6 +406,7 @@ export type AnimationOptions =
     };
 type ButtonFeedback = Omit<Modifiers, "pressed" | "hovered">;
 type ContainerAxes = "horizontal" | "vertical" | "both";
+type ScrollRange = [number, number] | [number, number, number];
 type LayerAlignment =
   | "center"
   | "top"
@@ -973,6 +974,36 @@ type Modifiers = {
   scale?: number | Point;
   /** The point the element scales around, as a unit point such as `center`. Defaults to `center`. */
   scaleanchor?: UnitPointName;
+  /** Changes the element as it scrolls into and out of view, like SwiftUI's `scrollTransition`. Swift computes each frame, so no JavaScript runs while the user scrolls. Each effect takes `[edge, identity]`: its value when the element sits at the edge of the scroll view, and its value when the element is in view, such as `opacity: [0, 1]`. Pass `[top, identity, bottom]` for different values at the top or leading edge and at the bottom or trailing edge. */
+  scrolltransition?: {
+    /** The opacity, from 0 to 1. */
+    opacity?: ScrollRange;
+    /** The scale, where 1 is the element's own size. */
+    scale?: ScrollRange;
+    /** The blur radius in points. */
+    blur?: ScrollRange;
+    /** The rotation in degrees. */
+    rotation?: ScrollRange;
+    /** The horizontal offset in points. */
+    x?: ScrollRange;
+    /** The vertical offset in points. */
+    y?: ScrollRange;
+    /** The added brightness, from -1 to 1. */
+    brightness?: ScrollRange;
+    /** The scroll axis to follow: `horizontal` or `vertical`. Defaults to the axis of the scroll view. */
+    axis?: "horizontal" | "vertical";
+    /** Animates to the edge or identity values when the element crosses the threshold, instead of following the scroll position. */
+    animated?: boolean;
+    /** How much of the element must be visible, from 0 to 1, before it counts as in view. */
+    threshold?: number;
+  };
+  /** Moves the element against the scroll by a fraction of the distance it has scrolled from the top or leading edge of its scroll view, like a `visualEffect` offset in SwiftUI. With `factor: 0.2`, the element lags 20% behind the scroll. A negative factor moves it ahead. Swift computes each frame, so no JavaScript runs while the user scrolls. */
+  parallax?: {
+    /** The axis to move along: `vertical` (the default) or `horizontal`. */
+    axis?: "horizontal" | "vertical";
+    /** The fraction of the scroll distance the element moves in the opposite direction. */
+    factor: number;
+  };
   /** The stacking order of the element among its siblings. Higher values draw in front. */
   zindex?: number;
   /** Clips the element to a shape: `rectangle`, `circle`, `capsule`, `ellipse`, a corner radius in points, an object with corner radii, or an SVG path as `{ d, viewBox }`. */

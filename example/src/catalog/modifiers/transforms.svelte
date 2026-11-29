@@ -1,4 +1,5 @@
 <script lang="ts">
+  const cards = ["orange", "pink", "purple", "teal"] as const;
   let taps = $state(0);
 </script>
 
@@ -37,6 +38,30 @@
     clipshape="circle"
     label="swiftui-svelte logo"
   />
+  <scrollview
+    axes="horizontal"
+    snap="view"
+    indicators={false}
+    safeareapadding={{ horizontal: 16 }}
+  >
+    <hstack spacing={12}>
+      {#each cards as color (color)}
+        <zstack
+          width={160}
+          height={100}
+          background={color}
+          radius={16}
+          scrolltransition={{ opacity: [0.3, 1], scale: [0.85, 1] }}
+        >
+          <txt
+            font="headline"
+            color="white"
+            parallax={{ axis: "horizontal", factor: 0.3 }}>{color}</txt
+          >
+        </zstack>
+      {/each}
+    </hstack>
+  </scrollview>
   <hstack padding contentshape="rectangle" ontap={() => taps++}>
     <txt>Tap anywhere in this row</txt>
     <spacer />

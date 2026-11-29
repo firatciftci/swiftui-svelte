@@ -47,3 +47,10 @@ export const combined: SvelteHTMLElements["txt"] = {
   in: { push: "leading" },
   out: "scale",
 };
+export const scrollTransition: SvelteHTMLElements["roundedrectangle"] = {
+  scrolltransition: { opacity: [0, 1], y: [-20, 0, 40], threshold: 0.5 },
+};
+export const unknownScrollEffect: SvelteHTMLElements["roundedrectangle"] = {
+  // @ts-expect-error scrolltransition takes only the effects that Swift draws on each frame
+  scrolltransition: { hue: [0, 1] },
+};

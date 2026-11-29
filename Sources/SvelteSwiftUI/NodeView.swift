@@ -64,6 +64,7 @@ enum NodeShape {
         if modifiers.contains(.glass) { view = view.applying(GlassSurface(attributes: attributes)) }
         if modifiers.contains(.layers) { view = view.applying(Layers(node: node)) }
         if modifiers.contains(.transforms) { view = view.applying(Transforms(attributes: attributes)) }
+        if modifiers.contains(.scrollEffects) { view = view.applying(ScrollEffects(attributes: attributes)) }
         if modifiers.contains(.appearance) { view = view.applying(Compositing(attributes: attributes)) }
         return view
     }
