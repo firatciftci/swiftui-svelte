@@ -312,6 +312,20 @@ export type ShapeStyle =
       startAngle?: number;
       /** The angle in degrees where the sweep ends. */
       endAngle?: number;
+    }
+  | {
+      /** The colors of a mesh gradient's points, row by row from the top-leading corner. SwiftUI blends the colors between neighboring points across the shape. */
+      mesh: Array<Color>;
+      /** The number of points in each row. At least 2. */
+      width: number;
+      /** The number of rows. Defaults to the number of colors divided by `width`. */
+      height?: number;
+      /** The position of each point as `[x, y]`, where `[0, 0]` is the top-leading corner and `[1, 1]` is the bottom-trailing corner, row by row. Defaults to an even grid. Move the inner points to bend the colors. */
+      points?: Array<[number, number]>;
+      /** The color outside the mesh. Moved edge points leave gaps, and this color shows through them. Defaults to `clear`. */
+      background?: Color;
+      /** Whether colors blend between the points with cubic interpolation, which hides the seams between the grid's cells. Defaults to `true`. With `false`, they blend linearly. */
+      smooth?: boolean;
     };
 type ShapeAttributes = Modifiers & {
   /** The fill style of the shape. Without `fill` or `stroke`, the shape uses the foreground style. */
