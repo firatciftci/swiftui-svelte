@@ -240,13 +240,15 @@ private struct ScrollElement: View {
     let node: Node
 
     var body: some View {
-        ScrollView(Self.axes(node.attributes["axes"]?.string)) {
-            if node.attributes["snap"]?.string == "view" {
+        let axes = Self.axes(node.attributes["axes"]?.string)
+        ScrollView(axes) {
+            if node.attributes["snap"]?.string == "view" || ScrollIDBinding.tracks(node) {
                 Children(node: node).scrollTargetLayout()
             } else {
                 Children(node: node)
             }
         }
+        .modifier(ScrollIDBinding(node: node, anchor: axes == .horizontal ? .leading : .top))
         .modifier(Scrollable(node: node))
         .modifier(ScrollOptions(node: node))
     }
@@ -333,7 +335,7 @@ private struct RowTraits: ViewModifier {
                     ForEach(actions.renderedChildren) { ActionButton(node: $0) }
                 }
             }
-            .modifier(RowOptions(attributes: attributes))
+            .modifier(RowOptions(node: node))
     }
 }
 

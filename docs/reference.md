@@ -1057,17 +1057,20 @@ An `AnyLayout`: lays out its children as a `vstack`, `hstack`, `zstack`, or `flo
 
 A `ScrollView`: scrolls its children, vertically by default.
 
-| Attribute        | Type                                                         | Description                                                                                                                                                                                                                                      |
-| ---------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `indicators`     | `boolean \| "automatic" \| "visible" \| "hidden" \| "never"` | Whether the scroll indicators show: `automatic`, `visible`, `hidden`, or `never`, or a boolean where `false` hides them. `hidden` hides them where the system allows it, and `never` hides them even where the system would otherwise show them. |
-| `bounce`         | `"automatic" \| "always" \| "basedOnSize"`                   | When the content bounces past its edges: `automatic`, `always`, or `basedOnSize`, which bounces only when the content is larger than the view.                                                                                                   |
-| `anchor`         | `UnitPointName`                                              | The point the scroll starts at, as a unit point such as `bottom`, which suits a chat.                                                                                                                                                            |
-| `onscroll`       | `(scroll: ScrollGeometry) => void`                           | Runs as the content scrolls, with the scroll position and sizes in points.                                                                                                                                                                       |
-| `onrefresh`      | `(signal: AbortSignal) => Promise<unknown> \| void`          | Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request.                   |
-| `scrolldisabled` | `boolean`                                                    | Stops the content from scrolling, and keeps it in place.                                                                                                                                                                                         |
-| `onscrollphase`  | `(event: ScrollPhaseValue) => void`                          | Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`.                                                                                                |
-| `axes`           | `"vertical" \| "horizontal" \| "both"`                       | The directions in which the content scrolls: `vertical` (the default), `horizontal`, or `both`.                                                                                                                                                  |
-| `snap`           | `"paging" \| "view"`                                         | Stops scrolling at each screen-sized page with `paging`, or at the start of each child of the stack inside it with `view`.                                                                                                                       |
+| Attribute          | Type                                                         | Description                                                                                                                                                                                                                                             |
+| ------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `indicators`       | `boolean \| "automatic" \| "visible" \| "hidden" \| "never"` | Whether the scroll indicators show: `automatic`, `visible`, `hidden`, or `never`, or a boolean where `false` hides them. `hidden` hides them where the system allows it, and `never` hides them even where the system would otherwise show them.        |
+| `bounce`           | `"automatic" \| "always" \| "basedOnSize"`                   | When the content bounces past its edges: `automatic`, `always`, or `basedOnSize`, which bounces only when the content is larger than the view.                                                                                                          |
+| `anchor`           | `UnitPointName`                                              | The point the scroll starts at, as a unit point such as `bottom`, which suits a chat.                                                                                                                                                                   |
+| `onscroll`         | `(scroll: ScrollGeometry) => void`                           | Runs as the content scrolls, with the scroll position and sizes in points.                                                                                                                                                                              |
+| `onrefresh`        | `(signal: AbortSignal) => Promise<unknown> \| void`          | Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request.                          |
+| `scrolldisabled`   | `boolean`                                                    | Stops the content from scrolling, and keeps it in place.                                                                                                                                                                                                |
+| `scrollid`         | `string \| number \| null`                                   | The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of a `list`. |
+| `bind:scrollid`    | `string \| number \| null`                                   | Keeps your state in sync with `scrollid`, in both directions.                                                                                                                                                                                           |
+| `onscrollidchange` | `(scrollid: string \| number \| null) => void`               | Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there.                                                                                                                      |
+| `onscrollphase`    | `(event: ScrollPhaseValue) => void`                          | Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`.                                                                                                       |
+| `axes`             | `"vertical" \| "horizontal" \| "both"`                       | The directions in which the content scrolls: `vertical` (the default), `horizontal`, or `both`.                                                                                                                                                         |
+| `snap`             | `"paging" \| "view"`                                         | Stops scrolling at each screen-sized page with `paging`, or at the start of each child of the stack inside it with `view`.                                                                                                                              |
 
 ```svelte
 <script lang="ts">
@@ -1086,6 +1089,7 @@ A `ScrollView`: scrolls its children, vertically by default.
   let locked = $state(false);
   let phase = $state("idle");
   let lastShown = $state(0);
+  let topRow: string | number | null = $state(null);
 </script>
 
 <vstack spacing={12}>
@@ -1119,15 +1123,24 @@ A `ScrollView`: scrolls its children, vertically by default.
       {locked ? "Unlock" : "Lock"}
     </btn>
   </hstack>
+  <hstack spacing={12}>
+    <btn variant="bordered" onclick={() => (topRow = 15)}>Show row 15</btn>
+    <txt testid="scroll-top" font="caption" color="secondary"
+      >Top row: {topRow ?? "none"}</txt
+    >
+  </hstack>
   <scrollview
     {@attach column}
+    testid="rows"
     height={160}
+    bind:scrollid={topRow}
     scrolldisabled={locked}
     onscrollphase={(event) => (phase = event.phase)}
   >
     <vstack spacing={8} padding>
       {#each Array.from({ length: 20 }, (_, index) => index + 1) as row (row)}
         <txt
+          tag={row}
           padding
           background="secondarySystemBackground"
           radius={8}
@@ -1288,40 +1301,51 @@ A `LazyHGrid`: a grid of rows that creates its children as they scroll into view
 
 A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
 
-| Attribute                 | Type                                                                                                | Description                                                                                                                                                                                                                                      |
-| ------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `indicators`              | `boolean \| "automatic" \| "visible" \| "hidden" \| "never"`                                        | Whether the scroll indicators show: `automatic`, `visible`, `hidden`, or `never`, or a boolean where `false` hides them. `hidden` hides them where the system allows it, and `never` hides them even where the system would otherwise show them. |
-| `bounce`                  | `"automatic" \| "always" \| "basedOnSize"`                                                          | When the content bounces past its edges: `automatic`, `always`, or `basedOnSize`, which bounces only when the content is larger than the view.                                                                                                   |
-| `anchor`                  | `UnitPointName`                                                                                     | The point the scroll starts at, as a unit point such as `bottom`, which suits a chat.                                                                                                                                                            |
-| `onscroll`                | `(scroll: ScrollGeometry) => void`                                                                  | Runs as the content scrolls, with the scroll position and sizes in points.                                                                                                                                                                       |
-| `onrefresh`               | `(signal: AbortSignal) => Promise<unknown> \| void`                                                 | Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request.                   |
-| `scrolldisabled`          | `boolean`                                                                                           | Stops the content from scrolling, and keeps it in place.                                                                                                                                                                                         |
-| `onscrollphase`           | `(event: ScrollPhaseValue) => void`                                                                 | Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`.                                                                                                |
-| `ondelete`                | `(indices: Array<number>) => void`                                                                  | Runs when the user deletes rows, with the positions of the deleted rows among the element's children.                                                                                                                                            |
-| `onmove`                  | `(move: RowMove) => void`                                                                           | Runs when the user moves a row, with the rows that moved and the position they moved to.                                                                                                                                                         |
-| `multiple`                | `false \| true`                                                                                     | Set to `false`, or leave it out, to allow only one selected row. Set to `true` to let the user select several rows.                                                                                                                              |
-| `selection`               | `string \| number \| null \| Array<string \| number>`                                               | The `tag` of the selected row, or `null` when nothing is selected. The `tag`s of the selected rows.                                                                                                                                              |
-| `onselectionchange`       | `((selection: string \| number \| null) => void) \| ((selection: Array<string \| number>) => void)` | Runs when the selection changes, with the selected row's `tag`, or `null`. Runs when the selection changes, with the array of selected `tag`s.                                                                                                   |
-| `bind:selection`          | `string \| number \| null \| Array<string \| number>`                                               | Keeps your state in sync with `selection`, in both directions.                                                                                                                                                                                   |
-| `variant`                 | `"automatic" \| "plain" \| "inset" \| "grouped" \| "insetGrouped" \| "sidebar"`                     | The list style: `automatic`, `plain`, `inset`, `grouped`, `insetGrouped`, or `sidebar`.                                                                                                                                                          |
-| `editing`                 | `boolean`                                                                                           | Turns edit mode on or off.                                                                                                                                                                                                                       |
-| `oneditingchange`         | `(editing: boolean) => void`                                                                        | Runs when SwiftUI turns edit mode on or off, with the new `editing` value.                                                                                                                                                                       |
-| `bind:editing`            | `boolean`                                                                                           | Keeps your state in sync with `editing`, in both directions.                                                                                                                                                                                     |
-| `sectionindex`            | `BarVisibility`                                                                                     | Shows or hides the section index along the trailing edge, for sections that have an `indexlabel`.                                                                                                                                                |
-| `scrollcontentbackground` | `BarVisibility`                                                                                     | `hidden` or `false` removes the system background behind the rows, so a `containerbackground` or the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`.            |
+| Attribute                 | Type                                                                                                | Description                                                                                                                                                                                                                                             |
+| ------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `indicators`              | `boolean \| "automatic" \| "visible" \| "hidden" \| "never"`                                        | Whether the scroll indicators show: `automatic`, `visible`, `hidden`, or `never`, or a boolean where `false` hides them. `hidden` hides them where the system allows it, and `never` hides them even where the system would otherwise show them.        |
+| `bounce`                  | `"automatic" \| "always" \| "basedOnSize"`                                                          | When the content bounces past its edges: `automatic`, `always`, or `basedOnSize`, which bounces only when the content is larger than the view.                                                                                                          |
+| `anchor`                  | `UnitPointName`                                                                                     | The point the scroll starts at, as a unit point such as `bottom`, which suits a chat.                                                                                                                                                                   |
+| `onscroll`                | `(scroll: ScrollGeometry) => void`                                                                  | Runs as the content scrolls, with the scroll position and sizes in points.                                                                                                                                                                              |
+| `onrefresh`               | `(signal: AbortSignal) => Promise<unknown> \| void`                                                 | Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request.                          |
+| `scrolldisabled`          | `boolean`                                                                                           | Stops the content from scrolling, and keeps it in place.                                                                                                                                                                                                |
+| `scrollid`                | `string \| number \| null`                                                                          | The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of a `list`. |
+| `bind:scrollid`           | `string \| number \| null`                                                                          | Keeps your state in sync with `scrollid`, in both directions.                                                                                                                                                                                           |
+| `onscrollidchange`        | `(scrollid: string \| number \| null) => void`                                                      | Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there.                                                                                                                      |
+| `onscrollphase`           | `(event: ScrollPhaseValue) => void`                                                                 | Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`.                                                                                                       |
+| `ondelete`                | `(indices: Array<number>) => void`                                                                  | Runs when the user deletes rows, with the positions of the deleted rows among the element's children.                                                                                                                                                   |
+| `onmove`                  | `(move: RowMove) => void`                                                                           | Runs when the user moves a row, with the rows that moved and the position they moved to.                                                                                                                                                                |
+| `multiple`                | `false \| true`                                                                                     | Set to `false`, or leave it out, to allow only one selected row. Set to `true` to let the user select several rows.                                                                                                                                     |
+| `selection`               | `string \| number \| null \| Array<string \| number>`                                               | The `tag` of the selected row, or `null` when nothing is selected. The `tag`s of the selected rows.                                                                                                                                                     |
+| `onselectionchange`       | `((selection: string \| number \| null) => void) \| ((selection: Array<string \| number>) => void)` | Runs when the selection changes, with the selected row's `tag`, or `null`. Runs when the selection changes, with the array of selected `tag`s.                                                                                                          |
+| `bind:selection`          | `string \| number \| null \| Array<string \| number>`                                               | Keeps your state in sync with `selection`, in both directions.                                                                                                                                                                                          |
+| `variant`                 | `"automatic" \| "plain" \| "inset" \| "grouped" \| "insetGrouped" \| "sidebar"`                     | The list style: `automatic`, `plain`, `inset`, `grouped`, `insetGrouped`, or `sidebar`.                                                                                                                                                                 |
+| `editing`                 | `boolean`                                                                                           | Turns edit mode on or off.                                                                                                                                                                                                                              |
+| `oneditingchange`         | `(editing: boolean) => void`                                                                        | Runs when SwiftUI turns edit mode on or off, with the new `editing` value.                                                                                                                                                                              |
+| `bind:editing`            | `boolean`                                                                                           | Keeps your state in sync with `editing`, in both directions.                                                                                                                                                                                            |
+| `sectionindex`            | `BarVisibility`                                                                                     | Shows or hides the section index along the trailing edge, for sections that have an `indexlabel`.                                                                                                                                                       |
+| `scrollcontentbackground` | `BarVisibility`                                                                                     | `hidden` or `false` removes the system background behind the rows, so a `containerbackground` or the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`.                   |
 
 ```svelte
 <script lang="ts">
   import { move } from "swiftui-svelte";
 
-  let tasks = $state(["Write", "Edit", "Publish"]);
+  let tasks = $state([
+    "Write",
+    "Edit",
+    "Publish",
+    ...Array.from({ length: 27 }, (_, index) => `Task ${index + 4}`),
+  ]);
   let editing = $state(false);
+  let topTask: string | number | null = $state(null);
 </script>
 
 <list
   variant="insetGrouped"
   contentmargins={{ top: 24 }}
+  testid="tasks"
   {editing}
+  bind:scrollid={topTask}
   oneditingchange={(next) => (editing = next)}
   ondelete={(indices) =>
     (tasks = tasks.filter((_, index) => !indices.includes(index)))}
@@ -1329,8 +1353,18 @@ A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
   onrefresh={() => new Promise((resolve) => setTimeout(resolve, 1000))}
 >
   {#each tasks as task (task)}
-    <txt>{task}</txt>
+    <txt tag={task}>{task}</txt>
   {/each}
+  <safeareainset edge="bottom">
+    <hstack spacing={12} padding background="thinMaterial">
+      <btn variant="bordered" onclick={() => (topTask = "Task 25")}
+        >Show Task 25</btn
+      >
+      <txt testid="list-top" font="caption" color="secondary"
+        >Top: {topTask ?? "none"}</txt
+      >
+    </hstack>
+  </safeareainset>
 </list>
 <toolbar>
   <editbutton />

@@ -599,6 +599,7 @@ const observedEvents = new Set([
   "resize",
   "rotate",
   "scroll",
+  "scrollidchange",
   "scrollphase",
   "scrollvisibility",
   "selectionchange",

@@ -154,3 +154,43 @@ struct Resizing: ViewModifier {
         )
     }
 }
+
+struct ScrollIDBinding: ViewModifier {
+    let node: Node
+    let anchor: UnitPoint
+    @Environment(SvelteRuntime.self) private var runtime
+    @State private var position: Int?
+
+    static func tracks(_ node: Node) -> Bool {
+        node.attributes["scrollid"] != nil || node.listens(to: "scrollidchange")
+    }
+
+    static func tagged(in node: Node) -> Array<Node> {
+        var found: Array<Node> = []
+        for child in node.renderedChildren where child.kind == .element {
+            if child.attributes["tag"] != nil { found.append(child) }
+            found.append(contentsOf: tagged(in: child))
+        }
+        return found
+    }
+
+    func body(content: Content) -> some View {
+        if Self.tracks(node) {
+            content
+                .scrollPosition(id: $position, anchor: anchor)
+                .onChange(of: node.attributes["scrollid"], initial: true) { _, wanted in
+                    guard let wanted, wanted != .null,
+                        let id = Self.tagged(in: node).first(where: { $0.attributes["tag"] == wanted })?.id, id != position
+                    else { return }
+                    position = id
+                }
+                .onChange(of: position) { _, id in
+                    let tag = id.flatMap { id in Self.tagged(in: node).first { $0.id == id } }?.attributes["tag"] ?? .null
+                    guard tag != node.attributes["scrollid"] ?? .null else { return }
+                    runtime.edit(node, "scrollid", to: tag, event: "scrollidchange")
+                }
+        } else {
+            content
+        }
+    }
+}

@@ -14,6 +14,7 @@
   let locked = $state(false);
   let phase = $state("idle");
   let lastShown = $state(0);
+  let topRow: string | number | null = $state(null);
 </script>
 
 <vstack spacing={12}>
@@ -47,15 +48,24 @@
       {locked ? "Unlock" : "Lock"}
     </btn>
   </hstack>
+  <hstack spacing={12}>
+    <btn variant="bordered" onclick={() => (topRow = 15)}>Show row 15</btn>
+    <txt testid="scroll-top" font="caption" color="secondary"
+      >Top row: {topRow ?? "none"}</txt
+    >
+  </hstack>
   <scrollview
     {@attach column}
+    testid="rows"
     height={160}
+    bind:scrollid={topRow}
     scrolldisabled={locked}
     onscrollphase={(event) => (phase = event.phase)}
   >
     <vstack spacing={8} padding>
       {#each Array.from({ length: 20 }, (_, index) => index + 1) as row (row)}
         <txt
+          tag={row}
           padding
           background="secondarySystemBackground"
           radius={8}

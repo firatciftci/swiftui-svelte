@@ -272,7 +272,8 @@ The names follow a few rules, so you can often guess one you haven't looked up:
 | `picker`, `slider`, `stepper`, `datepicker`, `multidatepicker`, `colorpicker`     | `value`                                 |
 | `disclosuregroup`                                                                 | `expanded`                              |
 | `tabview`                                                                         | `selection`                             |
-| `list`                                                                            | `selection`, `editing`                  |
+| `scrollview`                                                                      | `scrollid`                              |
+| `list`                                                                            | `selection`, `editing`, `scrollid`      |
 | `navstack`                                                                        | `path`                                  |
 | `navsplitview`                                                                    | `visibility`, `compactcolumn`           |
 | `searchable`                                                                      | `value`, `presented`, `tokens`, `scope` |
@@ -314,6 +315,23 @@ A binding on any other attribute fails the build, with a message that lists what
 Calls made before the element reaches SwiftUI wait for it, so you can call `focus()` right after rendering a field. When the element is gone, calls do nothing.
 
 `scrolldisabled` stops a `scrollview` or `list` from scrolling and keeps its content in place. `onscrollphase` reports what the scroll is doing, and `onscrollvisibility` reports when an element enters or leaves the visible part of its scroll view, so you can load more rows as they come into view. Set `visibilitythreshold` to require a larger part of the element to be on screen before it counts as visible.
+
+`bind:scrollid` holds the tag of the row at the top of a `scrollview` or `list` in your state. Give each row a `tag`. In a `scrollview`, the rows are the children of the stack inside it, and in a `list` they're its rows. Setting `scrollid` to a row's `tag` scrolls that row to the top. When the user scrolls, `scrollid` changes to the `tag` of the row that ends up at the top, and `onscrollidchange` runs. Until the user scrolls, `scrollid` keeps the value you set, or `null`:
+
+```svelte
+<script lang="ts">
+  let top: string | number | null = $state(null);
+</script>
+
+<btn onclick={() => (top = 30)}>Jump to row 30</btn>
+<scrollview bind:scrollid={top}>
+  <lazyvstack>
+    {#each rows as row (row.id)}
+      <txt tag={row.id}>{row.title}</txt>
+    {/each}
+  </lazyvstack>
+</scrollview>
+```
 
 For declarative focus, `textfield`, `securefield`, and `texteditor` take a `focused` attribute and fire `onfocus` and `onblur`. Other elements do the same once they have `focusable`. They can then take focus from a hardware keyboard. `bind:focused` keeps your state and the focus in sync in both directions:
 

@@ -27,6 +27,7 @@ struct ListElement: View {
 
     var body: some View {
         styled
+            .modifier(ListIDBinding(node: node))
             .modifier(Scrollable(node: node))
             .modifier(ScrollOptions(node: node))
             .modifier(SectionIndex(visibility: Bars.visibility(node.attributes["sectionindex"])))
@@ -102,11 +103,21 @@ struct Rows: View {
 }
 
 struct RowOptions: ViewModifier {
-    let attributes: [String: JSONValue]
+    let node: Node
+    @Environment(\.visibleRows) private var visibleRows
 
     func body(content: Content) -> some View {
+        let attributes = node.attributes
+        let id = node.id
         content
             .ifLet(attributes["tag"]) { $0.tag($1) }
+            .ifLet(attributes["tag"] == nil ? nil : visibleRows) { view, rows in
+                view
+                    .onScrollVisibilityChange(threshold: 0.5) { visible in
+                        if visible { rows.ids.insert(id) } else { rows.ids.remove(id) }
+                    }
+                    .onDisappear { rows.ids.remove(id) }
+            }
             .listRowInsets(Geometry.insets(attributes["rowinsets"]))
             .listRowSeparator(Bars.visibility(attributes["rowseparator"]) ?? .automatic)
             .listRowSeparatorTint(Palette.color(attributes["rowseparatortint"]?.string))
@@ -206,5 +217,51 @@ private struct Editing: ViewModifier {
         #else
             content
         #endif
+    }
+}
+
+@Observable final class VisibleRows {
+    var ids: Set<Int> = []
+}
+
+extension EnvironmentValues {
+    @Entry var visibleRows: VisibleRows?
+}
+
+private struct ListIDBinding: ViewModifier {
+    let node: Node
+    @Environment(SvelteRuntime.self) private var runtime
+    @State private var rows = VisibleRows()
+    @State private var isScrolling = false
+
+    func body(content: Content) -> some View {
+        if ScrollIDBinding.tracks(node) {
+            let tagged = ScrollIDBinding.tagged(in: node)
+            let top = tagged.first { rows.ids.contains($0.id) }?.attributes["tag"] ?? .null
+            ScrollViewReader { proxy in
+                content
+                    .environment(\.visibleRows, rows)
+                    .onChange(of: node.attributes["scrollid"], initial: true) { _, wanted in
+                        guard let wanted, wanted != .null, wanted != top,
+                            let id = tagged.first(where: { $0.attributes["tag"] == wanted })?.id
+                        else { return }
+                        DispatchQueue.main.async { proxy.scrollTo(id, anchor: .top) }
+                    }
+                    .onScrollPhaseChange { _, phase in
+                        isScrolling = [.tracking, .interacting, .decelerating].contains(phase)
+                        if !isScrolling { report(top) }
+                    }
+                    .onChange(of: top) { _, tag in
+                        if isScrolling { report(tag) }
+                    }
+            }
+        } else {
+            content
+        }
+    }
+
+    private func report(_ tag: JSONValue) {
+        guard tag != node.attributes["scrollid"] ?? .null else { return }
+        runtime.edit(node, "scrollid", to: tag, event: "scrollidchange")
     }
 }

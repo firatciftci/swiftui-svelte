@@ -533,6 +533,12 @@ type ScrollOptions = {
   onrefresh?: (signal: AbortSignal) => Promise<unknown> | void;
   /** Stops the content from scrolling, and keeps it in place. */
   scrolldisabled?: boolean;
+  /** The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of a `list`. */
+  scrollid?: string | number | null;
+  /** Keeps your state in sync with `scrollid`, in both directions. @bind scrollidchange */
+  "bind:scrollid"?: string | number | null;
+  /** Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there. */
+  onscrollidchange?: (scrollid: string | number | null) => void;
   /** Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`. */
   onscrollphase?: (event: ScrollPhaseValue) => void;
 };

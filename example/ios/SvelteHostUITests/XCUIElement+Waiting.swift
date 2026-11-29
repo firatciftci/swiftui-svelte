@@ -29,6 +29,12 @@ extension XCUIElement {
         return self.label == label
     }
 
+    func waitForLabel(timeout: TimeInterval = 5, where matches: (String) -> Bool) -> Bool {
+        let deadline = Date.now.addingTimeInterval(timeout)
+        while !matches(label), Date.now < deadline { RunLoop.current.run(until: .now.addingTimeInterval(0.1)) }
+        return matches(label)
+    }
+
     func waitForLabel(containing text: String, timeout: TimeInterval = 5) -> Bool {
         let deadline = Date.now.addingTimeInterval(timeout)
         while !label.contains(text), Date.now < deadline { RunLoop.current.run(until: .now.addingTimeInterval(0.1)) }

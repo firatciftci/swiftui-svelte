@@ -1,14 +1,22 @@
 <script lang="ts">
   import { move } from "swiftui-svelte";
 
-  let tasks = $state(["Write", "Edit", "Publish"]);
+  let tasks = $state([
+    "Write",
+    "Edit",
+    "Publish",
+    ...Array.from({ length: 27 }, (_, index) => `Task ${index + 4}`),
+  ]);
   let editing = $state(false);
+  let topTask: string | number | null = $state(null);
 </script>
 
 <list
   variant="insetGrouped"
   contentmargins={{ top: 24 }}
+  testid="tasks"
   {editing}
+  bind:scrollid={topTask}
   oneditingchange={(next) => (editing = next)}
   ondelete={(indices) =>
     (tasks = tasks.filter((_, index) => !indices.includes(index)))}
@@ -16,8 +24,18 @@
   onrefresh={() => new Promise((resolve) => setTimeout(resolve, 1000))}
 >
   {#each tasks as task (task)}
-    <txt>{task}</txt>
+    <txt tag={task}>{task}</txt>
   {/each}
+  <safeareainset edge="bottom">
+    <hstack spacing={12} padding background="thinMaterial">
+      <btn variant="bordered" onclick={() => (topTask = "Task 25")}
+        >Show task 25</btn
+      >
+      <txt testid="list-top" font="caption" color="secondary"
+        >Top: {topTask ?? "none"}</txt
+      >
+    </hstack>
+  </safeareainset>
 </list>
 <toolbar>
   <editbutton />
