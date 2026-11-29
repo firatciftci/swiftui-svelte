@@ -4,7 +4,11 @@ An app built with swiftui-svelte is a regular SwiftUI app that carries one JavaS
 
 ## Build the bundle for release
 
-`vite build` writes a minified `app.js` and a source map, `app.js.map`, beside it. The map holds file names and positions but no copy of your source code, and `app.js` doesn't link to it. The template's **Bundle the JavaScript** build phase runs `npm run build` for every Release build, so an archive always has a fresh bundle. If you set up the Xcode project yourself, add a Run Script phase before **Copy Bundle Resources** that runs `vite build`, or run it yourself before you archive. Don't ship the bundle that the dev server writes, which loads your code from your Mac, or one from `vite build --watch` or `--mode development`, which isn't minified and includes the checks for misspelled attributes.
+`vite build` writes a minified `app.js` and a source map, `app.js.map`, beside it. The map holds file names and positions but no copy of your source code, and `app.js` doesn't link to it. The template's **Bundle the JavaScript** build phase runs the app's `build` script, with the package manager that matches the lockfile. It runs on every Release build, so an archive always has a fresh bundle. If you set up the Xcode project yourself, add a Run Script phase before **Copy Bundle Resources** that runs `vite build`, or run it yourself before you archive. Don't ship the bundle that the dev server writes, which loads your code from your Mac, or one from `vite build --watch` or `--mode development`, which isn't minified and includes the checks for misspelled attributes.
+
+## Replace the icon
+
+The template ships a placeholder icon, `AppIcon.png` in `Assets.xcassets/AppIcon.appiconset`. Replace it with your own 1024 by 1024 pixel PNG, with no transparency, before you submit. Xcode makes every other size from that one image.
 
 ## Load the bundle from the app
 

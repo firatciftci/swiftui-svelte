@@ -43,6 +43,13 @@ function appFolders(root: string, outFile: string): Array<string> {
   return [];
 }
 
+function sibling(name: string): string {
+  return path.join(
+    import.meta.dirname,
+    `${name}${path.extname(import.meta.filename)}`,
+  );
+}
+
 export function swiftui({
   entry = "src/main.ts",
   outFile,
@@ -63,6 +70,7 @@ export function swiftui({
   let entryId = "";
   let isSourceless = false;
   let isDevelopment = false;
+  let isTest = false;
   const version = String(Date.now());
   const source = (): string => path.resolve(root, path.dirname(entry));
   const native = createNativeChannel(() => path.resolve(root, outFile));
@@ -89,9 +97,12 @@ export function swiftui({
       outFile: () => path.resolve(root, outFile),
     },
     config: (user, { command, mode }) => {
-      isDevelopment = mode === "development" || user.build?.watch != null;
+      isTest = mode === "test";
+      isDevelopment =
+        isTest || mode === "development" || user.build?.watch != null;
       isSourceless = !isDevelopment && user.build?.sourcemap == null;
       const isHot =
+        !isTest &&
         command === "serve" &&
         user.server?.hmr !== false &&
         user.server?.middlewareMode !== true;
@@ -116,14 +127,23 @@ export function swiftui({
               replacement: "swiftui-svelte/mode-watcher",
             },
           ],
+          ...(isTest && { conditions: ["svelte-custom-renderer", "browser"] }),
         },
         define: {
           __SWIFTUI_SVELTE_DEV__: JSON.stringify(isDevelopment),
           __SWIFTUI_SVELTE_VERSION__: JSON.stringify(version),
-          "process.env.NODE_ENV": JSON.stringify(
-            isDevelopment ? "development" : "production",
-          ),
+          ...(!isTest && {
+            "process.env.NODE_ENV": JSON.stringify(
+              isDevelopment ? "development" : "production",
+            ),
+          }),
         },
+        ...(isTest && {
+          test: {
+            environment: sibling("test-environment"),
+            setupFiles: [sibling("test-setup")],
+          },
+        }),
         build: {
           target: "es2023",
           outDir: slash === -1 ? "." : outFile.slice(0, slash),
@@ -193,6 +213,7 @@ export function swiftui({
       entryId = realpathSync(path.resolve(root, entry));
     },
     async configureServer(server) {
+      if (isTest) return;
       const file = path.resolve(root, outFile);
       const files = new Map([
         [`/${name}`, file],

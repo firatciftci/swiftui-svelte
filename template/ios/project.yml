@@ -28,11 +28,7 @@ targets:
     preBuildScripts:
       - name: Bundle the JavaScript
         basedOnDependencyAnalysis: false
-        script: |
-          if [ "$CONFIGURATION" = "Release" ] || [ ! -f "$SRCROOT/__APP_NAME__/JavaScript/app.js" ]; then
-            export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
-            cd "$SRCROOT/.." && npm run build
-          fi
+        script: /bin/sh "$SRCROOT/bundle-javascript.sh"
     postBuildScripts:
       - name: Leave the source map out of Release builds
         basedOnDependencyAnalysis: false
@@ -46,6 +42,10 @@ targets:
         CFBundleDisplayName: "__DISPLAY_NAME__"
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleURLTypes:
+          - CFBundleURLName: __BUNDLE_ID__
+            CFBundleURLSchemes:
+              - __URL_SCHEME__
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         NSLocalNetworkUsageDescription: "__DISPLAY_NAME__ loads its JavaScript from the Vite dev server on your Mac while you develop."
@@ -56,6 +56,9 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        TARGETED_DEVICE_FAMILY: "1,2"
         MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic

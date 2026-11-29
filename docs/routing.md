@@ -66,7 +66,7 @@ Import navigation helpers from `$app/navigation` and read the current route from
 
 ## Deep links
 
-An opened URL routes to the matching screen. The path after the app's scheme maps to the route: `yourapp://todos/2` opens `/todos/2`. To open web links too, such as universal links, list your site's hosts: `<Router hosts={["example.com"]} />` routes `https://example.com/todos/2` to `/todos/2`. The router ignores web URLs from any other host. On the simulator in a debug build, launch the app with `-route /todos/2` to open a route at startup, or run `npm run ios -- --route /todos/2`, which passes it for you.
+An opened URL routes to the matching screen. The path after the app's scheme maps to the route: `yourapp://todos/2` opens `/todos/2`. Apps made with `npm create swiftui-svelte` register a scheme that is the Xcode target's name in lowercase, such as `myapp`. To change it, or to register one in an app you set up yourself, edit `CFBundleURLTypes` in the app's Info.plist. To open web links too, such as universal links, list your site's hosts: `<Router hosts={["example.com"]} />` routes `https://example.com/todos/2` to `/todos/2`. The router ignores web URLs from any other host. On the simulator in a debug build, launch the app with `-route /todos/2` to open a route at startup, or run `npm run ios -- --route /todos/2`, which passes it for you.
 
 ## Transitions
 

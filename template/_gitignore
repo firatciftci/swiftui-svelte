@@ -1,6 +1,10 @@
 node_modules
+.swiftui-svelte
 ios/build
 ios/__APP_NAME__/JavaScript/app.js
 ios/__APP_NAME__/JavaScript/app.js.map
 xcuserdata
-.swiftui-svelte
+DerivedData
+coverage
+*.log
+.DS_Store

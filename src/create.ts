@@ -1,5 +1,6 @@
 import type { Readable, Writable } from "node:stream";
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -131,7 +132,12 @@ const escapes: Readonly<Record<string, (text: string) => string>> = {
       .replaceAll("}", "&#125;"),
 };
 
-const extras = new Set(["_layouts", "_tests"]);
+const skipped = new Set(["_layouts", "_tests", "project.yml"]);
+
+const renamed: Readonly<Record<string, string>> = {
+  _gitignore: ".gitignore",
+  _github: ".github",
+};
 
 function copy(
   source: string,
@@ -141,14 +147,12 @@ function copy(
   mkdirSync(target, { recursive: true });
   const entries = readdirSync(source, { withFileTypes: true });
   for (const entry of entries) {
-    if (extras.has(entry.name)) continue;
-    const name = replace(
-      entry.name === "_gitignore" ? ".gitignore" : entry.name,
-      "",
-    );
+    if (skipped.has(entry.name)) continue;
+    const name = replace(renamed[entry.name] ?? entry.name, "");
     const from = path.join(source, entry.name);
     const to = path.join(target, name);
     if (entry.isDirectory()) copy(from, to, replace);
+    else if (name.endsWith(".png")) copyFileSync(from, to);
     else writeFileSync(to, replace(readFileSync(from, "utf8"), name));
   }
 }
@@ -157,6 +161,57 @@ const layouts = ["stack", "tabs", "split"] as const;
 
 type Layout = (typeof layouts)[number];
 
+const managers = {
+  npm: { run: "npm run", test: "npm test", setup: "" },
+  pnpm: { run: "pnpm", test: "pnpm test", setup: "pnpm/action-setup@v6" },
+  yarn: { run: "yarn", test: "yarn test", setup: "" },
+  bun: { run: "bun run", test: "bun run test", setup: "oven-sh/setup-bun@v2" },
+} as const;
+
+type PackageManager = { name: keyof typeof managers; version?: string };
+
+export function packageManager(agent = ""): PackageManager {
+  const [name = "", version] = (agent.split(" ", 1)[0] ?? "").split("/", 2);
+  const found = (["pnpm", "yarn", "bun"] as const).find(
+    (candidate) => candidate === name,
+  );
+  if (found == null) return { name: "npm" };
+  return {
+    name: found,
+    version: version != null && /^\d/.test(version) ? version : undefined,
+  };
+}
+
+function commands({ name, version }: PackageManager): {
+  install: string;
+  frozen: string;
+  run: string;
+  test: string;
+  setup: string;
+} {
+  const frozen = {
+    npm: "npm ci",
+    pnpm: "pnpm install --frozen-lockfile",
+    yarn:
+      version?.startsWith("1.") === true
+        ? "yarn install --frozen-lockfile"
+        : "yarn install --immutable",
+    bun: "bun install --frozen-lockfile",
+  }[name];
+  const { setup, ...rest } = managers[name];
+  return {
+    install: `${name} install`,
+    frozen,
+    ...rest,
+    setup:
+      name === "yarn"
+        ? "      - run: corepack enable\n"
+        : setup === ""
+          ? ""
+          : `      - uses: ${setup}\n`,
+  };
+}
+
 export function create(
   directory: string,
   {
@@ -164,11 +219,13 @@ export function create(
     bundleID: requestedBundleID,
     layout = "stack",
     hasTests = false,
+    manager = { name: "npm" },
   }: {
     name?: string;
     bundleID?: string;
     layout?: Layout;
     hasTests?: boolean;
+    manager?: PackageManager;
   } = {},
 ): { app: string; displayName: string; target: string } {
   const target = path.resolve(directory);
@@ -182,9 +239,15 @@ export function create(
   const names_ = names(directory, name);
   const { app, displayName, packageName } = names_;
   const bundleID = requestedBundleID ?? names_.bundleID;
+  const { install, frozen, run, setup } = commands(manager);
   const replacements: Array<[string, string]> = [
+    ["      - __SETUP__\n", setup],
     ["__APP_NAME__", app],
+    ["__URL_SCHEME__", app.toLowerCase()],
     ["__BUNDLE_ID__", bundleID],
+    ["__INSTALL__", install],
+    ["__FROZEN_INSTALL__", frozen],
+    ["__RUN__", run],
     ["99.99.99", version],
   ];
   const replace = (text: string, file: string): string => {
@@ -196,15 +259,19 @@ export function create(
   };
   const template = path.join(root, "template");
   copy(template, target, replace);
-  if (layout !== "stack") {
-    const file = path.join(target, "src", "App.svelte");
-    const text = readFileSync(
-      path.join(template, "_layouts", `${layout}.svelte`),
-      "utf8",
-    );
-    writeFileSync(file, replace(text, file));
+  const override = (from: string, to: string): void => {
+    const file = path.join(template, "_layouts", from);
+    if (existsSync(file))
+      writeFileSync(
+        path.join(target, "src", to),
+        replace(readFileSync(file, "utf8"), to),
+      );
+  };
+  override(`${layout}.svelte`, "App.svelte");
+  if (hasTests) {
+    copy(path.join(template, "_tests"), target, replace);
+    override(`${layout}.test.ts`, "App.test.ts");
   }
-  if (hasTests) copy(path.join(template, "_tests"), target, replace);
   const dependencies: Record<string, string> = {
     "swiftui-svelte": `^${version}`,
     svelte: peerDependencies.svelte ?? "~5.59.0",
@@ -227,9 +294,15 @@ export function create(
       build: "vite build",
       check: "swiftui-svelte sync && svelte-check",
       lint: "eslint .",
-      ios: "swiftui-svelte ios",
       ...(hasTests && { test: "vitest run" }),
+      verify: `swiftui-svelte sync && svelte-check && eslint .${hasTests ? " && vitest run" : ""}`,
+      ios: "swiftui-svelte ios",
     },
+    engines: { node: ">=22.12" },
+    ...(manager.name !== "npm" &&
+      manager.version != null && {
+        packageManager: `${manager.name}@${manager.version}`,
+      }),
     devDependencies: sorted,
   };
   writeFileSync(
@@ -316,18 +389,22 @@ function report(
   output: Writable,
   { displayName }: { displayName: string },
   directory: string,
-  hasTests: boolean,
+  {
+    hasTests = false,
+    manager,
+  }: { hasTests?: boolean; manager: PackageManager },
 ): void {
+  const { install, run, test } = commands(manager);
   const lines = [
     `Created ${displayName} in ${directory}.`,
     "",
     "Next steps:",
     `  cd ${directory}`,
-    "  npm install",
-    "  npm run ios",
+    `  ${install}`,
+    `  ${run} ios`,
     "",
-    "Run npm run dev while you work, and the simulator reloads when you save.",
-    ...(hasTests ? ["Run npm test to run the tests."] : []),
+    `Run ${run} dev while you work, and the simulator reloads when you save.`,
+    ...(hasTests ? [`Run ${test} to run the tests.`] : []),
   ];
   output.write(`${lines.join("\n")}\n`);
 }
@@ -355,11 +432,13 @@ function processTerminal(): {
   input: Readable;
   output: Writable;
   isInteractive: boolean;
+  agent?: string;
 } {
   return {
     input: process.stdin,
     output: process.stdout,
     isInteractive: process.stdin.isTTY,
+    agent: process.env.npm_config_user_agent,
   };
 }
 
@@ -369,12 +448,15 @@ export async function start(
     input,
     output,
     isInteractive,
+    agent,
   }: {
     input: Readable;
     output: Writable;
     isInteractive: boolean;
+    agent?: string;
   } = processTerminal(),
 ): Promise<void> {
+  const manager = packageManager(agent);
   await attempt(async () => {
     const options = parseCreate(args);
     if (options.isHelp) {
@@ -385,12 +467,10 @@ export async function start(
     }
     if (!isInteractive) {
       const directory = options.directory ?? "my-app";
-      report(
-        output,
-        create(directory, options),
-        directory,
-        options.hasTests === true,
-      );
+      report(output, create(directory, { ...options, manager }), directory, {
+        ...options,
+        manager,
+      });
       return;
     }
     const reader = createInterface({ input, terminal: false });
@@ -455,9 +535,9 @@ export async function start(
         )) === "y";
       report(
         output,
-        create(directory, { name, bundleID, layout, hasTests }),
+        create(directory, { name, bundleID, layout, hasTests, manager }),
         directory,
-        hasTests,
+        { hasTests, manager },
       );
     } finally {
       reader.close();
@@ -518,5 +598,6 @@ export async function run(
     input: process.stdin,
     output,
     isInteractive: false,
+    agent: process.env.npm_config_user_agent,
   });
 }

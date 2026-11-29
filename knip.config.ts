@@ -6,6 +6,7 @@ const config: KnipConfig = {
       entry: [
         "example/src/main.ts",
         "src/superforms/SuperDebug.svelte",
+        "src/test-setup.ts",
         "test/native.ts",
         "test/web/native.ts",
         "test/size/main.ts",
@@ -17,8 +18,8 @@ const config: KnipConfig = {
       ],
       ignore: ["example/src/paraglide/**"],
       ignoreDependencies: ["typescript-eslint"],
-      ignoreBinaries: ["swiftlint", "xcodegen"],
-      ignoreUnresolved: [/^\$app\//, /\$types$/],
+      ignoreBinaries: ["sandbox-exec", "swiftlint", "xcodegen"],
+      ignoreUnresolved: [/^\$app\//],
       ignoreFiles: [
         "template/**",
         "changelogithub.config.ts",

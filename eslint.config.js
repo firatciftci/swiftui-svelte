@@ -131,7 +131,7 @@ export default antfu({
     rules: { "no-restricted-imports": "off" },
   },
   {
-    files: ["test/jsc/run.ts", "src/ios.ts"],
+    files: ["test/jsc/run.ts", "src/create.ts", "src/ios.ts"],
     rules: { "node/no-process-env": "off" },
   },
   ...swiftuiSvelte.map((config) => ({ ...config, files: ["example/src/**"] })),

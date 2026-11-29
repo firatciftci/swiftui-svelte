@@ -7,7 +7,11 @@
 
 <navsplitview>
   <screen title="__DISPLAY_NAME__">
-    <list selection={page} onselectionchange={(tag) => (page = tag)}>
+    <list
+      testid="sidebar"
+      selection={page}
+      onselectionchange={(tag) => (page = tag)}
+    >
       <labelview tag="welcome" title="Welcome" symbol="hand.wave" />
       <labelview tag="counter" title="Counter" symbol="number" />
     </list>

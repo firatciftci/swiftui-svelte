@@ -91,6 +91,10 @@
       "types": "./dist/hmr.d.ts",
       "default": "./dist/hmr.js"
     },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
+    },
     "./create": {
       "types": "./dist/create.d.ts",
       "default": "./dist/create.js"
@@ -144,7 +148,8 @@
     "postcss": ">=8.5.33 <9",
     "svelte": "~5.59.0",
     "tailwindcss": ">=4.3.5 <5",
-    "vite": ">=7"
+    "vite": ">=7",
+    "vitest": ">=5"
   },
   "peerDependenciesMeta": {
     "vite": {
@@ -154,6 +159,9 @@
       "optional": true
     },
     "postcss": {
+      "optional": true
+    },
+    "vitest": {
       "optional": true
     }
   },

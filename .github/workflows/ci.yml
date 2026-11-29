@@ -229,6 +229,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check that the template's Xcode project matches project.yml
+        run: |
+          xcodegen generate --spec template/ios/project.yml
+          git diff --exit-code -- template/ios
+
       - name: Pack the npm package
         run: |
           mkdir -p build/template
@@ -262,8 +267,11 @@ jobs:
       - name: Build the app's Xcode project for Release against this commit
         working-directory: build/template/hello-app/ios
         run: |
-          sed -i '' -e "s#url: https://github.com/firatciftci/swiftui-svelte#path: $GITHUB_WORKSPACE#" -e '/^    from: /d' project.yml
-          xcodegen generate
+          sed -i '' \
+            -e 's/XCRemoteSwiftPackageReference/XCLocalSwiftPackageReference/g' \
+            -e 's#repositoryURL = "https://github.com/firatciftci/swiftui-svelte";#relativePath = "../../../..";#' \
+            -e '/requirement = {/,/};/d' \
+            HelloApp.xcodeproj/project.pbxproj
           xcodebuild build \
             -project HelloApp.xcodeproj \
             -scheme HelloApp \
@@ -282,6 +290,13 @@ jobs:
         working-directory: build/template/hello-app
         run: npm run ios
 
+      - name: Launch the app on an iPad and open it from its URL scheme
+        working-directory: build/template/hello-app
+        run: |
+          ipad="$(xcrun simctl list devices available --json | node -e 'const { devices } = JSON.parse(require("fs").readFileSync(0, "utf8")); const ipad = Object.entries(devices).filter(([runtime]) => runtime.includes("iOS")).flatMap(([, list]) => list).find((device) => device.name.startsWith("iPad")); if (ipad == null) process.exit(1); console.log(ipad.udid);')"
+          npx swiftui-svelte ios --simulator "$ipad"
+          xcrun simctl openurl "$ipad" helloapp://items/2
+
       - name: Check the app with swiftui-svelte doctor
         working-directory: build/template/hello-app
         run: npx swiftui-svelte doctor
@@ -293,11 +308,10 @@ jobs:
           creator="$(ls "$PWD"/build/template/create-swiftui-svelte-*.tgz)"
           cd build/template
           npx --yes --package "$tarball" --package "$creator" create-swiftui-svelte sözlük --layout tabs --tests < /dev/null
-          npx --yes --package "$tarball" swiftui-svelte create 2048-game --layout split
+          npx --yes --package "$tarball" swiftui-svelte create 2048-game --layout split --tests
           for app in sözlük 2048-game; do
-            (cd "$app" && npm pkg set "devDependencies.swiftui-svelte=file:$tarball" && npm install --no-audit --no-fund && npm run build && npm run check && npm run lint)
+            (cd "$app" && npm pkg set "devDependencies.swiftui-svelte=file:$tarball" && npm install --no-audit --no-fund && npm run build && npm run verify)
           done
-          (cd sözlük && npm test)
           test -f sözlük/ios/Sozluk.xcodeproj/project.pbxproj
           test -f 2048-game/ios/Game2048.xcodeproj/project.pbxproj
 

@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - __SETUP__
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+      - run: __FROZEN_INSTALL__
+      - run: __RUN__ verify
+
+  ios:
+    name: Build for iOS
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - __SETUP__
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+      - run: __FROZEN_INSTALL__
+      - run: xcodebuild build -project ios/__APP_NAME__.xcodeproj -scheme __APP_NAME__ -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO

@@ -13,7 +13,9 @@ npm run ios
 
 `npm run ios` bundles the JavaScript, builds the Xcode project with its build files under `.swiftui-svelte/ios`, boots a simulator, and installs and launches the app there. It picks the simulator you pass with `--simulator`, by name or UDID, or the one in `SWIFTUI_SVELTE_SIM`. Without either, it uses an iPhone simulator that's already running, or else the first iPhone on the newest iOS runtime. To open a screen at launch, pass its route: `npm run ios -- --route /todos/2`. To work in Xcode instead, open `ios/MyApp.xcodeproj`.
 
-The template has a Svelte app with TypeScript, ESLint, and the presets below, and an Xcode project that depends on the Swift package. A build phase in the Xcode project bundles the JavaScript for Release builds, and for any build that doesn't have a bundle yet. Run `npm run dev` while you work, and the app in the simulator reloads each time you save. Use `npm run serve` for an app on a device. It starts Vite's dev server.
+`npm create` uses the package manager that runs it, so `pnpm create swiftui-svelte my-app`, `yarn create swiftui-svelte my-app`, and `bun create swiftui-svelte my-app` make an app whose next steps, README, and CI workflow use pnpm, Yarn, or Bun.
+
+The template has a Svelte app with TypeScript, ESLint, and the presets below, an Xcode project that depends on the Swift package, a README, and a GitHub Actions workflow. `npm run verify` type-checks and lints the app and runs its tests, and the workflow runs it along with an Xcode build of the app. A build phase in the Xcode project bundles the JavaScript for Release builds, and for any build that doesn't have a bundle yet. The phase finds Node.js on your login shell's `PATH`, or under Volta, vite-plus, fnm, mise, asdf, nvm, or Homebrew, and builds with the package manager whose lockfile it finds. Run `npm run dev` while you work, and the app in the simulator reloads each time you save. Use `npm run serve` for an app on a device. It starts Vite's dev server. [Testing](testing.md) covers the tests.
 
 To add swiftui-svelte to an app you already have, follow the steps below.
 

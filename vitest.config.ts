@@ -53,8 +53,9 @@ export default defineConfig({
   },
   test: {
     include: ["test/**/*.test.ts"],
-    environment: "./test/environment.ts",
+    environment: "./src/test-environment.ts",
     setupFiles: ["test/setup.ts"],
+    unstubEnvs: true,
     execArgv: ["--expose-gc"],
     coverage: { include: ["src/**/*.ts"], reporter: ["text", "lcov"] },
   },

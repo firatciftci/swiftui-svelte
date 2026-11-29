@@ -12,7 +12,13 @@ import process from "node:process";
 import { PassThrough } from "node:stream";
 import { parse } from "svelte/compiler";
 import { describe, expect, it, vi } from "vitest";
-import { create, names, run, start } from "swiftui-svelte/create";
+import {
+  create,
+  names,
+  packageManager,
+  run,
+  start,
+} from "swiftui-svelte/create";
 import { sync } from "swiftui-svelte/sync";
 
 function project(config: string): string {
@@ -150,18 +156,21 @@ describe("the app template", () => {
     const { app } = create(directory);
     expect(app).toBe("WeatherApp");
     expect(files(directory)).toEqual([
+      ".github/workflows/ci.yml",
       ".gitignore",
       "eslint.config.js",
-      "ios/project.yml",
+      "ios/bundle-javascript.sh",
       "ios/WeatherApp.xcodeproj/project.pbxproj",
       "ios/WeatherApp.xcodeproj/project.xcworkspace/contents.xcworkspacedata",
       "ios/WeatherApp/Assets.xcassets/AccentColor.colorset/Contents.json",
+      "ios/WeatherApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
       "ios/WeatherApp/Assets.xcassets/AppIcon.appiconset/Contents.json",
       "ios/WeatherApp/Assets.xcassets/Contents.json",
       "ios/WeatherApp/Info.plist",
       "ios/WeatherApp/JavaScript/.gitkeep",
       "ios/WeatherApp/MainApp.swift",
       "package.json",
+      "README.md",
       "src/App.svelte",
       "src/lib/taps.ts",
       "src/main.ts",
@@ -170,10 +179,26 @@ describe("the app template", () => {
       "vite.config.ts",
     ]);
     for (const file of files(directory)) {
-      expect(read(directory, file), file).not.toMatch(
-        /__APP_NAME__|__DISPLAY_NAME__|__BUNDLE_ID__|99\.99\.99/,
-      );
+      if (file.endsWith(".png")) continue;
+      expect(read(directory, file), file).not.toMatch(/__[A-Z_]+__|99\.99\.99/);
     }
+    expect(
+      readFileSync(
+        path.join(
+          directory,
+          "ios/WeatherApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+        ),
+      ),
+    ).toEqual(
+      readFileSync(
+        "template/ios/__APP_NAME__/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+      ),
+    );
+    const plist = read(directory, "ios/WeatherApp/Info.plist");
+    expect(plist).toMatch(
+      /<key>CFBundleURLSchemes<\/key>\s*<array>\s*<string>weatherapp<\/string>/,
+    );
+    expect(plist).toContain("<string>com.example.weatherapp</string>");
     const project = read(directory, "ios/WeatherApp.xcodeproj/project.pbxproj");
     const { version } = JSON.parse(readFileSync("package.json", "utf8")) as {
       version: string;
@@ -190,6 +215,20 @@ describe("the app template", () => {
     };
     expect(manifest.name).toBe("weather-app");
     expect(manifest.scripts.test).toBeUndefined();
+    expect(manifest.scripts.verify).toBe(
+      "swiftui-svelte sync && svelte-check && eslint .",
+    );
+    expect(manifest).toMatchObject({ engines: { node: ">=22.12" } });
+    expect(manifest).not.toHaveProperty("packageManager");
+    const workflow = read(directory, ".github/workflows/ci.yml");
+    expect(workflow).toContain("- run: npm ci\n      - run: npm run verify");
+    expect(workflow).toContain(
+      "-project ios/WeatherApp.xcodeproj -scheme WeatherApp",
+    );
+    expect(workflow).not.toContain("__SETUP__");
+    expect(read(directory, "README.md")).toContain(
+      "npm install\nnpm run ios\n",
+    );
     expect(manifest.devDependencies["swiftui-svelte"]).toBe(`^${version}`);
     expect(Object.keys(manifest.devDependencies)).toEqual([
       "@sveltejs/vite-plugin-svelte",
@@ -212,9 +251,6 @@ describe("the app template", () => {
     expect(read(directory, "ios/TomJerryCat/Info.plist")).toContain(
       '<string>Tom &amp; "Jerry" &lt;{Cat}&gt;</string>',
     );
-    expect(read(directory, "ios/project.yml")).toContain(
-      String.raw`CFBundleDisplayName: "Tom & \"Jerry\" <{Cat}>"`,
-    );
     expect(
       read(directory, "ios/TomJerryCat.xcodeproj/project.pbxproj"),
     ).toContain("PRODUCT_BUNDLE_IDENTIFIER = org.acme.tom-jerry;");
@@ -226,7 +262,10 @@ describe("the app template", () => {
     create(tabs, { layout: "tabs", hasTests: true });
     expect(read(tabs, "src/App.svelte")).toContain("<tabview>");
     expect(files(tabs)).toEqual(
-      expect.arrayContaining(["src/lib/taps.test.ts", "vitest.config.ts"]),
+      expect.arrayContaining(["src/App.test.ts", "src/lib/taps.test.ts"]),
+    );
+    expect(read(tabs, "src/App.test.ts")).toContain(
+      'await screen.tap(screen.getByText("Tap me"));',
     );
     expect(files(tabs).some((file) => file.startsWith("_"))).toBe(false);
     const manifest = JSON.parse(read(tabs, "package.json")) as {
@@ -234,11 +273,47 @@ describe("the app template", () => {
       devDependencies: Record<string, string>;
     };
     expect(manifest.scripts.test).toBe("vitest run");
+    expect(manifest.scripts.verify).toMatch(/ && vitest run$/);
     expect(manifest.devDependencies.vitest).toMatch(/^\^\d/);
     const split = temporary("split");
-    create(split, { layout: "split" });
+    create(split, { layout: "split", hasTests: true });
     expect(read(split, "src/App.svelte")).toContain("<navsplitview>");
-    expect(files(split)).not.toContain("vitest.config.ts");
+    expect(read(split, "src/App.test.ts")).toContain('"selectionchange"');
+    expect(files(split).some((file) => file.startsWith("_"))).toBe(false);
+    const stack = temporary("stack");
+    create(stack);
+    expect(files(stack).some((file) => file.includes("test"))).toBe(false);
+  });
+
+  it("follows the package manager that ran it", () => {
+    expect(
+      packageManager("pnpm/10.20.0 npm/? node/v24.11.0 darwin arm64"),
+    ).toEqual({ name: "pnpm", version: "10.20.0" });
+    expect(packageManager("npm/11.6.0 node/v24.11.0 darwin arm64")).toEqual({
+      name: "npm",
+    });
+    expect(packageManager()).toEqual({ name: "npm" });
+    const pnpm = temporary("pnpm-app");
+    create(pnpm, { manager: { name: "pnpm", version: "10.20.0" } });
+    expect(JSON.parse(read(pnpm, "package.json"))).toMatchObject({
+      packageManager: "pnpm@10.20.0",
+    });
+    const workflow = read(pnpm, ".github/workflows/ci.yml");
+    expect(workflow).toContain(
+      "      - uses: actions/checkout@v7\n      - uses: pnpm/action-setup@v6\n      - uses: actions/setup-node@v6",
+    );
+    expect(workflow).toContain(
+      "- run: pnpm install --frozen-lockfile\n      - run: pnpm verify",
+    );
+    expect(read(pnpm, "README.md")).toContain("pnpm install\npnpm ios\n");
+    const yarn = temporary("yarn-app");
+    create(yarn, { manager: { name: "yarn", version: "1.22.22" } });
+    expect(read(yarn, ".github/workflows/ci.yml")).toContain(
+      "      - run: corepack enable\n",
+    );
+    expect(read(yarn, ".github/workflows/ci.yml")).toContain(
+      "yarn install --frozen-lockfile",
+    );
   });
 
   it("won't write into a folder that has files, or use a bad bundle ID", () => {
@@ -292,6 +367,7 @@ describe("swiftui-svelte create", () => {
   });
 
   it("creates the app the flags describe", async () => {
+    vi.stubEnv("npm_config_user_agent", "npm/11.6.0 node/v24.11.0");
     const directory = temporary("flags");
     const { printed } = await output(async (out) =>
       run(
@@ -309,6 +385,7 @@ describe("swiftui-svelte create", () => {
     );
     expect(printed).toContain(`Created Sözlük in ${directory}.`);
     expect(printed).toContain("Run npm test to run the tests.");
+    expect(printed).toContain("  npm install\n  npm run ios\n");
     expect(read(directory, "src/App.svelte")).toContain("<navsplitview>");
     expect(read(directory, "ios/Sozluk/Info.plist")).toContain(
       "<string>Sözlük</string>",
@@ -322,7 +399,12 @@ describe("npm create swiftui-svelte", () => {
     const answers = `${path.join(parent, "sözlük")}\n\nnet.sozluk.app\n4\n2\nmaybe\ny\n`;
     const { input, output: out, transcript } = terminal(answers);
     await output(async () =>
-      start([], { input, output: out, isInteractive: true }),
+      start([], {
+        input,
+        output: out,
+        isInteractive: true,
+        agent: "pnpm/10.20.0 npm/? node/v24.11.0 darwin arm64",
+      }),
     );
     const directory = path.join(parent, "sözlük");
     const asked = transcript();
@@ -334,6 +416,8 @@ describe("npm create swiftui-svelte", () => {
     expect(asked).toContain("Add Vitest with an example test? (y/N): ");
     expect(asked).toContain("Enter y or n.");
     expect(asked).toContain(`Created Sözlük in ${directory}.`);
+    expect(asked).toContain("  pnpm install\n  pnpm ios\n");
+    expect(asked).toContain("Run pnpm test to run the tests.");
     expect(read(directory, "src/App.svelte")).toContain("<tabview>");
     expect(files(directory)).toContain("src/lib/taps.test.ts");
     expect(read(directory, "ios/Sozluk.xcodeproj/project.pbxproj")).toContain(
@@ -378,7 +462,7 @@ describe("npm create swiftui-svelte", () => {
       ),
     );
     expect(flagged.transcript()).toMatch(/^Created Quiet in /);
-    expect(files(directory)).toContain("vitest.config.ts");
+    expect(files(directory)).toContain("src/App.test.ts");
     const piped = terminal("ignored\n");
     const other = temporary("piped");
     await output(async () =>

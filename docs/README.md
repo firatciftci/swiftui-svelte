@@ -15,6 +15,7 @@
 - [Embedding in a Swift app](embedding.md): props, actions, several components in one bundle, and views that share one runtime.
 - [Tailwind CSS](tailwind.md): applying Tailwind utility classes to elements, the variants for dark mode and window width, and which utilities have a native equivalent.
 - [Performance](performance.md): keeping the app fast, and how to measure it on a device.
+- [Testing](testing.md): rendering components in Vitest, finding elements, and tapping them.
 - [Debugging](debugging.md): live reload, logging, Safari's Web Inspector, errors, and common problems.
 - [Releasing to the App Store](app-store.md): release builds, versions, privacy, and testing before you submit.
 
