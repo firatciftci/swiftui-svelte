@@ -112,6 +112,15 @@ enum Styles {
         }
     }
 
+    static func imageScale(_ name: String?) -> Image.Scale? {
+        switch name {
+        case "small": .small
+        case "medium": .medium
+        case "large": .large
+        default: nil
+        }
+    }
+
     static func truncationMode(_ name: String?) -> Text.TruncationMode? {
         switch name {
         case "head": .head

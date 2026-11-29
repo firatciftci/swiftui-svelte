@@ -901,6 +901,8 @@ type Modifiers = {
   controlsize?: "mini" | "small" | "regular" | "large" | "extraLarge";
   /** Changes the case of the text in the element and its children: `uppercase`, `lowercase`, `capitalize` (the first letter of each word), or `none` to turn off a case set by an enclosing element. It changes how the text is drawn; the text itself stays the same. `capitalize` applies to `txt` elements, including those inside labels. */
   textcase?: "uppercase" | "lowercase" | "capitalize" | "none";
+  /** Sizes the SF Symbols in the element and its children relative to the font: `small`, `medium` (the default), or `large`. Label and button icons take it too. */
+  imagescale?: "small" | "medium" | "large";
   /** The background style, such as a color, a material, or a gradient, drawn behind the element. */
   background?: ShapeStyle;
   /** Rounds the corners of the element to this radius in points. */

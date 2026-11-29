@@ -22,4 +22,9 @@
     <txt>LOWERCASE FROM THE STACK</txt>
     <txt textcase="none">Except This One</txt>
   </vstack>
+  <hstack spacing={16}>
+    <labelview title="Small" symbol="star.fill" imagescale="small" />
+    <labelview title="Medium" symbol="star.fill" />
+    <labelview title="Large" symbol="star.fill" imagescale="large" />
+  </hstack>
 </vstack>

@@ -149,6 +149,7 @@ export const modifierGroups: Array<{
       "weight",
       "italic",
       "textcase",
+      "imagescale",
     ],
   },
   {

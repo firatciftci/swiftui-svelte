@@ -75,6 +75,8 @@ A custom font can also list fallbacks with `fontfallbacks`, an array of PostScri
 
 `textcase` draws text in `uppercase`, `lowercase`, or `capitalize`, which capitalizes the first letter of each word, like CSS `text-transform`. The elements inside inherit it, and `textcase="none"` turns it off again. `uppercase` and `lowercase` apply to all the text inside the element, button titles included, while `capitalize` applies to `txt` elements. Only the drawing changes: the text that Svelte holds keeps its own case.
 
+`imagescale` sizes SF Symbols relative to the font, like SwiftUI's `imageScale`: `small`, `medium` (the default), or `large`. The elements inside inherit it, so `imagescale="large"` on an `hstack` enlarges every symbol in it, including the icons of labels and buttons.
+
 Spans also take `italic`, `underline`, and `strikethrough`, and `href` turns a span into a link that opens in the browser. A span can turn a decoration back off with `underline={false}`.
 
 For text from Markdown, set `markdown` to the source, or set it with no value to read the text inside the element:

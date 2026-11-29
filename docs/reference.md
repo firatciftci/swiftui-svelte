@@ -3596,6 +3596,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `weight`        | `Weight`                                               | The font weight, from `ultraLight` through `black`.                                                                                                                                                                                                                                                                                      |
 | `italic`        | `boolean`                                              | Draws the text in italics.                                                                                                                                                                                                                                                                                                               |
 | `textcase`      | `"uppercase" \| "lowercase" \| "capitalize" \| "none"` | Changes the case of the text in the element and its children: `uppercase`, `lowercase`, `capitalize` (the first letter of each word), or `none` to turn off a case set by an enclosing element. It changes how the text is drawn; the text itself stays the same. `capitalize` applies to `txt` elements, including those inside labels. |
+| `imagescale`    | `"small" \| "medium" \| "large"`                       | Sizes the SF Symbols in the element and its children relative to the font: `small`, `medium` (the default), or `large`. Label and button icons take it too.                                                                                                                                                                              |
 
 ```svelte
 <vstack alignment="leading" spacing={8} padding>
@@ -3622,6 +3623,11 @@ Every element takes these attributes, except the few whose entries say they don'
     <txt>LOWERCASE FROM THE STACK</txt>
     <txt textcase="none">Except This One</txt>
   </vstack>
+  <hstack spacing={16}>
+    <labelview title="Small" symbol="star.fill" imagescale="small" />
+    <labelview title="Medium" symbol="star.fill" />
+    <labelview title="Large" symbol="star.fill" imagescale="large" />
+  </hstack>
 </vstack>
 ```
 

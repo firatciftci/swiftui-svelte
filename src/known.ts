@@ -67,6 +67,7 @@ export const modifiers: ReadonlySet<string> = new Set([
   "idealheight",
   "idealwidth",
   "ignoressafearea",
+  "imagescale",
   "in",
   "italic",
   "labelshidden",
@@ -527,6 +528,7 @@ export const modifierValues: Readonly<Record<string, ReadonlyArray<string>>> = {
   ],
   controlsize: ["regular", "mini", "small", "large", "extraLarge"],
   textcase: ["uppercase", "lowercase", "capitalize", "none"],
+  imagescale: ["medium", "small", "large"],
   cornerstyle: ["continuous", "circular"],
   blendmode: [
     "normal",

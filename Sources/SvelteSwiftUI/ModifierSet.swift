@@ -50,6 +50,7 @@ struct ModifierSet: OptionSet, Hashable {
             .margins: ["margin"],
             .typography: [
                 "font", "fontname", "fontfallbacks", "size", "design", "weight", "italic", "color", "tint", "controlsize", "textcase",
+                "imagescale",
             ],
             .appearance: [
                 "background", "opacity", "radius", "cornerstyle", "brightness", "colormultiply", "blendmode", "compositinggroup", "lighten",

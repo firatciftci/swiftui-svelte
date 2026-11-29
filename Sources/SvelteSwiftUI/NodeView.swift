@@ -327,6 +327,7 @@ private struct Typography: ViewModifier {
             .gated(modifiers.contains(.colored)) { $0.foregroundStyle(Palette.style(merged.color) ?? AnyShapeStyle(.foreground)) }
             .gated(modifiers.contains(.tinted)) { $0.tint(merged.tint) }
             .overriding(\.controlSize, with: Inputs.controlSize(attributes["controlsize"]?.string))
+            .overriding(\.imageScale, with: Styles.imageScale(attributes["imagescale"]?.string))
     }
 }
 
