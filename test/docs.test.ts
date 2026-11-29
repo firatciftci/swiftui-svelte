@@ -3,7 +3,7 @@ import path from "node:path";
 import { compile } from "svelte/compiler";
 import { describe, expect, it } from "vitest";
 import { bindings } from "swiftui-svelte/known";
-import { rewriteBindings } from "swiftui-svelte/preprocess";
+import { rewriteMarkup } from "swiftui-svelte/preprocess";
 
 const root = path.resolve(import.meta.dirname, "..");
 const pages = [
@@ -29,9 +29,12 @@ describe("docs", () => {
 
   it.each(snippets)("compiles $name", ({ name, source }) => {
     expect(() =>
-      compile(rewriteBindings(source)?.code ?? source, {
+      compile(rewriteMarkup(source)?.code ?? source, {
         filename: `${name.replaceAll(/\W/g, "-")}.svelte`,
-        experimental: { customRenderer: "swiftui-svelte/renderer" },
+        experimental: {
+          async: true,
+          customRenderer: "swiftui-svelte/renderer",
+        },
       }),
     ).not.toThrow();
   });

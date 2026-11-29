@@ -116,6 +116,10 @@ export default antfu({
   },
   { files: ["example/src/Bench.svelte"], rules: { "no-console": "off" } },
   {
+    files: ["test/components/features/Runes.svelte"],
+    rules: { "svelte/no-inspect": "off" },
+  },
+  {
     files: [
       "bin/swiftui-svelte.js",
       "scripts/docs.ts",

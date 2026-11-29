@@ -1,0 +1,96 @@
+# Svelte features
+
+swiftui-svelte compiles components with Svelte's custom renderer, so most of Svelte works as it does on the web. This page lists what works, what `swiftuiPreprocess()` translates into native features, and what needs the DOM and fails the build with a message that names the native alternative.
+
+## What works
+
+| Feature                                                                                      | Notes                                                                                                                                              |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Runes: `$state`, `$derived`, `$effect`, `$effect.pre`, `$props`, `$bindable`, and `$inspect` | `$inspect` logs through `console.log`, which writes to Xcode's console.                                                                            |
+| `{#if}`, `{#each}`, `{#key}`, snippets, and `{@render}`                                      | These work as they do on the web.                                                                                                                  |
+| `{#await}`                                                                                   | Shows the pending, then, and catch branches as the promise settles.                                                                                |
+| `<svelte:boundary>`                                                                          | Its `failed` snippet replaces the content when a child throws.                                                                                     |
+| `await` in components                                                                        | Turn on Svelte's async mode, then a boundary's `pending` snippet shows until the awaited values arrive. See [Async components](#async-components). |
+| `{@attach}`                                                                                  | Attachments get the element's native node. `ref()` from `swiftui-svelte` is an attachment for focus, scrolling, and measuring.                     |
+| `use:` actions                                                                               | Actions run with the element's native node, which isn't a DOM element, so actions from npm that change the DOM don't work.                         |
+| `<svelte:element this={tag}>`                                                                | Renders the native element that `tag` names, such as `labelview`.                                                                                  |
+| Component bindings and `bind:` on elements                                                   | `bind:` on an element covers the attributes that element can bind, as [Elements](elements.md) lists.                                               |
+| `class` and `class:`                                                                         | With the [Tailwind CSS](tailwind.md) plugin, utility classes become native attributes.                                                             |
+
+## What swiftuiPreprocess() translates
+
+Svelte's own transition and animation directives need the DOM. `swiftuiPreprocess()` turns the ones with a native equivalent into attributes before Svelte compiles the component:
+
+```svelte
+<script lang="ts">
+  import { flip } from "svelte/animate";
+  import { cubicIn } from "svelte/easing";
+  import { fade, fly, scale } from "svelte/transition";
+</script>
+
+{#if saved}
+  <txt transition:fade>Saved</txt>
+  <txt in:fly={{ y: 20, duration: 300 }} out:fade>Details</txt>
+  <txt transition:scale={{ easing: cubicIn, delay: 50 }}>New</txt>
+{/if}
+
+<vstack>
+  {#each items as item (item.id)}
+    <txt animate:flip={{ duration: 200 }}>{item.name}</txt>
+  {/each}
+</vstack>
+```
+
+- `fade`, `fly`, `scale`, `slide`, and `blur` from `svelte/transition` become the `transition`, `in`, and `out` attributes. `fade` becomes `opacity`, `fly` moves in from the edge its `x` and `y` point to, `scale` scales, `slide` moves in from the top, or from the leading edge with `axis: "x"`, and `blur` blurs. `fly` and `scale` also fade unless you pass `opacity: 1`, and `slide` always fades as it moves.
+- `duration` and `delay` carry over, in milliseconds. The easing becomes the closest native curve: `linear` stays linear, the `In`, `Out`, and `InOut` functions from `svelte/easing` become `easeIn`, `easeOut`, and `easeInOut`, and `backOut`, `elasticOut`, and `bounceOut` become `bouncy`. Other options, such as `start` for `scale` and `amount` for `blur`, have no native equivalent and are ignored.
+- The timing becomes the element's `animation` attribute, unless the element already sets one.
+- `animate:flip` in a keyed `{#each}` block sets `animated` on the element around the block, so SwiftUI animates the reordering. The `flip` options set that element's `animation`.
+
+Any other transition or animation fails the build. That includes `draw` and `crossfade` and your own transition functions. To get more out of SwiftUI's transitions, such as `push` or combined transitions, use the attributes that [Transitions and animation](elements.md#transitions-and-animation) describes.
+
+## What needs the DOM
+
+These features fail the build, and the error names the native alternative:
+
+| Feature                   | Use instead                                                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `{@html}`                 | `<txt markdown>` for formatted text.                                                                                     |
+| `<svelte:window>`         | `env.viewportWidth` and `env.viewportHeight` from `swiftui-svelte/env` for the view's size, or `onresize` on an element. |
+| `<svelte:document>`       | `onActive`, `onInactive`, and `onBackground` from `swiftui-svelte/app` for app lifecycle events.                         |
+| `<svelte:head>`           | `<screen title>`, or `useScreen()` from `swiftui-svelte/kit`, to set a screen's title.                                   |
+| `<svelte:body>`           | `ontap` or another handler on an element.                                                                                |
+| `bind:this` on an element | `ref()` from `swiftui-svelte` with `{@attach}`.                                                                          |
+
+`$host()` fails the build too, with Svelte's own error, because it only works in custom elements, which need the DOM.
+
+A `<style>` block compiles, but there's no CSS engine to apply it, so it has no effect. The same goes for the `style` attribute and `style:` on native elements, and development builds warn about them. To style an element, use modifier attributes, such as `padding` and `background`, or Tailwind classes. Packages that ship their own `<style>` blocks still work, and their styles are left out.
+
+## Async components
+
+To use `await` in a component's script or markup, turn on Svelte's async mode in `svelte.config.js`, next to the custom renderer:
+
+```js
+export default {
+  compilerOptions: {
+    experimental: { async: true, customRenderer: "swiftui-svelte/renderer" },
+  },
+};
+```
+
+Put the component that awaits inside a `<svelte:boundary>` with a `pending` snippet. The boundary shows the snippet until the awaited values arrive, and its `failed` snippet if one of them rejects:
+
+```svelte
+<svelte:boundary>
+  <txt>{await loadGreeting()}</txt>
+  {#snippet pending()}
+    <progressview />
+  {/snippet}
+  {#snippet failed(error)}
+    <txt>Couldn't load the greeting.</txt>
+  {/snippet}
+</svelte:boundary>
+```
+
+## Linting
+
+The ESLint preset in `swiftui-svelte/eslint` reports browser APIs that the app doesn't have. It covers globals such as `document` and `XMLHttpRequest`, properties such as `window.location`, `window.innerWidth`, and `element.innerHTML`, and changes to `element.style`. It also reports `addEventListener` calls for DOM events and the `navigator` APIs that the app doesn't provide, such as `navigator.clipboard` and `navigator.geolocation`. Each report says what to use instead. [Getting started](getting-started.md) shows how to add the preset.

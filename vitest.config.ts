@@ -31,7 +31,13 @@ export default defineConfig({
           : undefined,
     },
     mdsvex({ extensions: [".md"] }),
-    svelte({ extensions: [".svelte", ".md"] }),
+    svelte({
+      extensions: [".svelte", ".md"],
+      dynamicCompileOptions: ({ filename, compileOptions }) =>
+        filename.includes("/test/async/")
+          ? { experimental: { ...compileOptions.experimental, async: true } }
+          : undefined,
+    }),
     { name: "svelte-fixes", transform: (code, id) => fixSvelte(code, id) },
     {
       name: "swiftui-svelte-routes",

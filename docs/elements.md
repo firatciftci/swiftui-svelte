@@ -174,7 +174,7 @@ A binding on any other attribute fails the build, with a message that lists what
 
 ## Element refs and focus
 
-Svelte's compiler rejects `bind:this` in custom renderer components, so swiftui-svelte gives you `ref()` instead. A ref is an attachment: put it on an element with `{@attach}`, then call its methods to move focus, scroll, or measure:
+`bind:this` doesn't work on native elements, so swiftui-svelte gives you `ref()` instead. A ref is an attachment: put it on an element with `{@attach}`, then call its methods to move focus, scroll, or measure:
 
 ```svelte
 <script lang="ts">
@@ -221,7 +221,7 @@ Pressing Return in a text field ends editing, as usual in SwiftUI. To keep the k
 
 ## Transitions and animation
 
-Svelte's `transition:`, `in:`, and `out:` directives need the DOM, so the compiler rejects them in custom renderer components. Use the `transition`, `in`, and `out` attributes instead. They work on any element and use SwiftUI's transitions:
+Svelte's `transition:`, `in:`, and `out:` directives work with `fade`, `fly`, `scale`, `slide`, and `blur` from `svelte/transition`, and `animate:flip` works in a keyed `{#each}` block. `swiftuiPreprocess()` turns them into the attributes below, as [Svelte features](svelte-features.md#what-swiftuipreprocess-translates) explains. The `transition`, `in`, and `out` attributes give you all of SwiftUI's transitions, and they work on any element:
 
 ```svelte
 {#if saved}

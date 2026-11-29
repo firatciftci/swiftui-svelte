@@ -1,7 +1,7 @@
 import { flushSync } from "svelte";
 import { compile } from "svelte/compiler";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { rewriteBindings, swiftuiPreprocess } from "swiftui-svelte/preprocess";
+import { rewriteMarkup, swiftuiPreprocess } from "swiftui-svelte/preprocess";
 import {
   byTestId,
   dispatch,
@@ -208,7 +208,7 @@ function compiles(source: string): void {
 
 describe("the bind: preprocess", () => {
   it("rewrites bindings into a value and an attachment", () => {
-    const rewritten = rewriteBindings(
+    const rewritten = rewriteMarkup(
       '<script lang="ts">\n  let name = $state("");\n</script>\n\n<textfield bind:value={name}></textfield>\n',
       "A.svelte",
     );
@@ -219,7 +219,7 @@ describe("the bind: preprocess", () => {
 
   it("adds a script, supports getter and setter pairs, and gates presentations", () => {
     const code =
-      rewriteBindings(
+      rewriteMarkup(
         "<textfield bind:value={() => text, (next) => (text = next.trim())}></textfield>\n<sheet bind:presented={open}><txt>Hi</txt></sheet>",
         "A.svelte",
       )?.code ?? "";
@@ -249,29 +249,27 @@ describe("the bind: preprocess", () => {
   });
 
   it("leaves components and files without element bindings alone", () => {
-    expect(
-      rewriteBindings("<Field bind:value={name} />", "A.svelte"),
-    ).toBeNull();
-    expect(rewriteBindings("<txt>bind:value</txt>", "A.svelte")).toBeNull();
+    expect(rewriteMarkup("<Field bind:value={name} />", "A.svelte")).toBeNull();
+    expect(rewriteMarkup("<txt>bind:value</txt>", "A.svelte")).toBeNull();
   });
 
   it("rejects bindings that the element doesn't support", () => {
     expect(() =>
-      rewriteBindings("<toggle bind:value={on}></toggle>", "A.svelte"),
+      rewriteMarkup("<toggle bind:value={on}></toggle>", "A.svelte"),
     ).toThrow("A.svelte:1:9: <toggle> supports bind:checked, not bind:value.");
     expect(() =>
-      rewriteBindings("<textfield bind:checked={on}></textfield>", "A.svelte"),
+      rewriteMarkup("<textfield bind:checked={on}></textfield>", "A.svelte"),
     ).toThrow(
       "<textfield> supports bind:focused or bind:value, not bind:checked.",
     );
     expect(() =>
-      rewriteBindings("<vstack bind:spacing={gap}></vstack>", "A.svelte"),
+      rewriteMarkup("<vstack bind:spacing={gap}></vstack>", "A.svelte"),
     ).toThrow("<vstack> has no bindable attributes");
     expect(() =>
-      rewriteBindings("<vstack bind:this={stack}></vstack>", "A.svelte"),
+      rewriteMarkup("<vstack bind:this={stack}></vstack>", "A.svelte"),
     ).toThrow("Use ref()");
     expect(() =>
-      rewriteBindings(
+      rewriteMarkup(
         "<textfield bind:value={name + 1}></textfield>",
         "A.svelte",
       ),

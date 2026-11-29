@@ -1,37 +1,83 @@
-import type { PreprocessorGroup } from "svelte/compiler";
+import type { AST, PreprocessorGroup } from "svelte/compiler";
 import MagicString from "magic-string";
 import { parse } from "svelte/compiler";
 import { bindings, elements, modifiers } from "./known.ts";
 
 type Span = { start: number; end: number };
 type Expression = Span & { type: string; expressions?: Array<Span> };
-type Directive = Span & { type: string; name: string; expression: Expression };
+type Directive = Span & {
+  type: string;
+  name: string;
+  expression: Expression | null;
+  intro?: boolean;
+  outro?: boolean;
+};
 type Element = Span & {
   type: string;
   name: string;
   attributes: Array<Directive>;
 };
+type Node = Span & { type: string };
 
-const helper = "__swiftuiBind";
+const bindHelper = "__swiftuiBind";
+const motionHelper = "__swiftuiMotion";
 const parameter = "__swiftuiValue";
+const transitions = new Set(["fade", "fly", "scale", "slide", "blur"]);
+const triggers = [
+  "bind:",
+  "transition:",
+  "in:",
+  "out:",
+  "animate:",
+  "@html",
+  "svelte:window",
+  "svelte:document",
+  "svelte:head",
+  "svelte:body",
+];
 
-function isElement(node: object): node is Element {
+const unsupported: Readonly<Record<string, string>> = {
+  HtmlTag: "{@html} needs the DOM. To show formatted text, use <txt markdown>.",
+  SvelteWindow:
+    "<svelte:window> needs the DOM. Read the view's size from env.viewportWidth and env.viewportHeight in swiftui-svelte/env, or an element's own size with onresize.",
+  SvelteDocument:
+    "<svelte:document> needs the DOM. For app lifecycle events, such as the app going to the background, use onActive, onInactive, and onBackground from swiftui-svelte/app.",
+  SvelteHead:
+    "<svelte:head> needs the DOM. To set a screen's title, use <screen title> or useScreen() from swiftui-svelte/kit.",
+  SvelteBody:
+    "<svelte:body> needs the DOM. Put ontap or another handler on an element instead.",
+};
+
+function isNode(value: unknown): value is Node {
   return (
-    "type" in node && node.type === "RegularElement" && "attributes" in node
+    value != null &&
+    typeof value === "object" &&
+    "type" in value &&
+    typeof value.type === "string" &&
+    "start" in value
   );
 }
 
-function elementsIn(node: unknown, found: Array<Element>): Array<Element> {
-  if (node == null || typeof node !== "object") return found;
-  if (Array.isArray(node)) {
-    for (const child of node) elementsIn(child, found);
-    return found;
+function isElement(node: Node): node is Element {
+  return node.type === "RegularElement" && "attributes" in node;
+}
+
+function visit(
+  value: unknown,
+  ancestors: Array<Node>,
+  each: (node: Node, ancestors: Array<Node>) => void,
+): void {
+  if (value == null || typeof value !== "object") return;
+  if (Array.isArray(value)) {
+    for (const child of value) visit(child, ancestors, each);
+    return;
   }
-  if (isElement(node)) found.push(node);
-  for (const [key, value] of Object.entries(node)) {
-    if (key !== "loc" && key !== "name_loc") elementsIn(value, found);
+  const inside = isNode(value) ? [...ancestors, value] : ancestors;
+  if (isNode(value)) each(value, ancestors);
+  for (const [key, child] of Object.entries(value)) {
+    if (key !== "loc" && key !== "name_loc" && key !== "metadata")
+      visit(child, inside, each);
   }
-  return found;
 }
 
 function position(content: string, offset: number): string {
@@ -50,6 +96,31 @@ function fail(
   );
 }
 
+const motionModules = new Set<unknown>(["svelte/transition", "svelte/animate"]);
+
+function imports(root: AST.Root): Map<string, string> {
+  const statements = [root.instance, root.module].flatMap(
+    (script) => script?.content.body ?? [],
+  );
+  const found = new Map<string, string>();
+  for (const statement of statements) {
+    if (
+      statement.type !== "ImportDeclaration" ||
+      !motionModules.has(statement.source.value)
+    )
+      continue;
+    for (const specifier of statement.specifiers) {
+      if (specifier.type !== "ImportSpecifier") continue;
+      const { imported } = specifier;
+      found.set(
+        specifier.local.name,
+        imported.type === "Identifier" ? imported.name : String(imported.value),
+      );
+    }
+  }
+  return found;
+}
+
 function accessors(
   content: string,
   filename: string | undefined,
@@ -57,94 +128,225 @@ function accessors(
 ): { get: string; set: string } {
   const { expression } = directive;
   const text = (span: Span): string => content.slice(span.start, span.end);
-  if (expression.type === "SequenceExpression") {
+  const message = `bind:${directive.name} takes a variable, a property, or a getter and a setter, as in bind:${directive.name}={get, set}.`;
+  if (expression?.type === "SequenceExpression") {
     const [get, set, ...rest] = expression.expressions ?? [];
     if (get == null || set == null || rest.length > 0)
-      fail(
-        content,
-        filename,
-        directive.start,
-        `bind:${directive.name} takes a variable, a property, or a getter and a setter, as in bind:${directive.name}={get, set}.`,
-      );
+      fail(content, filename, directive.start, message);
     return { get: `(${text(get)})()`, set: `(${text(set)})` };
   }
   if (
-    expression.type !== "Identifier" &&
-    expression.type !== "MemberExpression"
+    expression == null ||
+    (expression.type !== "Identifier" && expression.type !== "MemberExpression")
   )
-    fail(
-      content,
-      filename,
-      directive.start,
-      `bind:${directive.name} takes a variable, a property, or a getter and a setter, as in bind:${directive.name}={get, set}.`,
-    );
+    fail(content, filename, directive.start, message);
   const target = text(expression);
   return { get: target, set: `(${parameter}) => {${target} = ${parameter};}` };
 }
 
-function rewriteElement(
+function rewriteBinding(
   content: string,
   filename: string | undefined,
   code: MagicString,
   element: Element,
+  directive: Directive,
 ): void {
+  if (directive.name === "this")
+    fail(
+      content,
+      filename,
+      directive.start,
+      `bind:this doesn't work on <${element.name}>. Use ref() from "swiftui-svelte" with {@attach} instead.`,
+    );
   const table = bindings[element.name];
-  const own = elements[element.name];
-  for (const directive of element.attributes) {
-    if (directive.type !== "BindDirective") continue;
-    if (directive.name === "this")
-      fail(
-        content,
-        filename,
-        directive.start,
-        `bind:this doesn't work on <${element.name}>. Use ref() from "swiftui-svelte" with {@attach} instead.`,
-      );
-    const events = table?.[directive.name];
-    if (events == null) {
-      const supported = Object.keys(table ?? {}).map((name) => `bind:${name}`);
-      fail(
-        content,
-        filename,
-        directive.start,
-        supported.length === 0
-          ? `<${element.name}> has no bindable attributes, so bind:${directive.name} doesn't work on it.`
-          : `<${element.name}> supports ${new Intl.ListFormat("en", { type: "disjunction" }).format(supported)}, not bind:${directive.name}.`,
-      );
-    }
-    const { get, set } = accessors(content, filename, directive);
-    const attach = `{@attach ${helper}(${JSON.stringify(directive.name)}, ${set})}`;
-    const isAttribute =
-      own?.includes(directive.name) === true || modifiers.has(directive.name);
-    if (isAttribute) {
-      code.overwrite(
-        directive.start,
-        directive.end,
-        `${directive.name}={${get}} ${attach}`,
-      );
-    } else {
-      code.overwrite(directive.start, directive.end, attach);
-      code.prependLeft(element.start, `{#if ${get}}`);
-      code.appendRight(element.end, "{/if}");
-    }
+  const events = table?.[directive.name];
+  if (events == null) {
+    const supported = Object.keys(table ?? {}).map((name) => `bind:${name}`);
+    fail(
+      content,
+      filename,
+      directive.start,
+      supported.length === 0
+        ? `<${element.name}> has no bindable attributes, so bind:${directive.name} doesn't work on it.`
+        : `<${element.name}> supports ${new Intl.ListFormat("en", { type: "disjunction" }).format(supported)}, not bind:${directive.name}.`,
+    );
+  }
+  const { get, set } = accessors(content, filename, directive);
+  const attach = `{@attach ${bindHelper}(${JSON.stringify(directive.name)}, ${set})}`;
+  const isAttribute =
+    elements[element.name]?.includes(directive.name) === true ||
+    modifiers.has(directive.name);
+  if (isAttribute) {
+    code.overwrite(
+      directive.start,
+      directive.end,
+      `${directive.name}={${get}} ${attach}`,
+    );
+  } else {
+    code.overwrite(directive.start, directive.end, attach);
+    code.prependLeft(element.start, `{#if ${get}}`);
+    code.appendRight(element.end, "{/if}");
   }
 }
 
-export function rewriteBindings(
+function hasAttribute(element: Element, name: string): boolean {
+  return element.attributes.some(
+    (attribute) => attribute.type === "Attribute" && attribute.name === name,
+  );
+}
+
+const boundaries = new Set([
+  "Component",
+  "SvelteComponent",
+  "SvelteElement",
+  "SnippetBlock",
+]);
+
+function surrounding(ancestors: Array<Node>): Element | undefined {
+  const index = ancestors.findLastIndex((node) => node.type === "EachBlock");
+  for (const node of ancestors.slice(0, index).toReversed()) {
+    if (isElement(node))
+      return Object.hasOwn(elements, node.name) ? node : undefined;
+    if (boundaries.has(node.type)) return undefined;
+  }
+  return undefined;
+}
+
+type Rewrite = {
+  content: string;
+  filename: string | undefined;
+  code: MagicString;
+  imported: Map<string, string>;
+  animated: Set<Element>;
+};
+
+function motionCall(
+  { content, imported }: Rewrite,
+  directive: Directive,
+  field: string,
+): string {
+  const kind = imported.get(directive.name) ?? "";
+  const params =
+    directive.expression == null
+      ? "undefined"
+      : content.slice(directive.expression.start, directive.expression.end);
+  return `{${motionHelper}(${JSON.stringify(kind)}, ${params}).${field}}`;
+}
+
+function rewriteAnimation(
+  rewrite: Rewrite,
+  directive: Directive,
+  ancestors: Array<Node>,
+): void {
+  const { content, filename, code, imported, animated } = rewrite;
+  if (imported.get(directive.name) !== "flip")
+    fail(
+      content,
+      filename,
+      directive.start,
+      `animate:${directive.name} has no native equivalent. Use flip from svelte/animate, or set animated on the element around the {#each} block.`,
+    );
+  const parent = surrounding(ancestors);
+  if (parent == null)
+    fail(
+      content,
+      filename,
+      directive.start,
+      "animate:flip needs an element around its {#each} block, such as a vstack or a list. The element animates the reordering in its place.",
+    );
+  code.remove(directive.start, directive.end);
+  if (animated.has(parent)) return;
+  animated.add(parent);
+  const additions = [
+    hasAttribute(parent, "animated") ? "" : " animated",
+    hasAttribute(parent, "animation")
+      ? ""
+      : ` animation=${motionCall(rewrite, directive, "animation")}`,
+  ].join("");
+  code.appendLeft(parent.start + 1 + parent.name.length, additions);
+}
+
+function rewriteTransition(
+  rewrite: Rewrite,
+  element: Element,
+  directive: Directive,
+  isFirst: boolean,
+): void {
+  const { content, filename, code, imported } = rewrite;
+  let attribute = "out";
+  if (directive.intro === true)
+    attribute = directive.outro === true ? "transition" : "in";
+  if (!transitions.has(imported.get(directive.name) ?? ""))
+    fail(
+      content,
+      filename,
+      directive.start,
+      `${attribute}:${directive.name} has no native equivalent. Use fade, fly, scale, slide, or blur from svelte/transition, or the transition attribute, which takes opacity, scale, slide, blur, move, and push.`,
+    );
+  const timing =
+    isFirst && !hasAttribute(element, "animation")
+      ? ` animation=${motionCall(rewrite, directive, "animation")}`
+      : "";
+  code.overwrite(
+    directive.start,
+    directive.end,
+    `${attribute}=${motionCall(rewrite, directive, "name")}${timing}`,
+  );
+}
+
+export function rewriteMarkup(
   content: string,
   filename?: string,
 ): { code: string; map: ReturnType<MagicString["generateMap"]> } | null {
-  if (!content.includes("bind:")) return null;
+  if (triggers.every((trigger) => !content.includes(trigger))) return null;
   const root = parse(content, { modern: true, filename });
   const code = new MagicString(content);
-  for (const element of elementsIn(root.fragment, [])) {
-    if (Object.hasOwn(elements, element.name))
-      rewriteElement(content, filename, code, element);
-  }
+  const rewrite: Rewrite = {
+    content,
+    filename,
+    code,
+    imported: imports(root),
+    animated: new Set(),
+  };
+  const helpers = new Set<string>();
+  visit(root.fragment, [], (node, ancestors) => {
+    const message = unsupported[node.type];
+    if (message != null) fail(content, filename, node.start, message);
+    if (!isElement(node) || !Object.hasOwn(elements, node.name)) return;
+    let isFirst = true;
+    for (const directive of node.attributes) {
+      switch (directive.type) {
+        case "BindDirective": {
+          helpers.add(bindHelper);
+          rewriteBinding(content, filename, code, node, directive);
+          break;
+        }
+        case "AnimateDirective": {
+          helpers.add(motionHelper);
+          rewriteAnimation(rewrite, directive, ancestors);
+          break;
+        }
+        case "TransitionDirective": {
+          helpers.add(motionHelper);
+          rewriteTransition(rewrite, node, directive, isFirst);
+          isFirst = false;
+          break;
+        }
+      }
+    }
+  });
   if (!code.hasChanged()) return null;
+  const statements = [
+    helpers.has(bindHelper)
+      ? `import { bind as ${bindHelper} } from "swiftui-svelte/renderer";`
+      : "",
+    helpers.has(motionHelper)
+      ? `import { motion as ${motionHelper} } from "swiftui-svelte/motion";`
+      : "",
+  ].join("");
   const script = root.instance ?? root.module;
-  const statement = `import { bind as ${helper} } from "swiftui-svelte/renderer";`;
-  if (script == null) code.prepend(`<script>${statement}</script>\n`);
-  else code.appendLeft(content.indexOf(">", script.start) + 1, statement);
+  if (script == null) code.prepend(`<script>${statements}</script>\n`);
+  else code.appendLeft(content.indexOf(">", script.start) + 1, statements);
   return {
     code: code.toString(),
     map: code.generateMap({ hires: true, source: filename }),
@@ -155,7 +357,7 @@ export function swiftuiPreprocess(): PreprocessorGroup {
   return {
     name: "swiftui-svelte",
     markup: ({ content, filename }) =>
-      rewriteBindings(content, filename) ?? {
+      rewriteMarkup(content, filename) ?? {
         code: content,
         map: new MagicString(content).generateMap({
           hires: "boundary",

@@ -78,7 +78,7 @@ The package also has presets for TypeScript and ESLint. To start from compiler o
 
 Run `swiftui-svelte sync` before `svelte-check`, as the template's `check` script does, so the generated types exist before the first build.
 
-The ESLint preset reports browser globals that the iOS app doesn't have, such as `document`, `ResizeObserver`, and `XMLHttpRequest`, and says what to use instead. Add it to a flat config:
+The ESLint preset reports browser APIs that the iOS app doesn't have, such as `document`, `window.innerWidth`, `element.innerHTML`, and `navigator.geolocation`, and says what to use instead. Add it to a flat config:
 
 ```js
 import { swiftuiSvelte } from "swiftui-svelte/eslint";

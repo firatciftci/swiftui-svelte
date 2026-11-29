@@ -91,6 +91,10 @@
       "types": "./dist/hmr.d.ts",
       "default": "./dist/hmr.js"
     },
+    "./motion": {
+      "types": "./dist/motion.d.ts",
+      "default": "./dist/motion.js"
+    },
     "./testing": {
       "types": "./dist/testing.d.ts",
       "default": "./dist/testing.js"

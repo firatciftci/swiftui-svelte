@@ -337,6 +337,8 @@ type Parsed = Omit<Resolution, "attrs"> & {
 
 const parsedTables = new WeakMap<ClassTable, Map<string, Parsed>>();
 
+const scopeClass = /^svelte-[a-z0-9]+$/;
+
 function parse(next: ClassTable, tag: string, value: string): Parsed {
   let cache = parsedTables.get(next);
   if (cache == null || cache.size > 1000) {
@@ -357,7 +359,7 @@ function parse(next: ClassTable, tag: string, value: string): Parsed {
     if (token === "") continue;
     const rules = next.tokens[token];
     if (rules == null) {
-      parsed.unmatched.push(token);
+      if (!scopeClass.test(token)) parsed.unmatched.push(token);
       continue;
     }
     const applicable = rules.filter(
