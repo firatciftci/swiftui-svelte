@@ -8,7 +8,11 @@ private func recorder() throws -> SvelteRuntime {
     try runtime(
         mountScript + """
             let opened = [];
-            globalThis.__svelteAppEvent = (type, payload) => { opened.push(payload); attr(2, "opened", opened.join(" ")); };
+            globalThis.__svelteAppEvent = (type, payload) => {
+              if (type !== "openurl") return;
+              opened.push(payload);
+              attr(2, "opened", opened.join(" "));
+            };
             """)
 }
 
@@ -83,6 +87,7 @@ struct OpenURLTests {
         defer { withExtendedLifetime(router) {} }
         let runtime = try recorder()
         router.offer(link, to: runtime, appearance: router.nextAppearance(), handling: .automatic)
+        runtime.receiveMemoryWarning()
         #expect(opened(runtime) == nil)
         try await eventually { opened(runtime) == .string("sveltehost://todos/2") }
     }
