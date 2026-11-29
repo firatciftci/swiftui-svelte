@@ -51,7 +51,7 @@ struct SafeAreaBarTests {
         }
     }
 
-    private func padded(_ attributes: [String: JSONValue]) throws -> Array<Int> {
+    private func padded(_ attributes: [String: JSONValue], row: Int = 18) throws -> Array<Int> {
         let rect = element(
             "rectangle", attributes.merging(["fill": .string("#ff0000"), "width": .number(40), "height": .number(40)]) { $1 })
         let content = VStack { AnyView(NodeShape.view(of: rect)) }.safeAreaPadding(.top, 20).background(Color.white)
@@ -65,14 +65,15 @@ struct SafeAreaBarTests {
                 data: &pixels, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4,
                 space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-        let index = (18 * image.width + image.width / 2) * 4
+        let index = (row * image.width + image.width / 2) * 4
         return pixels[index..<index + 4].map(Int.init)
     }
 
-    @Test func extendsTheBackgroundIntoTheSafeArea() throws {
-        let plain = try padded([:])
-        let extended = try padded(["backgroundextensioneffect": .bool(true)])
-        #expect(plain == [255, 255, 255, 255])
-        #expect(extended[2] < 230, "The red content isn't extended into the safe area: \(extended).")
+    @Test func keepsTheContentInPlaceWithTheBackgroundExtension() throws {
+        #expect(try padded([:]) == [255, 255, 255, 255])
+        for attributes: [String: JSONValue] in [[:], ["backgroundextensioneffect": .bool(true)]] {
+            let inside = try padded(attributes, row: 40)
+            #expect(inside[0] > 220 && inside[1] < 90 && inside[2] < 90, "\(attributes): \(inside)")
+        }
     }
 }

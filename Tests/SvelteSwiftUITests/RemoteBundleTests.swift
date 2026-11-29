@@ -46,15 +46,17 @@ struct RemoteBundleTests {
         try await eventually { text(runtime) == "first" }
         let generation = runtime.generation
         let before = server.requests.count
-        try await Task.sleep(for: .seconds(1.2))
-        #expect(runtime.generation == generation)
-        let polls = server.requests.dropFirst(before).filter {
-            $0.hasPrefix("HEAD") || $0 == "GET \(path)" || $0 == "GET \(path) conditional"
+        let polls = {
+            server.requests.dropFirst(before).filter {
+                $0.hasPrefix("HEAD") || $0 == "GET \(path)" || $0 == "GET \(path) conditional"
+            }
         }
-        #expect(polls.count >= 1)
-        #expect(polls.count <= 3)
+        try await Task.sleep(for: .seconds(1.2))
+        #expect(polls().count <= 3)
+        try await eventually { polls().count >= 1 }
+        #expect(runtime.generation == generation)
         let expected = path.hasPrefix("/plain/") ? "GET \(path)" : "GET \(path) conditional"
-        #expect(polls.allSatisfy { $0 == expected }, "\(polls)")
+        #expect(polls().allSatisfy { $0 == expected }, "\(polls())")
         server.serve(script("second"), at: path)
         try await eventually { text(runtime) == "second" }
         #expect(runtime.error == nil)
