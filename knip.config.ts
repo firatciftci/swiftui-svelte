@@ -15,6 +15,7 @@ const config: KnipConfig = {
         "example/src/routes/**/*.{svelte,ts}",
         "test/router/src/**/*.{svelte,ts}",
         "test/hmr/src/**/*.{svelte,ts}",
+        "test/mapped/**/*.{svelte,ts}",
       ],
       ignore: ["example/src/paraglide/**"],
       ignoreDependencies: ["typescript-eslint"],

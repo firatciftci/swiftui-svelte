@@ -150,7 +150,7 @@ actor ScriptEngine {
             guard let exception else { return }
             self?.post(.error(ScriptError(exception: exception, source: source, map: map)))
         }
-        install(into: context)
+        install(into: context, source: source, map: map)
         self.context = context
         Diagnostics.signposter.withIntervalSignpost("Evaluate bundle") {
             _ = context.evaluateScript(bundle.script, withSourceURL: source)
@@ -179,22 +179,15 @@ actor ScriptEngine {
         Diagnostics.signposter.endInterval("Call", interval)
     }
 
-    private func install(into context: JSContext) {
+    private func install(into context: JSContext, source: URL, map: SourceMap?) {
         let commit: @convention(block) (JSValue, JSValue) -> Void = { [weak self] json, animation in
             self?.post(.commit(json.utf8String ?? "", animation.isString ? animation.toString() : nil))
         }
-        let log: @convention(block) (String, String) -> Void = { Diagnostics.log($1, level: $0) }
+        let log: @convention(block) (String, String) -> Void = { level, message in
+            Diagnostics.log(ScriptError.symbolicate(message, source: source, map: map), level: level)
+        }
         let diagnostics = diagnostics
         let diagnostic: @convention(block) (String) -> Void = { diagnostics.report(json: $0) }
-        let setTimeout: @convention(block) (JSValue, JSValue) -> Int = { callback, delay in
-            self.schedule(callback, after: delay, repeats: false)
-        }
-        let setInterval: @convention(block) (JSValue, JSValue) -> Int = { callback, delay in
-            self.schedule(callback, after: delay, repeats: true)
-        }
-        let clearTimer: @convention(block) (Int) -> Void = { id in
-            self.timers.removeValue(forKey: id)?.timer.invalidate()
-        }
         let now: @convention(block) () -> Double = {
             CACurrentMediaTime() * 1000
         }
@@ -244,10 +237,6 @@ actor ScriptEngine {
             "__nativeRelease": releaseHandle,
             "__nativeLog": log,
             "__nativeDiagnostic": diagnostic,
-            "setTimeout": setTimeout,
-            "setInterval": setInterval,
-            "clearTimeout": clearTimer,
-            "clearInterval": clearTimer,
             "__nativeNow": now,
             "__nativeGC": collectGarbage,
             "__nativeRequestFrame": requestFrame,
@@ -258,8 +247,28 @@ actor ScriptEngine {
             "__nativeProtocols": Array([NodeStore.protocolVersion]),
         ]
         for (name, value) in globals { context.globalObject.setValue(value, forProperty: name) }
+        installTimers(into: context)
         installStorage(into: context)
         installHostAPIs(into: context)
+    }
+
+    private func installTimers(into context: JSContext) {
+        let setTimeout: @convention(block) (JSValue, JSValue) -> Int = { callback, delay in
+            self.schedule(callback, after: delay, repeats: false)
+        }
+        let setInterval: @convention(block) (JSValue, JSValue) -> Int = { callback, delay in
+            self.schedule(callback, after: delay, repeats: true)
+        }
+        let clearTimer: @convention(block) (Int) -> Void = { id in
+            self.timers.removeValue(forKey: id)?.timer.invalidate()
+        }
+        let globals: [String: Any] = [
+            "setTimeout": setTimeout,
+            "setInterval": setInterval,
+            "clearTimeout": clearTimer,
+            "clearInterval": clearTimer,
+        ]
+        for (name, value) in globals { context.globalObject.setValue(value, forProperty: name) }
     }
 
     private func installStorage(into context: JSContext) {

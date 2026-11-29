@@ -43,18 +43,47 @@ nonisolated extension ScriptError {
         guard let at = location(in: line) else {
             return line == "[native code]" ? nil : Frame(function: line, location: "native")
         }
-        let function = String(line[..<at])
+        guard let position = position(in: line, at: at) else {
+            return Frame(function: String(line[..<at]), location: String(line[line.index(after: at)...]))
+        }
+        if let mapped = mapped(position, source: source, map: map) {
+            return Frame(function: position.function, location: mapped)
+        }
+        let name = position.file.split(separator: "/").last.map(String.init) ?? position.file
+        return Frame(function: position.function, location: "\(name):\(position.line):\(position.column)")
+    }
+
+    static func symbolicate(_ text: String, source: URL, map: SourceMap?) -> String {
+        guard map != nil else { return text }
+        return text.split(separator: "\n", omittingEmptySubsequences: false).map { part in
+            let line = String(part)
+            guard let at = location(in: line), let position = position(in: line, at: at),
+                let mapped = mapped(position, source: source, map: map)
+            else { return line }
+            return "\(position.function)@\(mapped)"
+        }.joined(separator: "\n")
+    }
+
+    private struct Position {
+        let function: String
+        let file: String
+        let line: Int
+        let column: Int
+    }
+
+    private static func position(in line: String, at: String.Index) -> Position? {
         let parts = line[line.index(after: at)...].split(separator: ":", omittingEmptySubsequences: false)
         guard parts.count >= 3, let lineNumber = Int(parts[parts.count - 2]), let column = Int(parts[parts.count - 1])
-        else { return Frame(function: function, location: String(line[line.index(after: at)...])) }
-        let file = parts.dropLast(2).joined(separator: ":")
-        if file == source.absoluteString || file == source.path(percentEncoded: false),
-            let mapped = map?.location(line: lineNumber, column: column)
-        {
-            return Frame(function: function, location: "\(clean(mapped.file)):\(mapped.line):\(mapped.column)")
-        }
-        let name = file.split(separator: "/").last.map(String.init) ?? file
-        return Frame(function: function, location: "\(name):\(lineNumber):\(column)")
+        else { return nil }
+        return Position(
+            function: String(line[..<at]), file: parts.dropLast(2).joined(separator: ":"), line: lineNumber, column: column)
+    }
+
+    private static func mapped(_ position: Position, source: URL, map: SourceMap?) -> String? {
+        guard position.file == source.absoluteString || position.file == source.path(percentEncoded: false),
+            let mapped = map?.location(line: position.line, column: position.column)
+        else { return nil }
+        return "\(clean(mapped.file)):\(mapped.line):\(mapped.column)"
     }
 
     private static func location(in line: String) -> String.Index? {

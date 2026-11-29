@@ -12,6 +12,15 @@ When a save doesn't compile, such as a component with a syntax error, Debug buil
 
 While the app runs from the dev server, it imports packages by name through Vite, which converts CommonJS packages for it. Importing a module by URL, such as from a CDN, doesn't work. `vite build --watch` still works without the dev server, and it's also what the dev server falls back to when `server.hmr` is `false` in your Vite config. It rebuilds the whole bundle on each save, and the app reloads it from the start.
 
+## What the dev server serves
+
+Besides Vite's own paths, the plugin answers these requests on the dev server:
+
+- `/app.js` and `/app.js.map`, named after `outFile`: the bundle and its source map. Each response has an `ETag` made from the file's size and modification time, and `Cache-Control: no-cache`, so the app asks again each time it checks and gets `304 Not Modified` while the file hasn't changed. That's how a Debug build notices a new bundle.
+- `/@swiftui-svelte/events`, `/@swiftui-svelte/invoke`, `/@swiftui-svelte/send`, and `/@swiftui-svelte/reload`, which live reload uses while hot module replacement is on. `events` streams the updates to the app, and the app's module loader sends the others as `POST` requests.
+
+Every other path goes to Vite as usual. `vite --host` makes all of them reachable from your network, the same as Vite's own paths, so run it only on a network you trust.
+
 ## Xcode Previews
 
 `SvelteView(preview:)` shows a Svelte component in an Xcode Preview. By default it loads the bundle from the dev server at `http://localhost:5173/app.js`, so run `npm run dev` while the preview canvas is open:

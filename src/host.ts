@@ -29,7 +29,12 @@ if (typeof requestAnimationFrame === "undefined") {
 
 function format(value: unknown): string {
   if (typeof value === "string") return value;
-  if (value instanceof Error) return value.stack ?? value.message;
+  if (value instanceof Error) {
+    const heading = String(value);
+    const stack = value.stack ?? "";
+    if (stack === "") return heading;
+    return stack.startsWith(heading) ? stack : `${heading}\n${stack}`;
+  }
   try {
     return JSON.stringify(value) ?? String(value);
   } catch {

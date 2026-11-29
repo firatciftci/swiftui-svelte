@@ -39,6 +39,10 @@ Released nodes are cleaned up on both sides: after 6,000 rows were created and c
 
 Lazy containers keep memory flat while scrolling. In an iPhone 18 Pro simulator with a Debug build, a `list` of 10,000 rows took 240 MB when it opened and 170 MB after scrolling through 3,000 rows. A lazy stack of the same rows went from 140 MB to 156 MB. Before version 1.0, SwiftUI built every row of a `list` when it opened, which took 980 MB, and a lazy stack kept 160 MB of rows it had scrolled past. To measure it yourself, open the Playground tab of the example app, open one of the 10,000-row screens in the Navigation section, and tap **Scroll through 3,000 rows**. The label next to the button shows the memory when the screen opened, before scrolling, and after.
 
+### Live reload
+
+In an iPhone 18 Pro simulator on iOS 27.2, on a Mac with an Apple M5 Pro, an edit to a route page in the template's app showed up a median of 132ms after the file was saved, and between 33ms and 145ms over 20 saves. The time runs from the save until the edited component's `$effect` runs in the app, just before SwiftUI draws the next frame. It covers Vite noticing the change, compiling the component, sending the update, and swapping the component in the app.
+
 ### Startup
 
 A runtime starts the first time a `SvelteView` that uses it appears. It then reads the bundle, creates a JavaScript context, runs the bundle, mounts the component, and hands the first batch of nodes to SwiftUI. All of that happens after iOS has finished setting up the app's first scene. To overlap the JavaScript work with that setup, create the runtime when the app starts and call `start()`:

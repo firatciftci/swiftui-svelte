@@ -68,6 +68,15 @@ struct SourceMapTests {
                 == .init(function: "global code", location: "x.js:1:2"))
     }
 
+    @Test func symbolicatesBundleFramesInLoggedText() throws {
+        let source = URL(filePath: "/app/app.js")
+        let text = "Error: empty name\ngreet@file:///app/app.js:6:26\n@file:///other/lib.js:3:4\nmail user@example.com: hi"
+        #expect(
+            ScriptError.symbolicate(text, source: source, map: try map())
+                == "Error: empty name\ngreet@src/app.ts:4:11\n@file:///other/lib.js:3:4\nmail user@example.com: hi")
+        #expect(ScriptError.symbolicate(text, source: source, map: nil) == text)
+    }
+
     @Test func mapsAnExceptionThrownByTheBundle() throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

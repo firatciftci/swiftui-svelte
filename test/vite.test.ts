@@ -1,7 +1,9 @@
 import type { IncomingMessage } from "node:http";
+import type { SourceMapPayload } from "node:module";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { get } from "node:http";
+import { SourceMap } from "node:module";
 import { networkInterfaces, tmpdir } from "node:os";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
@@ -312,6 +314,12 @@ describe("the Vite plugin", () => {
       const map = await served(`${base}/app.js.map`);
       expect(map.type).toBe("application/json");
       expect(JSON.parse(map.body)).toHaveProperty("mappings");
+      const source = await request(`${base}/test/size/main.ts`);
+      expect(source.status).toBe(200);
+      expect(source.tag).toMatch(/^W\//);
+      expect(source.body).toContain("mountApp");
+      const versioned = await request(`${base}/app.js?v=1`);
+      expect(versioned.tag).toBe(bundle.tag);
     } finally {
       await server.close();
     }
@@ -368,6 +376,31 @@ describe("the dev server listing", () => {
       await server.close();
     }
     expect(existsSync(listing)).toBe(false);
+  }, 60_000);
+});
+
+describe("the source map", () => {
+  it("maps errors thrown in route files back to their own lines", async () => {
+    const { code, map } = await bundle({ entry: "test/mapped/main.ts" });
+    const lookup = new SourceMap(JSON.parse(map) as SourceMapPayload);
+    const origin = (text: string): { file: string; line: number } => {
+      const offset = code.indexOf(text) - 1;
+      expect(offset).toBeGreaterThan(0);
+      const before = code.slice(0, offset).split("\n");
+      const entry = lookup.findEntry(
+        before.length - 1,
+        before.at(-1)?.length ?? 0,
+      );
+      return "originalSource" in entry
+        ? { file: entry.originalSource, line: entry.originalLine + 1 }
+        : { file: "", line: 0 };
+    };
+    const load = origin("Route load failed on purpose");
+    expect(load.file).toMatch(/test\/mapped\/routes\/broken\/\+page\.ts$/);
+    expect(load.line).toBe(2);
+    const handler = origin("Page handler failed on purpose");
+    expect(handler.file).toMatch(/test\/mapped\/routes\/\+page\.svelte$/);
+    expect(handler.line).toBe(3);
   }, 60_000);
 });
 
