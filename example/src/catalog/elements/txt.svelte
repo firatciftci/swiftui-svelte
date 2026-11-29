@@ -1,8 +1,21 @@
 <script lang="ts">
   import type { TapValue } from "swiftui-svelte";
+  import { withAnimation } from "swiftui-svelte";
+
+  const units = ["character", "word", "line"] as const;
 
   let tapped = $state("Nothing tapped yet");
   let pointing = $state(false);
+  let revealed = $state(0);
+  let unit = $state<(typeof units)[number]>("character");
+
+  function toggleReveal() {
+    const target = revealed === 1 ? 0 : 1;
+    withAnimation(() => (revealed = target), {
+      type: "linear",
+      duration: 3000,
+    });
+  }
 
   function measure(label: string, tap: TapValue) {
     const count = tap.rects?.length ?? 0;
@@ -53,6 +66,27 @@
     lights up under a trackpad pointer.</txt
   >
   <txt testid="span-result" font="caption" color="secondary">{tapped}</txt>
+  <txt
+    testid="reveal-text"
+    font="title3"
+    textreveal={{ progress: revealed, unit }}
+    >Each piece of this sentence fades in as the reveal reaches it.</txt
+  >
+  <hstack spacing={8}>
+    <picker
+      value={unit}
+      variant="segmented"
+      onchange={(value) =>
+        (unit = units.find((name) => name === value) ?? unit)}
+    >
+      <choice value="character">Characters</choice>
+      <choice value="word">Words</choice>
+      <choice value="line">Lines</choice>
+    </picker>
+    <btn testid="reveal-button" variant="bordered" onclick={toggleReveal}
+      >{revealed === 1 ? "Hide" : "Reveal"}</btn
+    >
+  </hstack>
   <txt monospaceddigit font="title2">12:34</txt>
   <txt font="body"
     >Spans can use <txt fontname="Georgia-Italic">Georgia italic</txt> too.</txt

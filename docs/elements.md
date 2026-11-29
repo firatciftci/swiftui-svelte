@@ -93,6 +93,28 @@ A span can also take `ontap` and `onhover`, so a word or phrase responds on its 
 
 Spans respond only to `ontap` and `onhover`; other gestures, such as `ondrag` and `onlongpress`, need their own element. When spans are nested, only the innermost span with a handler runs. VoiceOver lists each tappable span as an action on the text, named after the span's text.
 
+`textreveal` draws only part of a `txt`, for text that types itself out or appears as it streams in. Set it to a value from 0 to 1, and the characters up to that point show, each one fading in as the progress passes it. Pass `{ progress, unit }` to reveal the text a `word` or a `line` at a time instead. Change the progress inside `withAnimation`, and the reveal animates to the new value:
+
+```svelte
+<script lang="ts">
+  import { withAnimation } from "swiftui-svelte";
+
+  let shown = $state(0);
+</script>
+
+<txt textreveal={{ progress: shown, unit: "word" }}>
+  Every word fades in on its own.
+</txt>
+<btn
+  onclick={() =>
+    withAnimation(() => (shown = 1), { type: "easeInOut", duration: 1500 })}
+>
+  Reveal
+</btn>
+```
+
+The hidden text still takes up its space, so the layout doesn't move as the text appears, and VoiceOver reads all of it.
+
 For text from Markdown, set `markdown` to the source, or set it with no value to read the text inside the element:
 
 ```svelte

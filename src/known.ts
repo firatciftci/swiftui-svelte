@@ -383,6 +383,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "monospaceddigit",
     "selectable",
     "strikethrough",
+    "textreveal",
     "tracking",
     "truncation",
     "underline",

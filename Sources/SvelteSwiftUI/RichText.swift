@@ -164,7 +164,8 @@ struct TextView: View {
         let alignment = Self.alignment(attributes["alignment"]?.string)
         let balancing = BalancedLayout(alignment: alignment)
         let spans = Styles.interactiveSpans(node.children)
-        Styles.text(node, base: base)
+        let reveal = TextReveal(attributes["textreveal"])
+        Styles.text(node, base: base, words: reveal?.unit == .word)
             .gated(attributes["monospaceddigit"]?.isTrue == true) { $0.monospacedDigit() }
             .lineLimit(attributes["lines"]?.integer)
             .multilineTextAlignment(alignment)
@@ -172,7 +173,8 @@ struct TextView: View {
             .ifLet(Styles.truncationMode(attributes["truncation"]?.string)) { $0.truncationMode($1) }
             .ifLet(attributes["minscale"]?.number) { $0.minimumScaleFactor($1) }
             .gated(attributes["selectable"]?.isTrue == true) { $0.textSelection(.enabled) }
-            .gated(!spans.isEmpty) { $0.modifier(SpanEvents(spans: spans)) }
+            .gated(!spans.isEmpty) { $0.modifier(SpanEvents(spans: spans, reveal: reveal)) }
+            .ifLet(spans.isEmpty ? reveal : nil) { $0.textRenderer(TextDrawing(reveal: $1)) }
             .gated(attributes["balanced"]?.isTrue == true) { view in balancing { view } }
     }
 
@@ -248,9 +250,13 @@ extension Styles {
         "strikethrough", "href",
     ]
 
-    @MainActor static func text(_ node: Node, base: TextBase = TextBase()) -> Text {
-        if let plain = plainText(node) { return Text(base.merged(node.attributes).isCapitalized ? capitalized(plain) : plain) }
-        return spanText(attributedString(node, base: base))
+    @MainActor static func text(_ node: Node, base: TextBase = TextBase(), words: Bool = false) -> Text {
+        if let plain = plainText(node) {
+            let shown = base.merged(node.attributes).isCapitalized ? capitalized(plain) : plain
+            return words ? spanText(markingWords(AttributedString(shown))) : Text(shown)
+        }
+        let string = attributedString(node, base: base)
+        return spanText(words ? markingWords(string) : string)
     }
 
     static func capitalized(_ text: String) -> String {

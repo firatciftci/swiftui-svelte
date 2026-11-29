@@ -25,14 +25,17 @@ struct InteractiveSpan: Equatable {
 
 extension Styles {
     static func spanText(_ string: AttributedString) -> Text {
-        let runs = string.runs[SpanTapKey.self, SpanHoverKey.self]
-        guard runs.contains(where: { $0.0 != nil || $0.1 != nil }) else { return Text(string) }
+        let runs = string.runs[SpanTapKey.self, SpanHoverKey.self, RevealWordKey.self]
+        guard runs.contains(where: { $0.0 != nil || $0.1 != nil || $0.2 != nil }) else { return Text(string) }
         var result = Text(verbatim: "")
-        for (tap, hover, range) in runs {
+        for (tap, hover, word, range) in runs {
             var segment = AttributedString(string[range])
             segment[SpanTapKey.self] = nil
             segment[SpanHoverKey.self] = nil
-            let piece = tap == nil && hover == nil ? Text(segment) : Text(segment).customAttribute(TextSpan(tap: tap, hover: hover))
+            segment[RevealWordKey.self] = nil
+            var piece = Text(segment)
+            if tap != nil || hover != nil { piece = piece.customAttribute(TextSpan(tap: tap, hover: hover)) }
+            if let word { piece = piece.customAttribute(RevealWord(index: word)) }
             result = Text("\(result)\(piece)")
         }
         return result
@@ -75,6 +78,22 @@ nonisolated final class SpanGeometry: Sendable {
 
     func record(_ boxes: Array<SpanBox>) {
         state.withLock { $0 = boxes }
+    }
+
+    static func boxes(in layout: Text.Layout) -> Array<SpanBox> {
+        var boxes: Array<SpanBox> = []
+        for (index, line) in layout.enumerated() {
+            for run in line {
+                guard let span = run[TextSpan.self] else { continue }
+                let rect = run.typographicBounds.rect
+                if let last = boxes.last, last.span == span, last.line == index {
+                    boxes[boxes.count - 1].rect = last.rect.union(rect)
+                } else {
+                    boxes.append(SpanBox(span: span, rect: rect, line: index))
+                }
+            }
+        }
+        return boxes
     }
 
     func hit(_ point: CGPoint, _ target: KeyPath<TextSpan, Int?>) -> Int? {
@@ -131,29 +150,28 @@ nonisolated final class SpanGeometry: Sendable {
     }
 }
 
-nonisolated struct SpanRenderer: TextRenderer {
-    let geometry: SpanGeometry
+nonisolated struct TextDrawing: TextRenderer {
+    var geometry: SpanGeometry?
+    var reveal: TextReveal?
+
+    var animatableData: Double {
+        get { reveal?.progress ?? 1 }
+        set { reveal?.progress = newValue }
+    }
 
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
-        var boxes: Array<SpanBox> = []
-        for (index, line) in layout.enumerated() {
-            for run in line {
-                guard let span = run[TextSpan.self] else { continue }
-                let rect = run.typographicBounds.rect
-                if let last = boxes.last, last.span == span, last.line == index {
-                    boxes[boxes.count - 1].rect = last.rect.union(rect)
-                } else {
-                    boxes.append(SpanBox(span: span, rect: rect, line: index))
-                }
-            }
-            context.draw(line)
+        geometry?.record(SpanGeometry.boxes(in: layout))
+        if let reveal {
+            reveal.draw(layout, in: &context)
+        } else {
+            for line in layout { context.draw(line) }
         }
-        geometry.record(boxes)
     }
 }
 
 struct SpanEvents: ViewModifier {
     let spans: Array<InteractiveSpan>
+    var reveal: TextReveal?
     @Environment(SvelteRuntime.self) private var runtime
     @State private var geometry = SpanGeometry()
     @State private var origin = CGPoint.zero
@@ -162,7 +180,7 @@ struct SpanEvents: ViewModifier {
     func body(content: Content) -> some View {
         let tappable = spans.filter(\.taps)
         content
-            .textRenderer(SpanRenderer(geometry: geometry))
+            .textRenderer(TextDrawing(geometry: geometry, reveal: reveal))
             .onGeometryChange(for: CGPoint.self) {
                 $0.frame(in: .global).origin
             } action: {

@@ -1784,6 +1784,14 @@ export interface NativeElements {
     minscale?: number;
     /** Lets the user select and copy the text. */
     selectable?: boolean;
+    /** Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text. */
+    textreveal?:
+      | number
+      | {
+          progress: number;
+          /** The piece of text that fades in as the progress passes it: `character` (the default), `word`, or `line`. */
+          unit?: "character" | "word" | "line";
+        };
   };
   /** An `AsyncImage`: loads an image from `src` and shows it in the element's frame. */
   asyncimage: Modifiers & {

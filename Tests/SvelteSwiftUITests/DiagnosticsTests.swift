@@ -116,13 +116,15 @@ struct DiagnosticsTests {
         try await eventually { runtime.diagnostics == expected }
     }
 
-    @MainActor @Test func reportsPhasesAndKeyframesThatCannotAnimate() async throws {
+    @MainActor @Test func reportsStructuredAttributesThatCannotApply() async throws {
         let runtime = try runtime(
             mountScript + """
                 attr(2, "phases", [{}, { scale: 1.2 }]);
                 attr(2, "keyframes", { x: [{ value: 4, duration: 100 }] });
                 attr(2, "phases", [{ scal: 1.2 }, {}]);
                 attr(2, "keyframes", { x: [{ value: 4 }] });
+                attr(2, "textreveal", { progress: 0.5, unit: "word" });
+                attr(2, "textreveal", { progress: 0.5, unit: "letter" });
                 """)
         let expected = [
             Diagnostic(
@@ -134,6 +136,11 @@ struct DiagnosticsTests {
                 element: "txt", attribute: "keyframes", value: #"{"x":[{"value":4}]}"#,
                 message:
                     #"<txt> keyframes="{"x":[{"value":4}]}" isn't a keyframe animation, so the element doesn't animate. Give it a track for opacity, scale, blur, rotation, x, y, or brightness. Each track is an array of { value, duration } keyframes, with an optional curve of linear, cubic, spring, or move."#
+            ),
+            Diagnostic(
+                element: "txt", attribute: "textreveal", value: #"{"progress":0.5,"unit":"letter"}"#,
+                message:
+                    #"<txt> textreveal="{"progress":0.5,"unit":"letter"}" isn't a text reveal, so all of the text shows. Give it a progress from 0 to 1, or { progress, unit } with a unit of character, word, or line."#
             ),
         ]
         try await eventually { runtime.diagnostics == expected }

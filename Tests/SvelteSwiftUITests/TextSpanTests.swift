@@ -55,7 +55,7 @@ struct TextSpanTests {
             .font(.system(size: 20))
             .frame(width: 150, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
-            .textRenderer(SpanRenderer(geometry: geometry))
+            .textRenderer(TextDrawing(geometry: geometry))
         let renderer = ImageRenderer(content: view)
         renderer.scale = 1
         _ = try #require(renderer.cgImage)
