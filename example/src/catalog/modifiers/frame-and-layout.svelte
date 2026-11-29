@@ -1,4 +1,5 @@
 <script lang="ts">
+  const pages = ["orange", "pink", "purple"] as const;
   let hidden = $state(false);
 </script>
 
@@ -26,6 +27,18 @@
       background="cyan">Flexible frame</txt
     >
     <roundedrectangle fill="indigo" aspectratio={16 / 9} maxwidth={200} />
+    <scrollview axes="horizontal" snap="view" indicators={false}>
+      <hstack spacing={12}>
+        {#each pages as color (color)}
+          <roundedrectangle
+            fill={color}
+            height={80}
+            cornerradius={16}
+            containerrelativeframe={{ fraction: 0.8 }}
+          />
+        {/each}
+      </hstack>
+    </scrollview>
     <zstack>
       <circleshape
         fill="red"

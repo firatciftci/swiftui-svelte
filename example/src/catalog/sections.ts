@@ -188,6 +188,7 @@ export const modifierGroups: Array<{
       "layoutpriority",
       "framealignment",
       "aspectratio",
+      "containerrelativeframe",
       "ignoressafearea",
       "zindex",
       "hidden",

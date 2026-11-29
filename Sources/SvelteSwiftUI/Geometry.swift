@@ -11,6 +11,46 @@ enum Geometry {
         )
     }
 
+    struct ContainerFrame: Equatable {
+        let axes: Axis.Set
+        let count: Int
+        let span: Int
+        let spacing: CGFloat
+        let fraction: CGFloat
+        let alignment: Alignment
+
+        func length(in container: CGFloat) -> CGFloat {
+            let column = (container - spacing * CGFloat(count - 1)) / CGFloat(count)
+            return (column * CGFloat(span) + spacing * CGFloat(span - 1)) * fraction
+        }
+    }
+
+    static func containerFrame(_ value: JSONValue?) -> ContainerFrame? {
+        func axes(_ name: String?) -> Axis.Set? {
+            switch name {
+            case nil, "horizontal": .horizontal
+            case "vertical": .vertical
+            case "both": [.horizontal, .vertical]
+            default: nil
+            }
+        }
+        switch value {
+        case .bool(true):
+            return ContainerFrame(axes: .horizontal, count: 1, span: 1, spacing: 0, fraction: 1, alignment: .center)
+        case let .string(name):
+            return axes(name).map { ContainerFrame(axes: $0, count: 1, span: 1, spacing: 0, fraction: 1, alignment: .center) }
+        case let .object(options):
+            guard let axes = axes(options["axes"]?.string) else { return nil }
+            let fraction = options["fraction"]?.number ?? 1
+            return ContainerFrame(
+                axes: axes, count: max(Int(options["count"]?.number ?? 1), 1), span: max(Int(options["span"]?.number ?? 1), 1),
+                spacing: max(options["spacing"]?.number ?? 0, 0), fraction: fraction > 0 ? fraction : 1,
+                alignment: Styles.alignment(options["alignment"]?.string))
+        default:
+            return nil
+        }
+    }
+
     static func length(_ value: JSONValue?) -> CGFloat? {
         switch value {
         case let .number(length): max(CGFloat(length), 0)
@@ -86,6 +126,9 @@ struct Framing: ViewModifier {
             .modifier(frame)
             .padding(padding)
             .padding(border)
+            .ifLet(Geometry.containerFrame(attributes["containerrelativeframe"])) { view, frame in
+                view.containerRelativeFrame(frame.axes, alignment: frame.alignment) { length, _ in frame.length(in: length) }
+            }
     }
 }
 

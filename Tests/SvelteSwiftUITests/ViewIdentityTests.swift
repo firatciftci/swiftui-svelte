@@ -22,7 +22,8 @@
     private let samples: [String: String] = [
         "framealignment": "\"topLeading\"", "width": "100", "height": "50", "linebox": "20", "minwidth": "10", "idealwidth": "50",
         "maxwidth": "200", "minheight": "10", "idealheight": "20", "maxheight": "200", "aspectratio": "1",
-        "padding": "8", "fixedsize": "true", "layoutpriority": "1", "boxsizing": "\"border-box\"", "border": "\"red\"",
+        "padding": "8", "containerrelativeframe": "{ fraction: 0.8 }", "fixedsize": "true", "layoutpriority": "1",
+        "boxsizing": "\"border-box\"", "border": "\"red\"",
         "margin": "8", "font": "\"title\"", "fontname": "\"Georgia\"", "fontfallbacks": "[\"Times\"]", "size": "20",
         "design": "\"serif\"", "weight": "\"bold\"", "italic": "true", "color": "\"red\"", "tint": "\"blue\"",
         "controlsize": "\"large\"", "background": "\"red\"", "opacity": "0.5", "radius": "8", "cornerstyle": "\"circular\"",
@@ -46,7 +47,7 @@
     private let events = ModifierSet.byEvent.keys.sorted()
 
     private let restructuring: Set<String> = [
-        "a11ychildren", "aspectratio", "cellanchor", "columnalignment", "compositinggroup", "contentshape",
+        "a11ychildren", "aspectratio", "cellanchor", "columnalignment", "compositinggroup", "containerrelativeframe", "contentshape",
         "hidden", "lighten", "linebox", "position", "tag", "listens a11yactivate", "listens a11yadjust", "listens a11yescape",
     ]
 
@@ -124,6 +125,8 @@
             let probe = NativeComponent("probe") { _ in Probe(identities: identities) }
             let runtime = SvelteRuntime(source: url, components: [probe])
             let host = NSHostingView(rootView: SvelteView(runtime: runtime))
+            host.sizingOptions = []
+            host.frame = CGRect(x: 0, y: 0, width: 320, height: 480)
             let window = NSWindow(
                 contentRect: CGRect(x: 0, y: 0, width: 320, height: 480), styleMask: [.borderless], backing: .buffered, defer: false)
             window.isReleasedWhenClosed = false

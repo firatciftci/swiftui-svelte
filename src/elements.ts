@@ -405,6 +405,7 @@ export type AnimationOptions =
       curve?: [number, number, number, number];
     };
 type ButtonFeedback = Omit<Modifiers, "pressed" | "hovered">;
+type ContainerAxes = "horizontal" | "vertical" | "both";
 type LayerAlignment =
   | "center"
   | "top"
@@ -940,6 +941,24 @@ type Modifiers = {
   fixedsize?: boolean | "horizontal" | "vertical";
   /** The priority the element has when its parent doesn't have room for every child. Higher values keep their size first. */
   layoutpriority?: number;
+  /** Sizes the element relative to the nearest container around it, such as a scroll view or the window, like SwiftUI's `containerRelativeFrame`. `true` matches the container's width, and `vertical` or `both` selects the other axes. An object splits the container into columns or scales it by a fraction, such as `{ fraction: 0.8 }` for 80% of the width. The size includes the element's padding and border. */
+  containerrelativeframe?:
+    | true
+    | ContainerAxes
+    | {
+        /** The axes to size: `horizontal` (the default), `vertical`, or `both`. */
+        axes?: ContainerAxes;
+        /** The number of columns to split the container into. Defaults to 1. */
+        count?: number;
+        /** The number of columns the element covers. Defaults to 1. */
+        span?: number;
+        /** The space in points between columns. Defaults to 0. */
+        spacing?: number;
+        /** Scales the size by this fraction, such as 0.8 for 80% of the container. Defaults to 1. */
+        fraction?: number;
+        /** Where the content sits inside the frame. Defaults to `center`. */
+        alignment?: LayerAlignment;
+      };
   /** Whether the element responds to touches and the pointer. Set it to `false` to let touches pass through it to the views behind. */
   hittestable?: boolean;
   /** Moves the element by `{ x, y }` points without changing the layout around it. */

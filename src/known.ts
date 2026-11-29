@@ -31,6 +31,7 @@ export const modifiers: ReadonlySet<string> = new Set([
   "completion",
   "compositinggroup",
   "container",
+  "containerrelativeframe",
   "contentshape",
   "controlsize",
   "cornerstyle",
@@ -544,6 +545,7 @@ export const modifierValues: Readonly<Record<string, ReadonlyArray<string>>> = {
     "trailingLastTextBaseline",
   ],
   fixedsize: ["horizontal", "vertical"],
+  containerrelativeframe: ["horizontal", "vertical", "both"],
   rotationanchor: [
     "center",
     "top",
@@ -888,7 +890,7 @@ export const elementValues: Readonly<
       "listRowSeparatorLeading",
       "listRowSeparatorTrailing",
     ],
-    pinned: ["headers", "footers", "both"],
+    pinned: ["both", "headers", "footers"],
   },
   lazyhstack: {
     direction: ["horizontal", "vertical"],
@@ -899,7 +901,7 @@ export const elementValues: Readonly<
       "firstTextBaseline",
       "lastTextBaseline",
     ],
-    pinned: ["headers", "footers", "both"],
+    pinned: ["both", "headers", "footers"],
   },
   lazyvgrid: {
     alignment: [
@@ -909,7 +911,7 @@ export const elementValues: Readonly<
       "listRowSeparatorLeading",
       "listRowSeparatorTrailing",
     ],
-    pinned: ["headers", "footers", "both"],
+    pinned: ["both", "headers", "footers"],
   },
   lazyhgrid: {
     alignment: [
@@ -919,7 +921,7 @@ export const elementValues: Readonly<
       "firstTextBaseline",
       "lastTextBaseline",
     ],
-    pinned: ["headers", "footers", "both"],
+    pinned: ["both", "headers", "footers"],
   },
   grid: {
     alignment: [

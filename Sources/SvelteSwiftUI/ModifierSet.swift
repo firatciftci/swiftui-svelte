@@ -44,7 +44,7 @@ struct ModifierSet: OptionSet, Hashable {
         let groups: [Self: Array<String>] = [
             .framing: [
                 "framealignment", "width", "height", "linebox", "minwidth", "idealwidth", "maxwidth", "minheight", "idealheight",
-                "maxheight", "aspectratio", "padding", "fixedsize", "layoutpriority", "boxsizing", "border",
+                "maxheight", "aspectratio", "padding", "fixedsize", "layoutpriority", "boxsizing", "border", "containerrelativeframe",
             ],
             .margins: ["margin"],
             .typography: ["font", "fontname", "fontfallbacks", "size", "design", "weight", "italic", "color", "tint", "controlsize"],
