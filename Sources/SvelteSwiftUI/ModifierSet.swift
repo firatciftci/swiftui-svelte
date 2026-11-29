@@ -71,7 +71,7 @@ struct ModifierSet: OptionSet, Hashable {
                 "a11yremovetraits", "a11ysortpriority", "a11ytraits", "a11yvalue", "a11yactions",
             ],
             .lifecycle: ["taskid"],
-            .gestures: ["dragdistance", "tapcount", "longpressduration"],
+            .gestures: ["dragdistance", "gesture", "tapcount", "longpressduration"],
             .gridCell: ["cellanchor", "colspan", "columnalignment"],
             .localized: ["dir", "lang"],
             .preferences: [

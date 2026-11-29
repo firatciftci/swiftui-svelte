@@ -45,51 +45,130 @@ enum Gestures {
     }
 }
 
+nonisolated enum GesturePriority: String, Sendable {
+    case normal, high, simultaneous
+}
+
+nonisolated enum GestureGroup: Sendable {
+    case presses, motions
+}
+
+nonisolated struct GestureRules: Equatable, Sendable {
+    var priority: GesturePriority?
+    var holdsBeforeDrag = false
+
+    init(priority: GesturePriority? = nil, holdsBeforeDrag: Bool = false) {
+        self.priority = priority
+        self.holdsBeforeDrag = holdsBeforeDrag
+    }
+
+    init?(_ value: JSONValue) {
+        guard case let .object(fields) = value, Set(fields.keys).isSubset(of: ["priority", "sequence"]) else { return nil }
+        if let priority = fields["priority"] {
+            guard let parsed = priority.string.flatMap(GesturePriority.init(rawValue:)) else { return nil }
+            self.priority = parsed
+        }
+        if let sequence = fields["sequence"] {
+            guard sequence == ["longpress", "drag"] else { return nil }
+            holdsBeforeDrag = true
+        }
+    }
+
+    func priority(for group: GestureGroup) -> GesturePriority {
+        priority ?? (group == .presses ? .normal : .simultaneous)
+    }
+}
+
 struct GestureHandlers: ViewModifier {
     let node: Node
+    @Environment(SvelteRuntime.self) private var runtime
 
     func body(content: Content) -> some View {
+        let rules = node.attributes["gesture"].flatMap(GestureRules.init) ?? GestureRules()
+        let groups: Array<(group: GestureGroup, gesture: AnyGesture<Void>?)> = [
+            (.presses, presses(rules)), (.motions, Self.together(rules.holdsBeforeDrag ? nil : drag(), pinch())),
+        ]
+        func slot(_ priority: GesturePriority) -> AnyGesture<Void>? {
+            var combined: AnyGesture<Void>?
+            for (group, gesture) in groups where rules.priority(for: group) == priority {
+                combined = Self.together(combined, gesture)
+            }
+            return combined
+        }
+        let normal = slot(.normal)
+        let high = slot(.high)
+        let simultaneous = slot(.simultaneous)
+        return
+            content
+            .gesture(normal ?? Self.idle, including: Gestures.mask(normal != nil))
+            .highPriorityGesture(high ?? Self.idle, including: Gestures.mask(high != nil))
+            .simultaneousGesture(simultaneous ?? Self.idle, including: Gestures.mask(simultaneous != nil))
+    }
+
+    private static var idle: AnyGesture<Void> { AnyGesture(TapGesture()) }
+
+    private static func together(_ first: AnyGesture<Void>?, _ second: AnyGesture<Void>?) -> AnyGesture<Void>? {
+        guard let first else { return second }
+        guard let second else { return first }
+        return AnyGesture(first.simultaneously(with: second).map { _ in () })
+    }
+
+    private func presses(_ rules: GestureRules) -> AnyGesture<Void>? {
+        let id = node.id
         let attributes = node.attributes
-        content
-            .modifier(Taps(node: node, count: max(attributes["tapcount"]?.integer ?? 1, 1)))
-            .modifier(Drags(node: node, minimumDistance: max(attributes["dragdistance"]?.number ?? 10, 0)))
-            .modifier(Pinches(node: node))
+        let holds = node.listens(to: "longpress")
+        let duration = max(attributes["longpressduration"]?.number ?? 500, 0) / 1000
+        let press = LongPressGesture(minimumDuration: duration).onEnded { _ in
+            if holds { runtime.dispatch(id, "longpress") }
+        }
+        let hold: AnyGesture<Void>? =
+            if rules.holdsBeforeDrag, holds || node.listens(to: "drag") {
+                AnyGesture(press.sequenced(before: drag(minimumDistance: 0)).map { _ in () })
+            } else if holds {
+                AnyGesture(press.map { _ in () })
+            } else {
+                nil
+            }
+        let tap: AnyGesture<Void>? =
+            node.listens(to: "tap")
+            ? AnyGesture(
+                SpatialTapGesture(count: max(attributes["tapcount"]?.integer ?? 1, 1))
+                    .onEnded { runtime.dispatch(id, "tap", Gestures.point($0.location)) }
+                    .map { _ in () })
+            : nil
+        guard let hold, let tap else { return hold ?? tap }
+        return AnyGesture(hold.exclusively(before: tap).map { _ in () })
     }
-}
 
-private struct Taps: ViewModifier {
-    let node: Node
-    let count: Int
-    @Environment(SvelteRuntime.self) private var runtime
-
-    func body(content: Content) -> some View {
+    private func drag(minimumDistance: Double = 10) -> AnyGesture<Void>? {
+        guard node.listens(to: "drag") else { return nil }
         let id = node.id
-        let duration = max(node.attributes["longpressduration"]?.number ?? 500, 0) / 1000
-        content
-            .gesture(
-                LongPressGesture(minimumDuration: duration).onEnded { _ in runtime.dispatch(id, "longpress") },
-                including: Gestures.mask(node.listens(to: "longpress"))
-            )
-            .gesture(
-                SpatialTapGesture(count: count).onEnded { runtime.dispatch(id, "tap", Gestures.point($0.location)) },
-                including: Gestures.mask(node.listens(to: "tap"))
-            )
-    }
-}
-
-private struct Drags: ViewModifier {
-    let node: Node
-    let minimumDistance: Double
-    @Environment(SvelteRuntime.self) private var runtime
-
-    func body(content: Content) -> some View {
-        let id = node.id
-        content.simultaneousGesture(
-            DragGesture(minimumDistance: minimumDistance)
+        return AnyGesture(
+            DragGesture(minimumDistance: max(node.attributes["dragdistance"]?.number ?? minimumDistance, 0))
                 .onChanged { runtime.dispatch(id, "drag", Gestures.drag($0, phase: "changed")) }
-                .onEnded { runtime.dispatch(id, "drag", Gestures.drag($0, phase: "ended")) },
-            including: Gestures.mask(node.listens(to: "drag"))
-        )
+                .onEnded { runtime.dispatch(id, "drag", Gestures.drag($0, phase: "ended")) }
+                .map { _ in () })
+    }
+
+    private func pinch() -> AnyGesture<Void>? {
+        let magnifies = node.listens(to: "magnify")
+        let rotates = node.listens(to: "rotate")
+        guard magnifies || rotates else { return nil }
+        let id = node.id
+        let runtime = runtime
+        func send(_ value: SimultaneousGesture<MagnifyGesture, RotateGesture>.Value, _ phase: String) {
+            if magnifies, let magnify = value.first {
+                runtime.dispatch(id, "magnify", Gestures.magnify(magnify, phase: phase))
+            }
+            if rotates, let rotate = value.second {
+                runtime.dispatch(id, "rotate", Gestures.rotate(rotate, phase: phase))
+            }
+        }
+        return AnyGesture(
+            MagnifyGesture().simultaneously(with: RotateGesture())
+                .onChanged { send($0, "changed") }
+                .onEnded { send($0, "ended") }
+                .map { _ in () })
     }
 }
 
@@ -110,35 +189,6 @@ struct PointerEvents: ViewModifier {
                 runtime.dispatch(id, "hover", Gestures.hover("exit", nil))
                 isInside = false
             }
-        }
-    }
-}
-
-private struct Pinches: ViewModifier {
-    let node: Node
-    @Environment(SvelteRuntime.self) private var runtime
-
-    func body(content: Content) -> some View {
-        let magnifies = node.listens(to: "magnify")
-        let rotates = node.listens(to: "rotate")
-        let id = node.id
-        content.simultaneousGesture(
-            MagnifyGesture().simultaneously(with: RotateGesture())
-                .onChanged { send($0, "changed", to: id, magnifies: magnifies, rotates: rotates) }
-                .onEnded { send($0, "ended", to: id, magnifies: magnifies, rotates: rotates) },
-            including: Gestures.mask(magnifies || rotates)
-        )
-    }
-
-    private func send(
-        _ value: SimultaneousGesture<MagnifyGesture, RotateGesture>.Value, _ phase: String, to id: Int, magnifies: Bool,
-        rotates: Bool
-    ) {
-        if magnifies, let magnify = value.first {
-            runtime.dispatch(id, "magnify", Gestures.magnify(magnify, phase: phase))
-        }
-        if rotates, let rotate = value.second {
-            runtime.dispatch(id, "rotate", Gestures.rotate(rotate, phase: phase))
         }
     }
 }

@@ -269,6 +269,11 @@ export const modifierGroups: Array<{
     ],
   },
   {
+    name: "gesture-composition",
+    title: "Gesture composition",
+    modifiers: ["gesture"],
+  },
+  {
     name: "lifecycle",
     title: "Appearing, tasks, and size",
     modifiers: ["onappear", "ondisappear", "ontask", "taskid", "onresize"],

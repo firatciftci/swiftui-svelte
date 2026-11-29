@@ -28,6 +28,10 @@ enum AttributeChecks {
             { AlignmentGuides($0) != nil },
             "isn't an alignment guide, so it has no effect. Give it { id, at } or an array of them. id is a custom name such as --value or a built-in alignment such as leading, and at is an edge, center, or a number of points that fits that alignment's direction. An app can use up to 16 custom names."
         ),
+        "gesture": (
+            { GestureRules($0) != nil },
+            "isn't a gesture rule, so the element's gestures keep their defaults. Give it { priority, sequence }, where priority is normal, high, or simultaneous, and sequence is [\"longpress\", \"drag\"]."
+        ),
         "textreveal": (
             { TextReveal($0) != nil },
             "isn't a text reveal, so all of the text shows. Give it a progress from 0 to 1, or { progress, unit } with a unit of character, word, or line."

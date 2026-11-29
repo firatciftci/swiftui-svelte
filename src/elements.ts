@@ -1276,6 +1276,11 @@ type Modifiers = {
   ondrag?: (drag: DragValue) => void;
   /** The distance in points the finger must move before a drag starts. Defaults to 10. */
   dragdistance?: number;
+  /** How the element's gestures share a touch with gestures on elements inside it. `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps and long presses are `normal`, while drags, pinches, and rotations are `simultaneous`. With `sequence: ["longpress", "drag"]`, `ondrag` starts only after `onlongpress`, so the user holds the element to pick it up and then drags it. On one element, a long press always wins over a tap. */
+  gesture?: {
+    priority?: "normal" | "high" | "simultaneous";
+    sequence?: ["longpress", "drag"];
+  };
   /** Runs as the pointer moves over the element: `enter` when it arrives, `move` as it moves, and `exit` when it leaves. `location` is the pointer's `{ x, y }` in points, and it's missing on `exit`. A span inside a `txt` or a `p` also gets its `rect` and `rects` in window coordinates. */
   onhover?: (event: HoverValue) => void;
   /** Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other. */

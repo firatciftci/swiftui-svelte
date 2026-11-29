@@ -57,6 +57,7 @@ export const modifiers: ReadonlySet<string> = new Set([
   "fontname",
   "framealignment",
   "geometrygroup",
+  "gesture",
   "glasseffect",
   "glassid",
   "glassunion",
