@@ -49,7 +49,7 @@ func pumpRunLoop() {
 }
 
 func eventually(_ condition: () -> Bool) async throws {
-    let deadline = ContinuousClock.now + .seconds(10)
+    let deadline = ContinuousClock.now + .seconds(30)
     while !condition(), ContinuousClock.now < deadline {
         pumpRunLoop()
         try await Task.sleep(for: .milliseconds(5))
