@@ -128,6 +128,7 @@ export default antfu({
       "test/jsc/main.ts",
       "test/jsc/run.ts",
       "test/hmr-harness.ts",
+      "test/naming.test.ts",
       "test/native-types.test.ts",
       "test/parity.test.ts",
       "test/vite.test.ts",

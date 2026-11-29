@@ -85,6 +85,18 @@ An element touches both sides of the bridge:
 2. Render it in `Sources/SvelteSwiftUI/NodeView.swift`. Read attributes from `node.attributes`, and send events back to Svelte with `runtime.dispatch`. A modifier that every element shares also goes in a group in `ModifierSet.swift`, because a modifier only applies when one of its groups is on. `test/parity.test.ts` fails when an attribute or event in `src/elements.ts` has no reader in Swift, when Swift reads an attribute that no type declares, when a shared modifier has no group, and when the bridge globals that `ScriptEngine.swift` installs differ from the ones that `src/globals.d.ts` declares.
 3. Add an example to `example/src/catalog/elements`, named after the element, and list the element in `example/src/catalog/sections.ts`. The example app shows it in the Catalog tab, `test/catalog.test.ts` renders it, and `pnpm docs` generates the element reference from it. The generator fails if an element or modifier has no example. A new modifier goes in a group in `sections.ts`, and that group's example has to use it.
 
+## Naming attributes
+
+New attributes, object keys, and events follow these rules, and `test/naming.test.ts` checks them against `src/elements.ts`:
+
+- Attribute names are lowercase with no separators, as in HTML: `cornerradius`. A name taken from SVG keeps SVG's spelling, such as `viewBox`.
+- Object keys with more than one word are camelCase, in attribute values and event payloads alike: `startRadius`, `contentWidth`. The test flags an all-lowercase key that splits into words the schema already uses, such as `topleading`.
+- A bindable state attribute `x` reports its changes with `onxchange`, and its `@bind` tag names that event. Form controls keep the web's events: `value` with `oninput` or `onchange`, `checked` with `onchange`, and `focused` with `onfocus` and `onblur`.
+- `axis` takes one direction, `horizontal` or `vertical`, and `axes` takes `horizontal`, `vertical`, or `both`. A stack's layout direction is `direction`, not `axis`.
+- Each concept has one name on every element: `name` for an asset image, `fit` for how an image scales, `tracking` for letter spacing, and `viewBox` for an SVG view box. The test lists the names these replace, so they can't come back.
+
+Until a name that breaks a rule is renamed, it's listed in the test's `pending` set. The test also fails when an entry there no longer matches anything, so remove the entry in the same change as the rename.
+
 ## Pull requests
 
 - Keep each pull request to one change.
