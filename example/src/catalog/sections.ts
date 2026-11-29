@@ -76,6 +76,8 @@ export const sections: Array<{
     title: "Text and images",
     elements: [
       "txt",
+      "datetext",
+      "timelineview",
       "sfsymbol",
       "labelview",
       "icon",

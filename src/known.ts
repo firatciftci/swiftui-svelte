@@ -468,6 +468,8 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   multidatepicker: ["max", "min", "onchange", "value"],
   colorpicker: ["onchange", "supportsopacity", "value"],
   gauge: ["current", "max", "maxlabel", "min", "minlabel", "value", "variant"],
+  timelineview: ["paused", "schedule"],
+  datetext: ["date", "monospaceddigit", "style", "time", "value"],
   labeledcontent: ["title", "value"],
   contentunavailableview: [
     "description",
@@ -1341,6 +1343,12 @@ export const elementValues: Readonly<
       "circularCapacity",
       "linearCapacity",
     ],
+  },
+  timelineview: { schedule: ["animation", "everysecond", "everyminute"] },
+  datetext: {
+    style: ["offset", "date", "time", "relative", "timer"],
+    date: ["numeric", "abbreviated", "long", "complete", "omitted"],
+    time: ["complete", "omitted", "shortened", "standard"],
   },
   contentunavailableview: { variant: ["automatic", "search"] },
   menuview: {

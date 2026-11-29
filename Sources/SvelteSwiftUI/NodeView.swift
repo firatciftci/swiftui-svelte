@@ -157,6 +157,8 @@ enum NodeShape {
         case "multidatepicker": return MultiDatePickerControl(node: node)
         case "colorpicker": return ColorPickerControl(node: node)
         case "gauge": return GaugeElement(node: node)
+        case "timelineview": return TimelineElement(node: node)
+        case "datetext": return DateText(node: node)
         case "labeledcontent": return LabeledContentElement(node: node)
         case "contentunavailableview": return UnavailableElement(node: node)
         case "menuview": return MenuElement(node: node)

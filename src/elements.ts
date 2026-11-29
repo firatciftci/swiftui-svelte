@@ -2007,6 +2007,30 @@ export interface NativeElements {
       | "linear"
       | "linearCapacity";
   };
+  /** A `TimelineView`: redraws its children on a schedule that runs in Swift, so a clock can tick without JavaScript updating it each time. `datetext` children without a `value` show the time of each tick. */
+  timelineview: Modifiers & {
+    /** How often the children redraw: `everysecond`, `everyminute`, `animation` (every frame), or `{ periodic: seconds }`. Ticks land on whole intervals, so `everyminute` ticks as each minute starts. Defaults to `everysecond`. */
+    schedule?:
+      | "everysecond"
+      | "everyminute"
+      | "animation"
+      | { periodic: number };
+    /** Stops the ticks. The children keep showing the time of the last tick. */
+    paused?: boolean;
+  };
+  /** A `Text` that shows a date, formatted for the user's locale and time zone. Inside a `timelineview`, it shows the time of each tick unless `value` is set. */
+  datetext: Modifiers & {
+    /** The date to show, as a `Date` or an ISO 8601 string. Without it, the element shows the timeline's tick, or the time it was drawn outside a `timelineview`. */
+    value?: Date | string;
+    /** Shows the date in one of SwiftUI's styles: `time`, `date`, `relative` (such as 2 minutes ago), `offset` (such as +2 minutes), or `timer` (a running count, such as 2:05). The `relative`, `offset`, and `timer` styles update by themselves. It overrides `date` and `time`. */
+    style?: "time" | "date" | "relative" | "offset" | "timer";
+    /** How the date part is written: `numeric`, `abbreviated`, `long`, `complete`, or `omitted`. Defaults to `numeric`. */
+    date?: "numeric" | "abbreviated" | "long" | "complete" | "omitted";
+    /** How the time part is written: `shortened`, `standard`, `complete`, or `omitted`. Defaults to `shortened`. */
+    time?: "shortened" | "standard" | "complete" | "omitted";
+    /** Uses digits of equal width, so the text doesn't shift as the time changes. */
+    monospaceddigit?: boolean;
+  };
   /** A `LabeledContent`: shows a title with a value on the trailing side, like a row in Settings. */
   labeledcontent: Modifiers & {
     /** The label on the leading side. Use a `label` child for a custom label. */

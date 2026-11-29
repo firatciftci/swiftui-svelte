@@ -12,7 +12,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack)
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
 - [Lists and forms](#lists-and-forms): [`list`](#list), [`sectionview`](#sectionview), [`swipeactions`](#swipeactions), [`formview`](#formview), [`labeledcontent`](#labeledcontent), [`disclosuregroup`](#disclosuregroup), [`groupbox`](#groupbox), [`controlgroup`](#controlgroup)
-- [Text and images](#text-and-images): [`txt`](#txt), [`sfsymbol`](#sfsymbol), [`labelview`](#labelview), [`icon`](#icon), [`imageview`](#imageview), [`asyncimage`](#asyncimage), [`placeholder`](#placeholder), [`failure`](#failure), [`contentunavailableview`](#contentunavailableview)
+- [Text and images](#text-and-images): [`txt`](#txt), [`datetext`](#datetext), [`timelineview`](#timelineview), [`sfsymbol`](#sfsymbol), [`labelview`](#labelview), [`icon`](#icon), [`imageview`](#imageview), [`asyncimage`](#asyncimage), [`placeholder`](#placeholder), [`failure`](#failure), [`contentunavailableview`](#contentunavailableview)
 - [Controls](#controls): [`btn`](#btn), [`linkview`](#linkview), [`sharelink`](#sharelink), [`menuview`](#menuview), [`toggle`](#toggle), [`slider`](#slider), [`stepper`](#stepper), [`progressview`](#progressview), [`gauge`](#gauge)
 - [Text input](#text-input): [`textfield`](#textfield), [`securefield`](#securefield), [`texteditor`](#texteditor)
 - [Pickers](#pickers): [`picker`](#picker), [`choice`](#choice), [`datepicker`](#datepicker), [`multidatepicker`](#multidatepicker), [`colorpicker`](#colorpicker)
@@ -1438,6 +1438,75 @@ A `Text`: displays text. Its `txt` children style spans of it, and it can render
     >Spans can use <txt fontname="Georgia-Italic">Georgia italic</txt> too.</txt
   >
   <txt fontname="Georgia" size={20} lang="tr">grafik geçmiş</txt>
+</vstack>
+```
+
+### `datetext`
+
+A `Text` that shows a date, formatted for the user's locale and time zone. Inside a `timelineview`, it shows the time of each tick unless `value` is set.
+
+| Attribute         | Type                                                              | Description                                                                                                                                                                                                                                                                  |
+| ----------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`           | `Date \| string`                                                  | The date to show, as a `Date` or an ISO 8601 string. Without it, the element shows the timeline's tick, or the time it was drawn outside a `timelineview`.                                                                                                                   |
+| `style`           | `"time" \| "date" \| "relative" \| "offset" \| "timer"`           | Shows the date in one of SwiftUI's styles: `time`, `date`, `relative` (such as 2 minutes ago), `offset` (such as +2 minutes), or `timer` (a running count, such as 2:05). The `relative`, `offset`, and `timer` styles update by themselves. It overrides `date` and `time`. |
+| `date`            | `"numeric" \| "abbreviated" \| "long" \| "complete" \| "omitted"` | How the date part is written: `numeric`, `abbreviated`, `long`, `complete`, or `omitted`. Defaults to `numeric`.                                                                                                                                                             |
+| `time`            | `"shortened" \| "standard" \| "complete" \| "omitted"`            | How the time part is written: `shortened`, `standard`, `complete`, or `omitted`. Defaults to `shortened`.                                                                                                                                                                    |
+| `monospaceddigit` | `boolean`                                                         | Uses digits of equal width, so the text doesn't shift as the time changes.                                                                                                                                                                                                   |
+
+```svelte
+<script lang="ts">
+  const opened = new Date();
+  const launch = new Date(Date.UTC(2026, 5, 8, 17));
+  const start = new Date(opened.getTime() + 2 * 60 * 60 * 1000);
+</script>
+
+<formview>
+  <labeledcontent title="Launch">
+    <datetext value={launch} date="long" />
+  </labeledcontent>
+  <labeledcontent title="Opened">
+    <datetext value={opened} style="relative" />
+  </labeledcontent>
+  <labeledcontent title="Starts in">
+    <datetext value={start} style="relative" />
+  </labeledcontent>
+  <labeledcontent title="Time on this page">
+    <datetext value={opened} style="timer" monospaceddigit />
+  </labeledcontent>
+</formview>
+```
+
+### `timelineview`
+
+A `TimelineView`: redraws its children on a schedule that runs in Swift, so a clock can tick without JavaScript updating it each time. `datetext` children without a `value` show the time of each tick.
+
+| Attribute  | Type                                                                     | Description                                                                                                                                                                                                                 |
+| ---------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schedule` | `"everysecond" \| "everyminute" \| "animation" \| { periodic: number; }` | How often the children redraw: `everysecond`, `everyminute`, `animation` (every frame), or `{ periodic: seconds }`. Ticks land on whole intervals, so `everyminute` ticks as each minute starts. Defaults to `everysecond`. |
+| `paused`   | `boolean`                                                                | Stops the ticks. The children keep showing the time of the last tick.                                                                                                                                                       |
+
+```svelte
+<script lang="ts">
+  let paused = $state(false);
+</script>
+
+<vstack spacing={20} padding>
+  <timelineview {paused}>
+    <datetext
+      date="omitted"
+      time="standard"
+      font="largeTitle"
+      weight="semibold"
+      monospaceddigit
+      testid="clock"
+    />
+  </timelineview>
+  <timelineview schedule="everyminute">
+    <datetext date="long" color="secondary" />
+  </timelineview>
+  <toggle checked={paused} onchange={(next) => (paused = next)}
+    >Pause the clock</toggle
+  >
 </vstack>
 ```
 
