@@ -80,6 +80,7 @@ struct OpenURLTests {
 
     @Test func routesOnTheNextMainLoopTurnWithoutBeingAsked() async throws {
         let router = URLRouter()
+        defer { withExtendedLifetime(router) {} }
         let runtime = try recorder()
         router.offer(link, to: runtime, appearance: router.nextAppearance(), handling: .automatic)
         #expect(opened(runtime) == nil)
