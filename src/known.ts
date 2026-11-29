@@ -150,7 +150,7 @@ export const modifiers: ReadonlySet<string> = new Set([
 ]);
 
 export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
-  navstack: ["columnwidth", "onpop"],
+  navstack: ["columnwidth", "containerbackground", "onpop"],
   navsplitview: [
     "compactcolumn",
     "oncompactcolumnchange",
@@ -161,6 +161,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   screen: [
     "backbuttonhidden",
     "columnwidth",
+    "containerbackground",
     "navbarbackground",
     "navbarvisibility",
     "navigationtransition",
@@ -366,6 +367,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "onscroll",
     "onscrollphase",
     "onselectionchange",
+    "scrollcontentbackground",
     "scrolldisabled",
     "sectionindex",
     "selection",
@@ -477,7 +479,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "value",
   ],
   toggle: ["checked", "onchange", "variant"],
-  formview: [],
+  formview: ["scrollcontentbackground"],
   sectionview: ["footer", "header", "indexlabel", "ondelete", "onmove"],
   background: ["alignment"],
   overlay: ["alignment"],
@@ -1072,6 +1074,7 @@ export const elementValues: Readonly<
       "insetGrouped",
     ],
     sectionindex: ["hidden", "automatic", "visible"],
+    scrollcontentbackground: ["hidden", "automatic", "visible"],
   },
   txt: {
     alignment: ["center", "leading", "trailing"],
@@ -1318,6 +1321,7 @@ export const elementValues: Readonly<
     scrollcontentbackground: ["hidden", "automatic", "visible"],
   },
   toggle: { variant: ["button", "automatic", "switch"] },
+  formview: { scrollcontentbackground: ["hidden", "automatic", "visible"] },
   background: {
     alignment: [
       "center",

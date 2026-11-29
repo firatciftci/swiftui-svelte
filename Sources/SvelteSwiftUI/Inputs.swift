@@ -214,8 +214,7 @@ struct TextInputControl: View {
         let attributes = node.attributes
         switch node.name {
         case "texteditor":
-            TextEditor(text: text)
-                .ifLet(Bars.visibility(attributes["scrollcontentbackground"])) { $0.scrollContentBackground($1) }
+            TextEditor(text: text).modifier(ScrollContentBackground(value: attributes["scrollcontentbackground"]))
         case "securefield":
             SecureField(placeholder, text: text, prompt: prompt).modifier(FieldStyle(variant: attributes["variant"]?.string))
         default:

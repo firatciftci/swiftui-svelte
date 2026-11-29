@@ -31,6 +31,7 @@ struct ListElement: View {
             .modifier(ScrollOptions(node: node))
             .modifier(SectionIndex(visibility: Bars.visibility(node.attributes["sectionindex"])))
             .modifier(Editing(node: node))
+            .modifier(ScrollContentBackground(value: node.attributes["scrollcontentbackground"]))
     }
 
     @ViewBuilder private var styled: some View {

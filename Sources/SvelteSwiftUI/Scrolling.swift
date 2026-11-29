@@ -7,6 +7,14 @@ extension Node {
     }
 }
 
+struct ScrollContentBackground: ViewModifier {
+    let value: JSONValue?
+
+    func body(content: Content) -> some View {
+        content.ifLet(Bars.visibility(value)) { $0.scrollContentBackground($1) }
+    }
+}
+
 private func points(_ value: CGFloat) -> Double {
     (Double(value) * 100).rounded() / 100
 }

@@ -3,9 +3,12 @@
   const stack: Array<string> = $state([]);
 </script>
 
-<navstack onpop={(depth) => (stack.length = depth)}>
+<navstack
+  onpop={(depth) => (stack.length = depth)}
+  containerbackground="orange.gradient"
+>
   <screen title="Fruits">
-    <list>
+    <list scrollcontentbackground="hidden">
       {#each fruits as fruit (fruit)}
         <btn onclick={() => stack.push(fruit)}>{fruit}</btn>
       {/each}

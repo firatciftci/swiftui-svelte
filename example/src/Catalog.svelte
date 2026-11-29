@@ -53,14 +53,21 @@
   ];
 
   const { initial }: { initial?: string } = $props();
-  const initialEntry = groups
-    .flatMap((group) => group.entries)
-    .find((item) => item.key === initial);
+  const initialGroup = groups.find((group) =>
+    group.entries.some((item) => item.key === initial),
+  );
+  const initialEntry = initialGroup?.entries.find(
+    (item) => item.key === initial,
+  );
 
   let stack: Array<Entry> = $state.raw(
-    initialEntry == null ? [] : [initialEntry],
+    initialEntry == null || initialGroup?.fullscreen === true
+      ? []
+      : [initialEntry],
   );
-  let cover: Entry | null = $state.raw(null);
+  let cover: Entry | null = $state.raw(
+    initialGroup?.fullscreen === true ? (initialEntry ?? null) : null,
+  );
 </script>
 
 <navstack onpop={(depth) => (stack = stack.slice(0, depth))}>

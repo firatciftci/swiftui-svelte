@@ -56,8 +56,25 @@ enum Bars {
     #endif
 }
 
+extension EnvironmentValues {
+    @Entry var stackBackground: JSONValue?
+}
+
+struct ContainerBackground: ViewModifier {
+    let value: JSONValue?
+
+    func body(content: Content) -> some View {
+        #if os(iOS)
+            content.ifLet(Palette.style(value)) { $0.containerBackground($1, for: .navigation) }
+        #else
+            content
+        #endif
+    }
+}
+
 struct Screen: View {
     let node: Node
+    @Environment(\.stackBackground) private var stackBackground
 
     var body: some View {
         let attributes = node.attributes
@@ -68,6 +85,7 @@ struct Screen: View {
         .modifier(Subtitle(text: attributes["subtitle"]?.string))
         .navigationBarBackButtonHidden(attributes["backbuttonhidden"]?.isTrue ?? false)
         .modifier(ZoomDestination(node: node))
+        .modifier(ContainerBackground(value: attributes["containerbackground"] ?? stackBackground))
         #if os(iOS)
             .navigationBarTitleDisplayMode(Bars.titleDisplayMode(attributes["titledisplaymode"]?.string) ?? .automatic)
             .ifLet(Bars.visibility(attributes["navbarvisibility"])) { $0.toolbar($1, for: .navigationBar) }

@@ -143,7 +143,8 @@ enum NodeShape {
         case "scrollview": return ScrollElement(node: node)
         case "list": return ListElement(node: node)
         case "glasseffectcontainer": return GlassContainer(node: node)
-        case "formview": return Form { Children(node: node) }
+        case "formview":
+            return Form { Children(node: node) }.modifier(ScrollContentBackground(value: attributes["scrollcontentbackground"]))
         case "spacer": return Spacer(minLength: attributes["minlength"]?.number.map { CGFloat($0) })
         case "divider": return Divider()
         case "txt": return TextView(node: node)
@@ -264,12 +265,18 @@ private struct NavStack: View {
             }
         ) {
             Group {
-                if let root = node.renderedChildren.first { NodeView(node: root) }
+                if let root = node.renderedChildren.first { page(root) }
             }
             .navigationDestination(for: Int.self) { id in
-                if let screen = runtime.store.node(id) { NodeView(node: screen) }
+                if let screen = runtime.store.node(id) { page(screen) }
             }
         }
+        .environment(\.stackBackground, node.attributes["containerbackground"])
+    }
+
+    private func page(_ child: Node) -> some View {
+        NodeView(node: child).modifier(
+            ContainerBackground(value: child.name == "screen" ? nil : node.attributes["containerbackground"]))
     }
 }
 

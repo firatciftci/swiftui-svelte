@@ -1374,6 +1374,8 @@ export interface NativeElements {
     onpop?: (depth: number) => void;
     /** The width of the stack when it's a column of a `navsplitview`, in points, or `{ min, ideal, max }`. */
     columnwidth?: ColumnWidth;
+    /** The `containerbackground` for every screen in the stack. A `screen` with its own `containerbackground` uses that instead. */
+    containerbackground?: ShapeStyle;
   };
   /** A `NavigationSplitView`: a sidebar, content, and detail layout that collapses into a stack on iPhone. */
   navsplitview: Modifiers & {
@@ -1410,6 +1412,8 @@ export interface NativeElements {
     tabbarvisibility?: BarVisibility;
     /** Fills the navigation bar with a color or a material. */
     navbarbackground?: ShapeStyle;
+    /** Fills the navigation container behind the screen's content, including under the bars, with a color, a gradient, or a material, like SwiftUI's `containerBackground(_:for: .navigation)`. A `list` or `formview` draws its own background over it unless you set `scrollcontentbackground="hidden"` on it. iOS only. */
+    containerbackground?: ShapeStyle;
     /** How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition. */
     navigationtransition?: NavigationTransition;
   };
@@ -1767,6 +1771,8 @@ export interface NativeElements {
       "bind:editing"?: boolean;
       /** Shows or hides the section index along the trailing edge, for sections that have an `indexlabel`. */
       sectionindex?: BarVisibility;
+      /** `hidden` or `false` removes the system background behind the rows, so a `containerbackground` or the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`. */
+      scrollcontentbackground?: BarVisibility;
     };
   /** A `Spacer`: takes up the free space along the axis of its stack. */
   spacer: Modifiers & {
@@ -1996,7 +2002,10 @@ export interface NativeElements {
     "bind:checked"?: boolean;
   };
   /** A `Form`: a screen with the grouped look of the Settings app. */
-  formview: Modifiers;
+  formview: Modifiers & {
+    /** `hidden` or `false` removes the system background behind the rows, so a `containerbackground` or the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`. */
+    scrollcontentbackground?: BarVisibility;
+  };
   /** A `Section`: groups rows under an optional `header` and `footer`, in a `formview` or a `list`. */
   sectionview: Modifiers &
     RowEdits & {
