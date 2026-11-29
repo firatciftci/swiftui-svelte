@@ -22,7 +22,8 @@
     private let samples: [String: String] = [
         "framealignment": "\"topLeading\"", "width": "100", "height": "50", "linebox": "20", "minwidth": "10", "idealwidth": "50",
         "maxwidth": "200", "minheight": "10", "idealheight": "20", "maxheight": "200", "aspectratio": "1",
-        "padding": "8", "containerrelativeframe": "{ fraction: 0.8 }", "fixedsize": "true", "layoutpriority": "1",
+        "padding": "8", "containerrelativeframe": "{ fraction: 0.8 }", "safeareapadding": "8", "contentmargins": "{ top: 8 }",
+        "fixedsize": "true", "layoutpriority": "1",
         "boxsizing": "\"border-box\"", "border": "\"red\"",
         "margin": "8", "font": "\"title\"", "fontname": "\"Georgia\"", "fontfallbacks": "[\"Times\"]", "size": "20",
         "design": "\"serif\"", "weight": "\"bold\"", "italic": "true", "color": "\"red\"", "tint": "\"blue\"",

@@ -311,7 +311,12 @@ struct SafeAreaInsets: ViewModifier {
     }
 
     func body(content: Content) -> some View {
+        let margins = Edges(node.attributes["contentmargins"])
         content
+            .contentMargins(margins?.top == nil ? [] : .top, Styles.padding(margins?.top), for: .scrollContent)
+            .contentMargins(margins?.leading == nil ? [] : .leading, Styles.padding(margins?.leading), for: .scrollContent)
+            .contentMargins(margins?.bottom == nil ? [] : .bottom, Styles.padding(margins?.bottom), for: .scrollContent)
+            .contentMargins(margins?.trailing == nil ? [] : .trailing, Styles.padding(margins?.trailing), for: .scrollContent)
             .ifLet(inset("top")) { view, inset in
                 view.safeAreaInset(edge: .top, alignment: horizontal(inset), spacing: spacing(inset)) { Children(node: inset) }
             }
@@ -324,6 +329,7 @@ struct SafeAreaInsets: ViewModifier {
             .ifLet(inset("trailing")) { view, inset in
                 view.safeAreaInset(edge: .trailing, alignment: vertical(inset), spacing: spacing(inset)) { Children(node: inset) }
             }
+            .safeAreaPadding(Geometry.insets(node.attributes["safeareapadding"]) ?? EdgeInsets())
     }
 
     private func inset(_ edge: String) -> Node? {

@@ -1007,6 +1007,10 @@ type Modifiers = {
   disabled?: boolean;
   /** Lets the element extend under the safe area: `true` for every edge, `keyboard` or `container` for only that region, an edge, an array of edges, or `{ regions, edges }`. */
   ignoressafearea?: SafeAreaIgnoring;
+  /** Adds space to the safe area that the element's content sees, like SwiftUI's `safeAreaPadding`. It takes the same values as `padding`. Unlike `padding` on a scroll view, the content still scrolls into the extra space, so `{ horizontal: 20 }` on a horizontal `scrollview` starts the first item 20 points in and lets items scroll to the edge. */
+  safeareapadding?: Insets;
+  /** Insets the content of a `scrollview` or `list`, or of the scroll views and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges. */
+  contentmargins?: Insets;
   /** Animates the element's children as they're added, removed, or reordered, using the curve from `animation`. */
   animated?: boolean;
   /** The animation curve for `animated` and `transition`: a curve name, or an object with `type`, `duration`, `delay`, `bounce`, `speed`, `repeat`, and `autoreverses`. `true` uses the default curve, and `false` turns the animation off. */

@@ -946,9 +946,10 @@ A `ScrollView`: scrolls its children, vertically by default.
     axes="horizontal"
     snap="view"
     indicators={false}
+    safeareapadding={{ horizontal: 16 }}
     onscroll={(scroll) => (offset = Math.round(scroll.x))}
   >
-    <hstack spacing={12} padding={{ horizontal: 16 }}>
+    <hstack spacing={12}>
       {#each colors as color (color)}
         <roundedrectangle
           fill={color}
@@ -1171,6 +1172,7 @@ A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
 
 <list
   variant="insetGrouped"
+  contentmargins={{ top: 24 }}
   {editing}
   oneditingchange={(next) => (editing = next)}
   ondelete={(indices) =>
@@ -3598,11 +3600,14 @@ Every element takes these attributes, except the few whose entries say they don'
 | `aspectratio`            | `number`                                                                                                                                             | The ratio of width to height that the element keeps.                                                                                                                                                                                                                                                                                                                                                                                       |
 | `containerrelativeframe` | `true \| ContainerAxes \| { axes?: ContainerAxes; count?: number; span?: number; spacing?: number; fraction?: number; alignment?: LayerAlignment; }` | Sizes the element relative to the nearest container around it, such as a scroll view or the window, like SwiftUI's `containerRelativeFrame`. `true` matches the container's width, and `vertical` or `both` selects the other axes. An object splits the container into columns or scales it by a fraction, such as `{ fraction: 0.8 }` for 80% of the width. The size includes the element's padding and border.                          |
 | `ignoressafearea`        | `SafeAreaIgnoring`                                                                                                                                   | Lets the element extend under the safe area: `true` for every edge, `keyboard` or `container` for only that region, an edge, an array of edges, or `{ regions, edges }`.                                                                                                                                                                                                                                                                   |
+| `safeareapadding`        | `Insets`                                                                                                                                             | Adds space to the safe area that the element's content sees, like SwiftUI's `safeAreaPadding`. It takes the same values as `padding`. Unlike `padding` on a scroll view, the content still scrolls into the extra space, so `{ horizontal: 20 }` on a horizontal `scrollview` starts the first item 20 points in and lets items scroll to the edge.                                                                                        |
+| `contentmargins`         | `Insets`                                                                                                                                             | Insets the content of a `scrollview` or `list`, or of the scroll views and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges.                                                                                                                               |
 | `zindex`                 | `number`                                                                                                                                             | The stacking order of the element among its siblings. Higher values draw in front.                                                                                                                                                                                                                                                                                                                                                         |
 | `hidden`                 | `boolean`                                                                                                                                            | Hides the element but keeps its space in the layout.                                                                                                                                                                                                                                                                                                                                                                                       |
 
 ```svelte
 <script lang="ts">
+  const pages = ["orange", "pink", "purple"] as const;
   let hidden = $state(false);
 </script>
 
@@ -3630,9 +3635,15 @@ Every element takes these attributes, except the few whose entries say they don'
       background="cyan">Flexible frame</txt
     >
     <roundedrectangle fill="indigo" aspectratio={16 / 9} maxwidth={200} />
-    <scrollview axes="horizontal" snap="view" indicators={false}>
+    <scrollview
+      axes="horizontal"
+      snap="view"
+      indicators={false}
+      safeareapadding={{ horizontal: 16 }}
+      contentmargins={{ vertical: 8 }}
+    >
       <hstack spacing={12}>
-        {#each ["orange", "pink", "purple"] as color (color)}
+        {#each pages as color (color)}
           <roundedrectangle
             fill={color}
             height={80}

@@ -27,7 +27,13 @@
       background="cyan">Flexible frame</txt
     >
     <roundedrectangle fill="indigo" aspectratio={16 / 9} maxwidth={200} />
-    <scrollview axes="horizontal" snap="view" indicators={false}>
+    <scrollview
+      axes="horizontal"
+      snap="view"
+      indicators={false}
+      safeareapadding={{ horizontal: 16 }}
+      contentmargins={{ vertical: 8 }}
+    >
       <hstack spacing={12}>
         {#each pages as color (color)}
           <roundedrectangle

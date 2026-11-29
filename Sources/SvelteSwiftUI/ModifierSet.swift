@@ -71,6 +71,7 @@ struct ModifierSet: OptionSet, Hashable {
             ],
             .availability: ["disabled", "hidden", "ignoressafearea", "hittestable"],
             .animated: ["animated", "animation", "disablesanimations"],
+            .safeArea: ["safeareapadding", "contentmargins"],
             .scrolling: ["visibilitythreshold"],
             .resizing: ["container"],
             .shared: ["namespace", "matchedid"],

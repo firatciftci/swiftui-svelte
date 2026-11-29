@@ -7,6 +7,7 @@
 
 <list
   variant="insetGrouped"
+  contentmargins={{ top: 24 }}
   {editing}
   oneditingchange={(next) => (editing = next)}
   ondelete={(indices) =>

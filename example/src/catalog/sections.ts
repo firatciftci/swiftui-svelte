@@ -190,6 +190,8 @@ export const modifierGroups: Array<{
       "aspectratio",
       "containerrelativeframe",
       "ignoressafearea",
+      "safeareapadding",
+      "contentmargins",
       "zindex",
       "hidden",
     ],

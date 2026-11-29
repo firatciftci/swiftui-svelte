@@ -21,9 +21,10 @@
     axes="horizontal"
     snap="view"
     indicators={false}
+    safeareapadding={{ horizontal: 16 }}
     onscroll={(scroll) => (offset = Math.round(scroll.x))}
   >
-    <hstack spacing={12} padding={{ horizontal: 16 }}>
+    <hstack spacing={12}>
       {#each colors as color (color)}
         <roundedrectangle
           fill={color}
