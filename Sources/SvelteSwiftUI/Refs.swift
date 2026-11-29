@@ -40,11 +40,15 @@ extension UnitPoint {
 struct Focusable: ViewModifier {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
+    @Environment(\.focusScope) private var scope
     @FocusState private var isFocused: Bool
+    @FocusState private var unscoped: JSONValue?
 
     func body(content: Content) -> some View {
+        let id = node.attributes["focusid"]
         content
             .focused($isFocused)
+            .focused(id == nil ? $unscoped : scope ?? $unscoped, equals: id ?? .null)
             .onChange(of: node.focusRequest) { _, request in
                 isFocused = request.isFocused
             }

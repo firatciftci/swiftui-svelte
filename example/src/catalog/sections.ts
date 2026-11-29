@@ -289,6 +289,11 @@ export const modifierGroups: Array<{
     ],
   },
   {
+    name: "focus",
+    title: "Focus across fields",
+    modifiers: ["focus", "bind:focus", "onfocuschange", "focusid"],
+  },
+  {
     name: "lifecycle",
     title: "Appearing, tasks, and size",
     modifiers: ["onappear", "ondisappear", "ontask", "taskid", "onresize"],

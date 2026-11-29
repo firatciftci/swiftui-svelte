@@ -78,6 +78,7 @@ struct KeyboardHandlers: ViewModifier {
         let isInput = Keys.inputs.contains(node.name)
         let keys = Keys.set(attributes["keys"])
         focusing(content, isEnabled: attributes["focusable"]?.isTrue == true && !isInput)
+            .modifier(FocusScope(node: node))
             .onKeyPress(phases: [.down, .repeat]) { press in
                 guard node.listens(to: "keypress"), keys?.contains(press.key) ?? true else { return .ignored }
                 runtime.dispatch(node.id, "keypress", Keys.payload(press))
@@ -95,5 +96,32 @@ struct KeyboardHandlers: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var focusScope: FocusState<JSONValue?>.Binding?
+}
+
+private struct FocusScope: ViewModifier {
+    let node: Node
+    @Environment(SvelteRuntime.self) private var runtime
+    @Environment(\.focusScope) private var inherited
+    @FocusState private var focus: JSONValue?
+
+    func body(content: Content) -> some View {
+        let isScope = node.attributes["focus"] != nil || node.listens(to: "focuschange")
+        content
+            .environment(\.focusScope, isScope ? $focus : inherited)
+            .onChange(of: node.attributes["focus"], initial: true) { _, requested in
+                let target = requested == .null ? nil : requested
+                guard isScope, target != focus else { return }
+                DispatchQueue.main.async { focus = target }
+            }
+            .onChange(of: focus) { _, value in
+                let reported = value ?? .null
+                guard isScope, reported != node.attributes["focus"] ?? .null else { return }
+                runtime.edit(node, "focus", to: reported, event: "focuschange")
+            }
     }
 }

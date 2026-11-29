@@ -270,16 +270,18 @@ describe("the bind: preprocess", () => {
     expect(() =>
       rewriteMarkup("<toggle bind:value={on}></toggle>", "A.svelte"),
     ).toThrow(
-      "A.svelte:1:9: <toggle> supports bind:checked or bind:focused, not bind:value.",
+      "A.svelte:1:9: <toggle> supports bind:checked, bind:focused, or bind:focus, not bind:value.",
     );
     expect(() =>
       rewriteMarkup("<textfield bind:checked={on}></textfield>", "A.svelte"),
     ).toThrow(
-      "<textfield> supports bind:value or bind:focused, not bind:checked.",
+      "<textfield> supports bind:value, bind:focused, or bind:focus, not bind:checked.",
     );
     expect(() =>
       rewriteMarkup("<vstack bind:spacing={gap}></vstack>", "A.svelte"),
-    ).toThrow("<vstack> supports bind:focused, not bind:spacing.");
+    ).toThrow(
+      "<vstack> supports bind:focused or bind:focus, not bind:spacing.",
+    );
     expect(() =>
       rewriteMarkup("<vstack bind:this={stack}></vstack>", "A.svelte"),
     ).toThrow("Use ref()");

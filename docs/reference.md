@@ -19,7 +19,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Shapes](#shapes): [`rectangle`](#rectangle), [`roundedrectangle`](#roundedrectangle), [`unevenroundedrectangle`](#unevenroundedrectangle), [`circleshape`](#circleshape), [`ellipseshape`](#ellipseshape), [`capsule`](#capsule), [`pathshape`](#pathshape), [`canvasview`](#canvasview)
 - [Layers and Liquid Glass](#layers-and-liquid-glass): [`background`](#background), [`overlay`](#overlay), [`maskview`](#maskview), [`glasseffectcontainer`](#glasseffectcontainer)
 - [HTML and SVG](#html-and-svg)
-- [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [gesture composition](#gesture-composition), [hardware keyboards](#hardware-keyboards), [appearing, tasks, and size](#appearing-tasks-and-size), [accessibility](#accessibility), [grid cells](#grid-cells), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [phases and keyframes](#phases-and-keyframes), [metal shaders](#metal-shaders), [search suggestions](#search-suggestions), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
+- [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [gesture composition](#gesture-composition), [hardware keyboards](#hardware-keyboards), [focus across fields](#focus-across-fields), [appearing, tasks, and size](#appearing-tasks-and-size), [accessibility](#accessibility), [grid cells](#grid-cells), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [phases and keyframes](#phases-and-keyframes), [metal shaders](#metal-shaders), [search suggestions](#search-suggestions), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
 - [Value types](#value-types)
 
 ## Navigation
@@ -5020,6 +5020,73 @@ Every element takes these attributes, except the few whose entries say they don'
     </vstack>
     <txt testid="submit-result" font="caption" color="secondary"
       >Saved: {saved}, searches: {searches}</txt
+    >
+  </vstack>
+</scrollview>
+```
+
+### Focus across fields
+
+| Attribute       | Type                                        | Description                                                                                                                                                                 |
+| --------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `focus`         | `string \| number \| null`                  | The `focusid` of the field inside this element that has keyboard focus, or `null` when none does. Set it to move focus to that field, or to `null` to dismiss the keyboard. |
+| `bind:focus`    | `string \| number \| null`                  | Keeps your state in sync with `focus`, in both directions.                                                                                                                  |
+| `onfocuschange` | `(focus: string \| number \| null) => void` | Runs with the `focusid` of the field inside this element that just took keyboard focus, or with `null` when focus leaves them all.                                          |
+| `focusid`       | `string \| number`                          | The value that the `focus` of the element around this one takes while this field, or an element with `focusable`, has keyboard focus.                                       |
+
+```svelte
+<script lang="ts">
+  let field: string | number | null = $state(null);
+  let email = $state("");
+  let password = $state("");
+  let filter = $state("");
+  let moves = $state(0);
+  let last = $state("none");
+</script>
+
+<scrollview>
+  <vstack spacing={16} padding alignment="leading">
+    <txt font="headline">Sign up</txt>
+    <vstack spacing={8} bind:focus={field}>
+      <textfield
+        testid="email-field"
+        focusid="email"
+        placeholder="Email"
+        bind:value={email}
+        onsubmit={() => (field = "password")}
+      />
+      <securefield
+        testid="password-field"
+        focusid="password"
+        placeholder="Password"
+        bind:value={password}
+      />
+    </vstack>
+    <hstack spacing={12}>
+      <btn variant="bordered" onclick={() => (field = "email")}>Edit email</btn>
+      <btn variant="bordered" onclick={() => (field = null)}>Done</btn>
+    </hstack>
+    <txt testid="focus-result" font="caption" color="secondary"
+      >Focused: {field ?? "none"}</txt
+    >
+    <txt font="headline">Following focus</txt>
+    <vstack
+      spacing={8}
+      focus={null}
+      onfocuschange={(value) => {
+        moves += 1;
+        last = String(value ?? "none");
+      }}
+    >
+      <textfield
+        testid="filter-field"
+        focusid={1}
+        placeholder="Filter"
+        bind:value={filter}
+      />
+    </vstack>
+    <txt testid="follow-result" font="caption" color="secondary"
+      >Focus changes: {moves}, last: {last}</txt
     >
   </vstack>
 </scrollview>

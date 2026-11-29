@@ -7,6 +7,16 @@ extension XCUIElement {
         return exists
     }
 
+    var hasKeyboardFocus: Bool {
+        (value(forKey: "hasKeyboardFocus") as? Bool) == true
+    }
+
+    func waitForFocus(timeout: TimeInterval = 5) -> Bool {
+        let deadline = Date.now.addingTimeInterval(timeout)
+        while !hasKeyboardFocus, Date.now < deadline { RunLoop.current.run(until: .now.addingTimeInterval(0.1)) }
+        return hasKeyboardFocus
+    }
+
     func disappears(timeout: TimeInterval = 5) -> Bool {
         let deadline = Date.now.addingTimeInterval(timeout)
         while exists, Date.now < deadline { RunLoop.current.run(until: .now.addingTimeInterval(0.1)) }

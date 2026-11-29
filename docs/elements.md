@@ -278,7 +278,7 @@ The names follow a few rules, so you can often guess one you haven't looked up:
 | `searchable`                                                                      | `value`, `presented`, `tokens`, `scope` |
 | `sheet`, `fullscreencover`, `popover`, `inspector`, `alert`, `confirmationdialog` | `presented`                             |
 
-Fields, and any element with `focusable`, can also bind `focused`.
+Every element can also bind `focus`, the field inside it that has focus. Fields, and any element with `focusable`, can bind `focused`.
 
 A binding on any other attribute fails the build, with a message that lists what the element can bind. The binding updates your state before the element's own handlers run, so an `oninput` next to `bind:value` already sees the new text. To change a value on its way in, use a function binding: `bind:value={() => name, (value) => (name = value.slice(0, 12))}` limits a field to 12 characters, and the field shows the shortened text. With `bind:presented`, a presentation, from `sheet` to `confirmationdialog`, is shown while the value is true, and the value becomes false when the user dismisses it.
 
@@ -327,6 +327,27 @@ For declarative focus, `textfield`, `securefield`, and `texteditor` take a `focu
 {#if editing}
   <btn onclick={() => (editing = false)}>Done editing</btn>
 {/if}
+```
+
+To track focus across several fields, give each field a `focusid` and bind `focus` on an element around them, like SwiftUI's `focused(_:equals:)`. `focus` holds the `focusid` of the field that has focus, or `null` when none does. Set it to move focus, such as to the next field when the user presses Return, or set it to `null` to dismiss the keyboard. `onfocuschange` runs with the new value whenever focus moves:
+
+```svelte
+<script lang="ts">
+  let field: string | number | null = $state(null);
+</script>
+
+<formview bind:focus={field}>
+  <textfield
+    focusid="email"
+    placeholder="Email"
+    onsubmit={() => (field = "password")}
+  />
+  <securefield
+    focusid="password"
+    placeholder="Password"
+    onsubmit={() => (field = null)}
+  />
+</formview>
 ```
 
 Pressing Return in a text field ends editing, as usual in SwiftUI. To keep the keyboard up for the next entry, call `focus()` in `onsubmit`.

@@ -52,8 +52,10 @@ export const modifiers: ReadonlySet<string> = new Set([
   "dynamictypesize",
   "feedbacktrigger",
   "fixedsize",
+  "focus",
   "focusable",
   "focused",
+  "focusid",
   "font",
   "fontfallbacks",
   "fontname",
@@ -104,6 +106,7 @@ export const modifiers: ReadonlySet<string> = new Set([
   "ondisappear",
   "ondrag",
   "onfocus",
+  "onfocuschange",
   "onhover",
   "onkeypress",
   "onlongpress",
@@ -1497,4 +1500,4 @@ export const bindings: Readonly<
 
 export const sharedBindings: Readonly<
   Record<string, Readonly<Record<string, boolean | null>>>
-> = { focused: { focus: true, blur: false } };
+> = { focused: { focus: true, blur: false }, focus: { focuschange: null } };

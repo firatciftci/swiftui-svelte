@@ -1311,6 +1311,14 @@ type Modifiers = {
   onfocus?: () => void;
   /** Runs when the field, or an element with `focusable`, loses keyboard focus. */
   onblur?: () => void;
+  /** The `focusid` of the field inside this element that has keyboard focus, or `null` when none does. Set it to move focus to that field, or to `null` to dismiss the keyboard. */
+  focus?: string | number | null;
+  /** Keeps your state in sync with `focus`, in both directions. @bind focuschange */
+  "bind:focus"?: string | number | null;
+  /** Runs with the `focusid` of the field inside this element that just took keyboard focus, or with `null` when focus leaves them all. */
+  onfocuschange?: (focus: string | number | null) => void;
+  /** The value that the `focus` of the element around this one takes while this field, or an element with `focusable`, has keyboard focus. */
+  focusid?: string | number;
   /** Runs when the user presses a key on a hardware keyboard while this element or an element inside it has focus. It runs again while the key repeats. */
   onkeypress?: (press: KeyPressValue) => void;
   /** The keys that `onkeypress` handles, such as `["left", "right"]` or `["a"]`. These keys stop at this element, so nothing around it sees them. Without `keys`, `onkeypress` sees every key and still passes each one on. */

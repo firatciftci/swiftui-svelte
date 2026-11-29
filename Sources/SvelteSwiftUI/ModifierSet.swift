@@ -73,7 +73,7 @@ struct ModifierSet: OptionSet, Hashable {
             ],
             .lifecycle: ["taskid"],
             .gestures: ["dragdistance", "gesture", "tapcount", "longpressduration"],
-            .keyboard: ["focusable", "focused", "keys", "submitscope"],
+            .keyboard: ["focus", "focusable", "focused", "focusid", "keys", "submitscope"],
             .gridCell: ["cellanchor", "colspan", "columnalignment"],
             .localized: ["dir", "lang"],
             .preferences: [
@@ -107,7 +107,7 @@ struct ModifierSet: OptionSet, Hashable {
         "appear": .lifecycle, "disappear": .lifecycle, "task": .lifecycle,
         "longpress": .gestures, "tap": .gestures, "drag": .gestures, "magnify": .gestures, "rotate": .gestures,
         "hover": .pointer,
-        "keypress": .keyboard, "submit": .keyboard, "focus": .keyboard, "blur": .keyboard,
+        "keypress": .keyboard, "submit": .keyboard, "focus": .keyboard, "blur": .keyboard, "focuschange": .keyboard,
         "scrollvisibility": .scrolling,
         "resize": .resizing,
     ]

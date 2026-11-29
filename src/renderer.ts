@@ -588,6 +588,7 @@ const observedEvents = new Set([
   "disappear",
   "drag",
   "focus",
+  "focuschange",
   "hover",
   "keypress",
   "longpress",
