@@ -20,6 +20,10 @@ enum AttributeChecks {
 
     static func check(_ name: String, _ value: JSONValue, on node: Node, diagnostics: Diagnostics) {
         guard !node.owned.contains(name) else { return }
+        if name == "shader" {
+            checkShader(value, on: node, diagnostics: diagnostics)
+            return
+        }
         guard case let .string(text) = value, !text.isEmpty, !vector.contains(node.name) else {
             if name == "fontfallbacks", case let .array(fonts) = value {
                 for case let .string(font) in fonts { checkFont(font, attribute: name, on: node, diagnostics: diagnostics) }
@@ -39,6 +43,18 @@ enum AttributeChecks {
         } else if name == "fontname" {
             checkFont(text, attribute: name, on: node, diagnostics: diagnostics)
         }
+    }
+
+    private static func checkShader(_ value: JSONValue, on node: Node, diagnostics: Diagnostics) {
+        guard let spec = ShaderSpec(value) else {
+            var function = ""
+            if case let .object(fields) = value { function = fields["function"]?.string ?? "" }
+            report(
+                "isn't a shader, so it has no effect. Give it a function name, a type of color, distortion, or layer, and arguments that are numbers, arrays of 2 to 4 numbers, { color }, { floats }, \"time\", or \"bounds\".",
+                "shader", function, on: node, diagnostics: diagnostics)
+            return
+        }
+        if let problem = Shaders.problem(spec, in: .main) { report(problem, "shader", spec.function, on: node, diagnostics: diagnostics) }
     }
 
     private static func checkFont(_ font: String, attribute: String, on node: Node, diagnostics: Diagnostics) {

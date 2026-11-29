@@ -33,7 +33,7 @@
         "brightness": "0.2", "colormultiply": "\"red\"", "blendmode": "\"multiply\"", "compositinggroup": "true", "drawinggroup": "true",
         "geometrygroup": "true", "redacted": "\"placeholder\"", "unredacted": "true", "privacysensitive": "true", "labelshidden": "true",
         "lighten": "0.2", "grayscale": "1", "saturation": "0.5", "contrast": "1.5", "huerotation": "90", "colorinvert": "true",
-        "luminancetoalpha": "true",
+        "luminancetoalpha": "true", "shader": "{ function: \"paint\" }",
         "boxshadow": "{ y: 2, blur: 4 }", "clipshape": "\"circle\"", "clipped": "true", "backgroundextensioneffect": "true", "shadow": "4",
         "blur": "2",
         "contentshape": "\"circle\"",
@@ -59,7 +59,7 @@
     private let restructuring: Set<String> = [
         "a11ychildren", "aspectratio", "cellanchor", "columnalignment", "compositinggroup", "containerrelativeframe", "contentshape",
         "drawinggroup",
-        "geometrygroup", "labelshidden", "privacysensitive", "colorinvert", "luminancetoalpha", "backgroundextensioneffect",
+        "geometrygroup", "labelshidden", "privacysensitive", "colorinvert", "luminancetoalpha", "backgroundextensioneffect", "shader",
         "hidden", "lighten", "linebox", "position", "tag", "listens a11yactivate", "listens a11yadjust", "listens a11yescape",
     ]
 

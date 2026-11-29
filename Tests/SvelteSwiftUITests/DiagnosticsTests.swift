@@ -95,6 +95,27 @@ struct DiagnosticsTests {
         try await eventually { runtime.diagnostics == expected }
     }
 
+    @MainActor @Test func reportsShadersThatCannotRun() async throws {
+        let runtime = try runtime(
+            mountScript + """
+                attr(2, "shader", { function: "duotone" });
+                attr(2, "shader", { function: "ripple", type: "blend" });
+                """)
+        let expected = [
+            Diagnostic(
+                element: "txt", attribute: "shader", value: "duotone",
+                message:
+                    "<txt> shader=\"duotone\" needs a Metal function, but the app has no default.metallib, so the element draws without the shader. Add a .metal file with a [[ stitchable ]] function named duotone to the app target."
+            ),
+            Diagnostic(
+                element: "txt", attribute: "shader", value: "ripple",
+                message:
+                    "<txt> shader=\"ripple\" isn't a shader, so it has no effect. Give it a function name, a type of color, distortion, or layer, and arguments that are numbers, arrays of 2 to 4 numbers, { color }, { floats }, \"time\", or \"bounds\"."
+            ),
+        ]
+        try await eventually { runtime.diagnostics == expected }
+    }
+
     @MainActor @Test func checksTheColorOfAColorPickerButNotOtherValues() async throws {
         let picker = try runtime(
             mountScript.replacingOccurrences(of: #""txt""#, with: #""colorpicker""#) + """

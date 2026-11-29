@@ -363,6 +363,7 @@ private struct Compositing: ViewModifier {
             .hueRotation(.degrees(attributes["huerotation"]?.number ?? 0))
             .gated(attributes["colorinvert"]?.isTrue == true) { $0.colorInvert() }
             .gated(attributes["luminancetoalpha"]?.isTrue == true) { $0.luminanceToAlpha() }
+            .ifLet(ShaderSpec(attributes["shader"])) { $0.modifier(ShaderEffect(spec: $1)) }
             .blendMode(Effects.blendMode(attributes["blendmode"]?.string) ?? .normal)
             .gated(attributes["compositinggroup"]?.isTrue == true) { $0.compositingGroup() }
             .gated(attributes["geometrygroup"]?.isTrue == true) { $0.geometryGroup() }

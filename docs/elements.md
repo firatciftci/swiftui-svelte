@@ -170,6 +170,33 @@ All of them also take `linewidth`, `linecap`, `linejoin`, `dash`, `dashphase`, a
 
 `drawinggroup` draws an element's content into one offscreen image with Metal before it reaches the screen, like SwiftUI's `drawingGroup`. That speeds up complex drawing, such as a chart made of hundreds of shapes, but anything the content draws outside the element's frame, such as an offset child, is cut off. The element's own background, shadows, and transforms are drawn outside the image, so they still show. `geometrygroup` makes an element animate its position and size as one unit, like SwiftUI's `geometryGroup`, so its children are laid out inside its current frame as it animates. Without it, a child that appears while the element grows jumps straight to where it ends up. With it, the child moves along with the element.
 
+### Metal shaders
+
+`shader` runs a Metal shader on an element, like SwiftUI's `colorEffect`, `distortionEffect`, and `layerEffect`. Write the function in a `.metal` file in the app target and mark it `[[ stitchable ]]`, then name it from Svelte:
+
+```metal
+#include <metal_stdlib>
+#include <SwiftUI/SwiftUI_Metal.h>
+using namespace metal;
+
+[[ stitchable ]] half4 duotone(float2 position, half4 color, half4 dark, half4 light) {
+    half luminance = dot(color.rgb, half3(0.2126h, 0.7152h, 0.0722h)) / max(color.a, 0.001h);
+    return half4(mix(dark.rgb, light.rgb, luminance) * color.a, color.a);
+}
+```
+
+```svelte
+<imageview
+  name="Logo"
+  shader={{
+    function: "duotone",
+    arguments: [{ color: "indigo" }, { color: "mint" }],
+  }}
+/>
+```
+
+`type` is `color` unless you set `distortion` or `layer`. `arguments` come after the ones SwiftUI passes: numbers, arrays of 2 to 4 numbers, `{ color }`, `{ floats }`, `"bounds"`, and `"time"`, the seconds since the element appeared. With `"time"`, SwiftUI redraws the element on every frame, so the shader animates without any JavaScript running. A `distortion` or `layer` shader that moves pixels needs `maxSampleOffset`, the farthest distance in points that it reads from. The app reports a function or library that it can't find, along with the functions that the library has. Building `.metal` files needs Xcode's Metal toolchain, which you install with `xcodebuild -downloadComponent MetalToolchain`.
+
 ## How attributes are named
 
 The names follow a few rules, so you can often guess one you haven't looked up:

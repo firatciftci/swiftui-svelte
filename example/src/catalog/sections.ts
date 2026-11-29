@@ -338,6 +338,7 @@ export const modifierGroups: Array<{
       "backgroundextensioneffect",
     ],
   },
+  { name: "shaders", title: "Metal shaders", modifiers: ["shader"] },
   {
     name: "search-suggestions",
     title: "Search suggestions",

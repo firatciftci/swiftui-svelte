@@ -837,6 +837,15 @@ type SensoryFeedback =
       /** The strength of the impact, from 0 to 1. */
       intensity?: number;
     };
+type ShaderArgument =
+  | number
+  | [number, number]
+  | [number, number, number]
+  | [number, number, number, number]
+  | "time"
+  | "bounds"
+  | { color: Color }
+  | { floats: Array<number> };
 type GesturePoint = { x: number; y: number };
 type GesturePhase = "changed" | "ended";
 /** A rectangle in points: its top-left corner and its size. */
@@ -1031,6 +1040,19 @@ type Modifiers = {
   scale?: number | Point;
   /** The point the element scales around, as a unit point such as `center`. Defaults to `center`. */
   scaleanchor?: UnitPointName;
+  /** Runs a Metal shader on the element, like SwiftUI's `colorEffect`, `distortionEffect`, and `layerEffect`. `function` names a `[[ stitchable ]]` function in the app's Metal library. The JavaScript side only names the function and passes its arguments, and the shader runs on the GPU. */
+  shader?: {
+    /** The name of a `[[ stitchable ]]` function in the app's Metal library. */
+    function: string;
+    /** How SwiftUI applies the function: `color` (the default) changes each pixel's color, `distortion` moves where each pixel is drawn from, and `layer` can sample the element's rendered pixels anywhere. Each type expects its own function signature. */
+    type?: "color" | "distortion" | "layer";
+    /** The arguments after the ones that SwiftUI passes. A number is a `float`, an array of 2 to 4 numbers is a `float2` to `float4`, `{ color }` is a `half4` color, `{ floats }` is a `float` array, `"bounds"` is the element's bounding rectangle as a `float4`, and `"time"` is the seconds since the element appeared. Passing it redraws the element on every frame. */
+    arguments?: Array<ShaderArgument>;
+    /** For `distortion` and `layer`, the farthest distance in points that the function moves or samples a pixel from, so SwiftUI draws enough of the element. Takes a number or `{ width, height }`. Defaults to 0. */
+    maxSampleOffset?: number | Size;
+    /** The name of a `.metallib` file in the app bundle, without the extension. Defaults to `default`, the library that Xcode builds from the app target's `.metal` files. */
+    library?: string;
+  };
   /** Changes the element as it scrolls into and out of view, like SwiftUI's `scrollTransition`. Swift computes each frame, so no JavaScript runs while the user scrolls. Each effect takes `[edge, identity]`: its value when the element sits at the edge of the scroll view, and its value when the element is in view, such as `opacity: [0, 1]`. Pass `[top, identity, bottom]` for different values at the top or leading edge and at the bottom or trailing edge. */
   scrolltransition?: {
     /** The opacity, from 0 to 1. */

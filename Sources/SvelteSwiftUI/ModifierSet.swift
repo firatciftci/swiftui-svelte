@@ -55,7 +55,7 @@ struct ModifierSet: OptionSet, Hashable {
             .appearance: [
                 "background", "opacity", "radius", "cornerstyle", "brightness", "colormultiply", "blendmode", "compositinggroup", "lighten",
                 "boxshadow", "drawinggroup", "geometrygroup", "grayscale", "saturation", "contrast", "huerotation", "colorinvert",
-                "luminancetoalpha",
+                "luminancetoalpha", "shader",
             ],
             .decorations: [
                 "clipshape", "clipped", "backgroundextensioneffect", "border", "shadow", "boxshadow", "blur", "contentshape", "ring",

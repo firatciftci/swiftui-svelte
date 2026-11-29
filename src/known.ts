@@ -129,6 +129,7 @@ export const modifiers: ReadonlySet<string> = new Set([
   "scrolltransition",
   "selfalign",
   "sensoryfeedback",
+  "shader",
   "shadow",
   "size",
   "tag",

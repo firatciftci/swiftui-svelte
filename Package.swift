@@ -14,7 +14,7 @@ let package = Package(
         .testTarget(
             name: "SvelteSwiftUITests",
             dependencies: ["SvelteSwiftUI"],
-            resources: [.copy("Fixtures")],
+            resources: [.copy("Fixtures"), .process("Shaders")],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
     ]

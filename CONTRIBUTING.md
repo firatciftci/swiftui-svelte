@@ -10,10 +10,11 @@ You need a Mac with Xcode 26 or later, [Homebrew](https://brew.sh), Node.js 24, 
 git clone https://github.com/firatciftci/swiftui-svelte.git
 cd swiftui-svelte
 brew bundle
+xcodebuild -downloadComponent MetalToolchain
 pnpm install
 ```
 
-`brew bundle` installs XcodeGen and SwiftLint. swift-format comes with Xcode.
+`brew bundle` installs XcodeGen and SwiftLint. swift-format comes with Xcode. The Metal toolchain compiles the shaders in the Swift tests and the example app; Xcode doesn't include it unless you download it.
 
 ## Running the example
 

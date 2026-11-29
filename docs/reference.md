@@ -19,7 +19,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Shapes](#shapes): [`rectangle`](#rectangle), [`roundedrectangle`](#roundedrectangle), [`unevenroundedrectangle`](#unevenroundedrectangle), [`circleshape`](#circleshape), [`ellipseshape`](#ellipseshape), [`capsule`](#capsule), [`pathshape`](#pathshape)
 - [Layers and Liquid Glass](#layers-and-liquid-glass): [`background`](#background), [`overlay`](#overlay), [`maskview`](#maskview), [`glasseffectcontainer`](#glasseffectcontainer)
 - [HTML and SVG](#html-and-svg)
-- [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [appearing, tasks, and size](#appearing-tasks-and-size), [accessibility](#accessibility), [grid cells](#grid-cells), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [search suggestions](#search-suggestions), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
+- [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [appearing, tasks, and size](#appearing-tasks-and-size), [accessibility](#accessibility), [grid cells](#grid-cells), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [metal shaders](#metal-shaders), [search suggestions](#search-suggestions), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
 - [Value types](#value-types)
 
 ## Navigation
@@ -4977,6 +4977,59 @@ Every element takes these attributes, except the few whose entries say they don'
 </vstack>
 ```
 
+### Metal shaders
+
+| Attribute | Type                                                                                                                                                      | Description                                                                                                                                                                                                                                                                               |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shader`  | `{ function: string; type?: "color" \| "distortion" \| "layer"; arguments?: Array<ShaderArgument>; maxSampleOffset?: number \| Size; library?: string; }` | Runs a Metal shader on the element, like SwiftUI's `colorEffect`, `distortionEffect`, and `layerEffect`. `function` names a `[[ stitchable ]]` function in the app's Metal library. The JavaScript side only names the function and passes its arguments, and the shader runs on the GPU. |
+
+```svelte
+<scrollview>
+  <vstack spacing={24} padding>
+    <vstack spacing={8}>
+      <imageview
+        testid="duotone-logo"
+        name="Logo"
+        fit="fit"
+        height={120}
+        shader={{
+          function: "duotone",
+          arguments: [{ color: "#1a0a3d" }, { color: "#00ff00" }],
+        }}
+        label="swiftui-svelte logo in duotone"
+      />
+      <txt font="caption" color="secondary">Color shader: duotone</txt>
+    </vstack>
+    <vstack spacing={8}>
+      <txt
+        font="largeTitle"
+        weight="bold"
+        padding={{ vertical: 12 }}
+        shader={{
+          function: "wave",
+          type: "distortion",
+          arguments: ["time", 6],
+          maxSampleOffset: { width: 0, height: 6 },
+        }}>Waving text</txt
+      >
+      <txt font="caption" color="secondary"
+        >Distortion shader: a wave that moves over time</txt
+      >
+    </vstack>
+    <vstack spacing={8}>
+      <imageview
+        name="Logo"
+        fit="fit"
+        height={120}
+        shader={{ function: "pixelate", type: "layer", arguments: [8] }}
+        label="swiftui-svelte logo, pixelated"
+      />
+      <txt font="caption" color="secondary">Layer shader: pixelate</txt>
+    </vstack>
+  </vstack>
+</scrollview>
+```
+
 ### Search suggestions
 
 | Attribute    | Type     | Description                                                                                    |
@@ -5990,6 +6043,12 @@ type SensoryFeedback =
       /** The strength of the impact, from 0 to 1. */
       intensity?: number;
     };
+```
+
+### `ShaderArgument`
+
+```ts
+type ShaderArgument = ShaderArgument;
 ```
 
 ### `ShapeStyle`
