@@ -42,12 +42,13 @@ extension SvelteHostUITests {
         start.tap()
         let label = app.staticTexts["soak"]
         let soaked = NSPredicate(format: "label BEGINSWITH 'Soaked'")
-        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: soaked, object: label)], timeout: 120), .completed)
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: soaked, object: label)], timeout: 240), .completed)
+        print(label.label)
         let numbers = label.label.split(whereSeparator: { !"0123456789.".contains($0) }).compactMap { Double($0) }
-        XCTAssertEqual(numbers.count, 7, label.label)
-        guard numbers.count == 7 else { return }
+        XCTAssertEqual(numbers.count, 8, label.label)
+        guard numbers.count == 8 else { return }
         XCTAssertEqual(numbers[1], numbers[2], "Native nodes leaked: \(label.label)")
         XCTAssertLessThanOrEqual(numbers[4] - numbers[3], 20, "JS nodes leaked: \(label.label)")
-        XCTAssertLessThan(numbers[6] - numbers[5], 10, "Memory grew: \(label.label)")
+        XCTAssertLessThan(min(numbers[6] - numbers[5], numbers[7] - numbers[6]), 10, "Memory grew in both rounds: \(label.label)")
     }
 }

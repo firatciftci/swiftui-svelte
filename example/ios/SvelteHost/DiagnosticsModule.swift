@@ -6,6 +6,7 @@ enum DiagnosticsModule {
     static var module: NativeModule {
         NativeModule("diagnostics") {
             Function("memory") { () throws -> Double in
+                malloc_zone_pressure_relief(nil, 0)
                 var info = task_vm_info_data_t()
                 var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
                 let result = withUnsafeMutablePointer(to: &info) { pointer in

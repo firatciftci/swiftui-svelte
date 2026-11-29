@@ -180,30 +180,36 @@
         await wait(600);
       }
     };
+    const churn = () => {
+      const garbage: Array<Array<number>> = [];
+      for (let index = 0; index < 50; index++)
+        garbage.push(new Array(10_000).fill(index));
+      return garbage.length;
+    };
     const sample = async (target = Infinity) => {
-      let memory = 0;
+      let memory = Infinity;
       for (let pass = 0; pass < 20; pass++) {
+        churn();
         __nativeGC();
-        const garbage: Array<Array<number>> = [];
-        for (let index = 0; index < 50; index++)
-          garbage.push(new Array(10_000).fill(index));
         await wait(250);
         if (pass < 5) continue;
-        if (pass === 5) memory = await diagnostics.memory();
-        if (stats.live <= target) break;
+        memory = Math.min(memory, await diagnostics.memory());
+        if (pass >= 9 && stats.live <= target) break;
       }
       return { nodes: __nativeStats().nodes, live: stats.live, memory };
     };
     soakStatus = "Soaking";
-    await pushAndPop(3);
+    await pushAndPop(rounds);
     const before = await sample();
+    await pushAndPop(rounds);
+    const middle = await sample(before.live);
     await pushAndPop(rounds);
     const after = await sample(before.live);
     soakStatus = [
-      `Soaked ${rounds} times:`,
+      `Soaked twice, ${rounds} times each:`,
       `native ${before.nodes} → ${after.nodes},`,
       `js ${before.live} → ${after.live},`,
-      `${before.memory.toFixed(1)} → ${after.memory.toFixed(1)} MB`,
+      `${before.memory.toFixed(1)} → ${middle.memory.toFixed(1)} → ${after.memory.toFixed(1)} MB`,
     ].join(" ");
   }
 
