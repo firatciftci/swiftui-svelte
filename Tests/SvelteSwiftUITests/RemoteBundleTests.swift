@@ -108,22 +108,37 @@ struct RemoteBundleTests {
         #expect(runtime.diagnostics.isEmpty)
     }
 
-    @Test func runsTheBundleUntilTheListedDevServerAnswers() async throws {
+    @Test func reportsTheListedDevServerUntilItAnswers() async throws {
         let server = try TestServer()
         let port = try await server.start()
         defer { server.stop() }
         let address = "http://127.0.0.1:\(port)/app.js"
-        let runtime = SvelteRuntime(source: try bundle("bundled", server: address), reloadsOnChange: true)
+        let runtime = SvelteRuntime(source: try bundle("stub", server: address), reloadsOnChange: true)
         runtime.start()
-        try await eventually { text(runtime) == "bundled" }
-        #expect(runtime.error == nil)
-        #expect(
-            runtime.diagnostics.map(\.message) == [
-                "Couldn't load the JavaScript from the dev server at \(address), so the app is running the copy bundled into it. Start the server with npm run serve, and the app switches to it."
-            ])
+        try await eventually { runtime.error != nil }
+        let message = try #require(runtime.error?.message)
+        #expect(message.hasPrefix("Couldn't load \(address): the server answered 404."))
+        #expect(text(runtime) != "stub")
         server.serve(script("served"), at: "/app.js")
         try await eventually { text(runtime) == "served" }
-        try await eventually { runtime.diagnostics.isEmpty }
+        #expect(runtime.error == nil)
+        #expect(runtime.diagnostics.isEmpty)
+    }
+
+    @Test func suggestsCheckingTheNetworkWhenTheListedDevServerDoesNotAnswer() async throws {
+        let server = try TestServer()
+        let port = try await server.start()
+        server.stop()
+        let address = "http://127.0.0.1:\(port)/app.js"
+        let runtime = SvelteRuntime(source: try bundle("stub", server: address), reloadsOnChange: true)
+        runtime.start()
+        try await eventually { runtime.error != nil }
+        let message = try #require(runtime.error?.message)
+        #expect(message.hasPrefix("Couldn't load \(address): "))
+        #expect(
+            message.hasSuffix(
+                " Check that npm run serve is running and that this device is on the same network as your Mac. The app loads from the server as soon as it answers."
+            ))
     }
 
     @Test func ignoresTheListedDevServerWithoutReloadsOnChange() async throws {

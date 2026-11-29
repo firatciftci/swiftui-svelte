@@ -289,9 +289,11 @@ ${modules.join("\n")}
 `;
 }
 
+export const bootstrapName = "swiftui-svelte:bootstrap";
+
 function bootstrapPlugin(code: string): Plugin {
   return {
-    name: "swiftui-svelte:bootstrap",
+    name: bootstrapName,
     config: () => ({ build: { lib: { entry: bootstrapId } } }),
     resolveId: (id) =>
       id.endsWith(bootstrapId) ? `\0${bootstrapId}` : undefined,

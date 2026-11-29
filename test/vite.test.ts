@@ -9,6 +9,7 @@ import { compile, VERSION } from "svelte/compiler";
 import { build, createServer } from "vite";
 import { describe, expect, it } from "vitest";
 import { annotate } from "swiftui-svelte/locations";
+import { networkHost } from "swiftui-svelte/native-environment";
 import { fixSvelte } from "swiftui-svelte/svelte-fixes";
 import { swiftui } from "swiftui-svelte/vite";
 import type { State } from "../src/tailwind/runtime.ts";
@@ -317,7 +318,7 @@ describe("the Vite plugin", () => {
   }, 60_000);
 });
 
-async function serveOn(outDir: string, host: string) {
+async function serveOn(outDir: string, host: string, isHot = false) {
   const server = await createServer({
     configFile: false,
     logLevel: "silent",
@@ -328,7 +329,7 @@ async function serveOn(outDir: string, host: string) {
     resolve: {
       alias: { "swiftui-svelte": path.resolve(import.meta.dirname, "../src") },
     },
-    server: { host, port: 0, hmr: false },
+    server: { host, port: 0, hmr: isHot },
   });
   await server.listen();
   return server;
@@ -367,6 +368,43 @@ describe("the dev server listing", () => {
       await server.close();
     }
     expect(existsSync(listing)).toBe(false);
+  }, 60_000);
+});
+
+describe("a production build", () => {
+  it("removes a dev server listing beside the bundle, and the dev server's own build keeps it", async () => {
+    const outDir = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-"));
+    const listing = path.join(outDir, "dev-server.json");
+    writeFileSync(listing, '{"url":"http://10.0.0.9:5173/app.js"}\n');
+    await build({
+      configFile: false,
+      logLevel: "silent",
+      plugins: [
+        svelte(),
+        swiftui({ entry: "test/size/main.ts", outFile: `${outDir}/app.js` }),
+      ],
+      build: { write: false },
+      resolve: {
+        alias: {
+          "swiftui-svelte": path.resolve(import.meta.dirname, "../src"),
+        },
+      },
+    });
+    expect(existsSync(listing)).toBe(false);
+    const server = await serveOn(outDir, "0.0.0.0", true);
+    try {
+      const stub = path.join(outDir, "app.js");
+      const deadline = Date.now() + 30_000;
+      while (!existsSync(stub) && Date.now() < deadline)
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(existsSync(stub)).toBe(true);
+      expect(readFileSync(stub, "utf8")).toContain("startRunner");
+      expect(existsSync(listing)).toBe(
+        networkHost(server.config.server.host) != null,
+      );
+    } finally {
+      await server.close();
+    }
   }, 60_000);
 });
 

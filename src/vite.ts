@@ -14,6 +14,7 @@ import process from "node:process";
 import { build } from "vite";
 import { annotate } from "./locations.ts";
 import {
+  bootstrapName,
   createNativeChannel,
   nativeEnvironment,
   nativeEnvironmentOptions,
@@ -94,6 +95,8 @@ export function swiftui({
     return warnings;
   };
   let logger: Logger | undefined;
+  const listing = (): string =>
+    path.join(path.dirname(path.resolve(root, outFile)), "dev-server.json");
   const plugin: Plugin = {
     name: "swiftui-svelte",
     api: {
@@ -215,13 +218,19 @@ export function swiftui({
         );
       }
       entryId = realpathSync(path.resolve(root, entry));
+      const { command, plugins } = this.environment.config;
+      if (
+        command === "build" &&
+        plugins.every((candidate) => candidate.name !== bootstrapName)
+      )
+        rmSync(listing(), { force: true });
     },
     async configureServer(server) {
       if (isTest) return;
       const file = path.resolve(root, outFile);
-      const listing = path.join(path.dirname(file), "dev-server.json");
+      const listed = listing();
       const forget = (): void => {
-        rmSync(listing, { force: true });
+        rmSync(listed, { force: true });
       };
       const signals = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
       const handlers = signals.map((signal) => {
@@ -240,9 +249,9 @@ export function swiftui({
         if (host == null) return;
         const scheme = server.config.server.https == null ? "http" : "https";
         const authority = host.includes(":") ? `[${host}]` : host;
-        mkdirSync(path.dirname(listing), { recursive: true });
+        mkdirSync(path.dirname(listed), { recursive: true });
         writeFileSync(
-          listing,
+          listed,
           `${JSON.stringify({ url: `${scheme}://${authority}:${String(address.port)}/${name}` })}\n`,
         );
         process.once("exit", forget);

@@ -56,7 +56,6 @@ public final class SvelteRuntime {
     @ObservationIgnored private var environment = HostEnvironment.current
     @ObservationIgnored private let source: URL
     @ObservationIgnored private let devServer: URL?
-    @ObservationIgnored private var devServerWarning: String?
     @ObservationIgnored private(set) var modules: [String: NativeModule] = [:]
     @ObservationIgnored private(set) var components: [String: NativeComponent] = [:]
     @ObservationIgnored var calls: [Int: Task<Void, Never>] = [:]
@@ -528,19 +527,15 @@ extension SvelteRuntime {
             load(nil, from: source)
             return
         }
-        let fallsBack = devServer != nil
+        let hint =
+            devServer == nil
+            ? BundleLoader.devServerHint
+            : " Check that npm run serve is running and that this device is on the same network as your Mac. The app loads from the server as soon as it answers."
         download = Task {
-            let result = await BundleLoader.download(remote)
+            let result = await BundleLoader.download(remote, hint: hint)
             guard !Task.isCancelled else { return }
             download = nil
-            if fallsBack, case .failure = result {
-                devServerWarning =
-                    "Couldn't load the JavaScript from the dev server at \(remote.absoluteString), so the app is running the copy bundled into it. Start the server with npm run serve, and the app switches to it."
-                load(nil, from: source)
-            } else {
-                devServerWarning = nil
-                load(result, from: remote)
-            }
+            load(result, from: remote)
         }
     }
 
@@ -618,7 +613,6 @@ extension SvelteRuntime {
 
     private func reportConfiguration() {
         for warning in configurationWarnings { store.diagnostics.report(warning) }
-        if let devServerWarning { store.diagnostics.report(devServerWarning) }
     }
 
     private func show(_ diagnostic: Diagnostic, from generation: Int) {

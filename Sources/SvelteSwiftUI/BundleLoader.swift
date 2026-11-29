@@ -24,7 +24,9 @@ nonisolated enum BundleLoader {
         return .success(Bundle(script: script, map: map, version: fileVersion(of: source)))
     }
 
-    static func download(_ source: URL) async -> Result<Bundle, Failure> {
+    static let devServerHint = " Check that the dev server is running, with npm run dev, then tap Reload."
+
+    static func download(_ source: URL, hint: String = devServerHint) async -> Result<Bundle, Failure> {
         do {
             let (data, response) = try await fetch(source)
             guard response.statusCode == 200 else {
@@ -37,10 +39,8 @@ nonisolated enum BundleLoader {
             return .success(
                 Bundle(script: script, map: map?.1.statusCode == 200 ? map?.0 : nil, version: version(of: response, body: data)))
         } catch {
-            let hint =
-                unreachable.contains((error as? URLError)?.code ?? .unknown)
-                ? " Check that the dev server is running, with npm run dev, then tap Reload." : ""
-            return .failure(Failure(message: "Couldn't load \(source.absoluteString): \(error.localizedDescription)\(hint)"))
+            let suffix = unreachable.contains((error as? URLError)?.code ?? .unknown) ? hint : ""
+            return .failure(Failure(message: "Couldn't load \(source.absoluteString): \(error.localizedDescription)\(suffix)"))
         }
     }
 
