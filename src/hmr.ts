@@ -3,7 +3,13 @@ import type { HotPayload } from "vite";
 import {
   ESModulesEvaluator,
   ModuleRunner,
+  ssrDynamicImportKey,
+  ssrExportAllKey,
+  ssrExportNameKey,
+  ssrImportKey,
   ssrImportMetaKey,
+  ssrModuleExportsKey,
+  ssrRolldownRuntimeKey,
 } from "vite/module-runner";
 
 type SharedModules = Readonly<Record<string, () => Promise<unknown>>>;
@@ -12,6 +18,15 @@ type ModuleContext = Parameters<ESModulesEvaluator["runInlinedModule"]>[0];
 const viteClient = "swiftui://vite/client";
 const svelteClient = "swiftui://svelte/internal/client";
 const routesModule = "virtual:swiftui-svelte/routes";
+const parameters = [
+  ssrModuleExportsKey,
+  ssrImportMetaKey,
+  ssrImportKey,
+  ssrDynamicImportKey,
+  ssrExportAllKey,
+  ssrExportNameKey,
+  ssrRolldownRuntimeKey,
+] as const;
 
 type Source = object;
 type HotRecord = {
@@ -50,6 +65,7 @@ function sharedHmr({ HMR, hmr, set }: SvelteClient): SvelteClient["hmr"] {
 
 class SharedEvaluator extends ESModulesEvaluator {
   readonly #modules: SharedModules;
+  override readonly startOffset = 3;
 
   constructor(modules: SharedModules) {
     super();
@@ -64,7 +80,17 @@ class SharedEvaluator extends ESModulesEvaluator {
     context[ssrImportMetaKey] = Object.create(meta, {
       hot: { enumerable: true, get: () => meta.hot, set: () => {} },
     }) as typeof meta;
-    await super.runInlinedModule(context, code);
+    if (typeof __nativeEvaluate !== "function") {
+      await super.runInlinedModule(context, code);
+      return;
+    }
+    const run = __nativeEvaluate(
+      `(async function anonymous(${parameters.join(",")}\n) {\n"use strict";\n${code}\n})`,
+      meta.url,
+    ) as (...values: Array<unknown>) => Promise<void>;
+    const values: Record<string, unknown> = { ...context };
+    await run(...parameters.map((key) => values[key]));
+    Object.seal(context[ssrModuleExportsKey]);
   }
 
   override async runExternalModule(file: string): Promise<unknown> {

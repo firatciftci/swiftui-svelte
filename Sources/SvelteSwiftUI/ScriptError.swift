@@ -30,35 +30,41 @@ public nonisolated struct ScriptError: Error, Equatable, Sendable, CustomStringC
 }
 
 nonisolated extension ScriptError {
-    init(exception: JSValue, kind: Kind = .script, source: URL, map: SourceMap?) {
+    typealias SourceMaps = (String) -> SourceMap?
+
+    static func maps(bundle source: URL, map: SourceMap?, modules: @escaping SourceMaps = { _ in nil }) -> SourceMaps {
+        { file in file == source.absoluteString || file == source.path(percentEncoded: false) ? map : modules(file) }
+    }
+
+    init(exception: JSValue, kind: Kind = .script, maps: SourceMaps) {
         let stack = exception.objectForKeyedSubscript("stack")
         let lines = stack?.isString == true ? stack?.toString().split(separator: "\n").map(String.init) ?? [] : []
         self.init(
             kind: kind,
             message: exception.toString() ?? "Unknown error",
-            frames: lines.compactMap { Self.frame($0, source: source, map: map) })
+            frames: lines.compactMap { Self.frame($0, maps: maps) })
     }
 
-    static func frame(_ line: String, source: URL, map: SourceMap?) -> Frame? {
+    static func frame(_ line: String, maps: SourceMaps) -> Frame? {
         guard let at = location(in: line) else {
             return line == "[native code]" ? nil : Frame(function: line, location: "native")
         }
         guard let position = position(in: line, at: at) else {
             return Frame(function: String(line[..<at]), location: String(line[line.index(after: at)...]))
         }
-        if let mapped = mapped(position, source: source, map: map) {
+        if let mapped = mapped(position, maps: maps) {
             return Frame(function: position.function, location: mapped)
         }
         let name = position.file.split(separator: "/").last.map(String.init) ?? position.file
         return Frame(function: position.function, location: "\(name):\(position.line):\(position.column)")
     }
 
-    static func symbolicate(_ text: String, source: URL, map: SourceMap?) -> String {
-        guard map != nil else { return text }
+    static func symbolicate(_ text: String, maps: SourceMaps) -> String {
+        guard text.contains("@") else { return text }
         return text.split(separator: "\n", omittingEmptySubsequences: false).map { part in
             let line = String(part)
             guard let at = location(in: line), let position = position(in: line, at: at),
-                let mapped = mapped(position, source: source, map: map)
+                let mapped = mapped(position, maps: maps)
             else { return line }
             return "\(position.function)@\(mapped)"
         }.joined(separator: "\n")
@@ -79,10 +85,8 @@ nonisolated extension ScriptError {
             function: String(line[..<at]), file: parts.dropLast(2).joined(separator: ":"), line: lineNumber, column: column)
     }
 
-    private static func mapped(_ position: Position, source: URL, map: SourceMap?) -> String? {
-        guard position.file == source.absoluteString || position.file == source.path(percentEncoded: false),
-            let mapped = map?.location(line: position.line, column: position.column)
-        else { return nil }
+    private static func mapped(_ position: Position, maps: SourceMaps) -> String? {
+        guard let mapped = maps(position.file)?.location(line: position.line, column: position.column) else { return nil }
         return "\(clean(mapped.file)):\(mapped.line):\(mapped.column)"
     }
 

@@ -23,6 +23,15 @@ nonisolated struct SourceMap: Sendable {
     private let sources: Array<String>
     private let lines: Array<Array<Segment>>
 
+    init?(inlinedIn code: String) {
+        let prefix = "//# sourceMappingURL=data:application/json;base64,"
+        guard let start = code.range(of: prefix, options: .backwards)?.upperBound,
+            let json = Data(base64Encoded: String(code[start...].prefix { !$0.isNewline })),
+            let map = try? Self(json: json)
+        else { return nil }
+        self = map
+    }
+
     init(json: Data) throws {
         let payload = try JSONDecoder().decode(Payload.self, from: json)
         let root = payload.sourceRoot.map { $0.isEmpty || $0.hasSuffix("/") ? $0 : $0 + "/" } ?? ""

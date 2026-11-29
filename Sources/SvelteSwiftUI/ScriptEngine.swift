@@ -68,6 +68,7 @@ actor ScriptEngine {
     private nonisolated let deliver = Mutex<(@Sendable () -> Void)?>(nil)
     private(set) var context: JSContext?
     private var timers: [Int: ScheduledTimer] = [:]
+    private nonisolated let modulesByURL = Mutex<[String: String]>([:])
     private var nextTimerID = 1
     private var environment = "{}"
     private let modules: String
@@ -146,11 +147,15 @@ actor ScriptEngine {
             context.isInspectable = true
         #endif
         context.name = "Svelte"
+        modulesByURL.withLock { $0 = [:] }
+        let maps = ScriptError.maps(bundle: source, map: map) { [weak self] file in
+            self?.modulesByURL.withLock { $0[file] }.flatMap(SourceMap.init(inlinedIn:))
+        }
         context.exceptionHandler = { [weak self] _, exception in
             guard let exception else { return }
-            self?.post(.error(ScriptError(exception: exception, source: source, map: map)))
+            self?.post(.error(ScriptError(exception: exception, maps: maps)))
         }
-        install(into: context, source: source, map: map)
+        install(into: context, maps: maps)
         self.context = context
         Diagnostics.signposter.withIntervalSignpost("Evaluate bundle") {
             _ = context.evaluateScript(bundle.script, withSourceURL: source)
@@ -179,12 +184,16 @@ actor ScriptEngine {
         Diagnostics.signposter.endInterval("Call", interval)
     }
 
-    private func install(into context: JSContext, source: URL, map: SourceMap?) {
+    private func install(into context: JSContext, maps: @escaping ScriptError.SourceMaps) {
         let commit: @convention(block) (JSValue, JSValue) -> Void = { [weak self] json, animation in
             self?.post(.commit(json.utf8String ?? "", animation.isString ? animation.toString() : nil))
         }
         let log: @convention(block) (String, String) -> Void = { level, message in
-            Diagnostics.log(ScriptError.symbolicate(message, source: source, map: map), level: level)
+            Diagnostics.log(ScriptError.symbolicate(message, maps: maps), level: level)
+        }
+        let evaluate: @convention(block) (String, String) -> JSValue? = { [weak self, weak context] code, url in
+            self?.modulesByURL.withLock { $0[url] = code }
+            return context?.evaluateScript(code, withSourceURL: URL(string: url))
         }
         let diagnostics = diagnostics
         let diagnostic: @convention(block) (String) -> Void = { diagnostics.report(json: $0) }
@@ -236,6 +245,7 @@ actor ScriptEngine {
             "__nativePull": pullStream,
             "__nativeRelease": releaseHandle,
             "__nativeLog": log,
+            "__nativeEvaluate": evaluate,
             "__nativeDiagnostic": diagnostic,
             "__nativeNow": now,
             "__nativeGC": collectGarbage,

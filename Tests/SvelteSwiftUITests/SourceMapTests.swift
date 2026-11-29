@@ -46,25 +46,24 @@ struct SourceMapTests {
     }
 
     @Test func mapsStackFramesFromTheBundle() throws {
-        let source = URL(filePath: "/app/app.js")
-        let map = try map()
+        let maps = ScriptError.maps(bundle: URL(filePath: "/app/app.js"), map: try map())
         #expect(
-            ScriptError.frame("greet@file:///app/app.js:6:26", source: source, map: map)
+            ScriptError.frame("greet@file:///app/app.js:6:26", maps: maps)
                 == .init(function: "greet", location: "src/app.ts:4:11"))
         #expect(
-            ScriptError.frame("@file:///other/lib.js:3:4", source: source, map: map)
+            ScriptError.frame("@file:///other/lib.js:3:4", maps: maps)
                 == .init(function: "", location: "lib.js:3:4"))
-        #expect(ScriptError.frame("[native code]", source: source, map: map) == nil)
+        #expect(ScriptError.frame("[native code]", maps: maps) == nil)
         #expect(
-            ScriptError.frame("forEach@[native code]", source: source, map: map) == .init(function: "forEach", location: "[native code]"))
+            ScriptError.frame("forEach@[native code]", maps: maps) == .init(function: "forEach", location: "[native code]"))
         #expect(
-            ScriptError.frame("fetchQuery@file:///app/node_modules/@tanstack/query-core/build/index.js:12:3", source: source, map: map)
+            ScriptError.frame("fetchQuery@file:///app/node_modules/@tanstack/query-core/build/index.js:12:3", maps: maps)
                 == .init(function: "fetchQuery", location: "index.js:12:3"))
         #expect(
-            ScriptError.frame("@http://user@localhost:5173/@fs/app/lib.js:3:4", source: source, map: map)
+            ScriptError.frame("@http://user@localhost:5173/@fs/app/lib.js:3:4", maps: maps)
                 == .init(function: "", location: "lib.js:3:4"))
         #expect(
-            ScriptError.frame("global code@/app/node_modules/@scope/pkg/x.js:1:2", source: source, map: map)
+            ScriptError.frame("global code@/app/node_modules/@scope/pkg/x.js:1:2", maps: maps)
                 == .init(function: "global code", location: "x.js:1:2"))
     }
 
@@ -72,9 +71,9 @@ struct SourceMapTests {
         let source = URL(filePath: "/app/app.js")
         let text = "Error: empty name\ngreet@file:///app/app.js:6:26\n@file:///other/lib.js:3:4\nmail user@example.com: hi"
         #expect(
-            ScriptError.symbolicate(text, source: source, map: try map())
+            ScriptError.symbolicate(text, maps: ScriptError.maps(bundle: source, map: try map()))
                 == "Error: empty name\ngreet@src/app.ts:4:11\n@file:///other/lib.js:3:4\nmail user@example.com: hi")
-        #expect(ScriptError.symbolicate(text, source: source, map: nil) == text)
+        #expect(ScriptError.symbolicate(text, maps: ScriptError.maps(bundle: source, map: nil)) == text)
     }
 
     @Test func mapsAnExceptionThrownByTheBundle() throws {
@@ -90,5 +89,21 @@ struct SourceMapTests {
         #expect(error.message == "Error: empty name")
         #expect(error.frames.first?.function == "greet")
         #expect(error.frames.first?.location.hasPrefix("src/app.ts:4:") == true)
+    }
+
+    @Test func mapsAnExceptionThrownByAModuleFromTheDevServer() async throws {
+        let runtime = try runtime(
+            #"""
+            const code = 'function fail() {\n  throw new Error("Broken module");\n}\nfail();\n//# sourceURL=/app/src/Page.svelte\n//# sourceMappingSource=vite-generated\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIlBhZ2Uuc3ZlbHRlIl0sIm1hcHBpbmdzIjoiOzs7O0FBTUUifQ==\n';
+            const run = __nativeEvaluate(`(async function anonymous(a\n) {\n"use strict";\n${code}\n})`, "file:///app/src/Page.svelte");
+            run().catch((error) => setTimeout(() => { throw error; }, 0));
+            """#)
+        try await eventually {
+            runtime.settle()
+            return runtime.error != nil
+        }
+        let error = try #require(runtime.error)
+        #expect(error.message == "Error: Broken module")
+        #expect(error.frames.first == .init(function: "fail", location: "Page.svelte:7:3"))
     }
 }

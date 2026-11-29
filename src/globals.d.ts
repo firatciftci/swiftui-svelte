@@ -19,6 +19,9 @@ declare function __nativeStats(): {
   maxFrameGapMs: number;
   applyMs: number;
 };
+declare var __nativeEvaluate:
+  | ((source: string, url: string) => unknown)
+  | undefined;
 declare function __nativeLog(
   level: "log" | "info" | "warn" | "error" | "debug",
   message: string,
