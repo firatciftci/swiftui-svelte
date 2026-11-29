@@ -17,7 +17,7 @@ struct Symbol: View {
             .symbolVariant(Self.variants(attributes["variant"]?.string))
             .ifLet(Self.rendering(attributes["rendering"]?.string)) { $0.symbolRenderingMode($1) }
             .modifier(SymbolPalette(colors: Self.colors(attributes["colors"])))
-            .modifier(SymbolEffect(effect: attributes["effect"]?.string, trigger: attributes["trigger"], attributes: attributes))
+            .modifier(SymbolEffects(effect: attributes["effect"]?.string, trigger: attributes["trigger"], attributes: attributes))
             .ifLet(attributes["label"]?.string) { $0.accessibilityLabel($1) }
     }
 
@@ -66,43 +66,89 @@ private struct SymbolPalette: ViewModifier {
 }
 
 enum SymbolAnimation: String {
-    case bounce, pulse, variableColor, breathe, rotate, wiggle, scale
+    case bounce, pulse, variableColor, breathe, rotate, wiggle, scale, appear, disappear
 
     init?(_ name: String?) {
         guard let name, let animation = Self(rawValue: name) else { return nil }
         self = animation
     }
+
+    func hides(isActive: Bool, hasEntered: Bool) -> Bool {
+        self == .appear ? !(isActive && hasEntered) : isActive
+    }
 }
 
-private struct SymbolEffect: ViewModifier {
+enum SymbolScope: String {
+    case byLayer, wholeSymbol
+
+    init?(_ name: String?) {
+        guard let name, let scope = Self(rawValue: name) else { return nil }
+        self = scope
+    }
+}
+
+protocol ScopedSymbolEffect: SymbolEffect {
+    var byLayer: Self { get }
+    var wholeSymbol: Self { get }
+}
+
+extension BounceSymbolEffect: ScopedSymbolEffect {}
+extension PulseSymbolEffect: ScopedSymbolEffect {}
+extension BreatheSymbolEffect: ScopedSymbolEffect {}
+extension RotateSymbolEffect: ScopedSymbolEffect {}
+extension WiggleSymbolEffect: ScopedSymbolEffect {}
+extension ScaleSymbolEffect: ScopedSymbolEffect {}
+extension AppearSymbolEffect: ScopedSymbolEffect {}
+extension DisappearSymbolEffect: ScopedSymbolEffect {}
+
+private struct SymbolEffects: ViewModifier {
     let effect: String?
     let trigger: JSONValue?
     let attributes: [String: JSONValue]
     @State private var isScaled = false
+    @State private var hasEntered = false
 
     func body(content: Content) -> some View {
-        if let animation = SymbolAnimation(effect) {
-            if let trigger {
-                triggered(content, animation, trigger)
-            } else {
-                repeating(content, animation, isActive: attributes["active"]?.isTrue ?? true)
-            }
-        } else {
-            content
+        let isActive = attributes["active"]?.isTrue ?? true
+        switch SymbolAnimation(effect) {
+        case nil: content
+        case let animation? where animation == .appear || animation == .disappear:
+            transitional(content, animation, hides: animation.hides(isActive: isActive, hasEntered: hasEntered))
+        case let animation?:
+            if let trigger { triggered(content, animation, trigger) } else { repeating(content, animation, isActive: isActive) }
         }
+    }
+
+    private func scoped<Effect: ScopedSymbolEffect>(_ effect: Effect) -> Effect {
+        switch SymbolScope(attributes["effectscope"]?.string) {
+        case .byLayer: effect.byLayer
+        case .wholeSymbol: effect.wholeSymbol
+        case nil: effect
+        }
+    }
+
+    @ViewBuilder private func transitional(_ content: Content, _ animation: SymbolAnimation, hides: Bool) -> some View {
+        Group {
+            if animation == .appear {
+                content.symbolEffect(scoped(AppearSymbolEffect.appear), isActive: hides)
+            } else {
+                content.symbolEffect(scoped(DisappearSymbolEffect.disappear), isActive: hides)
+            }
+        }
+        .onAppear { hasEntered = true }
     }
 
     @ViewBuilder private func triggered(_ content: Content, _ animation: SymbolAnimation, _ trigger: JSONValue) -> some View {
         switch animation {
-        case .bounce: content.symbolEffect(.bounce, value: trigger)
-        case .pulse: content.symbolEffect(.pulse, value: trigger)
+        case .bounce: content.symbolEffect(scoped(BounceSymbolEffect.bounce), value: trigger)
+        case .pulse: content.symbolEffect(scoped(PulseSymbolEffect.pulse), value: trigger)
         case .variableColor: content.symbolEffect(.variableColor, value: trigger)
-        case .breathe: content.symbolEffect(.breathe, value: trigger)
-        case .rotate: content.symbolEffect(.rotate, value: trigger)
-        case .wiggle: content.symbolEffect(.wiggle, value: trigger)
-        case .scale:
+        case .breathe: content.symbolEffect(scoped(BreatheSymbolEffect.breathe), value: trigger)
+        case .rotate: content.symbolEffect(scoped(RotateSymbolEffect.rotate), value: trigger)
+        case .wiggle: content.symbolEffect(scoped(WiggleSymbolEffect.wiggle), value: trigger)
+        case .scale, .appear, .disappear:
             content
-                .symbolEffect(.scale.up, isActive: isScaled)
+                .symbolEffect(scoped(ScaleSymbolEffect.scale.up), isActive: isScaled)
                 .task(id: isScaled) {
                     guard isScaled else { return }
                     try? await Task.sleep(for: .milliseconds(300))
@@ -114,13 +160,13 @@ private struct SymbolEffect: ViewModifier {
 
     @ViewBuilder private func repeating(_ content: Content, _ animation: SymbolAnimation, isActive: Bool) -> some View {
         switch animation {
-        case .bounce: content.symbolEffect(.bounce, isActive: isActive)
-        case .pulse: content.symbolEffect(.pulse, isActive: isActive)
+        case .bounce: content.symbolEffect(scoped(BounceSymbolEffect.bounce), isActive: isActive)
+        case .pulse: content.symbolEffect(scoped(PulseSymbolEffect.pulse), isActive: isActive)
         case .variableColor: content.symbolEffect(.variableColor, isActive: isActive)
-        case .breathe: content.symbolEffect(.breathe, isActive: isActive)
-        case .rotate: content.symbolEffect(.rotate, isActive: isActive)
-        case .wiggle: content.symbolEffect(.wiggle, isActive: isActive)
-        case .scale: content.symbolEffect(.scale.up, isActive: isActive)
+        case .breathe: content.symbolEffect(scoped(BreatheSymbolEffect.breathe), isActive: isActive)
+        case .rotate: content.symbolEffect(scoped(RotateSymbolEffect.rotate), isActive: isActive)
+        case .wiggle: content.symbolEffect(scoped(WiggleSymbolEffect.wiggle), isActive: isActive)
+        case .scale, .appear, .disappear: content.symbolEffect(scoped(ScaleSymbolEffect.scale.up), isActive: isActive)
         }
     }
 }

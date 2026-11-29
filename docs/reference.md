@@ -1648,38 +1648,66 @@ A `TimelineView`: redraws its children on a schedule that runs in Swift, so a cl
 
 An SF Symbol, rendered as an `Image(systemName:)`. _iOS-specific._
 
-| Attribute   | Type                                                                                     | Description                                                                                                                                                         |
-| ----------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`      | `string`                                                                                 | The SF Symbol name, such as `trash` or `wifi`.                                                                                                                      |
-| `label`     | `string`                                                                                 | The accessibility label that VoiceOver reads, such as `Delete to-do`. Without it, VoiceOver reads the symbol's built-in description.                                |
-| `value`     | `number`                                                                                 | A value from 0 to 1 that fills a variable symbol, such as `wifi`, part of the way.                                                                                  |
-| `variant`   | `SymbolVariant \| `${SymbolVariant} ${SymbolVariant}``                                   | Symbol variants: `fill`, `slash`, `circle`, `square`, or `rectangle`. Combine them with a space, such as `circle fill`.                                             |
-| `rendering` | `"monochrome" \| "hierarchical" \| "palette" \| "multicolor"`                            | The rendering mode: `monochrome`, `hierarchical`, `palette`, or `multicolor`.                                                                                       |
-| `colors`    | `Array<Color>`                                                                           | Up to three colors for the `palette` rendering mode.                                                                                                                |
-| `effect`    | `"bounce" \| "pulse" \| "variableColor" \| "breathe" \| "rotate" \| "wiggle" \| "scale"` | An animation for the symbol: `bounce`, `pulse`, `variableColor`, `breathe`, `rotate`, `wiggle`, or `scale`. Without `trigger`, it repeats while `active` is `true`. |
-| `trigger`   | `string \| number \| boolean`                                                            | When this value changes, `effect` plays once instead of repeating. `scale` scales the symbol up and back down.                                                      |
-| `active`    | `boolean`                                                                                | Whether a repeating `effect` runs. Defaults to `true`.                                                                                                              |
+| Attribute     | Type                                                                                                                | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`        | `string`                                                                                                            | The SF Symbol name, such as `trash` or `wifi`.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `label`       | `string`                                                                                                            | The accessibility label that VoiceOver reads, such as `Delete to-do`. Without it, VoiceOver reads the symbol's built-in description.                                                                                                                                                                                                                                                                                                                             |
+| `value`       | `number`                                                                                                            | A value from 0 to 1 that fills a variable symbol, such as `wifi`, part of the way.                                                                                                                                                                                                                                                                                                                                                                               |
+| `variant`     | `SymbolVariant \| `${SymbolVariant} ${SymbolVariant}``                                                              | Symbol variants: `fill`, `slash`, `circle`, `square`, or `rectangle`. Combine them with a space, such as `circle fill`.                                                                                                                                                                                                                                                                                                                                          |
+| `rendering`   | `"monochrome" \| "hierarchical" \| "palette" \| "multicolor"`                                                       | The rendering mode: `monochrome`, `hierarchical`, `palette`, or `multicolor`.                                                                                                                                                                                                                                                                                                                                                                                    |
+| `colors`      | `Array<Color>`                                                                                                      | Up to three colors for the `palette` rendering mode.                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `effect`      | `"bounce" \| "pulse" \| "variableColor" \| "breathe" \| "rotate" \| "wiggle" \| "scale" \| "appear" \| "disappear"` | An animation for the symbol: `bounce`, `pulse`, `variableColor`, `breathe`, `rotate`, `wiggle`, `scale`, `appear`, or `disappear`. Without `trigger`, it repeats while `active` is `true`. `appear` draws the symbol in when it first shows up and whenever `active` turns `true`, and keeps it hidden while `active` is `false`. `disappear` hides the symbol while `active` is `true` and draws it back in when `active` turns `false`. Both ignore `trigger`. |
+| `trigger`     | `string \| number \| boolean`                                                                                       | When this value changes, `effect` plays once instead of repeating. `scale` scales the symbol up and back down.                                                                                                                                                                                                                                                                                                                                                   |
+| `active`      | `boolean`                                                                                                           | Whether a repeating `effect` runs. Defaults to `true`. With `appear`, the symbol shows while `active` is `true`, and with `disappear`, it's hidden while `active` is `true`.                                                                                                                                                                                                                                                                                     |
+| `effectscope` | `"byLayer" \| "wholeSymbol"`                                                                                        | Whether `effect` animates the symbol's layers one after another (`byLayer`) or the whole symbol at once (`wholeSymbol`). Without it, each effect uses its own default. `variableColor` always animates by layer.                                                                                                                                                                                                                                                 |
 
 ```svelte
 <script lang="ts">
   let rings = $state(0);
+  let shown = $state(true);
 </script>
 
-<hstack spacing={20} font="largeTitle">
-  <sfsymbol name="heart" variant="circle fill" color="pink" />
-  <sfsymbol name="wifi" value={0.5} label="Wi-Fi at half strength" />
-  <sfsymbol
-    name="cloud.sun.rain"
-    rendering="palette"
-    colors={["gray", "yellow", "blue"]}
-  />
-  <btn onclick={() => rings++}>
-    <sfsymbol name="bell" effect="bounce" trigger={rings} label="Ring" />
-  </btn>
-  <btn onclick={() => rings++}>
-    <sfsymbol name="star" effect="scale" trigger={rings} label="Grow" />
-  </btn>
-</hstack>
+<vstack alignment="leading" spacing={20}>
+  <hstack spacing={20} font="largeTitle">
+    <sfsymbol name="heart" variant="circle fill" color="pink" />
+    <sfsymbol name="wifi" value={0.5} label="Wi-Fi at half strength" />
+    <sfsymbol
+      name="cloud.sun.rain"
+      rendering="palette"
+      colors={["gray", "yellow", "blue"]}
+    />
+    <btn onclick={() => rings++}>
+      <sfsymbol name="bell" effect="bounce" trigger={rings} label="Ring" />
+    </btn>
+    <btn onclick={() => rings++}>
+      <sfsymbol name="star" effect="scale" trigger={rings} label="Grow" />
+    </btn>
+  </hstack>
+  <hstack spacing={20}>
+    <btn testid="appear-toggle" onclick={() => (shown = !shown)}
+      >Show or hide</btn
+    >
+    <sfsymbol
+      testid="appear-symbol"
+      name="sparkles"
+      font="largeTitle"
+      color="#ff0000"
+      effect="appear"
+      active={shown}
+      label="Sparkles"
+    />
+    <btn onclick={() => rings++}>
+      <sfsymbol
+        name="square.stack.3d.up"
+        font="largeTitle"
+        effect="bounce"
+        effectscope="byLayer"
+        trigger={rings}
+        label="Bounce each layer"
+      />
+    </btn>
+  </hstack>
+</vstack>
 ```
 
 ### `labelview`

@@ -408,6 +408,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "active",
     "colors",
     "effect",
+    "effectscope",
     "label",
     "name",
     "rendering",
@@ -1122,7 +1123,10 @@ export const elementValues: Readonly<
       "breathe",
       "rotate",
       "wiggle",
+      "appear",
+      "disappear",
     ],
+    effectscope: ["byLayer", "wholeSymbol"],
   },
   textfield: {
     keyboard: [

@@ -1818,7 +1818,7 @@ export interface NativeElements {
     rendering?: "monochrome" | "hierarchical" | "palette" | "multicolor";
     /** Up to three colors for the `palette` rendering mode. */
     colors?: Array<Color>;
-    /** An animation for the symbol: `bounce`, `pulse`, `variableColor`, `breathe`, `rotate`, `wiggle`, or `scale`. Without `trigger`, it repeats while `active` is `true`. */
+    /** An animation for the symbol: `bounce`, `pulse`, `variableColor`, `breathe`, `rotate`, `wiggle`, `scale`, `appear`, or `disappear`. Without `trigger`, it repeats while `active` is `true`. `appear` draws the symbol in when it first shows up and whenever `active` turns `true`, and keeps it hidden while `active` is `false`. `disappear` hides the symbol while `active` is `true` and draws it back in when `active` turns `false`. Both ignore `trigger`. */
     effect?:
       | "bounce"
       | "pulse"
@@ -1826,11 +1826,15 @@ export interface NativeElements {
       | "breathe"
       | "rotate"
       | "wiggle"
-      | "scale";
+      | "scale"
+      | "appear"
+      | "disappear";
     /** When this value changes, `effect` plays once instead of repeating. `scale` scales the symbol up and back down. */
     trigger?: string | number | boolean;
-    /** Whether a repeating `effect` runs. Defaults to `true`. */
+    /** Whether a repeating `effect` runs. Defaults to `true`. With `appear`, the symbol shows while `active` is `true`, and with `disappear`, it's hidden while `active` is `true`. */
     active?: boolean;
+    /** Whether `effect` animates the symbol's layers one after another (`byLayer`) or the whole symbol at once (`wholeSymbol`). Without it, each effect uses its own default. `variableColor` always animates by layer. */
+    effectscope?: "byLayer" | "wholeSymbol";
   };
   /** A `TextField`: an editable text field, or a number field when `format` is set. */
   textfield: TextInput &
