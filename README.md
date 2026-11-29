@@ -92,11 +92,13 @@ Svelte's custom renderer API is experimental and can change in a minor release, 
 The quickest start is a new app from the template:
 
 ```sh
-npx swiftui-svelte create my-app
+npm create swiftui-svelte@latest my-app
 cd my-app
 npm install
 npm run ios
 ```
+
+`npm create` asks for the app's name, its bundle ID, the root layout (a navigation stack, tabs, or a split view), and whether to add Vitest with an example test. To skip the questions, pass the answers as flags after `--`, as in `npm create swiftui-svelte@latest my-app -- --name "My App" --bundle-id com.example.myapp --layout tabs --tests`. `npx swiftui-svelte create` takes the same flags and asks nothing. The defaults come from the folder name: for a folder named `sözlük`, the home screen shows Sözlük, the Xcode target is `Sozluk`, and the bundle ID is `com.example.sozluk`.
 
 `npm run ios` bundles the JavaScript, builds the Xcode project with its build files under `.swiftui-svelte/ios`, boots a simulator, and installs and launches the app there. It picks the simulator you pass with `--simulator`, by name or UDID, or the one in `SWIFTUI_SVELTE_SIM`. Without either, it uses an iPhone simulator that's already running, or else the first iPhone on the newest iOS runtime. To open a screen at launch, pass its route: `npm run ios -- --route /todos/2`. To work in Xcode instead, open `ios/MyApp.xcodeproj`.
 

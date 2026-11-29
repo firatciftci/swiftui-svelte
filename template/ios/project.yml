@@ -43,12 +43,12 @@ targets:
     info:
       path: __APP_NAME__/Info.plist
       properties:
-        CFBundleDisplayName: __APP_NAME__
+        CFBundleDisplayName: "__DISPLAY_NAME__"
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
-        NSLocalNetworkUsageDescription: __APP_NAME__ loads its JavaScript from the Vite dev server on your Mac while you develop.
+        NSLocalNetworkUsageDescription: "__DISPLAY_NAME__ loads its JavaScript from the Vite dev server on your Mac while you develop."
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: __BUNDLE_ID__

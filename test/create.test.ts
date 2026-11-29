@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -7,8 +8,11 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
-import { create, names } from "swiftui-svelte/create";
+import process from "node:process";
+import { PassThrough } from "node:stream";
+import { parse } from "svelte/compiler";
+import { describe, expect, it, vi } from "vitest";
+import { create, names, run, start } from "swiftui-svelte/create";
 import { sync } from "swiftui-svelte/sync";
 
 function project(config: string): string {
@@ -28,23 +32,121 @@ function files(directory: string): Array<string> {
     .toSorted((a, b) => a.localeCompare(b));
 }
 
+function temporary(name: string): string {
+  return path.join(mkdtempSync(path.join(tmpdir(), "swiftui-svelte-")), name);
+}
+
+function read(directory: string, file: string): string {
+  return readFileSync(path.join(directory, file), "utf8");
+}
+
+function screenTitle(source: string): string {
+  const { fragment } = parse(source, { modern: true });
+  const root = fragment.nodes.find((node) => node.type === "RegularElement");
+  const screen = root?.fragment.nodes.find(
+    (node) => node.type === "RegularElement" && node.name === "screen",
+  );
+  if (screen?.type !== "RegularElement") return "";
+  const title = screen.attributes.find(
+    (attribute) => attribute.type === "Attribute" && attribute.name === "title",
+  );
+  if (title?.type !== "Attribute" || !Array.isArray(title.value)) return "";
+  return title.value
+    .map((part) => (part.type === "Text" ? part.data : ""))
+    .join("");
+}
+
+async function output(
+  work: (out: PassThrough) => Promise<void>,
+): Promise<{
+  printed: string;
+  warned: string;
+  exitCode: typeof process.exitCode;
+}> {
+  const out = new PassThrough();
+  out.setEncoding("utf8");
+  const printed: Array<string> = [];
+  out.on("data", (chunk: string) => {
+    printed.push(chunk);
+  });
+  const warned: Array<string> = [];
+  const warnSpy = vi
+    .spyOn(console, "warn")
+    .mockImplementation((line: unknown) => {
+      warned.push(String(line));
+    });
+  const before = process.exitCode;
+  try {
+    await work(out);
+    return {
+      printed: printed.join(""),
+      warned: warned.join("\n"),
+      exitCode: process.exitCode,
+    };
+  } finally {
+    process.exitCode = before;
+    warnSpy.mockRestore();
+  }
+}
+
+function terminal(answers: string): {
+  input: PassThrough;
+  output: PassThrough;
+  transcript: () => string;
+} {
+  const input = new PassThrough();
+  const out = new PassThrough();
+  const chunks: Array<string> = [];
+  out.setEncoding("utf8");
+  out.on("data", (chunk: string) => {
+    chunks.push(chunk);
+  });
+  input.end(answers);
+  return { input, output: out, transcript: () => chunks.join("") };
+}
+
 describe("the app template", () => {
   it("names the app, the package, and the bundle after the folder", () => {
     expect(names("my-first app")).toEqual({
       app: "MyFirstApp",
+      displayName: "MyFirstApp",
       packageName: "my-first-app",
       bundleID: "com.example.myfirstapp",
     });
+    expect(names("sözlük")).toEqual({
+      app: "Sozluk",
+      displayName: "Sözlük",
+      packageName: "sozluk",
+      bundleID: "com.example.sozluk",
+    });
+    expect(names("2048-game")).toEqual({
+      app: "Game2048",
+      displayName: "Game2048",
+      packageName: "2048-game",
+      bundleID: "com.example.game2048",
+    });
     expect(names("42")).toEqual({
-      app: "App",
+      app: "App42",
+      displayName: "42",
       packageName: "42",
+      bundleID: "com.example.app42",
+    });
+    expect(names("日本語")).toEqual({
+      app: "App",
+      displayName: "日本語",
+      packageName: "app",
       bundleID: "com.example.app",
+    });
+    expect(names("Øresund-Straße", "Ilık Su & Co")).toEqual({
+      app: "IlikSuCo",
+      displayName: "Ilık Su & Co",
+      packageName: "oresund-strasse",
+      bundleID: "com.example.iliksuco",
     });
   });
 
   it("creates a Svelte app with an Xcode project", () => {
-    const parent = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-"));
-    const directory = path.join(parent, "weather-app");
+    const directory = temporary("weather-app");
     const { app } = create(directory);
     expect(app).toBe("WeatherApp");
     expect(files(directory)).toEqual([
@@ -61,19 +163,18 @@ describe("the app template", () => {
       "ios/WeatherApp/MainApp.swift",
       "package.json",
       "src/App.svelte",
+      "src/lib/taps.ts",
       "src/main.ts",
       "svelte.config.js",
       "tsconfig.json",
       "vite.config.ts",
     ]);
     for (const file of files(directory)) {
-      const text = readFileSync(path.join(directory, file), "utf8");
-      expect(text, file).not.toMatch(/__APP_NAME__|__BUNDLE_ID__|99\.99\.99/);
+      expect(read(directory, file), file).not.toMatch(
+        /__APP_NAME__|__DISPLAY_NAME__|__BUNDLE_ID__|99\.99\.99/,
+      );
     }
-    const project = readFileSync(
-      path.join(directory, "ios/WeatherApp.xcodeproj/project.pbxproj"),
-      "utf8",
-    );
+    const project = read(directory, "ios/WeatherApp.xcodeproj/project.pbxproj");
     const { version } = JSON.parse(readFileSync("package.json", "utf8")) as {
       version: string;
     };
@@ -81,10 +182,14 @@ describe("the app template", () => {
     expect(project).toContain(
       "PRODUCT_BUNDLE_IDENTIFIER = com.example.weatherapp;",
     );
-    const manifest = JSON.parse(
-      readFileSync(path.join(directory, "package.json"), "utf8"),
-    ) as { name: string; devDependencies: Record<string, string> };
+    expect(read(directory, "src/App.svelte")).toContain("<navstack>");
+    const manifest = JSON.parse(read(directory, "package.json")) as {
+      name: string;
+      scripts: Record<string, string>;
+      devDependencies: Record<string, string>;
+    };
     expect(manifest.name).toBe("weather-app");
+    expect(manifest.scripts.test).toBeUndefined();
     expect(manifest.devDependencies["swiftui-svelte"]).toBe(`^${version}`);
     expect(Object.keys(manifest.devDependencies)).toEqual([
       "@sveltejs/vite-plugin-svelte",
@@ -99,10 +204,192 @@ describe("the app template", () => {
     ]);
   });
 
-  it("won't write into a folder that has files", () => {
+  it("keeps the display name apart from the target, escaped for each file", () => {
+    const name = 'Tom & "Jerry" <{Cat}>';
+    const directory = temporary("cartoon");
+    const { app } = create(directory, { name, bundleID: "org.acme.tom-jerry" });
+    expect(app).toBe("TomJerryCat");
+    expect(read(directory, "ios/TomJerryCat/Info.plist")).toContain(
+      '<string>Tom &amp; "Jerry" &lt;{Cat}&gt;</string>',
+    );
+    expect(read(directory, "ios/project.yml")).toContain(
+      String.raw`CFBundleDisplayName: "Tom & \"Jerry\" <{Cat}>"`,
+    );
+    expect(
+      read(directory, "ios/TomJerryCat.xcodeproj/project.pbxproj"),
+    ).toContain("PRODUCT_BUNDLE_IDENTIFIER = org.acme.tom-jerry;");
+    expect(screenTitle(read(directory, "src/App.svelte"))).toBe(name);
+  });
+
+  it("writes the chosen root layout and test setup", () => {
+    const tabs = temporary("tabs");
+    create(tabs, { layout: "tabs", hasTests: true });
+    expect(read(tabs, "src/App.svelte")).toContain("<tabview>");
+    expect(files(tabs)).toEqual(
+      expect.arrayContaining(["src/lib/taps.test.ts", "vitest.config.ts"]),
+    );
+    expect(files(tabs).some((file) => file.startsWith("_"))).toBe(false);
+    const manifest = JSON.parse(read(tabs, "package.json")) as {
+      scripts: Record<string, string>;
+      devDependencies: Record<string, string>;
+    };
+    expect(manifest.scripts.test).toBe("vitest run");
+    expect(manifest.devDependencies.vitest).toMatch(/^\^\d/);
+    const split = temporary("split");
+    create(split, { layout: "split" });
+    expect(read(split, "src/App.svelte")).toContain("<navsplitview>");
+    expect(files(split)).not.toContain("vitest.config.ts");
+  });
+
+  it("won't write into a folder that has files, or use a bad bundle ID", () => {
     expect(() => create("src")).toThrow(
       "src isn't empty. Pick a new folder for the app.",
     );
+    expect(() => create(temporary("bad"), { bundleID: "my app" })).toThrow(
+      '"my app" isn\'t a valid bundle ID.',
+    );
+  });
+});
+
+describe("swiftui-svelte create", () => {
+  it("prints its options for --help and creates nothing", async () => {
+    const { printed, exitCode } = await output(async (out) =>
+      run(["create", "--help"], out),
+    );
+    expect(printed).toContain(
+      "Usage: swiftui-svelte create [folder] [options]",
+    );
+    expect(printed).toContain("--layout <layout>");
+    expect(exitCode).toBeUndefined();
+    expect(existsSync(path.resolve("--help"))).toBe(false);
+  });
+
+  it("fails on an unknown option, a bad layout, or a second folder", async () => {
+    const unknown = await output(async (out) => run(["create", "-x"], out));
+    expect(unknown.warned).toBe(
+      "swiftui-svelte create doesn't have a -x option. Run swiftui-svelte create --help to see its options.",
+    );
+    expect(unknown.exitCode).toBe(1);
+    const layout = await output(async (out) =>
+      run(["create", temporary("grid"), "--layout", "grid"], out),
+    );
+    expect(layout.warned).toBe(
+      'The layout must be stack, tabs, or split, not "grid".',
+    );
+    const two = await output(async (out) => run(["create", "one", "two"], out));
+    expect(two.warned).toBe(
+      "swiftui-svelte create takes one folder, but got 2: one, two.",
+    );
+    expect(existsSync(path.resolve("one"))).toBe(false);
+  });
+
+  it("prints the version", async () => {
+    const { version } = JSON.parse(readFileSync("package.json", "utf8")) as {
+      version: string;
+    };
+    const { printed } = await output(async (out) => run(["--version"], out));
+    expect(printed).toBe(`${version}\n`);
+  });
+
+  it("creates the app the flags describe", async () => {
+    const directory = temporary("flags");
+    const { printed } = await output(async (out) =>
+      run(
+        [
+          "create",
+          directory,
+          "--name",
+          "Sözlük",
+          "--layout",
+          "split",
+          "--tests",
+        ],
+        out,
+      ),
+    );
+    expect(printed).toContain(`Created Sözlük in ${directory}.`);
+    expect(printed).toContain("Run npm test to run the tests.");
+    expect(read(directory, "src/App.svelte")).toContain("<navsplitview>");
+    expect(read(directory, "ios/Sozluk/Info.plist")).toContain(
+      "<string>Sözlük</string>",
+    );
+  });
+});
+
+describe("npm create swiftui-svelte", () => {
+  it("asks for each choice that no flag answered", async () => {
+    const parent = temporary("");
+    const answers = `${path.join(parent, "sözlük")}\n\nnet.sozluk.app\n4\n2\nmaybe\ny\n`;
+    const { input, output: out, transcript } = terminal(answers);
+    await output(async () =>
+      start([], { input, output: out, isInteractive: true }),
+    );
+    const directory = path.join(parent, "sözlük");
+    const asked = transcript();
+    expect(asked).toContain("Folder for the app (my-app): ");
+    expect(asked).toContain("App name (Sözlük): ");
+    expect(asked).toContain("Bundle ID (com.example.sozluk): ");
+    expect(asked).toContain("1. Navigation stack");
+    expect(asked).toContain("Enter 1, 2, or 3.");
+    expect(asked).toContain("Add Vitest with an example test? (y/N): ");
+    expect(asked).toContain("Enter y or n.");
+    expect(asked).toContain(`Created Sözlük in ${directory}.`);
+    expect(read(directory, "src/App.svelte")).toContain("<tabview>");
+    expect(files(directory)).toContain("src/lib/taps.test.ts");
+    expect(read(directory, "ios/Sozluk.xcodeproj/project.pbxproj")).toContain(
+      "PRODUCT_BUNDLE_IDENTIFIER = net.sozluk.app;",
+    );
+  });
+
+  it("ships as create-swiftui-svelte at the same version", () => {
+    const { version } = JSON.parse(readFileSync("package.json", "utf8")) as {
+      version: string;
+    };
+    const creator = "packages/create-swiftui-svelte";
+    const manifest = JSON.parse(read(creator, "package.json")) as {
+      version: string;
+      bin: Record<string, string>;
+      dependencies: Record<string, string>;
+    };
+    expect(manifest.version).toBe(version);
+    expect(manifest.dependencies).toEqual({ "swiftui-svelte": "workspace:^" });
+    expect(manifest.bin).toEqual({ "create-swiftui-svelte": "./index.js" });
+    expect(read(creator, "index.js")).toContain(
+      'import { start } from "swiftui-svelte/create";',
+    );
+  });
+
+  it("asks nothing that a flag answered, or when the terminal isn't interactive", async () => {
+    const directory = temporary("quiet");
+    const flagged = terminal("");
+    await output(async () =>
+      start(
+        [
+          directory,
+          "--name",
+          "Quiet",
+          "--bundle-id",
+          "com.example.quiet",
+          "--layout",
+          "stack",
+          "--tests",
+        ],
+        { input: flagged.input, output: flagged.output, isInteractive: true },
+      ),
+    );
+    expect(flagged.transcript()).toMatch(/^Created Quiet in /);
+    expect(files(directory)).toContain("vitest.config.ts");
+    const piped = terminal("ignored\n");
+    const other = temporary("piped");
+    await output(async () =>
+      start([other], {
+        input: piped.input,
+        output: piped.output,
+        isInteractive: false,
+      }),
+    );
+    expect(piped.transcript()).toMatch(/^Created Piped in /);
+    expect(read(other, "src/App.svelte")).toContain("<navstack>");
   });
 });
 

@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>__APP_NAME__</string>
+	<string>__DISPLAY_NAME__</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -26,6 +26,6 @@
 		<true/>
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>__APP_NAME__ loads its JavaScript from the Vite dev server on your Mac while you develop.</string>
+	<string>__DISPLAY_NAME__ loads its JavaScript from the Vite dev server on your Mac while you develop.</string>
 </dict>
 </plist>

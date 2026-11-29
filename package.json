@@ -91,6 +91,10 @@
       "types": "./dist/hmr.d.ts",
       "default": "./dist/hmr.js"
     },
+    "./create": {
+      "types": "./dist/create.d.ts",
+      "default": "./dist/create.js"
+    },
     "./vite": {
       "types": "./dist/vite.d.ts",
       "default": "./dist/vite.js"
