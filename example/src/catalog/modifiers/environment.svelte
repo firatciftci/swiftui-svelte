@@ -3,6 +3,10 @@
   let locked = $state(true);
   let darkSheet = $state(false);
   let note = $state("");
+  let loading = $state(true);
+  let hidden = $state(true);
+  let wifi = $state(true);
+  let guests = $state(2);
 </script>
 
 <scrollview scrolldismisseskeyboard="interactively">
@@ -42,6 +46,48 @@
       oninput={(value) => (note = value)}
     />
     <btn onclick={() => (darkSheet = true)}>Show a dark sheet</btn>
+    <vstack spacing={10} labelshidden>
+      <hstack>
+        <txt>Wi-Fi</txt>
+        <spacer />
+        <toggle checked={wifi} onchange={(next) => (wifi = next)}>Wi-Fi</toggle>
+      </hstack>
+      <hstack>
+        <txt>Guests</txt>
+        <spacer />
+        <txt color="secondary" monospaceddigit>{guests}</txt>
+        <stepper
+          value={guests}
+          min={1}
+          max={10}
+          onchange={(value) => (guests = value)}>{guests} guests</stepper
+        >
+      </hstack>
+    </vstack>
+    <toggle checked={loading} onchange={(next) => (loading = next)}
+      >Show placeholders</toggle
+    >
+    <vstack
+      alignment="leading"
+      spacing={6}
+      redacted={loading ? "placeholder" : false}
+      testid="order"
+    >
+      <txt font="headline">Order #1042</txt>
+      <txt color="secondary">Three items, arriving Tuesday</txt>
+      <txt unredacted font="caption" color="secondary">Updated just now</txt>
+    </vstack>
+    <toggle checked={hidden} onchange={(next) => (hidden = next)}
+      >Hide private details</toggle
+    >
+    <vstack spacing={6} redacted={hidden ? "privacy" : false}>
+      <labeledcontent title="Name on card">
+        <txt>Alex Morgan</txt>
+      </labeledcontent>
+      <labeledcontent title="Card number">
+        <txt privacysensitive>•••• 4242</txt>
+      </labeledcontent>
+    </vstack>
   </vstack>
 </scrollview>
 {#if darkSheet}

@@ -90,6 +90,35 @@ struct Preferences: ViewModifier {
             .preferredColorScheme(Overrides.colorScheme(attributes["preferredcolorscheme"]?.string))
             .modifier(TypeSize(value: attributes["dynamictypesize"]))
             .modifier(KeyboardDismissal(name: attributes["scrolldismisseskeyboard"]?.string))
+            .modifier(Redaction(attributes: attributes))
+            .ifLet(attributes["labelshidden"]) { $0.labelsVisibility($1.isTrue ? .hidden : .visible) }
+    }
+}
+
+struct Redaction: ViewModifier {
+    let attributes: [String: JSONValue]
+
+    func body(content: Content) -> some View {
+        let added = Self.reasons(attributes["redacted"])
+        let isUnredacted = attributes["unredacted"]?.isTrue == true
+        content
+            .gated(attributes["privacysensitive"]?.isTrue == true) { $0.privacySensitive() }
+            .transformEnvironment(\.redactionReasons) { reasons in
+                if isUnredacted { reasons = [] } else { reasons.formUnion(added) }
+            }
+    }
+
+    static func reasons(_ value: JSONValue?) -> RedactionReasons {
+        switch value {
+        case .array(let items):
+            var union: RedactionReasons = []
+            for item in items { union.formUnion(reasons(item)) }
+            return union
+        case .string("privacy"): return .privacy
+        case .string("invalidated"): return .invalidated
+        case .string("placeholder"), .string(""), .bool(true): return .placeholder
+        default: return []
+        }
     }
 }
 

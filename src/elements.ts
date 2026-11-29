@@ -405,6 +405,7 @@ export type AnimationOptions =
       curve?: [number, number, number, number];
     };
 type ButtonFeedback = Omit<Modifiers, "pressed" | "hovered">;
+type RedactionReason = "placeholder" | "privacy" | "invalidated";
 type ContainerAxes = "horizontal" | "vertical" | "both";
 type ScrollRange = [number, number] | [number, number, number];
 type NavigationTransition = {
@@ -1173,6 +1174,14 @@ type Modifiers = {
   feedbacktrigger?: unknown;
   /** Forces `light` or `dark` mode on the element and everything inside it. */
   colorscheme?: "light" | "dark";
+  /** Draws the text and images inside the element as gray placeholder shapes, like SwiftUI's `redacted(reason:)`, for a loading skeleton. A bare attribute or `placeholder` hides everything except elements with `unredacted` or `privacysensitive`. `privacy` hides only `privacysensitive` elements. Pass a list to combine reasons, or `false` to turn it off. */
+  redacted?: boolean | RedactionReason | Array<RedactionReason>;
+  /** Shows the element normally inside a `redacted` element. */
+  unredacted?: boolean;
+  /** Hides the built-in labels of the toggles, pickers, sliders, steppers, and date pickers inside the element, like SwiftUI's `labelsHidden`, so you can put your own label next to the control. VoiceOver still reads the hidden label. Set it to `false` on an element inside to show the labels there again. */
+  labelshidden?: boolean;
+  /** Marks the element as private, like SwiftUI's `privacySensitive`. Only `redacted="privacy"` hides it, and a `placeholder` redaction leaves it visible. */
+  privacysensitive?: boolean;
   /** Asks the window, sheet, or popover that contains the element to use `light` or `dark` mode. */
   preferredcolorscheme?: "light" | "dark";
   /** Pins the Dynamic Type size, such as `xLarge`, or keeps it within `{ min, max }`. @platform ios */

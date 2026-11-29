@@ -68,7 +68,8 @@ struct ModifierSet: OptionSet, Hashable {
             .localized: ["dir", "lang"],
             .preferences: [
                 "colorscheme", "dynamictypesize", "feedbacktrigger", "preferredcolorscheme", "scrolldismisseskeyboard",
-                "sensoryfeedback",
+                "sensoryfeedback", "redacted", "unredacted", "privacysensitive",
+                "labelshidden",
             ],
             .availability: ["disabled", "hidden", "ignoressafearea", "hittestable"],
             .animated: ["animated", "animation", "disablesanimations", "contenttransition"],

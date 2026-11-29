@@ -4490,6 +4490,10 @@ Every element takes these attributes, except the few whose entries say they don'
 | `dynamictypesize`         | `DynamicTypeSize \| { min?: DynamicTypeSize; max?: DynamicTypeSize; }` | Pins the Dynamic Type size, such as `xLarge`, or keeps it within `{ min, max }`. _iOS-specific._                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `colorscheme`             | `"light" \| "dark"`                                                    | Forces `light` or `dark` mode on the element and everything inside it.                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `preferredcolorscheme`    | `"light" \| "dark"`                                                    | Asks the window, sheet, or popover that contains the element to use `light` or `dark` mode.                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `redacted`                | `boolean \| RedactionReason \| Array<RedactionReason>`                 | Draws the text and images inside the element as gray placeholder shapes, like SwiftUI's `redacted(reason:)`, for a loading skeleton. A bare attribute or `placeholder` hides everything except elements with `unredacted` or `privacysensitive`. `privacy` hides only `privacysensitive` elements. Pass a list to combine reasons, or `false` to turn it off.                                                                                                                                                          |
+| `unredacted`              | `boolean`                                                              | Shows the element normally inside a `redacted` element.                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `privacysensitive`        | `boolean`                                                              | Marks the element as private, like SwiftUI's `privacySensitive`. Only `redacted="privacy"` hides it, and a `placeholder` redaction leaves it visible.                                                                                                                                                                                                                                                                                                                                                                  |
+| `labelshidden`            | `boolean`                                                              | Hides the built-in labels of the toggles, pickers, sliders, steppers, and date pickers inside the element, like SwiftUI's `labelsHidden`, so you can put your own label next to the control. VoiceOver still reads the hidden label. Set it to `false` on an element inside to show the labels there again.                                                                                                                                                                                                            |
 | `disabled`                | `boolean`                                                              | Disables every control inside the element.                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `sensoryfeedback`         | `SensoryFeedback`                                                      | The haptic feedback to play each time `feedbacktrigger` changes: a name such as `success` or `impact`, or an object describing an impact. _iOS-specific._                                                                                                                                                                                                                                                                                                                                                              |
 | `feedbacktrigger`         | `unknown`                                                              | The value to watch for `sensoryfeedback`. Feedback plays each time it changes. _iOS-specific._                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -4501,6 +4505,10 @@ Every element takes these attributes, except the few whose entries say they don'
   let locked = $state(true);
   let darkSheet = $state(false);
   let note = $state("");
+  let loading = $state(true);
+  let hidden = $state(true);
+  let wifi = $state(true);
+  let guests = $state(2);
 </script>
 
 <scrollview scrolldismisseskeyboard="interactively">
@@ -4540,6 +4548,48 @@ Every element takes these attributes, except the few whose entries say they don'
       oninput={(value) => (note = value)}
     />
     <btn onclick={() => (darkSheet = true)}>Show a dark sheet</btn>
+    <vstack spacing={10} labelshidden>
+      <hstack>
+        <txt>Wi-Fi</txt>
+        <spacer />
+        <toggle checked={wifi} onchange={(next) => (wifi = next)}>Wi-Fi</toggle>
+      </hstack>
+      <hstack>
+        <txt>Guests</txt>
+        <spacer />
+        <txt color="secondary" monospaceddigit>{guests}</txt>
+        <stepper
+          value={guests}
+          min={1}
+          max={10}
+          onchange={(value) => (guests = value)}>{guests} guests</stepper
+        >
+      </hstack>
+    </vstack>
+    <toggle checked={loading} onchange={(next) => (loading = next)}
+      >Show placeholders</toggle
+    >
+    <vstack
+      alignment="leading"
+      spacing={6}
+      redacted={loading ? "placeholder" : false}
+      testid="order"
+    >
+      <txt font="headline">Order #1042</txt>
+      <txt color="secondary">Three items, arriving Tuesday</txt>
+      <txt unredacted font="caption" color="secondary">Updated just now</txt>
+    </vstack>
+    <toggle checked={hidden} onchange={(next) => (hidden = next)}
+      >Hide private details</toggle
+    >
+    <vstack spacing={6} redacted={hidden ? "privacy" : false}>
+      <labeledcontent title="Name on card">
+        <txt>Alex Morgan</txt>
+      </labeledcontent>
+      <labeledcontent title="Card number">
+        <txt privacysensitive>•••• 4242</txt>
+      </labeledcontent>
+    </vstack>
   </vstack>
 </scrollview>
 {#if darkSheet}
@@ -5425,6 +5475,12 @@ type PresentationOptions = {
   /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
   "bind:presented"?: boolean;
 };
+```
+
+### `RedactionReason`
+
+```ts
+type RedactionReason = "placeholder" | "privacy" | "invalidated";
 ```
 
 ### `RotateValue`

@@ -30,7 +30,7 @@
         "design": "\"serif\"", "weight": "\"bold\"", "italic": "true", "color": "\"red\"", "tint": "\"blue\"",
         "controlsize": "\"large\"", "background": "\"red\"", "opacity": "0.5", "radius": "8", "cornerstyle": "\"circular\"",
         "brightness": "0.2", "colormultiply": "\"red\"", "blendmode": "\"multiply\"", "compositinggroup": "true", "drawinggroup": "true",
-        "geometrygroup": "true",
+        "geometrygroup": "true", "redacted": "\"placeholder\"", "unredacted": "true", "privacysensitive": "true", "labelshidden": "true",
         "lighten": "0.2",
         "boxshadow": "{ y: 2, blur: 4 }", "clipshape": "\"circle\"", "shadow": "4", "blur": "2", "contentshape": "\"circle\"",
         "ring": "{ width: 2 }", "glasseffect": "true", "glassid": "\"a\"", "glassunion": "\"u\"", "offset": "{ x: 4 }",
@@ -55,7 +55,7 @@
     private let restructuring: Set<String> = [
         "a11ychildren", "aspectratio", "cellanchor", "columnalignment", "compositinggroup", "containerrelativeframe", "contentshape",
         "drawinggroup",
-        "geometrygroup",
+        "geometrygroup", "labelshidden", "privacysensitive",
         "hidden", "lighten", "linebox", "position", "tag", "listens a11yactivate", "listens a11yadjust", "listens a11yescape",
     ]
 
