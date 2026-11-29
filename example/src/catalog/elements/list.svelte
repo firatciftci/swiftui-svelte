@@ -20,5 +20,5 @@
   {/each}
 </list>
 <toolbar>
-  <btn onclick={() => (editing = !editing)}>{editing ? "Done" : "Edit"}</btn>
+  <editbutton />
 </toolbar>

@@ -1781,6 +1781,8 @@ export interface NativeElements {
       /** `hidden` or `false` removes the system background behind the rows, so a `containerbackground` or the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`. */
       scrollcontentbackground?: BarVisibility;
     };
+  /** An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in a `toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. iOS only. */
+  editbutton: Modifiers;
   /** A `Spacer`: takes up the free space along the axis of its stack. */
   spacer: Modifiers & {
     /** The minimum length of the spacer in points. It never shrinks below this length. */

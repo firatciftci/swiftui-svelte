@@ -6,7 +6,6 @@
 
   let draft = $state("");
   let confirming = $state(false);
-  let editing = $state(false);
   const field = ref();
   const rows = ref();
 
@@ -35,12 +34,7 @@
   }
 </script>
 
-<list
-  animated
-  {@attach rows}
-  {editing}
-  oneditingchange={(next) => (editing = next)}
->
+<list animated {@attach rows}>
   <hstack>
     <textfield
       testid="new-todo"
@@ -145,9 +139,7 @@
 ></searchable>
 
 <toolbar placement="leading">
-  <btn onclick={() => (editing = !editing)}>
-    {editing ? "Done" : "Edit"}
-  </btn>
+  <editbutton />
 </toolbar>
 
 {#if finished > 0}

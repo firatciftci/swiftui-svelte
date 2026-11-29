@@ -94,6 +94,9 @@ enum NodeShape {
         if node.hostsPresentations { view = view.applying(Presentations(node: node)) }
         if modifiers.contains(.animated) { view = view.applying(AnimatedChildren(node: node)) }
         if modifiers.contains(.attachments) { view = view.applying(Attachments(node: node)) }
+        if Presenting.hosts.contains(node.name) || node.name == "list" {
+            view = view.applying(EditModeScope(isShared: node.name == "list"))
+        }
         if node.ownsButtonFeedback, node.name != "btn" { view = view.applying(StateFeedback(node: node)) }
         if node.tracksPresses { view = view.applying(PressTracking(isDraggable: node.listens(to: "drag"))) }
         if modifiers.contains(.margins) {
@@ -147,6 +150,7 @@ enum NodeShape {
             return Form { Children(node: node) }.modifier(ScrollContentBackground(value: attributes["scrollcontentbackground"]))
         case "spacer": return Spacer(minLength: attributes["minlength"]?.number.map { CGFloat($0) })
         case "divider": return Divider()
+        case "editbutton": return EditButtonElement()
         case "txt": return TextView(node: node)
         case "asyncimage": return RemoteImage(node: node)
         case "webpage": return WebPageElement(node: node)

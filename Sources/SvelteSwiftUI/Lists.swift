@@ -148,30 +148,59 @@ private struct SectionIndex: ViewModifier {
     }
 }
 
-private struct Editing: ViewModifier {
-    let node: Node
+struct EditModeScope: ViewModifier {
+    let isShared: Bool
     #if os(iOS) || os(visionOS)
-        @Environment(SvelteRuntime.self) private var runtime
-        @State private var mode: EditMode
-
-        init(node: Node) {
-            self.node = node
-            _mode = State(initialValue: node.attributes["editing"]?.isTrue == true ? .active : .inactive)
-        }
+        @Environment(\.editMode) private var inherited
+        @State private var mode = EditMode.inactive
     #endif
 
     func body(content: Content) -> some View {
         #if os(iOS) || os(visionOS)
-            let isEditing = node.attributes["editing"]?.isTrue == true
+            let own = Binding {
+                mode
+            } set: {
+                mode = $0
+            }
+            content.environment(\.editMode, isShared ? inherited ?? own : own)
+        #else
             content
-                .environment(\.editMode, $mode)
-                .onChange(of: isEditing) { _, isEditing in
-                    guard isEditing != (mode == .active) else { return }
-                    withAnimation { mode = isEditing ? .active : .inactive }
+        #endif
+    }
+}
+
+struct EditButtonElement: View {
+    var body: some View {
+        #if os(iOS) || os(visionOS)
+            EditButton()
+        #endif
+    }
+}
+
+private struct Editing: ViewModifier {
+    let node: Node
+    #if os(iOS) || os(visionOS)
+        @Environment(SvelteRuntime.self) private var runtime
+        @Environment(\.editMode) private var mode
+    #endif
+
+    func body(content: Content) -> some View {
+        #if os(iOS) || os(visionOS)
+            let requested = node.attributes["editing"].map(\.isTrue)
+            let current = mode?.wrappedValue
+            content
+                .onAppear {
+                    guard let requested, requested != (current == .active) else { return }
+                    mode?.wrappedValue = requested ? .active : .inactive
                 }
-                .onChange(of: mode) { _, mode in
-                    let isActive = mode == .active
-                    guard mode != .transient, isActive != isEditing else { return }
+                .onChange(of: requested) { _, requested in
+                    guard let requested, requested != (mode?.wrappedValue == .active) else { return }
+                    withAnimation { mode?.wrappedValue = requested ? .active : .inactive }
+                }
+                .onChange(of: current) { _, current in
+                    guard let current, current != .transient else { return }
+                    let isActive = current == .active
+                    guard isActive != (requested ?? false) else { return }
                     runtime.edit(node, "editing", to: .bool(isActive), event: "editingchange")
                 }
         #else

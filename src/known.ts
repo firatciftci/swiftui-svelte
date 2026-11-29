@@ -373,6 +373,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "selection",
     "variant",
   ],
+  editbutton: [],
   spacer: ["minlength"],
   divider: [],
   txt: [
