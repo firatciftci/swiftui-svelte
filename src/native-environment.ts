@@ -222,21 +222,35 @@ function isClientRequest(payload: HotPayload, base: string): boolean {
   );
 }
 
+export function networkHost(
+  host: string | boolean | undefined,
+): string | undefined {
+  if (host === true || ["0.0.0.0", "::"].includes(String(host))) {
+    const candidates: Array<{ name: string; address: string }> = [];
+    for (const [name, addresses] of Object.entries(networkInterfaces())) {
+      const entries = addresses ?? [];
+      for (const { family, internal, address } of entries) {
+        if (family === "IPv4" && !internal) candidates.push({ name, address });
+      }
+    }
+    return (
+      candidates.find(({ name }) => name.startsWith("en")) ?? candidates[0]
+    )?.address;
+  }
+  return typeof host !== "string" ||
+    host === "localhost" ||
+    /^(?:127\.|::1$|::ffff:127\.)/.test(host)
+    ? undefined
+    : host;
+}
+
 function origin({ config, httpServer }: ViteDevServer): string {
   const address = httpServer?.address();
   const port = typeof address === "object" ? address?.port : null;
   const { host, https } = config.server;
-  const interfaces = Object.values(networkInterfaces()).flat();
-  const exposed =
-    host === true || ["0.0.0.0", "::"].includes(String(host))
-      ? interfaces.find((entry) => entry?.family === "IPv4" && !entry.internal)
-          ?.address
-      : host;
-  const name =
-    exposed == null || exposed === false || exposed === "127.0.0.1"
-      ? "localhost"
-      : exposed;
-  return `${https == null ? "http" : "https"}://${name}:${port ?? ""}`;
+  const name = networkHost(host) ?? "localhost";
+  const authority = name.includes(":") ? `[${name}]` : name;
+  return `${https == null ? "http" : "https"}://${authority}:${port ?? ""}`;
 }
 
 function defines(config: ResolvedConfig): string {

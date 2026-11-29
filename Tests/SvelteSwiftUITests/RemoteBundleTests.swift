@@ -84,6 +84,55 @@ struct RemoteBundleTests {
         #expect(message.hasSuffix(" Check that the dev server is running, with npm run dev, then tap Reload."))
     }
 
+    private func bundle(_ text: String, server: String?) throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let source = folder.appending(path: "app.js")
+        try script(text).write(to: source, atomically: true, encoding: .utf8)
+        if let server {
+            try #"{"url":"\#(server)"}"#.write(to: folder.appending(path: "dev-server.json"), atomically: true, encoding: .utf8)
+        }
+        return source
+    }
+
+    @Test func loadsFromTheDevServerListedBesideTheBundle() async throws {
+        let server = try TestServer()
+        let port = try await server.start()
+        defer { server.stop() }
+        server.serve(script("served"), at: "/app.js")
+        let runtime = SvelteRuntime(source: try bundle("bundled", server: "http://127.0.0.1:\(port)/app.js"), reloadsOnChange: true)
+        runtime.start()
+        try await eventually { text(runtime) == "served" }
+        server.serve(script("changed"), at: "/app.js")
+        try await eventually { text(runtime) == "changed" }
+        #expect(runtime.diagnostics.isEmpty)
+    }
+
+    @Test func runsTheBundleUntilTheListedDevServerAnswers() async throws {
+        let server = try TestServer()
+        let port = try await server.start()
+        defer { server.stop() }
+        let address = "http://127.0.0.1:\(port)/app.js"
+        let runtime = SvelteRuntime(source: try bundle("bundled", server: address), reloadsOnChange: true)
+        runtime.start()
+        try await eventually { text(runtime) == "bundled" }
+        #expect(runtime.error == nil)
+        #expect(
+            runtime.diagnostics.map(\.message) == [
+                "Couldn't load the JavaScript from the dev server at \(address), so the app is running the copy bundled into it. Start the server with npm run serve, and the app switches to it."
+            ])
+        server.serve(script("served"), at: "/app.js")
+        try await eventually { text(runtime) == "served" }
+        try await eventually { runtime.diagnostics.isEmpty }
+    }
+
+    @Test func ignoresTheListedDevServerWithoutReloadsOnChange() async throws {
+        let runtime = SvelteRuntime(source: try bundle("bundled", server: "http://127.0.0.1:9/app.js"))
+        runtime.start()
+        try await eventually { text(runtime) == "bundled" }
+        #expect(runtime.diagnostics.isEmpty)
+    }
+
     @Test func previewsLoadFromTheDevServerOrABundle() {
         #expect(SvelteView.PreviewSource.devServer().url.absoluteString == "http://localhost:5173/app.js")
         #expect(SvelteView.PreviewSource.devServer(port: 5180, file: "main.js").url.absoluteString == "http://localhost:5180/main.js")

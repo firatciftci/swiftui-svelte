@@ -2,7 +2,7 @@
 
 ## Reloading as you work
 
-While you work, run Vite's dev server with `vite` (the template's `npm run dev`) and point a Debug build at the bundle it writes, so you don't rebuild in Xcode after each change. In the simulator, point `SvelteView` at the `app.js` in your source tree and pass `reloadsOnChange: true`. On a device, run `vite --host` and point `SvelteView` at the dev server. [Getting started](getting-started.md#2-show-it-in-the-ios-app) shows both setups.
+While you work, run Vite's dev server with `vite` (the template's `npm run dev`) and point a Debug build at the bundle it writes, so you don't rebuild in Xcode after each change. In the simulator, point `SvelteView` at the `app.js` in your source tree and pass `reloadsOnChange: true`. On a device, start `vite --host` before you build, and a Debug build loads from the dev server. [Getting started](getting-started.md#2-show-it-in-the-ios-app) shows both setups.
 
 When you save a component, the dev server swaps it in place. The component renders again with the new code, and the components around it keep their state, so a `$state` counter on the parent screen keeps its value and the navigation stack stays where it was. The component you edited starts its own state over, because Svelte mounts it again. A change that can't be swapped reloads the whole bundle instead, and state that isn't saved starts from its initial value. That happens for an edit to the entry file, to a TypeScript module that no component accepts, or to the Tailwind CSS file. Keep state that should survive a reload in `restorable`, which [Device environment](environment.md) describes.
 

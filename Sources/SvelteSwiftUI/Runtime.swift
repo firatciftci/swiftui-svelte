@@ -55,6 +55,8 @@ public final class SvelteRuntime {
     @ObservationIgnored private var settlements: [Int: CheckedContinuation<Void, Never>] = [:]
     @ObservationIgnored private var environment = HostEnvironment.current
     @ObservationIgnored private let source: URL
+    @ObservationIgnored private let devServer: URL?
+    @ObservationIgnored private var devServerWarning: String?
     @ObservationIgnored private(set) var modules: [String: NativeModule] = [:]
     @ObservationIgnored private(set) var components: [String: NativeComponent] = [:]
     @ObservationIgnored var calls: [Int: Task<Void, Never>] = [:]
@@ -80,6 +82,7 @@ public final class SvelteRuntime {
         Self.created += 1
         self.source = source
         self.reloadsOnChange = reloadsOnChange
+        devServer = reloadsOnChange ? Self.devServer(beside: source) : nil
         self.onError = onError
         for module in BuiltInModules.all { self.modules[module.name] = module }
         for module in modules {
@@ -162,7 +165,7 @@ public final class SvelteRuntime {
         #endif
         loadSource()
         guard reloadsOnChange else { return }
-        let source = source
+        let source = devServer ?? source
         let initial = loadedVersion
         watcher = Task.detached { [weak self] in
             var seen = initial
@@ -521,20 +524,37 @@ extension SvelteRuntime {
     private func loadSource() {
         download?.cancel()
         download = nil
-        guard !source.isFileURL else {
-            load(nil)
+        guard let remote = devServer ?? (source.isFileURL ? nil : source) else {
+            load(nil, from: source)
             return
         }
-        let source = source
+        let fallsBack = devServer != nil
         download = Task {
-            let result = await BundleLoader.download(source)
+            let result = await BundleLoader.download(remote)
             guard !Task.isCancelled else { return }
             download = nil
-            load(result)
+            if fallsBack, case .failure = result {
+                devServerWarning =
+                    "Couldn't load the JavaScript from the dev server at \(remote.absoluteString), so the app is running the copy bundled into it. Start the server with npm run serve, and the app switches to it."
+                load(nil, from: source)
+            } else {
+                devServerWarning = nil
+                load(result, from: remote)
+            }
         }
     }
 
-    private func load(_ downloaded: Result<BundleLoader.Bundle, BundleLoader.Failure>?) {
+    private static func devServer(beside source: URL) -> URL? {
+        guard source.isFileURL,
+            let data = try? Data(contentsOf: source.deletingLastPathComponent().appending(path: "dev-server.json")),
+            let listing = try? JSONDecoder().decode([String: String].self, from: data),
+            let url = listing["url"].flatMap(URL.init(string:)),
+            url.scheme == "http" || url.scheme == "https"
+        else { return nil }
+        return url
+    }
+
+    private func load(_ downloaded: Result<BundleLoader.Bundle, BundleLoader.Failure>?, from loaded: URL) {
         generation += 1
         cancelNativeCalls()
         isLoaded = false
@@ -557,10 +577,9 @@ extension SvelteRuntime {
         error = nil
         let mounts = self.mounts.keys.sorted().map { arguments(for: $0).map(ScriptArgument.json) }
         let environment = Self.json(environment)
-        let source = source
         let generation = generation
         engine.async {
-            $0.load(source, downloaded: downloaded, environment: environment, mounts: mounts, generation: generation)
+            $0.load(loaded, downloaded: downloaded, environment: environment, mounts: mounts, generation: generation)
         }
     }
 }
@@ -599,6 +618,7 @@ extension SvelteRuntime {
 
     private func reportConfiguration() {
         for warning in configurationWarnings { store.diagnostics.report(warning) }
+        if let devServerWarning { store.diagnostics.report(devServerWarning) }
     }
 
     private func show(_ diagnostic: Diagnostic, from generation: Int) {

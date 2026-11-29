@@ -19,7 +19,7 @@ const config: KnipConfig = {
       ignore: ["example/src/paraglide/**"],
       ignoreDependencies: ["typescript-eslint"],
       ignoreBinaries: ["sandbox-exec", "swiftlint", "xcodegen"],
-      ignoreUnresolved: [/^\$app\//],
+      ignoreUnresolved: [/^\$app\//, /\$types$/],
       ignoreFiles: [
         "template/**",
         "changelogithub.config.ts",

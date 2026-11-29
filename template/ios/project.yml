@@ -30,11 +30,11 @@ targets:
         basedOnDependencyAnalysis: false
         script: /bin/sh "$SRCROOT/bundle-javascript.sh"
     postBuildScripts:
-      - name: Leave the source map out of Release builds
+      - name: Leave the source map and the dev server address out of Release builds
         basedOnDependencyAnalysis: false
         script: |
           if [ "$CONFIGURATION" = "Release" ]; then
-            rm -f "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/JavaScript/"*.map
+            rm -f "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/JavaScript/"*.map "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/JavaScript/dev-server.json"
           fi
     info:
       path: __APP_NAME__/Info.plist

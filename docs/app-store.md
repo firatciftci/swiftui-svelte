@@ -32,7 +32,7 @@ The template's Info.plist sets `NSAllowsLocalNetworking` and `NSLocalNetworkUsag
 - Errors don't show the overlay. They print to the console with positions in `app.js`, and the app keeps the last screen that rendered. Use `<svelte:boundary>` to show your own fallback, and use `onError` on `SvelteView` to send errors to your crash reporter.
 - The checks for misspelled elements and attributes are left out of the bundle.
 
-The template's **Leave the source map out of Release builds** phase removes `app.js.map` from the app, so Release builds don't carry it, and Debug builds keep it for the error overlay. If you set up the Xcode project yourself, add the same phase or leave the map out of the Release target. Keep the `app.js.map` from each build you release, so you can look up the positions in its errors in your source later.
+The template's **Leave the source map and the dev server address out of Release builds** phase removes `app.js.map` and `dev-server.json` from the app, so Release builds don't carry them, and Debug builds keep the map for the error overlay. If you set up the Xcode project yourself, add the same phase or leave both files out of the Release target. Keep the `app.js.map` from each build you release, so you can look up where its errors point in your source later.
 
 ## Test on a device before you submit
 

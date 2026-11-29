@@ -1,8 +1,8 @@
 import type { IncomingMessage } from "node:http";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { get } from "node:http";
-import { tmpdir } from "node:os";
+import { networkInterfaces, tmpdir } from "node:os";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { compile, VERSION } from "svelte/compiler";
@@ -314,6 +314,59 @@ describe("the Vite plugin", () => {
     } finally {
       await server.close();
     }
+  }, 60_000);
+});
+
+async function serveOn(outDir: string, host: string) {
+  const server = await createServer({
+    configFile: false,
+    logLevel: "silent",
+    plugins: [
+      svelte(),
+      swiftui({ entry: "test/size/main.ts", outFile: `${outDir}/app.js` }),
+    ],
+    resolve: {
+      alias: { "swiftui-svelte": path.resolve(import.meta.dirname, "../src") },
+    },
+    server: { host, port: 0, hmr: false },
+  });
+  await server.listen();
+  return server;
+}
+
+describe("the dev server listing", () => {
+  it("writes the network address beside the bundle, and removes it when the server closes", async () => {
+    const lan = Object.values(networkInterfaces())
+      .flat()
+      .find((address) => address?.family === "IPv4" && !address.internal);
+    const outDir = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-"));
+    const listing = path.join(outDir, "dev-server.json");
+    writeFileSync(listing, '{"url":"http://10.0.0.9:5173/app.js"}\n');
+    const local = await serveOn(outDir, "127.0.0.1");
+    expect(existsSync(listing)).toBe(false);
+    await local.close();
+    const server = await serveOn(outDir, "0.0.0.0");
+    try {
+      if (lan == null) {
+        expect(existsSync(listing)).toBe(false);
+        return;
+      }
+      const address = server.httpServer?.address();
+      const port = typeof address === "object" ? address?.port : null;
+      const { url } = JSON.parse(readFileSync(listing, "utf8")) as {
+        url: string;
+      };
+      expect(url).toMatch(
+        new RegExp(
+          String.raw`^http://\d+\.\d+\.\d+\.\d+:${String(port)}/app\.js$`,
+        ),
+      );
+      const bundle = await served(url);
+      expect(bundle.type).toBe("text/javascript");
+    } finally {
+      await server.close();
+    }
+    expect(existsSync(listing)).toBe(false);
   }, 60_000);
 });
 

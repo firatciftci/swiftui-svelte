@@ -1,10 +1,13 @@
 import type { Logger, Plugin } from "vite";
 import {
   existsSync,
+  mkdirSync,
   readdirSync,
   readFileSync,
   realpathSync,
+  rmSync,
   statSync,
+  writeFileSync,
 } from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -14,6 +17,7 @@ import {
   createNativeChannel,
   nativeEnvironment,
   nativeEnvironmentOptions,
+  networkHost,
   serveNative,
   sharedModulesPlugin,
 } from "./native-environment.ts";
@@ -215,6 +219,42 @@ export function swiftui({
     async configureServer(server) {
       if (isTest) return;
       const file = path.resolve(root, outFile);
+      const listing = path.join(path.dirname(file), "dev-server.json");
+      const forget = (): void => {
+        rmSync(listing, { force: true });
+      };
+      const signals = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+      const handlers = signals.map((signal) => {
+        const handler = (): void => {
+          forget();
+          if (process.listenerCount(signal) === 0)
+            process.kill(process.pid, signal);
+        };
+        return { signal, handler };
+      });
+      forget();
+      server.httpServer?.once("listening", () => {
+        const address = server.httpServer?.address();
+        if (address == null || typeof address === "string") return;
+        const host = networkHost(server.config.server.host);
+        if (host == null) return;
+        const scheme = server.config.server.https == null ? "http" : "https";
+        const authority = host.includes(":") ? `[${host}]` : host;
+        mkdirSync(path.dirname(listing), { recursive: true });
+        writeFileSync(
+          listing,
+          `${JSON.stringify({ url: `${scheme}://${authority}:${String(address.port)}/${name}` })}\n`,
+        );
+        process.once("exit", forget);
+        for (const { signal, handler } of handlers)
+          process.once(signal, handler);
+      });
+      server.httpServer?.once("close", () => {
+        forget();
+        process.off("exit", forget);
+        for (const { signal, handler } of handlers)
+          process.off(signal, handler);
+      });
       const files = new Map([
         [`/${name}`, file],
         [`/${name}.map`, `${file}.map`],
