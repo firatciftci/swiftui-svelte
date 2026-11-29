@@ -14,6 +14,7 @@ import { createRequire } from "node:module";
 import { networkInterfaces } from "node:os";
 import path from "node:path";
 import { build, DevEnvironment } from "vite";
+import { routesModuleId } from "./routes.ts";
 
 export const nativeEnvironment = "native";
 const sharedPrefix = "swiftui://";
@@ -293,12 +294,23 @@ ${modules.join("\n")}
 
 export const bootstrapName = "swiftui-svelte:bootstrap";
 
+const routeSlot = path.join(
+  import.meta.dirname,
+  "kit",
+  `route-slot${path.extname(import.meta.filename)}`,
+);
+
 function bootstrapPlugin(code: string): Plugin {
   return {
     name: bootstrapName,
     config: () => ({ build: { lib: { entry: bootstrapId } } }),
-    resolveId: (id) =>
-      id.endsWith(bootstrapId) ? `\0${bootstrapId}` : undefined,
+    resolveId: {
+      order: "pre",
+      handler: (id) => {
+        if (id === routesModuleId) return routeSlot;
+        return id.endsWith(bootstrapId) ? `\0${bootstrapId}` : undefined;
+      },
+    },
     load: (id) => (id === `\0${bootstrapId}` ? code : undefined),
   };
 }

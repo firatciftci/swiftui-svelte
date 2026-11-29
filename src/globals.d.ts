@@ -11,6 +11,9 @@ declare function __nativeRequestFrame(): void;
 declare var __svelteFrame: (time: number) => void;
 declare function __nativeWatchFrames(milliseconds: number): void;
 declare var __nativeRecovered: (() => void) | undefined;
+declare var __swiftuiRoutes:
+  | { table?: import("./kit/types.ts").Definitions; update?: () => void }
+  | undefined;
 declare function __nativeStats(): {
   nodes: number;
   maxFrameGapMs: number;

@@ -204,8 +204,12 @@ export function swiftui({
       id === routesModuleId ? `\0${routesModuleId}` : undefined,
     load(id) {
       if (id !== `\0${routesModuleId}`) return loadLibrary(id);
-      this.addWatchFile(routesWatchPath(source()));
-      return routesModule(root, source());
+      if (this.environment.mode === "build")
+        this.addWatchFile(routesWatchPath(source()));
+      const code = routesModule(root, source());
+      return this.environment.name === nativeEnvironment
+        ? `${code}const slot = (globalThis.__swiftuiRoutes ??= {});\nslot.table = { root, routes, matchers };\nslot.update?.();\n`
+        : code;
     },
     configResolved(config) {
       ({ root, logger } = config);
@@ -292,8 +296,16 @@ export function swiftui({
       const routes = routesWatchPath(source());
       const folders = swiftFolders();
       server.watcher.add([routes, ...folders]);
-      server.watcher.on("all", (_event, file) => {
-        if (file.startsWith(`${routes}${path.sep}`)) syncRoutes(root, source());
+      server.watcher.on("all", (event, file) => {
+        if (file.startsWith(`${routes}${path.sep}`)) {
+          syncRoutes(root, source());
+          const graph = server.environments[nativeEnvironment]?.moduleGraph;
+          const module = graph?.getModuleById(`\0${routesModuleId}`);
+          if (module != null && event !== "change") {
+            graph?.invalidateModule(module);
+            native.channel.reload();
+          }
+        }
         if (
           file.endsWith(".swift") &&
           folders.some((folder) => file.startsWith(`${folder}${path.sep}`))

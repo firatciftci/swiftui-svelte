@@ -144,7 +144,12 @@ export default antfu({
     rules: { "unicorn/no-this-outside-of-class": "off" },
   },
   {
-    files: ["src/hmr.ts", "src/host.ts", "src/renderer.ts"],
+    files: [
+      "src/hmr.ts",
+      "src/host.ts",
+      "src/kit/route-slot.ts",
+      "src/renderer.ts",
+    ],
     rules: { "unicorn/no-global-object-property-assignment": "off" },
   },
   {
@@ -177,7 +182,11 @@ export default antfu({
   { files: ["src/web/events.ts"], rules: { "no-console": "off" } },
   {
     files: ["src/globals.d.ts"],
-    rules: { "no-var": "off", "vars-on-top": "off" },
+    rules: {
+      "no-var": "off",
+      "ts/consistent-type-imports": "off",
+      "vars-on-top": "off",
+    },
   },
   {
     files: [

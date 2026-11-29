@@ -11,6 +11,7 @@ type ModuleContext = Parameters<ESModulesEvaluator["runInlinedModule"]>[0];
 
 const viteClient = "swiftui://vite/client";
 const svelteClient = "swiftui://svelte/internal/client";
+const routesModule = "virtual:swiftui-svelte/routes";
 
 type Source = object;
 type HotRecord = {
@@ -240,6 +241,7 @@ export async function startRunner({
   );
   const replay = deferHostCalls();
   try {
+    await runner.import(routesModule);
     await runner.import(entry);
     isStarted = true;
     replay();
