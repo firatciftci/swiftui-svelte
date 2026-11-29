@@ -185,6 +185,7 @@ private struct SheetOptions: ViewModifier {
             .interactiveDismissDisabled(attributes["dismissible"].map { !$0.isTrue } ?? false)
             .presentationCornerRadius(attributes["cornerradius"]?.number.map { CGFloat($0) })
             .modifier(PresentationBackdrop(value: attributes["presentationbackground"]))
+            .modifier(ZoomDestination(node: node))
     }
 }
 

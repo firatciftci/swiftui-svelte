@@ -4,6 +4,7 @@
   const items = $state([1, 2, 3]);
   let saved = $state(false);
   let shifted = $state(false);
+  let zoomed = $state(false);
   let next = 4;
 </script>
 
@@ -81,6 +82,30 @@
       >
     {/if}
   </vstack>
+  <btn testid="zoom-card" onclick={() => (zoomed = true)}>
+    <hstack
+      spacing={12}
+      padding={16}
+      background="indigo"
+      radius={16}
+      matchedtransitionsource="trip"
+    >
+      <sfsymbol name="airplane" font="title2" color="white" />
+      <txt font="headline" color="white">Zoom into a sheet</txt>
+    </hstack>
+  </btn>
+  {#if zoomed}
+    <sheet
+      navigationtransition={{ zoom: "trip" }}
+      onpresentedchange={() => (zoomed = false)}
+    >
+      <vstack spacing={12} padding>
+        <sfsymbol name="airplane" font="largeTitle" color="indigo" />
+        <txt font="title">Zoomed in</txt>
+        <btn variant="bordered" onclick={() => (zoomed = false)}>Close</btn>
+      </vstack>
+    </sheet>
+  {/if}
   {#if saved}
     <txt
       in={{ move: "top" }}

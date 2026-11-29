@@ -67,6 +67,7 @@ struct Screen: View {
         .navigationTitle(attributes["title"]?.string ?? "")
         .modifier(Subtitle(text: attributes["subtitle"]?.string))
         .navigationBarBackButtonHidden(attributes["backbuttonhidden"]?.isTrue ?? false)
+        .modifier(ZoomDestination(node: node))
         #if os(iOS)
             .navigationBarTitleDisplayMode(Bars.titleDisplayMode(attributes["titledisplaymode"]?.string) ?? .automatic)
             .ifLet(Bars.visibility(attributes["navbarvisibility"])) { $0.toolbar($1, for: .navigationBar) }

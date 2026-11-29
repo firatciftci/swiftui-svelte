@@ -59,16 +59,17 @@ A `NavigationStack`: the root of a navigation hierarchy, where each `screen` aft
 
 A screen in a navigation stack, a tab, or a split view column, with options for its title and bars.
 
-| Attribute          | Type                                 | Description                                                                                          |
-| ------------------ | ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `columnwidth`      | `ColumnWidth`                        | The width of the screen when it's a column of a `navsplitview`, in points, or `{ min, ideal, max }`. |
-| `title`            | `string`                             | The title in the navigation bar.                                                                     |
-| `subtitle`         | `string`                             | A line under the title, shown on iOS 26 and later.                                                   |
-| `titledisplaymode` | `"automatic" \| "inline" \| "large"` | How the title is displayed: `automatic`, `inline`, or `large`.                                       |
-| `backbuttonhidden` | `boolean`                            | Hides the back button.                                                                               |
-| `navbarvisibility` | `BarVisibility`                      | Shows, hides, or automates the navigation bar: `visible`, `hidden`, or `automatic`.                  |
-| `tabbarvisibility` | `BarVisibility`                      | Shows, hides, or automates the tab bar: `visible`, `hidden`, or `automatic`.                         |
-| `navbarbackground` | `ShapeStyle`                         | Fills the navigation bar with a color or a material.                                                 |
+| Attribute              | Type                                 | Description                                                                                                                                                                                                                         |
+| ---------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `columnwidth`          | `ColumnWidth`                        | The width of the screen when it's a column of a `navsplitview`, in points, or `{ min, ideal, max }`.                                                                                                                                |
+| `title`                | `string`                             | The title in the navigation bar.                                                                                                                                                                                                    |
+| `subtitle`             | `string`                             | A line under the title, shown on iOS 26 and later.                                                                                                                                                                                  |
+| `titledisplaymode`     | `"automatic" \| "inline" \| "large"` | How the title is displayed: `automatic`, `inline`, or `large`.                                                                                                                                                                      |
+| `backbuttonhidden`     | `boolean`                            | Hides the back button.                                                                                                                                                                                                              |
+| `navbarvisibility`     | `BarVisibility`                      | Shows, hides, or automates the navigation bar: `visible`, `hidden`, or `automatic`.                                                                                                                                                 |
+| `tabbarvisibility`     | `BarVisibility`                      | Shows, hides, or automates the tab bar: `visible`, `hidden`, or `automatic`.                                                                                                                                                        |
+| `navbarbackground`     | `ShapeStyle`                         | Fills the navigation bar with a color or a material.                                                                                                                                                                                |
+| `navigationtransition` | `NavigationTransition`               | How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition. |
 
 ```svelte
 <navstack>
@@ -336,16 +337,17 @@ This element doesn't take modifiers.
 
 A `.sheet` presented from the nearest screen, tab, or presentation for as long as it's rendered.
 
-| Attribute                | Type                                                          | Description                                                                                                                                                                                                     |
-| ------------------------ | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `detents`                | `Array<Detent>`                                               | The heights the user can drag the presentation to: `medium`, `large`, `{ fraction }` such as `{ fraction: 0.25 }`, or `{ points }` such as `{ points: 300 }`. Defaults to `large`. _iOS-specific._              |
-| `dragindicator`          | `BarVisibility`                                               | Shows the drag handle at the top: `visible`, `hidden`, or `automatic`, or a boolean. _iOS-specific._                                                                                                            |
-| `dismissible`            | `boolean`                                                     | Whether the user can dismiss the presentation by swiping it away. Set it to `false` to keep it open.                                                                                                            |
-| `backgroundinteraction`  | `boolean \| "automatic" \| "enabled" \| "disabled" \| Detent` | Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height.                                                     |
-| `cornerradius`           | `number`                                                      | The corner radius of the presentation in points.                                                                                                                                                                |
-| `presentationbackground` | `ShapeStyle \| "clear" \| { glass?: "regular" \| "clear"; }`  | The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that). _iOS-specific._ |
-| `onpresentedchange`      | `(presented: boolean) => void`                                | Runs with `false` when the user dismisses the presentation, so you can update your state.                                                                                                                       |
-| `bind:presented`         | `boolean`                                                     | Presents the element while the bound value is true, and sets the value to false when the user dismisses it.                                                                                                     |
+| Attribute                | Type                                                          | Description                                                                                                                                                                                                                         |
+| ------------------------ | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `detents`                | `Array<Detent>`                                               | The heights the user can drag the presentation to: `medium`, `large`, `{ fraction }` such as `{ fraction: 0.25 }`, or `{ points }` such as `{ points: 300 }`. Defaults to `large`. _iOS-specific._                                  |
+| `dragindicator`          | `BarVisibility`                                               | Shows the drag handle at the top: `visible`, `hidden`, or `automatic`, or a boolean. _iOS-specific._                                                                                                                                |
+| `dismissible`            | `boolean`                                                     | Whether the user can dismiss the presentation by swiping it away. Set it to `false` to keep it open.                                                                                                                                |
+| `backgroundinteraction`  | `boolean \| "automatic" \| "enabled" \| "disabled" \| Detent` | Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height.                                                                         |
+| `cornerradius`           | `number`                                                      | The corner radius of the presentation in points.                                                                                                                                                                                    |
+| `presentationbackground` | `ShapeStyle \| "clear" \| { glass?: "regular" \| "clear"; }`  | The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that). _iOS-specific._                     |
+| `onpresentedchange`      | `(presented: boolean) => void`                                | Runs with `false` when the user dismisses the presentation, so you can update your state.                                                                                                                                           |
+| `bind:presented`         | `boolean`                                                     | Presents the element while the bound value is true, and sets the value to false when the user dismisses it.                                                                                                                         |
+| `navigationtransition`   | `NavigationTransition`                                        | How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition. |
 
 ```svelte
 <script lang="ts">
@@ -373,12 +375,13 @@ A `.sheet` presented from the nearest screen, tab, or presentation for as long a
 
 A `.fullScreenCover` presented for as long as it's rendered.
 
-| Attribute                | Type                                            | Description                                                                                                                                        |
-| ------------------------ | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `presentationbackground` | `PresentationOptions["presentationbackground"]` | The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background. _iOS-specific._ |
-| `dismissible`            | `boolean`                                       | Whether the user can dismiss the cover.                                                                                                            |
-| `onpresentedchange`      | `(presented: boolean) => void`                  | Runs with `false` when the cover is dismissed, so you can update your state.                                                                       |
-| `bind:presented`         | `boolean`                                       | Presents the element while the bound value is true, and sets the value to false when the user dismisses it.                                        |
+| Attribute                | Type                                            | Description                                                                                                                                                                                                                         |
+| ------------------------ | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `presentationbackground` | `PresentationOptions["presentationbackground"]` | The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background. _iOS-specific._                                                                                  |
+| `dismissible`            | `boolean`                                       | Whether the user can dismiss the cover.                                                                                                                                                                                             |
+| `navigationtransition`   | `NavigationTransition`                          | How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition. |
+| `onpresentedchange`      | `(presented: boolean) => void`                  | Runs with `false` when the cover is dismissed, so you can update your state.                                                                                                                                                        |
+| `bind:presented`         | `boolean`                                       | Presents the element while the bound value is true, and sets the value to false when the user dismisses it.                                                                                                                         |
 
 ```svelte
 <script lang="ts">
@@ -3769,16 +3772,17 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ### Animation and transitions
 
-| Attribute            | Type               | Description                                                                                                                                                                                                                            |
-| -------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `animated`           | `boolean`          | Animates the element's children as they're added, removed, or reordered, using the curve from `animation`.                                                                                                                             |
-| `animation`          | `AnimationOptions` | The animation curve for `animated` and `transition`: a curve name, or an object with `type`, `duration`, `delay`, `bounce`, `speed`, `repeat`, and `autoreverses`. `true` uses the default curve, and `false` turns the animation off. |
-| `disablesanimations` | `boolean`          | Turns off animations for the element and everything inside it, so its changes happen at once.                                                                                                                                          |
-| `namespace`          | `boolean`          | Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other.                                                            |
-| `matchedid`          | `string`           | Matches this element with the element that has the same `matchedid` in the same namespace, so the two animate between their positions when one replaces the other.                                                                     |
-| `transition`         | `Transition`       | The transition that plays when the element is added and removed: a part such as `scale`, or an array of parts that play together, such as `[{ move: "top" }, "opacity"]`.                                                              |
-| `in`                 | `Transition`       | The transition that plays only when the element is added.                                                                                                                                                                              |
-| `out`                | `Transition`       | The transition that plays only when the element is removed.                                                                                                                                                                            |
+| Attribute                 | Type               | Description                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `animated`                | `boolean`          | Animates the element's children as they're added, removed, or reordered, using the curve from `animation`.                                                                                                                                                                                                                                                                              |
+| `animation`               | `AnimationOptions` | The animation curve for `animated` and `transition`: a curve name, or an object with `type`, `duration`, `delay`, `bounce`, `speed`, `repeat`, and `autoreverses`. `true` uses the default curve, and `false` turns the animation off.                                                                                                                                                  |
+| `disablesanimations`      | `boolean`          | Turns off animations for the element and everything inside it, so its changes happen at once.                                                                                                                                                                                                                                                                                           |
+| `namespace`               | `boolean`          | Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other.                                                                                                                                                                                                             |
+| `matchedid`               | `string`           | Matches this element with the element that has the same `matchedid` in the same namespace, so the two animate between their positions when one replaces the other.                                                                                                                                                                                                                      |
+| `matchedtransitionsource` | `string \| number` | Marks this element as the source of a zoom transition, like SwiftUI's `matchedTransitionSource`. A `screen`, `sheet`, or `fullscreencover` with `navigationtransition={{ zoom }}` set to the same ID zooms out of this element when it appears, and back into it when it goes away. The zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID. |
+| `transition`              | `Transition`       | The transition that plays when the element is added and removed: a part such as `scale`, or an array of parts that play together, such as `[{ move: "top" }, "opacity"]`.                                                                                                                                                                                                               |
+| `in`                      | `Transition`       | The transition that plays only when the element is added.                                                                                                                                                                                                                                                                                                                               |
+| `out`                     | `Transition`       | The transition that plays only when the element is removed.                                                                                                                                                                                                                                                                                                                             |
 
 ```svelte
 <script lang="ts">
@@ -3787,6 +3791,7 @@ Every element takes these attributes, except the few whose entries say they don'
   const items = $state([1, 2, 3]);
   let saved = $state(false);
   let shifted = $state(false);
+  let zoomed = $state(false);
   let next = 4;
 </script>
 
@@ -3864,6 +3869,30 @@ Every element takes these attributes, except the few whose entries say they don'
       >
     {/if}
   </vstack>
+  <btn testid="zoom-card" onclick={() => (zoomed = true)}>
+    <hstack
+      spacing={12}
+      padding={16}
+      background="indigo"
+      radius={16}
+      matchedtransitionsource="trip"
+    >
+      <sfsymbol name="airplane" font="title2" color="white" />
+      <txt font="headline" color="white">Zoom into a sheet</txt>
+    </hstack>
+  </btn>
+  {#if zoomed}
+    <sheet
+      navigationtransition={{ zoom: "trip" }}
+      onpresentedchange={() => (zoomed = false)}
+    >
+      <vstack spacing={12} padding>
+        <sfsymbol name="airplane" font="largeTitle" color="indigo" />
+        <txt font="title">Zoomed in</txt>
+        <btn variant="bordered" onclick={() => (zoomed = false)}>Close</btn>
+      </vstack>
+    </sheet>
+  {/if}
   {#if saved}
     <txt
       in={{ move: "top" }}
@@ -5107,6 +5136,15 @@ type NamedColor =
   | "black"
   | "clear"
   | "transparent";
+```
+
+### `NavigationTransition`
+
+```ts
+type NavigationTransition = {
+  /** The `matchedtransitionsource` ID of the element to zoom from. */
+  zoom: string | number;
+};
 ```
 
 ### `NumberFormat`

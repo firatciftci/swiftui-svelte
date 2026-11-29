@@ -41,7 +41,8 @@
         "preferredcolorscheme": "\"dark\"", "scrolldismisseskeyboard": "\"immediately\"", "sensoryfeedback": "\"success\"",
         "disabled": "true", "hidden": "true", "ignoressafearea": "true", "hittestable": "false", "animated": "true",
         "animation": "\"spring\"", "disablesanimations": "true", "visibilitythreshold": "0.5", "container": "true",
-        "namespace": "\"ns\"", "matchedid": "\"m\"", "transition": "\"opacity\"", "in": "\"scale\"", "out": "\"slide\"",
+        "namespace": "\"ns\"", "matchedid": "\"m\"", "matchedtransitionsource": "\"card\"", "transition": "\"opacity\"", "in": "\"scale\"",
+        "out": "\"slide\"",
         "zindex": "1", "deletedisabled": "true", "movedisabled": "true", "rowbackground": "\"red\"", "rowinsets": "4",
         "rowseparator": "\"hidden\"", "rowseparatortint": "\"red\"", "tag": "1",
     ]

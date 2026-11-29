@@ -407,6 +407,10 @@ export type AnimationOptions =
 type ButtonFeedback = Omit<Modifiers, "pressed" | "hovered">;
 type ContainerAxes = "horizontal" | "vertical" | "both";
 type ScrollRange = [number, number] | [number, number, number];
+type NavigationTransition = {
+  /** The `matchedtransitionsource` ID of the element to zoom from. */
+  zoom: string | number;
+};
 type LayerAlignment =
   | "center"
   | "top"
@@ -1130,6 +1134,8 @@ type Modifiers = {
   namespace?: boolean;
   /** Matches this element with the element that has the same `matchedid` in the same namespace, so the two animate between their positions when one replaces the other. */
   matchedid?: string;
+  /** Marks this element as the source of a zoom transition, like SwiftUI's `matchedTransitionSource`. A `screen`, `sheet`, or `fullscreencover` with `navigationtransition={{ zoom }}` set to the same ID zooms out of this element when it appears, and back into it when it goes away. The zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID. */
+  matchedtransitionsource?: string | number;
   /** Runs when the element scrolls into or out of view in its `scrollview` or `list`, with `visible`. */
   onscrollvisibility?: (event: { visible: boolean }) => void;
   /** The share of the element that must be on screen to count as visible, from 0 to 1. Defaults to 0, which counts any part of the element. */
@@ -1255,15 +1261,23 @@ export interface NativeElements {
     tabbarvisibility?: BarVisibility;
     /** Fills the navigation bar with a color or a material. */
     navbarbackground?: ShapeStyle;
+    /** How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition. */
+    navigationtransition?: NavigationTransition;
   };
   /** A `.sheet` presented from the nearest screen, tab, or presentation for as long as it's rendered. */
-  sheet: Modifiers & PresentationOptions;
+  sheet: Modifiers &
+    PresentationOptions & {
+      /** How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition. */
+      navigationtransition?: NavigationTransition;
+    };
   /** A `.fullScreenCover` presented for as long as it's rendered. */
   fullscreencover: Modifiers & {
     /** The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background. @platform ios */
     presentationbackground?: PresentationOptions["presentationbackground"];
     /** Whether the user can dismiss the cover. */
     dismissible?: boolean;
+    /** How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition. */
+    navigationtransition?: NavigationTransition;
     /** Runs with `false` when the cover is dismissed, so you can update your state. */
     onpresentedchange?: (presented: boolean) => void;
     /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */

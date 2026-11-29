@@ -77,7 +77,9 @@ enum NodeShape {
         if modifiers.contains(.gestures) { view = view.applying(GestureHandlers(node: node)) }
         if modifiers.contains(.pointer) { view = view.applying(PointerEvents(node: node)) }
         if modifiers.contains(.scrolling) { view = view.applying(ScrollVisibility(node: node)) }
-        if modifiers.contains(.shared) { view = view.applying(SharedNamespace(node: node)).applying(MatchedGeometry(node: node)) }
+        if modifiers.contains(.shared) {
+            view = view.applying(SharedNamespace(node: node)).applying(MatchedGeometry(node: node)).applying(TransitionSource(node: node))
+        }
         if modifiers.contains(.measured) { view = view.applying(Measured(node: node)) }
         if modifiers.contains(.resizing) { view = view.applying(Resizing(node: node)) }
         if modifiers.contains(.localized) { view = view.applying(Localized(attributes: attributes)) }

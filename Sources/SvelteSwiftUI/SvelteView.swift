@@ -124,6 +124,7 @@ private struct MountedView: View {
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.displayScale) private var displayScale
+    @Namespace private var transitions
     #if os(iOS) || os(visionOS)
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -142,6 +143,7 @@ private struct MountedView: View {
             switch phase {
             case let .mounted(root):
                 NodeView(node: root)
+                    .environment(\.transitionNamespace, transitions)
                     .ifLet(Self.appLanguage) { $0.typesettingLanguage($1) }
                     .onAppear { Diagnostics.signposter.emitEvent("Show component", "\(component, privacy: .public)") }
             case .incompatible:

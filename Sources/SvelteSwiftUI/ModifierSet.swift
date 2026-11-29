@@ -76,7 +76,7 @@ struct ModifierSet: OptionSet, Hashable {
             .scrolling: ["visibilitythreshold"],
             .scrollEffects: ["scrolltransition", "parallax"],
             .resizing: ["container"],
-            .shared: ["namespace", "matchedid"],
+            .shared: ["namespace", "matchedid", "matchedtransitionsource"],
             .rowTraits: [
                 "transition", "in", "out", "zindex", "deletedisabled", "movedisabled", "rowbackground", "rowinsets", "rowseparator",
                 "rowseparatortint", "tag",
