@@ -98,6 +98,21 @@ describe("the element schema and the Swift host", () => {
     expect(checks).toContain('name == "value" && node.name == "colorpicker"');
   });
 
+  it("tells Swift about every event that turns on a ModifierSet group", () => {
+    const renderer = readFileSync(
+      path.resolve(import.meta.dirname, "../src/renderer.ts"),
+      "utf8",
+    );
+    const list = renderer.slice(
+      renderer.indexOf("const observedEvents"),
+      renderer.indexOf("]);", renderer.indexOf("const observedEvents")),
+    );
+    const observed = new Set(captures(list, /"([a-z\d]+)"/g));
+    expect([...groupedEvents].filter((name) => !observed.has(name))).toEqual(
+      [],
+    );
+  });
+
   it("groups only typed modifiers", () => {
     const unknown: Array<string> = [];
     for (const name of groupedAttributes)

@@ -267,7 +267,7 @@ The names follow a few rules, so you can often guess one you haven't looked up:
 
 | Element                                                                           | Binds                                   |
 | --------------------------------------------------------------------------------- | --------------------------------------- |
-| `textfield`, `securefield`, `texteditor`                                          | `value`, `focused`                      |
+| `textfield`, `securefield`, `texteditor`                                          | `value`                                 |
 | `toggle`                                                                          | `checked`                               |
 | `picker`, `slider`, `stepper`, `datepicker`, `multidatepicker`, `colorpicker`     | `value`                                 |
 | `disclosuregroup`                                                                 | `expanded`                              |
@@ -277,6 +277,8 @@ The names follow a few rules, so you can often guess one you haven't looked up:
 | `navsplitview`                                                                    | `visibility`, `compactcolumn`           |
 | `searchable`                                                                      | `value`, `presented`, `tokens`, `scope` |
 | `sheet`, `fullscreencover`, `popover`, `inspector`, `alert`, `confirmationdialog` | `presented`                             |
+
+Fields, and any element with `focusable`, can also bind `focused`.
 
 A binding on any other attribute fails the build, with a message that lists what the element can bind. The binding updates your state before the element's own handlers run, so an `oninput` next to `bind:value` already sees the new text. To change a value on its way in, use a function binding: `bind:value={() => name, (value) => (name = value.slice(0, 12))}` limits a field to 12 characters, and the field shows the shortened text. With `bind:presented`, a presentation, from `sheet` to `confirmationdialog`, is shown while the value is true, and the value becomes false when the user dismisses it.
 
@@ -313,7 +315,7 @@ Calls made before the element reaches SwiftUI wait for it, so you can call `focu
 
 `scrolldisabled` stops a `scrollview` or `list` from scrolling and keeps its content in place. `onscrollphase` reports what the scroll is doing, and `onscrollvisibility` reports when an element enters or leaves the visible part of its scroll view, so you can load more rows as they come into view. Set `visibilitythreshold` to require a larger part of the element to be on screen before it counts as visible.
 
-For declarative focus, `textfield`, `securefield`, and `texteditor` take a `focused` attribute and fire `onfocus` and `onblur`. `bind:focused` keeps focus in your state in both directions:
+For declarative focus, `textfield`, `securefield`, and `texteditor` take a `focused` attribute and fire `onfocus` and `onblur`. Other elements do the same once they have `focusable`. They can then take focus from a hardware keyboard. `bind:focused` keeps your state and the focus in sync in both directions:
 
 ```svelte
 <script lang="ts">
@@ -328,6 +330,31 @@ For declarative focus, `textfield`, `securefield`, and `texteditor` take a `focu
 ```
 
 Pressing Return in a text field ends editing, as usual in SwiftUI. To keep the keyboard up for the next entry, call `focus()` in `onsubmit`.
+
+## Hardware keyboards
+
+On an iPad with a keyboard attached, or an iPhone with one connected, people expect shortcuts and arrow keys to work. Give a `btn` a `shortcut`, such as `cmd+s`, `cmd+shift+n`, or `escape`, and pressing the key triggers the button wherever focus is. `shortcut="default"` makes the button the one that Return presses, and `shortcut="cancel"` makes it the one that Escape presses. Holding Command on iPad lists the shortcuts of the buttons in menus and toolbars.
+
+`onkeypress` runs when the user presses a key while the element, or an element inside it, has focus. It receives `{ key, characters, modifiers, phase }`, where `key` is a name such as `left`, `return`, or `escape`, or the character on the key. `keys` lists the keys the element handles. The element handles those keys, and every other key passes on to the elements around it. Without `keys`, the handler sees every key and still passes each one on. A field has focus while the user types in it. Any other element needs `focusable`, and `focused` or `ref().focus()` to give it focus:
+
+```svelte
+<script lang="ts">
+  let position = $state(0);
+  let active = $state(false);
+</script>
+
+<hstack
+  focusable
+  bind:focused={active}
+  keys={["left", "right"]}
+  onkeypress={(press) => (position += press.key === "right" ? 1 : -1)}
+>
+  <txt>Position {position}</txt>
+</hstack>
+<btn onclick={() => (active = true)}>Use the arrow keys</btn>
+```
+
+`onsubmit` on a container runs when the user presses Return in any text field inside it, so a form can save once for all of its fields. `submitscope` keeps the Return key in the fields inside an element from reaching the `onsubmit` of the elements around it, such as a search field inside a form.
 
 ## Transitions and animation
 

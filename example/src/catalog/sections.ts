@@ -274,6 +274,21 @@ export const modifierGroups: Array<{
     modifiers: ["gesture"],
   },
   {
+    name: "keyboard",
+    title: "Hardware keyboards",
+    modifiers: [
+      "focusable",
+      "focused",
+      "bind:focused",
+      "onfocus",
+      "onblur",
+      "onkeypress",
+      "keys",
+      "onsubmit",
+      "submitscope",
+    ],
+  },
+  {
     name: "lifecycle",
     title: "Appearing, tasks, and size",
     modifiers: ["onappear", "ondisappear", "ontask", "taskid", "onresize"],

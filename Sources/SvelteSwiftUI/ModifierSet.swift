@@ -35,6 +35,7 @@ struct ModifierSet: OptionSet, Hashable {
     static let scrollEffects = Self(rawValue: 1 << 31)
     static let sequenced = Self(rawValue: 1 << 32)
     static let aligned = Self(rawValue: 1 << 33)
+    static let keyboard = Self(rawValue: 1 << 34)
     static let traits: Self = [.gridCell, .rowTraits, .aligned]
 
     static let byValue: [String: Self] = [
@@ -72,6 +73,7 @@ struct ModifierSet: OptionSet, Hashable {
             ],
             .lifecycle: ["taskid"],
             .gestures: ["dragdistance", "gesture", "tapcount", "longpressduration"],
+            .keyboard: ["focusable", "focused", "keys", "submitscope"],
             .gridCell: ["cellanchor", "colspan", "columnalignment"],
             .localized: ["dir", "lang"],
             .preferences: [
@@ -105,6 +107,7 @@ struct ModifierSet: OptionSet, Hashable {
         "appear": .lifecycle, "disappear": .lifecycle, "task": .lifecycle,
         "longpress": .gestures, "tap": .gestures, "drag": .gestures, "magnify": .gestures, "rotate": .gestures,
         "hover": .pointer,
+        "keypress": .keyboard, "submit": .keyboard, "focus": .keyboard, "blur": .keyboard,
         "scrollvisibility": .scrolling,
         "resize": .resizing,
     ]

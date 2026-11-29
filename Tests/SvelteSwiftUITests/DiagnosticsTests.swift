@@ -129,6 +129,10 @@ struct DiagnosticsTests {
                 attr(2, "alignmentguide", { id: "top", at: "leading" });
                 attr(2, "gesture", { priority: "high", sequence: ["longpress", "drag"] });
                 attr(2, "gesture", { priority: "urgent" });
+                attr(2, "keys", ["left", "pageup"]);
+                attr(2, "keys", ["sideways"]);
+                attr(2, "shortcut", "cmd+shift+s");
+                attr(2, "shortcut", "cmd+save");
                 """)
         let expected = [
             Diagnostic(
@@ -155,6 +159,16 @@ struct DiagnosticsTests {
                 element: "txt", attribute: "gesture", value: #"{"priority":"urgent"}"#,
                 message:
                     #"<txt> gesture="{"priority":"urgent"}" isn't a gesture rule, so the element's gestures keep their defaults. Give it { priority, sequence }, where priority is normal, high, or simultaneous, and sequence is ["longpress", "drag"]."#
+            ),
+            Diagnostic(
+                element: "txt", attribute: "keys", value: #"["sideways"]"#,
+                message:
+                    #"<txt> keys="["sideways"]" isn't a list of keys, so onkeypress receives every key and handles none of them. Give it an array of key names, such as ["left", "right"], where each is one character or a name such as return, escape, left, or pageup."#
+            ),
+            Diagnostic(
+                element: "txt", attribute: "shortcut", value: "cmd+save",
+                message:
+                    #"<txt> shortcut="cmd+save" isn't a keyboard shortcut, so the button has none. Give it modifiers and a key joined with +, such as cmd+s or cmd+shift+n, where the modifiers are cmd, shift, option, and ctrl, and the key is one character or a name such as return, escape, left, or pageup. Or use default or cancel."#
             ),
         ]
         try await eventually { runtime.diagnostics == expected }

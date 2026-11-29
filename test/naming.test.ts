@@ -5,6 +5,7 @@ import {
   elements,
   elementValues,
   modifiers,
+  sharedBindings,
 } from "swiftui-svelte/known";
 import { load } from "../scripts/elements.ts";
 
@@ -167,7 +168,11 @@ const checks = {
   },
   pair: (): Array<string> => {
     const found: Array<string> = [];
-    for (const [element, table] of Object.entries(bindings))
+    const tables = [
+      ...Object.entries(bindings),
+      ["modifiers", sharedBindings],
+    ] as const;
+    for (const [element, table] of tables)
       for (const [attribute, events] of Object.entries(table))
         if (
           !formControls.has(attribute) &&

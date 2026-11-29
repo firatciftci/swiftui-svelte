@@ -19,7 +19,7 @@ import {
   isMarkup,
   warnOnce,
 } from "./dev.ts";
-import { bindings } from "./known.ts";
+import { bindings, sharedBindings } from "./known.ts";
 import { textContainers } from "./markup.ts";
 import { opcodes, protocol, version } from "./protocol.ts";
 import { attributesOf, resolveWith } from "./tailwind/runtime.ts";
@@ -583,10 +583,13 @@ const observedEvents = new Set([
   "a11yescape",
   "a11ymagictap",
   "appear",
+  "blur",
   "delete",
   "disappear",
   "drag",
+  "focus",
   "hover",
+  "keypress",
   "longpress",
   "magnify",
   "move",
@@ -598,6 +601,7 @@ const observedEvents = new Set([
   "scrollphase",
   "scrollvisibility",
   "selectionchange",
+  "submit",
   "tap",
   "task",
 ]);
@@ -661,7 +665,8 @@ export function bind(
 ): (node: unknown) => () => void {
   return (element) => {
     if (!isElement(element)) return () => {};
-    const events = bindings[element.name]?.[attribute] ?? {};
+    const events =
+      bindings[element.name]?.[attribute] ?? sharedBindings[attribute] ?? {};
     const handlers: Array<[string, Handler]> = [];
     for (const [type, constant] of Object.entries(events)) {
       const handler: Handler = (payload) => {
@@ -1022,15 +1027,23 @@ const renderer = createRenderer<{
   },
 });
 
+function controlledBy(
+  table: Readonly<Record<string, Readonly<Record<string, boolean | null>>>>,
+): Record<string, string> {
+  const events: Record<string, string> = {};
+  for (const [attribute, bound] of Object.entries(table)) {
+    for (const type of Object.keys(bound)) events[type] = attribute;
+  }
+  return events;
+}
+
 const controlledAttributes = new Map<string, Record<string, string>>(
-  Object.entries(bindings).map(([element, attributes]) => {
-    const events: Record<string, string> = {};
-    for (const [attribute, bound] of Object.entries(attributes)) {
-      for (const type of Object.keys(bound)) events[type] = attribute;
-    }
-    return [element, events];
-  }),
+  Object.entries(bindings).map(([element, attributes]) => [
+    element,
+    controlledBy(attributes),
+  ]),
 );
+const sharedControlledAttributes = controlledBy(sharedBindings);
 
 const tasks = new Map<number, AbortController>();
 
@@ -1108,6 +1121,7 @@ globalThis.__svelteDispatch = (id, type, payload, request) => {
   if (request != null) awaitHandlers(element, request, results);
   const name =
     controlledAttributes.get(element.name)?.[type] ??
+    sharedControlledAttributes[type] ??
     (type === "input" || type === "change" ? "value" : undefined);
   if (name == null) return;
   if (name === "checked" || hasOwnAttribute(element, name)) {

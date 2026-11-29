@@ -32,6 +32,14 @@ enum AttributeChecks {
             { GestureRules($0) != nil },
             "isn't a gesture rule, so the element's gestures keep their defaults. Give it { priority, sequence }, where priority is normal, high, or simultaneous, and sequence is [\"longpress\", \"drag\"]."
         ),
+        "shortcut": (
+            { Keys.shortcut($0) != nil },
+            "isn't a keyboard shortcut, so the button has none. Give it modifiers and a key joined with +, such as cmd+s or cmd+shift+n, where the modifiers are cmd, shift, option, and ctrl, and the key is one character or a name such as return, escape, left, or pageup. Or use default or cancel."
+        ),
+        "keys": (
+            { Keys.set($0) != nil },
+            "isn't a list of keys, so onkeypress receives every key and handles none of them. Give it an array of key names, such as [\"left\", \"right\"], where each is one character or a name such as return, escape, left, or pageup."
+        ),
         "textreveal": (
             { TextReveal($0) != nil },
             "isn't a text reveal, so all of the text shows. Give it a progress from 0 to 1, or { progress, unit } with a unit of character, word, or line."
@@ -51,7 +59,10 @@ enum AttributeChecks {
             guard !structure.isValid(value) else { return }
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-            let text = (try? encoder.encode(value)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
+            let text =
+                if case let .string(raw) = value { raw } else {
+                    (try? encoder.encode(value)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
+                }
             report(structure.problem, name, text, on: node, diagnostics: diagnostics)
             return
         }

@@ -138,6 +138,7 @@ struct ButtonElement: View {
         )
         .ifLet(Inputs.borderShape(attributes["bordershape"])) { $0.buttonBorderShape($1) }
         .buttonRepeatBehavior(attributes["repeat"]?.isTrue == true ? .enabled : .automatic)
+        .ifLet(Keys.shortcut(attributes["shortcut"])) { $0.keyboardShortcut($1) }
     }
 
     @ViewBuilder private func styled(_ button: some View, pressed: ButtonFeedback?, hovered: ButtonFeedback?) -> some View {

@@ -5,6 +5,7 @@ export type {
   CustomAlignment,
   DragValue,
   HoverValue,
+  KeyPressValue,
   MagnifyValue,
   NumberFormat,
   Rect,

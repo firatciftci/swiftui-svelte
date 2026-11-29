@@ -194,8 +194,11 @@ export function generate(): string {
     return table;
   };
   const modifierType = checker.getTypeAtLocation(modifiers);
-  const shared = new Set(names(modifierType));
+  const shared = new Set(
+    names(modifierType).filter((attribute) => !isBinding(attribute)),
+  );
   const sharedValues = valuesOf(modifierType, modifiers);
+  const sharedBindings = bindingsOf(checker, modifierType, "modifiers");
   const own: Record<string, Array<string>> = {};
   const ownValues: Record<string, Record<string, Array<string>>> = {};
   const ownBindings: Record<string, Record<string, Binding>> = {};
@@ -212,8 +215,11 @@ export function generate(): string {
         JSON.stringify(allowed) !== JSON.stringify(sharedValues[attribute]),
     );
     if (values.length > 0) ownValues[name] = Object.fromEntries(values);
-    const found = bindingsOf(checker, type, name);
-    if (Object.keys(found).length > 0) ownBindings[name] = found;
+    const found = Object.entries(bindingsOf(checker, type, name)).filter(
+      ([attribute, events]) =>
+        JSON.stringify(events) !== JSON.stringify(sharedBindings[attribute]),
+    );
+    if (found.length > 0) ownBindings[name] = Object.fromEntries(found);
   }
   const lines = [
     `export const modifiers: ReadonlySet<string> = new Set(${JSON.stringify([...shared].toSorted((a, b) => a.localeCompare(b)))});`,
@@ -225,6 +231,8 @@ export function generate(): string {
     `export const elementValues: Readonly<Record<string, Readonly<Record<string, ReadonlyArray<string>>>>> = ${JSON.stringify(ownValues)};`,
     "",
     `export const bindings: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, boolean | null>>>>>> = ${JSON.stringify(ownBindings)};`,
+    "",
+    `export const sharedBindings: Readonly<Record<string, Readonly<Record<string, boolean | null>>>> = ${JSON.stringify(sharedBindings)};`,
     "",
   ];
   return lines.join("\n");
@@ -267,7 +275,8 @@ export function markupAttributes(): Record<string, Array<string>> {
     const type = checker.getTypeFromTypeNode(member.type);
     found[member.name.getText()] = checker
       .getPropertiesOfType(type)
-      .map((property) => property.getName());
+      .map((property) => property.getName())
+      .filter((name) => !isBinding(name));
   }
   return found;
 }

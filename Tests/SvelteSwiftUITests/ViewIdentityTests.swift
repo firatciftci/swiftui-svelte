@@ -43,7 +43,8 @@
         "a11ychildren": "\"combine\"", "a11yhidden": "true", "testid": "\"probe\"", "a11yheading": "1", "a11yhint": "\"Hint\"",
         "a11yinputlabels": "[\"Probe\"]", "a11ylabel": "\"Probe\"", "a11yremovetraits": "[\"button\"]", "a11ysortpriority": "1",
         "a11ytraits": "[\"header\"]", "a11yvalue": "\"Value\"", "a11yactions": "[\"Act\"]", "taskid": "1", "dragdistance": "5",
-        "tapcount": "2", "gesture": "{ \"priority\": \"high\" }", "longpressduration": "1", "cellanchor": "\"top\"", "colspan": "2",
+        "tapcount": "2", "gesture": "{ \"priority\": \"high\" }", "focusable": "true", "focused": "false", "keys": "[\"left\"]",
+        "submitscope": "true", "longpressduration": "1", "cellanchor": "\"top\"", "colspan": "2",
         "columnalignment": "\"leading\"",
         "dir": "\"rtl\"", "lang": "\"tr\"", "colorscheme": "\"dark\"", "dynamictypesize": "\"large\"", "feedbacktrigger": "1",
         "preferredcolorscheme": "\"dark\"", "scrolldismisseskeyboard": "\"immediately\"", "sensoryfeedback": "\"success\"",
@@ -63,7 +64,7 @@
         "drawinggroup",
         "geometrygroup", "labelshidden", "privacysensitive", "colorinvert", "luminancetoalpha", "backgroundextensioneffect", "shader",
         "phases", "keyframes",
-        "hidden", "lighten", "linebox", "position", "tag", "listens a11yactivate", "listens a11yadjust", "listens a11yescape",
+        "hidden", "lighten", "linebox", "position", "tag", "focusable", "listens a11yactivate", "listens a11yadjust", "listens a11yescape",
     ]
 
     private let restructuringOnce = Set(ModifierSet.byValue.keys)

@@ -629,10 +629,6 @@ type TextInput = Modifiers & {
   placeholder?: string;
   /** The color of the placeholder text, such as a named color or a CSS color. Without it, the placeholder uses the system's secondary color. */
   placeholdercolor?: ShapeStyle;
-  /** Whether the field has keyboard focus. */
-  focused?: boolean;
-  /** Keeps your state in sync with `focused`, in both directions. @bind focus=true blur=false */
-  "bind:focused"?: boolean;
   /** The keyboard to show, such as `email`, `url`, `number`, `decimal`, or `phone`. @platform ios */
   keyboard?:
     | "default"
@@ -690,10 +686,6 @@ type TextInput = Modifiers & {
     | "continue";
   /** Runs when the user presses Return, after any pending input is sent. */
   onsubmit?: () => void;
-  /** Runs when the field gains keyboard focus. */
-  onfocus?: () => void;
-  /** Runs when the field loses keyboard focus. */
-  onblur?: () => void;
 };
 type TextValue = {
   /** The text in the field. Leave it out to let the field keep whatever the user types. */
@@ -939,6 +931,34 @@ export type DragValue = {
   velocity: GesturePoint;
   /** Where the drag would end if the finger kept moving at its current speed and slowed down. */
   predictedEnd: GesturePoint;
+};
+type KeyName =
+  | "return"
+  | "escape"
+  | "delete"
+  | "deleteforward"
+  | "tab"
+  | "space"
+  | "up"
+  | "down"
+  | "left"
+  | "right"
+  | "home"
+  | "end"
+  | "pageup"
+  | "pagedown"
+  | "clear"
+  | (string & {});
+/** The payload of `onkeypress`: the key, the text it types, the modifier keys held down, and the phase. */
+export type KeyPressValue = {
+  /** The key's name, such as `left`, `return`, or `escape`, or the character on the key, such as `a`. */
+  key: KeyName;
+  /** The text the key types with the modifiers held down, such as `A` with Shift. */
+  characters: string;
+  /** The modifier keys held down: `cmd`, `shift`, `option`, or `ctrl`. */
+  modifiers: Array<"cmd" | "shift" | "option" | "ctrl">;
+  /** `down` when the key goes down, and `repeat` while it's held. */
+  phase: "down" | "repeat";
 };
 /** The payload of `onmagnify`: the pinch's phase, its magnification, and its velocity. */
 export type MagnifyValue = {
@@ -1281,6 +1301,24 @@ type Modifiers = {
     priority?: "normal" | "high" | "simultaneous";
     sequence?: ["longpress", "drag"];
   };
+  /** Lets the element take focus from a hardware keyboard, so `onkeypress`, `focused`, `onfocus`, and `onblur` work on it. Fields can always take focus. */
+  focusable?: boolean;
+  /** Whether the field, or an element with `focusable`, has keyboard focus. */
+  focused?: boolean;
+  /** Keeps your state in sync with `focused`, in both directions. @bind focus=true blur=false */
+  "bind:focused"?: boolean;
+  /** Runs when the field, or an element with `focusable`, gains keyboard focus. */
+  onfocus?: () => void;
+  /** Runs when the field, or an element with `focusable`, loses keyboard focus. */
+  onblur?: () => void;
+  /** Runs when the user presses a key on a hardware keyboard while this element or an element inside it has focus. It runs again while the key repeats. */
+  onkeypress?: (press: KeyPressValue) => void;
+  /** The keys that `onkeypress` handles, such as `["left", "right"]` or `["a"]`. These keys stop at this element, so nothing around it sees them. Without `keys`, `onkeypress` sees every key and still passes each one on. */
+  keys?: Array<KeyName>;
+  /** Runs when the user presses Return in a text field inside the element, like `onsubmit` on the field itself. */
+  onsubmit?: () => void;
+  /** Stops Return in the text fields inside this element from running `onsubmit` on elements around it. The fields' own `onsubmit`, and this element's, still run. */
+  submitscope?: boolean;
   /** Runs as the pointer moves over the element: `enter` when it arrives, `move` as it moves, and `exit` when it leaves. `location` is the pointer's `{ x, y }` in points, and it's missing on `exit`. A span inside a `txt` or a `p` also gets its `rect` and `rects` in window coordinates. */
   onhover?: (event: HoverValue) => void;
   /** Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other. */
@@ -1959,6 +1997,8 @@ export interface NativeElements {
       | number;
     /** Runs `onclick` again and again while the button is held down, as a stepper does. */
     repeat?: boolean;
+    /** A keyboard shortcut that triggers the button from a hardware keyboard, such as `cmd+s`, `cmd+shift+n`, or `escape`. Join modifiers (`cmd`, `shift`, `option`, and `ctrl`) and a key with `+`. `default` makes the button the default for the Return key, and `cancel` makes it the cancel button for the Escape key. On iPad, holding Command lists the shortcuts of buttons in menus and toolbars. */
+    shortcut?: "default" | "cancel" | (string & {});
     /** Runs when the button is tapped. */
     onclick?: () => void;
   };

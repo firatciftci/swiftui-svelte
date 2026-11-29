@@ -1,7 +1,7 @@
 import type { AST, PreprocessorGroup } from "svelte/compiler";
 import MagicString from "magic-string";
 import { parse } from "svelte/compiler";
-import { bindings, elements, modifiers } from "./known.ts";
+import { bindings, elements, modifiers, sharedBindings } from "./known.ts";
 
 type Span = { start: number; end: number };
 type Expression = Span & { type: string; expressions?: Array<Span> };
@@ -158,10 +158,13 @@ function rewriteBinding(
       directive.start,
       `bind:this doesn't work on <${element.name}>. Use ref() from "swiftui-svelte" with {@attach} instead.`,
     );
-  const table = bindings[element.name];
-  const events = table?.[directive.name];
+  const table = {
+    ...bindings[element.name],
+    ...(elements[element.name] != null && sharedBindings),
+  };
+  const events = table[directive.name];
   if (events == null) {
-    const supported = Object.keys(table ?? {}).map((name) => `bind:${name}`);
+    const supported = Object.keys(table).map((name) => `bind:${name}`);
     fail(
       content,
       filename,

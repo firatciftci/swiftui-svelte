@@ -219,6 +219,17 @@ describe("the bind: preprocess", () => {
     );
   });
 
+  it("binds focus on any element", () => {
+    expect(
+      rewriteMarkup(
+        "<hstack focusable bind:focused={active}></hstack>",
+        "A.svelte",
+      )?.code,
+    ).toContain(
+      '<hstack focusable focused={active} {@attach __swiftuiBind("focused", (__swiftuiValue) => {active = __swiftuiValue;})}></hstack>',
+    );
+  });
+
   it("adds a script, supports getter and setter pairs, and gates presentations", () => {
     const code =
       rewriteMarkup(
@@ -258,15 +269,17 @@ describe("the bind: preprocess", () => {
   it("rejects bindings that the element doesn't support", () => {
     expect(() =>
       rewriteMarkup("<toggle bind:value={on}></toggle>", "A.svelte"),
-    ).toThrow("A.svelte:1:9: <toggle> supports bind:checked, not bind:value.");
+    ).toThrow(
+      "A.svelte:1:9: <toggle> supports bind:checked or bind:focused, not bind:value.",
+    );
     expect(() =>
       rewriteMarkup("<textfield bind:checked={on}></textfield>", "A.svelte"),
     ).toThrow(
-      "<textfield> supports bind:focused or bind:value, not bind:checked.",
+      "<textfield> supports bind:value or bind:focused, not bind:checked.",
     );
     expect(() =>
       rewriteMarkup("<vstack bind:spacing={gap}></vstack>", "A.svelte"),
-    ).toThrow("<vstack> has no bindable attributes");
+    ).toThrow("<vstack> supports bind:focused, not bind:spacing.");
     expect(() =>
       rewriteMarkup("<vstack bind:this={stack}></vstack>", "A.svelte"),
     ).toThrow("Use ref()");
