@@ -44,6 +44,7 @@ export const sections: Array<{
       "gridrow",
       "viewthatfits",
       "group",
+      "safeareabar",
       "safeareainset",
       "flowstack",
       "reflowstack",
@@ -330,7 +331,12 @@ export const modifierGroups: Array<{
   {
     name: "liquid-glass",
     title: "Liquid Glass",
-    modifiers: ["glasseffect", "glassid", "glassunion"],
+    modifiers: [
+      "glasseffect",
+      "glassid",
+      "glassunion",
+      "backgroundextensioneffect",
+    ],
   },
   {
     name: "search-suggestions",

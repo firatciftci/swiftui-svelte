@@ -58,7 +58,8 @@ struct ModifierSet: OptionSet, Hashable {
                 "luminancetoalpha",
             ],
             .decorations: [
-                "clipshape", "clipped", "border", "shadow", "boxshadow", "blur", "contentshape", "ring", "boxsizing", "radius",
+                "clipshape", "clipped", "backgroundextensioneffect", "border", "shadow", "boxshadow", "blur", "contentshape", "ring",
+                "boxsizing", "radius",
                 "cornerstyle",
             ],
             .glass: ["glasseffect", "glassid", "glassunion"],
@@ -105,7 +106,7 @@ struct ModifierSet: OptionSet, Hashable {
     ]
 
     static let byAttachment: [String: Self] = [
-        "background": .layers, "overlay": .layers, "maskview": .decorations, "safeareainset": .safeArea,
+        "background": .layers, "overlay": .layers, "maskview": .decorations, "safeareainset": .safeArea, "safeareabar": .safeArea,
         "searchable": .attachments, "contextmenu": .attachments, "swipeactions": .rowTraits, "toolbar": .attachments,
         "toolbarspacer": .attachments,
     ]

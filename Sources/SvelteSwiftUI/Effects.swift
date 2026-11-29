@@ -275,6 +275,7 @@ struct Decorations: ViewModifier {
                 if !outer.isEmpty { BoxShadows(layers: outer, shape: Effects.BoxShape(attributes), isInset: false) }
             }
             .blur(radius: max(attributes["blur"]?.number ?? 0, 0))
+            .gated(attributes["backgroundextensioneffect"]?.isTrue == true) { $0.modifier(BackgroundExtension()) }
             .ifLet(node.attachment("maskview")) { view, mask in
                 view.mask(alignment: Styles.alignment(mask.attributes["alignment"]?.string)) { Children(node: mask) }
             }
@@ -309,10 +310,6 @@ struct Availability: ViewModifier {
 struct SafeAreaInsets: ViewModifier {
     let node: Node
 
-    private var insets: Array<Node> {
-        node.children.filter { $0.kind == .element && $0.name == "safeareainset" }
-    }
-
     func body(content: Content) -> some View {
         let margins = Edges(node.attributes["contentmargins"])
         content
@@ -320,35 +317,70 @@ struct SafeAreaInsets: ViewModifier {
             .contentMargins(margins?.leading == nil ? [] : .leading, Styles.padding(margins?.leading), for: .scrollContent)
             .contentMargins(margins?.bottom == nil ? [] : .bottom, Styles.padding(margins?.bottom), for: .scrollContent)
             .contentMargins(margins?.trailing == nil ? [] : .trailing, Styles.padding(margins?.trailing), for: .scrollContent)
-            .ifLet(inset("top")) { view, inset in
-                view.safeAreaInset(edge: .top, alignment: horizontal(inset), spacing: spacing(inset)) { Children(node: inset) }
-            }
-            .ifLet(inset("bottom")) { view, inset in
-                view.safeAreaInset(edge: .bottom, alignment: horizontal(inset), spacing: spacing(inset)) { Children(node: inset) }
-            }
-            .ifLet(inset("leading")) { view, inset in
-                view.safeAreaInset(edge: .leading, alignment: vertical(inset), spacing: spacing(inset)) { Children(node: inset) }
-            }
-            .ifLet(inset("trailing")) { view, inset in
-                view.safeAreaInset(edge: .trailing, alignment: vertical(inset), spacing: spacing(inset)) { Children(node: inset) }
-            }
+            .modifier(EdgeAttachment(edge: .top, inset: attachment("safeareainset", on: "top"), bar: attachment("safeareabar", on: "top")))
+            .modifier(
+                EdgeAttachment(
+                    edge: .bottom, inset: attachment("safeareainset", on: "bottom"), bar: attachment("safeareabar", on: "bottom"))
+            )
+            .modifier(
+                EdgeAttachment(
+                    edge: .leading, inset: attachment("safeareainset", on: "leading"), bar: attachment("safeareabar", on: "leading"))
+            )
+            .modifier(
+                EdgeAttachment(
+                    edge: .trailing, inset: attachment("safeareainset", on: "trailing"), bar: attachment("safeareabar", on: "trailing"))
+            )
             .safeAreaPadding(Geometry.insets(node.attributes["safeareapadding"]) ?? EdgeInsets())
     }
 
-    private func inset(_ edge: String) -> Node? {
-        insets.first { ($0.attributes["edge"]?.string ?? "bottom") == edge }
+    private func attachment(_ name: String, on edge: String) -> Node? {
+        node.children.first { $0.kind == .element && $0.name == name && ($0.attributes["edge"]?.string ?? "bottom") == edge }
+    }
+}
+
+private struct EdgeAttachment: ViewModifier {
+    let edge: Edge
+    let inset: Node?
+    let bar: Node?
+
+    func body(content: Content) -> some View {
+        content
+            .ifLet(inset) { view, inset in Self.attached(view, inset, edge: edge, isBar: false) }
+            .ifLet(bar) { view, bar in Self.attached(view, bar, edge: edge, isBar: true) }
     }
 
-    private func spacing(_ inset: Node) -> CGFloat? {
-        inset.attributes["spacing"]?.number.map { CGFloat($0) }
+    @ViewBuilder
+    private static func attached(_ content: some View, _ node: Node, edge: Edge, isBar: Bool) -> some View {
+        let spacing = node.attributes["spacing"]?.number.map { CGFloat($0) }
+        let alignment = node.attributes["alignment"]?.string
+        switch edge {
+        case .top, .bottom:
+            let side: VerticalEdge = edge == .top ? .top : .bottom
+            let horizontal = Styles.horizontalAlignment(alignment)
+            if isBar, #available(iOS 26, macOS 26, visionOS 26, *) {
+                content.safeAreaBar(edge: side, alignment: horizontal, spacing: spacing) { Children(node: node) }
+            } else {
+                content.safeAreaInset(edge: side, alignment: horizontal, spacing: spacing) { Children(node: node) }
+            }
+        case .leading, .trailing:
+            let side: HorizontalEdge = edge == .leading ? .leading : .trailing
+            let vertical = Styles.verticalAlignment(alignment)
+            if isBar, #available(iOS 26, macOS 26, visionOS 26, *) {
+                content.safeAreaBar(edge: side, alignment: vertical, spacing: spacing) { Children(node: node) }
+            } else {
+                content.safeAreaInset(edge: side, alignment: vertical, spacing: spacing) { Children(node: node) }
+            }
+        }
     }
+}
 
-    private func horizontal(_ inset: Node) -> HorizontalAlignment {
-        Styles.horizontalAlignment(inset.attributes["alignment"]?.string)
-    }
-
-    private func vertical(_ inset: Node) -> VerticalAlignment {
-        Styles.verticalAlignment(inset.attributes["alignment"]?.string)
+private struct BackgroundExtension: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26, macOS 26, visionOS 26, *) {
+            content.backgroundExtensionEffect()
+        } else {
+            content
+        }
     }
 }
 

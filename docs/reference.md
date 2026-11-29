@@ -9,7 +9,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Navigation](#navigation): [`navstack`](#navstack), [`screen`](#screen), [`navsplitview`](#navsplitview), [`tabview`](#tabview), [`tab`](#tab), [`tabsection`](#tabsection)
 - [Toolbars and search](#toolbars-and-search): [`toolbar`](#toolbar), [`toolbarspacer`](#toolbarspacer), [`searchable`](#searchable)
 - [Presentations](#presentations): [`sheet`](#sheet), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`contextmenu`](#contextmenu), [`preview`](#preview)
-- [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout)
+- [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout)
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
 - [Lists and forms](#lists-and-forms): [`list`](#list), [`sectionview`](#sectionview), [`swipeactions`](#swipeactions), [`formview`](#formview), [`labeledcontent`](#labeledcontent), [`disclosuregroup`](#disclosuregroup), [`groupbox`](#groupbox), [`controlgroup`](#controlgroup)
 - [Text and images](#text-and-images): [`txt`](#txt), [`datetext`](#datetext), [`timelineview`](#timelineview), [`sfsymbol`](#sfsymbol), [`labelview`](#labelview), [`icon`](#icon), [`imageview`](#imageview), [`asyncimage`](#asyncimage), [`placeholder`](#placeholder), [`failure`](#failure), [`contentunavailableview`](#contentunavailableview)
@@ -774,6 +774,43 @@ This element has no attributes of its own.
   </group>
   <txt>This one doesn't</txt>
 </vstack>
+```
+
+### `safeareabar`
+
+A `.safeAreaBar`: pins its content to one edge of its parent, like `safeareainset`, and on iOS 26 and later it also gives the bar the scroll edge effect, so the content that scrolls under it fades out. Earlier iOS versions draw it as a `safeareainset`.
+
+| Attribute   | Type                                       | Description                                                                                            |
+| ----------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `edge`      | `Edge`                                     | The edge of the parent to pin the content to: `top`, `bottom` (the default), `leading`, or `trailing`. |
+| `alignment` | `HorizontalAlignment \| VerticalAlignment` | The alignment of the content along the edge.                                                           |
+| `spacing`   | `number`                                   | The space in points between the content and the rest of the parent's content.                          |
+
+This element doesn't take modifiers.
+
+```svelte
+<script lang="ts">
+  const rows = Array.from({ length: 30 }, (_, index) => index + 1);
+</script>
+
+<scrollview>
+  <vstack
+    alignment="leading"
+    spacing={8}
+    padding
+    maxwidth="infinity"
+    framealignment="leading"
+  >
+    {#each rows as row (row)}
+      <txt>Row {row}</txt>
+    {/each}
+  </vstack>
+  <safeareabar edge="bottom">
+    <btn variant="prominent" controlsize="large" onclick={() => {}}>
+      Check out
+    </btn>
+  </safeareabar>
+</scrollview>
 ```
 
 ### `safeareainset`
@@ -4768,67 +4805,79 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ### Liquid Glass
 
-| Attribute     | Type                                                                                                                                                         | Description                                                                                                                                                       |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `glasseffect` | `boolean \| "regular" \| "clear" \| "identity" \| { variant?: "regular" \| "clear" \| "identity"; tint?: Color; interactive?: boolean; shape?: ClipShape; }` | Draws Liquid Glass behind the element on iOS 26 and later, in a capsule unless a `shape` is set. Earlier versions draw the element without glass. _iOS-specific._ |
-| `glassid`     | `string \| number`                                                                                                                                           | Identifies a glass shape inside a `glasseffectcontainer`, so one shape can morph into another as elements appear and disappear. _iOS-specific._                   |
-| `glassunion`  | `string \| number`                                                                                                                                           | Groups elements inside a `glasseffectcontainer` so that they share one glass shape. _iOS-specific._                                                               |
+| Attribute                   | Type                                                                                                                                                         | Description                                                                                                                                                                                                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `glasseffect`               | `boolean \| "regular" \| "clear" \| "identity" \| { variant?: "regular" \| "clear" \| "identity"; tint?: Color; interactive?: boolean; shape?: ClipShape; }` | Draws Liquid Glass behind the element on iOS 26 and later, in a capsule unless a `shape` is set. Earlier versions draw the element without glass. _iOS-specific._                                                                                                             |
+| `glassid`                   | `string \| number`                                                                                                                                           | Identifies a glass shape inside a `glasseffectcontainer`, so one shape can morph into another as elements appear and disappear. _iOS-specific._                                                                                                                               |
+| `glassunion`                | `string \| number`                                                                                                                                           | Groups elements inside a `glasseffectcontainer` so that they share one glass shape. _iOS-specific._                                                                                                                                                                           |
+| `backgroundextensioneffect` | `boolean`                                                                                                                                                    | Extends the element into the safe area around it on iOS 26 and later, with a mirrored, blurred copy of the element, like SwiftUI's `backgroundExtensionEffect`. Use it on a hero image under a sidebar or a navigation bar. Earlier iOS versions draw the element without it. |
 
 ```svelte
 <script lang="ts">
   let expanded = $state(false);
 </script>
 
-<zstack
-  padding={32}
-  background={{
-    linear: ["teal", "indigo"],
-    start: "topLeading",
-    end: "bottomTrailing",
-  }}
-  radius={24}
->
-  <glasseffectcontainer spacing={20}>
-    <hstack spacing={20}>
-      <btn onclick={() => (expanded = !expanded)}>
-        <sfsymbol
-          name="paintbrush.fill"
-          font="title"
-          width={56}
-          height={56}
-          glasseffect={{ interactive: true }}
-          glassid="brush"
-        />
-      </btn>
-      {#if expanded}
-        <sfsymbol
-          name="eraser.fill"
-          font="title"
-          width={56}
-          height={56}
-          glasseffect
-          glassid="eraser"
-        />
-        <sfsymbol
-          name="scissors"
-          font="title"
-          width={56}
-          height={56}
-          glasseffect="clear"
-          glassunion="tools"
-        />
-        <sfsymbol
-          name="ruler"
-          font="title"
-          width={56}
-          height={56}
-          glasseffect="clear"
-          glassunion="tools"
-        />
-      {/if}
-    </hstack>
-  </glasseffectcontainer>
-</zstack>
+<vstack spacing={24} maxheight="infinity" framealignment="top">
+  <imageview
+    name="Logo"
+    fit="fill"
+    maxwidth="infinity"
+    height={160}
+    clipped
+    backgroundextensioneffect
+    label="swiftui-svelte logo"
+  />
+  <zstack
+    padding={32}
+    background={{
+      linear: ["teal", "indigo"],
+      start: "topLeading",
+      end: "bottomTrailing",
+    }}
+    radius={24}
+  >
+    <glasseffectcontainer spacing={20}>
+      <hstack spacing={20}>
+        <btn onclick={() => (expanded = !expanded)}>
+          <sfsymbol
+            name="paintbrush.fill"
+            font="title"
+            width={56}
+            height={56}
+            glasseffect={{ interactive: true }}
+            glassid="brush"
+          />
+        </btn>
+        {#if expanded}
+          <sfsymbol
+            name="eraser.fill"
+            font="title"
+            width={56}
+            height={56}
+            glasseffect
+            glassid="eraser"
+          />
+          <sfsymbol
+            name="scissors"
+            font="title"
+            width={56}
+            height={56}
+            glasseffect="clear"
+            glassunion="tools"
+          />
+          <sfsymbol
+            name="ruler"
+            font="title"
+            width={56}
+            height={56}
+            glasseffect="clear"
+            glassunion="tools"
+          />
+        {/if}
+      </hstack>
+    </glasseffectcontainer>
+  </zstack>
+</vstack>
 ```
 
 ### Search suggestions

@@ -14,6 +14,7 @@ export const modifiers: ReadonlySet<string> = new Set([
   "animation",
   "aspectratio",
   "background",
+  "backgroundextensioneffect",
   "blendmode",
   "blur",
   "border",
@@ -475,6 +476,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   maskview: ["alignment"],
   glasseffectcontainer: ["spacing"],
   safeareainset: ["alignment", "edge", "spacing"],
+  safeareabar: ["alignment", "edge", "spacing"],
   picker: ["label", "multiple", "onchange", "value", "variant"],
   choice: ["symbol", "value"],
   slider: ["max", "min", "onchange", "oninput", "step", "value"],
@@ -1347,6 +1349,20 @@ export const elementValues: Readonly<
     ],
   },
   safeareainset: {
+    edge: ["top", "bottom", "leading", "trailing"],
+    alignment: [
+      "center",
+      "top",
+      "bottom",
+      "leading",
+      "trailing",
+      "listRowSeparatorLeading",
+      "listRowSeparatorTrailing",
+      "firstTextBaseline",
+      "lastTextBaseline",
+    ],
+  },
+  safeareabar: {
     edge: ["top", "bottom", "leading", "trailing"],
     alignment: [
       "center",

@@ -173,7 +173,7 @@ final class Node: Identifiable {
     var location: String? { attributes["data-loc"]?.string }
 
     static let attachments: Set<String> = Presenting.names.union([
-        "background", "contextmenu", "maskview", "overlay", "safeareainset", "searchable", "swipeactions", "toolbar",
+        "background", "contextmenu", "maskview", "overlay", "safeareabar", "safeareainset", "searchable", "swipeactions", "toolbar",
         "toolbarspacer",
     ])
     private static let slots: [String: Set<String>] = [

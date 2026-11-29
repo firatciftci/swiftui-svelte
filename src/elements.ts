@@ -1035,6 +1035,8 @@ type Modifiers = {
   clipshape?: ClipShape;
   /** Clips the element's content to its frame, so a child that's scaled, offset, or larger than the element is cut off at the frame's edges. To clip to another shape, use `clipshape`. */
   clipped?: boolean;
+  /** Extends the element into the safe area around it on iOS 26 and later, with a mirrored, blurred copy of the element, like SwiftUI's `backgroundExtensionEffect`. Use it on a hero image under a sidebar or a navigation bar. Earlier iOS versions draw the element without it. */
+  backgroundextensioneffect?: boolean;
   /** The shape that responds to taps, using the same values as `clipshape`. */
   contentshape?: ClipShape;
   /** Draws a border in a color, or as `{ color, width }`, where `width` is in points and defaults to 1. */
@@ -1895,6 +1897,15 @@ export interface NativeElements {
   };
   /** A `.safeAreaInset`: pins its content to one edge of its parent and insets the rest of the parent's content to make room. */
   safeareainset: {
+    /** The edge of the parent to pin the content to: `top`, `bottom` (the default), `leading`, or `trailing`. */
+    edge?: Edge;
+    /** The alignment of the content along the edge. */
+    alignment?: HorizontalAlignment | VerticalAlignment;
+    /** The space in points between the content and the rest of the parent's content. */
+    spacing?: number;
+  };
+  /** A `.safeAreaBar`: pins its content to one edge of its parent, like `safeareainset`, and on iOS 26 and later it also gives the bar the scroll edge effect, so the content that scrolls under it fades out. Earlier iOS versions draw it as a `safeareainset`. */
+  safeareabar: {
     /** The edge of the parent to pin the content to: `top`, `bottom` (the default), `leading`, or `trailing`. */
     edge?: Edge;
     /** The alignment of the content along the edge. */
