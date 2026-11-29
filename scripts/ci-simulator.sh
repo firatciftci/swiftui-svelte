@@ -1,19 +1,23 @@
 #!/bin/sh
 set -eu
 
+family="${2:-iPhone}"
+variable="${3:-SIMULATOR_UDID}"
+
 case "$1" in
   start)
     mkdir -p build
-    udid=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
+    udid=$(xcrun simctl list devices available --json | jq -r --arg family "$family" '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith($family))][0].udid')
     echo "Using simulator $udid"
-    echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
-    nohup xcrun simctl bootstatus "$udid" -b > build/boot.log 2>&1 &
+    echo "$variable=$udid" >> "$GITHUB_ENV"
+    nohup xcrun simctl bootstatus "$udid" -b > "build/boot-$family.log" 2>&1 &
     ;;
   wait)
-    xcrun simctl bootstatus "$SIMULATOR_UDID" -b
+    eval "udid=\$$variable"
+    xcrun simctl bootstatus "$udid" -b
     ;;
   *)
-    echo "Usage: $0 start|wait" >&2
+    echo "Usage: $0 start|wait [iPhone|iPad] [VARIABLE]" >&2
     exit 64
     ;;
 esac

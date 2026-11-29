@@ -207,12 +207,15 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Start booting an iPad simulator
+        run: scripts/ci-simulator.sh start iPad IPAD_UDID
 
       - name: Install pnpm
         uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
@@ -293,9 +296,9 @@ jobs:
       - name: Launch the app on an iPad and open it from its URL scheme
         working-directory: build/template/hello-app
         run: |
-          ipad="$(xcrun simctl list devices available --json | node -e 'const { devices } = JSON.parse(require("fs").readFileSync(0, "utf8")); const ipad = Object.entries(devices).filter(([runtime]) => runtime.includes("iOS")).flatMap(([, list]) => list).find((device) => device.name.startsWith("iPad")); if (ipad == null) process.exit(1); console.log(ipad.udid);')"
-          npx swiftui-svelte ios --simulator "$ipad"
-          xcrun simctl openurl "$ipad" helloapp://items/2
+          ../../../scripts/ci-simulator.sh wait iPad IPAD_UDID
+          npx swiftui-svelte ios --simulator "$IPAD_UDID"
+          xcrun simctl openurl "$IPAD_UDID" helloapp://items/2
 
       - name: Check the app with swiftui-svelte doctor
         working-directory: build/template/hello-app
