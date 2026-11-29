@@ -51,7 +51,7 @@ struct ModifierSet: OptionSet, Hashable {
             .typography: ["font", "fontname", "fontfallbacks", "size", "design", "weight", "italic", "color", "tint", "controlsize"],
             .appearance: [
                 "background", "opacity", "radius", "cornerstyle", "brightness", "colormultiply", "blendmode", "compositinggroup", "lighten",
-                "boxshadow",
+                "boxshadow", "drawinggroup", "geometrygroup",
             ],
             .decorations: [
                 "clipshape", "border", "shadow", "boxshadow", "blur", "contentshape", "ring", "boxsizing", "radius", "cornerstyle",

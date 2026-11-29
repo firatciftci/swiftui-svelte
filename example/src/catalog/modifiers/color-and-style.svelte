@@ -63,6 +63,32 @@
     ]}>Two-layer box shadow</txt
   >
   <txt ring={{ width: 2, color: "orange" }} radius={8} padding={8}>Ringed</txt>
+  <zstack drawinggroup width={160} height={60}>
+    {#each Array.from({ length: 24 }, (_, index) => index) as index (index)}
+      <circleshape
+        fill="purple"
+        opacity={0.15}
+        width={30}
+        height={30}
+        offset={{ x: index * 5 - 58, y: Math.sin(index / 3) * 14 }}
+      />
+    {/each}
+  </zstack>
+  <hstack spacing={12}>
+    <zstack
+      drawinggroup
+      width={50}
+      height={50}
+      alignment="leading"
+      background="green"
+      testid="clipped-group"
+    >
+      <rectangle width={40} height={40} fill="red" offset={{ x: 30, y: 0 }} />
+    </zstack>
+    <txt font="footnote" color="secondary"
+      >A drawing group cuts off what's outside its frame</txt
+    >
+  </hstack>
   <txt compositinggroup opacity={0.5}>
     <txt color="red">Grouped</txt> <txt color="blue">spans</txt>
   </txt>

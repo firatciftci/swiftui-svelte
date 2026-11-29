@@ -327,6 +327,7 @@ private struct Appearance: ViewModifier {
     func body(content: Content) -> some View {
         let inset = Effects.boxShadows(attributes["boxshadow"]).filter(\.isInset)
         content
+            .gated(attributes["drawinggroup"]?.isTrue == true) { $0.drawingGroup() }
             .background { if !inset.isEmpty { BoxShadows(layers: inset, shape: Effects.BoxShape(attributes), isInset: true) } }
             .background(Palette.style(attributes["background"]) ?? AnyShapeStyle(Color.clear))
             .clipShape(
@@ -348,6 +349,7 @@ private struct Compositing: ViewModifier {
             .colorMultiply(Palette.color(attributes["colormultiply"]?.string) ?? .white)
             .blendMode(Effects.blendMode(attributes["blendmode"]?.string) ?? .normal)
             .gated(attributes["compositinggroup"]?.isTrue == true) { $0.compositingGroup() }
+            .gated(attributes["geometrygroup"]?.isTrue == true) { $0.geometryGroup() }
             .ifLet(attributes["lighten"]?.number) { $0.modifier(Lightening(amount: $1)) }
     }
 }

@@ -146,6 +146,8 @@ All of them also take `linewidth`, `linecap`, `linejoin`, `dash`, `dashphase`, a
 
 `brightness`, `colormultiply`, `blendmode`, and `compositinggroup` change how an element's colors mix with what's behind it. `brightness` is a number from -1 to 1 that lightens or darkens the element. `colormultiply` multiplies the element's colors by a color, which tints it. `blendmode` takes one of the CSS blend mode names, such as `multiply`, `screen`, or `color-dodge`. Set `compositinggroup` to blend an element's children as one layer, so the blend mode and `opacity` apply to the group rather than to each child.
 
+`drawinggroup` draws an element's content into one offscreen image with Metal before it reaches the screen, like SwiftUI's `drawingGroup`. That speeds up complex drawing, such as a chart made of hundreds of shapes, but anything the content draws outside the element's frame, such as an offset child, is cut off. The element's own background, shadows, and transforms are drawn outside the image, so they still show. `geometrygroup` makes an element animate its position and size as one unit, like SwiftUI's `geometryGroup`, so its children are laid out inside its current frame as it animates. Without it, a child that appears while the element grows jumps straight to where it ends up. With it, the child moves along with the element.
+
 ## How attributes are named
 
 The names follow a few rules, so you can often guess one you haven't looked up:

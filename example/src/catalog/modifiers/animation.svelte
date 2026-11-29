@@ -7,6 +7,7 @@
   let zoomed = $state(false);
   let count = $state(0);
   let liked = $state(false);
+  let grown = $state(false);
   let next = 4;
 </script>
 
@@ -102,6 +103,47 @@
         contenttransition="symbol"
       />
     </btn>
+  </hstack>
+  <btn
+    variant="bordered"
+    onclick={() =>
+      withAnimation(() => (grown = !grown), {
+        type: "easeInOut",
+        duration: 1200,
+      })}>Grow the cards</btn
+  >
+  <hstack spacing={12} alignment="top">
+    {#each [true, false] as grouped (grouped)}
+      <zstack
+        width={grown ? 170 : 110}
+        height={grown ? 110 : 60}
+        alignment="bottomTrailing"
+        background="orange"
+        radius={12}
+        geometrygroup={grouped}
+      >
+        <txt
+          color="white"
+          weight="semibold"
+          maxwidth="infinity"
+          maxheight="infinity"
+          framealignment="topLeading"
+          padding={10}>{grouped ? "Grouped" : "Not grouped"}</txt
+        >
+        {#if grown}
+          <txt
+            font="caption"
+            weight="bold"
+            color="orange"
+            background="white"
+            radius={6}
+            padding={{ horizontal: 8, vertical: 4 }}
+            offset={{ x: -8, y: -8 }}
+            transition="scale">New</txt
+          >
+        {/if}
+      </zstack>
+    {/each}
   </hstack>
   <btn testid="zoom-card" onclick={() => (zoomed = true)}>
     <hstack

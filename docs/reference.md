@@ -3628,6 +3628,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `colormultiply`    | `Color`                                                                          | Multiplies the colors of the element by this color, which darkens or tints the element. Takes a color only.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `blendmode`        | `BlendMode`                                                                      | How the element's colors blend with the views behind it, such as `multiply` or `screen`. Defaults to `normal`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `compositinggroup` | `boolean`                                                                        | Draws the element and its children as one layer before blending, so `opacity` and `blendmode` apply to the group as a whole.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `drawinggroup`     | `boolean`                                                                        | Draws the element's content into one offscreen image with Metal before showing it, like SwiftUI's `drawingGroup`. This speeds up complex drawing, such as hundreds of shapes, but cuts off anything drawn outside the element's frame, such as an offset child. The element's own background, shadows, and transforms are drawn outside the image, so they aren't cut off.                                                                                                                                                                                                                                                        |
 | `lighten`          | `number`                                                                         | Brightens the element by blending a copy of it over itself with the plus-lighter mode at this opacity, from 0 to 1. Unlike brightness, which adds the same amount to every color, the copy's opacity sets the strength, so 0.125 adds an eighth of the element's color again.                                                                                                                                                                                                                                                                                                                                                     |
 | `boxshadow`        | `false \| BoxShadowLayer \| Array<BoxShadowLayer>`                               | Draws CSS box shadows: one layer, or a list of layers with the first on top. The element's shape casts each layer: its `clipshape`, or a rectangle with the corners that `radius` sets. A layer is drawn outside the shape, or inside it with `inset: true`, above the background and below the content. `blur` is a CSS blur radius, which is twice the standard deviation of the blur, and `spread` grows the shape, or shrinks it when it's negative. A layer without a `color` uses the foreground color, as in CSS. `false` draws no box shadow. Unlike `shadow`, a box shadow follows the element's shape, not its content. |
 | `border`           | `Color \| { color?: ShapeStyle; width?: number; }`                               | Draws a border in a color, or as `{ color, width }`, where `width` is in points and defaults to 1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -3704,6 +3705,32 @@ Every element takes these attributes, except the few whose entries say they don'
     ]}>Two-layer box shadow</txt
   >
   <txt ring={{ width: 2, color: "orange" }} radius={8} padding={8}>Ringed</txt>
+  <zstack drawinggroup width={160} height={60}>
+    {#each Array.from({ length: 24 }, (_, index) => index) as index (index)}
+      <circleshape
+        fill="purple"
+        opacity={0.15}
+        width={30}
+        height={30}
+        offset={{ x: index * 5 - 58, y: Math.sin(index / 3) * 14 }}
+      />
+    {/each}
+  </zstack>
+  <hstack spacing={12}>
+    <zstack
+      drawinggroup
+      width={50}
+      height={50}
+      alignment="leading"
+      background="green"
+      testid="clipped-group"
+    >
+      <rectangle width={40} height={40} fill="red" offset={{ x: 30, y: 0 }} />
+    </zstack>
+    <txt font="footnote" color="secondary"
+      >A drawing group cuts off what's outside its frame</txt
+    >
+  </hstack>
   <txt compositinggroup opacity={0.5}>
     <txt color="red">Grouped</txt> <txt color="blue">spans</txt>
   </txt>
@@ -3911,6 +3938,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `namespace`               | `boolean`                                                           | Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other.                                                                                                                                                                                                                          |
 | `matchedid`               | `string`                                                            | Matches this element with the element that has the same `matchedid` in the same namespace, so the two animate between their positions when one replaces the other.                                                                                                                                                                                                                                   |
 | `matchedtransitionsource` | `string \| number`                                                  | Marks this element as the source of a zoom transition, like SwiftUI's `matchedTransitionSource`. A `screen`, `sheet`, or `fullscreencover` with `navigationtransition={{ zoom }}` set to the same ID zooms out of this element when it appears, and back into it when it goes away. The zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID.              |
+| `geometrygroup`           | `boolean`                                                           | Animates the element's position and size as one unit, like SwiftUI's `geometryGroup`, so its children are laid out inside its current animated frame. A child that appears while the element grows then moves with it, instead of jumping to where it ends up.                                                                                                                                       |
 | `transition`              | `Transition`                                                        | The transition that plays when the element is added and removed: a part such as `scale`, or an array of parts that play together, such as `[{ move: "top" }, "opacity"]`.                                                                                                                                                                                                                            |
 | `in`                      | `Transition`                                                        | The transition that plays only when the element is added.                                                                                                                                                                                                                                                                                                                                            |
 | `out`                     | `Transition`                                                        | The transition that plays only when the element is removed.                                                                                                                                                                                                                                                                                                                                          |
@@ -3925,6 +3953,7 @@ Every element takes these attributes, except the few whose entries say they don'
   let zoomed = $state(false);
   let count = $state(0);
   let liked = $state(false);
+  let grown = $state(false);
   let next = 4;
 </script>
 
@@ -4020,6 +4049,47 @@ Every element takes these attributes, except the few whose entries say they don'
         contenttransition="symbol"
       />
     </btn>
+  </hstack>
+  <btn
+    variant="bordered"
+    onclick={() =>
+      withAnimation(() => (grown = !grown), {
+        type: "easeInOut",
+        duration: 1200,
+      })}>Grow the cards</btn
+  >
+  <hstack spacing={12} alignment="top">
+    {#each [true, false] as grouped (grouped)}
+      <zstack
+        width={grown ? 170 : 110}
+        height={grown ? 110 : 60}
+        alignment="bottomTrailing"
+        background="orange"
+        radius={12}
+        geometrygroup={grouped}
+      >
+        <txt
+          color="white"
+          weight="semibold"
+          maxwidth="infinity"
+          maxheight="infinity"
+          framealignment="topLeading"
+          padding={10}>{grouped ? "Grouped" : "Not grouped"}</txt
+        >
+        {#if grown}
+          <txt
+            font="caption"
+            weight="bold"
+            color="orange"
+            background="white"
+            radius={6}
+            padding={{ horizontal: 8, vertical: 4 }}
+            offset={{ x: -8, y: -8 }}
+            transition="scale">New</txt
+          >
+        {/if}
+      </zstack>
+    {/each}
   </hstack>
   <btn testid="zoom-card" onclick={() => (zoomed = true)}>
     <hstack
