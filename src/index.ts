@@ -19,6 +19,7 @@ export type {
   TapValue,
   Transition,
   TransitionPart,
+  WebPageLoad,
 } from "./elements.ts";
 export type { Ref } from "./renderer.ts";
 export {

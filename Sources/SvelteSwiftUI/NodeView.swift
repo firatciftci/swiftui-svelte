@@ -149,6 +149,7 @@ enum NodeShape {
         case "divider": return Divider()
         case "txt": return TextView(node: node)
         case "asyncimage": return RemoteImage(node: node)
+        case "webpage": return WebPageElement(node: node)
         case "imageview": return ImageElement(node: node)
         case "labelview": return LabelElement(node: node)
         case "linkview": return LinkElement(node: node)

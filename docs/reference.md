@@ -12,7 +12,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout)
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
 - [Lists and forms](#lists-and-forms): [`list`](#list), [`sectionview`](#sectionview), [`swipeactions`](#swipeactions), [`formview`](#formview), [`labeledcontent`](#labeledcontent), [`disclosuregroup`](#disclosuregroup), [`groupbox`](#groupbox), [`controlgroup`](#controlgroup)
-- [Text and images](#text-and-images): [`txt`](#txt), [`datetext`](#datetext), [`timelineview`](#timelineview), [`sfsymbol`](#sfsymbol), [`labelview`](#labelview), [`icon`](#icon), [`imageview`](#imageview), [`asyncimage`](#asyncimage), [`placeholder`](#placeholder), [`failure`](#failure), [`contentunavailableview`](#contentunavailableview)
+- [Text and images](#text-and-images): [`txt`](#txt), [`datetext`](#datetext), [`timelineview`](#timelineview), [`sfsymbol`](#sfsymbol), [`labelview`](#labelview), [`icon`](#icon), [`imageview`](#imageview), [`asyncimage`](#asyncimage), [`webpage`](#webpage), [`placeholder`](#placeholder), [`failure`](#failure), [`contentunavailableview`](#contentunavailableview)
 - [Controls](#controls): [`btn`](#btn), [`linkview`](#linkview), [`sharelink`](#sharelink), [`menuview`](#menuview), [`toggle`](#toggle), [`slider`](#slider), [`stepper`](#stepper), [`progressview`](#progressview), [`gauge`](#gauge)
 - [Text input](#text-input): [`textfield`](#textfield), [`securefield`](#securefield), [`texteditor`](#texteditor)
 - [Pickers](#pickers): [`picker`](#picker), [`choice`](#choice), [`datepicker`](#datepicker), [`multidatepicker`](#multidatepicker), [`colorpicker`](#colorpicker)
@@ -1875,6 +1875,69 @@ An `AsyncImage`: loads an image from `src` and shows it in the element's frame.
   <txt testid="image-errors" font="caption" color="secondary"
     >Errors: {errors}</txt
   >
+</vstack>
+```
+
+### `webpage`
+
+A WebKit `WebView`: shows the web page at `src`, or the HTML in `html`. It needs iOS 26 or later. On earlier versions it stays empty and runs `onerror`.
+
+| Attribute           | Type                          | Description                                                                                                                                                                      |
+| ------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src`               | `string`                      | The URL of the page, such as `https://example.com`. It must be a full `http` or `https` URL. When it changes, the new page loads.                                                |
+| `html`              | `string`                      | HTML to show instead of a page from `src`. When it changes, the new HTML loads.                                                                                                  |
+| `baseurl`           | `string`                      | The URL that relative links and resources in `html` resolve against. Without it, they resolve against `about:blank`.                                                             |
+| `contentbackground` | `BarVisibility`               | `hidden` or `false` removes the page's default background, so the element's own background shows through wherever the page is transparent. Also takes `automatic` and `visible`. |
+| `onload`            | `(page: WebPageLoad) => void` | Runs when the page from `src` or `html` finishes loading, with its URL and title.                                                                                                |
+| `onerror`           | `(message: string) => void`   | Runs when the page can't load, with the error message. A missing or invalid `src`, or both `src` and `html`, run it too.                                                         |
+
+```svelte
+<script lang="ts">
+  const sources = ["html", "notes", "site"] as const;
+
+  function page(title: string, heading: string, body: string): string {
+    return `<!doctype html><meta name="viewport" content="width=device-width"><title>${title}</title><body style="font: -apple-system-body; margin: 16px"><h1>${heading}</h1><p>${body}</p></body>`;
+  }
+
+  const pages = {
+    html: page(
+      "Welcome",
+      "Hello from HTML",
+      "This page is a string of HTML in the Svelte component, shown in a native WebView.",
+    ),
+    notes: page(
+      "Notes",
+      "Release notes",
+      "Switching the picker swaps the html attribute, and the new page loads in place.",
+    ),
+  };
+
+  let source: (typeof sources)[number] = $state("html");
+  let status = $state("Loading…");
+</script>
+
+<vstack spacing={12} padding>
+  <picker
+    value={source}
+    variant="segmented"
+    onchange={(value) => {
+      source = sources.find((name) => name === value) ?? source;
+      status = "Loading…";
+    }}
+  >
+    <choice value="html">HTML</choice>
+    <choice value="notes">Notes</choice>
+    <choice value="site">swift.org</choice>
+  </picker>
+  <txt testid="webpage-status" font="footnote" color="secondary">{status}</txt>
+  <webpage
+    testid="webpage"
+    height={320}
+    html={source === "site" ? undefined : pages[source]}
+    src={source === "site" ? "https://www.swift.org" : undefined}
+    onload={(loaded) => (status = `Loaded “${loaded.title}”`)}
+    onerror={(message) => (status = message)}
+  />
 </vstack>
 ```
 
@@ -6477,6 +6540,19 @@ type VerticalAlignment =
   | "firstTextBaseline"
   | "lastTextBaseline"
   | CustomAlignment;
+```
+
+### `WebPageLoad`
+
+The payload of a `webpage`'s `onload`: the page that finished loading.
+
+```ts
+type WebPageLoad = {
+  /** The URL of the page. */
+  url: string;
+  /** The page's title, or an empty string if it has none. */
+  title: string;
+};
 ```
 
 ### `Weight`

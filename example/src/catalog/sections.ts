@@ -85,6 +85,7 @@ export const sections: Array<{
       "icon",
       "imageview",
       "asyncimage",
+      "webpage",
       "placeholder",
       "failure",
       "contentunavailableview",

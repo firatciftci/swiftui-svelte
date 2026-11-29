@@ -536,6 +536,13 @@ type ScrollOptions = {
   /** Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`. */
   onscrollphase?: (event: ScrollPhaseValue) => void;
 };
+/** The payload of a `webpage`'s `onload`: the page that finished loading. */
+export type WebPageLoad = {
+  /** The URL of the page. */
+  url: string;
+  /** The page's title, or an empty string if it has none. */
+  title: string;
+};
 /** The payload of `onscrollphase`: the scroll phase the content is in now. */
 export type ScrollPhaseValue = {
   /** The phase: `idle`, `tracking`, `interacting`, `decelerating`, or `animating`. */
@@ -1839,6 +1846,21 @@ export interface NativeElements {
     /** Runs when the image has loaded and appears. */
     onload?: () => void;
     /** Runs when the image can't be loaded, with the error message. An empty `src`, or one that isn't a full URL, runs it too. */
+    onerror?: (message: string) => void;
+  };
+  /** A WebKit `WebView`: shows the web page at `src`, or the HTML in `html`. It needs iOS 26 or later. On earlier versions it stays empty and runs `onerror`. */
+  webpage: Modifiers & {
+    /** The URL of the page, such as `https://example.com`. It must be a full `http` or `https` URL. When it changes, the new page loads. */
+    src?: string;
+    /** HTML to show instead of a page from `src`. When it changes, the new HTML loads. */
+    html?: string;
+    /** The URL that relative links and resources in `html` resolve against. Without it, they resolve against `about:blank`. */
+    baseurl?: string;
+    /** `hidden` or `false` removes the page's default background, so the element's own background shows through wherever the page is transparent. Also takes `automatic` and `visible`. */
+    contentbackground?: BarVisibility;
+    /** Runs when the page from `src` or `html` finishes loading, with its URL and title. */
+    onload?: (page: WebPageLoad) => void;
+    /** Runs when the page can't load, with the error message. A missing or invalid `src`, or both `src` and `html`, run it too. */
     onerror?: (message: string) => void;
   };
   /** An `Image`: shows an image from the asset catalog or the app bundle. */

@@ -396,6 +396,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "whitespace",
   ],
   asyncimage: ["cache", "downsample", "fit", "onerror", "onload", "src"],
+  webpage: ["baseurl", "contentbackground", "html", "onerror", "onload", "src"],
   imageview: [
     "decorative",
     "downsample",
@@ -1086,6 +1087,7 @@ export const elementValues: Readonly<
     fit: ["stretch", "fit", "fill", "tile"],
     cache: ["default", "none", "memory"],
   },
+  webpage: { contentbackground: ["hidden", "automatic", "visible"] },
   imageview: {
     fit: ["stretch", "fit", "fill", "tile"],
     renderingmode: ["original", "template"],
