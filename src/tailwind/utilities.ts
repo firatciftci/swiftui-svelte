@@ -785,11 +785,9 @@ const HANDLERS = new Map<string, Handler>([
   ],
   [
     "rotate",
-    (_value, _context, raw) => {
-      const match = /^(-?[\d.]+)deg$/.exec(raw);
-      return match?.[1] == null
-        ? null
-        : [{ attrs: { rotation: Number(match[1]) } }];
+    (value, context) => {
+      const angle = resolved(value, context).trim();
+      return [{ attrs: { rotation: angle === "none" ? 0 : degreesOf(angle) } }];
     },
   ],
   [

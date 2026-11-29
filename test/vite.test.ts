@@ -747,7 +747,7 @@ describe("tailwind filters", () => {
   );
   writeFileSync(
     path.join(dir, "Filters.svelte"),
-    '<vstack class="grayscale grayscale-50 grayscale-0 saturate-150 contrast-125 invert invert-0 invert-50 hue-rotate-90 -hue-rotate-15 sepia brightness-50 backdrop-blur-xs backdrop-blur-sm backdrop-blur-md backdrop-blur-lg backdrop-blur-xl backdrop-blur-2xl backdrop-blur-none backdrop-grayscale bg-white/30"></vstack>\n',
+    '<vstack class="grayscale grayscale-50 grayscale-0 saturate-150 contrast-125 invert invert-0 invert-50 hue-rotate-90 -hue-rotate-15 sepia brightness-50 backdrop-blur-xs backdrop-blur-sm backdrop-blur-md backdrop-blur-lg backdrop-blur-xl backdrop-blur-2xl backdrop-blur-none backdrop-grayscale bg-white/30 rotate-45 -rotate-45 -rotate-[30deg] rotate-none"></vstack>\n',
   );
   it("maps color filters and backdrop blurs", async () => {
     const { table, warnings } = await buildClassTable({
@@ -766,7 +766,6 @@ describe("tailwind filters", () => {
     expect(attrs("invert")).toEqual({ colorinvert: true });
     expect(attrs("invert invert-0")).toEqual({ colorinvert: false });
     expect(attrs("hue-rotate-90")).toEqual({ huerotation: 90 });
-    expect(attrs("-hue-rotate-15")).toEqual({ huerotation: -15 });
     expect(attrs("brightness-50")).toEqual({ brightness: -0.5 });
     expect(attrs("grayscale contrast-125 hue-rotate-90")).toEqual({
       grayscale: 1,
@@ -805,6 +804,22 @@ describe("tailwind filters", () => {
         /^Tailwind class "backdrop-grayscale" .+ only blur\(\)/,
       ),
     ]);
+  }, 60_000);
+
+  it("reads negative angles", async () => {
+    const { table } = await buildClassTable({
+      root: process.cwd(),
+      css: path.join(dir, "app.css"),
+      sources: [dir],
+      fonts: {},
+    });
+    const attrs = (classes: string): Record<string, unknown> =>
+      resolveClasses(table, "vstack", classes, base).attrs;
+    expect(attrs("rotate-45")).toEqual({ rotation: 45 });
+    expect(attrs("-rotate-45")).toEqual({ rotation: -45 });
+    expect(attrs("-rotate-[30deg]")).toEqual({ rotation: -30 });
+    expect(attrs("rotate-45 rotate-none")).toEqual({ rotation: 0 });
+    expect(attrs("-hue-rotate-15")).toEqual({ huerotation: -15 });
   }, 60_000);
 });
 
