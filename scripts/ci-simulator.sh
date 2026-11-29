@@ -14,7 +14,12 @@ case "$1" in
     ;;
   wait)
     eval "udid=\$$variable"
-    xcrun simctl bootstatus "$udid" -b
+    state=$(xcrun simctl list devices --json | jq -r --arg udid "$udid" '.devices[][] | select(.udid == $udid) | .state')
+    if [ "$state" = "Shutdown" ]; then
+      xcrun simctl bootstatus "$udid" -b
+    else
+      xcrun simctl bootstatus "$udid"
+    fi
     ;;
   *)
     echo "Usage: $0 start|wait [iPhone|iPad] [VARIABLE]" >&2
