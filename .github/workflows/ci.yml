@@ -264,9 +264,6 @@ jobs:
         working-directory: build/template/hello-app
         run: npm run build && npm run check && npm run lint
 
-      - name: Start booting an iPad simulator
-        run: scripts/ci-simulator.sh start iPad IPAD_UDID
-
       - name: Build the app's Xcode project for Release against this commit
         working-directory: build/template/hello-app/ios
         run: |
@@ -292,6 +289,11 @@ jobs:
       - name: Build, install, and launch the app with swiftui-svelte ios
         working-directory: build/template/hello-app
         run: npm run ios
+
+      - name: Shut down the iPhone simulator and start booting an iPad
+        run: |
+          xcrun simctl shutdown all
+          scripts/ci-simulator.sh start iPad IPAD_UDID
 
       - name: Launch the app on an iPad and open it from its URL scheme
         working-directory: build/template/hello-app
