@@ -59,14 +59,36 @@ function variants(type: ts.Type): ReadonlyArray<ts.Type> {
   return type.isUnion() ? type.types : [type];
 }
 
+function isOpenString(type: ts.Type): boolean {
+  return (
+    (type.flags &
+      (ts.TypeFlags.String |
+        ts.TypeFlags.TemplateLiteral |
+        ts.TypeFlags.StringMapping |
+        ts.TypeFlags.Intersection |
+        ts.TypeFlags.Any |
+        ts.TypeFlags.Unknown)) !==
+    0
+  );
+}
+
+function literal(type: ts.Type): string | null {
+  if (type.isStringLiteral()) return type.value;
+  const isCustomName =
+    (type.flags & ts.TypeFlags.TemplateLiteral) !== 0 &&
+    (type as ts.TemplateLiteralType).texts.join("|") === "--|";
+  return isCustomName ? "--*" : null;
+}
+
 function literals(
   checker: ts.TypeChecker,
   type: ts.Type,
 ): Array<string> | null {
   const found: Array<string> = [];
   for (const member of variants(type)) {
-    if (member.isStringLiteral()) {
-      found.push(member.value);
+    const value = literal(member);
+    if (value != null) {
+      found.push(value);
       continue;
     }
     if (checker.isArrayType(member)) {
@@ -76,17 +98,7 @@ function literals(
       found.push(...items);
       continue;
     }
-    if (
-      (member.flags &
-        (ts.TypeFlags.String |
-          ts.TypeFlags.TemplateLiteral |
-          ts.TypeFlags.StringMapping |
-          ts.TypeFlags.Intersection |
-          ts.TypeFlags.Any |
-          ts.TypeFlags.Unknown)) !==
-      0
-    )
-      return null;
+    if (isOpenString(member)) return null;
   }
   return found.length > 0 ? found : null;
 }

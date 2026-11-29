@@ -73,7 +73,10 @@ enum Styles {
     }
 
     static func alignment(_ name: String?) -> Alignment {
-        switch name {
+        if let name, let horizontal = CustomAlignments.horizontal(name), let vertical = CustomAlignments.vertical(name) {
+            return Alignment(horizontal: horizontal, vertical: vertical)
+        }
+        return switch name {
         case "top": .top
         case "bottom": .bottom
         case "leading": .leading
@@ -93,7 +96,8 @@ enum Styles {
     }
 
     static func horizontalAlignment(_ name: String?) -> HorizontalAlignment {
-        switch name {
+        if let name, let custom = CustomAlignments.horizontal(name) { return custom }
+        return switch name {
         case "leading": .leading
         case "trailing": .trailing
         case "listRowSeparatorLeading": .listRowSeparatorLeading
@@ -103,7 +107,8 @@ enum Styles {
     }
 
     static func verticalAlignment(_ name: String?) -> VerticalAlignment {
-        switch name {
+        if let name, let custom = CustomAlignments.vertical(name) { return custom }
+        return switch name {
         case "top": .top
         case "bottom": .bottom
         case "firstTextBaseline": .firstTextBaseline

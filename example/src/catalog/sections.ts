@@ -200,6 +200,7 @@ export const modifierGroups: Array<{
       "maxheight",
       "fixedsize",
       "layoutpriority",
+      "alignmentguide",
       "framealignment",
       "aspectratio",
       "containerrelativeframe",

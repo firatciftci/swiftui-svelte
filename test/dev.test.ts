@@ -163,6 +163,9 @@ describe("development checks", () => {
     checkValue("vstack", "a11ytraits", ["header", "headr"]);
     checkValue("txt", "color", "chartreuse-ish");
     checkValue("vstack", "blendmode", "zzzz");
+    checkValue("vstack", "alignment", "--value");
+    checkValue("hstack", "alignment", "--");
+    checkValue("hstack", "alignment", "firstTextBaselin");
     expect(
       warn.mock.calls
         .map(([message]: Array<unknown>) => String(message))
@@ -172,6 +175,8 @@ describe("development checks", () => {
       `<vstack> dir="sideways" isn't a value dir accepts, so it has no effect. Use "ltr" or "rtl".`,
       `<vstack> a11ytraits="headr" isn't a value a11ytraits accepts, so it has no effect. Did you mean "header"?`,
       `<vstack> blendmode="zzzz" isn't a value blendmode accepts, so it has no effect. docs/reference.md lists the values it takes.`,
+      `<hstack> alignment="--" isn't a value alignment accepts, so it has no effect. Use "center", "top", "bottom", "firstTextBaseline", "lastTextBaseline", or a custom name that starts with --.`,
+      `<hstack> alignment="firstTextBaselin" isn't a value alignment accepts, so it has no effect. Did you mean "firstTextBaseline"?`,
     ]);
   });
 

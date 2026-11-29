@@ -125,6 +125,8 @@ struct DiagnosticsTests {
                 attr(2, "keyframes", { x: [{ value: 4 }] });
                 attr(2, "textreveal", { progress: 0.5, unit: "word" });
                 attr(2, "textreveal", { progress: 0.5, unit: "letter" });
+                attr(2, "alignmentguide", { id: "--value", at: "leading" });
+                attr(2, "alignmentguide", { id: "top", at: "leading" });
                 """)
         let expected = [
             Diagnostic(
@@ -141,6 +143,11 @@ struct DiagnosticsTests {
                 element: "txt", attribute: "textreveal", value: #"{"progress":0.5,"unit":"letter"}"#,
                 message:
                     #"<txt> textreveal="{"progress":0.5,"unit":"letter"}" isn't a text reveal, so all of the text shows. Give it a progress from 0 to 1, or { progress, unit } with a unit of character, word, or line."#
+            ),
+            Diagnostic(
+                element: "txt", attribute: "alignmentguide", value: #"{"at":"leading","id":"top"}"#,
+                message:
+                    #"<txt> alignmentguide="{"at":"leading","id":"top"}" isn't an alignment guide, so it has no effect. Give it { id, at } or an array of them. id is a custom name such as --value or a built-in alignment such as leading, and at is an edge, center, or a number of points that fits that alignment's direction. An app can use up to 16 custom names."#
             ),
         ]
         try await eventually { runtime.diagnostics == expected }

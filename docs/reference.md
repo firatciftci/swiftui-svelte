@@ -4097,6 +4097,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `maxheight`              | `Length`                                                                                                                                             | The maximum height in points, or `infinity` to grow to fill the available height.                                                                                                                                                                                                                                                                                                                                                          |
 | `fixedsize`              | `boolean \| "horizontal" \| "vertical"`                                                                                                              | Keeps the element at its ideal size instead of letting its parent shrink it: `true` for both axes, or `horizontal` or `vertical`.                                                                                                                                                                                                                                                                                                          |
 | `layoutpriority`         | `number`                                                                                                                                             | The priority the element has when its parent doesn't have room for every child. Higher values keep their size first.                                                                                                                                                                                                                                                                                                                       |
+| `alignmentguide`         | `AlignmentGuide \| Array<AlignmentGuide>`                                                                                                            | Sets where an alignment falls on this element, like SwiftUI's `alignmentGuide`. The stack around it lines its children up on that point. Pass an array to set up to four guides on each axis.                                                                                                                                                                                                                                              |
 | `framealignment`         | `LayerAlignment`                                                                                                                                     | Where the content sits inside a flexible frame, such as `center` or `topLeading`.                                                                                                                                                                                                                                                                                                                                                          |
 | `aspectratio`            | `number`                                                                                                                                             | The ratio of width to height that the element keeps.                                                                                                                                                                                                                                                                                                                                                                                       |
 | `containerrelativeframe` | `true \| ContainerAxes \| { axes?: ContainerAxes; count?: number; span?: number; spacing?: number; fraction?: number; alignment?: LayerAlignment; }` | Sizes the element relative to the nearest container around it, such as a scroll view or the window, like SwiftUI's `containerRelativeFrame`. `true` matches the container's width, and `vertical` or `both` selects the other axes. An object splits the container into columns or scales it by a fraction, such as `{ fraction: 0.8 }` for 80% of the width. The size includes the element's padding and border.                          |
@@ -4114,69 +4115,87 @@ Every element takes these attributes, except the few whose entries say they don'
 
 <zstack>
   <rectangle fill="secondarySystemBackground" ignoressafearea />
-  <vstack spacing={12} padding={{ horizontal: 20, vertical: 12 }}>
-    <txt width={200} height={44} background="mint">200 by 44 points</txt>
-    <txt linebox={32} background="yellow">One line, 32 points tall</txt>
-    <txt fixedsize layoutpriority={1} background="green"
-      >Keeps its ideal size</txt
-    >
-    <txt
-      maxwidth="infinity"
-      framealignment="leading"
-      padding={8}
-      background="teal">Fills the width</txt
-    >
-    <txt
-      minwidth={80}
-      idealwidth={160}
-      maxwidth={240}
-      minheight={32}
-      idealheight={44}
-      maxheight={60}
-      background="cyan">Flexible frame</txt
-    >
-    <roundedrectangle fill="indigo" aspectratio={16 / 9} maxwidth={200} />
-    <scrollview
-      axes="horizontal"
-      snap="view"
-      indicators={false}
-      safeareapadding={{ horizontal: 16 }}
-      contentmargins={{ vertical: 8 }}
-    >
-      <hstack spacing={12}>
-        {#each pages as color (color)}
-          <roundedrectangle
-            fill={color}
-            height={80}
-            cornerradius={16}
-            containerrelativeframe={{ fraction: 0.8 }}
-          />
-        {/each}
-      </hstack>
-    </scrollview>
-    <zstack>
-      <circleshape
-        fill="red"
-        width={60}
-        height={60}
-        offset={{ x: -15 }}
-        zindex={1}
-      />
-      <circleshape fill="blue" width={60} height={60} offset={{ x: 15 }} />
-    </zstack>
-    <hstack>
-      <toggle checked={hidden} onchange={(next) => (hidden = next)}>
-        Hide the badge
-      </toggle>
-      <txt
-        {hidden}
-        color="white"
-        background="red"
-        padding={{ horizontal: 8, vertical: 2 }}
-        clipshape="capsule">Badge</txt
+  <scrollview>
+    <vstack spacing={12} padding={{ horizontal: 20, vertical: 12 }}>
+      <vstack alignment="--value" spacing={4}>
+        <hstack spacing={12}>
+          <txt color="secondary">Name</txt>
+          <txt
+            testid="guide-name"
+            alignmentguide={{ id: "--value", at: "leading" }}>Ada Lovelace</txt
+          >
+        </hstack>
+        <hstack spacing={12}>
+          <txt color="secondary">Occupation</txt>
+          <txt
+            testid="guide-job"
+            alignmentguide={{ id: "--value", at: "leading" }}>Mathematician</txt
+          >
+        </hstack>
+      </vstack>
+      <txt width={200} height={44} background="mint">200 by 44 points</txt>
+      <txt linebox={32} background="yellow">One line, 32 points tall</txt>
+      <txt fixedsize layoutpriority={1} background="green"
+        >Keeps its ideal size</txt
       >
-    </hstack>
-  </vstack>
+      <txt
+        maxwidth="infinity"
+        framealignment="leading"
+        padding={8}
+        background="teal">Fills the width</txt
+      >
+      <txt
+        minwidth={80}
+        idealwidth={160}
+        maxwidth={240}
+        minheight={32}
+        idealheight={44}
+        maxheight={60}
+        background="cyan">Flexible frame</txt
+      >
+      <roundedrectangle fill="indigo" aspectratio={16 / 9} maxwidth={200} />
+      <scrollview
+        axes="horizontal"
+        snap="view"
+        indicators={false}
+        safeareapadding={{ horizontal: 16 }}
+        contentmargins={{ vertical: 8 }}
+      >
+        <hstack spacing={12}>
+          {#each pages as color (color)}
+            <roundedrectangle
+              fill={color}
+              height={80}
+              cornerradius={16}
+              containerrelativeframe={{ fraction: 0.8 }}
+            />
+          {/each}
+        </hstack>
+      </scrollview>
+      <zstack>
+        <circleshape
+          fill="red"
+          width={60}
+          height={60}
+          offset={{ x: -15 }}
+          zindex={1}
+        />
+        <circleshape fill="blue" width={60} height={60} offset={{ x: 15 }} />
+      </zstack>
+      <hstack>
+        <toggle checked={hidden} onchange={(next) => (hidden = next)}>
+          Hide the badge
+        </toggle>
+        <txt
+          {hidden}
+          color="white"
+          background="red"
+          padding={{ horizontal: 8, vertical: 2 }}
+          clipshape="capsule">Badge</txt
+        >
+      </hstack>
+    </vstack>
+  </scrollview>
 </zstack>
 ```
 
@@ -5353,6 +5372,27 @@ type AccessibilityTrait =
   | "causesPageTurn";
 ```
 
+### `AlignmentGuide`
+
+Sets where an alignment falls on an element.
+
+```ts
+type AlignmentGuide = {
+  /** The alignment to set: a custom name such as `--value`, or a built-in one such as `leading` or `firstTextBaseline`. */
+  id: HorizontalAlignment | VerticalAlignment;
+  /** Where the alignment falls on this element: an edge or the center, such as `leading`, `center`, or `lastTextBaseline`, or a number of points from its leading or top edge. */
+  at:
+    | number
+    | "leading"
+    | "center"
+    | "trailing"
+    | "top"
+    | "bottom"
+    | "firstTextBaseline"
+    | "lastTextBaseline";
+};
+```
+
 ### `AnimationOptions`
 
 An animation: a curve name, or an object that sets the curve and its timing. `true` uses the default curve, and `false` turns the animation off.
@@ -5650,6 +5690,14 @@ type Curve =
   | "timingCurve";
 ```
 
+### `CustomAlignment`
+
+The name of a custom alignment, which starts with two dashes, such as `--value`. Set it as a stack's `alignment`, and the children line up where their `alignmentguide` puts it. A child without a guide lines up its leading or top edge. An app can use up to 16 custom names.
+
+```ts
+type CustomAlignment = `--${string}`;
+```
+
 ### `Detent`
 
 A height a presentation can rest at: `medium`, `large`, `{ fraction }` for a fraction of the screen such as `{ fraction: 0.25 }`, or `{ points }` for a fixed height such as `{ points: 300 }`. _iOS-specific._
@@ -5810,7 +5858,8 @@ type HorizontalAlignment =
   | "center"
   | "trailing"
   | "listRowSeparatorLeading"
-  | "listRowSeparatorTrailing";
+  | "listRowSeparatorTrailing"
+  | CustomAlignment;
 ```
 
 ### `HoverValue`
@@ -5887,7 +5936,8 @@ type LayerAlignment =
   | "trailingFirstTextBaseline"
   | "leadingLastTextBaseline"
   | "centerLastTextBaseline"
-  | "trailingLastTextBaseline";
+  | "trailingLastTextBaseline"
+  | CustomAlignment;
 ```
 
 ### `Length`
@@ -6403,7 +6453,8 @@ type VerticalAlignment =
   | "center"
   | "bottom"
   | "firstTextBaseline"
-  | "lastTextBaseline";
+  | "lastTextBaseline"
+  | CustomAlignment;
 ```
 
 ### `Weight`

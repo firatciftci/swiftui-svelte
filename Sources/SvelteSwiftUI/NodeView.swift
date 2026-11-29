@@ -109,6 +109,9 @@ enum NodeShape {
             view = view.applying(LayoutPriority(priority: node.attributes["layoutpriority"]?.number ?? (isSpacer ? -1 : 0)))
         }
         if node.modifiers.contains(.gridCell) { view = view.applying(GridCell(attributes: node.attributes)) }
+        if node.modifiers.contains(.aligned) {
+            view = view.applying(AlignmentGuides(node.attributes["alignmentguide"]) ?? AlignmentGuides(guides: []))
+        }
         if node.modifiers.contains(.rowTraits) { view = view.applying(RowTraits(node: node)) }
         return view
     }

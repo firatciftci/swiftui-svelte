@@ -24,6 +24,10 @@ enum AttributeChecks {
             { KeyframeSpec($0) != nil },
             "isn't a keyframe animation, so the element doesn't animate. Give it a track for opacity, scale, blur, rotation, x, y, or brightness. Each track is an array of { value, duration } keyframes, with an optional curve of linear, cubic, spring, or move."
         ),
+        "alignmentguide": (
+            { AlignmentGuides($0) != nil },
+            "isn't an alignment guide, so it has no effect. Give it { id, at } or an array of them. id is a custom name such as --value or a built-in alignment such as leading, and at is an edge, center, or a number of points that fits that alignment's direction. An app can use up to 16 custom names."
+        ),
         "textreveal": (
             { TextReveal($0) != nil },
             "isn't a text reveal, so all of the text shows. Give it a progress from 0 to 1, or { progress, unit } with a unit of character, word, or line."

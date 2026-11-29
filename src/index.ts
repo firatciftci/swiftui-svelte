@@ -1,6 +1,8 @@
 export type {
+  AlignmentGuide,
   AnimationOptions,
   Color,
+  CustomAlignment,
   DragValue,
   HoverValue,
   MagnifyValue,

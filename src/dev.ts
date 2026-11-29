@@ -171,11 +171,12 @@ export function checkFont(
   );
 }
 
-function quotedList(values: ReadonlyArray<string>): string {
-  const quoted = values.map((value) => `"${value}"`);
-  if (quoted.length < 3) return quoted.join(" or ");
-  return `${quoted.slice(0, -1).join(", ")}, or ${quoted.at(-1)}`;
+function listed(items: ReadonlyArray<string>): string {
+  if (items.length < 3) return items.join(" or ");
+  return `${items.slice(0, -1).join(", ")}, or ${items.at(-1)}`;
 }
+
+const customPattern = "--*";
 
 const transitionAttributes = new Set(["transition", "in", "out"]);
 const edges = new Set<unknown>(["top", "bottom", "leading", "trailing"]);
@@ -228,15 +229,22 @@ export function checkValue(
   if (typeof value !== "string" || value === "") return;
   const allowed = elementValues[element]?.[name] ?? modifierValues[name];
   if (allowed == null || allowed.includes(value)) return;
+  const canBeCustom = allowed.includes(customPattern);
+  if (canBeCustom && value.length > 2 && value.startsWith("--")) return;
+  const names = allowed.filter((entry) => entry !== customPattern);
   const problem = `<${element}> ${name}="${value}" isn't a value ${name} accepts, so it has no effect.`;
   const suggestion = closest(
     value,
-    allowed,
+    names,
     Math.max(2, Math.floor(value.length / 3)),
   );
   let advice = "docs/reference.md lists the values it takes.";
   if (suggestion != null) advice = `Did you mean "${suggestion}"?`;
-  else if (allowed.length <= 12) advice = `Use ${quotedList(allowed)}.`;
+  else if (names.length <= 12) {
+    const quoted = names.map((entry) => `"${entry}"`);
+    if (canBeCustom) quoted.push("a custom name that starts with --");
+    advice = `Use ${listed(quoted)}.`;
+  }
   warnOnce(`<${element}> ${name}=${value}`, `${problem} ${advice}`, {
     element,
     attribute: name,

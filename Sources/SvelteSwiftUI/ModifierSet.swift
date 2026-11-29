@@ -34,7 +34,8 @@ struct ModifierSet: OptionSet, Hashable {
     static let centered = Self(rawValue: 1 << 30)
     static let scrollEffects = Self(rawValue: 1 << 31)
     static let sequenced = Self(rawValue: 1 << 32)
-    static let traits: Self = [.gridCell, .rowTraits]
+    static let aligned = Self(rawValue: 1 << 33)
+    static let traits: Self = [.gridCell, .rowTraits, .aligned]
 
     static let byValue: [String: Self] = [
         "tint": .tinted, "weight": .weighted, "design": .designed, "italic": .italicized, "color": .colored,
@@ -84,6 +85,7 @@ struct ModifierSet: OptionSet, Hashable {
             .scrolling: ["visibilitythreshold"],
             .scrollEffects: ["scrolltransition", "parallax"],
             .sequenced: ["phases", "keyframes"],
+            .aligned: ["alignmentguide"],
             .resizing: ["container"],
             .shared: ["namespace", "matchedid", "matchedtransitionsource"],
             .rowTraits: [
