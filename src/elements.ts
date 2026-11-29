@@ -1625,6 +1625,11 @@ export interface NativeElements {
     /** The SVG `viewBox`, such as `0 0 24 24`. With it, the path scales to fit the frame. Without it, the path is drawn at its own coordinates. */
     viewBox?: string;
   };
+  /** A `Canvas` that draws its SVG children, such as `path`, `rect`, `circle`, and `text`, in one pass, the same way an `svg` does. It fills the space it's offered, like SwiftUI's `Canvas`, and draws in points from its top-left corner. To give several children the same `fill` or `stroke`, wrap them in a `g`. */
+  canvasview: Modifiers & {
+    /** The coordinates of the drawing, such as `0 0 100 100`. They scale to fit the canvas, keep their aspect ratio, and are centered. Without it, the children draw in points. */
+    viewBox?: string;
+  };
   /** A `LazyVStack`: a vertical stack that creates its children as they scroll into view. */
   lazyvstack: Modifiers &
     CSSStack & {

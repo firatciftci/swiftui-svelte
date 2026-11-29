@@ -125,6 +125,7 @@ export const sections: Array<{
       "ellipseshape",
       "capsule",
       "pathshape",
+      "canvasview",
     ],
   },
   {

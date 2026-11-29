@@ -169,6 +169,7 @@ enum NodeShape {
         case "datepicker": return DatePickerControl(node: node)
         case "progressview": return ProgressControl(node: node)
         case "svg": return VectorGraphic(node: node)
+        case "canvasview": return CanvasElement(node: node)
         case "ul", "ol": return MarkupList(node: node)
         case "table": return MarkupTable(node: node)
         case "img": return MarkupImage(node: node)

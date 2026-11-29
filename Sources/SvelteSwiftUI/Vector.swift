@@ -7,11 +7,9 @@ struct VectorGraphic: View {
         let attributes = node.attributes
         let tree = Vector.Item(node)
         let viewBox = SVGShape.viewBox(attributes["viewBox"]?.string)
-        let preservesAspectRatio = attributes["preserveAspectRatio"]?.string != "none"
-        let canvas = Canvas { context, size in
-            if let viewBox { context.concatenate(Vector.fit(viewBox, in: size, preservingAspectRatio: preservesAspectRatio)) }
-            Vector.draw(tree.children, in: context, style: Vector.rootStyle(tree))
-        }
+        let canvas = VectorCanvas(
+            items: tree.children, style: Vector.rootStyle(tree), viewBox: viewBox,
+            preservesAspectRatio: attributes["preserveAspectRatio"]?.string != "none")
         let aspect = viewBox.map { $0.width / max($0.height, 1) }
         let width = Vector.length(attributes["width"])
         let height = Vector.length(attributes["height"])
@@ -25,6 +23,33 @@ struct VectorGraphic: View {
             }
         }
         .modifier(VectorAccessibility(attributes: attributes, title: tree.title))
+    }
+}
+
+struct CanvasElement: View {
+    let node: Node
+
+    var body: some View {
+        let tree = Vector.Item(node)
+        VectorCanvas(
+            items: tree.children, style: Vector.Style(), viewBox: SVGShape.viewBox(node.attributes["viewBox"]?.string),
+            preservesAspectRatio: true
+        )
+        .modifier(VectorAccessibility(attributes: node.attributes, title: tree.title))
+    }
+}
+
+private struct VectorCanvas: View {
+    let items: Array<Vector.Item>
+    let style: Vector.Style
+    let viewBox: CGRect?
+    let preservesAspectRatio: Bool
+
+    var body: some View {
+        Canvas { context, size in
+            if let viewBox { context.concatenate(Vector.fit(viewBox, in: size, preservingAspectRatio: preservesAspectRatio)) }
+            Vector.draw(items, in: context, style: style)
+        }
     }
 }
 

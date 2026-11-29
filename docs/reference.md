@@ -16,7 +16,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Controls](#controls): [`btn`](#btn), [`linkview`](#linkview), [`sharelink`](#sharelink), [`menuview`](#menuview), [`toggle`](#toggle), [`slider`](#slider), [`stepper`](#stepper), [`progressview`](#progressview), [`gauge`](#gauge)
 - [Text input](#text-input): [`textfield`](#textfield), [`securefield`](#securefield), [`texteditor`](#texteditor)
 - [Pickers](#pickers): [`picker`](#picker), [`choice`](#choice), [`datepicker`](#datepicker), [`multidatepicker`](#multidatepicker), [`colorpicker`](#colorpicker)
-- [Shapes](#shapes): [`rectangle`](#rectangle), [`roundedrectangle`](#roundedrectangle), [`unevenroundedrectangle`](#unevenroundedrectangle), [`circleshape`](#circleshape), [`ellipseshape`](#ellipseshape), [`capsule`](#capsule), [`pathshape`](#pathshape)
+- [Shapes](#shapes): [`rectangle`](#rectangle), [`roundedrectangle`](#roundedrectangle), [`unevenroundedrectangle`](#unevenroundedrectangle), [`circleshape`](#circleshape), [`ellipseshape`](#ellipseshape), [`capsule`](#capsule), [`pathshape`](#pathshape), [`canvasview`](#canvasview)
 - [Layers and Liquid Glass](#layers-and-liquid-glass): [`background`](#background), [`overlay`](#overlay), [`maskview`](#maskview), [`glasseffectcontainer`](#glasseffectcontainer)
 - [HTML and SVG](#html-and-svg)
 - [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [appearing, tasks, and size](#appearing-tasks-and-size), [accessibility](#accessibility), [grid cells](#grid-cells), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [phases and keyframes](#phases-and-keyframes), [metal shaders](#metal-shaders), [search suggestions](#search-suggestions), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
@@ -2800,6 +2800,44 @@ A `Path` shape drawn from SVG path data.
   width={100}
   height={100}
 />
+```
+
+### `canvasview`
+
+A `Canvas` that draws its SVG children, such as `path`, `rect`, `circle`, and `text`, in one pass, the same way an `svg` does. It fills the space it's offered, like SwiftUI's `Canvas`, and draws in points from its top-left corner. To give several children the same `fill` or `stroke`, wrap them in a `g`.
+
+| Attribute | Type     | Description                                                                                                                                                              |
+| --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `viewBox` | `string` | The coordinates of the drawing, such as `0 0 100 100`. They scale to fit the canvas, keep their aspect ratio, and are centered. Without it, the children draw in points. |
+
+```svelte
+<script lang="ts">
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  const dots = Array.from({ length: 500 }, (_, index) => {
+    const radius = 5.6 * Math.sqrt(index);
+    const angle = index * golden;
+    return {
+      color: `hsl(${(index * 0.6) % 360} 80% 55%)` as const,
+      index,
+      size: 2 + index / 160,
+      x: 130 + radius * Math.cos(angle),
+      y: 130 + radius * Math.sin(angle),
+    };
+  });
+</script>
+
+<vstack alignment="leading" spacing={12} padding>
+  <txt font="title" weight="bold">Canvas</txt>
+  <canvasview testid="sunflower-canvas" height={260} viewBox="0 0 260 260">
+    <title>A sunflower made of 500 dots</title>
+    {#each dots as dot (dot.index)}
+      <circle cx={dot.x} cy={dot.y} r={dot.size} fill={dot.color} />
+    {/each}
+  </canvasview>
+  <txt font="caption" color="secondary"
+    >500 circles, drawn in one pass by a single Canvas.</txt
+  >
+</vstack>
 ```
 
 ## Layers and Liquid Glass

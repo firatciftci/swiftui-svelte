@@ -329,6 +329,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "strokeborder",
     "viewBox",
   ],
+  canvasview: ["viewBox"],
   lazyvstack: ["alignment", "css", "direction", "pinned", "spacing"],
   lazyhstack: ["alignment", "css", "direction", "pinned", "spacing"],
   lazyvgrid: ["alignment", "columns", "pinned", "spacing"],

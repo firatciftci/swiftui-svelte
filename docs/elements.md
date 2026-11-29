@@ -186,6 +186,20 @@ The shape elements draw SwiftUI shapes, filled with the foreground style unless 
 
 All of them also take `linewidth`, `linecap`, `linejoin`, `dash`, `dashphase`, and `fillrule` (`nonzero` or `evenodd`). `cornerstyle` is `continuous`, the default, or `circular`. A `pathshape` reads every SVG path command, including arcs. With a `viewBox`, it scales the path to fit its frame the way an SVG icon does; without one, it draws the path at its own coordinates.
 
+For a drawing with many parts, such as a chart or a particle field, use a `canvasview`. It takes the same children as an `svg` and draws all of them with one SwiftUI `Canvas`, so 500 circles cost one view instead of 500. Unlike an `svg`, it fills the space it's offered, the way SwiftUI's `Canvas` does, so give it a `height` or a frame. It draws in points from its top-left corner, and a `viewBox` scales the drawing to fit instead:
+
+```svelte
+<canvasview height={160}>
+  <g fill="orange">
+    {#each points as point (point.id)}
+      <circle cx={point.x} cy={point.y} r={3} />
+    {/each}
+  </g>
+</canvasview>
+```
+
+The children take the SVG attributes that the [element reference](reference.md#html-and-svg) lists. The `canvasview` itself takes the modifiers instead of SVG presentation attributes, so wrap children in a `g` to give them the same `fill` or `stroke`. VoiceOver reads the text of a `title` child, or the `a11ylabel`.
+
 `brightness`, `colormultiply`, `blendmode`, and `compositinggroup` change how an element's colors mix with what's behind it. `brightness` is a number from -1 to 1 that lightens or darkens the element. `colormultiply` multiplies the element's colors by a color, which tints it. `blendmode` takes one of the CSS blend mode names, such as `multiply`, `screen`, or `color-dodge`. Set `compositinggroup` to blend an element's children as one layer, so the blend mode and `opacity` apply to the group rather than to each child.
 
 `grayscale`, `saturation`, `contrast`, `huerotation`, `colorinvert`, and `luminancetoalpha` filter an element's colors, like the SwiftUI modifiers of the same names. `grayscale` takes a value from 0 to 1, or no value for fully gray. `saturation` and `contrast` take a factor where 1 leaves the colors unchanged and 0 removes all color or all contrast. `huerotation` turns every color around the color wheel by a number of degrees. `colorinvert` inverts every color, and `luminancetoalpha` turns the element into a black mask whose opacity follows each color's brightness.
