@@ -70,4 +70,24 @@ struct RemoteBundleTests {
         try await eventually { runtime.error != nil }
         #expect(runtime.error?.message == "Couldn't load \(source.absoluteString): the server answered 404.")
     }
+
+    @Test func suggestsStartingTheDevServerWhenNothingAnswers() async throws {
+        let server = try TestServer()
+        let port = try await server.start()
+        server.stop()
+        let source = try #require(URL(string: "http://127.0.0.1:\(port)/app.js"))
+        let runtime = SvelteRuntime(source: source)
+        runtime.start()
+        try await eventually { runtime.error != nil }
+        let message = try #require(runtime.error?.message)
+        #expect(message.hasPrefix("Couldn't load \(source.absoluteString): "))
+        #expect(message.hasSuffix(" Check that the dev server is running, with npm run dev, then tap Reload."))
+    }
+
+    @Test func previewsLoadFromTheDevServerOrABundle() {
+        #expect(SvelteView.PreviewSource.devServer().url.absoluteString == "http://localhost:5173/app.js")
+        #expect(SvelteView.PreviewSource.devServer(port: 5180, file: "main.js").url.absoluteString == "http://localhost:5180/main.js")
+        let bundle = URL(filePath: "/tmp/app.js")
+        #expect(SvelteView.PreviewSource.bundle(bundle).url == bundle)
+    }
 }

@@ -30,3 +30,7 @@ struct MainApp: App {
         }
     }
 }
+
+#Preview {
+    SvelteView(preview: .devServer())
+}

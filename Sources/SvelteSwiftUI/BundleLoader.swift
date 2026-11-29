@@ -12,6 +12,10 @@ nonisolated enum BundleLoader {
         let message: String
     }
 
+    private static let unreachable: Set<URLError.Code> = [
+        .cannotConnectToHost, .cannotFindHost, .timedOut, .networkConnectionLost, .notConnectedToInternet,
+    ]
+
     static func load(_ source: URL) -> Result<Bundle, Failure> {
         guard let script = try? String(contentsOf: source, encoding: .utf8) else {
             return .failure(Failure(message: "Couldn't load \(source.path(percentEncoded: false))."))
@@ -33,7 +37,10 @@ nonisolated enum BundleLoader {
             return .success(
                 Bundle(script: script, map: map?.1.statusCode == 200 ? map?.0 : nil, version: version(of: response, body: data)))
         } catch {
-            return .failure(Failure(message: "Couldn't load \(source.absoluteString): \(error.localizedDescription)"))
+            let hint =
+                unreachable.contains((error as? URLError)?.code ?? .unknown)
+                ? " Check that the dev server is running, with npm run dev, then tap Reload." : ""
+            return .failure(Failure(message: "Couldn't load \(source.absoluteString): \(error.localizedDescription)\(hint)"))
         }
     }
 

@@ -10,6 +10,28 @@ When a save doesn't compile, such as a component with a syntax error, Debug buil
 
 While the app runs from the dev server, it imports packages by name through Vite, which converts CommonJS packages for it. Importing a module by URL, such as from a CDN, doesn't work. `vite build --watch` still works without the dev server, and it's also what the dev server falls back to when `server.hmr` is `false` in your Vite config. It rebuilds the whole bundle on each save, and the app reloads it from the start.
 
+## Xcode Previews
+
+`SvelteView(preview:)` shows a Svelte component in an Xcode Preview. By default it loads the bundle from the dev server at `http://localhost:5173/app.js`, so run `npm run dev` while the preview canvas is open:
+
+```swift
+#Preview {
+    SvelteView(preview: .devServer())
+}
+
+#Preview("Profile") {
+    SvelteView(preview: .devServer(port: 5174), component: "Profile", props: ["name": "Ada"])
+}
+```
+
+Pass the same `component`, `props`, `actions`, `modules`, and `components` that the app passes to `SvelteView`. The preview reloads when you save a component, the same way the app does. Previews run in a simulator on your Mac, so `localhost` reaches the dev server there without the Info.plist keys a device needs.
+
+To preview without the dev server, pass `.bundle(url)` with the file URL of a built `app.js`, such as `.bundle(URL(filePath: #filePath).deletingLastPathComponent().appending(path: "JavaScript/app.js"))`. Run `npm run build` first, since the preview shows whatever bundle that file holds.
+
+When nothing answers at the dev server's address, the preview shows the load error with a reminder to run `npm run dev` and then tap Reload.
+
+Xcode can't preview files in an app whose project folder sits inside a local Swift package that the app depends on, such as an app in the package's `Example` folder. It reports that the active scheme doesn't build the file. Move the app outside the package's folder, or depend on the package from its repository URL.
+
 ## Logging
 
 `console.log`, `console.info`, `console.warn`, `console.error`, and `console.debug` write to Apple's unified log under the subsystem `swiftui-svelte` and the category `javascript`, each at the matching level. Objects are logged as JSON. Xcode's console shows these messages while the app runs, and you can filter it by subsystem or category. To read them from a device that isn't attached to Xcode, open the Console app on your Mac and search for `subsystem:swiftui-svelte`.
