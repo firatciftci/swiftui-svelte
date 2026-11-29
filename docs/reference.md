@@ -4523,17 +4523,24 @@ type ClipShape =
 
 ### `Color`
 
-A color: a SwiftUI or UIKit system color name, or a CSS color string.
+A color: a SwiftUI or UIKit system color name, a CSS named color, `transparent`, a hex color, or a CSS color function.
 
 ```ts
 type Color =
   | NamedColor
   | SystemColor
+  | CSSColorName
   | `#${string}`
   | `rgb(${string})`
   | `rgba(${string})`
   | `hsl(${string})`
-  | `hsla(${string})`;
+  | `hsla(${string})`
+  | `hwb(${string})`
+  | `lab(${string})`
+  | `lch(${string})`
+  | `oklab(${string})`
+  | `oklch(${string})`
+  | `color(${string})`;
 ```
 
 ### `ColumnWidth`
@@ -4544,7 +4551,7 @@ type ColumnWidth = number | { min?: number; ideal?: number; max?: number };
 
 ### `CSSColorName`
 
-A CSS named color, which SVG paint accepts.
+A CSS named color. Where a CSS name is also a SwiftUI color name, such as `red` or `gray`, it means the SwiftUI color.
 
 ```ts
 type CSSColorName =
@@ -5007,7 +5014,8 @@ type NamedColor =
   | "gray"
   | "white"
   | "black"
-  | "clear";
+  | "clear"
+  | "transparent";
 ```
 
 ### `NumberFormat`
@@ -5291,7 +5299,7 @@ type SVGNumber = number | `${number}`;
 SVG paint: a color, `currentColor` for the element's foreground color, or `none`.
 
 ```ts
-type SVGPaint = Color | CSSColorName | "none" | "transparent" | "currentColor";
+type SVGPaint = Color | "none" | "currentColor";
 ```
 
 ### `SymbolVariant`

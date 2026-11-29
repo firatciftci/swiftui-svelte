@@ -25,10 +25,12 @@
 - `shadow` no longer takes a bare color. Write `{ color: "red" }`.
 - The object form of `sensoryfeedback` no longer takes `type: "impact"`. An object is always an impact, so drop the key.
 - A radial gradient needs `endRadius`, because SwiftUI's radial gradients don't scale to their frame.
+- In SVG, a CSS color name that's also a SwiftUI color name, such as `fill="red"`, now means the SwiftUI color, as it does on every other element. Write the hex value, such as `#ff0000`, to keep the CSS color.
 
 ## Widened values
 
 - Any color takes a `.gradient` suffix, including hex colors such as `#3366ff.gradient`. Before, only named colors did.
+- Every color takes the CSS named colors, such as `crimson`, `transparent`, and the `hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()`, and `color()` functions. Before, CSS names worked only in SVG, and only `rgb()` and `hsl()` worked anywhere.
 - A `colorpicker`'s `value` takes any color value. `onchange` and `bind:value` still give you a hex string.
 
 ## Renamed types

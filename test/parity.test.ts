@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { elements, modifiers } from "swiftui-svelte/known";
 import {
   colorAttributes,
-  cssColorNames,
+  colorNames,
   markupAttributes,
 } from "../scripts/elements.ts";
 
@@ -136,16 +136,39 @@ describe("the markup subset and the Swift host", () => {
       [...read].filter((name) => !own.has(name) && !inherited.has(name)),
     ).toEqual([]);
   });
+});
 
-  it("types the CSS color names that SVG paint reads", () => {
-    const vector =
-      readers.find(({ file }) => file === "Vector.swift")?.text ?? "";
-    const table = vector.slice(
-      vector.indexOf(`let table = """`) + 15,
-      vector.indexOf(`"""`, vector.indexOf(`let table = """`) + 15),
+function sorted(list: Iterable<string>): Array<string> {
+  return [...new Set(list)].toSorted((a, b) => a.localeCompare(b));
+}
+
+describe("the color names and the Swift host", () => {
+  const palette =
+    files.find(({ file }) => file === "Palette.swift")?.text ?? "";
+  const section = (start: string, end: string): string =>
+    palette.slice(
+      palette.indexOf(start),
+      palette.indexOf(end, palette.indexOf(start)),
     );
-    expect(captures(table, /\b([a-z]+) [\da-f]{6}\b/g)).toEqual(
-      cssColorNames(),
+  const names = colorNames();
+
+  it("types every SwiftUI color name that Palette reads", () => {
+    const cases = section("func named(", "default: nil");
+    expect(sorted(captures(cases, /"(\w+)"/g))).toEqual(sorted(names.named));
+  });
+
+  it("types every system color name that Palette reads on each platform", () => {
+    const body = section("func system(", "\n    }\n");
+    for (const platform of body.split("#elseif").slice(0, 2))
+      expect(sorted(captures(platform, /"(\w+)"/g))).toEqual(
+        sorted(names.system),
+      );
+  });
+
+  it("types the CSS color names that Palette reads", () => {
+    const table = section(`let table = """`, `        """`);
+    expect(sorted(captures(table, /\b([a-z]+) [\da-f]{6}\b/g))).toEqual(
+      sorted(names.css),
     );
   });
 });

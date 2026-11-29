@@ -8,7 +8,7 @@ function declarations(file: ts.SourceFile): {
   elements: ts.InterfaceDeclaration;
   markup: ts.InterfaceDeclaration;
   modifiers: ts.TypeAliasDeclaration;
-  cssColors: ts.TypeAliasDeclaration;
+  colors: Record<"named" | "system" | "css", ts.TypeAliasDeclaration>;
 } {
   const interfaces = new Map<string, ts.InterfaceDeclaration>();
   const aliases = new Map<string, ts.TypeAliasDeclaration>();
@@ -21,15 +21,20 @@ function declarations(file: ts.SourceFile): {
   const elements = interfaces.get("NativeElements");
   const markup = interfaces.get("MarkupElements");
   const modifiers = aliases.get("Modifiers");
-  const cssColors = aliases.get("CSSColorName");
+  const colors = ["NamedColor", "SystemColor", "CSSColorName"].map((name) =>
+    aliases.get(name),
+  );
+  const [named, system, css] = colors;
   if (
     elements == null ||
     markup == null ||
     modifiers == null ||
-    cssColors == null
+    named == null ||
+    system == null ||
+    css == null
   )
     throw new Error("src/elements.ts changed shape.");
-  return { elements, markup, modifiers, cssColors };
+  return { elements, markup, modifiers, colors: { named, system, css } };
 }
 
 export function load(): {
@@ -255,9 +260,18 @@ export function markupAttributes(): Record<string, Array<string>> {
   return found;
 }
 
-export function cssColorNames(): Array<string> {
-  const { checker, cssColors } = load();
-  return literals(checker, checker.getTypeAtLocation(cssColors)) ?? [];
+export function colorNames(): Record<
+  "named" | "system" | "css",
+  Array<string>
+> {
+  const { checker, colors } = load();
+  const names = (node: ts.Node): Array<string> =>
+    literals(checker, checker.getTypeAtLocation(node)) ?? [];
+  return {
+    named: names(colors.named),
+    system: names(colors.system),
+    css: names(colors.css),
+  };
 }
 
 if (import.meta.main) {

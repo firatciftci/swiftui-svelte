@@ -19,7 +19,7 @@ struct PaletteTests {
         #expect(Palette.color("#zzzzzz") == nil)
         #expect(Palette.color(nil) == nil)
         #expect(Palette.color("") == nil)
-        #expect(Palette.color("chartreuse") == nil)
+        #expect(Palette.color("chartreuse-ish") == nil)
     }
 
     @Test func readsCSSColorFunctions() {
@@ -32,7 +32,77 @@ struct PaletteTests {
         #expect(Palette.color("rgb(1 2)") == nil)
         #expect(Palette.color("hsl(inf 50% 50%)") == nil)
         #expect(Palette.color("hsl(nan, 50%, 50%)") == nil)
-        #expect(Palette.color("lab(50 0 0)") == nil)
+    }
+
+    private func channels(_ text: String) -> Array<Double>? {
+        guard let color = Palette.color(text) else { return nil }
+        let resolved = color.resolve(in: EnvironmentValues())
+        return [resolved.red, resolved.green, resolved.blue, resolved.opacity].map(Double.init)
+    }
+
+    private func expect(_ text: String, _ expected: Array<Double>, sourceLocation: SourceLocation = #_sourceLocation) {
+        guard let actual = channels(text) else {
+            Issue.record("\(text) isn't a color.", sourceLocation: sourceLocation)
+            return
+        }
+        let isClose = zip(actual, expected + [1].suffix(4 - expected.count)).allSatisfy { abs($0 - $1) < 0.006 }
+        #expect(isClose, "\(text) is \(actual), not \(expected).", sourceLocation: sourceLocation)
+    }
+
+    @Test func readsCSSNamedColorsAfterTheSwiftUIAndSystemNames() {
+        expect("crimson", [220 / 255, 20 / 255, 60 / 255])
+        expect("RebeccaPurple", [102 / 255, 51 / 255, 153 / 255])
+        expect("steelblue", [70 / 255, 130 / 255, 180 / 255])
+        #expect(Palette.color("red") == .red)
+        #expect(Palette.color("gray") == .gray)
+        #expect(Palette.color("RED") == .red)
+        #expect(Palette.color("transparent") == .clear)
+        #expect(Palette.color("Transparent") == .clear)
+        #expect(Palette.style(.string("crimson")) != nil)
+        #expect(Palette.style(.string("crimson.gradient")) != nil)
+    }
+
+    @Test func readsEveryStyleThatTheElementsDocsShow() throws {
+        let docs = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../docs/elements.md")
+        let text = try String(contentsOf: docs, encoding: .utf8)
+        let section = try #require(text.components(separatedBy: "## Colors and shapes").last)
+        let rows = section.split(separator: "\n").prefix { !$0.hasPrefix("Gradient colors") }
+            .filter { $0.hasPrefix("| A") && !$0.hasPrefix("| A gradient object") }
+        #expect(rows.count == 8)
+        for row in rows {
+            let values = row.split(separator: "`").enumerated().filter { $0.offset % 2 == 1 }.map { String($0.element) }
+            #expect(!values.isEmpty, "\(row)")
+            for value in values { #expect(Palette.style(.string(value)) != nil, "\(value)") }
+        }
+    }
+
+    @Test func rejectsHexWithASignOrOtherNonHexCharacters() {
+        for text in ["#+ab", "#-ab", "#ab+", "#+abcde", "# abc", "#0x1"] { #expect(Palette.color(text) == nil, "\(text)") }
+    }
+
+    @Test func readsCSSColorFourFunctions() {
+        expect("lab(50% 0 0)", [0.4663, 0.4663, 0.4663])
+        expect("lab(54.29 80.8 69.89)", [1, 0, 0])
+        expect("lch(54.29% 106.84 40.85)", [1, 0, 0])
+        expect("oklab(0.62796 0.22486 0.12585)", [1, 0, 0])
+        expect("oklab(62.796% 56.2% 31.5%)", [1, 0, 0])
+        expect("oklch(0.62796 0.25768 29.23)", [1, 0, 0])
+        expect("oklch(62.796% 0.25768 29.23deg / 50%)", [1, 0, 0, 0.5])
+        expect("oklch(0.62796 0.25768 0.51015rad)", [1, 0, 0])
+        expect("oklch(0.5 0 none)", [0.3885, 0.3885, 0.3885])
+        expect("hwb(120 0% 0%)", [0, 1, 0])
+        expect("hwb(0 50% 50%)", [0.5, 0.5, 0.5])
+        expect("hwb(0 60% 60% / 0.25)", [0.5, 0.5, 0.5, 0.25])
+        expect("hsl(0.5turn 100% 50%)", [0, 1, 1])
+        expect("hsl(200grad 100% 50%)", [0, 1, 1])
+        expect("color(srgb 1 0 0 / 0.5)", [1, 0, 0, 0.5])
+        expect("color(srgb 100% 50% 0%)", [1, 0.5, 0])
+        expect("color(srgb-linear 0.214 0.214 0.214)", [0.5, 0.5, 0.5])
+        #expect((channels("color(display-p3 1 0 0)")?.first ?? 0) > 1)
+        #expect(Palette.color("oklch(0.7 0.4 150)") != nil)
+        for text in ["lab(50)", "oklch(a b c)", "color(rec9999 1 0 0)", "hwb(0 10%)", "color(srgb 1 0)", "lch(50 10 10 / x)"] {
+            #expect(Palette.color(text) == nil, "\(text)")
+        }
     }
 
     @Test func convertsHSLLikeCSS() {

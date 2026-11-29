@@ -678,9 +678,10 @@ A host may omit the following, but it must not crash on them, and it must report
 
 A color is a string in one of these forms:
 
-- A named color from the cross-platform list in `src/elements.ts` (the `NamedColor` type).
-- A hex color with 3, 4, 6, or 8 digits, after `#`, in either case.
-- `rgb(r, g, b)`, `rgba(r, g, b, a)`, `hsl(h, s%, l%)`, or `hsla(h, s%, l%, a)`. Components may be separated by commas or spaces, and the alpha value is a fraction from 0 to 1.
+- A named color from the cross-platform list in `src/elements.ts` (the `NamedColor` type), including `transparent`, which is the same as `clear`.
+- A CSS named color (the `CSSColorName` type), in any case. When a name is in both lists, such as `red` or `gray`, the host must use the `NamedColor` meaning.
+- A hex color with 3, 4, 6, or 8 hex digits, after `#`, in either case. Any other character, including a sign, makes the color invalid.
+- A CSS Color Level 4 function: `rgb()`, `rgba()`, `hsl()`, `hsla()`, `hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()`, or `color()` with `srgb`, `srgb-linear`, or `display-p3`. Components may be separated by commas or spaces, alpha may follow a `/` or come as a fourth component, and any component may be a percentage or `none`. Hues take `deg`, `grad`, `rad`, or `turn`.
 
 System color names (the `SystemColor` type, such as `systemBlue`) are iOS names. A host that does not have them must map each name to the nearest equivalent in its own theme, and it must document the mapping. A host must not reject a name silently.
 
