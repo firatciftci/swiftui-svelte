@@ -30,6 +30,7 @@ export type Mapping = { patches: Array<Patch>; problems: Array<string> };
 type Context = {
   candidate: string;
   lookup: Lookup;
+  isLocal: (name: string) => boolean;
   fontSize: Expression;
   fonts: ReadonlyMap<string, string>;
   corners: Record<string, Expression>;
@@ -254,7 +255,14 @@ export function mapCandidate(
   }
   const lookup: Lookup = (name) => locals.get(name) ?? globals(name);
   const fontSize = fontSizeOf(declarations, lookup);
-  const context: Context = { candidate, lookup, fontSize, fonts, corners: {} };
+  const context: Context = {
+    candidate,
+    lookup,
+    isLocal: (name) => locals.has(name),
+    fontSize,
+    fonts,
+    corners: {},
+  };
   const mapping: Mapping = { patches: [], problems: [] };
   for (const declaration of latestDeclarations(declarations)) {
     try {
@@ -595,8 +603,8 @@ const HANDLERS = new Map<string, Handler>([
   ],
   [
     "box-shadow",
-    (value, context) => {
-      return boxShadow(value, context);
+    (value, context, raw) => {
+      return boxShadow(value, context, raw);
     },
   ],
   [
@@ -952,6 +960,12 @@ function customProperty(
     case "--tw-shadow-color": {
       return [{ attrs: { $shadowColor: colorOf(value, context) } }];
     }
+    case "--tw-inset-shadow-color": {
+      return [{ attrs: { $insetShadowColor: colorOf(value, context) } }];
+    }
+    case "--tw-inset-ring-color": {
+      return [{ attrs: { $insetRingColor: colorOf(value, context) } }];
+    }
     default: {
       return [];
     }
@@ -1088,22 +1102,75 @@ function layers(
   );
 }
 
-function boxShadow(value: string, context: Context): Array<Patch> {
-  if (value.trim() === "none") return [{ attrs: { shadow: false } }];
-  const all = layers(value, context);
-  if (all.some((layer) => layer.inset))
-    throw new Unsupported("Inset shadows don't exist in SwiftUI");
-  const ring = all.find(
-    (layer) =>
-      layer.spread > 0 && layer.blur === 0 && layer.x === 0 && layer.y === 0,
+const TAILWIND_SHADOWS: ReadonlyArray<[string, string]> = [
+  ["--tw-inset-shadow", "$insetShadow"],
+  ["--tw-inset-ring-shadow", "$insetRing"],
+  ["--tw-ring-shadow", "$ringWidth"],
+  ["--tw-shadow", "$boxShadow"],
+];
+
+const SHADOW_ALPHAS: ReadonlyArray<[string, string]> = [
+  ["--tw-shadow-alpha", "$shadowAlpha"],
+  ["--tw-inset-shadow-alpha", "$insetShadowAlpha"],
+];
+
+function isRing(layer: Layer): boolean {
+  return (
+    layer.color === "currentcolor" &&
+    layer.spread > 0 &&
+    layer.blur === 0 &&
+    layer.x === 0 &&
+    layer.y === 0
   );
-  const drop = all
-    .filter((layer) => layer !== ring)
-    .toSorted((a, b) => b.blur - a.blur)[0];
-  const patches: Array<Patch> = [];
-  if (ring != null) patches.push({ attrs: { $ringWidth: ring.spread } });
-  if (drop != null) patches.push({ attrs: { shadow: shadowOf(drop) } });
-  return patches.length > 0 ? patches : [{ attrs: { shadow: false } }];
+}
+
+function tailwindShadows(context: Context): Record<string, unknown> {
+  const attrs: Record<string, unknown> = {};
+  for (const [name, key] of TAILWIND_SHADOWS) {
+    if (!context.isLocal(name)) continue;
+    const all = layers(`var(${name})`, context);
+    if (key === "$ringWidth") {
+      const ring = all.find((layer) => isRing(layer));
+      if (ring != null) attrs.$ringWidth = ring.spread;
+    } else {
+      attrs[key] = all.map((layer) => boxShadowOf(layer));
+    }
+  }
+  for (const [name, key] of SHADOW_ALPHAS) {
+    if (context.isLocal(name))
+      attrs[key] = numberOf(resolved(`var(${name})`, context));
+  }
+  return attrs;
+}
+
+function boxShadow(value: string, context: Context, raw: string): Array<Patch> {
+  if (TAILWIND_SHADOWS.some(([name]) => raw.includes(`var(${name})`)))
+    return [{ attrs: tailwindShadows(context) }];
+  const all = value.trim() === "none" ? [] : layers(value, context);
+  const ring = all.find((layer) => !layer.inset && isRing(layer));
+  const rest = all.filter((layer) => layer !== ring);
+  const attrs: Record<string, unknown> = {
+    $boxShadow: rest
+      .filter((layer) => !layer.inset)
+      .map((layer) => boxShadowOf(layer)),
+    $insetShadow: rest
+      .filter((layer) => layer.inset)
+      .map((layer) => boxShadowOf(layer)),
+    $insetRing: [],
+  };
+  if (ring != null) attrs.$ringWidth = ring.spread;
+  return [{ attrs }];
+}
+
+function boxShadowOf(
+  layer: Layer & { inset: boolean },
+): Record<string, unknown> {
+  const shadow: Record<string, unknown> = {};
+  if (layer.color !== "currentcolor") shadow.color = toHex(layer.color);
+  for (const key of ["x", "y", "blur", "spread"] as const)
+    if (layer[key] !== 0) shadow[key] = layer[key];
+  if (layer.inset) shadow.inset = true;
+  return shadow;
 }
 
 function shadowOf(layer: Layer): {

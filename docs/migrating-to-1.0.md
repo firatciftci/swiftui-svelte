@@ -23,6 +23,8 @@
 - `transition`, `in`, and `out` take one part or an array of parts. Write `transition={["scale", "opacity"]}` instead of `transition="scale opacity"`, `{ move: "top" }` instead of `move-top`, `{ push: "leading" }` instead of `push-leading`, and `opacity` instead of `fade`. A string with spaces, `+`, or commas is no longer split into parts.
 - A grid's `columns` or `rows` array no longer takes a bare number for an item. Write `{ fixed: 80 }` for a fixed column.
 - `shadow` no longer takes a bare color. Write `{ color: "red" }`.
+- `insetshadow` is gone. Use a `boxshadow` layer with `inset: true`, such as `boxshadow={{ inset: true, y: 2, blur: 6, color: "#00000026" }}`. You pick its color, so you can pick one that shows in dark mode.
+- Tailwind's `shadow-*` classes set `boxshadow` instead of `shadow`. They now draw every layer with its spread, at the blur that CSS draws. Before, they kept only the most blurred layer and blurred it twice as much. To change a Tailwind shadow in `pressed` or `hovered`, set `boxshadow`, such as `pressed={{ boxshadow: false }}`.
 - The object form of `sensoryfeedback` no longer takes `type: "impact"`. An object is always an impact, so drop the key.
 - A radial gradient needs `endRadius`, because SwiftUI's radial gradients don't scale to their frame.
 - In SVG, a CSS color name that's also a SwiftUI color name, such as `fill="red"`, now means the SwiftUI color, as it does on every other element. Write the hex value, such as `#ff0000`, to keep the CSS color.

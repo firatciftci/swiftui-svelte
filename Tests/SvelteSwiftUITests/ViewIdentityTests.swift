@@ -27,7 +27,7 @@
         "design": "\"serif\"", "weight": "\"bold\"", "italic": "true", "color": "\"red\"", "tint": "\"blue\"",
         "controlsize": "\"large\"", "background": "\"red\"", "opacity": "0.5", "radius": "8", "cornerstyle": "\"circular\"",
         "brightness": "0.2", "colormultiply": "\"red\"", "blendmode": "\"multiply\"", "compositinggroup": "true", "lighten": "0.2",
-        "insetshadow": "true", "clipshape": "\"circle\"", "shadow": "4", "blur": "2", "contentshape": "\"circle\"",
+        "boxshadow": "{ y: 2, blur: 4 }", "clipshape": "\"circle\"", "shadow": "4", "blur": "2", "contentshape": "\"circle\"",
         "ring": "{ width: 2 }", "glasseffect": "true", "glassid": "\"a\"", "glassunion": "\"u\"", "offset": "{ x: 4 }",
         "position": "{ x: 4, y: 4 }", "rotation": "10", "rotationanchor": "\"top\"", "scale": "2", "scaleanchor": "\"top\"",
         "a11ychildren": "\"combine\"", "a11yhidden": "true", "testid": "\"probe\"", "a11yheading": "1", "a11yhint": "\"Hint\"",

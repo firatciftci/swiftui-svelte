@@ -117,6 +117,89 @@ enum Effects {
         }
     }
 
+    struct BoxShadow: Equatable {
+        let color: Color?
+        let x: CGFloat
+        let y: CGFloat
+        let blur: CGFloat
+        let spread: CGFloat
+        let isInset: Bool
+    }
+
+    static func boxShadows(_ value: JSONValue?) -> Array<BoxShadow> {
+        let layers: Array<JSONValue>
+        switch value {
+        case let .array(items): layers = items
+        case let .object(options): layers = [.object(options)]
+        default: layers = []
+        }
+        var shadows: Array<BoxShadow> = []
+        for case let .object(options) in layers {
+            shadows.append(
+                BoxShadow(
+                    color: Palette.color(options["color"]?.string), x: options["x"]?.number ?? 0, y: options["y"]?.number ?? 0,
+                    blur: max(options["blur"]?.number ?? 0, 0), spread: options["spread"]?.number ?? 0,
+                    isInset: options["inset"]?.isTrue == true))
+        }
+        return shadows
+    }
+
+    enum BoxShape {
+        case rounded(RectangleCornerRadii, RoundedCornerStyle)
+        case shape(AnyShape)
+
+        init(_ attributes: [String: JSONValue]) {
+            switch attributes["clipshape"] {
+            case .string("rectangle"):
+                self = .rounded(RectangleCornerRadii(), .continuous)
+            case let .number(radius):
+                self = .rounded(Self.uniform(radius), .continuous)
+            case let .object(options) where options["d"] == nil:
+                let corners = ["topLeading", "bottomLeading", "bottomTrailing", "topTrailing"].map {
+                    max(options[$0]?.number ?? 0, 0)
+                }
+                self = .rounded(
+                    RectangleCornerRadii(
+                        topLeading: corners[0], bottomLeading: corners[1], bottomTrailing: corners[2], topTrailing: corners[3]),
+                    .continuous)
+            case let value:
+                if let shape = Effects.shape(value) {
+                    self = .shape(shape)
+                } else {
+                    self = .rounded(
+                        Self.uniform(attributes["radius"]?.number ?? 0), Effects.cornerStyle(attributes["cornerstyle"]))
+                }
+            }
+        }
+
+        private static func uniform(_ radius: Double) -> RectangleCornerRadii {
+            let radius = max(radius, 0)
+            return RectangleCornerRadii(topLeading: radius, bottomLeading: radius, bottomTrailing: radius, topTrailing: radius)
+        }
+
+        static func spread(radius: CGFloat, by distance: CGFloat) -> CGFloat {
+            guard radius > 0 else { return 0 }
+            guard distance > radius else { return max(radius + distance, 0) }
+            return radius + distance * (1 + pow(radius / distance - 1, 3))
+        }
+
+        func path(in rect: CGRect, spread distance: CGFloat) -> Path {
+            let frame = rect.insetBy(dx: -distance, dy: -distance)
+            guard frame.width > 0, frame.height > 0 else { return Path() }
+            switch self {
+            case let .rounded(radii, style):
+                let spread = RectangleCornerRadii(
+                    topLeading: Self.spread(radius: radii.topLeading, by: distance),
+                    bottomLeading: Self.spread(radius: radii.bottomLeading, by: distance),
+                    bottomTrailing: Self.spread(radius: radii.bottomTrailing, by: distance),
+                    topTrailing: Self.spread(radius: radii.topTrailing, by: distance))
+                return UnevenRoundedRectangle(cornerRadii: spread, style: style).path(in: frame)
+            case let .shape(shape):
+                return shape.path(in: frame)
+            }
+        }
+    }
+
     static func edges(_ value: JSONValue?) -> Edge.Set? {
         switch value {
         case let .string(name): edge(name)
@@ -184,6 +267,10 @@ struct Decorations: ViewModifier {
         content
             .clipShape(Unclipped(shape: Effects.shape(attributes["clipshape"])))
             .shadow(color: shadow?.color ?? .clear, radius: shadow?.radius ?? 0, x: shadow?.x ?? 0, y: shadow?.y ?? 0)
+            .background {
+                let outer = Effects.boxShadows(attributes["boxshadow"]).filter { !$0.isInset }
+                if !outer.isEmpty { BoxShadows(layers: outer, shape: Effects.BoxShape(attributes), isInset: false) }
+            }
             .blur(radius: max(attributes["blur"]?.number ?? 0, 0))
             .ifLet(node.attachment("maskview")) { view, mask in
                 view.mask(alignment: Styles.alignment(mask.attributes["alignment"]?.string)) { Children(node: mask) }
@@ -264,33 +351,37 @@ struct Unclipped: Shape {
     }
 }
 
-struct InsetShadow: View {
-    let shape: AnyShape
-
-    init(attributes: [String: JSONValue]) {
-        shape =
-            Effects.shape(attributes["clipshape"])
-            ?? AnyShape(
-                RoundedRectangle(
-                    cornerRadius: attributes["radius"]?.number ?? 0,
-                    style: Effects.cornerStyle(attributes["cornerstyle"])
-                )
-            )
-    }
+struct BoxShadows: View {
+    let layers: Array<Effects.BoxShadow>
+    let shape: Effects.BoxShape
+    let isInset: Bool
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
+        let margin =
+            isInset ? 0 : layers.map { max(abs($0.x), abs($0.y)) + max($0.spread, 0) + $0.blur * 1.5 }.max() ?? 0
         Canvas { context, size in
-            let path = shape.path(in: CGRect(origin: .zero, size: size))
-            context.clip(to: path)
-            for step in (0..<6).reversed() {
-                let offset = CGFloat(1 << step)
-                var shadow = context
-                shadow.addFilter(.blur(radius: offset))
-                shadow.translateBy(x: 0, y: offset)
-                shadow.stroke(path, with: .color(.black.opacity(0.07)), lineWidth: offset * 2)
+            let box = CGRect(origin: .zero, size: size).insetBy(dx: margin, dy: margin)
+            let hidden = isInset ? 0 : -1 / displayScale
+            context.clip(to: shape.path(in: box, spread: hidden), options: isInset ? [] : .inverse)
+            for layer in layers.reversed() {
+                var drawing = context
+                if layer.blur > 0 { drawing.addFilter(.blur(radius: layer.blur / 2)) }
+                let moved = box.offsetBy(dx: layer.x, dy: layer.y)
+                let shading = layer.color.map { GraphicsContext.Shading.color($0) } ?? .style(.foreground)
+                if isInset {
+                    let reach = abs(layer.x) + abs(layer.y) + abs(layer.spread) + layer.blur * 2 + 1
+                    var path = Path(box.insetBy(dx: -reach, dy: -reach))
+                    path.addPath(shape.path(in: moved, spread: -layer.spread))
+                    drawing.fill(path, with: shading, style: FillStyle(eoFill: true))
+                } else {
+                    drawing.fill(shape.path(in: moved, spread: layer.spread), with: shading)
+                }
             }
         }
+        .padding(-margin)
         .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

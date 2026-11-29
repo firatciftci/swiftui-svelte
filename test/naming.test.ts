@@ -25,6 +25,7 @@ const superseded: ReadonlyArray<{
   { name: "contentmode", instead: "fit" },
   { name: "viewbox", instead: "viewBox" },
   { name: "image", element: "labelview", instead: "name" },
+  { name: "insetshadow", instead: "boxshadow" },
 ];
 const stateStyles = new Set(["pressed", "hovered"]);
 

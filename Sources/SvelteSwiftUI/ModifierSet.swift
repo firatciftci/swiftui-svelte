@@ -50,10 +50,10 @@ struct ModifierSet: OptionSet, Hashable {
             .typography: ["font", "fontname", "fontfallbacks", "size", "design", "weight", "italic", "color", "tint", "controlsize"],
             .appearance: [
                 "background", "opacity", "radius", "cornerstyle", "brightness", "colormultiply", "blendmode", "compositinggroup", "lighten",
-                "insetshadow",
+                "boxshadow",
             ],
             .decorations: [
-                "clipshape", "border", "shadow", "blur", "contentshape", "ring", "boxsizing", "radius", "cornerstyle",
+                "clipshape", "border", "shadow", "boxshadow", "blur", "contentshape", "ring", "boxsizing", "radius", "cornerstyle",
             ],
             .glass: ["glasseffect", "glassid", "glassunion"],
             .transforms: ["offset", "position", "rotation", "rotationanchor", "scale", "scaleanchor"],

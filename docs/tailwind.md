@@ -120,6 +120,8 @@ All-edge `border` follows the same model. A class-sized element keeps its size w
 
 `ring-*` draws a ring outside the element's bounds, in the color that `ring-{color}` sets. Like a CSS ring, it takes no space, so the element and its neighbors don't move.
 
+`shadow-*`, `inset-shadow-*`, and `inset-ring-*` set `boxshadow` with every layer of the theme's shadow, including its spread, so `shadow-md` draws both of its layers. Their color and opacity classes work too, such as `shadow-red-500/50`, `inset-shadow-red-500`, and `shadow-lg/20`. `drop-shadow-*` sets `shadow`, which follows the element's content, as a CSS `drop-shadow()` filter does.
+
 ## Container queries
 
 Container queries apply a class based on the width of an enclosing element, not the window. An element becomes a container with `@container`, or with `@container/name` when you want to name it:

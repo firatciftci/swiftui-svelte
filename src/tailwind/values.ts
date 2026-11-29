@@ -381,6 +381,8 @@ export function parseColor(text: string): Rgba | "currentcolor" {
   if (call == null)
     throw new Unsupported(`the color "${text}" isn't supported`);
   const [, name = "", inner = ""] = call;
+  if (inner.trimStart().startsWith("from "))
+    return relative(name.toLowerCase(), inner);
   switch (name.toLowerCase()) {
     case "rgb":
     case "rgba": {
@@ -399,6 +401,31 @@ export function parseColor(text: string): Rgba | "currentcolor" {
       throw new Unsupported(`the color function ${name}() isn't supported`);
     }
   }
+}
+
+const IDENTITY_CHANNELS: Readonly<Record<string, string>> = {
+  rgb: "r g b",
+  rgba: "r g b",
+  hsl: "h s l",
+  hwb: "h w b",
+  lab: "l a b",
+  lch: "l c h",
+  oklab: "l a b",
+  oklch: "l c h",
+};
+
+function relative(name: string, inner: string): Rgba {
+  const [channels = "", alpha] = splitTopLevel(inner, /\//);
+  const [, origin = "", ...names] = splitTopLevel(channels.trim(), /\s/);
+  const base = parseColor(origin);
+  if (base === "currentcolor" || names.join(" ") !== IDENTITY_CHANNELS[name])
+    throw new Unsupported(
+      `the relative color ${name}(${inner}) isn't supported`,
+    );
+  const opacity = alpha?.trim();
+  return opacity == null || opacity === "alpha"
+    ? base
+    : { ...base, a: numberOf(opacity) };
 }
 
 function hex(digits: string): Rgba {

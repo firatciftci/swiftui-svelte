@@ -56,7 +56,7 @@
       <rectangle
         background="clear"
         radius={12}
-        insetshadow
+        boxshadow={{ inset: true, y: 2, blur: 6, color: "#00000026" }}
         opacity={0}
         pressed={{ opacity: 1 }}
       />

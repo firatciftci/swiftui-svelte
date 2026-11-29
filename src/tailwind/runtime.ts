@@ -300,6 +300,27 @@ function borderOf(widths: Attributes, color: unknown): Attributes | null {
   return border;
 }
 
+function faded(color: string, alpha: unknown): string {
+  if (typeof alpha !== "number" || !color.startsWith("#")) return color;
+  const own = color.length === 9 ? Number.parseInt(color.slice(7), 16) : 255;
+  const byte = Math.round(own * alpha)
+    .toString(16)
+    .padStart(2, "0");
+  return color.slice(0, 7) + (byte === "ff" ? "" : byte);
+}
+
+function shadowLayers(
+  layers: unknown,
+  color: unknown,
+  alpha?: unknown,
+): Array<unknown> {
+  if (!Array.isArray(layers)) return [];
+  if (typeof color !== "string") return layers;
+  return layers.map((layer: unknown) =>
+    isPlain(layer) ? { ...layer, color: faded(color, alpha) } : layer,
+  );
+}
+
 function finish(output: Attributes): Attributes {
   const {
     $borderWidth,
@@ -307,6 +328,13 @@ function finish(output: Attributes): Attributes {
     $ringWidth,
     $ringColor,
     $shadowColor,
+    $shadowAlpha,
+    $boxShadow,
+    $insetShadow,
+    $insetShadowColor,
+    $insetShadowAlpha,
+    $insetRing,
+    $insetRingColor,
     $stop,
     $direction,
     $duration,
@@ -320,8 +348,18 @@ function finish(output: Attributes): Attributes {
       typeof $ringColor === "string"
         ? { width: $ringWidth, color: $ringColor }
         : { width: $ringWidth };
-  if (typeof $shadowColor === "string" && isPlain(result.shadow))
-    result.shadow = { ...result.shadow, color: $shadowColor };
+  if (
+    [$insetShadow, $insetRing, $boxShadow].some((layers) =>
+      Array.isArray(layers),
+    )
+  ) {
+    const layers = [
+      ...shadowLayers($insetShadow, $insetShadowColor, $insetShadowAlpha),
+      ...shadowLayers($insetRing, $insetRingColor),
+      ...shadowLayers($boxShadow, $shadowColor, $shadowAlpha),
+    ];
+    result.boxshadow = layers.length > 0 ? layers : false;
+  }
   if (isPlain($stop) && isPlain($direction)) {
     const gradient = gradientOf($stop, $direction);
     if (gradient != null) result.background = gradient;
@@ -417,7 +455,14 @@ const composed: Readonly<Record<string, string>> = {
   $borderColor: "border",
   $ringWidth: "ring",
   $ringColor: "ring",
-  $shadowColor: "shadow",
+  $shadowColor: "boxshadow",
+  $shadowAlpha: "boxshadow",
+  $boxShadow: "boxshadow",
+  $insetShadow: "boxshadow",
+  $insetShadowColor: "boxshadow",
+  $insetShadowAlpha: "boxshadow",
+  $insetRing: "boxshadow",
+  $insetRingColor: "boxshadow",
   $stop: "background",
   $direction: "background",
 };

@@ -160,7 +160,7 @@ export const modifierGroups: Array<{
       "blendmode",
       "compositinggroup",
       "lighten",
-      "insetshadow",
+      "boxshadow",
       "border",
       "ring",
       "shadow",

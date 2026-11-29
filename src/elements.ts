@@ -257,6 +257,21 @@ type GradientStop =
       /** The position of the stop along the gradient, from 0 to 1. */
       location: number;
     };
+/** One layer of a `boxshadow`. Lengths are in points. */
+type BoxShadowLayer = {
+  /** The color of the layer. Defaults to the foreground color. */
+  color?: Color;
+  /** The horizontal offset. */
+  x?: number;
+  /** The vertical offset. */
+  y?: number;
+  /** The CSS blur radius, which is twice the standard deviation of the blur. */
+  blur?: number;
+  /** How far the shape grows before it's blurred. A negative spread shrinks it. */
+  spread?: number;
+  /** Draws the layer inside the shape instead of outside it. */
+  inset?: boolean;
+};
 /** A fill or foreground style: a color, a hierarchical style, a material, a color's gradient, or a gradient object. */
 export type ShapeStyle =
   | Color
@@ -895,8 +910,6 @@ type Modifiers = {
   compositinggroup?: boolean;
   /** Brightens the element by blending a copy of it over itself with the plus-lighter mode at this opacity, from 0 to 1. Unlike brightness, which adds the same amount to every color, the copy's opacity sets the strength, so 0.125 adds an eighth of the element's color again. */
   lighten?: number;
-  /** Draws a soft inner edge along the element's `clipshape`, or along the rounded corners set by `radius` when there is no `clipshape`, like an inset shadow. Combine it with `opacity` and `pressed`, such as `opacity={0}` with `pressed={{ opacity: 1 }}`, to fade the edge in while a button is pressed. */
-  insetshadow?: boolean;
   /** The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed. A `btn` tracks presses, and so does any element with an `ontap`, `onlongpress`, or `ondrag` handler. Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `btn`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them. */
   pressed?: ButtonFeedback;
   /** The look of this element while the pointer is over it, or over an enclosing element that tracks presses. It takes the same values as `pressed`, and `pressed` wins while both apply. */
@@ -965,6 +978,8 @@ type Modifiers = {
         /** The vertical offset of the shadow in points. */
         y?: number;
       };
+  /** Draws CSS box shadows: one layer, or a list of layers with the first on top. The element's shape casts each layer: its `clipshape`, or a rectangle with the corners that `radius` sets. A layer is drawn outside the shape, or inside it with `inset: true`, above the background and below the content. `blur` is a CSS blur radius, which is twice the standard deviation of the blur, and `spread` grows the shape, or shrinks it when it's negative. A layer without a `color` uses the foreground color, as in CSS. `false` draws no box shadow. Unlike `shadow`, a box shadow follows the element's shape, not its content. */
+  boxshadow?: false | BoxShadowLayer | Array<BoxShadowLayer>;
   /** Blurs the element by this radius in points. */
   blur?: number;
   /** Hides the element but keeps its space in the layout. */

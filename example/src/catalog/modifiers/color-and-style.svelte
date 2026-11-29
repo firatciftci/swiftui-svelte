@@ -47,8 +47,21 @@
     hovered={{ lighten: 0.125 }}
   >
     <txt>Lightened on hover</txt>
-    <rectangle background="clear" radius={12} insetshadow />
+    <rectangle
+      background="clear"
+      radius={12}
+      boxshadow={{ inset: true, y: 2, blur: 6, color: "#00000026" }}
+    />
   </hstack>
+  <txt
+    padding
+    background="white"
+    radius={12}
+    boxshadow={[
+      { y: 4, blur: 6, spread: -1, color: "#0000001a" },
+      { y: 2, blur: 4, spread: -2, color: "#0000001a" },
+    ]}>Two-layer box shadow</txt
+  >
   <txt ring={{ width: 2, color: "orange" }} radius={8} padding={8}>Ringed</txt>
   <txt compositinggroup opacity={0.5}>
     <txt color="red">Grouped</txt> <txt color="blue">spans</txt>

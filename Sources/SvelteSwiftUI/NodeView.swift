@@ -316,8 +316,9 @@ private struct Appearance: ViewModifier {
     let attributes: [String: JSONValue]
 
     func body(content: Content) -> some View {
-        let isInsetShadowed = attributes["insetshadow"]?.isTrue == true
+        let inset = Effects.boxShadows(attributes["boxshadow"]).filter(\.isInset)
         content
+            .background { if !inset.isEmpty { BoxShadows(layers: inset, shape: Effects.BoxShape(attributes), isInset: true) } }
             .background(Palette.style(attributes["background"]) ?? AnyShapeStyle(Color.clear))
             .clipShape(
                 Unclipped(
@@ -325,7 +326,6 @@ private struct Appearance: ViewModifier {
                         AnyShape(RoundedRectangle(cornerRadius: $0, style: Effects.cornerStyle(attributes["cornerstyle"])))
                     })
             )
-            .overlay { if isInsetShadowed { InsetShadow(attributes: attributes) } }
     }
 }
 
