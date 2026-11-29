@@ -338,6 +338,11 @@ export const modifierGroups: Array<{
       "backgroundextensioneffect",
     ],
   },
+  {
+    name: "sequences",
+    title: "Phases and keyframes",
+    modifiers: ["phases", "keyframes"],
+  },
   { name: "shaders", title: "Metal shaders", modifiers: ["shader"] },
   {
     name: "search-suggestions",

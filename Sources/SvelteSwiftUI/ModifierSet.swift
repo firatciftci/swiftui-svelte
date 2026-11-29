@@ -33,6 +33,7 @@ struct ModifierSet: OptionSet, Hashable {
     static let bounded = Self(rawValue: 1 << 29)
     static let centered = Self(rawValue: 1 << 30)
     static let scrollEffects = Self(rawValue: 1 << 31)
+    static let sequenced = Self(rawValue: 1 << 32)
     static let traits: Self = [.gridCell, .rowTraits]
 
     static let byValue: [String: Self] = [
@@ -82,6 +83,7 @@ struct ModifierSet: OptionSet, Hashable {
             .safeArea: ["safeareapadding", "contentmargins"],
             .scrolling: ["visibilitythreshold"],
             .scrollEffects: ["scrolltransition", "parallax"],
+            .sequenced: ["phases", "keyframes"],
             .resizing: ["container"],
             .shared: ["namespace", "matchedid", "matchedtransitionsource"],
             .rowTraits: [

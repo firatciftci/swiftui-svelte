@@ -19,7 +19,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Shapes](#shapes): [`rectangle`](#rectangle), [`roundedrectangle`](#roundedrectangle), [`unevenroundedrectangle`](#unevenroundedrectangle), [`circleshape`](#circleshape), [`ellipseshape`](#ellipseshape), [`capsule`](#capsule), [`pathshape`](#pathshape)
 - [Layers and Liquid Glass](#layers-and-liquid-glass): [`background`](#background), [`overlay`](#overlay), [`maskview`](#maskview), [`glasseffectcontainer`](#glasseffectcontainer)
 - [HTML and SVG](#html-and-svg)
-- [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [appearing, tasks, and size](#appearing-tasks-and-size), [accessibility](#accessibility), [grid cells](#grid-cells), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [metal shaders](#metal-shaders), [search suggestions](#search-suggestions), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
+- [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [appearing, tasks, and size](#appearing-tasks-and-size), [accessibility](#accessibility), [grid cells](#grid-cells), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [phases and keyframes](#phases-and-keyframes), [metal shaders](#metal-shaders), [search suggestions](#search-suggestions), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
 - [Value types](#value-types)
 
 ## Navigation
@@ -4977,6 +4977,66 @@ Every element takes these attributes, except the few whose entries say they don'
 </vstack>
 ```
 
+### Phases and keyframes
+
+| Attribute   | Type                                                                                                    | Description                                                                                                                                                                                                                                                                                                     |
+| ----------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `phases`    | `Array<PhaseStep> \| { steps: Array<PhaseStep>; trigger?: string \| number \| boolean; }`               | Animates the element through a list of steps, like SwiftUI's `phaseAnimator`. An array loops while the element is on screen. `{ steps, trigger }` runs through the steps once each time `trigger` changes, and then rests on the first step. Swift runs the animation, so no JavaScript runs on each frame.     |
+| `keyframes` | `{ [Effect in keyof SequenceEffects]?: Array<Keyframe>; } & { trigger?: string \| number \| boolean; }` | Animates each effect along its own track of keyframes, like SwiftUI's `keyframeAnimator`. Each effect, such as `scale` or `x`, takes an array of keyframes. The tracks play once each time `trigger` changes, or loop when there's no `trigger`. Swift runs the animation, so no JavaScript runs on each frame. |
+
+```svelte
+<script lang="ts">
+  let bounces = $state(0);
+  let shakes = $state(0);
+</script>
+
+<vstack spacing={32} padding>
+  <btn
+    testid="bounce-button"
+    variant="prominent"
+    onclick={() => bounces++}
+    phases={{
+      steps: [
+        {},
+        { scale: 1.4, animation: { type: "easeOut", duration: 400 } },
+        { scale: 1, animation: { type: "bouncy", duration: 500 } },
+      ],
+      trigger: bounces,
+    }}>Bounce</btn
+  >
+  <vstack spacing={12}>
+    <txt
+      testid="shake-label"
+      keyframes={{
+        x: [
+          { value: -40, duration: 150, curve: "linear" },
+          { value: 40, duration: 300, curve: "linear" },
+          { value: -20, duration: 200, curve: "linear" },
+          { value: 0, duration: 150 },
+        ],
+        trigger: shakes,
+      }}>Shaken {shakes} times</txt
+    >
+    <btn testid="shake-button" variant="bordered" onclick={() => shakes++}
+      >Shake</btn
+    >
+  </vstack>
+  <hstack spacing={8}>
+    <sfsymbol
+      name="heart.fill"
+      color="pink"
+      font="title"
+      label="Heart"
+      phases={[
+        { opacity: 0.3, scale: 0.9 },
+        { opacity: 1, scale: 1.1, animation: { duration: 700 } },
+      ]}
+    />
+    <txt color="secondary">Pulses on its own</txt>
+  </hstack>
+</vstack>
+```
+
 ### Metal shaders
 
 | Attribute | Type                                                                                                                                                      | Description                                                                                                                                                                                                                                                                               |
@@ -5724,6 +5784,18 @@ type Insets =
     };
 ```
 
+### `Keyframe`
+
+One keyframe of a track: the `value` to reach, how many milliseconds it takes (`duration`), and its `curve`. `cubic`, the default, moves smoothly through the keyframes, `linear` moves at a constant speed, `spring` springs toward the value, and `move` jumps to it.
+
+```ts
+type Keyframe = {
+  value: number;
+  duration: number;
+  curve?: "linear" | "cubic" | "spring" | "move";
+};
+```
+
 ### `LayerAlignment`
 
 ```ts
@@ -5841,6 +5913,14 @@ type NumberFormat =
       /** An ISO 4217 currency code, such as `EUR`. */
       currency: string;
     };
+```
+
+### `PhaseStep`
+
+One step of `phases`: the effects at that step, and the `animation` curve that leads into it.
+
+```ts
+type PhaseStep = SequenceEffects & { animation?: AnimationOptions };
 ```
 
 ### `Pinned`
@@ -6043,6 +6123,29 @@ type SensoryFeedback =
       /** The strength of the impact, from 0 to 1. */
       intensity?: number;
     };
+```
+
+### `SequenceEffects`
+
+The effects that `phases` and `keyframes` animate. They apply on top of the element's own modifiers.
+
+```ts
+type SequenceEffects = {
+  /** The opacity, from 0 to 1. Defaults to 1. */
+  opacity?: number;
+  /** The scale around the element's center. Defaults to 1. */
+  scale?: number;
+  /** The blur radius in points. Defaults to 0. */
+  blur?: number;
+  /** The rotation in degrees. Defaults to 0. */
+  rotation?: number;
+  /** The horizontal offset in points. Defaults to 0. */
+  x?: number;
+  /** The vertical offset in points. Defaults to 0. */
+  y?: number;
+  /** The brightness change, from -1 to 1. Defaults to 0. */
+  brightness?: number;
+};
 ```
 
 ### `ShaderArgument`

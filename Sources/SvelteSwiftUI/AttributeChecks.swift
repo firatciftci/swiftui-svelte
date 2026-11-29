@@ -24,6 +24,10 @@ enum AttributeChecks {
             checkShader(value, on: node, diagnostics: diagnostics)
             return
         }
+        if name == "phases" || name == "keyframes" {
+            checkSequence(name, value, on: node, diagnostics: diagnostics)
+            return
+        }
         guard case let .string(text) = value, !text.isEmpty, !vector.contains(node.name) else {
             if name == "fontfallbacks", case let .array(fonts) = value {
                 for case let .string(font) in fonts { checkFont(font, attribute: name, on: node, diagnostics: diagnostics) }
@@ -55,6 +59,23 @@ enum AttributeChecks {
             return
         }
         if let problem = Shaders.problem(spec, in: .main) { report(problem, "shader", spec.function, on: node, diagnostics: diagnostics) }
+    }
+
+    private static func checkSequence(_ name: String, _ value: JSONValue, on node: Node, diagnostics: Diagnostics) {
+        let problem: String
+        if name == "phases" {
+            guard PhaseSpec(value) == nil else { return }
+            problem =
+                "isn't a phase sequence, so the element doesn't animate. Give it an array of at least two steps, or { steps, trigger }. Each step can set opacity, scale, blur, rotation, x, y, and brightness, plus an animation curve."
+        } else {
+            guard KeyframeSpec(value) == nil else { return }
+            problem =
+                "isn't a keyframe animation, so the element doesn't animate. Give it a track for opacity, scale, blur, rotation, x, y, or brightness. Each track is an array of { value, duration } keyframes, with an optional curve of linear, cubic, spring, or move."
+        }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        let text = (try? encoder.encode(value)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        report(problem, name, text, on: node, diagnostics: diagnostics)
     }
 
     private static func checkFont(_ font: String, attribute: String, on node: Node, diagnostics: Diagnostics) {

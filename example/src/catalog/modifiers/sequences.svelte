@@ -1,0 +1,50 @@
+<script lang="ts">
+  let bounces = $state(0);
+  let shakes = $state(0);
+</script>
+
+<vstack spacing={32} padding>
+  <btn
+    testid="bounce-button"
+    variant="prominent"
+    onclick={() => bounces++}
+    phases={{
+      steps: [
+        {},
+        { scale: 1.4, animation: { type: "easeOut", duration: 400 } },
+        { scale: 1, animation: { type: "bouncy", duration: 500 } },
+      ],
+      trigger: bounces,
+    }}>Bounce</btn
+  >
+  <vstack spacing={12}>
+    <txt
+      testid="shake-label"
+      keyframes={{
+        x: [
+          { value: -40, duration: 150, curve: "linear" },
+          { value: 40, duration: 300, curve: "linear" },
+          { value: -20, duration: 200, curve: "linear" },
+          { value: 0, duration: 150 },
+        ],
+        trigger: shakes,
+      }}>Shaken {shakes} times</txt
+    >
+    <btn testid="shake-button" variant="bordered" onclick={() => shakes++}
+      >Shake</btn
+    >
+  </vstack>
+  <hstack spacing={8}>
+    <sfsymbol
+      name="heart.fill"
+      color="pink"
+      font="title"
+      label="Heart"
+      phases={[
+        { opacity: 0.3, scale: 0.9 },
+        { opacity: 1, scale: 1.1, animation: { duration: 700 } },
+      ]}
+    />
+    <txt color="secondary">Pulses on its own</txt>
+  </hstack>
+</vstack>

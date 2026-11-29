@@ -116,6 +116,29 @@ struct DiagnosticsTests {
         try await eventually { runtime.diagnostics == expected }
     }
 
+    @MainActor @Test func reportsPhasesAndKeyframesThatCannotAnimate() async throws {
+        let runtime = try runtime(
+            mountScript + """
+                attr(2, "phases", [{}, { scale: 1.2 }]);
+                attr(2, "keyframes", { x: [{ value: 4, duration: 100 }] });
+                attr(2, "phases", [{ scal: 1.2 }, {}]);
+                attr(2, "keyframes", { x: [{ value: 4 }] });
+                """)
+        let expected = [
+            Diagnostic(
+                element: "txt", attribute: "phases", value: #"[{"scal":1.2},{}]"#,
+                message:
+                    #"<txt> phases="[{"scal":1.2},{}]" isn't a phase sequence, so the element doesn't animate. Give it an array of at least two steps, or { steps, trigger }. Each step can set opacity, scale, blur, rotation, x, y, and brightness, plus an animation curve."#
+            ),
+            Diagnostic(
+                element: "txt", attribute: "keyframes", value: #"{"x":[{"value":4}]}"#,
+                message:
+                    #"<txt> keyframes="{"x":[{"value":4}]}" isn't a keyframe animation, so the element doesn't animate. Give it a track for opacity, scale, blur, rotation, x, y, or brightness. Each track is an array of { value, duration } keyframes, with an optional curve of linear, cubic, spring, or move."#
+            ),
+        ]
+        try await eventually { runtime.diagnostics == expected }
+    }
+
     @MainActor @Test func checksTheColorOfAColorPickerButNotOtherValues() async throws {
         let picker = try runtime(
             mountScript.replacingOccurrences(of: #""txt""#, with: #""colorpicker""#) + """

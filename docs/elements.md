@@ -348,6 +348,26 @@ A pushed `screen`, a `sheet`, or a `fullscreencover` can zoom out of the element
 
 `contenttransition` animates a change to the text or symbol inside an element instead of the element itself. `contenttransition="numeric"` on a `txt` rolls each digit of a counter, and when the text is a number, the digits roll up as it grows and down as it shrinks. `contenttransition="symbol"` on an `sfsymbol` swaps one symbol for another with the replace effect when its `name` changes. `interpolate` blends the glyphs of the old and new text, and `opacity` crossfades them. A `txt` or `sfsymbol` with `contenttransition` animates its own changes using its `animation` curve, so `<txt contenttransition="numeric">{count}</txt>` animates each time `count` changes, without needing `withAnimation`. On a stack or a `btn`, it sets the transition for the text and symbols inside, which animate when you wrap the change in `withAnimation`.
 
+### Phases and keyframes
+
+`phases` and `keyframes` play an animation that Swift runs on its own, so no JavaScript runs on each frame. `phases` steps through a list of effect values, like SwiftUI's `phaseAnimator`. Each step sets `opacity`, `scale`, `blur`, `rotation`, `x`, `y`, or `brightness`, and its `animation` sets the curve that leads into it. An array loops while the element is on screen. `{ steps, trigger }` runs through the steps once each time `trigger` changes, so this button bounces on every tap:
+
+```svelte
+<btn
+  onclick={() => taps++}
+  phases={{
+    steps: [
+      {},
+      { scale: 1.3, animation: "snappy" },
+      { scale: 1, animation: "bouncy" },
+    ],
+    trigger: taps,
+  }}>Like</btn
+>
+```
+
+`keyframes` gives each effect its own track, like SwiftUI's `keyframeAnimator`. A track is an array of `{ value, duration, curve }` keyframes, with the duration in milliseconds. `curve` is `cubic` by default, `linear`, `spring`, or `move`, which jumps to the value. The tracks play at the same time, once for each change of `trigger`, or in a loop without one. For example, `keyframes={{ x: [{ value: -8, duration: 60 }, { value: 8, duration: 120 }, { value: 0, duration: 60 }], trigger: errors }}` shakes a field when `errors` changes. The effects apply on top of the element's own modifiers, and the first step of `phases` should match how the element looks at rest.
+
 ### Animating a state change
 
 To animate everything that one state change does to the screen, wrap the change in `withAnimation`, the way you would in SwiftUI:

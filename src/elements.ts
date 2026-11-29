@@ -837,6 +837,31 @@ type SensoryFeedback =
       /** The strength of the impact, from 0 to 1. */
       intensity?: number;
     };
+/** The effects that `phases` and `keyframes` animate. They apply on top of the element's own modifiers. */
+type SequenceEffects = {
+  /** The opacity, from 0 to 1. Defaults to 1. */
+  opacity?: number;
+  /** The scale around the element's center. Defaults to 1. */
+  scale?: number;
+  /** The blur radius in points. Defaults to 0. */
+  blur?: number;
+  /** The rotation in degrees. Defaults to 0. */
+  rotation?: number;
+  /** The horizontal offset in points. Defaults to 0. */
+  x?: number;
+  /** The vertical offset in points. Defaults to 0. */
+  y?: number;
+  /** The brightness change, from -1 to 1. Defaults to 0. */
+  brightness?: number;
+};
+/** One step of `phases`: the effects at that step, and the `animation` curve that leads into it. */
+type PhaseStep = SequenceEffects & { animation?: AnimationOptions };
+/** One keyframe of a track: the `value` to reach, how many milliseconds it takes (`duration`), and its `curve`. `cubic`, the default, moves smoothly through the keyframes, `linear` moves at a constant speed, `spring` springs toward the value, and `move` jumps to it. */
+type Keyframe = {
+  value: number;
+  duration: number;
+  curve?: "linear" | "cubic" | "spring" | "move";
+};
 type ShaderArgument =
   | number
   | [number, number]
@@ -1040,6 +1065,14 @@ type Modifiers = {
   scale?: number | Point;
   /** The point the element scales around, as a unit point such as `center`. Defaults to `center`. */
   scaleanchor?: UnitPointName;
+  /** Animates the element through a list of steps, like SwiftUI's `phaseAnimator`. An array loops while the element is on screen. `{ steps, trigger }` runs through the steps once each time `trigger` changes, and then rests on the first step. Swift runs the animation, so no JavaScript runs on each frame. */
+  phases?:
+    | Array<PhaseStep>
+    | { steps: Array<PhaseStep>; trigger?: string | number | boolean };
+  /** Animates each effect along its own track of keyframes, like SwiftUI's `keyframeAnimator`. Each effect, such as `scale` or `x`, takes an array of keyframes. The tracks play once each time `trigger` changes, or loop when there's no `trigger`. Swift runs the animation, so no JavaScript runs on each frame. */
+  keyframes?: { [Effect in keyof SequenceEffects]?: Array<Keyframe> } & {
+    trigger?: string | number | boolean;
+  };
   /** Runs a Metal shader on the element, like SwiftUI's `colorEffect`, `distortionEffect`, and `layerEffect`. `function` names a `[[ stitchable ]]` function in the app's Metal library. The JavaScript side only names the function and passes its arguments, and the shader runs on the GPU. */
   shader?: {
     /** The name of a `[[ stitchable ]]` function in the app's Metal library. */
