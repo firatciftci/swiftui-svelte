@@ -1,21 +1,18 @@
 <script lang="ts">
   const fruits = ["Apples", "Pears", "Plums"];
-  const stack: Array<string> = $state([]);
+  let path: Array<string | number> = $state([]);
 </script>
 
-<navstack
-  onpop={(depth) => (stack.length = depth)}
-  containerbackground="orange.gradient"
->
+<navstack bind:path containerbackground="orange.gradient">
   <screen title="Fruits">
     <list scrollcontentbackground="hidden">
       {#each fruits as fruit (fruit)}
-        <btn onclick={() => stack.push(fruit)}>{fruit}</btn>
+        <navlink value={fruit}>{fruit}</navlink>
       {/each}
     </list>
   </screen>
-  {#each stack as fruit, index (index)}
-    <screen title={fruit}>
+  {#each path as fruit, depth (depth)}
+    <screen title={String(fruit)}>
       <txt>{fruit} are in season.</txt>
     </screen>
   {/each}

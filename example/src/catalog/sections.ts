@@ -8,6 +8,7 @@ export const sections: Array<{
     fullscreen: true,
     elements: [
       "navstack",
+      "navlink",
       "screen",
       "navsplitview",
       "tabview",

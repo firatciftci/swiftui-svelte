@@ -150,7 +150,14 @@ export const modifiers: ReadonlySet<string> = new Set([
 ]);
 
 export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
-  navstack: ["columnwidth", "containerbackground", "onpop"],
+  navstack: [
+    "columnwidth",
+    "containerbackground",
+    "onpathchange",
+    "onpop",
+    "path",
+  ],
+  navlink: ["onclick", "value"],
   navsplitview: [
     "compactcolumn",
     "oncompactcolumnchange",
@@ -1457,6 +1464,7 @@ export const bindings: Readonly<
     Readonly<Record<string, Readonly<Record<string, boolean | null>>>>
   >
 > = {
+  navstack: { path: { pathchange: null } },
   navsplitview: {
     visibility: { visibilitychange: null },
     compactcolumn: { compactcolumnchange: null },

@@ -1379,10 +1379,23 @@ export interface NativeElements {
   navstack: Modifiers & {
     /** Runs when the user pops a screen, with the number of pushed screens that are left, so you can trim your state to match. */
     onpop?: (depth: number) => void;
+    /** The values of the pushed screens, one for each `screen` after the first. Render a `screen` for each value. A `navlink` with a `value` adds to the path, and going back removes values from the end. */
+    path?: Array<string | number>;
+    /** Runs when a `navlink` pushes a screen or the user goes back, with the new path. */
+    onpathchange?: (path: Array<string | number>) => void;
+    /** Keeps your state in sync with `path`, in both directions. @bind pathchange */
+    "bind:path"?: Array<string | number>;
     /** The width of the stack when it's a column of a `navsplitview`, in points, or `{ min, ideal, max }`. */
     columnwidth?: ColumnWidth;
     /** The `containerbackground` for every screen in the stack. A `screen` with its own `containerbackground` uses that instead. */
     containerbackground?: ShapeStyle;
+  };
+  /** A `NavigationLink`: a row that pushes a screen, with the disclosure chevron. Inside a `navstack`, tapping it adds `value` to the stack's `path` and runs `onclick`. Outside a `navstack`, it's a plain button that runs `onclick`. */
+  navlink: Modifiers & {
+    /** The value to add to the `path` of the `navstack` around the link when the user taps it. */
+    value?: string | number;
+    /** Runs when the user taps the link. */
+    onclick?: () => void;
   };
   /** A `NavigationSplitView`: a sidebar, content, and detail layout that collapses into a stack on iPhone. */
   navsplitview: Modifiers & {

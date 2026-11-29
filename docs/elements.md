@@ -273,6 +273,7 @@ The names follow a few rules, so you can often guess one you haven't looked up:
 | `disclosuregroup`                                                                 | `expanded`                              |
 | `tabview`                                                                         | `selection`                             |
 | `list`                                                                            | `selection`, `editing`                  |
+| `navstack`                                                                        | `path`                                  |
 | `navsplitview`                                                                    | `visibility`, `compactcolumn`           |
 | `searchable`                                                                      | `value`, `presented`, `tokens`, `scope` |
 | `sheet`, `fullscreencover`, `popover`, `inspector`, `alert`, `confirmationdialog` | `presented`                             |

@@ -22,6 +22,35 @@ Routes that are files, described in [Routing](routing.md), build the navigation 
 
 Each pushed screen is a regular component, so it's mounted when it's pushed and destroyed when it's popped. Removing a screen from the array pops it with the usual animation.
 
+## Links
+
+A `navlink` is a row that pushes a screen. It has the chevron and the accessibility traits of a SwiftUI `NavigationLink`, which a `btn` doesn't have. Give each link a `value`, and bind the stack's `path` to an array in your state. Tapping a link adds its value to the end of the path, and going back with the back button or a swipe removes values from the end. Render a `screen` for each value in the path:
+
+```svelte
+<script lang="ts">
+  const fruits = ["Apples", "Pears", "Plums"];
+  let path: Array<string | number> = $state([]);
+</script>
+
+<navstack bind:path>
+  <screen title="Fruits">
+    <list>
+      {#each fruits as fruit (fruit)}
+        <navlink value={fruit}>{fruit}</navlink>
+      {/each}
+    </list>
+  </screen>
+
+  {#each path as fruit, depth (depth)}
+    <screen title={String(fruit)}>
+      <txt>{fruit} are in season.</txt>
+    </screen>
+  {/each}
+</navstack>
+```
+
+The values in the path are strings or numbers, the same as a row's `tag`. A `navlink` without a `value` only runs its `onclick`, so it can push a screen the way a `btn` does. Outside a `navstack`, such as in a `navsplitview` sidebar, a `navlink` is a plain button.
+
 ## Search
 
 A `searchable` inside a `screen` adds a search field to the navigation bar. `value` is the text in the field, `oninput` receives each change, and `onsubmit` fires when the user presses Search or picks a suggestion. `prompt` is the placeholder. `placement` is `automatic`, `toolbar`, `sidebar`, or `navigationBarDrawer`. On iOS 26, the drawer stays hidden until the user scrolls down, so set `placement="navigationBarDrawer"` and `drawer="always"` to keep the field showing. `presented` is true while the user is searching, and `onpresentedchange` fires when they start or cancel a search. On iOS 26, `minimize` collapses the field into a toolbar button. `bind:value`, `bind:presented`, `bind:tokens`, and `bind:scope` keep those values in your state.

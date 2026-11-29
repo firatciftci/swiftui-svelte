@@ -58,6 +58,54 @@ enum Bars {
 
 extension EnvironmentValues {
     @Entry var stackBackground: JSONValue?
+    @Entry var isInNavigationStack = false
+}
+
+nonisolated enum StackPath {
+    static func value(forLink id: Int) -> Int {
+        -id - 1
+    }
+
+    static func tappedLink(in path: Array<Int>, pushed: Array<Int>) -> Int? {
+        guard path.count == pushed.count + 1, path.dropLast().elementsEqual(pushed), let last = path.last, last < 0 else {
+            return nil
+        }
+        return -last - 1
+    }
+
+    static func pushing(_ value: JSONValue, onto path: JSONValue?) -> JSONValue {
+        guard case let .array(values) = path else { return .array([value]) }
+        return .array(values + [value])
+    }
+
+    static func popping(_ path: JSONValue?, to depth: Int) -> JSONValue? {
+        guard case let .array(values) = path else { return nil }
+        return .array(Array(values.prefix(depth)))
+    }
+}
+
+struct NavLink: View {
+    let node: Node
+    @Environment(SvelteRuntime.self) private var runtime
+    @Environment(\.isInNavigationStack) private var isInNavigationStack
+
+    var body: some View {
+        if isInNavigationStack {
+            NavigationLink(value: StackPath.value(forLink: node.id)) { PlainLabel(node: node) }
+        } else {
+            Button {
+                runtime.dispatch(node.id, "click")
+            } label: {
+                PlainLabel(node: node)
+            }
+        }
+    }
+}
+
+struct PresentedContent: ViewModifier {
+    func body(content: Content) -> some View {
+        content.environment(\.isInNavigationStack, false)
+    }
 }
 
 struct ContainerBackground: ViewModifier {

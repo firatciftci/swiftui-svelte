@@ -6,7 +6,7 @@ Every element also takes the [modifiers](#modifiers), unless its entry says it d
 
 Descriptions that end in _iOS-specific_ use iOS names or features, so a host for another platform might not support them.
 
-- [Navigation](#navigation): [`navstack`](#navstack), [`screen`](#screen), [`navsplitview`](#navsplitview), [`tabview`](#tabview), [`tab`](#tab), [`tabsection`](#tabsection)
+- [Navigation](#navigation): [`navstack`](#navstack), [`navlink`](#navlink), [`screen`](#screen), [`navsplitview`](#navsplitview), [`tabview`](#tabview), [`tab`](#tab), [`tabsection`](#tabsection)
 - [Toolbars and search](#toolbars-and-search): [`toolbar`](#toolbar), [`toolbarspacer`](#toolbarspacer), [`searchable`](#searchable)
 - [Presentations](#presentations): [`sheet`](#sheet), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`contextmenu`](#contextmenu), [`preview`](#preview)
 - [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout)
@@ -28,32 +28,72 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 
 A `NavigationStack`: the root of a navigation hierarchy, where each `screen` after the first is pushed on top of the stack.
 
-| Attribute             | Type                      | Description                                                                                                               |
-| --------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `onpop`               | `(depth: number) => void` | Runs when the user pops a screen, with the number of pushed screens that are left, so you can trim your state to match.   |
-| `columnwidth`         | `ColumnWidth`             | The width of the stack when it's a column of a `navsplitview`, in points, or `{ min, ideal, max }`.                       |
-| `containerbackground` | `ShapeStyle`              | The `containerbackground` for every screen in the stack. A `screen` with its own `containerbackground` uses that instead. |
+| Attribute             | Type                                      | Description                                                                                                                                                                                         |
+| --------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onpop`               | `(depth: number) => void`                 | Runs when the user pops a screen, with the number of pushed screens that are left, so you can trim your state to match.                                                                             |
+| `path`                | `Array<string \| number>`                 | The values of the pushed screens, one for each `screen` after the first. Render a `screen` for each value. A `navlink` with a `value` adds to the path, and going back removes values from the end. |
+| `onpathchange`        | `(path: Array<string \| number>) => void` | Runs when a `navlink` pushes a screen or the user goes back, with the new path.                                                                                                                     |
+| `bind:path`           | `Array<string \| number>`                 | Keeps your state in sync with `path`, in both directions.                                                                                                                                           |
+| `columnwidth`         | `ColumnWidth`                             | The width of the stack when it's a column of a `navsplitview`, in points, or `{ min, ideal, max }`.                                                                                                 |
+| `containerbackground` | `ShapeStyle`                              | The `containerbackground` for every screen in the stack. A `screen` with its own `containerbackground` uses that instead.                                                                           |
 
 ```svelte
 <script lang="ts">
   const fruits = ["Apples", "Pears", "Plums"];
-  const stack: Array<string> = $state([]);
+  let path: Array<string | number> = $state([]);
 </script>
 
-<navstack
-  onpop={(depth) => (stack.length = depth)}
-  containerbackground="orange.gradient"
->
+<navstack bind:path containerbackground="orange.gradient">
   <screen title="Fruits">
     <list scrollcontentbackground="hidden">
       {#each fruits as fruit (fruit)}
-        <btn onclick={() => stack.push(fruit)}>{fruit}</btn>
+        <navlink value={fruit}>{fruit}</navlink>
       {/each}
     </list>
   </screen>
-  {#each stack as fruit, index (index)}
-    <screen title={fruit}>
+  {#each path as fruit, depth (depth)}
+    <screen title={String(fruit)}>
       <txt>{fruit} are in season.</txt>
+    </screen>
+  {/each}
+</navstack>
+```
+
+### `navlink`
+
+A `NavigationLink`: a row that pushes a screen, with the disclosure chevron. Inside a `navstack`, tapping it adds `value` to the stack's `path` and runs `onclick`. Outside a `navstack`, it's a plain button that runs `onclick`.
+
+| Attribute | Type               | Description                                                                             |
+| --------- | ------------------ | --------------------------------------------------------------------------------------- |
+| `value`   | `string \| number` | The value to add to the `path` of the `navstack` around the link when the user taps it. |
+| `onclick` | `() => void`       | Runs when the user taps the link.                                                       |
+
+```svelte
+<script lang="ts">
+  const folders = ["Documents", "Photos", "Music"];
+  let path: Array<string | number> = $state([]);
+</script>
+
+<navstack bind:path>
+  <screen title="Files">
+    <list>
+      {#each folders as folder (folder)}
+        <navlink value={folder}>{folder}</navlink>
+      {/each}
+    </list>
+  </screen>
+  {#each path as folder, depth (depth)}
+    <screen title={String(folder)}>
+      {#if depth === 0}
+        <list>
+          <navlink value={`${folder} archive`}>Archive</navlink>
+        </list>
+      {:else}
+        <txt padding
+          >Each link you follow adds a level to the path, so you can go as deep
+          as you like.</txt
+        >
+      {/if}
     </screen>
   {/each}
 </navstack>

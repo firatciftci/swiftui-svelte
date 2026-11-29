@@ -97,6 +97,9 @@ enum NodeShape {
         if Presenting.hosts.contains(node.name) || node.name == "list" {
             view = view.applying(EditModeScope(isShared: node.name == "list"))
         }
+        if Presenting.hoisted.contains(node.name) || Presenting.anchored.contains(node.name) {
+            view = view.applying(PresentedContent())
+        }
         if node.ownsButtonFeedback, node.name != "btn" { view = view.applying(StateFeedback(node: node)) }
         if node.tracksPresses { view = view.applying(PressTracking(isDraggable: node.listens(to: "drag"))) }
         if modifiers.contains(.margins) {
@@ -129,6 +132,7 @@ enum NodeShape {
         let spacing = attributes["spacing"]?.number.map { CGFloat($0) }
         switch node.name {
         case "navstack": return NavStack(node: node)
+        case "navlink": return NavLink(node: node)
         case "screen": return Screen(node: node)
         case "tabview": return Tabs(node: node)
         case "navsplitview": return SplitView(node: node)
@@ -264,9 +268,7 @@ private struct NavStack: View {
             path: Binding {
                 node.renderedChildren.dropFirst().map(\.id)
             } set: { path in
-                if path.count < node.renderedChildren.count - 1 {
-                    runtime.dispatch(node.id, "pop", JSONValue(path.count), waits: true)
-                }
+                follow(path)
             }
         ) {
             Group {
@@ -277,6 +279,22 @@ private struct NavStack: View {
             }
         }
         .environment(\.stackBackground, node.attributes["containerbackground"])
+        .environment(\.isInNavigationStack, true)
+    }
+
+    private func follow(_ path: Array<Int>) {
+        let pushed = node.renderedChildren.dropFirst().map(\.id)
+        if let link = StackPath.tappedLink(in: path, pushed: pushed).flatMap(runtime.store.node) {
+            runtime.dispatch(link.id, "click", waits: true)
+            if let value = link.attributes["value"] {
+                runtime.edit(node, "path", to: StackPath.pushing(value, onto: node.attributes["path"]), event: "pathchange")
+            }
+        } else if path.count < pushed.count {
+            runtime.dispatch(node.id, "pop", JSONValue(path.count), waits: true)
+            if let path = StackPath.popping(node.attributes["path"], to: path.count) {
+                runtime.edit(node, "path", to: path, event: "pathchange")
+            }
+        }
     }
 
     private func page(_ child: Node) -> some View {
