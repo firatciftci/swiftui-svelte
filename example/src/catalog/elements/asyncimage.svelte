@@ -6,6 +6,8 @@
 <vstack spacing={8}>
   <asyncimage
     src="https://github.com/sveltejs.png"
+    cache="memory"
+    downsample={120}
     fit="fill"
     width={120}
     height={120}

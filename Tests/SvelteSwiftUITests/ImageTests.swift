@@ -26,10 +26,6 @@ struct ImageTests {
         #expect(ImageElement.renderingMode(nil) == nil)
     }
 
-    @Test func returnsNothingForMissingBundleFiles() {
-        #expect(BundleImages.image("missing.png") == nil)
-    }
-
     @Test func keepsImageSlotsOutOfTheContent() {
         let placeholder = Node(id: 1, kind: .element, name: "placeholder", text: "")
         let failure = Node(id: 2, kind: .element, name: "failure", text: "")

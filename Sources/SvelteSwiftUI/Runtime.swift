@@ -417,6 +417,7 @@ public final class SvelteRuntime {
     }
 
     func receiveMemoryWarning() {
+        ImagePipeline.memory.removeAll()
         guard isStarted else { return }
         call("__svelteAppEvent", ["memorywarning", .null], waits: false)
         let engine = engine

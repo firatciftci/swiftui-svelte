@@ -15,4 +15,10 @@
     color="teal"
     decorative
   />
+  <imageview
+    file="logo-mono.png"
+    downsample={16}
+    testid="downsampled-logo"
+    label="Downsampled logo"
+  />
 </hstack>

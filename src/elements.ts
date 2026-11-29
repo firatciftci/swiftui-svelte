@@ -1826,6 +1826,10 @@ export interface NativeElements {
     src: string;
     /** Scales the image: `fit` keeps its proportions inside the frame, `fill` covers the frame, `stretch` fills it exactly, and `tile` repeats it. Defaults to `fit`. */
     fit?: "fit" | "fill" | "stretch" | "tile";
+    /** How the image is cached. `default` uses the shared URL cache, which follows the server's caching headers. `memory` also keeps the decoded image in memory, so it shows right away when the same `src` appears again, as in a scrolling list. `none` always downloads the image again and doesn't store it. */
+    cache?: "default" | "memory" | "none";
+    /** Decodes the image so its longest side is at most this many points, at the screen's pixel density. Use it for large photos shown small, so a 6000 by 4000 pixel photo in a 120-point row takes the memory of a thumbnail. */
+    downsample?: number;
     /** Runs when the image has loaded and appears. */
     onload?: () => void;
     /** Runs when the image can't be loaded, with the error message. An empty `src`, or one that isn't a full URL, runs it too. */
@@ -1835,8 +1839,10 @@ export interface NativeElements {
   imageview: Modifiers & {
     /** The name of an image in the asset catalog. */
     name?: string;
-    /** The path of an image file in the app bundle, such as `photos/beach.jpg`. */
+    /** The path of an image file in the app bundle, such as `photos/beach.jpg`. The file decodes in the background, and until it's ready, an empty space the size of the image holds its place. */
     file?: string;
+    /** Decodes the image so its longest side is at most this many points, at the screen's pixel density. Use it for large photos shown small, so a 6000 by 4000 pixel photo in a 120-point row takes the memory of a thumbnail. */
+    downsample?: number;
     /** How the image is scaled into its frame: `fit`, `fill`, `stretch`, or `tile`. Without it, the image keeps its own size. */
     fit?: "fit" | "fill" | "stretch" | "tile";
     /** `template` draws the image in the foreground color, and `original` draws it as it is. */

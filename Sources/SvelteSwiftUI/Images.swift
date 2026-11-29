@@ -1,11 +1,5 @@
 import SwiftUI
 
-#if canImport(UIKit)
-    import UIKit
-#elseif canImport(AppKit)
-    import AppKit
-#endif
-
 struct Symbol: View {
     let node: Node
 
@@ -171,40 +165,18 @@ private struct SymbolEffects: ViewModifier {
     }
 }
 
-@MainActor enum BundleImages {
-    #if canImport(UIKit)
-        typealias PlatformImage = UIImage
-    #else
-        typealias PlatformImage = NSImage
-    #endif
-
-    private static var images: [String: PlatformImage] = [:]
-
-    static func image(_ file: String, in bundle: Bundle = .main) -> Image? {
-        let key = "\(bundle.bundlePath)/\(file)"
-        if let image = images[key] { return Image(platform: image) }
-        guard let url = bundle.resourceURL?.appendingPathComponent(file), let image = load(url) else { return nil }
-        if images.count >= 64 { images.removeAll() }
-        images[key] = image
-        return Image(platform: image)
+enum BundleImages {
+    static func url(_ file: String, in bundle: Bundle = .main) -> URL? {
+        guard let url = bundle.resourceURL?.appendingPathComponent(file), FileManager.default.fileExists(atPath: url.path) else {
+            return nil
+        }
+        return url
     }
 
-    private static func load(_ url: URL) -> PlatformImage? {
-        #if canImport(UIKit)
-            UIImage(contentsOfFile: url.path)
-        #else
-            NSImage(contentsOf: url)
-        #endif
-    }
-}
-
-extension Image {
-    init(platform image: BundleImages.PlatformImage) {
-        #if canImport(UIKit)
-            self.init(uiImage: image)
-        #else
-            self.init(nsImage: image)
-        #endif
+    static func scale(of url: URL) -> CGFloat {
+        let name = url.deletingPathExtension().lastPathComponent
+        for scale in [3, 2] where name.hasSuffix("@\(scale)x") { return CGFloat(scale) }
+        return 1
     }
 }
 
@@ -213,24 +185,28 @@ struct ImageElement: View {
 
     var body: some View {
         let attributes = node.attributes
-        let isDecorative = attributes["decorative"]?.isTrue ?? false
-        let image: Image =
-            if let name = attributes["name"]?.string, isDecorative {
-                Image(decorative: name)
-            } else if let name = attributes["name"]?.string {
-                Image(name)
-            } else if let file = attributes["file"]?.string, let image = BundleImages.image(file) {
-                image
-            } else {
-                Image(systemName: "photo")
-            }
-        let rendered = image.renderingMode(Self.renderingMode(attributes["renderingmode"]?.string))
-        Self.sized(
-            Self.interpolation(attributes["interpolation"]?.string).map { rendered.interpolation($0) } ?? rendered,
+        if let name = attributes["name"]?.string {
+            Self.styled(attributes["decorative"]?.isTrue == true ? Image(decorative: name) : Image(name), attributes)
+        } else if let url = attributes["file"]?.string.flatMap({ BundleImages.url($0) }) {
+            FileImage(url: url, attributes: attributes)
+        } else {
+            Self.styled(Image(systemName: "photo"), attributes)
+        }
+    }
+
+    static func styled(_ image: Image, _ attributes: [String: JSONValue]) -> some View {
+        let rendered = image.renderingMode(renderingMode(attributes["renderingmode"]?.string))
+        return sized(
+            interpolation(attributes["interpolation"]?.string).map { rendered.interpolation($0) } ?? rendered,
             fit: attributes["fit"]?.string
         )
         .ifLet(attributes["label"]?.string) { $0.accessibilityLabel($1) }
-        .gated(isDecorative) { $0.accessibilityHidden(true) }
+        .gated(attributes["decorative"]?.isTrue == true) { $0.accessibilityHidden(true) }
+    }
+
+    static func image(_ image: CGImage, scale: CGFloat, _ attributes: [String: JSONValue]) -> Image {
+        attributes["decorative"]?.isTrue == true
+            ? Image(decorative: image, scale: scale) : Image(image, scale: scale, label: Text(attributes["label"]?.string ?? ""))
     }
 
     @ViewBuilder static func sized(_ image: Image, fit: String?) -> some View {
@@ -262,9 +238,54 @@ struct ImageElement: View {
     }
 }
 
+struct FileImage: View {
+    let url: URL
+    let attributes: [String: JSONValue]
+    @Environment(\.displayScale) private var displayScale
+    @State private var decoded: (request: ImageRequest, image: CGImage)?
+
+    var body: some View {
+        let pixels = ImagePipeline.pixels(attributes["downsample"], scale: displayScale)
+        let request = ImageRequest(url: url, cache: .memory, pixels: pixels)
+        let scale = pixels == nil ? BundleImages.scale(of: url) : displayScale
+        Group {
+            if let image = decoded?.request == request ? decoded?.image : ImagePipeline.cached(request) {
+                ImageElement.styled(ImageElement.image(image, scale: scale, attributes), attributes)
+            } else {
+                placeholder(scale: scale, pixels: pixels)
+            }
+        }
+        .task(id: request) {
+            guard decoded?.request != request, let image = try? await ImagePipeline.load(request) else { return }
+            decoded = (request, image)
+        }
+    }
+
+    @ViewBuilder private func placeholder(scale: CGFloat, pixels: Int?) -> some View {
+        let pixelSize = ImagePipeline.pixelSize(of: url) ?? .zero
+        let longest = max(pixelSize.width, pixelSize.height, 1)
+        let fitted = pixels.map { min(CGFloat($0) / longest, 1) } ?? 1
+        let size = CGSize(width: pixelSize.width * fitted / scale, height: pixelSize.height * fitted / scale)
+        switch attributes["fit"]?.string {
+        case "fit": Color.clear.aspectRatio(size, contentMode: .fit)
+        case "fill": Color.clear.aspectRatio(size, contentMode: .fill)
+        case "stretch", "tile": Color.clear
+        default: Color.clear.frame(width: size.width, height: size.height)
+        }
+    }
+}
+
 struct RemoteImage: View {
+    private enum Phase {
+        case loading
+        case loaded(CGImage)
+        case failed(String)
+    }
+
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
+    @Environment(\.displayScale) private var displayScale
+    @State private var result: (request: ImageRequest, phase: Phase)?
 
     static let invalidSource = "The image's src is empty or isn't a full URL, such as https://example.com/photo.png."
 
@@ -276,27 +297,50 @@ struct RemoteImage: View {
     var body: some View {
         let attributes = node.attributes
         if let url = Self.url(attributes["src"]) {
-            let curve = MotionCurve(attributes["animation"]).map(\.animation)
-            AsyncImage(url: url, transaction: Transaction(animation: curve)) { phase in
-                switch phase {
-                case let .success(image):
-                    ImageElement.sized(image, fit: attributes["fit"]?.string ?? "fit")
-                        .onAppear { runtime.dispatch(node.id, "load") }
-                case let .failure(error):
-                    failure(error.localizedDescription)
-                case .empty:
+            let pixels = ImagePipeline.pixels(attributes["downsample"], scale: displayScale)
+            let request = ImageRequest(url: url, cache: ImageRequest.Cache(attributes["cache"]) ?? .default, pixels: pixels)
+            Group {
+                switch phase(of: request) {
+                case let .loaded(image):
+                    ImageElement.sized(
+                        ImageElement.image(image, scale: pixels == nil ? 1 : displayScale, attributes),
+                        fit: attributes["fit"]?.string ?? "fit"
+                    )
+                    .ifLet(attributes["label"]?.string) { $0.accessibilityLabel($1) }
+                    .onAppear { runtime.dispatch(node.id, "load") }
+                case let .failed(message):
+                    failure(message)
+                case .loading:
                     if let placeholder = node.attachment("placeholder") {
                         Children(node: placeholder)
                     } else {
                         ProgressView()
                     }
-                @unknown default:
-                    ProgressView()
                 }
             }
+            .task(id: request) { await load(request, animation: MotionCurve(attributes["animation"]).map(\.animation)) }
         } else {
             failure(Self.invalidSource).id(attributes["src"])
         }
+    }
+
+    private func phase(of request: ImageRequest) -> Phase {
+        if let result, result.request == request { return result.phase }
+        return ImagePipeline.cached(request).map(Phase.loaded) ?? .loading
+    }
+
+    private func load(_ request: ImageRequest, animation: Animation?) async {
+        if case .loaded = phase(of: request) { return }
+        let phase: Phase
+        do {
+            phase = .loaded(try await ImagePipeline.load(request))
+        } catch let error as ImageLoadError {
+            phase = .failed(error.message)
+        } catch {
+            guard !Task.isCancelled else { return }
+            phase = .failed(error.localizedDescription)
+        }
+        withAnimation(animation) { result = (request, phase) }
     }
 
     private func failure(_ message: String) -> some View {

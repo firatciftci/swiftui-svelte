@@ -393,9 +393,10 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "underlinestyle",
     "whitespace",
   ],
-  asyncimage: ["fit", "onerror", "onload", "src"],
+  asyncimage: ["cache", "downsample", "fit", "onerror", "onload", "src"],
   imageview: [
     "decorative",
+    "downsample",
     "file",
     "fit",
     "interpolation",
@@ -1078,7 +1079,10 @@ export const elementValues: Readonly<
     underlinestyle: ["solid", "dotted", "dashed"],
     truncation: ["head", "middle", "tail"],
   },
-  asyncimage: { fit: ["stretch", "fit", "fill", "tile"] },
+  asyncimage: {
+    fit: ["stretch", "fit", "fill", "tile"],
+    cache: ["default", "none", "memory"],
+  },
   imageview: {
     fit: ["stretch", "fit", "fill", "tile"],
     renderingmode: ["original", "template"],

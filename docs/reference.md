@@ -1784,15 +1784,16 @@ This element doesn't take modifiers.
 
 An `Image`: shows an image from the asset catalog or the app bundle.
 
-| Attribute       | Type                                     | Description                                                                                                                                             |
-| --------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`          | `string`                                 | The name of an image in the asset catalog.                                                                                                              |
-| `file`          | `string`                                 | The path of an image file in the app bundle, such as `photos/beach.jpg`.                                                                                |
-| `fit`           | `"fit" \| "fill" \| "stretch" \| "tile"` | How the image is scaled into its frame: `fit`, `fill`, `stretch`, or `tile`. Without it, the image keeps its own size.                                  |
-| `renderingmode` | `"original" \| "template"`               | `template` draws the image in the foreground color, and `original` draws it as it is.                                                                   |
-| `interpolation` | `"none" \| "low" \| "medium" \| "high"`  | How smoothly the image is scaled: `none`, `low`, `medium`, or `high`. Use `high` for logos and other raster art drawn much smaller than its pixel size. |
-| `label`         | `string`                                 | The accessibility label that VoiceOver reads. Without it, VoiceOver reads the name of an asset-catalog image.                                           |
-| `decorative`    | `boolean`                                | Hides the image from VoiceOver.                                                                                                                         |
+| Attribute       | Type                                     | Description                                                                                                                                                                                                              |
+| --------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `name`          | `string`                                 | The name of an image in the asset catalog.                                                                                                                                                                               |
+| `file`          | `string`                                 | The path of an image file in the app bundle, such as `photos/beach.jpg`. The file decodes in the background, and until it's ready, an empty space the size of the image holds its place.                                 |
+| `downsample`    | `number`                                 | Decodes the image so its longest side is at most this many points, at the screen's pixel density. Use it for large photos shown small, so a 6000 by 4000 pixel photo in a 120-point row takes the memory of a thumbnail. |
+| `fit`           | `"fit" \| "fill" \| "stretch" \| "tile"` | How the image is scaled into its frame: `fit`, `fill`, `stretch`, or `tile`. Without it, the image keeps its own size.                                                                                                   |
+| `renderingmode` | `"original" \| "template"`               | `template` draws the image in the foreground color, and `original` draws it as it is.                                                                                                                                    |
+| `interpolation` | `"none" \| "low" \| "medium" \| "high"`  | How smoothly the image is scaled: `none`, `low`, `medium`, or `high`. Use `high` for logos and other raster art drawn much smaller than its pixel size.                                                                  |
+| `label`         | `string`                                 | The accessibility label that VoiceOver reads. Without it, VoiceOver reads the name of an asset-catalog image.                                                                                                            |
+| `decorative`    | `boolean`                                | Hides the image from VoiceOver.                                                                                                                                                                                          |
 
 ```svelte
 <hstack spacing={16}>
@@ -1812,6 +1813,12 @@ An `Image`: shows an image from the asset catalog or the app bundle.
     color="teal"
     decorative
   />
+  <imageview
+    file="logo-mono.png"
+    downsample={16}
+    testid="downsampled-logo"
+    label="Downsampled logo"
+  />
 </hstack>
 ```
 
@@ -1819,12 +1826,14 @@ An `Image`: shows an image from the asset catalog or the app bundle.
 
 An `AsyncImage`: loads an image from `src` and shows it in the element's frame.
 
-| Attribute | Type                                     | Description                                                                                                                                                    |
-| --------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src`     | `string`                                 | The URL of the image to load.                                                                                                                                  |
-| `fit`     | `"fit" \| "fill" \| "stretch" \| "tile"` | Scales the image: `fit` keeps its proportions inside the frame, `fill` covers the frame, `stretch` fills it exactly, and `tile` repeats it. Defaults to `fit`. |
-| `onload`  | `() => void`                             | Runs when the image has loaded and appears.                                                                                                                    |
-| `onerror` | `(message: string) => void`              | Runs when the image can't be loaded, with the error message. An empty `src`, or one that isn't a full URL, runs it too.                                        |
+| Attribute    | Type                                     | Description                                                                                                                                                                                                                                                                                                |
+| ------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src`        | `string`                                 | The URL of the image to load.                                                                                                                                                                                                                                                                              |
+| `fit`        | `"fit" \| "fill" \| "stretch" \| "tile"` | Scales the image: `fit` keeps its proportions inside the frame, `fill` covers the frame, `stretch` fills it exactly, and `tile` repeats it. Defaults to `fit`.                                                                                                                                             |
+| `cache`      | `"default" \| "memory" \| "none"`        | How the image is cached. `default` uses the shared URL cache, which follows the server's caching headers. `memory` also keeps the decoded image in memory, so it shows right away when the same `src` appears again, as in a scrolling list. `none` always downloads the image again and doesn't store it. |
+| `downsample` | `number`                                 | Decodes the image so its longest side is at most this many points, at the screen's pixel density. Use it for large photos shown small, so a 6000 by 4000 pixel photo in a 120-point row takes the memory of a thumbnail.                                                                                   |
+| `onload`     | `() => void`                             | Runs when the image has loaded and appears.                                                                                                                                                                                                                                                                |
+| `onerror`    | `(message: string) => void`              | Runs when the image can't be loaded, with the error message. An empty `src`, or one that isn't a full URL, runs it too.                                                                                                                                                                                    |
 
 ```svelte
 <script lang="ts">
@@ -1835,6 +1844,8 @@ An `AsyncImage`: loads an image from `src` and shows it in the element's frame.
 <vstack spacing={8}>
   <asyncimage
     src="https://github.com/sveltejs.png"
+    cache="memory"
+    downsample={120}
     fit="fill"
     width={120}
     height={120}
@@ -3195,13 +3206,15 @@ Italic text.
 
 An image from a URL, like an `asyncimage`, with `alt` as its VoiceOver label.
 
-| Attribute | Type                                     | Description                                                                                                                                                    |
-| --------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src`     | `string`                                 | The URL of the image to load.                                                                                                                                  |
-| `fit`     | `"fit" \| "fill" \| "stretch" \| "tile"` | Scales the image: `fit` keeps its proportions inside the frame, `fill` covers the frame, `stretch` fills it exactly, and `tile` repeats it. Defaults to `fit`. |
-| `onload`  | `() => void`                             | Runs when the image has loaded and appears.                                                                                                                    |
-| `onerror` | `(message: string) => void`              | Runs when the image can't be loaded, with the error message. An empty `src`, or one that isn't a full URL, runs it too.                                        |
-| `alt`     | `string`                                 | The label that VoiceOver reads for the image.                                                                                                                  |
+| Attribute    | Type                                     | Description                                                                                                                                                                                                                                                                                                |
+| ------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src`        | `string`                                 | The URL of the image to load.                                                                                                                                                                                                                                                                              |
+| `fit`        | `"fit" \| "fill" \| "stretch" \| "tile"` | Scales the image: `fit` keeps its proportions inside the frame, `fill` covers the frame, `stretch` fills it exactly, and `tile` repeats it. Defaults to `fit`.                                                                                                                                             |
+| `cache`      | `"default" \| "memory" \| "none"`        | How the image is cached. `default` uses the shared URL cache, which follows the server's caching headers. `memory` also keeps the decoded image in memory, so it shows right away when the same `src` appears again, as in a scrolling list. `none` always downloads the image again and doesn't store it. |
+| `downsample` | `number`                                 | Decodes the image so its longest side is at most this many points, at the screen's pixel density. Use it for large photos shown small, so a 6000 by 4000 pixel photo in a 120-point row takes the memory of a thumbnail.                                                                                   |
+| `onload`     | `() => void`                             | Runs when the image has loaded and appears.                                                                                                                                                                                                                                                                |
+| `onerror`    | `(message: string) => void`              | Runs when the image can't be loaded, with the error message. An empty `src`, or one that isn't a full URL, runs it too.                                                                                                                                                                                    |
+| `alt`        | `string`                                 | The label that VoiceOver reads for the image.                                                                                                                                                                                                                                                              |
 
 ### `ins`
 
