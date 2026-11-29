@@ -72,7 +72,13 @@ jobs:
           cache: pnpm
 
       - name: Install tools
-        run: brew bundle
+        run: |
+          for attempt in 1 2 3; do
+            brew bundle && exit 0
+            echo "brew bundle failed on attempt $attempt"
+            sleep 15
+          done
+          exit 1
 
       - name: Show versions
         run: |
@@ -227,7 +233,13 @@ jobs:
           cache: pnpm
 
       - name: Install tools
-        run: brew bundle
+        run: |
+          for attempt in 1 2 3; do
+            brew bundle && exit 0
+            echo "brew bundle failed on attempt $attempt"
+            sleep 15
+          done
+          exit 1
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -405,7 +417,13 @@ jobs:
           cache: pnpm
 
       - name: Install tools
-        run: brew bundle
+        run: |
+          for attempt in 1 2 3; do
+            brew bundle && exit 0
+            echo "brew bundle failed on attempt $attempt"
+            sleep 15
+          done
+          exit 1
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
