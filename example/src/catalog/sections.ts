@@ -148,6 +148,7 @@ export const modifierGroups: Array<{
       "design",
       "weight",
       "italic",
+      "textcase",
     ],
   },
   {

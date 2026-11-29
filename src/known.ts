@@ -133,6 +133,7 @@ export const modifiers: ReadonlySet<string> = new Set([
   "tapcount",
   "taskid",
   "testid",
+  "textcase",
   "tint",
   "transition",
   "unredacted",
@@ -525,6 +526,7 @@ export const modifierValues: Readonly<Record<string, ReadonlyArray<string>>> = {
     "black",
   ],
   controlsize: ["regular", "mini", "small", "large", "extraLarge"],
+  textcase: ["uppercase", "lowercase", "capitalize", "none"],
   cornerstyle: ["continuous", "circular"],
   blendmode: [
     "normal",
@@ -758,7 +760,7 @@ export const elementValues: Readonly<
       "enabled",
     ],
     arrowedge: ["top", "bottom", "leading", "trailing"],
-    adaptation: ["automatic", "none", "popover", "sheet", "fullScreenCover"],
+    adaptation: ["none", "automatic", "popover", "sheet", "fullScreenCover"],
   },
   inspector: {
     detents: ["medium", "large"],

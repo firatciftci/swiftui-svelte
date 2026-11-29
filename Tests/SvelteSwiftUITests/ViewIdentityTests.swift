@@ -27,7 +27,7 @@
         "fixedsize": "true", "layoutpriority": "1",
         "boxsizing": "\"border-box\"", "border": "\"red\"",
         "margin": "8", "font": "\"title\"", "fontname": "\"Georgia\"", "fontfallbacks": "[\"Times\"]", "size": "20",
-        "design": "\"serif\"", "weight": "\"bold\"", "italic": "true", "color": "\"red\"", "tint": "\"blue\"",
+        "design": "\"serif\"", "weight": "\"bold\"", "italic": "true", "textcase": "\"uppercase\"", "color": "\"red\"", "tint": "\"blue\"",
         "controlsize": "\"large\"", "background": "\"red\"", "opacity": "0.5", "radius": "8", "cornerstyle": "\"circular\"",
         "brightness": "0.2", "colormultiply": "\"red\"", "blendmode": "\"multiply\"", "compositinggroup": "true", "drawinggroup": "true",
         "geometrygroup": "true", "redacted": "\"placeholder\"", "unredacted": "true", "privacysensitive": "true", "labelshidden": "true",

@@ -85,3 +85,6 @@
     testid="frosted-glass">Frosted with backdrop-blur-md</txt
   >
 </zstack>
+<txt class="mt-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase"
+  >Uppercase with Tailwind</txt
+>

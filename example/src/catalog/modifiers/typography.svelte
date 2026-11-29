@@ -14,4 +14,12 @@
   <txt fontname="Georgia" size={20} fontfallbacks={["GeezaPro"]}
     >Georgia with a fallback: مرحبا</txt
   >
+  <txt font="caption" weight="semibold" color="secondary" textcase="uppercase"
+    >Section label in capitals</txt
+  >
+  <txt textcase="capitalize">every word starts with a capital</txt>
+  <vstack alignment="leading" spacing={4} textcase="lowercase">
+    <txt>LOWERCASE FROM THE STACK</txt>
+    <txt textcase="none">Except This One</txt>
+  </vstack>
 </vstack>

@@ -899,6 +899,8 @@ type Modifiers = {
   tint?: Color;
   /** The size of the controls inside the element: `mini`, `small`, `regular`, `large`, or `extraLarge`. */
   controlsize?: "mini" | "small" | "regular" | "large" | "extraLarge";
+  /** Changes the case of the text in the element and its children: `uppercase`, `lowercase`, `capitalize` (the first letter of each word), or `none` to turn off a case set by an enclosing element. It changes how the text is drawn; the text itself stays the same. `capitalize` applies to `txt` elements, including those inside labels. */
+  textcase?: "uppercase" | "lowercase" | "capitalize" | "none";
   /** The background style, such as a color, a material, or a gradient, drawn behind the element. */
   background?: ShapeStyle;
   /** Rounds the corners of the element to this radius in points. */

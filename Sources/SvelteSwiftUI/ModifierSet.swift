@@ -48,7 +48,9 @@ struct ModifierSet: OptionSet, Hashable {
                 "maxheight", "aspectratio", "padding", "fixedsize", "layoutpriority", "boxsizing", "border", "containerrelativeframe",
             ],
             .margins: ["margin"],
-            .typography: ["font", "fontname", "fontfallbacks", "size", "design", "weight", "italic", "color", "tint", "controlsize"],
+            .typography: [
+                "font", "fontname", "fontfallbacks", "size", "design", "weight", "italic", "color", "tint", "controlsize", "textcase",
+            ],
             .appearance: [
                 "background", "opacity", "radius", "cornerstyle", "brightness", "colormultiply", "blendmode", "compositinggroup", "lighten",
                 "boxshadow", "drawinggroup", "geometrygroup", "grayscale", "saturation", "contrast", "huerotation", "colorinvert",

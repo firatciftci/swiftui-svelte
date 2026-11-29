@@ -309,9 +309,18 @@ private struct Typography: ViewModifier {
         let attributes = node.attributes
         let modifiers = node.modifiers
         let merged = textBase.merged(attributes)
+        let textCase = attributes["textcase"]?.string
         content
             .overriding(\.font, with: Styles.font(attributes, inheriting: textBase))
             .transformEnvironment(\.textBase) { $0 = merged }
+            .transformEnvironment(\.textCase) { value in
+                switch textCase {
+                case "uppercase": value = .uppercase
+                case "lowercase": value = .lowercase
+                case "capitalize", "none": value = nil
+                default: break
+                }
+            }
             .gated(modifiers.contains(.italicized)) { $0.italic(merged.isItalic) }
             .gated(modifiers.contains(.designed)) { $0.fontDesign(merged.design) }
             .gated(modifiers.contains(.weighted)) { $0.fontWeight(merged.weight) }

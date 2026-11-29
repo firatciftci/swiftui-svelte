@@ -199,12 +199,13 @@ private struct MenuToggle: View {
 
 struct PlainLabel: View {
     let node: Node
+    @Environment(\.textBase) private var base
 
     var body: some View {
         ForEach(node.renderedChildren) { child in
             switch child.name {
             case "sfsymbol": Symbol(node: child)
-            case "txt": Styles.text(child)
+            case "txt": Styles.text(child, base: base)
             case "labelview": LabelElement(node: child)
             default: Text(Whitespace.normal.collapsed(child.text))
             }

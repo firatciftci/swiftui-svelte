@@ -10,6 +10,7 @@ struct TextBase: Equatable {
     var isItalic = false
     var tint: Color?
     var color: JSONValue?
+    var isCapitalized = false
 
     func merged(_ attributes: [String: JSONValue]) -> Self {
         var base = self
@@ -27,6 +28,7 @@ struct TextBase: Equatable {
         base.isItalic = attributes["italic"].map(\.isTrue) ?? base.isItalic
         base.tint = Palette.color(attributes["tint"]?.string) ?? base.tint
         if let color = attributes["color"], color != .null { base.color = color }
+        if let textCase = attributes["textcase"]?.string { base.isCapitalized = textCase == "capitalize" }
         return base
     }
 }
@@ -241,8 +243,32 @@ extension Styles {
     ]
 
     @MainActor static func text(_ node: Node, base: TextBase = TextBase()) -> Text {
-        if let plain = plainText(node) { return Text(plain) }
+        if let plain = plainText(node) { return Text(base.merged(node.attributes).isCapitalized ? capitalized(plain) : plain) }
         return Text(attributedString(node, base: base))
+    }
+
+    static func capitalized(_ text: String) -> String {
+        var isWordStart = true
+        return capitalized(text, isWordStart: &isWordStart)
+    }
+
+    private static func capitalized(_ text: some Sequence<Character>, isWordStart: inout Bool) -> String {
+        var result = ""
+        for character in text {
+            result += isWordStart ? character.uppercased() : String(character)
+            isWordStart = character.isWhitespace
+        }
+        return result
+    }
+
+    private static func capitalized(_ string: AttributedString) -> AttributedString {
+        var result = AttributedString()
+        var isWordStart = true
+        for run in string.runs {
+            result.append(
+                AttributedString(capitalized(string[run.range].characters, isWordStart: &isWordStart), attributes: run.attributes))
+        }
+        return result
     }
 
     private static func plainText(_ node: Node) -> String? {
@@ -263,6 +289,11 @@ extension Styles {
     }
 
     static func attributedString(_ node: Node, base: TextBase = TextBase()) -> AttributedString {
+        let string = uncased(node, base: base)
+        return base.merged(node.attributes).isCapitalized ? capitalized(string) : string
+    }
+
+    private static func uncased(_ node: Node, base: TextBase) -> AttributedString {
         let span = Span(root: node.attributes, base: base)
         let whitespace = Whitespace(node.attributes["whitespace"]?.string)
         guard let source = markdown(node) else { return flow(node.children, span, whitespace: whitespace) }

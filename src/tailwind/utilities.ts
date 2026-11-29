@@ -732,6 +732,14 @@ const HANDLERS = new Map<string, Handler>([
     },
   ],
   [
+    "text-transform",
+    (_value, _context, raw) => {
+      return ["uppercase", "lowercase", "capitalize", "none"].includes(raw)
+        ? [{ attrs: { textcase: raw } }]
+        : null;
+    },
+  ],
+  [
     "text-overflow",
     (_value, _context, raw) => {
       return raw === "ellipsis"

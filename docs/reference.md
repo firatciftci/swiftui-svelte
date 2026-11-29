@@ -3586,15 +3586,16 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ### Typography
 
-| Attribute       | Type                                                | Description                                                                                                                                                                                                                                                                                                   |
-| --------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `font`          | `Font`                                              | The text style, which follows Dynamic Type, such as `headline` or `caption`. Applies to all the text inside the element.                                                                                                                                                                                      |
-| `fontname`      | `string`                                            | The PostScript name of a font to use instead of a system font, such as `Georgia-Bold`. With `size`, the font has that fixed size. With `font`, the size scales with Dynamic Type relative to that text style. _iOS-specific._                                                                                 |
-| `fontfallbacks` | `Array<string>`                                     | PostScript names of fonts to try, in order, for characters that `fontname` doesn't have, such as an Arabic font for Arabic text. Each fallback is used when the font before it lacks the character. _iOS-specific._                                                                                           |
-| `size`          | `number`                                            | A font size in points. Without `fontname`, it's a fixed size, like `.system(size:)`, and it doesn't follow Dynamic Type. When an element has both, it replaces `font`, and development builds warn. With `fontname` and `font`, it's the base size that scales with Dynamic Type relative to that text style. |
-| `design`        | `"default" \| "rounded" \| "serif" \| "monospaced"` | The font design: `default`, `rounded`, `serif`, or `monospaced`.                                                                                                                                                                                                                                              |
-| `weight`        | `Weight`                                            | The font weight, from `ultraLight` through `black`.                                                                                                                                                                                                                                                           |
-| `italic`        | `boolean`                                           | Draws the text in italics.                                                                                                                                                                                                                                                                                    |
+| Attribute       | Type                                                   | Description                                                                                                                                                                                                                                                                                                                              |
+| --------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `font`          | `Font`                                                 | The text style, which follows Dynamic Type, such as `headline` or `caption`. Applies to all the text inside the element.                                                                                                                                                                                                                 |
+| `fontname`      | `string`                                               | The PostScript name of a font to use instead of a system font, such as `Georgia-Bold`. With `size`, the font has that fixed size. With `font`, the size scales with Dynamic Type relative to that text style. _iOS-specific._                                                                                                            |
+| `fontfallbacks` | `Array<string>`                                        | PostScript names of fonts to try, in order, for characters that `fontname` doesn't have, such as an Arabic font for Arabic text. Each fallback is used when the font before it lacks the character. _iOS-specific._                                                                                                                      |
+| `size`          | `number`                                               | A font size in points. Without `fontname`, it's a fixed size, like `.system(size:)`, and it doesn't follow Dynamic Type. When an element has both, it replaces `font`, and development builds warn. With `fontname` and `font`, it's the base size that scales with Dynamic Type relative to that text style.                            |
+| `design`        | `"default" \| "rounded" \| "serif" \| "monospaced"`    | The font design: `default`, `rounded`, `serif`, or `monospaced`.                                                                                                                                                                                                                                                                         |
+| `weight`        | `Weight`                                               | The font weight, from `ultraLight` through `black`.                                                                                                                                                                                                                                                                                      |
+| `italic`        | `boolean`                                              | Draws the text in italics.                                                                                                                                                                                                                                                                                                               |
+| `textcase`      | `"uppercase" \| "lowercase" \| "capitalize" \| "none"` | Changes the case of the text in the element and its children: `uppercase`, `lowercase`, `capitalize` (the first letter of each word), or `none` to turn off a case set by an enclosing element. It changes how the text is drawn; the text itself stays the same. `capitalize` applies to `txt` elements, including those inside labels. |
 
 ```svelte
 <vstack alignment="leading" spacing={8} padding>
@@ -3613,6 +3614,14 @@ Every element takes these attributes, except the few whose entries say they don'
   <txt fontname="Georgia" size={20} fontfallbacks={["GeezaPro"]}
     >Georgia with a fallback: مرحبا</txt
   >
+  <txt font="caption" weight="semibold" color="secondary" textcase="uppercase"
+    >Section label in capitals</txt
+  >
+  <txt textcase="capitalize">every word starts with a capital</txt>
+  <vstack alignment="leading" spacing={4} textcase="lowercase">
+    <txt>LOWERCASE FROM THE STACK</txt>
+    <txt textcase="none">Except This One</txt>
+  </vstack>
 </vstack>
 ```
 
@@ -4943,6 +4952,9 @@ Every element takes these attributes, except the few whose entries say they don'
     testid="frosted-glass">Frosted with backdrop-blur-md</txt
   >
 </zstack>
+<txt class="mt-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase"
+  >Uppercase with Tailwind</txt
+>
 ```
 
 ### Tailwind native utilities
