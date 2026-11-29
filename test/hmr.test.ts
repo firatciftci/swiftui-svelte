@@ -26,6 +26,8 @@ describe("hot module replacement", () => {
     expect(bundle).toContain(app.endpoint);
     expect(bundle).toContain('"/src/main.ts"');
     expect(bundle).toContain("swiftui://svelte/internal/client");
+    expect(bundle).not.toContain("createRequire(");
+    expect(bundle.length).toBeLessThan(1_200_000);
     const loaded = [
       ...(app.server.environments.native?.moduleGraph.idToModuleMap.keys() ??
         []),

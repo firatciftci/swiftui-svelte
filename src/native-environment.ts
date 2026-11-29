@@ -22,10 +22,12 @@ const endpointPath = "/@swiftui-svelte";
 const bootstrapId = "virtual:swiftui-svelte/bootstrap";
 const nested = "swiftui-svelte:shared";
 const nodeOnly = new Set([
+  "./create",
   "./eslint",
   "./hmr",
   "./preprocess",
   "./tailwind",
+  "./testing",
   "./vite",
 ]);
 
