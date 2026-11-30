@@ -57,6 +57,8 @@ function routesDirectory(source: string): string {
   return path.join(source, "routes");
 }
 
+const hookNames = ["hooks.client.ts", "hooks.client.js"];
+
 function typesDirectory(root: string): string {
   return path.join(root, ".swiftui-svelte", "types");
 }
@@ -279,6 +281,11 @@ export function routesModule(root: string, source: string): string {
   ]
     .filter((part) => part !== "")
     .join(", ");
+  const hooksFile = firstFile(source, hookNames);
+  const hooks =
+    hooksFile == null
+      ? "{}"
+      : `{ init: ${reference(hooksFile)}.init, handleError: ${reference(hooksFile)}.handleError }`;
   const head = [...imports].map(
     ([file, name]) =>
       `import * as ${name} from ${JSON.stringify(vitePath(root, file))};`,
@@ -292,6 +299,7 @@ export function routesModule(root: string, source: string): string {
     "export const matchers = {",
     ...matcherEntries,
     "};",
+    `export const hooks = ${hooks};`,
     "",
   ].join("\n");
 }
@@ -365,6 +373,7 @@ const ambient = `declare module "virtual:swiftui-svelte/routes" {
   export const root: Definitions["root"];
   export const routes: Definitions["routes"];
   export const matchers: Definitions["matchers"];
+  export const hooks: Definitions["hooks"];
 }
 declare module "$app/navigation" {
   export * from "swiftui-svelte/kit/navigation";
@@ -404,5 +413,9 @@ export function syncRoutes(root: string, source: string): void {
 }
 
 export function routesWatchPaths(source: string): Array<string> {
-  return [routesDirectory(source), path.join(source, "params")];
+  return [
+    routesDirectory(source),
+    path.join(source, "params"),
+    ...hookNames.map((name) => path.join(source, name)),
+  ];
 }

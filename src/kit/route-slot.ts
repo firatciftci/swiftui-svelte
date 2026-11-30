@@ -3,6 +3,7 @@ import type { Definitions } from "./types.ts";
 export const root: Definitions["root"] = { id: "/" };
 export const routes: Definitions["routes"] = [];
 export const matchers: Definitions["matchers"] = {};
+export const hooks: Definitions["hooks"] = {};
 
 const slot = (globalThis.__swiftuiRoutes ??= {});
 
@@ -15,5 +16,7 @@ slot.update = () => {
   for (const key of Object.keys(matchers))
     Reflect.deleteProperty(matchers, key);
   Object.assign(matchers, next.matchers);
+  for (const key of Object.keys(hooks)) Reflect.deleteProperty(hooks, key);
+  Object.assign(hooks, next.hooks);
 };
 slot.update();

@@ -210,7 +210,7 @@ export function swiftui({
       }
       const code = routesModule(root, source());
       return this.environment.name === nativeEnvironment
-        ? `${code}const slot = (globalThis.__swiftuiRoutes ??= {});\nslot.table = { root, routes, matchers };\nslot.update?.();\n`
+        ? `${code}const slot = (globalThis.__swiftuiRoutes ??= {});\nslot.table = { root, routes, matchers, hooks };\nslot.update?.();\n`
         : code;
     },
     configResolved(config) {
@@ -307,7 +307,12 @@ export function swiftui({
       let current = table();
       server.watcher.add([...routes, ...folders]);
       server.watcher.on("all", (_event, file) => {
-        if (routes.some((folder) => file.startsWith(`${folder}${path.sep}`))) {
+        if (
+          routes.some(
+            (watched) =>
+              file === watched || file.startsWith(`${watched}${path.sep}`),
+          )
+        ) {
           syncRoutes(root, source());
           const next = table();
           const graph = server.environments[nativeEnvironment]?.moduleGraph;

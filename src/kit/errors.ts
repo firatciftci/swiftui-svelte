@@ -1,8 +1,10 @@
+import type { AppError } from "./types.ts";
+
 export class HttpError {
   readonly status: number;
-  readonly body: { message: string };
+  readonly body: AppError;
 
-  constructor(status: number, body: { message: string }) {
+  constructor(status: number, body: AppError) {
     this.status = status;
     this.body = body;
   }
@@ -18,10 +20,7 @@ export class Redirect {
   }
 }
 
-export function error(
-  status: number,
-  body: string | { message: string },
-): never {
+export function error(status: number, body: string | AppError): never {
   throw new HttpError(
     status,
     typeof body === "string" ? { message: body } : body,

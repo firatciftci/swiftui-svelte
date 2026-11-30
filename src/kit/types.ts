@@ -3,7 +3,7 @@ import type { Matchers, Params, Segment } from "./match.ts";
 
 export type Data = Record<string, unknown>;
 
-export type AppError = { message: string };
+export type AppError = { message: string; [key: string]: unknown };
 
 type MaybePromise<T> = T | Promise<T>;
 
@@ -64,10 +64,26 @@ export type RouteDefinition = {
   page: PageDefinition;
 };
 
+export type NavigationEvent<P extends Params = Params> = {
+  params: P;
+  route: { id: string | null };
+  url: URL;
+};
+
+export type ClientInit = () => MaybePromise<void>;
+
+export type HandleClientError = (input: {
+  error: unknown;
+  event: NavigationEvent;
+  status: number;
+  message: string;
+}) => MaybePromise<AppError | void>;
+
 export type Definitions = {
   root: Level;
   routes: Array<RouteDefinition>;
   matchers: Matchers;
+  hooks: { init?: ClientInit; handleError?: HandleClientError };
 };
 
 export type NavigateOptions = {

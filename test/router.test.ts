@@ -160,6 +160,24 @@ describe("route generation", () => {
     expect(code).toContain("layout: m");
   });
 
+  it("exports the hooks from hooks.client.ts", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-routes-"));
+    mkdirSync(path.join(root, "src", "routes"), { recursive: true });
+    writeFileSync(
+      path.join(root, "src", "routes", "+page.svelte"),
+      "<txt>x</txt>\n",
+    );
+    const source = path.join(root, "src");
+    expect(routesModule(root, source)).toContain("export const hooks = {};");
+    writeFileSync(
+      path.join(source, "hooks.client.ts"),
+      "export const init = (): void => {};\n",
+    );
+    expect(routesModule(root, source)).toMatch(
+      /import \* as (m\d+) from "\/src\/hooks\.client\.ts";[\s\S]*export const hooks = \{ init: \1\.init, handleError: \1\.handleError \};/,
+    );
+  });
+
   it("rejects routes that match the same URLs", () => {
     const root = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-routes-"));
     for (const group of ["(a)", "(b)"]) {

@@ -1,6 +1,11 @@
 import type { Component } from "svelte";
 import { SvelteMap, SvelteSet, SvelteURL } from "svelte/reactivity";
-import { matchers, root, routes } from "virtual:swiftui-svelte/routes";
+import {
+  hooks as appHooks,
+  matchers,
+  root,
+  routes,
+} from "virtual:swiftui-svelte/routes";
 import type { AnimationOptions } from "../elements.ts";
 import type { Params } from "./match.ts";
 import type {
@@ -13,6 +18,7 @@ import type {
   Level,
   NavigateOptions,
   Navigation,
+  NavigationEvent,
   NavigationTarget,
   NavigationType,
   OnNavigate,
@@ -342,7 +348,7 @@ function failureView(
   route: RouteDefinition | null,
   step: number,
   status: number,
-  message: string,
+  error: AppError,
   steps: Array<Data>,
   params: Params,
 ): View {
@@ -353,11 +359,11 @@ function failureView(
   const component = boundary === -1 ? root.error : levels[boundary]?.error;
   return {
     status,
-    error: { message },
+    error,
     steps,
     chain: [
       ...layouts(levels.slice(0, Math.max(boundary, 0)), steps, params),
-      { kind: "error", component, status, message },
+      { kind: "error", component, status, message: error.message },
     ],
   };
 }
@@ -370,10 +376,31 @@ export function showError(status: number, message: string): void {
     top.route,
     step,
     status,
-    message,
+    { message },
     top.view.steps,
     top.params,
   );
+}
+
+async function unexpected(
+  error: unknown,
+  event: NavigationEvent,
+  status: number,
+  message: string,
+): Promise<AppError> {
+  const { handleError } = appHooks;
+  if (handleError == null) {
+    if (status !== 404) console.warn(error);
+    return { message };
+  }
+  try {
+    return (
+      (await handleError({ error, event, status, message })) ?? { message }
+    );
+  } catch (error_) {
+    console.warn(error_);
+    return { message };
+  }
 }
 
 async function assemble(
@@ -384,7 +411,13 @@ async function assemble(
   rootData: Data,
 ): Promise<View | Redirect> {
   if (route == null) {
-    return failureView(null, -1, 404, "Not Found", [], params);
+    const error = await unexpected(
+      new Error(`Not found: ${url.pathname}`),
+      { params, route: { id: null }, url },
+      404,
+      "Not Found",
+    );
+    return failureView(null, -1, 404, error, [], params);
   }
   const { data, failure } = await loadSteps(
     [...route.levels, route.page],
@@ -401,13 +434,18 @@ async function assemble(
       route,
       failure.step,
       failure.cause.status,
-      failure.cause.body.message,
+      failure.cause.body,
       data,
       params,
     );
   }
-  console.warn(failure.cause);
-  return failureView(route, failure.step, 500, "Internal Error", data, params);
+  const error = await unexpected(
+    failure.cause,
+    { params, route: { id: route.id }, url },
+    500,
+    "Internal Error",
+  );
+  return failureView(route, failure.step, 500, error, data, params);
 }
 
 async function reloadRoot(): Promise<void> {
@@ -590,7 +628,8 @@ export function start(
     const isWeb = url.protocol === "http:" || url.protocol === "https:";
     return !isWeb || hosts().includes(url.host);
   };
-  void reloadRoot()
+  void Promise.resolve(appHooks.init?.())
+    .then(async () => reloadRoot())
     .then(async () => {
       if (resolveRoute(routes, "/", matchers) != null)
         await navigate(new SvelteURL("/", origin), "enter");

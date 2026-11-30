@@ -23,6 +23,7 @@ vi.mock("virtual:swiftui-svelte/routes", async () => {
       },
     ],
     matchers: {},
+    hooks: {},
   };
 });
 

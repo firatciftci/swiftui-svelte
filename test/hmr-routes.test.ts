@@ -93,3 +93,14 @@ it("reloads the app when a page gains a load function", async () => {
     await until(() => (statSync(app.outFile).mtimeMs > before ? true : null)),
   ).toBe(true);
 }, 30_000);
+
+it("reloads the app when hooks.client.ts is added", async () => {
+  const before = statSync(app.outFile).mtimeMs;
+  writeFileSync(
+    path.join(app.root, "src", "hooks.client.ts"),
+    "export const init = (): void => {};\n",
+  );
+  expect(
+    await until(() => (statSync(app.outFile).mtimeMs > before ? true : null)),
+  ).toBe(true);
+}, 30_000);
