@@ -13,16 +13,7 @@ struct ClippedTests {
         parent.children = [child]
         let renderer = ImageRenderer(content: AnyView(NodeShape.view(of: parent)).padding(20).background(Color.white))
         renderer.scale = 1
-        let image = try #require(renderer.cgImage)
-        var pixels = Array(repeating: UInt8(0), count: image.width * image.height * 4)
-        let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
-        let context = try #require(
-            CGContext(
-                data: &pixels, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4,
-                space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-        let index = (point.1 * image.width + point.0) * 4
-        return pixels[index..<index + 4].map(Int.init)
+        return try Pixels(renderer).pixel(point.0, point.1)
     }
 
     @Test func cutsAScaledChildAtTheFrameOnlyWhenClipped() throws {

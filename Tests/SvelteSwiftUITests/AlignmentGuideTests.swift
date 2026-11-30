@@ -24,18 +24,11 @@ final class AlignmentGuideTests {
     private func leftEdges(of node: Node) throws -> Array<Int> {
         let renderer = ImageRenderer(content: AnyView(NodeShape.view(of: node)).frame(width: 200, alignment: .leading).background(.white))
         renderer.scale = 1
-        let image = try #require(renderer.cgImage)
-        var data = Array(repeating: UInt8(0), count: image.width * image.height * 4)
-        let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
-        let context = try #require(
-            CGContext(
-                data: &data, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4,
-                space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-        return stride(from: 5, to: image.height, by: 10).map { y in
-            (0..<image.width).first { x in
-                let offset = (y * image.width + x) * 4
-                return data[offset + 2] > 200 && data[offset] < 100
+        let pixels = try Pixels(renderer)
+        return stride(from: 5, to: pixels.height, by: 10).map { y in
+            (0..<pixels.width).first { x in
+                let pixel = pixels.pixel(x, y)
+                return pixel[2] > 200 && pixel[0] < 100
             } ?? -1
         }
     }

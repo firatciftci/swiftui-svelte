@@ -26,20 +26,10 @@ struct RedactionTests {
         parent.children = [text]
         let renderer = ImageRenderer(content: AnyView(NodeShape.view(of: parent)).background(Color.white))
         renderer.scale = 1
-        let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
-        var pixels: Array<UInt8> = []
-        for _ in 0..<3 where !pixels.contains(where: { $0 != 0 }) {
-            let image = try #require(renderer.cgImage)
-            pixels = Array(repeating: 0, count: image.width * image.height * 4)
-            let context = try #require(
-                CGContext(
-                    data: &pixels, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4,
-                    space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-        }
+        let pixels = try Pixels(renderer)
         var dark = 0
-        for pixel in stride(from: 0, to: pixels.count, by: 4) where pixels[pixel] < 235 { dark += 1 }
-        return Double(dark) / Double(pixels.count / 4)
+        for pixel in stride(from: 0, to: pixels.bytes.count, by: 4) where pixels.bytes[pixel] < 235 { dark += 1 }
+        return Double(dark) / Double(pixels.bytes.count / 4)
     }
 
     @Test func drawsPlaceholderBlocksInPlaceOfText() throws {

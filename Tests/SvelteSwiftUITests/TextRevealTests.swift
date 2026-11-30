@@ -30,18 +30,11 @@ struct TextRevealTests {
             .background(.white)
         let renderer = ImageRenderer(content: view)
         renderer.scale = 1
-        let image = try #require(renderer.cgImage)
-        var data = Array(repeating: UInt8(0), count: image.width * image.height * 4)
-        let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
-        let context = try #require(
-            CGContext(
-                data: &data, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4,
-                space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-        var columns = Array(repeating: false, count: image.width)
-        var rows = Array(repeating: false, count: image.height)
-        for y in 0..<image.height {
-            for x in 0..<image.width where data[(y * image.width + x) * 4] < 128 {
+        let pixels = try Pixels(renderer)
+        var columns = Array(repeating: false, count: pixels.width)
+        var rows = Array(repeating: false, count: pixels.height)
+        for y in 0..<pixels.height {
+            for x in 0..<pixels.width where pixels.pixel(x, y)[0] < 128 {
                 columns[x] = true
                 rows[y] = true
             }

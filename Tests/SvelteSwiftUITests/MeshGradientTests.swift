@@ -14,17 +14,9 @@ struct MeshGradientTests {
         node.setOwnAttributes(["fill": fill, "width": .number(40), "height": .number(40)])
         let renderer = ImageRenderer(content: AnyView(NodeShape.view(of: node)).background(.black))
         renderer.scale = 1
-        let image = try #require(renderer.cgImage)
-        var data = Array(repeating: UInt8(0), count: image.width * image.height * 4)
-        let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
-        let context = try #require(
-            CGContext(
-                data: &data, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4,
-                space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        let pixels = try Pixels(renderer)
         return points.map { x, y in
-            let offset = ((image.height - 1 - y) * image.width + x) * 4
-            return data[offset..<offset + 4].map(Int.init)
+            pixels.pixel(x, pixels.height - 1 - y)
         }
     }
 

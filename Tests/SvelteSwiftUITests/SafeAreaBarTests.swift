@@ -20,18 +20,11 @@ struct SafeAreaBarTests {
         let parent = element("zstack", ["width": .number(40), "height": .number(100)], [content, bar])
         let renderer = ImageRenderer(content: AnyView(NodeShape.view(of: parent)).background(Color.white))
         renderer.scale = 1
-        let image = try #require(renderer.cgImage)
-        var pixels = Array(repeating: UInt8(0), count: image.width * image.height * 4)
-        let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
-        let context = try #require(
-            CGContext(
-                data: &pixels, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4,
-                space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        let pixels = try Pixels(renderer)
         var rows = 0
-        for row in 0..<image.height {
-            let index = (row * image.width + image.width / 2) * 4
-            if pixels[index] > 200, pixels[index + 2] < 60 { rows += 1 }
+        for row in 0..<pixels.height {
+            let pixel = pixels.pixel(pixels.width / 2, row)
+            if pixel[0] > 200, pixel[2] < 60 { rows += 1 }
         }
         return rows
     }
@@ -57,16 +50,8 @@ struct SafeAreaBarTests {
         let content = VStack { AnyView(NodeShape.view(of: rect)) }.safeAreaPadding(.top, 20).background(Color.white)
         let renderer = ImageRenderer(content: content)
         renderer.scale = 1
-        let image = try #require(renderer.cgImage)
-        var pixels = Array(repeating: UInt8(0), count: image.width * image.height * 4)
-        let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
-        let context = try #require(
-            CGContext(
-                data: &pixels, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4,
-                space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-        let index = (row * image.width + image.width / 2) * 4
-        return pixels[index..<index + 4].map(Int.init)
+        let pixels = try Pixels(renderer)
+        return pixels.pixel(pixels.width / 2, row)
     }
 
     @Test func keepsTheContentInPlaceWithTheBackgroundExtension() throws {

@@ -15,22 +15,10 @@ struct VectorTests {
     private func reds(_ svg: Node, at points: Array<CGPoint>) throws -> Array<Bool> {
         let renderer = ImageRenderer(content: VectorGraphic(node: svg).background(Color.white))
         renderer.scale = 1
-        let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
-        var pixels: Array<UInt8> = []
-        var width = 0
-        for _ in 0..<3 where !pixels.contains(where: { $0 != 0 }) {
-            let image = try #require(renderer.cgImage)
-            width = image.width
-            pixels = Array(repeating: 0, count: image.width * image.height * 4)
-            let context = try #require(
-                CGContext(
-                    data: &pixels, width: image.width, height: image.height, bitsPerComponent: 8,
-                    bytesPerRow: image.width * 4, space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-        }
+        let pixels = try Pixels(renderer)
         return points.map { point in
-            let offset = (Int(point.y) * width + Int(point.x)) * 4
-            return pixels[offset] > 200 && pixels[offset + 1] < 60
+            let pixel = pixels.pixel(Int(point.x), Int(point.y))
+            return pixel[0] > 200 && pixel[1] < 60
         }
     }
 
