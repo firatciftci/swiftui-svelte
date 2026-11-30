@@ -179,6 +179,50 @@ describe("route generation", () => {
     );
   });
 
+  it("reads load and presentation from the modules' exports", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-routes-"));
+    const files: Record<string, string> = {
+      "aliased/+page.svelte": "<txt>x</txt>\n",
+      "aliased/+page.ts":
+        "// export const load = () => ({});\nconst read = (): { a: number } => ({ a: 1 });\nexport { read as load };\n",
+      "commented/+page.svelte": "<txt>x</txt>\n",
+      "commented/+page.ts":
+        "/* export const load = () => ({}); */\nexport const loaded = true;\n",
+      "cover/+page.svelte":
+        '<script module lang="ts">\n  const presentation = "fullScreen" as const;\n  export { presentation };\n</script>\n\n<txt>x</txt>\n',
+      "sheet/+page.svelte":
+        '<script module lang="ts">\n  export const presentation = `sheet` satisfies string;\n</script>\n\n<txt>x</txt>\n',
+      "plain/+page.svelte":
+        '<!-- export const presentation = "sheet"; -->\n<script lang="ts">\n  const text = \'export const presentation = "sheet"\';\n</script>\n\n<txt>{text}</txt>\n',
+    };
+    for (const [file, code] of Object.entries(files)) {
+      const target = path.join(root, "src", "routes", file);
+      mkdirSync(path.dirname(target), { recursive: true });
+      writeFileSync(target, code);
+    }
+    const code = routesModule(root, path.join(root, "src"));
+    const route = (id: string): string =>
+      code.slice(code.indexOf(`id: "${id}"`)).split("\n  },", 1)[0] ?? "";
+    expect(route("/aliased")).toContain(".load,");
+    expect(route("/commented")).not.toContain(".load,");
+    expect(route("/cover")).toContain('presentation: "fullScreen"');
+    expect(route("/sheet")).toContain('presentation: "sheet"');
+    expect(route("/plain")).toContain('presentation: "page"');
+  });
+
+  it("rejects a presentation that isn't a known string", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-routes-"));
+    const directory = path.join(root, "src", "routes", "modal");
+    mkdirSync(directory, { recursive: true });
+    writeFileSync(
+      path.join(directory, "+page.svelte"),
+      '<script module lang="ts">\n  export const presentation = "modal";\n</script>\n\n<txt>x</txt>\n',
+    );
+    expect(() => routesModule(root, path.join(root, "src"))).toThrow(
+      /presentation/,
+    );
+  });
+
   it("rejects routes that match the same URLs", () => {
     const root = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-routes-"));
     for (const group of ["(a)", "(b)"]) {

@@ -1,3 +1,4 @@
+import type { ESTree } from "vite";
 import {
   existsSync,
   mkdirSync,
@@ -7,6 +8,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { parse as parseSvelte } from "svelte/compiler";
+import { parseSync } from "vite";
 import type { Segment } from "./kit/match.ts";
 import { compareSegments, parseSegments } from "./kit/match.ts";
 
@@ -63,21 +66,100 @@ function typesDirectory(root: string): string {
   return path.join(root, ".swiftui-svelte", "types");
 }
 
-function hasLoad(file: string | undefined): boolean {
-  return (
-    file != null &&
-    /export\s+(?:const|let|function)\s+load\b/.test(readFileSync(file, "utf8"))
-  );
+type ModuleExports = { program: ESTree.Program; locals: Map<string, string> };
+
+function moduleScript(file: string): string {
+  const source = readFileSync(file, "utf8");
+  if (!file.endsWith(".svelte")) return source;
+  try {
+    const script = parseSvelte(source, { modern: true, loose: true }).module;
+    if (script == null) return "";
+    const opened = script.attributes.at(-1)?.end ?? script.start;
+    return source.slice(
+      source.indexOf(">", opened) + 1,
+      source.lastIndexOf("</script", script.end),
+    );
+  } catch {
+    return "";
+  }
 }
 
-function presentation(file: string): "page" | "sheet" | "fullScreen" {
-  const match =
-    /export\s+const\s+presentation\s*=\s*["'](sheet|fullScreen)["']/.exec(
-      readFileSync(file, "utf8"),
-    );
-  return match?.[1] === "sheet" || match?.[1] === "fullScreen"
-    ? match[1]
-    : "page";
+function moduleExports(file: string): ModuleExports {
+  const { program, module } = parseSync(file, moduleScript(file), {
+    lang: file.endsWith(".js") ? "js" : "ts",
+    sourceType: "module",
+  });
+  const locals = new Map<string, string>();
+  for (const declaration of module.staticExports) {
+    for (const entry of declaration.entries) {
+      const exported = entry.exportName.name;
+      if (exported != null) {
+        locals.set(exported, entry.localName.name ?? exported);
+      }
+    }
+  }
+  return { program, locals };
+}
+
+function hasLoad(file: string | undefined): boolean {
+  return file != null && moduleExports(file).locals.has("load");
+}
+
+function constantInit(
+  program: ESTree.Program,
+  name: string,
+): ESTree.Expression | null {
+  for (const statement of program.body) {
+    const declaration =
+      statement.type === "ExportNamedDeclaration"
+        ? statement.declaration
+        : statement;
+    if (
+      declaration?.type !== "VariableDeclaration" ||
+      declaration.kind !== "const"
+    )
+      continue;
+    for (const declarator of declaration.declarations) {
+      if (declarator.id.type === "Identifier" && declarator.id.name === name) {
+        return declarator.init;
+      }
+    }
+  }
+  return null;
+}
+
+function stringValue(init: ESTree.Expression | null): string | null {
+  let expression = init;
+  while (
+    expression?.type === "TSAsExpression" ||
+    expression?.type === "TSSatisfiesExpression" ||
+    expression?.type === "ParenthesizedExpression"
+  ) {
+    expression = expression.expression;
+  }
+  if (expression?.type === "Literal") {
+    return typeof expression.value === "string" ? expression.value : null;
+  }
+  if (expression?.type === "TemplateLiteral") {
+    return expression.expressions.length === 0
+      ? (expression.quasis[0]?.value.cooked ?? null)
+      : null;
+  }
+  return null;
+}
+
+const presentations = ["page", "sheet", "fullScreen"] as const;
+
+function presentation(file: string): (typeof presentations)[number] {
+  const { program, locals } = moduleExports(file);
+  const local = locals.get("presentation");
+  if (local == null) return "page";
+  const value = stringValue(constantInit(program, local));
+  const known = presentations.find((option) => option === value);
+  if (known != null) return known;
+  throw new Error(
+    `${file} exports a presentation that isn't "page", "sheet", or "fullScreen". Export one of those strings from a const.`,
+  );
 }
 
 function firstFile(
