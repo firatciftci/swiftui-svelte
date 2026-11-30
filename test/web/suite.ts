@@ -944,6 +944,20 @@ test("fetch streams response bodies as they arrive", async (web, server) => {
   );
 });
 
+test("fetch delivers nosniff plain-text chunks as they arrive", async (web, server) => {
+  const started = Date.now();
+  const response = await web.fetch(
+    `${server.http}/stream?slow&type=plain&nosniff`,
+  );
+  const reader = response.body?.getReader();
+  ok(reader, "the body is a stream");
+  const first = await reader.read();
+  const elapsed = Date.now() - started;
+  equal(new web.TextDecoder().decode(first.value), "one\n");
+  ok(elapsed < 1000, `the first chunk arrived after ${String(elapsed)} ms`);
+  await reader.cancel();
+});
+
 test("fetch aborts before and during a request", async (web, server) => {
   await rejects(
     web.fetch(`${server.http}/json`, { signal: web.AbortSignal.abort() }),

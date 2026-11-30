@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
 import { createHash, webcrypto } from "node:crypto";
-import { afterAll, beforeAll, describe, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { NativeFetchBridge } from "swiftui-svelte/web/fetch";
 import type { NativeWebSocketBridge } from "swiftui-svelte/web/websocket";
 import { AbortControllerShim, AbortSignalShim } from "swiftui-svelte/web/abort";
@@ -344,3 +344,35 @@ for (const [mode, web] of [
     }
   });
 }
+
+async function drain(response: ResponseShim): Promise<void> {
+  const reader = response.body?.getReader();
+  if (reader == null) return;
+  let result = await reader.read();
+  while (!result.done) result = await reader.read();
+}
+
+describe("fetch in development", () => {
+  it("warns once when it streams a body that URLSession holds back", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const read = await shimFetch(`${server.http}/stream?type=plain`);
+      expect(await read.text()).toBe("one\ntwo\nthree\n");
+      const allowed = await shimFetch(
+        `${server.http}/stream?type=plain&nosniff`,
+      );
+      await drain(allowed);
+      const events = await shimFetch(`${server.http}/stream`);
+      await drain(events);
+      expect(warn).not.toHaveBeenCalled();
+      for (let index = 0; index < 2; index++) {
+        const held = await shimFetch(`${server.http}/stream?type=plain`);
+        await drain(held);
+      }
+      expect(warn).toHaveBeenCalledOnce();
+      expect(String(warn.mock.calls[0]?.[0])).toContain("nosniff");
+    } finally {
+      warn.mockRestore();
+    }
+  });
+});

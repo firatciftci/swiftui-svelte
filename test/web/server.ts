@@ -78,7 +78,15 @@ async function handle(
       break;
     }
     case "/stream": {
-      response.writeHead(200, { "content-type": "text/event-stream" });
+      response.writeHead(200, {
+        "content-type":
+          url.searchParams.get("type") === "plain"
+            ? "text/plain"
+            : "text/event-stream",
+        ...(url.searchParams.has("nosniff") && {
+          "x-content-type-options": "nosniff",
+        }),
+      });
       response.flushHeaders();
       for (const line of ["one\n", "two\n", "three\n"]) {
         response.write(line);

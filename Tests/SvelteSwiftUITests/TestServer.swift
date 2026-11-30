@@ -163,7 +163,9 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
         case "/headers":
             respond(200, ["x-one": "1", "x-two": "two"], Data("ok".utf8))
         case "/stream":
-            stream(["one\n", "two\n", "three\n"], delay: query["slow"] == nil ? 0.04 : 5)
+            var headers = ["content-type": query["type"] == "plain" ? "text/plain" : "text/event-stream"]
+            if query["nosniff"] != nil { headers["x-content-type-options"] = "nosniff" }
+            stream(["one\n", "two\n", "three\n"], delay: query["slow"] == nil ? 0.04 : 5, headers: headers)
         case "/sse":
             let chunks =
                 headers["last-event-id"] == nil
@@ -214,8 +216,10 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
         connection.send(content: data, completion: .contentProcessed { [connection] _ in connection.cancel() })
     }
 
-    private func stream(_ chunks: Array<String>, delay: Double) {
-        let headers = ["content-type": "text/event-stream", "transfer-encoding": "chunked", "connection": "close"]
+    private func stream(
+        _ chunks: Array<String>, delay: Double, headers: [String: String] = ["content-type": "text/event-stream"]
+    ) {
+        let headers = headers.merging(["transfer-encoding": "chunked", "connection": "close"]) { $1 }
         connection.send(content: Data(head(200, headers).utf8), completion: .idempotent)
         send(chunks, from: 0, delay: delay)
     }

@@ -380,6 +380,31 @@ type BodyState = {
 
 const bodies = new WeakMap<object, BodyState>();
 
+declare const __SWIFTUI_SVELTE_DEV__: boolean | undefined;
+
+const isDevelopment =
+  typeof __SWIFTUI_SVELTE_DEV__ !== "undefined" && __SWIFTUI_SVELTE_DEV__;
+
+const sniffed = new WeakMap<object, string>();
+
+const sniffWarnings = new Set<string>();
+
+function warnSniffed(url: string): void {
+  if (sniffWarnings.has(url)) return;
+  sniffWarnings.add(url);
+  console.warn(
+    `fetch() streams the text/plain response from ${url}, but URLSession holds back its first 512 bytes while it guesses the content type, so the stream can stall. Have the server send X-Content-Type-Options: nosniff, or a type such as text/event-stream or application/x-ndjson.`,
+  );
+}
+
+function isSniffed(headers: HeadersShim): boolean {
+  const type = headers.get("content-type")?.split(";", 1)[0]?.trim();
+  return (
+    (type == null || type.toLowerCase() === "text/plain") &&
+    headers.get("x-content-type-options")?.toLowerCase() !== "nosniff"
+  );
+}
+
 export type BodyInitShim =
   | string
   | BlobShim
@@ -452,6 +477,8 @@ abstract class BodyShim {
 
   get body(): ByteStream | null {
     const body = state(this);
+    const sniffedURL = isDevelopment ? sniffed.get(this) : undefined;
+    if (sniffedURL != null) warnSniffed(sniffedURL);
     if (body.source == null) return null;
     if (!(body.source instanceof Uint8Array)) return body.source;
     if (body.stream == null) {
@@ -1018,7 +1045,10 @@ export function createFetch(native: NativeFetchBridge) {
             if (isFirstToFinish()) native.cancel(id);
           },
         });
-        resolve(ResponseShim.native(meta, stream));
+        const response = ResponseShim.native(meta, stream);
+        if (isDevelopment && isSniffed(response.headers))
+          sniffed.set(response, meta.url);
+        resolve(response);
       },
       (chunk) => {
         if (!isFinished && chunk.byteLength > 0) controller?.enqueue(chunk);
