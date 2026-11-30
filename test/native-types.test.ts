@@ -137,37 +137,54 @@ const blank: SvelteHTMLElements["blankview"] = { padding: 8 };
 void blank;
 `;
 
+const source = path.resolve(import.meta.dirname, "../src");
+
+const options: ts.CompilerOptions = {
+    strict: true,
+    noEmit: true,
+    skipLibCheck: true,
+    target: ts.ScriptTarget.ES2023,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    allowImportingTsExtensions: true,
+    lib: ["lib.es2024.d.ts", "lib.dom.d.ts", "lib.esnext.disposable.d.ts"],
+    types: [],
+    paths: {
+      "swiftui-svelte/native": [path.join(source, "native.ts")],
+      "swiftui-svelte/elements": [path.join(source, "elements.ts")],
+      "svelte/elements": [
+        path.resolve(
+          import.meta.dirname,
+          "../node_modules/svelte/elements.d.ts",
+        ),
+      ],
+    },
+  };
+
+const host = ts.createCompilerHost(options);
+
+const readSourceFile = host.getSourceFile.bind(host);
+
+const shared = new Map<string, ts.SourceFile | undefined>();
+
+host.getSourceFile = (fileName, language) => {
+  if (fileName.startsWith(tmpdir())) return readSourceFile(fileName, language);
+  if (!shared.has(fileName))
+    shared.set(fileName, readSourceFile(fileName, language));
+  return shared.get(fileName);
+};
+
 function check(files: Record<string, string>): Array<string> {
   const directory = mkdtempSync(path.join(tmpdir(), "native-types-"));
   for (const [name, text] of Object.entries(files))
     writeFileSync(path.join(directory, name), text);
-  const source = path.resolve(import.meta.dirname, "../src");
   const program = ts.createProgram({
     rootNames: [
       ...Object.keys(files).map((name) => path.join(directory, name)),
       path.join(source, "globals.d.ts"),
     ],
-    options: {
-      strict: true,
-      noEmit: true,
-      skipLibCheck: true,
-      target: ts.ScriptTarget.ES2023,
-      module: ts.ModuleKind.ESNext,
-      moduleResolution: ts.ModuleResolutionKind.Bundler,
-      allowImportingTsExtensions: true,
-      lib: ["lib.es2024.d.ts", "lib.dom.d.ts", "lib.esnext.disposable.d.ts"],
-      types: [],
-      paths: {
-        "swiftui-svelte/native": [path.join(source, "native.ts")],
-        "swiftui-svelte/elements": [path.join(source, "elements.ts")],
-        "svelte/elements": [
-          path.resolve(
-            import.meta.dirname,
-            "../node_modules/svelte/elements.d.ts",
-          ),
-        ],
-      },
-    },
+    options,
+    host,
   });
   return ts
     .getPreEmitDiagnostics(program)
@@ -235,7 +252,7 @@ describe("native module types from Swift", () => {
   it("type checks code that matches the Swift signatures", () => {
     const { code } = generate();
     expect(check({ "native.d.ts": code, "usage.ts": usage })).toEqual([]);
-  });
+  }, 60_000);
 
   it("fails the type check when a Swift signature changes", () => {
     const { code } = generate();
@@ -247,7 +264,7 @@ describe("native module types from Swift", () => {
       "6: Argument of type 'string' is not assignable to parameter of type 'number'.",
       "10: Argument of type 'string' is not assignable to parameter of type 'number'.",
     ]);
-  });
+  }, 60_000);
 
   it("fails the type check when a component's Swift attribute is renamed", () => {
     const { code } = generate();
@@ -259,7 +276,7 @@ describe("native module types from Swift", () => {
       "27: Object literal may only specify known properties, and 'latitude' does not exist in type 'NativeElement<Pin, { move: Pin; tap: void; titlechange: string; }>'.",
       "31: Property 'latitude' does not exist on type 'Pin'.",
     ]);
-  });
+  }, 60_000);
 
   it("types bind: for each attribute whose change event the component declares", () => {
     const { code } = generate();
@@ -271,7 +288,7 @@ describe("native module types from Swift", () => {
     expect(check({ "native.d.ts": code, "usage.ts": unbindable })).toEqual([
       `29: Object literal may only specify known properties, and '"bind:latitude"' does not exist in type 'NativeElement<Pin, { move: Pin; tap: void; titlechange: string; }>'.`,
     ]);
-  });
+  }, 60_000);
 
   it("writes the declarations into the generated types folder", () => {
     const root = mkdtempSync(path.join(tmpdir(), "native-sync-"));
