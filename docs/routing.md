@@ -51,6 +51,25 @@ The screen reads the result from `data`, typed through `PageProps`:
 
 The `./$types` module is generated from your route files each time the app builds, and each time `swiftui-svelte sync` runs. It holds the TypeScript types that describe each route's `data` and `params`. The template's `npm run check` runs `swiftui-svelte sync` first, so a new route type-checks before you build it.
 
+### Show progress
+
+The current screen stays in place while the next screen's `load` runs. When a load takes longer than a quarter of a second, the router shows a spinner in the navigation bar of the screen the user is looking at, or at the top of the screen with `transition="fade"`. Going back while a screen loads cancels that navigation.
+
+To show your own indicator, pass `progress={false}` to `<Router>` and read `navigating` from `$app/state`, for example in `+layout.svelte`:
+
+```svelte
+<script lang="ts">
+  import { navigating } from "$app/state";
+</script>
+
+{#if navigating.to != null}
+  <hstack spacing={8} padding>
+    <progressview></progressview>
+    <txt color="secondary">Loading…</txt>
+  </hstack>
+{/if}
+```
+
 ## Navigate
 
 Import navigation helpers from `$app/navigation` and read the current route from `$app/state`:

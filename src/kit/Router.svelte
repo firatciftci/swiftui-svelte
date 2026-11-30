@@ -10,11 +10,13 @@
     transition = "push",
     animation = true,
     restore = true,
+    progress = true,
   }: {
     hosts?: Array<string>;
     transition?: "push" | "fade";
     animation?: AnimationOptions;
     restore?: boolean;
+    progress?: boolean;
   } = $props();
 
   $effect.pre(() => {
@@ -28,7 +30,23 @@
 
   const RootLayout = root.layout;
   const top = $derived(router.stack.at(-1));
+  let isSlow = $state(false);
+
+  $effect(() => {
+    if (!progress || router.navigating == null) {
+      isSlow = false;
+      return;
+    }
+    const timer = setTimeout(() => (isSlow = true), 250);
+    return () => clearTimeout(timer);
+  });
 </script>
+
+{#snippet spinner()}
+  {#if isSlow}
+    <toolbar placement="trailing"><progressview></progressview></toolbar>
+  {/if}
+{/snippet}
 
 {#snippet sheet()}
   {#if router.sheet != null}
@@ -40,6 +58,7 @@
           backbuttonhidden={router.sheet.screen.backButtonHidden}
         >
           <EntryView entry={router.sheet} />
+          {@render spinner()}
         </screen>
       </navstack>
     </sheet>
@@ -56,6 +75,9 @@
       >
         <EntryView {entry} />
         {#if entry === top}
+          {#if router.sheet == null}
+            {@render spinner()}
+          {/if}
           {@render sheet()}
         {/if}
       </screen>
@@ -76,6 +98,10 @@
           <EntryView entry={top} />
         </vstack>
       {/key}
+    {/if}
+    {#if isSlow && router.sheet == null}
+      <progressview padding maxheight="infinity" framealignment="top"
+      ></progressview>
     {/if}
     {@render sheet()}
   </zstack>

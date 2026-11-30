@@ -137,6 +137,8 @@ function isSameLocation(left: URL, right: URL): boolean {
   return left.pathname === right.pathname && left.search === right.search;
 }
 
+const counters = { serial: 0, keys: 0 };
+
 class Router {
   stack: Array<Entry> = $state.raw([]);
   sheet: Entry | null = $state.raw(null);
@@ -156,6 +158,8 @@ class Router {
     const from = this.target(this.top);
     const to = this.target(stack.at(-1) ?? null);
     if (!isNative && !(await canNavigate(from, to, "popstate"))) return;
+    counters.serial += 1;
+    this.navigating = null;
     const apply = (): void => {
       this.sheet = null;
       this.stack = stack;
@@ -234,7 +238,6 @@ class Router {
 
 export const router = new Router();
 
-const counters = { serial: 0, keys: 0 };
 const lifecycle = { started: false };
 const ready = Promise.withResolvers<void>();
 
@@ -435,7 +438,6 @@ export async function navigate(
   shouldReplace: boolean,
   redirects = 0,
 ): Promise<void> {
-  const current = ++counters.serial;
   const matched = resolveRoute(routes, routePath(url), matchers);
   const to: NavigationTarget = {
     url,
@@ -444,6 +446,7 @@ export async function navigate(
   };
   const from = router.target(router.top);
   if (!(await canNavigate(from, to, type))) return;
+  const current = ++counters.serial;
 
   const { promise: complete, resolve: finish } = Promise.withResolvers<void>();
   router.navigating = { from, to, type, willUnload: false, complete };
@@ -454,6 +457,7 @@ export async function navigate(
     return;
   }
   if (visited instanceof Redirect) {
+    router.navigating = null;
     finish();
     if (redirects < 10) {
       await navigate(

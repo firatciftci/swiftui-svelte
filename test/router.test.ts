@@ -17,7 +17,7 @@ import {
   popToRoot,
 } from "swiftui-svelte/kit/navigation";
 import { resolve } from "swiftui-svelte/kit/paths";
-import { page } from "swiftui-svelte/kit/state";
+import { navigating, page } from "swiftui-svelte/kit/state";
 import type { AfterNavigate, BeforeNavigate } from "../src/kit/types.ts";
 import { hooks } from "../src/kit/client.svelte.ts";
 import Router from "../src/kit/Router.svelte";
@@ -45,6 +45,10 @@ function cancel(navigation: BeforeNavigate): void {
   navigation.cancel();
 }
 
+function stay(navigation: BeforeNavigate): void {
+  if (navigation.to?.url.pathname === "/") navigation.cancel();
+}
+
 async function tick(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));
   flushSync();
@@ -52,6 +56,23 @@ async function tick(): Promise<void> {
 
 function text(id: string): string | undefined {
   return byTestId(id)?.children[0]?.text;
+}
+
+async function sleep(milliseconds: number): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+function spinning(): Array<unknown> {
+  return findAll("screen")
+    .filter((screen) =>
+      screen.children.some(
+        (child) =>
+          child.kind === "element" &&
+          child.name === "toolbar" &&
+          find("progressview", child) != null,
+      ),
+    )
+    .map((screen) => screen.attributes.get("title"));
 }
 
 function titles(): Array<unknown> {
@@ -413,6 +434,74 @@ describe("router", () => {
     }
   });
 
+  it("shows a spinner in the navigation bar while a slow load runs", async () => {
+    moving.delays = [500];
+    const going = goto("/moving");
+    await sleep(100);
+    flushSync();
+    expect(navigating.to?.url.pathname).toBe("/moving");
+    expect(find("progressview")).toBeUndefined();
+    await sleep(250);
+    flushSync();
+    expect(spinning()).toEqual(["Home"]);
+    await going;
+    await tick();
+    expect(titles()).toEqual(["Home", "Moving"]);
+    expect(find("progressview")).toBeUndefined();
+  });
+
+  it("shows the spinner in an open sheet", async () => {
+    await goto("/about");
+    await tick();
+    moving.delays = [500];
+    const going = goto("/moving");
+    await sleep(350);
+    flushSync();
+    expect(spinning()).toEqual(["About"]);
+    await going;
+    await tick();
+    expect(find("progressview")).toBeUndefined();
+  });
+
+  it("finishes a slow navigation when a later one is canceled", async () => {
+    moving.delays = [300];
+    const going = goto("/moving");
+    hooks.before.add(cancel);
+    try {
+      await goto("/items/1");
+    } finally {
+      hooks.before.delete(cancel);
+    }
+    await going;
+    await tick();
+    expect(titles()).toEqual(["Home", "Moving"]);
+    expect(navigating.to).toBeNull();
+  });
+
+  it("drops a slow push when the user goes back while it loads", async () => {
+    await goto("/items/1");
+    await tick();
+    moving.delays = [300];
+    const going = goto("/moving");
+    await sleep(50);
+    back();
+    await going;
+    await tick();
+    expect(titles()).toEqual(["Home"]);
+    expect(navigating.to).toBeNull();
+  });
+
+  it("stops navigating when the redirect target is canceled", async () => {
+    hooks.before.add(stay);
+    try {
+      await goto("/redirect");
+      await tick();
+      expect(navigating.to).toBeNull();
+    } finally {
+      hooks.before.delete(stay);
+    }
+  });
+
   it("unmounts cleanly", () => {
     unmount?.();
     unmount = undefined;
@@ -446,7 +535,38 @@ describe("router with the fade transition", () => {
     back();
     await tick();
     expect(text("home")).toBe("Home");
+  });
+
+  it("shows a spinner over the screen while a slow load runs", async () => {
+    moving.delays = [500];
+    const going = goto("/moving");
+    await sleep(350);
+    flushSync();
+    expect(find("progressview", find("zstack"))).toBeDefined();
+    await going;
+    await tick();
+    expect(find("progressview")).toBeUndefined();
+    back();
+    await tick();
     unmount?.();
     unmount = undefined;
+  });
+});
+
+describe("router without progress", () => {
+  it("leaves the screen as it is while a slow load runs", async () => {
+    reset();
+    const unmount = mountComponent(Router, { progress: false });
+    await tick();
+    moving.delays = [500];
+    const going = goto("/moving");
+    await sleep(350);
+    flushSync();
+    expect(find("progressview")).toBeUndefined();
+    await going;
+    await tick();
+    back();
+    await tick();
+    unmount();
   });
 });
