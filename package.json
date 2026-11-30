@@ -149,6 +149,7 @@
     "docs": "node scripts/docs.ts && oxfmt docs/reference.md"
   },
   "peerDependencies": {
+    "@sveltejs/mcp": ">=0.1.31 <0.2",
     "postcss": ">=8.5.33 <9",
     "svelte": "~5.59.0",
     "tailwindcss": ">=4.3.5 <5",
@@ -156,13 +157,16 @@
     "vitest": ">=5"
   },
   "peerDependenciesMeta": {
-    "vite": {
+    "@sveltejs/mcp": {
+      "optional": true
+    },
+    "postcss": {
       "optional": true
     },
     "tailwindcss": {
       "optional": true
     },
-    "postcss": {
+    "vite": {
       "optional": true
     },
     "vitest": {
@@ -175,6 +179,7 @@
     "@inlang/paraglide-js": "3.2.2",
     "@orpc/client": "^1.16.6",
     "@orpc/server": "^1.16.6",
+    "@sveltejs/mcp": "0.1.31",
     "@sveltejs/package": "3.0.3",
     "@sveltejs/vite-plugin-svelte": "7.3.1",
     "@swiftui-svelte/charts": "workspace:^",
@@ -214,6 +219,7 @@
   },
   "packageManager": "pnpm@12.23.0",
   "dependencies": {
+    "@jridgewell/trace-mapping": "^0.3.31",
     "devalue": "^5.9.4",
     "magic-string": "^1.4.5",
     "web-streams-polyfill": "^4.5.1"

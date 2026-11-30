@@ -306,5 +306,15 @@ describe("native module types from Swift", () => {
     expect(file).toContain("camera: {");
     expect(file).not.toContain("stale");
     expect(warnings).toHaveLength(1);
+    expect(
+      JSON.parse(
+        readFileSync(
+          path.join(root, ".swiftui-svelte", "types", "native.json"),
+          "utf8",
+        ),
+      ),
+    ).toEqual({
+      components: { blankview: [], pinview: ["move", "tap", "titlechange"] },
+    });
   });
 });

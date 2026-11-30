@@ -19,7 +19,7 @@ const config: KnipConfig = {
         "test/markup/*.svelte",
       ],
       ignore: ["example/src/paraglide/**"],
-      ignoreDependencies: ["typescript-eslint"],
+      ignoreDependencies: ["typescript-eslint", "@sveltejs/mcp"],
       ignoreBinaries: ["sandbox-exec", "swiftlint", "xcodegen"],
       ignoreUnresolved: [/^\$app\//, /\$types$/],
       ignoreFiles: [

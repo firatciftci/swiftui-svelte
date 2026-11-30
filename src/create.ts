@@ -21,6 +21,7 @@ type Manifest = {
 const root = path.resolve(import.meta.dirname, "..");
 
 const tools = [
+  "@sveltejs/mcp",
   "@sveltejs/vite-plugin-svelte",
   "eslint",
   "eslint-plugin-svelte",
@@ -137,6 +138,7 @@ const skipped = new Set(["_layouts", "_tests", "project.yml"]);
 const renamed: Readonly<Record<string, string>> = {
   _gitignore: ".gitignore",
   _github: ".github",
+  "_mcp.json": ".mcp.json",
 };
 
 function copy(
@@ -329,6 +331,8 @@ const usage = `Usage: swiftui-svelte create [folder] [options]
        swiftui-svelte sync
        swiftui-svelte ios [--simulator <name or UDID>] [--route <path>]
        swiftui-svelte doctor
+       swiftui-svelte fix <file>...
+       swiftui-svelte mcp
        swiftui-svelte --version
 
 Run swiftui-svelte create --help or swiftui-svelte ios --help to see their options.`;
@@ -587,6 +591,18 @@ export async function run(
       const { isHealthy } = await doctor();
       if (!isHealthy) process.exitCode = 1;
     });
+    return;
+  }
+  if (command === "fix") {
+    await attempt(async () => {
+      const { fix } = await import("./autofix.ts");
+      if ((await fix(args.slice(1), output)) > 0) process.exitCode = 1;
+    });
+    return;
+  }
+  if (command === "mcp") {
+    const { serve } = await import("./mcp.ts");
+    await serve({ version: manifest().version, output });
     return;
   }
   if (command !== "create") {

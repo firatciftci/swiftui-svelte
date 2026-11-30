@@ -1394,10 +1394,16 @@ function eventMembers(
 function componentElements(
   emitter: Emitter,
   components: Array<ComponentDeclaration>,
+  events: Record<string, Array<string>>,
 ): Array<string> {
   const elements: Array<string> = [];
   const seen = new Set<string>();
-  for (const { name, attributes, events, where } of components) {
+  for (const {
+    name,
+    attributes,
+    events: componentEvents,
+    where,
+  } of components) {
     if (seen.has(name)) {
       emitter.warnings.push(
         `${where}: another NativeComponent is also named "${name}". Only the first one gets types.`,
@@ -1405,10 +1411,11 @@ function componentElements(
       continue;
     }
     seen.add(name);
+    events[name] = componentEvents.map((event) => event.name);
     const shape = emitter.hasNoFields(attributes)
       ? "Record<never, never>"
       : emitter.type(attributes, where);
-    const members = eventMembers(emitter, events, where);
+    const members = eventMembers(emitter, componentEvents, where);
     const handlers =
       members.length === 0
         ? "Record<never, never>"
@@ -1432,7 +1439,11 @@ ${indent(block("interface NativeElements", elements, ""))}
 export function nativeTypes(
   directories: Array<string>,
   root = process.cwd(),
-): { code: string; warnings: Array<string> } {
+): {
+  code: string;
+  warnings: Array<string>;
+  components: Record<string, Array<string>>;
+} {
   const { declarations, modules, components } = readSources(directories, root);
   const emitter = new Emitter(declarations);
   const functions: Array<string> = [];
@@ -1456,7 +1467,8 @@ export function nativeTypes(
       );
     if (codes.size > 0) errors.push(block(`${key}:`, [...codes]));
   }
-  const elements = componentElements(emitter, components);
+  const componentEvents: Record<string, Array<string>> = {};
+  const elements = componentElements(emitter, components, componentEvents);
   const sections = [
     block("interface NativeModules", functions, ""),
     block("interface NativeEvents", events, ""),
@@ -1474,16 +1486,20 @@ declare module "swiftui-svelte/native" {
 ${indent(sections.join("\n"))}
 }
 ${elementsAugmentation(elements)}`;
-  return { code, warnings: emitter.warnings };
+  return { code, warnings: emitter.warnings, components: componentEvents };
 }
 
 export function syncNativeTypes(
   root: string,
   directories: Array<string>,
 ): Array<string> {
-  const { code, warnings } = nativeTypes(directories, root);
-  const file = path.join(root, ".swiftui-svelte", "types", "native.d.ts");
-  mkdirSync(path.dirname(file), { recursive: true });
-  writeFileSync(file, code);
+  const { code, warnings, components } = nativeTypes(directories, root);
+  const folder = path.join(root, ".swiftui-svelte", "types");
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(path.join(folder, "native.d.ts"), code);
+  writeFileSync(
+    path.join(folder, "native.json"),
+    `${JSON.stringify({ components }, null, 2)}\n`,
+  );
   return warnings;
 }

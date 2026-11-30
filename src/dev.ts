@@ -76,15 +76,70 @@ export function warnOnce(
   }
 }
 
+export type Problem = {
+  key: string;
+  message: string;
+  attribute?: string;
+  value?: string;
+};
+
+function report(
+  problems: Iterable<Problem>,
+  element: string,
+  location: string | undefined,
+): void {
+  for (const { key, message, attribute, value } of problems)
+    warnOnce(key, message, { element, attribute, value, location });
+}
+
+export function elementProblems(
+  name: string,
+  natives: Iterable<string> = [],
+): Array<Problem> {
+  const names = [...natives];
+  if (Object.hasOwn(elements, name) || isMarkup(name) || names.includes(name))
+    return [];
+  const suggestion = closest(name, [...Object.keys(elements), ...names], 1);
+  if (suggestion == null) return [];
+  return [
+    {
+      key: `<${name}>`,
+      message: `There's no element named <${name}>. Did you mean <${suggestion}>? If <${name}> is a native component, register it with SvelteView(components:).`,
+    },
+  ];
+}
+
 export function checkElement(name: string, location?: string): void {
-  if (Object.hasOwn(elements, name) || isMarkup(name)) return;
-  const suggestion = closest(name, Object.keys(elements), 1);
-  if (suggestion == null) return;
-  warnOnce(
-    `<${name}>`,
-    `There's no element named <${name}>. Did you mean <${suggestion}>? If <${name}> is a native component, register it with SvelteView(components:).`,
-    { element: name, location },
+  report(elementProblems(name), name, location);
+}
+
+export function attributeProblems(
+  element: string,
+  name: string,
+): Array<Problem> {
+  const key = `<${element}> ${name}`;
+  if (element === "label")
+    return [
+      {
+        key,
+        message: `<label> only holds the custom label of the element around it, so its "${name}" attribute does nothing. Put the attribute on an element inside the <label>.`,
+        attribute: name,
+      },
+    ];
+  const own = elements[element];
+  if (own == null || modifiers.has(name) || own.includes(name)) return [];
+  const suggestion = closest(
+    name,
+    [...modifiers, ...own],
+    Math.max(2, Math.floor(name.length / 3)),
   );
+  return [
+    {
+      key,
+      message: `<${element}> doesn't have an attribute named "${name}".${suggestion == null ? "" : ` Did you mean "${suggestion}"?`}`,
+      attribute: name,
+    },
+  ];
 }
 
 export function checkAttribute(
@@ -92,26 +147,24 @@ export function checkAttribute(
   name: string,
   location?: string,
 ): void {
-  if (element === "label") {
-    warnOnce(
-      `<label> ${name}`,
-      `<label> only holds the custom label of the element around it, so its "${name}" attribute does nothing. Put the attribute on an element inside the <label>.`,
-      { element, attribute: name, location },
-    );
-    return;
-  }
-  const own = elements[element];
-  if (own == null || modifiers.has(name) || own.includes(name)) return;
-  const suggestion = closest(
-    name,
-    [...modifiers, ...own],
-    Math.max(2, Math.floor(name.length / 3)),
-  );
-  warnOnce(
-    `<${element}> ${name}`,
-    `<${element}> doesn't have an attribute named "${name}".${suggestion == null ? "" : ` Did you mean "${suggestion}"?`}`,
-    { element, attribute: name, location },
-  );
+  report(attributeProblems(element, name), element, location);
+}
+
+export function fontProblems(
+  element: string,
+  font: unknown,
+  size: unknown,
+  fontname: unknown,
+): Array<Problem> {
+  if (font == null || size == null || fontname != null) return [];
+  return [
+    {
+      key: `<${element}> font size`,
+      message: `<${element}> has both font and size, so it ignores font="${String(font)}" and uses a fixed-size system font that doesn't follow Dynamic Type. Remove one of them, or set fontname to scale a custom font relative to that text style.`,
+      attribute: "font",
+      value: String(font),
+    },
+  ];
 }
 
 export function checkFont(
@@ -121,12 +174,7 @@ export function checkFont(
   fontname: unknown,
   location?: string,
 ): void {
-  if (font == null || size == null || fontname != null) return;
-  warnOnce(
-    `<${element}> font size`,
-    `<${element}> has both font and size, so it ignores font="${String(font)}" and uses a fixed-size system font that doesn't follow Dynamic Type. Remove one of them, or set fontname to scale a custom font relative to that text style.`,
-    { element, attribute: "font", value: String(font), location },
-  );
+  report(fontProblems(element, font, size, fontname), element, location);
 }
 
 function listed(items: ReadonlyArray<string>): string {
@@ -152,43 +200,44 @@ function isTransitionPart(part: unknown): boolean {
   );
 }
 
-function checkTransition(
+function transitionProblems(
   element: string,
   name: string,
   value: unknown,
-  location: string | undefined,
-): void {
+): Array<Problem> {
   const parts: Array<unknown> = Array.isArray(value) ? value : [value];
+  const problems: Array<Problem> = [];
   for (const part of parts) {
     if (isTransitionPart(part)) continue;
     const shown = JSON.stringify(part);
-    warnOnce(
-      `<${element}> ${name}=${shown}`,
-      `<${element}> ${name} has a part, ${shown}, that isn't a transition, so that part doesn't play. Use "opacity", "scale", "slide", "blur", "move", "push", { move: edge }, or { push: edge }, where edge is "top", "bottom", "leading", or "trailing". To play parts together, pass an array such as ["scale", "opacity"].`,
-      { element, attribute: name, value: shown, location },
-    );
+    problems.push({
+      key: `<${element}> ${name}=${shown}`,
+      message: `<${element}> ${name} has a part, ${shown}, that isn't a transition, so that part doesn't play. Use "opacity", "scale", "slide", "blur", "move", "push", { move: edge }, or { push: edge }, where edge is "top", "bottom", "leading", or "trailing". To play parts together, pass an array such as ["scale", "opacity"].`,
+      attribute: name,
+      value: shown,
+    });
   }
+  return problems;
 }
 
-export function checkValue(
+export function valueProblems(
   element: string,
   name: string,
   value: unknown,
-  location?: string,
-): void {
-  if (value != null && transitionAttributes.has(name)) {
-    checkTransition(element, name, value, location);
-    return;
-  }
+): Array<Problem> {
+  if (value != null && transitionAttributes.has(name))
+    return transitionProblems(element, name, value);
   if (Array.isArray(value)) {
-    for (const item of value) checkValue(element, name, item, location);
-    return;
+    const problems: Array<Problem> = [];
+    for (const item of value)
+      problems.push(...valueProblems(element, name, item));
+    return problems;
   }
-  if (typeof value !== "string" || value === "") return;
+  if (typeof value !== "string" || value === "") return [];
   const allowed = elementValues[element]?.[name] ?? modifierValues[name];
-  if (allowed == null || allowed.includes(value)) return;
+  if (allowed == null || allowed.includes(value)) return [];
   const canBeCustom = allowed.includes(customPattern);
-  if (canBeCustom && value.length > 2 && value.startsWith("--")) return;
+  if (canBeCustom && value.length > 2 && value.startsWith("--")) return [];
   const names = allowed.filter((entry) => entry !== customPattern);
   const problem = `<${element}> ${name}="${value}" isn't a value ${name} accepts, so it has no effect.`;
   const suggestion = closest(
@@ -203,10 +252,21 @@ export function checkValue(
     if (canBeCustom) quoted.push("a custom name that starts with --");
     advice = `Use ${listed(quoted)}.`;
   }
-  warnOnce(`<${element}> ${name}=${value}`, `${problem} ${advice}`, {
-    element,
-    attribute: name,
-    value,
-    location,
-  });
+  return [
+    {
+      key: `<${element}> ${name}=${value}`,
+      message: `${problem} ${advice}`,
+      attribute: name,
+      value,
+    },
+  ];
+}
+
+export function checkValue(
+  element: string,
+  name: string,
+  value: unknown,
+  location?: string,
+): void {
+  report(valueProblems(element, name, value), element, location);
 }

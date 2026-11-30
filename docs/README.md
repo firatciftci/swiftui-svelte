@@ -19,6 +19,7 @@
 - [Performance](performance.md): keeping the app fast, and how to measure it on a device.
 - [Testing](testing.md): rendering components in Vitest, finding elements, and tapping them.
 - [Debugging](debugging.md): live reload, logging, Safari's Web Inspector, errors, and common problems.
+- [AI coding tools](ai-tools.md): the MCP server and `swiftui-svelte fix`, which check Svelte files the way the app compiles them.
 - [Releasing to the App Store](app-store.md): release builds, versions, privacy, and testing before you submit.
 
 The example app shows every element in its Catalog tab. [CONTRIBUTING.md](../CONTRIBUTING.md) explains how to run it.

@@ -122,6 +122,7 @@ To add swiftui-svelte to an app you already have, follow [Getting started](docs/
 - [Tailwind CSS](docs/tailwind.md): applying Tailwind utility classes to elements, the variants for dark mode and window width, and which utilities have a native equivalent.
 - [Performance](docs/performance.md): keeping the app fast, and how to measure it on a device.
 - [Debugging](docs/debugging.md): live reload, logging, Safari's Web Inspector, errors, and common problems.
+- [AI coding tools](docs/ai-tools.md): the MCP server and `swiftui-svelte fix`, which check Svelte files the way the app compiles them.
 - [Releasing to the App Store](docs/app-store.md): release builds, versions, privacy, and testing before you submit.
 
 The example app shows every element in its Catalog tab.

@@ -158,6 +158,8 @@ describe("the app template", () => {
     expect(files(directory)).toEqual([
       ".github/workflows/ci.yml",
       ".gitignore",
+      ".mcp.json",
+      "AGENTS.md",
       "eslint.config.js",
       "ios/bundle-javascript.sh",
       "ios/WeatherApp.xcodeproj/project.pbxproj",
@@ -230,7 +232,14 @@ describe("the app template", () => {
       "npm install\nnpm run ios\n",
     );
     expect(manifest.devDependencies["swiftui-svelte"]).toBe(`^${version}`);
+    expect(read(directory, "AGENTS.md")).toContain("npx swiftui-svelte fix");
+    expect(JSON.parse(read(directory, ".mcp.json"))).toEqual({
+      mcpServers: {
+        "swiftui-svelte": { command: "npx", args: ["swiftui-svelte", "mcp"] },
+      },
+    });
     expect(Object.keys(manifest.devDependencies)).toEqual([
+      "@sveltejs/mcp",
       "@sveltejs/vite-plugin-svelte",
       "eslint",
       "eslint-plugin-svelte",
