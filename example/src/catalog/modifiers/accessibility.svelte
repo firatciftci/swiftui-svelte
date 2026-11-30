@@ -63,4 +63,16 @@
   <txt color="secondary">
     {playing ? "Playing" : "Paused"}{shared ? ", shared" : ""}
   </txt>
+  <vstack spacing={4} a11yrotors={["Warnings"]}>
+    <txt a11yrotor="Warnings" color="orange">Battery is low</txt>
+    <txt>Backup finished</txt>
+    <txt a11yrotor="Warnings" a11ylabel="Storage almost full" color="orange"
+      >Storage: 95%</txt
+    >
+  </vstack>
+  <hstack spacing={24}>
+    <txt a11ylinkedgroup="total" weight="semibold">Total</txt>
+    <spacer></spacer>
+    <txt a11ylinkedgroup="total">$12.50</txt>
+  </hstack>
 </vstack>

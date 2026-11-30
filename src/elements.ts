@@ -1341,6 +1341,12 @@ type Modifiers = {
   a11yhidden?: boolean;
   /** Whether VoiceOver focus is on the element. Set it to `true` to move VoiceOver focus to the element, for example to the first result after a search. */
   a11yfocused?: boolean;
+  /** The names of the custom VoiceOver rotors on this element. Each rotor lists the elements inside it whose `a11yrotor` has the same name. */
+  a11yrotors?: string | Array<string>;
+  /** The custom rotor, or rotors, that this element appears in. The rotor is declared with `a11yrotors` on a containing element. */
+  a11yrotor?: string | Array<string>;
+  /** Links this element with the other elements that have the same value, so VoiceOver users can move between them even when they sit apart on screen. */
+  a11ylinkedgroup?: string;
   /** Keeps your state in sync with `a11yfocused`, in both directions. @bind a11yfocusedchange */
   "bind:a11yfocused"?: boolean;
   /** Runs when VoiceOver focus moves onto the element or off it, with whether the element has VoiceOver focus now. */
@@ -1845,6 +1851,8 @@ export interface NativeElements {
   sectionactions: Record<string, never>;
   /** A `.contextMenu` that opens its children as a menu when the user touches and holds the element, or right-clicks it on Mac. */
   contextmenu: Record<string, never>;
+  /** An `.accessibilityRepresentation`: Its children replace how assistive technologies see the element that contains it, and they are never drawn. For example, a `slider` inside it makes a custom rating control read and adjust as a slider. */
+  a11yrepresentation: Record<string, never>;
   /** The `.contextMenu` preview: a custom view shown above the menu in place of the element. */
   preview: Record<string, never>;
   /** The view under the finger while the user drags its parent, which has `draggable`, in place of the parent itself. */

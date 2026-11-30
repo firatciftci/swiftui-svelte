@@ -8,7 +8,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 
 - [Navigation](#navigation): [`navstack`](#navstack), [`navlink`](#navlink), [`screen`](#screen), [`navsplitview`](#navsplitview), [`tabview`](#tabview), [`tab`](#tab), [`tabsection`](#tabsection), [`bottomaccessory`](#bottomaccessory), [`sidebarbottombar`](#sidebarbottombar)
 - [Toolbars and search](#toolbars-and-search): [`toolbar`](#toolbar), [`toolbarspacer`](#toolbarspacer), [`searchable`](#searchable)
-- [Presentations](#presentations): [`sheet`](#sheet), [`dismissalconfirmation`](#dismissalconfirmation), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`preview`](#preview), [`dragpreview`](#dragpreview), [`sceneaccessory`](#sceneaccessory)
+- [Presentations](#presentations): [`sheet`](#sheet), [`dismissalconfirmation`](#dismissalconfirmation), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`a11yrepresentation`](#a11yrepresentation), [`preview`](#preview), [`dragpreview`](#dragpreview), [`sceneaccessory`](#sceneaccessory)
 - [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout), [`arrangementview`](#arrangementview), [`primary`](#primary), [`secondary`](#secondary)
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
 - [Lists and forms](#lists-and-forms): [`list`](#list), [`editbutton`](#editbutton), [`sectionview`](#sectionview), [`swipeactions`](#swipeactions), [`sectionactions`](#sectionactions), [`formview`](#formview), [`labeledcontent`](#labeledcontent), [`disclosuregroup`](#disclosuregroup), [`groupbox`](#groupbox), [`controlgroup`](#controlgroup)
@@ -1001,6 +1001,46 @@ This element doesn't take modifiers.
     </btn>
   </contextmenu>
 </hstack>
+```
+
+### `a11yrepresentation`
+
+An `.accessibilityRepresentation`: Its children replace how assistive technologies see the element that contains it, and they are never drawn. For example, a `slider` inside it makes a custom rating control read and adjust as a slider.
+
+This element has no attributes of its own.
+
+This element doesn't take modifiers.
+
+```svelte
+<script lang="ts">
+  let rating = $state(3);
+</script>
+
+<vstack spacing={12} padding>
+  <hstack spacing={4}>
+    {#each [1, 2, 3, 4, 5] as star (star)}
+      <btn onclick={() => (rating = star)}>
+        <sfsymbol
+          name={star <= rating ? "star.fill" : "star"}
+          label="Star {star}"
+          color="orange"
+          font="title2"
+        ></sfsymbol>
+      </btn>
+    {/each}
+    <a11yrepresentation>
+      <slider
+        a11ylabel="Rating"
+        value={rating}
+        min={0}
+        max={5}
+        step={1}
+        oninput={(value) => (rating = value)}
+      ></slider>
+    </a11yrepresentation>
+  </hstack>
+  <txt testid="rating-value">{rating} of 5 stars</txt>
+</vstack>
 ```
 
 ### `preview`
@@ -6112,6 +6152,9 @@ Every element takes these attributes, except the few whose entries say they don'
 | `a11yfocused`         | `boolean`                                         | Whether VoiceOver focus is on the element. Set it to `true` to move VoiceOver focus to the element, for example to the first result after a search.                                  |
 | `bind:a11yfocused`    | `boolean`                                         | Keeps your state in sync with `a11yfocused`, in both directions.                                                                                                                     |
 | `ona11yfocusedchange` | `(focused: boolean) => void`                      | Runs when VoiceOver focus moves onto the element or off it, with whether the element has VoiceOver focus now.                                                                        |
+| `a11yrotors`          | `string \| Array<string>`                         | The names of the custom VoiceOver rotors on this element. Each rotor lists the elements inside it whose `a11yrotor` has the same name.                                               |
+| `a11yrotor`           | `string \| Array<string>`                         | The custom rotor, or rotors, that this element appears in. The rotor is declared with `a11yrotors` on a containing element.                                                          |
+| `a11ylinkedgroup`     | `string`                                          | Links this element with the other elements that have the same value, so VoiceOver users can move between them even when they sit apart on screen.                                    |
 | `testid`              | `string`                                          | The accessibility identifier for UI tests. On a container, it applies to the children too, unless `a11ychildren` is `contain`.                                                       |
 
 ```svelte
@@ -6180,6 +6223,18 @@ Every element takes these attributes, except the few whose entries say they don'
   <txt color="secondary">
     {playing ? "Playing" : "Paused"}{shared ? ", shared" : ""}
   </txt>
+  <vstack spacing={4} a11yrotors={["Warnings"]}>
+    <txt a11yrotor="Warnings" color="orange">Battery is low</txt>
+    <txt>Backup finished</txt>
+    <txt a11yrotor="Warnings" a11ylabel="Storage almost full" color="orange"
+      >Storage: 95%</txt
+    >
+  </vstack>
+  <hstack spacing={24}>
+    <txt a11ylinkedgroup="total" weight="semibold">Total</txt>
+    <spacer></spacer>
+    <txt a11ylinkedgroup="total">$12.50</txt>
+  </hstack>
 </vstack>
 ```
 

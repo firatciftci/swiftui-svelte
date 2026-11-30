@@ -59,6 +59,29 @@ enum Accessibility {
         AccessibilityNotification.Announcement(text).post()
     }
 
+    static func label(of node: Node) -> String {
+        var label = ""
+        for child in node.children {
+            switch child.kind {
+            case .text: label += child.text
+            case .element: label += Self.label(of: child)
+            case .fragment: continue
+            }
+        }
+        return Whitespace.normal.collapsed(label).trimmingCharacters(in: .whitespaces)
+    }
+
+    static func rotorEntries(_ name: String, in node: Node) -> Array<RotorEntry> {
+        var entries: Array<RotorEntry> = []
+        for child in node.children where child.kind == .element {
+            if names(child.attributes["a11yrotor"]).contains(name) {
+                entries.append(RotorEntry(id: child.id, label: child.attributes["a11ylabel"]?.string ?? label(of: child)))
+            }
+            entries += rotorEntries(name, in: child)
+        }
+        return entries
+    }
+
     static func heading(_ value: JSONValue?) -> AccessibilityHeadingLevel? {
         switch value {
         case .bool(true), .string(""): .unspecified
@@ -73,6 +96,11 @@ enum Accessibility {
     }
 }
 
+struct RotorEntry: Equatable, Identifiable {
+    let id: Int
+    let label: String
+}
+
 struct Accessible: ViewModifier {
     let node: Node
 
@@ -85,6 +113,43 @@ struct Accessible: ViewModifier {
             .accessibilityHidden(attributes["a11yhidden"]?.isTrue == true, isEnabled: attributes["a11yhidden"] != nil)
             .accessibilityIdentifier(attributes["testid"]?.string ?? "", isEnabled: attributes["testid"]?.string != nil)
             .modifier(AccessibilityFocus(node: node))
+            .modifier(AccessibleNavigation(node: node))
+    }
+}
+
+private struct AccessibleNavigation: ViewModifier {
+    let node: Node
+    @Environment(\.transitionNamespace) private var namespace
+
+    func body(content: Content) -> some View {
+        let attributes = node.attributes
+        let isEntry = !Accessibility.names(attributes["a11yrotor"]).isEmpty
+        content
+            .ifLet(isEntry ? namespace : nil) { $0.accessibilityRotorEntry(id: node.id, in: $1) }
+            .ifLet(namespace.flatMap { namespace in attributes["a11ylinkedgroup"]?.string.map { ($0, namespace) } }) {
+                $0.accessibilityLinkedGroup(id: $1.0, in: $1.1)
+            }
+            .modifier(Rotors(node: node, names: ArraySlice(Accessibility.names(attributes["a11yrotors"])), namespace: namespace))
+    }
+}
+
+private struct Rotors: ViewModifier {
+    let node: Node
+    let names: ArraySlice<String>
+    let namespace: Namespace.ID?
+
+    func body(content: Content) -> some View {
+        if let name = names.first, let namespace {
+            content
+                .accessibilityRotor(Text(name)) {
+                    ForEach(Accessibility.rotorEntries(name, in: node)) { entry in
+                        AccessibilityRotorEntry(Text(entry.label), id: entry.id, in: namespace)
+                    }
+                }
+                .modifier(Self(node: node, names: names.dropFirst(), namespace: namespace))
+        } else {
+            content
+        }
     }
 }
 

@@ -46,22 +46,12 @@ extension Styles {
         for child in children where child.kind == .element && Markup.inline.contains(child.name) {
             let taps = child.listens(to: "tap")
             let hovers = child.listens(to: "hover")
-            if taps || hovers { spans.append(InteractiveSpan(id: child.id, label: label(of: child), taps: taps, hovers: hovers)) }
+            if taps || hovers {
+                spans.append(InteractiveSpan(id: child.id, label: Accessibility.label(of: child), taps: taps, hovers: hovers))
+            }
             spans += interactiveSpans(child.children)
         }
         return spans
-    }
-
-    private static func label(of node: Node) -> String {
-        var label = ""
-        for child in node.children {
-            switch child.kind {
-            case .text: label += child.text
-            case .element: label += Self.label(of: child)
-            case .fragment: continue
-            }
-        }
-        return Whitespace.normal.collapsed(label).trimmingCharacters(in: .whitespaces)
     }
 }
 

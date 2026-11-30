@@ -70,7 +70,8 @@ struct ModifierSet: OptionSet, Hashable {
             .transforms: ["offset", "position", "rotation", "rotationanchor", "scale", "scaleanchor"],
             .accessible: [
                 "a11ychildren", "a11yhidden", "testid", "a11yheading", "a11yhint", "a11yinputlabels", "a11ylabel",
-                "a11yremovetraits", "a11ysortpriority", "a11ytraits", "a11yvalue", "a11yactions", "a11yfocused",
+                "a11yremovetraits", "a11ysortpriority", "a11ytraits", "a11yvalue", "a11yactions", "a11yfocused", "a11yrotor", "a11yrotors",
+                "a11ylinkedgroup",
             ],
             .lifecycle: ["taskid"],
             .gestures: ["dragdistance", "gesture", "tapcount", "longpressduration"],
@@ -124,6 +125,7 @@ struct ModifierSet: OptionSet, Hashable {
         "toolbar": .attachments,
         "toolbarspacer": .attachments,
         "sceneaccessory": .attachments,
+        "a11yrepresentation": .attachments,
     ]
 
     init(rawValue: UInt64) {

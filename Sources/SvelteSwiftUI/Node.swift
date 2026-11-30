@@ -181,7 +181,7 @@ final class Node: Identifiable {
 
     static let attachments: Set<String> = Presenting.names.union([
         "background", "contextmenu", "dragpreview", "maskview", "overlay", "safeareabar", "safeareainset", "sceneaccessory", "searchable",
-        "swipeactions",
+        "swipeactions", "a11yrepresentation",
         "toolbar",
         "toolbarspacer",
     ])

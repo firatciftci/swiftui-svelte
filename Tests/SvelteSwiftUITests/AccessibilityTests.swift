@@ -3,7 +3,36 @@ import Testing
 
 @testable import SvelteSwiftUI
 
+@MainActor
 struct AccessibilityTests {
+    private func element(_ id: Int, _ attributes: [String: JSONValue] = [:], _ children: Array<Node> = []) -> Node {
+        let node = Node(id: id, kind: .element, name: "txt", text: "")
+        node.setOwnAttributes(attributes)
+        node.children = children
+        return node
+    }
+
+    private func text(_ id: Int, _ text: String) -> Node {
+        Node(id: id, kind: .text, name: "", text: text)
+    }
+
+    @Test func gathersTheEntriesOfEachRotorInOrder() {
+        let battery = element(2, ["a11yrotor": "Warnings"], [text(3, "Low  battery")])
+        let disk = element(5, ["a11yrotor": ["Warnings", "Errors"], "a11ylabel": "Disk full"], [text(6, "Disk")])
+        let plain = element(7, [:], [text(8, "Saved")])
+        let root = element(1, ["a11yrotors": ["Warnings", "Errors"]], [battery, element(4, [:], [disk]), plain])
+        #expect(
+            Accessibility.rotorEntries("Warnings", in: root) == [
+                RotorEntry(id: 2, label: "Low battery"), RotorEntry(id: 5, label: "Disk full"),
+            ])
+        #expect(Accessibility.rotorEntries("Errors", in: root) == [RotorEntry(id: 5, label: "Disk full")])
+        #expect(Accessibility.rotorEntries("Missing", in: root).isEmpty)
+        #expect(ModifierSet.byAttribute["a11yrotor"] == .accessible)
+        #expect(ModifierSet.byAttribute["a11yrotors"] == .accessible)
+        #expect(ModifierSet.byAttribute["a11ylinkedgroup"] == .accessible)
+        #expect(ModifierSet.byAttachment["a11yrepresentation"] == .attachments)
+    }
+
     @Test func readsTraitNames() {
         #expect(Accessibility.traits(.string("header")) == .isHeader)
         #expect(Accessibility.traits(.array([.string("button"), .string("selected")])) == [.isButton, .isSelected])
