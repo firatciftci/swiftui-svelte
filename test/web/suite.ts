@@ -311,6 +311,12 @@ test("TextDecoder decodes UTF-8, handles errors, the BOM, and streaming", (web) 
     ),
     "\u{FEFF}A",
   );
+  const twice = new Uint8Array([0xef, 0xbb, 0xbf, 0xef, 0xbb, 0xbf, 0x41]);
+  equal(decoder.decode(twice), "\u{FEFF}A");
+  equal(
+    new web.TextDecoder("utf-8", { ignoreBOM: true }).decode(twice),
+    "\u{FEFF}\u{FEFF}A",
+  );
   equal(
     decoder.decode(new Uint8Array([0x41, 0xff, 0x42, 0xe2, 0x82])),
     "A\u{FFFD}B\u{FFFD}",

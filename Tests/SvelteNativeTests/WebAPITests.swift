@@ -240,7 +240,12 @@ struct WebAPITests {
         #expect(result.report == String(total))
     }
 
-    @Test func encodesAndDecodesLargeTextAtNativeSpeed() throws {
+    @Test(
+        .enabled(
+            if: ProcessInfo.processInfo.environment["JSC_useJIT"] == "0",
+            "JavaScriptCore has no JIT on iPhone and iPad, so compare against JavaScript run the same way, with JSC_useJIT=0"
+        ))
+    func encodesAndDecodesLargeTextAtNativeSpeed() throws {
         struct Timings: Decodable {
             let textScan, binaryScan, encode, decode, btoa, atob: Double
             let isSame: Bool
@@ -275,10 +280,10 @@ struct WebAPITests {
             """)
         let timings = try JSONDecoder().decode(Timings.self, from: Data(try #require(json).utf8))
         #expect(timings.isSame)
-        #expect(timings.encode < timings.textScan)
-        #expect(timings.decode < timings.textScan)
-        #expect(timings.btoa < timings.binaryScan)
-        #expect(timings.atob < timings.binaryScan)
+        #expect(timings.encode < timings.textScan, "\(timings)")
+        #expect(timings.decode < timings.textScan, "\(timings)")
+        #expect(timings.btoa < timings.binaryScan, "\(timings)")
+        #expect(timings.atob < timings.binaryScan, "\(timings)")
     }
 
     @Test func exposesTheNativeCryptoAndProtocolGlobalsWithTheirErrors() throws {

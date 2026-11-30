@@ -127,7 +127,7 @@ jobs:
         run: pnpm run template && git diff --exit-code -- template
 
       - name: Test the Swift package
-        run: xcrun swift test --enable-code-coverage --no-parallel -Xswiftc -warnings-as-errors
+        run: JSC_useJIT=0 xcrun swift test --enable-code-coverage --no-parallel -Xswiftc -warnings-as-errors
 
       - name: Report Swift coverage
         run: |
@@ -403,6 +403,7 @@ jobs:
       - name: Run the Swift tests
         env:
           TEST_RUNNER_CI: "true"
+          TEST_RUNNER_JSC_useJIT: "0"
         run: |
           xcodebuild test-without-building \
             -scheme SvelteNative-Package \

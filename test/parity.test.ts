@@ -227,3 +227,17 @@ it("leaves concurrency checking on everywhere in the Swift package", () => {
   );
   expect(escapes).toEqual([]);
 });
+
+it("runs the Swift tests without a JIT, as JavaScriptCore runs on iPhone and iPad", () => {
+  const root = path.resolve(import.meta.dirname, "..");
+  const { scripts } = JSON.parse(
+    readFileSync(path.join(root, "package.json"), "utf8"),
+  ) as { scripts: Record<string, string> };
+  const workflow = readFileSync(
+    path.join(root, ".github/workflows/ci.yml"),
+    "utf8",
+  );
+  expect(scripts["test:swift"]).toMatch(/^JSC_useJIT=0 xcrun swift test /);
+  expect(workflow).toContain("JSC_useJIT=0 xcrun swift test ");
+  expect(workflow).toContain('TEST_RUNNER_JSC_useJIT: "0"');
+});

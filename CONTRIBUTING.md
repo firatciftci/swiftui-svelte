@@ -50,23 +50,23 @@ SIMCTL_CHILD_JSC_useJIT=false xcrun simctl launch --terminate-running-process bo
 
 ## Scripts
 
-| Command            | What it does                                                                                                      |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`         | Rebuilds the example's JavaScript bundle on every change                                                          |
-| `pnpm build`       | Builds the example's JavaScript bundle once                                                                       |
-| `pnpm bench`       | Builds the benchmark app instead of the example                                                                   |
-| `pnpm bench:jsc`   | Measures memory and time per row in JavaScriptCore with the JIT off, using the macOS `jsc` shell                  |
-| `pnpm ios:project` | Generates the example's Xcode project from `example/ios/project.yml`                                              |
-| `pnpm check`       | Type checks the package and the example with `svelte-check`                                                       |
-| `pnpm lint`        | Runs knip, ESLint, and SwiftLint                                                                                  |
-| `pnpm lint:fix`    | Runs the same linters and applies their fixes                                                                     |
-| `pnpm format`      | Checks formatting with oxfmt and swift-format                                                                     |
-| `pnpm format:fix`  | Formats every file with oxfmt and swift-format                                                                    |
-| `pnpm package`     | Builds the npm package into `dist` and checks it with publint and Are the Types Wrong?                            |
-| `pnpm test`        | Runs the JavaScript tests with Vitest, including the budget for bundle size                                       |
-| `pnpm test:swift`  | Runs the Swift package's tests, and fails on any compiler warning                                                 |
-| `pnpm elements`    | Regenerates `src/known.ts`, the element and attribute names that development builds check, from `src/elements.ts` |
-| `pnpm docs`        | Regenerates `docs/reference.md` from the TSDoc in `src/elements.ts` and the examples in `example/src/catalog`     |
+| Command            | What it does                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm dev`         | Rebuilds the example's JavaScript bundle on every change                                                                             |
+| `pnpm build`       | Builds the example's JavaScript bundle once                                                                                          |
+| `pnpm bench`       | Builds the benchmark app instead of the example                                                                                      |
+| `pnpm bench:jsc`   | Measures memory and time per row in JavaScriptCore with the JIT off, using the macOS `jsc` shell                                     |
+| `pnpm ios:project` | Generates the example's Xcode project from `example/ios/project.yml`                                                                 |
+| `pnpm check`       | Type checks the package and the example with `svelte-check`                                                                          |
+| `pnpm lint`        | Runs knip, ESLint, and SwiftLint                                                                                                     |
+| `pnpm lint:fix`    | Runs the same linters and applies their fixes                                                                                        |
+| `pnpm format`      | Checks formatting with oxfmt and swift-format                                                                                        |
+| `pnpm format:fix`  | Formats every file with oxfmt and swift-format                                                                                       |
+| `pnpm package`     | Builds the npm package into `dist` and checks it with publint and Are the Types Wrong?                                               |
+| `pnpm test`        | Runs the JavaScript tests with Vitest, including the budget for bundle size                                                          |
+| `pnpm test:swift`  | Runs the Swift package's tests with JavaScriptCore's JIT off, as it is in apps on iPhone and iPad, and fails on any compiler warning |
+| `pnpm elements`    | Regenerates `src/known.ts`, the element and attribute names that development builds check, from `src/elements.ts`                    |
+| `pnpm docs`        | Regenerates `docs/reference.md` from the TSDoc in `src/elements.ts` and the examples in `example/src/catalog`                        |
 
 ## Project layout
 

@@ -47,6 +47,12 @@ nonisolated extension JSValue {
 }
 
 nonisolated extension JSContext {
+    func string(_ text: CFString) -> JSValue {
+        let string = JSStringCreateWithCFString(text)
+        defer { JSStringRelease(string) }
+        return JSValue(jsValueRef: JSValueMakeString(jsGlobalContextRef, string), in: self)
+    }
+
     func bytes(_ data: Data) -> JSValue {
         bytes(count: data.count) { buffer in data.withUnsafeBytes { buffer.copyMemory(from: $0) } }
     }
