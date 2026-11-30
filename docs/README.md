@@ -6,6 +6,7 @@
 - [Svelte features](svelte-features.md): which Svelte features work, how transitions and `animate:flip` become native animations, and what to use instead of the features that need the DOM.
 - [Routing](routing.md): file-based routes, load functions, errors, redirects, and deep links.
 - [Navigation](navigation.md): navigation stacks and search.
+- [Layouts for every iPhone](layouts.md): layouts that adapt to the space the app has, on the folding iPhone Duo, in Split View, and on iPad, with asymmetric safe areas, vertical bars, two-part layouts, and the fold.
 - [Forms](forms.md): settings screens and sign-up forms, with text fields, keyboards, focus, and validation.
 - [Loading data](loading-data.md): requests with loading and error states, pull to refresh, paging, saved data, and WebSockets.
 - [Device environment, lifecycle, and localization](environment.md): the device's settings, app lifecycle events, deep links, restoring state, and translations.

@@ -112,6 +112,7 @@ To add swiftui-svelte to an app you already have, follow [Getting started](docs/
 - [Element reference](docs/reference.md): every element and modifier, with the type of each attribute and an example.
 - [Elements](docs/elements.md): how the elements behave, from rich text, colors, and shapes to bindings, refs and focus, transitions, presentations, and accessibility.
 - [Navigation](docs/navigation.md): navigation stacks and search.
+- [Layouts for every iPhone](docs/layouts.md): layouts that adapt to the space the app has, on the folding iPhone Duo, in Split View, and on iPad, with asymmetric safe areas, vertical bars, two-part layouts, and the fold.
 - [Forms](docs/forms.md): settings screens and sign-up forms, with text fields, keyboards, focus, and validation.
 - [Loading data](docs/loading-data.md): requests with loading and error states, pull to refresh, paging, saved data, and WebSockets.
 - [Device environment, lifecycle, and localization](docs/environment.md): the device's settings, app lifecycle events, deep links, restoring state, and translations.

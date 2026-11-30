@@ -49,7 +49,7 @@ This stack has no padding. Inside a class string, later rules win, as they do in
 ## Variants
 
 - `dark:` applies when the app's color scheme is dark. The app follows the device's Dark Mode setting unless you choose a mode with `ModeWatcher`, in which case the choice wins.
-- `sm:`, `md:`, `lg:`, and the other width variants apply when the window is at least that wide. Widths are in points, and they use Tailwind's default breakpoints. On iPhone the window width rarely changes, but on iPad and Mac it does.
+- `sm:`, `md:`, `lg:`, and the other width variants apply when the window is at least that wide. Widths are in points, and they use Tailwind's default breakpoints. The window width changes when the user opens or closes an iPhone Duo, or resizes the app's window on iPad or Mac.
 - `@sm:`, `@md:`, `@max-xs:`, and the other container variants apply based on the width of a container. See [Container queries](#container-queries).
 - `hover:` applies while the pointer is over the element, and `active:` applies while the element is pressed. They map to the `hovered` and `pressed` states. `hover:` works on any element. `active:` works on a `btn`, on an element with an `ontap`, `onlongpress`, or `ondrag` handler, and on anything inside one of those.
 - `disabled:` applies while the element is disabled.
