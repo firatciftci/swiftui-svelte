@@ -2556,41 +2556,66 @@ An `AsyncImage`: loads an image from `src` and shows it in the element's frame.
 | `src`        | `string`                                 | The URL of the image to load.                                                                                                                                                                                                                                                                              |
 | `fit`        | `"fit" \| "fill" \| "stretch" \| "tile"` | Scales the image: `fit` keeps its proportions inside the frame, `fill` covers the frame, `stretch` fills it exactly, and `tile` repeats it. Defaults to `fit`.                                                                                                                                             |
 | `cache`      | `"default" \| "memory" \| "none"`        | How the image is cached. `default` uses the shared URL cache, which follows the server's caching headers. `memory` also keeps the decoded image in memory, so it shows right away when the same `src` appears again, as in a scrolling list. `none` always downloads the image again and doesn't store it. |
+| `label`      | `string`                                 | The accessibility label that VoiceOver reads for the loaded image.                                                                                                                                                                                                                                         |
 | `downsample` | `number`                                 | Decodes the image so its longest side is at most this many points, at the screen's pixel density. Use it for large photos shown small, so a 6000 by 4000 pixel photo in a 120-point row takes the memory of a thumbnail.                                                                                   |
-| `onload`     | `() => void`                             | Runs when the image has loaded and appears.                                                                                                                                                                                                                                                                |
-| `onerror`    | `(message: string) => void`              | Runs when the image can't be loaded, with the error message. An empty `src`, or one that isn't a full URL, runs it too.                                                                                                                                                                                    |
+| `onload`     | `() => void`                             | Runs once when the image has loaded and appears, and again only when `src` or another request attribute changes. Scrolling the image out of view and back doesn't run it again; use `onappear` for that.                                                                                                   |
+| `onerror`    | `(message: string) => void`              | Runs once when the image can't be loaded, with the error message, and again only when the request changes. An empty `src`, or one that isn't a full URL, runs it too.                                                                                                                                      |
 
 ```svelte
 <script lang="ts">
+  const swatch =
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR42mP4b8eAFTEMLQkAN1lPQb7z0+8AAAAASUVORK5CYII=";
+  const rows = Array.from({ length: 40 }, (_, index) => index + 1);
   let status = $state("Loading");
   let errors = $state(0);
+  let loads = $state(0);
 </script>
 
-<vstack spacing={8}>
-  <asyncimage
-    src="https://github.com/sveltejs.png"
-    cache="memory"
-    downsample={120}
-    fit="fill"
-    width={120}
-    height={120}
-    radius={24}
-    onload={() => (status = "Loaded")}
-    onerror={(message) => (status = message)}
-  />
-  <txt font="caption" color="secondary">{status}</txt>
-  <asyncimage src="" width={60} height={60} onerror={() => (errors += 1)}>
-    <failure>
-      <sfsymbol
-        testid="image-failure"
-        name="photo.badge.exclamationmark"
-        label="No image"
+<vstack spacing={0}>
+  <hstack spacing={16} padding>
+    <txt testid="image-errors" font="caption" color="secondary"
+      >Errors: {errors}</txt
+    >
+    <txt testid="image-loads" font="caption" color="secondary"
+      >Loads: {loads}</txt
+    >
+  </hstack>
+  <list>
+    <vstack spacing={8}>
+      <asyncimage
+        src="https://github.com/sveltejs.png"
+        cache="memory"
+        downsample={120}
+        fit="fill"
+        width={120}
+        height={120}
+        radius={24}
+        onload={() => (status = "Loaded")}
+        onerror={(message) => (status = message)}
       />
-    </failure>
-  </asyncimage>
-  <txt testid="image-errors" font="caption" color="secondary"
-    >Errors: {errors}</txt
-  >
+      <txt font="caption" color="secondary">{status}</txt>
+      <asyncimage src="" width={60} height={60} onerror={() => (errors += 1)}>
+        <failure>
+          <sfsymbol
+            testid="image-failure"
+            name="photo.badge.exclamationmark"
+            label="No image"
+          />
+        </failure>
+      </asyncimage>
+    </vstack>
+    <asyncimage
+      testid="swatch"
+      src={swatch}
+      label="Orange swatch"
+      width={44}
+      height={44}
+      onload={() => (loads += 1)}
+    />
+    {#each rows as row (row)}
+      <txt>Row {row}</txt>
+    {/each}
+  </list>
 </vstack>
 ```
 
@@ -4058,9 +4083,10 @@ An image from a URL, like an `asyncimage`, with `alt` as its VoiceOver label.
 | `src`        | `string`                                 | The URL of the image to load.                                                                                                                                                                                                                                                                              |
 | `fit`        | `"fit" \| "fill" \| "stretch" \| "tile"` | Scales the image: `fit` keeps its proportions inside the frame, `fill` covers the frame, `stretch` fills it exactly, and `tile` repeats it. Defaults to `fit`.                                                                                                                                             |
 | `cache`      | `"default" \| "memory" \| "none"`        | How the image is cached. `default` uses the shared URL cache, which follows the server's caching headers. `memory` also keeps the decoded image in memory, so it shows right away when the same `src` appears again, as in a scrolling list. `none` always downloads the image again and doesn't store it. |
+| `label`      | `string`                                 | The accessibility label that VoiceOver reads for the loaded image.                                                                                                                                                                                                                                         |
 | `downsample` | `number`                                 | Decodes the image so its longest side is at most this many points, at the screen's pixel density. Use it for large photos shown small, so a 6000 by 4000 pixel photo in a 120-point row takes the memory of a thumbnail.                                                                                   |
-| `onload`     | `() => void`                             | Runs when the image has loaded and appears.                                                                                                                                                                                                                                                                |
-| `onerror`    | `(message: string) => void`              | Runs when the image can't be loaded, with the error message. An empty `src`, or one that isn't a full URL, runs it too.                                                                                                                                                                                    |
+| `onload`     | `() => void`                             | Runs once when the image has loaded and appears, and again only when `src` or another request attribute changes. Scrolling the image out of view and back doesn't run it again; use `onappear` for that.                                                                                                   |
+| `onerror`    | `(message: string) => void`              | Runs once when the image can't be loaded, with the error message, and again only when the request changes. An empty `src`, or one that isn't a full URL, runs it too.                                                                                                                                      |
 | `alt`        | `string`                                 | The label that VoiceOver reads for the image.                                                                                                                                                                                                                                                              |
 
 ### `ins`
@@ -4320,31 +4346,34 @@ This element has no attributes of its own.
 
 A vector graphic, drawn natively. Without `width` or `height`, it fills the width it's offered at the aspect ratio of its `viewBox`.
 
-| Attribute             | Type                                                                                 | Description                                                                                                                         |
-| --------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `fill`                | `SVGPaint`                                                                           | The paint inside a shape. Defaults to black.                                                                                        |
-| `fill-opacity`        | `SVGNumber`                                                                          | The opacity of the fill, from 0 to 1.                                                                                               |
-| `fill-rule`           | `"nonzero" \| "evenodd"`                                                             | How a path that crosses itself is filled: `nonzero` or `evenodd`.                                                                   |
-| `stroke`              | `SVGPaint`                                                                           | The paint along a shape's outline. Defaults to none.                                                                                |
-| `stroke-opacity`      | `SVGNumber`                                                                          | The opacity of the stroke, from 0 to 1.                                                                                             |
-| `stroke-width`        | `SVGNumber`                                                                          | The width of the stroke. Defaults to 1.                                                                                             |
-| `stroke-linecap`      | `"butt" \| "round" \| "square"`                                                      | The shape of the stroke's ends: `butt`, `round`, or `square`.                                                                       |
-| `stroke-linejoin`     | `"miter" \| "round" \| "bevel"`                                                      | The shape of the stroke's corners: `miter`, `round`, or `bevel`.                                                                    |
-| `stroke-dasharray`    | `number \| string`                                                                   | The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`.                                                              |
-| `stroke-dashoffset`   | `SVGNumber`                                                                          | How far into the dash pattern the stroke starts.                                                                                    |
-| `font-size`           | `SVGLength`                                                                          | The size of `text`, in points or `em`. Defaults to 16.                                                                              |
-| `font-weight`         | `SVGNumber \| "normal" \| "bold" \| "lighter" \| "bolder"`                           | The weight of `text`: `normal`, `bold`, or a number from 100 to 900.                                                                |
-| `font-family`         | `string`                                                                             | The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font. |
-| `text-anchor`         | `"start" \| "middle" \| "end"`                                                       | Where `text` sits relative to its `x`: `start`, `middle`, or `end`.                                                                 |
-| `dominant-baseline`   | `"auto" \| "alphabetic" \| "middle" \| "central" \| "hanging" \| "text-before-edge"` | Where `text` sits relative to its `y`.                                                                                              |
-| `style`               | `string`                                                                             | Presentation attributes as CSS declarations, such as `fill: red; stroke-width: 2`.                                                  |
-| `viewBox`             | `string`                                                                             | The coordinates of the drawing, such as `0 0 24 24`, which scale to fit the frame.                                                  |
-| `preserveAspectRatio` | `"none" \| "xMidYMid" \| "xMidYMid meet"`                                            | `none` stretches the drawing to the frame. Otherwise it keeps its aspect ratio, centered.                                           |
-| `width`               | `SVGLength`                                                                          | The width of the frame.                                                                                                             |
-| `height`              | `SVGLength`                                                                          | The height of the frame.                                                                                                            |
-| `xmlns`               | `"http://www.w3.org/2000/svg"`                                                       | The SVG namespace, which the host doesn't need.                                                                                     |
-| `aria-hidden`         | `boolean \| "true" \| "false"`                                                       | Hides the drawing from VoiceOver.                                                                                                   |
-| `aria-label`          | `string`                                                                             | The label that VoiceOver reads for the drawing. Defaults to the text of its `title`.                                                |
+| Attribute             | Type                                                                                 | Description                                                                                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `fill`                | `SVGPaint`                                                                           | The paint inside a shape. Defaults to black.                                                                                                                 |
+| `fill-opacity`        | `SVGNumber`                                                                          | The opacity of the fill, from 0 to 1.                                                                                                                        |
+| `fill-rule`           | `"nonzero" \| "evenodd"`                                                             | How a path that crosses itself is filled: `nonzero` or `evenodd`.                                                                                            |
+| `stroke`              | `SVGPaint`                                                                           | The paint along a shape's outline. Defaults to none.                                                                                                         |
+| `stroke-opacity`      | `SVGNumber`                                                                          | The opacity of the stroke, from 0 to 1.                                                                                                                      |
+| `stroke-width`        | `SVGNumber`                                                                          | The width of the stroke. Defaults to 1.                                                                                                                      |
+| `stroke-linecap`      | `"butt" \| "round" \| "square"`                                                      | The shape of the stroke's ends: `butt`, `round`, or `square`.                                                                                                |
+| `stroke-linejoin`     | `"miter" \| "round" \| "bevel"`                                                      | The shape of the stroke's corners: `miter`, `round`, or `bevel`.                                                                                             |
+| `stroke-dasharray`    | `number \| string`                                                                   | The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`.                                                                                       |
+| `stroke-dashoffset`   | `SVGNumber`                                                                          | How far into the dash pattern the stroke starts.                                                                                                             |
+| `font-size`           | `SVGLength`                                                                          | The size of `text`, in points or `em`. Defaults to 16.                                                                                                       |
+| `font-weight`         | `SVGNumber \| "normal" \| "bold" \| "lighter" \| "bolder"`                           | The weight of `text`: `normal`, `bold`, or a number from 100 to 900.                                                                                         |
+| `font-family`         | `string`                                                                             | The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font.                          |
+| `text-anchor`         | `"start" \| "middle" \| "end"`                                                       | Where `text` sits relative to its `x`: `start`, `middle`, or `end`.                                                                                          |
+| `dominant-baseline`   | `"auto" \| "alphabetic" \| "middle" \| "central" \| "hanging" \| "text-before-edge"` | Where `text` sits relative to its `y`.                                                                                                                       |
+| `style`               | `string`                                                                             | Presentation attributes as CSS declarations, such as `fill: red; stroke-width: 2`.                                                                           |
+| `viewBox`             | `string`                                                                             | The coordinates of the drawing, such as `0 0 24 24`, which scale to fit the frame.                                                                           |
+| `preserveAspectRatio` | `"none" \| "xMidYMid" \| "xMidYMid meet"`                                            | `none` stretches the drawing to the frame. Otherwise it keeps its aspect ratio, centered.                                                                    |
+| `width`               | `SVGLength \| `${number}%``                                                          | The width of the frame. In a nested `svg`, the width of its area in the outer drawing's coordinates, which defaults to 100%.                                 |
+| `height`              | `SVGLength \| `${number}%``                                                          | The height of the frame. In a nested `svg`, the height of its area in the outer drawing's coordinates, which defaults to 100%.                               |
+| `x`                   | `SVGLength \| `${number}%``                                                          | Where a `svg` nested in another `svg` starts, from the left of the outer drawing's coordinates, as a number or a percentage. The outermost `svg` ignores it. |
+| `y`                   | `SVGLength \| `${number}%``                                                          | Where a `svg` nested in another `svg` starts, from the top of the outer drawing's coordinates, as a number or a percentage. The outermost `svg` ignores it.  |
+| `overflow`            | `"hidden" \| "visible"`                                                              | `visible` lets a nested `svg` draw outside its `x`, `y`, `width`, and `height`. By default it clips to them, as in a browser.                                |
+| `xmlns`               | `"http://www.w3.org/2000/svg"`                                                       | The SVG namespace, which the host doesn't need.                                                                                                              |
+| `aria-hidden`         | `boolean \| "true" \| "false"`                                                       | Hides the drawing from VoiceOver.                                                                                                                            |
+| `aria-label`          | `string`                                                                             | The label that VoiceOver reads for the drawing. Defaults to the text of its `title`.                                                                         |
 
 ### `g`
 
@@ -4717,7 +4746,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `blendmode`        | `BlendMode`                                                                      | How the element's colors blend with the views behind it, such as `multiply` or `screen`. Defaults to `normal`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `compositinggroup` | `boolean`                                                                        | Draws the element and its children as one layer before blending, so `opacity` and `blendmode` apply to the group as a whole.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `drawinggroup`     | `boolean`                                                                        | Draws the element's content into one offscreen image with Metal before showing it, like SwiftUI's `drawingGroup`. This speeds up complex drawing, such as hundreds of shapes, but cuts off anything drawn outside the element's frame, such as an offset child. The element's own background, shadows, and transforms are drawn outside the image, so they aren't cut off.                                                                                                                                                                                                                                                        |
-| `lighten`          | `number`                                                                         | Brightens the element by blending a copy of it over itself with the plus-lighter mode at this opacity, from 0 to 1. Unlike brightness, which adds the same amount to every color, the copy's opacity sets the strength, so 0.125 adds an eighth of the element's color again.                                                                                                                                                                                                                                                                                                                                                     |
+| `lighten`          | `number`                                                                         | Brightens the element by multiplying its colors by one plus this amount, like CSS's `brightness()` filter, so 0.125 adds an eighth of each color again and leaves the alpha alone. Unlike `brightness`, which adds the same amount to every color, dark colors change less than light ones. The content is drawn once.                                                                                                                                                                                                                                                                                                            |
 | `boxshadow`        | `false \| BoxShadowLayer \| Array<BoxShadowLayer>`                               | Draws CSS box shadows: one layer, or a list of layers with the first on top. The element's shape casts each layer: its `clipshape`, or a rectangle with the corners that `radius` sets. A layer is drawn outside the shape, or inside it with `inset: true`, above the background and below the content. `blur` is a CSS blur radius, which is twice the standard deviation of the blur, and `spread` grows the shape, or shrinks it when it's negative. A layer without a `color` uses the foreground color, as in CSS. `false` draws no box shadow. Unlike `shadow`, a box shadow follows the element's shape, not its content. |
 | `border`           | `Color \| { color?: ShapeStyle; width?: number; }`                               | Draws a border in a color, or as `{ color, width }`, where `width` is in points and defaults to 1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `ring`             | `{ width: number; color?: ShapeStyle; }`                                         | Draws a ring around the element, outside its bounds, in `color` (the current color by default) with the given `width` in points. The ring takes no space in the layout, as a CSS ring doesn't. The ring-* classes set this.                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -4883,7 +4912,7 @@ Every element takes these attributes, except the few whose entries say they don'
     <hstack
       spacing={16}
       padding
-      background="white"
+      background="secondarySystemBackground"
       radius={12}
       hovered={{ lighten: 0.125 }}
     >
@@ -4891,7 +4920,12 @@ Every element takes these attributes, except the few whose entries say they don'
       <rectangle
         fill="clear"
         radius={12}
-        boxshadow={{ inset: true, y: 2, blur: 6, color: "#00000026" }}
+        boxshadow={{
+          inset: true,
+          y: 2,
+          blur: 6,
+          color: "light-dark(#00000026, #00000080)",
+        }}
       />
     </hstack>
     <txt
@@ -6791,7 +6825,8 @@ type Color =
   | `lch(${string})`
   | `oklab(${string})`
   | `oklch(${string})`
-  | `color(${string})`;
+  | `color(${string})`
+  | `light-dark(${string})`;
 ```
 
 ### `ColumnWidth`

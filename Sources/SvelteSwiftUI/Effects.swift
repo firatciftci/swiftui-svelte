@@ -430,9 +430,8 @@ struct Lightening: ViewModifier {
     let amount: Double
 
     func body(content: Content) -> some View {
-        content.compositingGroup().overlay {
-            content.compositingGroup().opacity(amount).blendMode(.plusLighter).allowsHitTesting(false)
-        }
+        let scale = 1 + max(amount, 0)
+        content.compositingGroup().colorMultiply(Color(.sRGB, red: scale, green: scale, blue: scale))
     }
 }
 

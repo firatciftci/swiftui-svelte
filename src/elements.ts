@@ -238,7 +238,8 @@ export type Color =
   | `lch(${string})`
   | `oklab(${string})`
   | `oklch(${string})`
-  | `color(${string})`;
+  | `color(${string})`
+  | `light-dark(${string})`;
 type UnitPointName =
   | "center"
   | "top"
@@ -1131,7 +1132,7 @@ type Modifiers = {
   drawinggroup?: boolean;
   /** Animates the element's position and size as one unit, like SwiftUI's `geometryGroup`, so its children are laid out inside its current animated frame. A child that appears while the element grows then moves with it, instead of jumping to where it ends up. */
   geometrygroup?: boolean;
-  /** Brightens the element by blending a copy of it over itself with the plus-lighter mode at this opacity, from 0 to 1. Unlike brightness, which adds the same amount to every color, the copy's opacity sets the strength, so 0.125 adds an eighth of the element's color again. */
+  /** Brightens the element by multiplying its colors by one plus this amount, like CSS's `brightness()` filter, so 0.125 adds an eighth of each color again and leaves the alpha alone. Unlike `brightness`, which adds the same amount to every color, dark colors change less than light ones. The content is drawn once. */
   lighten?: number;
   /** The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed. A `btn` tracks presses, and so does any element with an `ontap`, `onlongpress`, or `ondrag` handler. Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `btn`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them. */
   pressed?: ButtonFeedback;
@@ -2113,11 +2114,13 @@ export interface NativeElements {
     fit?: "fit" | "fill" | "stretch" | "tile";
     /** How the image is cached. `default` uses the shared URL cache, which follows the server's caching headers. `memory` also keeps the decoded image in memory, so it shows right away when the same `src` appears again, as in a scrolling list. `none` always downloads the image again and doesn't store it. */
     cache?: "default" | "memory" | "none";
+    /** The accessibility label that VoiceOver reads for the loaded image. */
+    label?: string;
     /** Decodes the image so its longest side is at most this many points, at the screen's pixel density. Use it for large photos shown small, so a 6000 by 4000 pixel photo in a 120-point row takes the memory of a thumbnail. */
     downsample?: number;
-    /** Runs when the image has loaded and appears. */
+    /** Runs once when the image has loaded and appears, and again only when `src` or another request attribute changes. Scrolling the image out of view and back doesn't run it again; use `onappear` for that. */
     onload?: () => void;
-    /** Runs when the image can't be loaded, with the error message. An empty `src`, or one that isn't a full URL, runs it too. */
+    /** Runs once when the image can't be loaded, with the error message, and again only when the request changes. An empty `src`, or one that isn't a full URL, runs it too. */
     onerror?: (message: string) => void;
   };
   /** A WebKit `WebView`: shows the web page at `src`, or the HTML in `html`. It needs iOS 26 or later. On earlier versions it stays empty and runs `onerror`. */
@@ -2727,10 +2730,16 @@ export interface MarkupElements {
       viewBox?: string;
       /** `none` stretches the drawing to the frame. Otherwise it keeps its aspect ratio, centered. */
       preserveAspectRatio?: "none" | "xMidYMid" | "xMidYMid meet";
-      /** The width of the frame. */
-      width?: SVGLength;
-      /** The height of the frame. */
-      height?: SVGLength;
+      /** The width of the frame. In a nested `svg`, the width of its area in the outer drawing's coordinates, which defaults to 100%. */
+      width?: SVGLength | `${number}%`;
+      /** The height of the frame. In a nested `svg`, the height of its area in the outer drawing's coordinates, which defaults to 100%. */
+      height?: SVGLength | `${number}%`;
+      /** Where a `svg` nested in another `svg` starts, from the left of the outer drawing's coordinates, as a number or a percentage. The outermost `svg` ignores it. */
+      x?: SVGLength | `${number}%`;
+      /** Where a `svg` nested in another `svg` starts, from the top of the outer drawing's coordinates, as a number or a percentage. The outermost `svg` ignores it. */
+      y?: SVGLength | `${number}%`;
+      /** `visible` lets a nested `svg` draw outside its `x`, `y`, `width`, and `height`. By default it clips to them, as in a browser. */
+      overflow?: "hidden" | "visible";
       /** The SVG namespace, which the host doesn't need. */
       xmlns?: "http://www.w3.org/2000/svg";
       /** Hides the drawing from VoiceOver. */

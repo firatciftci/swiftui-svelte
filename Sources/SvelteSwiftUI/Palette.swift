@@ -18,7 +18,34 @@ enum Palette {
                 .sRGB, red: Double(rgb >> 16 & 0xFF) / 255, green: Double(rgb >> 8 & 0xFF) / 255,
                 blue: Double(rgb & 0xFF) / 255)
         }
-        return functional(lowercased)
+        return lightDark(value) ?? functional(lowercased)
+    }
+
+    private static func lightDark(_ value: String) -> Color? {
+        guard value.lowercased().hasPrefix("light-dark("), value.hasSuffix(")") else { return nil }
+        let body = value.dropFirst(11).dropLast()
+        var depth = 0
+        var parts: Array<Substring> = []
+        var start = body.startIndex
+        for index in body.indices {
+            switch body[index] {
+            case "(": depth += 1
+            case ")": depth -= 1
+            case "," where depth == 0:
+                parts.append(body[start..<index])
+                start = body.index(after: index)
+            default: break
+            }
+        }
+        parts.append(body[start...])
+        guard depth == 0, parts.count == 2, let light = color(String(parts[0])), let dark = color(String(parts[1])) else {
+            return nil
+        }
+        #if canImport(UIKit)
+            return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light) })
+        #else
+            return Color(NSColor(name: nil) { $0.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? NSColor(dark) : NSColor(light) })
+        #endif
     }
 
     static func style(_ value: JSONValue?) -> AnyShapeStyle? {

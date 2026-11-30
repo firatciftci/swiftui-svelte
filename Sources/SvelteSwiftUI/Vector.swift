@@ -48,7 +48,7 @@ private struct VectorCanvas: View {
     var body: some View {
         Canvas { context, size in
             if let viewBox { context.concatenate(Vector.fit(viewBox, in: size, preservingAspectRatio: preservesAspectRatio)) }
-            Vector.draw(items, in: context, style: style)
+            Vector.draw(items, in: context, style: style, viewport: viewBox?.size ?? size)
         }
     }
 }
@@ -175,7 +175,7 @@ enum Vector {
         }
     }
 
-    static func draw(_ items: Array<Item>, in context: GraphicsContext, style: Style) {
+    static func draw(_ items: Array<Item>, in context: GraphicsContext, style: Style, viewport: CGSize) {
         for item in items where !item.name.isEmpty {
             let attributes = item.attributes
             guard attributes["display"] != "none", attributes["visibility"] != "hidden" else { continue }
@@ -184,7 +184,8 @@ enum Vector {
             if let opacity = attributes["opacity"].flatMap(number) { context.opacity *= opacity }
             let style = style.merged(attributes)
             switch item.name {
-            case "g", "a", "svg": draw(item.children, in: context, style: style)
+            case "g", "a": draw(item.children, in: context, style: style, viewport: viewport)
+            case "svg": nested(item, in: context, style: style, viewport: viewport)
             case "text": text(item, in: context, style: style)
             default:
                 guard let path = path(item) else { continue }
@@ -199,6 +200,27 @@ enum Vector {
                 }
             }
         }
+    }
+
+    private static func nested(_ item: Item, in context: GraphicsContext, style: Style, viewport: CGSize) {
+        let attributes = item.attributes
+        let coordinate = { (key: String, whole: CGFloat, fallback: CGFloat) -> CGFloat in
+            guard let value = attributes[key]?.trimmingCharacters(in: .whitespaces) else { return fallback }
+            if value.hasSuffix("%") { return number(String(value.dropLast())).map { whole * $0 / 100 } ?? fallback }
+            return length(value, em: style.fontSize) ?? fallback
+        }
+        let frame = CGRect(
+            x: coordinate("x", viewport.width, 0), y: coordinate("y", viewport.height, 0),
+            width: coordinate("width", viewport.width, viewport.width), height: coordinate("height", viewport.height, viewport.height))
+        guard frame.width > 0, frame.height > 0 else { return }
+        var context = context
+        if attributes["overflow"] != "visible" { context.clip(to: Path(frame)) }
+        context.translateBy(x: frame.minX, y: frame.minY)
+        let viewBox = SVGShape.viewBox(attributes["viewBox"])
+        if let viewBox {
+            context.concatenate(fit(viewBox, in: frame.size, preservingAspectRatio: attributes["preserveAspectRatio"] != "none"))
+        }
+        draw(item.children, in: context, style: style, viewport: viewBox?.size ?? frame.size)
     }
 
     private static func path(_ item: Item) -> Path? {

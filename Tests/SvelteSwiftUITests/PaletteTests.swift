@@ -49,6 +49,23 @@ struct PaletteTests {
         #expect(isClose, "\(text) is \(actual), not \(expected).", sourceLocation: sourceLocation)
     }
 
+    @Test func readsOneColorForEachAppearanceFromLightDark() throws {
+        let color = try #require(Palette.color("light-dark(rgb(0, 0, 0, 0.15), rgb(255 255 255 / 50%))"))
+        var light = EnvironmentValues()
+        light.colorScheme = .light
+        var dark = EnvironmentValues()
+        dark.colorScheme = .dark
+        let day = color.resolve(in: light)
+        let night = color.resolve(in: dark)
+        #expect(abs(day.red) < 0.01 && abs(day.opacity - 0.15) < 0.01, "\(day)")
+        #expect(abs(night.red - 1) < 0.01 && abs(night.opacity - 0.5) < 0.01, "\(night)")
+        #expect(Palette.color("LIGHT-DARK(white, #000)") != nil)
+        #expect(Palette.color("light-dark(red)") == nil)
+        #expect(Palette.color("light-dark(red, nope)") == nil)
+        #expect(Palette.color("light-dark(red, blue, green)") == nil)
+        #expect(Palette.color("light-dark(rgb(0 0 0), blue") == nil)
+    }
+
     @Test func readsCSSNamedColorsAfterTheSwiftUIAndSystemNames() {
         expect("crimson", [220 / 255, 20 / 255, 60 / 255])
         expect("RebeccaPurple", [102 / 255, 51 / 255, 153 / 255])
@@ -68,7 +85,7 @@ struct PaletteTests {
         let section = try #require(text.components(separatedBy: "## Colors and shapes").last)
         let rows = section.split(separator: "\n").prefix { !$0.hasPrefix("Gradient colors") }
             .filter { $0.hasPrefix("| A") && !$0.hasPrefix("| A gradient object") }
-        #expect(rows.count == 8)
+        #expect(rows.count == 9)
         for row in rows {
             let values = row.split(separator: "`").enumerated().filter { $0.offset % 2 == 1 }.map { String($0.element) }
             #expect(!values.isEmpty, "\(row)")

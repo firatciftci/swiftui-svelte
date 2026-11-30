@@ -307,9 +307,9 @@ struct RemoteImage: View {
                         fit: attributes["fit"]?.string ?? "fit"
                     )
                     .ifLet(attributes["label"]?.string) { $0.accessibilityLabel($1) }
-                    .onAppear { runtime.dispatch(node.id, "load") }
+                    .onAppear { report(request, "load") }
                 case let .failed(message):
-                    failure(message)
+                    failure(message, for: request)
                 case .loading:
                     if let placeholder = node.attachment("placeholder") {
                         Children(node: placeholder)
@@ -320,7 +320,7 @@ struct RemoteImage: View {
             }
             .task(id: request) { await load(request, animation: MotionCurve(attributes["animation"]).map(\.animation)) }
         } else {
-            failure(Self.invalidSource).id(attributes["src"])
+            failure(Self.invalidSource, for: AnyHashable(attributes["src"])).id(attributes["src"])
         }
     }
 
@@ -343,7 +343,13 @@ struct RemoteImage: View {
         withAnimation(animation) { result = (request, phase) }
     }
 
-    private func failure(_ message: String) -> some View {
+    private func report(_ request: AnyHashable, _ event: String, _ payload: JSONValue = .null) {
+        guard node.reportedRequest != request else { return }
+        node.reportedRequest = request
+        runtime.dispatch(node.id, event, payload)
+    }
+
+    private func failure(_ message: String, for request: AnyHashable) -> some View {
         Group {
             if let failure = node.attachment("failure") {
                 Children(node: failure)
@@ -351,7 +357,7 @@ struct RemoteImage: View {
                 Image(systemName: "photo").foregroundStyle(.tertiary)
             }
         }
-        .onAppear { runtime.dispatch(node.id, "error", .string(message)) }
+        .onAppear { report(request, "error", .string(message)) }
     }
 }
 

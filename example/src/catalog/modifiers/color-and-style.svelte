@@ -153,7 +153,7 @@
     <hstack
       spacing={16}
       padding
-      background="white"
+      background="secondarySystemBackground"
       radius={12}
       hovered={{ lighten: 0.125 }}
     >
@@ -161,7 +161,12 @@
       <rectangle
         fill="clear"
         radius={12}
-        boxshadow={{ inset: true, y: 2, blur: 6, color: "#00000026" }}
+        boxshadow={{
+          inset: true,
+          y: 2,
+          blur: 6,
+          color: "light-dark(#00000026, #00000080)",
+        }}
       />
     </hstack>
     <txt

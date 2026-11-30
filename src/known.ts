@@ -476,7 +476,15 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "underlinestyle",
     "whitespace",
   ],
-  asyncimage: ["cache", "downsample", "fit", "onerror", "onload", "src"],
+  asyncimage: [
+    "cache",
+    "downsample",
+    "fit",
+    "label",
+    "onerror",
+    "onload",
+    "src",
+  ],
   webpage: ["baseurl", "contentbackground", "html", "onerror", "onload", "src"],
   imageview: [
     "decorative",

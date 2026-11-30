@@ -23,6 +23,7 @@ final class Node: Identifiable {
         var focusRequest = FocusRequest()
         var frame: CGRect?
         var isFocused = false
+        var reportedRequest: AnyHashable?
     }
 
     let id: Int
@@ -140,6 +141,10 @@ final class Node: Identifiable {
     @ObservationIgnored var isFocused: Bool {
         get { extras?.isFocused ?? false }
         set { if newValue || extras != nil { extended().isFocused = newValue } }
+    }
+    @ObservationIgnored var reportedRequest: AnyHashable? {
+        get { extras?.reportedRequest }
+        set { if newValue != nil || extras != nil { extended().reportedRequest = newValue } }
     }
     var parentID: Int? {
         get { Self.link(parent) }
