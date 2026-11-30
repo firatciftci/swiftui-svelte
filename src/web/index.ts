@@ -20,11 +20,16 @@ import {
   updateEnvironment,
 } from "./environment.ts";
 import {
+  ErrorEventShim,
+  PromiseRejectionEventShim,
+  reportException,
+  useHostReport,
+} from "./errors.ts";
+import {
   CustomEventShim,
   DOMExceptionShim,
   EventShim,
   EventTargetShim,
-  logError,
 } from "./events.ts";
 import { createEventSource } from "./eventsource.ts";
 import {
@@ -83,13 +88,17 @@ function define(name: string, create: () => unknown): void {
 }
 
 export function installWebAPIs(): void {
-  define("reportError", () => logError);
+  if (typeof __nativeReportError === "function")
+    useHostReport(__nativeReportError);
+  define("reportError", () => reportException);
   define("window", () => globalThis);
   define("self", () => globalThis);
   define("DOMException", () => DOMExceptionShim);
   define("Event", () => EventShim);
   define("EventTarget", () => EventTargetShim);
   define("CustomEvent", () => CustomEventShim);
+  define("ErrorEvent", () => ErrorEventShim);
+  define("PromiseRejectionEvent", () => PromiseRejectionEventShim);
   define("MessageEvent", () => MessageEventShim);
   define("CloseEvent", () => CloseEventShim);
   define("AbortController", () => AbortControllerShim);

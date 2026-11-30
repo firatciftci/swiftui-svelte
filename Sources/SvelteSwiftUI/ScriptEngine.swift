@@ -81,6 +81,7 @@ actor ScriptEngine {
     nonisolated let fetchFlow = FetchFlow()
     private let storage: LocalStorage
     private nonisolated let diagnostics: Diagnostics
+    private nonisolated let isReportingException = Atomic(false)
 
     nonisolated var unownedExecutor: UnownedSerialExecutor { thread.asUnownedSerialExecutor() }
 
@@ -157,11 +158,20 @@ actor ScriptEngine {
         let maps = ScriptError.maps(bundle: source, map: map) { [weak self] file in
             self?.modulesByURL.withLock { $0[file] }.flatMap(SourceMap.init(inlinedIn:))
         }
-        context.exceptionHandler = { [weak self] _, exception in
-            guard let exception else { return }
-            self?.post(.error(ScriptError(exception: exception, maps: maps)))
+        context.exceptionHandler = { [weak self] context, exception in
+            guard let self, let exception else { return }
+            let report = context?.objectForKeyedSubscript("reportError")
+            guard report?.isObject == true,
+                isReportingException.compareExchange(expected: false, desired: true, ordering: .relaxed).exchanged
+            else {
+                post(.error(ScriptError(exception: exception, maps: maps)))
+                return
+            }
+            report?.call(withArguments: [exception])
+            isReportingException.store(false, ordering: .relaxed)
         }
         install(into: context, maps: maps)
+        installErrorReporting(into: context, maps: maps)
         self.context = context
         Diagnostics.signposter.withIntervalSignpost("Evaluate bundle") {
             _ = context.evaluateScript(bundle.script, withSourceURL: source)
@@ -271,6 +281,31 @@ actor ScriptEngine {
         NativeFiles.shared.install(into: context)
         installHostAPIs(into: context)
     }
+
+    private func installErrorReporting(into context: JSContext, maps: @escaping ScriptError.SourceMaps) {
+        let reportError: @convention(block) (JSValue) -> Void = { [weak self] error in
+            self?.post(.error(ScriptError(exception: error, maps: maps)))
+        }
+        context.globalObject.setValue(reportError, forProperty: "__nativeReportError")
+        #if DEBUG
+            showUnhandledRejections(in: context, maps: maps)
+        #endif
+    }
+
+    #if DEBUG
+        private func showUnhandledRejections(in context: JSContext, maps: @escaping ScriptError.SourceMaps) {
+            typealias SetCallback = @convention(c) (JSGlobalContextRef, JSObjectRef, UnsafeMutablePointer<JSValueRef?>?) -> Void
+            let everyLoadedImage = UnsafeMutableRawPointer(bitPattern: -2)
+            guard let symbol = dlsym(everyLoadedImage, "JSGlobalContextSetUnhandledRejectionCallback") else { return }
+            let rejected: @convention(block) (JSValue, JSValue) -> Void = { [weak self] _, reason in
+                self?.post(.error(ScriptError(exception: reason, maps: maps)))
+            }
+            guard let function = JSValue(object: rejected, in: context),
+                let callback = JSValueToObject(context.jsGlobalContextRef, function.jsValueRef, nil)
+            else { return }
+            unsafeBitCast(symbol, to: SetCallback.self)(context.jsGlobalContextRef, callback, nil)
+        }
+    #endif
 
     private func installTimers(into context: JSContext) {
         let setTimeout: @convention(block) (JSValue, JSValue) -> Int = { callback, delay in

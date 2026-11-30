@@ -607,6 +607,40 @@ describe("refresh", () => {
     }
   });
 
+  it("reports an async handler's rejection as an unhandled rejection", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    const reasons: Array<unknown> = [];
+    const listener = (event: Event): void => {
+      if (!(event instanceof PromiseRejectionEvent)) return;
+      reasons.push(event.promise instanceof Promise && event.reason);
+      if (reasons.length === 1) event.preventDefault();
+    };
+    addEventListener("unhandledrejection", listener);
+    try {
+      await render(Refresh);
+      await update(() => dispatch(byTestId("failing-click"), "click"));
+      await Promise.resolve();
+      expect(reasons).toHaveLength(1);
+      expect(() => vi.runOnlyPendingTimers()).not.toThrow();
+      await update(() => dispatch(byTestId("failing-click"), "click"));
+      await Promise.resolve();
+      expect(reasons).toEqual([
+        new Error("click failed"),
+        new Error("click failed"),
+      ]);
+      expect(() => vi.runOnlyPendingTimers()).toThrow("click failed");
+      await update(() => refresh("failing", 12));
+      await new Promise((resolve) => setImmediate(resolve));
+      expect(reasons).toHaveLength(3);
+      expect(reasons[2]).toEqual(new Error("offline"));
+      expect(settled()).toEqual([12]);
+      expect(() => vi.runOnlyPendingTimers()).toThrow("offline");
+    } finally {
+      removeEventListener("unhandledrejection", listener);
+      vi.useRealTimers();
+    }
+  });
+
   it("ignores a refresh for an element that was already removed", async () => {
     await render(Refresh);
     const id = byTestId("feed")?.id ?? NaN;

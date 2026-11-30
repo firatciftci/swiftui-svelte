@@ -32,6 +32,7 @@ declare function __nativeLog(
   message: string,
 ): void;
 declare var __nativeDiagnostic: ((json: string) => void) | undefined;
+declare var __nativeReportError: ((error: unknown) => void) | undefined;
 declare var __svelteBundle: { version: string; protocol: number };
 declare var __svelteDispatch: (
   id: number,

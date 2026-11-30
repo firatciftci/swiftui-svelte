@@ -215,9 +215,9 @@ The host must keep the request ID until it receives `settled` for it. For `refre
 
 #### 3.6.3 Errors in handlers
 
-If a handler throws, the bundle still runs the event's other handlers, and it rethrows the error from a timer with a delay of 0. For an event that carries a request, the bundle also waits for the promise that each handler returns, rethrows each rejection the same way, and then sends `settled` (Section 3.6.2). It doesn't rethrow a rejection from a `task` or `refresh` handler whose signal the host aborted with `taskcancel`. After an `input` or `change` event, the bundle resends the controlled value even when a handler failed, so the control shows the value from the app's state.
+If a handler throws, the bundle still runs the event's other handlers, and it rethrows the error from a timer with a delay of 0. If a handler returns a promise that rejects, the bundle fires `unhandledrejection` on the global object, as a browser does. For an event that carries a request, the bundle waits for the promise that each handler returns before it sends `settled` (Section 3.6.2), and it doesn't report a rejection from a `task` or `refresh` handler whose signal the host aborted with `taskcancel`. After an `input` or `change` event, the bundle resends the controlled value even when a handler failed, so the control shows the value from the app's state.
 
-The host receives a rethrown error as an uncaught exception in the engine, the same as any other error that escapes a timer callback. The host must log it, and it should show it in its development UI. The host must not treat a handler error as a failed event or a malformed batch, must not remount because of it, and must keep delivering events.
+The host receives a rethrown error as an uncaught exception in the engine, the same as any other error that escapes a timer callback, and handles it as Section 8.8 describes. The host must not treat a handler error as a failed event or a malformed batch, must not remount because of it, and must keep delivering events.
 
 ### 3.7 Malformed batches and recovery
 
@@ -657,6 +657,8 @@ The host provides `__nativeNow()`, a monotonic clock in milliseconds. The bundle
 
 The bundle redirects `console.log`, `console.info`, `console.warn`, `console.error`, and `console.debug` to `__nativeLog(level, message)`. `level` is one of those five names. `message` is the arguments joined with spaces, with objects encoded as JSON and errors as their stacks. A host must show these messages in its development log.
 
+When an exception escapes a call from the host into the engine, the host must pass it to the global `reportError` when the bundle has defined one. The host reports the exception itself when there's no `reportError`, or when `reportError` throws while it handles an exception. `reportError` fires `error` on the global object with an `ErrorEvent`, and `unhandledrejection` events from handlers (Section 3.6.3) work the same way. Unless a listener calls `preventDefault()`, the bundle then calls `__nativeReportError(error)`. The host must log each error that it receives this way or reports itself, and it should show the error in its development UI. A debug host may also report promise rejections that nothing handles, when its engine can detect them.
+
 In development builds, the bundle also sends its own warnings, such as an attribute name it doesn't recognize, to `__nativeDiagnostic(json)` when the host defines that function, and to `console.warn` when it doesn't. `json` is a JSON object with a `message` string and the optional strings `element`, `attribute`, `value`, and `location`. The first three name the element, the attribute, and the value that the warning is about. `location` is where the element is in the app's source, as `file:line:column`. The bundle sends each warning once per load. A host should show these warnings to the developer, and it may drop repeats.
 
 In development builds, every element also has a `data-loc` attribute that holds its source location in the same form, so a host can name the location in its own warnings. A host must not treat `data-loc` as an attribute that changes how the element looks or behaves.
@@ -806,15 +808,14 @@ A host implements exactly one protocol version. A release of the bundle is compa
 
 ## 11. Planned changes
 
-These are known gaps in protocol 3. They are not part of the normative behavior above, and a host must not depend on them.
+These are known gaps in protocol 4. They are not part of the normative behavior above, and a host must not depend on them.
 
 - A standard way for a host to report unsupported values to the bundle, in addition to logs.
 - Writing each storage key separately for `localStorage`, instead of saving the whole map at once.
-- Reporting a rejected promise from an async handler of an event that carries no request, and reporting unhandled promise rejections in general. Today neither reaches the host.
 
 ## 12. Conformance
 
-A host conforms to protocol 3 when it does all of these:
+A host conforms to protocol 4 when it does all of these:
 
 1. It checks the `root` protocol version before it applies any operation from that batch, and it refuses mismatches without applying any of the batch.
 2. It keeps the name table for the life of the engine instance, and it resets it when the engine restarts.
@@ -832,7 +833,7 @@ A host conforms to protocol 3 when it does all of these:
 14. It reports unsupported values through its log, once per name, and it never stops rendering because of one.
 15. It installs `__nativeProtocols` with the protocol versions it implements before it loads the bundle.
 16. It ignores invocation methods that it doesn't implement, and it logs each unknown method once (Section 4).
-17. It logs uncaught exceptions from the engine, including handler errors that the bundle rethrows, and it keeps running (Section 3.6.3).
+17. It passes uncaught exceptions from the engine to `reportError`, it logs the errors that reach `__nativeReportError`, and it keeps running (Sections 3.6.3 and 8.8).
 
 ### 12.1 Status of the iOS host
 

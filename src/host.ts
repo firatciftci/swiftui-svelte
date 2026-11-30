@@ -2,7 +2,14 @@ import "./web/install.ts";
 import "./app.ts";
 
 const resolved = Promise.resolve();
-globalThis.queueMicrotask ??= (task) => void resolved.then(task);
+globalThis.queueMicrotask ??= (task) =>
+  void resolved.then(() => {
+    try {
+      task();
+    } catch (error) {
+      reportError(error);
+    }
+  });
 
 if (typeof requestAnimationFrame === "undefined") {
   let callbacks = new Map<number, FrameRequestCallback>();

@@ -24,6 +24,7 @@ import { textContainers } from "./markup.ts";
 import { opcodes, protocol, version } from "./protocol.ts";
 import { attributesOf, resolveWith } from "./tailwind/runtime.ts";
 import { environment, observeEnvironment } from "./web/environment.ts";
+import { reportRejection } from "./web/errors.ts";
 
 export { protocol } from "./protocol.ts";
 export { registerClasses } from "./tailwind/runtime.ts";
@@ -1119,10 +1120,11 @@ function awaitHandlers(
   void Promise.allSettled(results).then((outcomes) => {
     const signal = tasks.get(request)?.signal;
     tasks.delete(request);
-    for (const outcome of outcomes) {
-      if (outcome.status === "rejected" && signal?.aborted !== true) {
-        report(outcome.reason);
-      }
+    for (const [index, outcome] of outcomes.entries()) {
+      if (outcome.status !== "rejected" || signal?.aborted === true) continue;
+      const result = results[index];
+      if (result instanceof Promise) reportRejection(result, outcome.reason);
+      else report(outcome.reason);
     }
     invoke(element, "settled", { request });
   });
@@ -1142,10 +1144,14 @@ function run(
   const results: Array<unknown> = [];
   for (const handler of handlers) {
     try {
-      results.push(handler(argument));
+      const result = handler(argument);
+      if (request == null && result instanceof Promise)
+        void result.then(undefined, (error: unknown) => {
+          reportRejection(result, error);
+        });
+      results.push(result);
     } catch (error) {
-      if (request == null) report(error);
-      else results.push(Promise.reject(error));
+      report(error);
     }
   }
   return results;

@@ -47,3 +47,9 @@
 />
 <scrollview testid="plain" />
 <btn testid="hide" onclick={() => (shows = false)}>Hide</btn>
+<btn
+  testid="failing-click"
+  onclick={async () => {
+    throw new Error("click failed");
+  }}>Fail</btn
+>
