@@ -400,6 +400,7 @@ type Curve =
   | "spring"
   | "bouncy"
   | "snappy"
+  | "interactiveSpring"
   | "timingCurve";
 /** An animation: a curve name, or an object that sets the curve and its timing. `true` uses the default curve, and `false` turns the animation off. */
 export type AnimationOptions =
@@ -412,6 +413,12 @@ export type AnimationOptions =
       duration?: number;
       /** The bounce of a spring curve, from -1 to 1. */
       bounce?: number;
+      /** The stiffness of a spring, in SwiftUI's units, such as `170`. Give it with `damping` to set a spring by its physical properties instead of `duration` and `bounce`. */
+      stiffness?: number;
+      /** The damping of a spring, in SwiftUI's units, such as `15`. A higher value settles the spring sooner. Give it with `stiffness`. */
+      damping?: number;
+      /** The mass of a spring set with `stiffness` and `damping`. Defaults to 1. */
+      mass?: number;
       /** The delay before the animation starts, in milliseconds. */
       delay?: number;
       /** The speed multiplier of the animation. */

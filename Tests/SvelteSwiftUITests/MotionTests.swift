@@ -77,6 +77,30 @@ struct MotionTests {
         #expect(curve.repeatCount == nil)
     }
 
+    @Test func buildsASpringFromItsPhysicalParameters() throws {
+        let physical = try #require(
+            MotionCurve(.object(["stiffness": .number(170), "damping": .number(15), "mass": .number(2)])))
+        #expect(physical.kind == .spring)
+        #expect(physical.animation == .spring(Spring(mass: 2, stiffness: 170, damping: 15)))
+        let bouncy = try #require(MotionCurve(.object(["type": .string("bouncy"), "stiffness": .number(300), "damping": .number(10)])))
+        #expect(bouncy.animation == .spring(Spring(mass: 1, stiffness: 300, damping: 10)))
+        #expect(MotionCurve(.object(["stiffness": .number(170)]))?.kind == .default)
+        #expect(MotionCurve(.object(["stiffness": .number(0), "damping": .number(15)]))?.animation == .default)
+        #expect(
+            MotionCurve(.object(["type": .string("linear"), "stiffness": .number(170), "damping": .number(15)]))?.animation
+                == .linear(duration: 0.35))
+    }
+
+    @Test func readsTheInteractiveSpring() throws {
+        #expect(MotionCurve(.string("interactiveSpring"))?.animation == .interactiveSpring)
+        let quick = try #require(
+            MotionCurve(.object(["type": .string("interactiveSpring"), "duration": .number(100), "bounce": .number(0.2)])))
+        #expect(quick.animation == .interactiveSpring(duration: 0.1, extraBounce: 0.2))
+        let physical = try #require(
+            MotionCurve(.object(["type": .string("interactiveSpring"), "stiffness": .number(400), "damping": .number(30)])))
+        #expect(physical.animation == .spring(Spring(mass: 1, stiffness: 400, damping: 30), blendDuration: 0.25))
+    }
+
     @Test func readsTimingCurvesFromControlPoints() throws {
         let curve = try #require(
             MotionCurve(

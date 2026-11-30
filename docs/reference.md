@@ -5281,6 +5281,7 @@ Every element takes these attributes, except the few whose entries say they don'
   const items = $state([1, 2, 3]);
   let saved = $state(false);
   let shifted = $state(false);
+  let sprung = $state(false);
   let zoomed = $state(false);
   let count = $state(0);
   let liked = $state(false);
@@ -5344,6 +5345,21 @@ Every element takes these attributes, except the few whose entries say they don'
       offset={{ x: shifted ? 120 : 0 }}>Instant</txt
     >
   </hstack>
+  <btn
+    variant="bordered"
+    onclick={() =>
+      withAnimation(() => (sprung = !sprung), { stiffness: 170, damping: 8 })}
+  >
+    Spring
+  </btn>
+  <txt
+    width={96}
+    height={40}
+    color="white"
+    background="pink"
+    radius={8}
+    offset={{ x: sprung ? 120 : 0 }}>Sprung</txt
+  >
   <vstack spacing={12} namespace>
     {#if shifted}
       <txt
@@ -7054,6 +7070,7 @@ type Curve =
   | "spring"
   | "bouncy"
   | "snappy"
+  | "interactiveSpring"
   | "timingCurve";
 ```
 

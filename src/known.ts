@@ -823,6 +823,7 @@ export const modifierValues: Readonly<Record<string, ReadonlyArray<string>>> = {
     "spring",
     "bouncy",
     "snappy",
+    "interactiveSpring",
     "timingCurve",
   ],
   contenttransition: [

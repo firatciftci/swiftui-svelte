@@ -2,13 +2,16 @@ import SwiftUI
 
 struct MotionCurve: Equatable {
     enum Kind: String {
-        case `default`, linear, easeIn, easeOut, easeInOut, spring, bouncy, snappy, timingCurve
+        case `default`, linear, easeIn, easeOut, easeInOut, spring, bouncy, snappy, interactiveSpring, timingCurve
+
+        var isSpring: Bool { [.spring, .bouncy, .snappy, .interactiveSpring].contains(self) }
     }
 
     var kind = Kind.default
     var bezier: CubicBezier?
     var duration: Double?
     var bounce: Double?
+    var physics: Spring?
     var delay = 0.0
     var speed = 1.0
     var repeatCount: Int?
@@ -39,6 +42,8 @@ struct MotionCurve: Equatable {
             guard kind != .timingCurve || bezier != nil else { return nil }
             duration = options["duration"]?.number.map { max($0, 0) / 1000 }
             bounce = options["bounce"]?.number.map { min(max($0, -1), 1) }
+            physics = Self.physics(options)
+            if physics != nil, options["type"] == nil { kind = .spring }
             delay = max(options["delay"]?.number ?? 0, 0) / 1000
             speed = options["speed"]?.number.flatMap { $0 > 0 ? $0 : nil } ?? 1
             switch options["repeat"] {
@@ -55,19 +60,7 @@ struct MotionCurve: Equatable {
     }
 
     var animation: Animation {
-        var animation: Animation =
-            switch kind {
-            case .default: duration.map { .easeInOut(duration: $0) } ?? .default
-            case .linear: .linear(duration: duration ?? 0.35)
-            case .easeIn: .easeIn(duration: duration ?? 0.35)
-            case .easeOut: .easeOut(duration: duration ?? 0.35)
-            case .easeInOut: .easeInOut(duration: duration ?? 0.35)
-            case .spring: .spring(duration: duration ?? 0.5, bounce: bounce ?? 0)
-            case .bouncy: .spring(duration: duration ?? 0.5, bounce: bounce ?? 0.3)
-            case .snappy: .spring(duration: duration ?? 0.5, bounce: bounce ?? 0.15)
-            case .timingCurve:
-                bezier.map { Animation.timingCurve($0.x1, $0.y1, $0.x2, $0.y2, duration: duration ?? 0.35) } ?? .default
-            }
+        var animation = curve
         if delay > 0 { animation = animation.delay(delay) }
         if speed != 1 { animation = animation.speed(speed) }
         switch repeatCount {
@@ -76,6 +69,33 @@ struct MotionCurve: Equatable {
         case nil: break
         }
         return animation
+    }
+
+    private var curve: Animation {
+        if kind.isSpring, let physics {
+            return kind == .interactiveSpring ? .spring(physics, blendDuration: 0.25) : .spring(physics)
+        }
+        return switch kind {
+        case .default: duration.map { .easeInOut(duration: $0) } ?? .default
+        case .linear: .linear(duration: duration ?? 0.35)
+        case .easeIn: .easeIn(duration: duration ?? 0.35)
+        case .easeOut: .easeOut(duration: duration ?? 0.35)
+        case .easeInOut: .easeInOut(duration: duration ?? 0.35)
+        case .spring: .spring(duration: duration ?? 0.5, bounce: bounce ?? 0)
+        case .bouncy: .spring(duration: duration ?? 0.5, bounce: bounce ?? 0.3)
+        case .snappy: .spring(duration: duration ?? 0.5, bounce: bounce ?? 0.15)
+        case .interactiveSpring: .interactiveSpring(duration: duration ?? 0.15, extraBounce: bounce ?? 0)
+        case .timingCurve:
+            bezier.map { Animation.timingCurve($0.x1, $0.y1, $0.x2, $0.y2, duration: duration ?? 0.35) } ?? .default
+        }
+    }
+
+    private static func physics(_ options: [String: JSONValue]) -> Spring? {
+        guard let stiffness = options["stiffness"]?.number, let damping = options["damping"]?.number,
+            stiffness > 0, damping >= 0
+        else { return nil }
+        let mass = options["mass"]?.number.flatMap { $0 > 0 ? $0 : nil } ?? 1
+        return Spring(mass: mass, stiffness: stiffness, damping: damping)
     }
 }
 

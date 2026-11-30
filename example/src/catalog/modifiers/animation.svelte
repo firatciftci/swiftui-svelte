@@ -4,6 +4,7 @@
   const items = $state([1, 2, 3]);
   let saved = $state(false);
   let shifted = $state(false);
+  let sprung = $state(false);
   let zoomed = $state(false);
   let count = $state(0);
   let liked = $state(false);
@@ -67,6 +68,21 @@
       offset={{ x: shifted ? 120 : 0 }}>Instant</txt
     >
   </hstack>
+  <btn
+    variant="bordered"
+    onclick={() =>
+      withAnimation(() => (sprung = !sprung), { stiffness: 170, damping: 8 })}
+  >
+    Spring
+  </btn>
+  <txt
+    width={96}
+    height={40}
+    color="white"
+    background="pink"
+    radius={8}
+    offset={{ x: sprung ? 120 : 0 }}>Sprung</txt
+  >
   <vstack spacing={12} namespace>
     {#if shifted}
       <txt
@@ -104,7 +120,7 @@
         color="pink"
         font="title2"
         contenttransition="symbol"
-      />
+      ></sfsymbol>
     </btn>
   </hstack>
   <btn
@@ -180,7 +196,7 @@
       radius={16}
       matchedtransitionsource="trip"
     >
-      <sfsymbol name="airplane" font="title2" color="white" />
+      <sfsymbol name="airplane" font="title2" color="white"></sfsymbol>
       <txt font="headline" color="white">Zoom into a sheet</txt>
     </hstack>
   </btn>
@@ -190,7 +206,7 @@
       onpresentedchange={() => (zoomed = false)}
     >
       <vstack spacing={12} padding>
-        <sfsymbol name="airplane" font="largeTitle" color="indigo" />
+        <sfsymbol name="airplane" font="largeTitle" color="indigo"></sfsymbol>
         <txt font="title">Zoomed in</txt>
         <btn variant="bordered" onclick={() => (zoomed = false)}>Close</btn>
       </vstack>
