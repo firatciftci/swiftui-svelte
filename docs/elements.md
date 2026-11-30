@@ -447,7 +447,7 @@ On an iPad with a keyboard attached, or an iPhone with one connected, people exp
 
 An object value, such as `draggable={{ id: 7, title: task }}`, arrives in `items` as the same object. `draggable={false}` turns dragging off, so `draggable={editing && task}` lets the user drag tasks only while editing. iOS shows the element itself under the finger. To show something else, put a `dragpreview` inside the element, with the view you want to show as its children.
 
-Dragged values travel as the `dev.sveltenative.value` type, which conforms to JSON. Apps made with `npm create @sveltenative` declare it in their Info.plist. In an app you set up yourself, add a `UTExportedTypeDeclarations` entry with `UTTypeIdentifier` set to `dev.sveltenative.value` and `UTTypeConformsTo` set to `public.json`. `sveltenative doctor` warns when an app uses `draggable` without it.
+Dragged values travel as the `dev.sveltenative.value` type, which conforms to JSON. Apps made with `sveltenative create` declare it in their Info.plist. In an app you set up yourself, add a `UTExportedTypeDeclarations` entry with `UTTypeIdentifier` set to `dev.sveltenative.value` and `UTTypeConformsTo` set to `public.json`. `sveltenative doctor` warns when an app uses `draggable` without it.
 
 ## Transitions and animation
 

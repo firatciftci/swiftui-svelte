@@ -69,13 +69,3 @@ jobs:
             exit 0
           fi
           pnpm stage publish --access public --no-git-checks
-
-      - name: Stage the npm create package
-        working-directory: packages/create
-        run: |
-          version="$(node --print "require('./package.json').version")"
-          if npm view "@sveltenative/create@$version" version > /dev/null 2>&1; then
-            echo "::notice::@sveltenative/create@$version is already on npm, so there is nothing to stage"
-            exit 0
-          fi
-          pnpm stage publish --access public --no-git-checks

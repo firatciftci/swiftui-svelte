@@ -344,12 +344,6 @@ importers:
         specifier: workspace:^
         version: link:../..
 
-  packages/create:
-    dependencies:
-      '@sveltenative/swiftui':
-        specifier: workspace:^
-        version: link:../..
-
 packages:
 
   '@ampproject/remapping@2.3.0':

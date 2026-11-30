@@ -17,7 +17,6 @@ import {
   names,
   packageManager,
   run,
-  start,
 } from "@sveltenative/swiftui/create";
 import { sync } from "@sveltenative/swiftui/sync";
 
@@ -93,6 +92,14 @@ async function output(
     process.exitCode = before;
     warnSpy.mockRestore();
   }
+}
+
+function quiet(out: PassThrough): {
+  input: PassThrough;
+  output: PassThrough;
+  isInteractive: boolean;
+} {
+  return { input: new PassThrough(), output: out, isInteractive: false };
 }
 
 function terminal(answers: string): {
@@ -342,7 +349,7 @@ describe("the app template", () => {
 describe("sveltenative create", () => {
   it("prints its options for --help and creates nothing", async () => {
     const { printed, exitCode } = await output(async (out) =>
-      run(["create", "--help"], out),
+      run(["create", "--help"], quiet(out)),
     );
     expect(printed).toContain("Usage: sveltenative create [folder] [options]");
     expect(printed).toContain("--layout <layout>");
@@ -351,18 +358,18 @@ describe("sveltenative create", () => {
   });
 
   it("fails on an unknown option, a bad layout, or a second folder", async () => {
-    const unknown = await output(async (out) => run(["create", "-x"], out));
+    const unknown = await output(async (out) => run(["create", "-x"], quiet(out)));
     expect(unknown.warned).toBe(
       "sveltenative create doesn't have a -x option. Run sveltenative create --help to see its options.",
     );
     expect(unknown.exitCode).toBe(1);
     const layout = await output(async (out) =>
-      run(["create", temporary("grid"), "--layout", "grid"], out),
+      run(["create", temporary("grid"), "--layout", "grid"], quiet(out)),
     );
     expect(layout.warned).toBe(
       'The layout must be stack, tabs, or split, not "grid".',
     );
-    const two = await output(async (out) => run(["create", "one", "two"], out));
+    const two = await output(async (out) => run(["create", "one", "two"], quiet(out)));
     expect(two.warned).toBe(
       "sveltenative create takes one folder, but got 2: one, two.",
     );
@@ -373,12 +380,11 @@ describe("sveltenative create", () => {
     const { version } = JSON.parse(readFileSync("package.json", "utf8")) as {
       version: string;
     };
-    const { printed } = await output(async (out) => run(["--version"], out));
+    const { printed } = await output(async (out) => run(["--version"], quiet(out)));
     expect(printed).toBe(`${version}\n`);
   });
 
   it("creates the app the flags describe", async () => {
-    vi.stubEnv("npm_config_user_agent", "npm/11.6.0 node/v24.11.0");
     const directory = temporary("flags");
     const { printed } = await output(async (out) =>
       run(
@@ -391,7 +397,7 @@ describe("sveltenative create", () => {
           "split",
           "--tests",
         ],
-        out,
+        { ...quiet(out), agent: "npm/11.6.0 node/v24.11.0" },
       ),
     );
     expect(printed).toContain(`Created Sözlük in ${directory}.`);
@@ -404,13 +410,13 @@ describe("sveltenative create", () => {
   });
 });
 
-describe("npm create @sveltenative", () => {
+describe("sveltenative create in a terminal", () => {
   it("asks for each choice that no flag answered", async () => {
     const parent = temporary("");
     const answers = `${path.join(parent, "sözlük")}\n\nnet.sozluk.app\n4\n2\nmaybe\ny\n`;
     const { input, output: out, transcript } = terminal(answers);
     await output(async () =>
-      start([], {
+      run(["create"], {
         input,
         output: out,
         isInteractive: true,
@@ -436,43 +442,32 @@ describe("npm create @sveltenative", () => {
     );
   });
 
-  it.each([
-    {
-      folder: "packages/create",
-      bin: "create-sveltenative",
-      entry: 'import { start } from "@sveltenative/swiftui/create";',
-    },
-    {
-      folder: "packages/cli",
-      bin: "sveltenative",
-      entry: 'import { run } from "@sveltenative/swiftui/create";',
-    },
-  ])(
-    "ships $folder at the same version, with the $bin command",
-    ({ folder, bin, entry }) => {
-      const { version } = JSON.parse(readFileSync("package.json", "utf8")) as {
-        version: string;
-      };
-      const manifest = JSON.parse(read(folder, "package.json")) as {
-        version: string;
-        bin: Record<string, string>;
-        dependencies: Record<string, string>;
-      };
-      expect(manifest.version).toBe(version);
-      expect(manifest.dependencies).toEqual({
-        "@sveltenative/swiftui": "workspace:^",
-      });
-      expect(manifest.bin).toEqual({ [bin]: "./index.js" });
-      expect(read(folder, "index.js")).toContain(entry);
-    },
-  );
+  it("ships @sveltenative/cli at the same version, with the sveltenative command", () => {
+    const { version } = JSON.parse(readFileSync("package.json", "utf8")) as {
+      version: string;
+    };
+    const manifest = JSON.parse(read("packages/cli", "package.json")) as {
+      version: string;
+      bin: Record<string, string>;
+      dependencies: Record<string, string>;
+    };
+    expect(manifest.version).toBe(version);
+    expect(manifest.dependencies).toEqual({
+      "@sveltenative/swiftui": "workspace:^",
+    });
+    expect(manifest.bin).toEqual({ sveltenative: "./index.js" });
+    expect(read("packages/cli", "index.js")).toContain(
+      'import { run } from "@sveltenative/swiftui/create";',
+    );
+  });
 
   it("asks nothing that a flag answered, or when the terminal isn't interactive", async () => {
     const directory = temporary("quiet");
     const flagged = terminal("");
     await output(async () =>
-      start(
+      run(
         [
+          "create",
           directory,
           "--name",
           "Quiet",
@@ -490,7 +485,7 @@ describe("npm create @sveltenative", () => {
     const piped = terminal("ignored\n");
     const other = temporary("piped");
     await output(async () =>
-      start([other], {
+      run(["create", other], {
         input: piped.input,
         output: piped.output,
         isInteractive: false,

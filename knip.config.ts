@@ -35,7 +35,6 @@ const config: KnipConfig = {
       ],
     },
     "packages/cli": {},
-    "packages/create": {},
     "packages/charts": {},
   },
   ignoreIssues: {

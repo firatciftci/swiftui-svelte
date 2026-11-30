@@ -315,9 +315,7 @@ export function create(
   return { app, displayName, target };
 }
 
-const createUsage = (
-  command: string,
-): string => `Usage: ${command} [folder] [options]
+const createUsage = `Usage: sveltenative create [folder] [options]
 
 Creates a Svelte app with an Xcode project in the folder, my-app by default.
 
@@ -433,12 +431,14 @@ async function ask(
   }
 }
 
-function processTerminal(): {
+type Terminal = {
   input: Readable;
   output: Writable;
   isInteractive: boolean;
   agent?: string;
-} {
+};
+
+function processTerminal(): Terminal {
   return {
     input: process.stdin,
     output: process.stdout,
@@ -447,26 +447,16 @@ function processTerminal(): {
   };
 }
 
-export async function start(
+async function start(
   args: Array<string>,
-  {
-    input,
-    output,
-    isInteractive,
-    agent,
-  }: {
-    input: Readable;
-    output: Writable;
-    isInteractive: boolean;
-    agent?: string;
-  } = processTerminal(),
+  { input, output, isInteractive, agent }: Terminal,
 ): Promise<void> {
   const manager = packageManager(agent);
   await attempt(async () => {
     const options = parseCreate(args);
     if (options.isHelp) {
       output.write(
-        `${createUsage(isInteractive ? "npm create @sveltenative@latest" : "sveltenative create")}\n`,
+        `${createUsage}\n`,
       );
       return;
     }
@@ -561,8 +551,9 @@ async function attempt(work: () => Promise<void> | void): Promise<void> {
 
 export async function run(
   args: Array<string>,
-  output: Writable = process.stdout,
+  terminal: Terminal = processTerminal(),
 ): Promise<void> {
+  const { output } = terminal;
   const [command] = args;
   if (command === "--version" || command === "-v") {
     output.write(`${manifest().version}\n`);
@@ -611,10 +602,5 @@ export async function run(
     process.exitCode = 1;
     return;
   }
-  await start(args.slice(1), {
-    input: process.stdin,
-    output,
-    isInteractive: false,
-    agent: process.env.npm_config_user_agent,
-  });
+  await start(args.slice(1), terminal);
 }

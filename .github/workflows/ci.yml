@@ -334,10 +334,8 @@ jobs:
         run: |
           tarball="$(ls "$PWD"/build/template/sveltenative-swiftui-[0-9]*.tgz)"
           cli="$(ls "$PWD"/build/template/sveltenative-cli-*.tgz)"
-          (cd packages/create && pnpm pack --pack-destination ../../build/template)
-          creator="$(ls "$PWD"/build/template/sveltenative-create-*.tgz)"
           cd build/template
-          npx --yes --package "$tarball" --package "$creator" create-sveltenative sözlük --layout tabs --tests < /dev/null
+          npx --yes --package "$tarball" --package "$cli" sveltenative create sözlük --layout tabs --tests < /dev/null
           npx --yes --package "$tarball" --package "$cli" sveltenative create 2048-game --layout split --tests
           for app in sözlük 2048-game; do
             (cd "$app" && npm pkg set "devDependencies.@sveltenative/swiftui=file:$tarball" "devDependencies.@sveltenative/cli=file:$cli" && npm install --no-audit --no-fund && npm run build && npm run verify)

@@ -184,7 +184,7 @@ Every element is typed in `elements.ts`, rendered in Swift, shown in the example
 ## M7. Developer experience
 
 - [x] An app template, created with `npx sveltenative create`: Vite, Svelte, TypeScript, and an Xcode project with the Swift package and a build phase that bundles the JS for release builds
-- [ ] Publish a `@sveltenative/create` package, so `npm create @sveltenative` runs the same template _(maintainer)_
+- [ ] Publish `@sveltenative/cli`, so `npx @sveltenative/cli create` runs the same template _(maintainer)_
 - [ ] Loading the bundle from the Vite dev server on a physical device over the local network, with live reload _(maintainer)_
 - [x] Vite plugin: production minification, source maps, dev server integration, and clear errors
 - [x] `svelte-check` and ESLint config presets for apps

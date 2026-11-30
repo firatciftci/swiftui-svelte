@@ -5,7 +5,6 @@ export default defineConfig({
   files: [
     "package.json",
     "packages/cli/package.json",
-    "packages/create/package.json",
     "packages/charts/package.json",
     "src/protocol.ts",
     "Sources/SvelteNative/Version.swift",

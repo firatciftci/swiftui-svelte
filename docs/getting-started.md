@@ -3,17 +3,17 @@
 The quickest start is a new app from the template:
 
 ```sh
-npm create @sveltenative@latest my-app
+npx @sveltenative/cli@latest create my-app
 cd my-app
 npm install
 npm run ios
 ```
 
-`npm create` asks for the app's name, its bundle ID, the root layout (a navigation stack, tabs, or a split view), and whether to add Vitest with an example test. To skip the questions, pass the answers as flags after `--`, as in `npm create @sveltenative@latest my-app -- --name "My App" --bundle-id com.example.myapp --layout tabs --tests`. `npx sveltenative create` takes the same flags and asks nothing. The defaults come from the folder name: for a folder named `sözlük`, the home screen shows Sözlük, the Xcode target is `Sozluk`, and the bundle ID is `com.example.sozluk`.
+`create` asks for the app's name, its bundle ID, the root layout (a navigation stack, tabs, or a split view), and whether to add Vitest with an example test. To skip the questions, pass the answers as flags, as in `npx @sveltenative/cli@latest create my-app --name "My App" --bundle-id com.example.myapp --layout tabs --tests`. Outside a terminal, such as in CI, it asks nothing and uses the defaults. The defaults come from the folder name: for a folder named `sözlük`, the home screen shows Sözlük, the Xcode target is `Sozluk`, and the bundle ID is `com.example.sozluk`.
 
 `npm run ios` bundles the JavaScript, builds the Xcode project with its build files under `.sveltenative/ios`, boots a simulator, and installs and launches the app there. It picks the simulator you pass with `--simulator`, by name or UDID, or the one in `SVELTENATIVE_SIM`. Without either, it uses an iPhone simulator that's already running, or else the first iPhone on the newest iOS runtime. To open a screen at launch, pass its route: `npm run ios -- --route /todos/2`. To work in Xcode instead, open `ios/MyApp.xcodeproj`.
 
-`npm create` uses the package manager that runs it, so `pnpm create @sveltenative my-app`, `yarn create @sveltenative my-app`, and `bun create @sveltenative my-app` make an app whose next steps, README, and CI workflow use pnpm, Yarn, or Bun.
+The new app uses the package manager that ran `create`. So running `pnpm dlx @sveltenative/cli create my-app`, `yarn dlx @sveltenative/cli create my-app`, and `bunx @sveltenative/cli create my-app` gives an app whose next steps, README, and CI workflow use pnpm, Yarn, or Bun.
 
 The template has a Svelte app with TypeScript, ESLint, and the presets below, an Xcode project that depends on the Swift package, a README, and a GitHub Actions workflow. `npm run verify` type-checks and lints the app and runs its tests, and the workflow runs it along with an Xcode build of the app. A build phase in the Xcode project bundles the JavaScript for Release builds, and for any build that doesn't have a bundle yet. The phase finds Node.js on your login shell's `PATH`, or under Volta, vite-plus, fnm, mise, asdf, nvm, or Homebrew, and builds with the package manager whose lockfile it finds. Run `npm run dev` while you work, and the app in the simulator reloads each time you save. Run `npm run serve` before you build for a device, and the Debug app on the device loads from the dev server. [Testing](testing.md) covers the tests.
 
