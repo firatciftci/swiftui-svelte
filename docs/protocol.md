@@ -661,6 +661,16 @@ In development builds, the bundle also sends its own warnings, such as an attrib
 
 In development builds, every element also has a `data-loc` attribute that holds its source location in the same form, so a host can name the location in its own warnings. A host must not treat `data-loc` as an attribute that changes how the element looks or behaves.
 
+### 8.9 Text decoding
+
+The bundle decodes UTF-8, UTF-16LE, and windows-1252 itself. For any other label, `TextDecoder` calls `__nativeTextDecoder(label, isFatal)` when the host defines it. Without it, other labels throw a `RangeError`.
+
+- `label` is trimmed of ASCII whitespace and lowercased.
+- The host returns `null` for a label it doesn't support or a label of the replacement encoding, and the constructor throws a `RangeError`.
+- Otherwise it returns `{ encoding, decode(bytes, isStream) }`. `encoding` is the standard's name for the encoding, in lowercase. `decode` takes a `Uint8Array` and returns a string, or `null` for invalid bytes when `isFatal` is `true`. The bundle throws a `TypeError` for `null`.
+- When `isStream` is `true`, the decoder keeps a trailing incomplete sequence for the next call. When it is `false`, an incomplete sequence is an error and the decoder resets. The decoder also resets after it returns `null`.
+- Decoding must follow the standard's algorithms and indexes. The decoder returns a UTF-16BE byte order mark, and the bundle strips it.
+
 ## 9. Element vocabulary
 
 ### 9.1 Where the vocabulary is defined

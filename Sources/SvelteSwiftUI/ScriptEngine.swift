@@ -367,6 +367,21 @@ actor ScriptEngine {
                 return JSValue(nullIn: context)
             }
         }
+        let textDecoder: @convention(block) (String, Bool) -> JSValue = { label, isFatal in
+            let context = JSContext.current()
+            guard let context, let decoder = NativeTextDecoder(label: label, isFatal: isFatal),
+                let object = JSValue(newObjectIn: context)
+            else { return JSValue(nullIn: context) }
+            let decode: @convention(block) (JSValue, Bool) -> JSValue = { bytes, isStream in
+                let text =
+                    bytes.withBytes { decoder.decode(UnsafeRawBufferPointer($0), isStream: isStream) }
+                    ?? decoder.decode(UnsafeRawBufferPointer(start: nil, count: 0), isStream: isStream)
+                return text.map { JSValue(object: $0, in: bytes.context) } ?? JSValue(nullIn: bytes.context)
+            }
+            object.setValue(decoder.encoding, forProperty: "encoding")
+            object.setValue(decode, forProperty: "decode")
+            return object
+        }
         let globals: [String: Any] = [
             "__nativeFetch": fetch,
             "__nativeFetchCancel": cancelFetch,
@@ -376,6 +391,7 @@ actor ScriptEngine {
             "__nativeWebSocketClose": closeSocket,
             "__nativeRandomFill": randomFill,
             "__nativeDigest": digest,
+            "__nativeTextDecoder": textDecoder,
         ]
         for (name, value) in globals { context.globalObject.setValue(value, forProperty: name) }
     }

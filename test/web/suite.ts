@@ -8,6 +8,7 @@ import {
   rejects,
   throws,
 } from "./assert.ts";
+import encodingData from "./wpt/encodings.json" with { type: "json" };
 import setterData from "./wpt/setters_tests.json" with { type: "json" };
 import urlData from "./wpt/urltestdata.json" with { type: "json" };
 
@@ -339,6 +340,133 @@ test("TextDecoder supports UTF-16LE and Latin-1 labels", (web) => {
   equal(latin.decode(new Uint8Array([0x63, 0x61, 0x66, 0xe9, 0x80])), "café€");
   equal(new web.TextDecoder(" UTF8 ").encoding, "utf-8");
   throws(() => new web.TextDecoder("klingon"), "RangeError");
+});
+
+test("TextDecoder recognizes every WHATWG encoding label", (web) => {
+  for (const { encodings } of encodingData) {
+    for (const { name, labels } of encodings) {
+      for (const label of labels) {
+        if (name === "replacement") {
+          throws(() => new web.TextDecoder(label), "RangeError");
+          continue;
+        }
+        equal(new web.TextDecoder(label).encoding, name.toLowerCase());
+        equal(
+          new web.TextDecoder(`\t ${label.toUpperCase()}\n`).encoding,
+          name.toLowerCase(),
+        );
+      }
+    }
+  }
+});
+
+test("TextDecoder decodes legacy encodings", (web) => {
+  const decode = (label: string, bytes: Array<number>): string =>
+    new web.TextDecoder(label).decode(new Uint8Array(bytes));
+  const turkish = [
+    0xde, 0x69, 0xfe, 0x6c, 0x69, 0x27, 0x64, 0x65, 0x20, 0xe7, 0x61, 0xf0,
+    0x72, 0xfd, 0x3a, 0x20, 0xdd, 0xf0, 0x6e, 0x65, 0x2c, 0x20, 0xfd, 0x68,
+    0x6c, 0x61, 0x6d, 0x75, 0x72, 0x2c, 0x20, 0xf6, 0xf0, 0xfc, 0x6e,
+  ];
+  for (const label of ["windows-1254", "iso-8859-9", "latin5"]) {
+    equal(decode(label, turkish), "Şişli'de çağrı: İğne, ıhlamur, öğün");
+  }
+  equal(decode("iso-8859-9", [0x80, 0x81]), "€\u{81}");
+  equal(decode("windows-1253", [0x41, 0xaa, 0xe1]), "A\u{FFFD}α");
+  equal(
+    decode("koi8-u", [0xf5, 0xcb, 0xd2, 0xc1, 0xa7, 0xce, 0xc1]),
+    "Україна",
+  );
+  equal(decode("ibm866", [0x8f, 0xe0, 0xa8, 0xa2, 0xa5, 0xe2]), "Привет");
+  equal(decode("x-mac-cyrillic", [0x80, 0xff]), "А€");
+  equal(decode("x-user-defined", [0x41, 0x80, 0xff]), "A\u{F780}\u{F7FF}");
+  equal(
+    decode("shift_jis", [0x93, 0xfa, 0x96, 0x7b, 0x8c, 0xea, 0xb6, 0xc5]),
+    "日本語ｶﾅ",
+  );
+  equal(
+    decode(
+      "euc-jp",
+      [
+        0xc6, 0xfc, 0xcb, 0xdc, 0xb8, 0xec, 0x8e, 0xb6, 0x8e, 0xc5, 0x8f, 0xb0,
+        0xa1,
+      ],
+    ),
+    "日本語ｶﾅ丂",
+  );
+  equal(
+    decode(
+      "iso-2022-jp",
+      [0x1b, 0x24, 0x42, 0x46, 0x7c, 0x4b, 0x5c, 0x1b, 0x28, 0x42, 0x61],
+    ),
+    "日本a",
+  );
+  equal(decode("gbk", [0xd6, 0xd0, 0xce, 0xc4, 0x80, 0xff]), "中文€\u{FFFD}");
+  equal(
+    decode("gb18030", [0x94, 0x39, 0xfc, 0x36, 0x81, 0x30, 0x84, 0x36]),
+    "😀¥",
+  );
+  equal(decode("big5", [0xa4, 0xa4, 0xa4, 0xe5, 0xa1, 0x45]), "中文‧");
+  equal(decode("euc-kr", [0xc7, 0xd1, 0xb1, 0xb9, 0xbe, 0xee]), "한국어");
+  equal(
+    decode("utf-16be", [0xfe, 0xff, 0x00, 0x48, 0xd8, 0x3d, 0xde, 0x00]),
+    "H😀",
+  );
+  equal(
+    new web.TextDecoder("utf-16be", { ignoreBOM: true }).decode(
+      new Uint8Array([0xfe, 0xff, 0x00, 0x48]),
+    ),
+    "\u{FEFF}H",
+  );
+  equal(decode("shift_jis", [0x81, 0x39]), "\u{FFFD}9");
+  equal(decode("iso-2022-jp", [0x1b, 0x24, 0x42, 0x46]), "\u{FFFD}");
+});
+
+test("TextDecoder streams legacy encodings and throws when fatal", (web) => {
+  const japanese = new web.TextDecoder("shift_jis");
+  deep(
+    [
+      japanese.decode(new Uint8Array([0x93]), { stream: true }),
+      japanese.decode(new Uint8Array([0xfa, 0x96]), { stream: true }),
+      japanese.decode(new Uint8Array([0x7b])),
+    ],
+    ["", "日", "本"],
+  );
+  equal(japanese.decode(new Uint8Array([0x93])), "\u{FFFD}");
+  equal(japanese.decode(new Uint8Array([0x41])), "A");
+  const chinese = new web.TextDecoder("gb18030");
+  deep(
+    [
+      chinese.decode(new Uint8Array([0x94, 0x39]), { stream: true }),
+      chinese.decode(new Uint8Array([0xfc]), { stream: true }),
+      chinese.decode(new Uint8Array([0x36])),
+    ],
+    ["", "", "😀"],
+  );
+  const shifts = new web.TextDecoder("iso-2022-jp");
+  equal(
+    shifts.decode(new Uint8Array([0x1b, 0x24]), { stream: true }) +
+      shifts.decode(new Uint8Array([0x42, 0x46, 0x7c]), { stream: true }) +
+      shifts.decode(new Uint8Array([0x1b, 0x28, 0x42, 0x61])),
+    "日a",
+  );
+  for (const [label, bytes] of [
+    ["shift_jis", [0x81]],
+    ["windows-1253", [0xaa]],
+    ["euc-kr", [0xc7, 0x20]],
+    ["utf-16be", [0xd8, 0x3d]],
+  ] as const) {
+    throws(
+      () =>
+        new web.TextDecoder(label, { fatal: true }).decode(
+          new Uint8Array(bytes),
+        ),
+      "TypeError",
+    );
+  }
+  const strict = new web.TextDecoder("big5", { fatal: true });
+  throws(() => strict.decode(new Uint8Array([0xa4])), "TypeError");
+  equal(strict.decode(new Uint8Array([0xa4, 0xa4])), "中");
 });
 
 test("atob and btoa round trip and reject bad input", (web) => {
@@ -1773,6 +1901,14 @@ test("TextDecoderStream and TextEncoderStream handle split characters", async (w
     await readText(decoder.readable, web),
     `h${String.fromCodePoint(0x1_f6_00)}${String.fromCharCode(0xff_fd)}`,
   );
+  const japanese = new web.TextDecoderStream("sjis");
+  equal(japanese.encoding, "shift_jis");
+  const japaneseWriter = japanese.writable.getWriter();
+  void japaneseWriter.write(new Uint8Array([0x93]));
+  void japaneseWriter.write(new Uint8Array([0xfa, 0x96]));
+  void japaneseWriter.write(new Uint8Array([0x7b, 0x8c]));
+  void japaneseWriter.close();
+  equal(await readText(japanese.readable, web), "日本\u{FFFD}");
   const strict = new web.TextDecoderStream();
   const strictWriter: WritableStreamDefaultWriter<unknown> =
     strict.writable.getWriter();

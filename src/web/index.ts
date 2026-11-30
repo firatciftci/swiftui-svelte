@@ -8,6 +8,7 @@ import {
   btoaShim,
   TextDecoderShim,
   TextEncoderShim,
+  useNativeDecoders,
 } from "./encoding.ts";
 import {
   createNavigator,
@@ -94,6 +95,8 @@ export function installWebAPIs(): void {
   define("AbortController", () => AbortControllerShim);
   define("AbortSignal", () => AbortSignalShim);
   define("TextEncoder", () => TextEncoderShim);
+  if (typeof __nativeTextDecoder === "function")
+    useNativeDecoders(__nativeTextDecoder);
   define("TextDecoder", () => TextDecoderShim);
   define("atob", () => atobShim);
   define("btoa", () => btoaShim);

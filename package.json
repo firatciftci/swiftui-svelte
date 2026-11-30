@@ -150,6 +150,7 @@
     "release": "bumpp",
     "fixtures": "vite build --config vite.fixtures.config.ts && vite build --config vite.fixtures.config.ts --mode web",
     "elements": "node scripts/elements.ts && oxfmt src/known.ts",
+    "encodings": "node scripts/encodings.ts && oxfmt test/web/wpt/encodings.json && xcrun swift-format format --in-place Sources/SvelteSwiftUI/TextEncodingNames.swift",
     "template": "xcodegen generate --spec template/ios/project.yml",
     "docs": "node scripts/docs.ts && oxfmt docs/reference.md"
   },

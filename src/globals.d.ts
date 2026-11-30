@@ -96,6 +96,13 @@ declare function __nativeFetch(
 ): void;
 declare function __nativeFetchCancel(id: number): void;
 declare function __nativeFetchPause(id: number, isPaused: boolean): void;
+declare function __nativeTextDecoder(
+  label: string,
+  isFatal: boolean,
+): {
+  encoding: string;
+  decode: (bytes: Uint8Array, isStream: boolean) => string | null;
+} | null;
 declare function __nativeWebSocketOpen(
   id: number,
   url: string,

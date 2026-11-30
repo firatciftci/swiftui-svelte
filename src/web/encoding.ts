@@ -133,20 +133,40 @@ const windows1252 = [
   0x1_53, 0x9d, 0x1_7e, 0x1_78,
 ];
 
+type NativeDecoder = {
+  encoding: string;
+  decode: (bytes: Uint8Array, isStream: boolean) => string | null;
+};
+
+const native: {
+  open?: (label: string, isFatal: boolean) => NativeDecoder | null;
+} = {};
+
+export function useNativeDecoders(
+  open: (label: string, isFatal: boolean) => NativeDecoder | null,
+): void {
+  native.open = open;
+}
+
 export class TextDecoderShim {
   #pending: Array<number> = [];
   #started = false;
-  readonly encoding: "utf-8" | "utf-16le" | "windows-1252";
+  #native: NativeDecoder | null = null;
+  readonly encoding: string;
   readonly fatal: boolean;
   readonly ignoreBOM: boolean;
 
   constructor(label = "utf-8", options: TextDecoderOptions = {}) {
-    const encoding = labels.get(label.trim().toLowerCase());
+    const name = label.trim().toLowerCase();
+    this.fatal = Boolean(options.fatal);
+    this.ignoreBOM = Boolean(options.ignoreBOM);
+    this.#native = labels.has(name)
+      ? null
+      : (native.open?.(name, this.fatal) ?? null);
+    const encoding = labels.get(name) ?? this.#native?.encoding;
     if (encoding == null)
       throw new RangeError(`The "${label}" encoding is not supported`);
     this.encoding = encoding;
-    this.fatal = Boolean(options.fatal);
-    this.ignoreBOM = Boolean(options.ignoreBOM);
   }
 
   #invalid(): string {
@@ -285,14 +305,16 @@ export class TextDecoderShim {
     }
     const isStream = Boolean(options.stream);
     let text = "";
-    if (this.encoding === "utf-8") text = this.#utf8(bytes, isStream);
+    if (this.#native != null)
+      text = this.#native.decode(bytes, isStream) ?? this.#invalid();
+    else if (this.encoding === "utf-8") text = this.#utf8(bytes, isStream);
     else if (this.encoding === "utf-16le") text = this.#utf16(bytes, isStream);
     else text = this.#windows1252(bytes);
     if (!this.#started && text.length > 0) {
       this.#started = true;
       if (
         !this.ignoreBOM &&
-        this.encoding !== "windows-1252" &&
+        this.encoding.startsWith("utf-") &&
         text.charCodeAt(0) === 0xfe_ff
       ) {
         text = text.slice(1);

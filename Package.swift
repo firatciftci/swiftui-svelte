@@ -11,7 +11,7 @@ let package = Package(
     targets: [
         .target(
             name: "SvelteSwiftUI",
-            resources: [.copy("PrivacyInfo.xcprivacy")],
+            resources: [.copy("PrivacyInfo.xcprivacy"), .copy("TextEncodings.bin")],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
         .target(
