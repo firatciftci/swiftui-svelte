@@ -142,19 +142,31 @@ const socketBridge: NativeWebSocketBridge = {
     socket.addEventListener("open", () => handlers.open(socket.protocol));
     socket.addEventListener(
       "message",
-      (event: MessageEvent<string | ArrayBuffer>) =>
-        handlers.message(
+      (event: MessageEvent<string | ArrayBuffer>) => {
+        const data =
           typeof event.data === "string"
             ? event.data
-            : new Uint8Array(event.data),
-        ),
+            : new Uint8Array(event.data);
+        const size =
+          typeof data === "string"
+            ? new TextEncoder().encode(data).byteLength
+            : data.byteLength;
+        if (size <= 16 * 1024 * 1024) {
+          handlers.message(data);
+          return;
+        }
+        sockets.delete(id);
+        socket.close();
+        handlers.error("A message is larger than 16 MiB");
+        handlers.close(1009, "", false);
+      },
     );
-    socket.addEventListener("error", () =>
-      handlers.error("The connection failed"),
-    );
+    socket.addEventListener("error", () => {
+      if (sockets.has(id)) handlers.error("The connection failed");
+    });
     socket.addEventListener("close", (event) => {
-      sockets.delete(id);
-      handlers.close(event.code, event.reason, event.wasClean);
+      if (sockets.delete(id))
+        handlers.close(event.code, event.reason, event.wasClean);
     });
   },
   send(id, data) {

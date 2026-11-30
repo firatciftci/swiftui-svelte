@@ -143,6 +143,7 @@ nonisolated final class NetworkClient {
             return
         }
         let task = currentSession.webSocketTask(with: url, protocols: list)
+        task.maximumMessageSize = 16 * 1024 * 1024
         sockets[id] = Socket(task: task, handlers: handlers)
         socketIDs[task.taskIdentifier] = id
         task.resume()
@@ -268,8 +269,10 @@ nonisolated final class NetworkClient {
         sockets[id] = nil
         guard !socket.isClosed else { return }
         socket.isClosed = true
-        socket.handlers.invokeMethod("error", withArguments: [error?.localizedDescription ?? "The connection closed"])
-        socket.handlers.invokeMethod("close", withArguments: [1006, "", false])
+        let isTooBig = (error as? POSIXError)?.code == .EMSGSIZE
+        let message = isTooBig ? "A message is larger than 16 MiB" : error?.localizedDescription ?? "The connection closed"
+        socket.handlers.invokeMethod("error", withArguments: [message])
+        socket.handlers.invokeMethod("close", withArguments: [isTooBig ? 1009 : 1006, "", false])
     }
 
     func didOpen(task: URLSessionWebSocketTask, protocol name: String?) {

@@ -291,7 +291,10 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
             guard isFinal else { return }
             let data = message
             message = Data()
-            if messageOpcode == 0x1, (String(bytes: data, encoding: .utf8) ?? "") == "close" {
+            let text = messageOpcode == 0x1 ? String(bytes: data, encoding: .utf8) ?? "" : ""
+            if text.hasPrefix("big "), let count = Int(text.dropFirst(4)) {
+                send(opcode: 0x1, payload: Data(repeating: 0x61, count: count))
+            } else if text == "close" {
                 isClosing = true
                 var close = Data([0x0F, 0xA0])
                 close.append(Data("bye".utf8))

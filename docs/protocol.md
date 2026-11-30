@@ -611,6 +611,8 @@ __nativeWebSocketClose(id, code, reason)
 
 The host must call `open` once the socket is connected, with the negotiated subprotocol or an empty string. It must call `message` for each received frame, `sent` after each send completes, and `close` once when the socket closes, with `wasClean` set as the WebSocket specification defines. A failed connection is reported through `error` and then `close` with code `1006`.
 
+The host must accept incoming messages of up to 16 MiB. When a message is larger than the host's limit, the host must close the socket with status `1009` on the wire, and then call `error` and `close` with code `1009` and `wasClean` set to `false`.
+
 The host must not deliver `message` events after `close`. Send calls on a socket that is not open must be ignored.
 
 ### 8.4 EventSource

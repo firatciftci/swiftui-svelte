@@ -162,7 +162,10 @@ export async function startServer(): Promise<{
   });
   sockets_.on("connection", (socket) => {
     socket.on("message", (data, isBinary) => {
-      if (!isBinary && data.toString() === "close") socket.close(4000, "bye");
+      const text = isBinary ? "" : data.toString();
+      if (text.startsWith("big "))
+        socket.send("a".repeat(Number(text.slice(4))));
+      else if (text === "close") socket.close(4000, "bye");
       else socket.send(data, { binary: isBinary });
     });
   });

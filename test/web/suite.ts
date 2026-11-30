@@ -1096,6 +1096,33 @@ test("WebSocket validates URLs, protocols, sends, and close codes", async (web, 
   equal(event.code, 4001);
 });
 
+test("WebSocket receives messages larger than 1 MiB", async (web, server) => {
+  const socket = await open(web, `${server.ws}/ws`);
+  const reply = next(socket);
+  socket.send(`big ${String(4 * 1024 * 1024)}`);
+  const message = await reply;
+  equal((message.data as string).length, 4 * 1024 * 1024);
+  const done = closed(socket);
+  socket.close();
+  await done;
+});
+
+hostTest(
+  "WebSocket closes with 1009 when a message is larger than 16 MiB",
+  async (web, server) => {
+    const socket = await open(web, `${server.ws}/ws`);
+    let isErrored = false;
+    socket.addEventListener("error", () => (isErrored = true));
+    const done = closed(socket);
+    socket.send(`big ${String(16 * 1024 * 1024 + 1)}`);
+    const event = await done;
+    equal(isErrored, true);
+    equal(event.code, 1009);
+    equal(event.wasClean, false);
+    equal(socket.readyState, web.WebSocket.CLOSED);
+  },
+);
+
 test("WebSocket fires error and close when the connection fails", async (web, server) => {
   const socket = new web.WebSocket(server.ws.replace(/:\d+$/, ":1"));
   let isErrored = false;
