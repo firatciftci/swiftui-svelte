@@ -370,6 +370,17 @@ describe("router", () => {
     expect(text("item")).not.toBe(before);
   });
 
+  it("titles a sheet with the page that replaced the one it showed", async () => {
+    await goto("/about");
+    await tick();
+    expect(titles().at(-1)).toBe("About");
+    await goto("/help");
+    await tick();
+    expect(text("help")).toBe("Help");
+    expect(titles().at(-1)).toBe("Help");
+    expect(history.entries.at(-1)?.title).toBe("Help");
+  });
+
   it("reruns loads that fetched an invalidated URL", async () => {
     const fetched: Array<string> = [];
     vi.stubGlobal("fetch", async (input: string | URL | Request) => {
