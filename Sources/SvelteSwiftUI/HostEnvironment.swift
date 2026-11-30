@@ -74,6 +74,7 @@ struct EnvironmentSnapshot: Equatable {
     var safeAreaInsets = EdgeInsets()
     var keyboardHeight = 0.0
     var reservedRegions: Array<ReservedArea> = []
+    var hinge: Hinge?
     var viewportWidth: CGFloat = 0
     var viewportHeight: CGFloat = 0
     var pixelRatio: CGFloat = 1
@@ -114,6 +115,7 @@ struct EnvironmentSnapshot: Equatable {
             ],
             "keyboardHeight": .number(Self.points(keyboardHeight)),
             "reservedRegions": ReservedArea.json(reservedRegions),
+            "hinge": hinge?.json ?? .null,
             "viewportWidth": .number(Self.points(viewportWidth)),
             "viewportHeight": .number(Self.points(viewportHeight)),
             "pixelRatio": JSONValue(pixelRatio),

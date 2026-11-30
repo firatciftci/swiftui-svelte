@@ -48,6 +48,7 @@
   "locale": "Locale",
   "layout_direction": "Layout direction",
   "width": "Width",
+  "hinge": "Hinge",
   "safe_area": "Safe area",
   "safe_area_value": "{top} pt top, {bottom} pt bottom",
   "form_size": "Form size",

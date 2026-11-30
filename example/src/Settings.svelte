@@ -125,6 +125,12 @@
         {@render row(m.locale(), env.locale)}
         {@render row(m.layout_direction(), env.layoutDirection)}
         {@render row(m.width(), env.horizontalSizeClass ?? "")}
+        {#if env.hinge != null}
+          {@render row(
+            m.hinge(),
+            `${env.hinge.status} ${Math.round(env.hinge.angle)}°`,
+          )}
+        {/if}
         {@render row(
           m.safe_area(),
           m.safe_area_value({

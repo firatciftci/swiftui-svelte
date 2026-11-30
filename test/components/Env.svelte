@@ -20,6 +20,11 @@
   <txt testid="regions"
     >{env.reservedRegions.map((region) => region.kind).join(",")}</txt
   >
+  <txt testid="hinge"
+    >{env.hinge == null
+      ? "none"
+      : `${env.hinge.status} ${env.hinge.angle}`}</txt
+  >
   {#if env.horizontalSizeClass === "regular"}
     <txt testid="wide">wide</txt>
   {/if}

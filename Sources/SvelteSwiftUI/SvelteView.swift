@@ -106,6 +106,7 @@ private struct MountedView: View {
     @State private var keyboardHeight = 0.0
     @State private var viewportSize = CGSize.zero
     @State private var reservedRegions: Array<ReservedArea> = []
+    @State private var hinge: Hinge?
     @State private var systemScheme = ColorScheme.light
     @State private var isOverdue = false
     @State private var actionBox = ActionBox()
@@ -205,6 +206,9 @@ private struct MountedView: View {
                 .onGeometryChange(for: Array<ReservedArea>.self, of: ReservedArea.read) { reservedRegions = $0 }
                 .ignoresSafeArea()
             SystemColorSchemeObserver(appearance: runtime.appearance) { systemScheme = $0 }
+            #if os(iOS)
+                HingeObserver { hinge = $0 }
+            #endif
         }
         #if os(iOS)
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) {
@@ -282,6 +286,7 @@ private struct MountedView: View {
             keyboardHeight: keyboardHeight
         )
         snapshot.reservedRegions = reservedRegions.map { $0.moved(by: safeAreaInsets) }
+        snapshot.hinge = hinge
         snapshot.viewportWidth = viewportSize.width
         snapshot.viewportHeight = viewportSize.height
         snapshot.pixelRatio = displayScale

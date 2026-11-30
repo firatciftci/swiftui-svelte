@@ -108,6 +108,17 @@ describe("swiftui-svelte/env", () => {
     expect(env.reservedRegions[0]?.y).toBe(465);
   });
 
+  it("reports how far an iPhone Duo is open", async () => {
+    await host({});
+    expect(text("hinge")).toBe("none");
+    expect(env.hinge).toBeNull();
+    await host({ hinge: { status: "partiallyOpen", angle: 92.5 } });
+    expect(text("hinge")).toBe("partiallyOpen 92.5");
+    await host({ hinge: { status: "fullyOpen", angle: 180 } });
+    expect(env.hinge?.status).toBe("fullyOpen");
+    expect(text("hinge")).toBe("fullyOpen 180");
+  });
+
   it("reads the current value outside components", async () => {
     await host({ locale: "ar-EG", layoutDirection: "rightToLeft" });
     expect(env.locale).toBe("ar-EG");

@@ -50,6 +50,7 @@
   "locale": "اللغة والمنطقة",
   "layout_direction": "اتجاه التخطيط",
   "width": "العرض",
+  "hinge": "المفصل",
   "safe_area": "المنطقة الآمنة",
   "safe_area_value": "{top} نقطة في الأعلى، {bottom} نقطة في الأسفل",
   "form_size": "حجم النموذج",

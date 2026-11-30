@@ -25,6 +25,14 @@ export type ReservedRegion = Readonly<{
   }>;
 }>;
 
+/** How far a foldable iPhone, such as the iPhone Duo, is open. */
+export type Hinge = Readonly<{
+  /** `closed`, `partiallyOpen`, `fullyOpen` when it's open as far as it goes, or `unknown`. */
+  status: "closed" | "partiallyOpen" | "fullyOpen" | "unknown";
+  /** The hinge's angle in degrees. The system decides how often and how precisely it updates, so use `status` unless you need the exact angle. */
+  angle: number;
+}>;
+
 export type HostEnvironment = {
   colorScheme: "light" | "dark";
   systemColorScheme: "light" | "dark";
@@ -73,6 +81,8 @@ export type HostEnvironment = {
   keyboardHeight: number;
   /** The reserved regions that overlap the root view, such as an iPhone Duo's fold or the Dynamic Island, with frames in points from the view's top leading corner. Empty before iOS 27.1. @platform ios */
   reservedRegions: ReadonlyArray<ReservedRegion>;
+  /** How far a foldable iPhone is open, or `null` on a device without a hinge and before iOS 27.1. @platform ios */
+  hinge: Hinge | null;
   viewportWidth: number;
   viewportHeight: number;
   pixelRatio: number;
@@ -108,6 +118,7 @@ export const environment: HostEnvironment = {
   safeAreaInsets: { top: 0, leading: 0, bottom: 0, trailing: 0 },
   keyboardHeight: 0,
   reservedRegions: [],
+  hinge: null,
   viewportWidth: 0,
   viewportHeight: 0,
   pixelRatio: 1,

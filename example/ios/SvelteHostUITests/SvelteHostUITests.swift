@@ -11,7 +11,8 @@ final class SvelteHostUITests: XCTestCase {
 
     func tab(_ title: String) {
         guard UIDevice.current.userInterfaceIdiom == .pad else {
-            app.tabBars.buttons[title].tap()
+            let bar = app.tabBars.buttons[title]
+            (bar.exists ? bar : app.buttons[title].firstMatch).tap()
             return
         }
         let cell = app.cells.containing(.staticText, identifier: title).firstMatch

@@ -26,6 +26,7 @@ function read<K extends Key>(key: K): HostEnvironment[K] {
 
 export type {
   HostEnvironment as Environment,
+  Hinge,
   ReservedRegion,
 } from "./web/environment.ts";
 
@@ -98,6 +99,9 @@ export const env: Readonly<HostEnvironment> = {
   },
   get reservedRegions() {
     return read("reservedRegions");
+  },
+  get hinge() {
+    return read("hinge");
   },
   get viewportWidth() {
     return read("viewportWidth");
