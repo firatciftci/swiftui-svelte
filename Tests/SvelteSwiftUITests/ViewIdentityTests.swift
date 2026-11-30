@@ -195,11 +195,14 @@
             #expect(Set(plain).count > 1)
             #expect(plain.count == declared.count)
             var differing = 0
+            var bounds = CGRect.null
             for pixel in stride(from: 0, to: min(plain.count, declared.count), by: 4)
             where (0..<4).contains(where: { abs(Int(plain[pixel + $0]) - Int(declared[pixel + $0])) > 8 }) {
                 differing += 1
+                let index = pixel / 4
+                bounds = bounds.union(CGRect(x: index % 640, y: index / 640, width: 1, height: 1))
             }
-            #expect(differing < plain.count / 4 / 1000, "\(differing) pixels differ")
+            #expect(differing < plain.count / 4 / 1000, "\(differing) pixels differ, within \(bounds) at 2x")
         }
 
         @Test func coversEveryModifierAttribute() {
