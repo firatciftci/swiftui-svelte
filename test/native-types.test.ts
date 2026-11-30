@@ -71,7 +71,7 @@ struct Blank: Decodable {}
 
 let components = [
     NativeComponent("blankview", of: Blank.self) { _, _ in EmptyView() },
-    NativeComponent("pinview", of: Pin.self, events: [Event("move", of: Pin.self), Event("tap")]) { _, pin in
+    NativeComponent("pinview", of: Pin.self, events: [Event("move", of: Pin.self), Event("tap"), Event("titlechange", of: String.self)]) { _, pin in
         Text(pin.label ?? "")
     },
     NativeComponent("plainview", attributes: ["color"]) { _ in EmptyView() },
@@ -126,6 +126,7 @@ void [width, title, bytes, page];
 const pin: SvelteHTMLElements["pinview"] = {
   latitude: 1,
   title: "Home",
+  "bind:title": "Work",
   padding: 8,
   onmove: (moved) => void moved.latitude.toFixed(),
   ontap: () => {},
@@ -216,7 +217,7 @@ describe("native module types from Swift", () => {
     );
     expect(code).toContain("cleared: void;");
     expect(code).toContain(
-      "pinview: NativeElement<NativeTypes.Pin, { move: NativeTypes.Pin; tap: void }>;",
+      "pinview: NativeElement<NativeTypes.Pin, { move: NativeTypes.Pin; tap: void; titlechange: string }>;",
     );
     expect(code).toContain(
       "type Pin = { latitude: number; title?: string | null };",
@@ -255,8 +256,20 @@ describe("native module types from Swift", () => {
       "lat: number; title?",
     );
     expect(check({ "native.d.ts": renamed, "usage.ts": usage })).toEqual([
-      "27: Object literal may only specify known properties, and 'latitude' does not exist in type 'NativeElement<Pin, { move: Pin; tap: void; }>'.",
-      "30: Property 'latitude' does not exist on type 'Pin'.",
+      "27: Object literal may only specify known properties, and 'latitude' does not exist in type 'NativeElement<Pin, { move: Pin; tap: void; titlechange: string; }>'.",
+      "31: Property 'latitude' does not exist on type 'Pin'.",
+    ]);
+  });
+
+  it("types bind: for each attribute whose change event the component declares", () => {
+    const { code } = generate();
+    const mistyped = usage.replace('"bind:title": "Work"', '"bind:title": 4');
+    expect(check({ "native.d.ts": code, "usage.ts": mistyped })).toEqual([
+      "29: Type 'number' is not assignable to type 'string'.",
+    ]);
+    const unbindable = usage.replace('"bind:title"', '"bind:latitude"');
+    expect(check({ "native.d.ts": code, "usage.ts": unbindable })).toEqual([
+      `29: Object literal may only specify known properties, and '"bind:latitude"' does not exist in type 'NativeElement<Pin, { move: Pin; tap: void; titlechange: string; }>'.`,
     ]);
   });
 

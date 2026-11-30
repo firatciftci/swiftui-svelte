@@ -17,6 +17,7 @@ import {
   checkFont,
   checkValue,
   isMarkup,
+  isNative,
   warnOnce,
 } from "./dev.ts";
 import { bindings, sharedBindings } from "./known.ts";
@@ -651,7 +652,7 @@ function listen(
   if (element.listeners == null) element.listeners = [type, handler];
   else if (isBinding) element.listeners.unshift(type, handler);
   else element.listeners.push(type, handler);
-  if (isFirst && observedEvents.has(type)) updateListens(element);
+  if (isFirst && isObserved(element, type)) updateListens(element);
 }
 
 function unlisten(element: ElementNode, type: string, handler: Handler): void {
@@ -659,7 +660,7 @@ function unlisten(element: ElementNode, type: string, handler: Handler): void {
   if (index === -1 || element.listeners == null) return;
   if (element.listeners.length === 2) element.listeners = null;
   else element.listeners.splice(index, 2);
-  if (observedEvents.has(type) && listenerIndex(element, type) === -1)
+  if (isObserved(element, type) && listenerIndex(element, type) === -1)
     updateListens(element);
 }
 
@@ -670,7 +671,9 @@ export function bind(
   return (element) => {
     if (!isElement(element)) return () => {};
     const events =
-      bindings[element.name]?.[attribute] ?? sharedBindings[attribute] ?? {};
+      bindings[element.name]?.[attribute] ??
+      sharedBindings[attribute] ??
+      (isNative(element.name) ? { [`${attribute}change`]: null } : {});
     const handlers: Array<[string, Handler]> = [];
     for (const [type, constant] of Object.entries(events)) {
       const handler: Handler = (payload) => {
@@ -699,12 +702,23 @@ function deleteOwnAttribute(element: ElementNode, name: string): void {
     Reflect.deleteProperty(element.attributes, name);
 }
 
+function isObserved(element: ElementNode, type: string): boolean {
+  return observedEvents.has(type) || isNative(element.name);
+}
+
 function updateListens(element: ElementNode): void {
-  const types: Array<string> = [];
-  for (const type of observedEvents) {
-    if (listenerIndex(element, type) !== -1) types.push(type);
+  const types = new Set<string>();
+  const listeners = element.listeners ?? [];
+  for (const entry of listeners) {
+    if (typeof entry === "string" && isObserved(element, entry))
+      types.add(entry);
   }
-  if (types.length > 0) setOwnAttribute(element, "listens", types);
+  if (types.size > 0)
+    setOwnAttribute(
+      element,
+      "listens",
+      [...types].toSorted((a, b) => a.localeCompare(b)),
+    );
   else deleteOwnAttribute(element, "listens");
   changeAttribute(element, "listens");
 }

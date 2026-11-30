@@ -107,6 +107,16 @@ describe("bind: on elements", () => {
     expect(state().price).toBeNull();
   });
 
+  it("bind an attribute of a native component to its change event", async () => {
+    const chart = byTestId("chart");
+    expect(chart?.attributes.get("listens")).toEqual(["xselectionchange"]);
+    await update(() => edit(chart, "xselectionchange", "xselection", "Feb"));
+    expect(state().picked).toBe("Feb");
+    expect(chart?.attributes.get("xselection")).toBe("Feb");
+    await update(() => edit(chart, "xselectionchange", "xselection", null));
+    expect(state().picked).toBeNull();
+  });
+
   it("send the bound value to the native control", () => {
     expect(byTestId("name")?.attributes.get("value")).toBe("");
     expect(byTestId("flavor")?.attributes.get("value")).toBe("vanilla");
@@ -248,6 +258,20 @@ describe("the bind: preprocess", () => {
     expect(() => {
       compiles(code);
     }).not.toThrow();
+  });
+
+  it("binds any attribute of a native component to the event named after it", () => {
+    expect(
+      rewriteMarkup("<chart bind:xselection={picked}></chart>", "A.svelte")
+        ?.code,
+    ).toContain(
+      '<chart xselection={picked} {@attach __swiftuiBind("xselection", (__swiftuiValue) => {picked = __swiftuiValue;})}></chart>',
+    );
+    expect(() =>
+      rewriteMarkup("<p bind:value={text}></p>", "A.svelte"),
+    ).toThrow(
+      "<p> has no bindable attributes, so bind:value doesn't work on it.",
+    );
   });
 
   it("returns a source map for files it leaves alone", async () => {

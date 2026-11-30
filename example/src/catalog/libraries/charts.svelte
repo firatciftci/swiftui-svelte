@@ -1,6 +1,10 @@
 <script lang="ts">
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
   let north = $state([32, 45, 38, 61, 54, 72]);
+  let touchedMonth = $state<string | null>(null);
+  const monthIndex = $derived(
+    touchedMonth == null ? -1 : months.indexOf(touchedMonth),
+  );
   const south = [20, 28, 35, 30, 42, 39];
   const average = $derived.by(() => {
     let total = 0;
@@ -21,6 +25,28 @@
     { weight: 4.8, price: 31, size: 16 },
     { weight: 2.9, price: 18, size: 10 },
   ];
+  const spending = [
+    { name: "Rent", amount: 1200 },
+    { name: "Food", amount: 450 },
+    { name: "Travel", amount: 180 },
+    { name: "Fun", amount: 220 },
+  ];
+  let slice = $state<string | null>(null);
+  const picked = $derived(spending.find((item) => item.name === slice));
+  let pickedDay = $state<(typeof days)[number] | null>(null);
+
+  function pickDay(value: string | number | null) {
+    if (typeof value !== "string") return;
+    const time = new Date(value).getTime();
+    const distance = (candidate: (typeof days)[number]) =>
+      Math.abs(candidate.date.getTime() - time);
+    let nearest: (typeof days)[number] | null = null;
+    for (const candidate of days) {
+      if (nearest == null || distance(candidate) < distance(nearest))
+        nearest = candidate;
+    }
+    pickedDay = nearest;
+  }
 </script>
 
 <scrollview>
@@ -32,6 +58,7 @@
       legend="bottom"
       ylabel="Sales"
       colors={{ North: "blue", South: "orange" }}
+      bind:xselection={touchedMonth}
     >
       {#each months as month, index (month)}
         <barmark x={month} y={north[index] ?? 0} series="North" />
@@ -43,6 +70,14 @@
         linewidth={2}
         label="Average {average}"
       />
+      {#if touchedMonth != null}
+        <rulemark
+          x={touchedMonth}
+          color="gray"
+          linewidth={1}
+          label="North {north[monthIndex]}, South {south[monthIndex]}"
+        />
+      {/if}
     </chart>
     <btn
       testid="double-june"
@@ -50,7 +85,12 @@
       >Double June in the north</btn
     >
     <txt font="headline">Steps this week</txt>
-    <chart testid="steps-chart" height={180} ydomain={[0, 25_000]}>
+    <chart
+      testid="steps-chart"
+      height={180}
+      ydomain={[0, 25_000]}
+      onxselectionchange={pickDay}
+    >
       {#each days as day (day.date.getTime())}
         <linemark
           x={day.date}
@@ -67,7 +107,15 @@
           opacity={0.15}
         />
       {/each}
+      {#if pickedDay != null}
+        <rulemark x={pickedDay.date} color="green" opacity={0.5} />
+      {/if}
     </chart>
+    <txt testid="steps-day" font="caption" color="secondary"
+      >{pickedDay == null
+        ? "Touch and hold the chart to pick a day."
+        : `${pickedDay.date.toLocaleDateString("en-US", { month: "short", day: "numeric" })}: ${pickedDay.steps.toLocaleString("en-US")} steps`}</txt
+    >
     <txt font="headline">Price by weight</txt>
     <chart
       testid="price-chart"
@@ -85,5 +133,30 @@
         />
       {/each}
     </chart>
+    <txt font="headline">Spending</txt>
+    <chart
+      testid="spending-chart"
+      height={220}
+      sectorselection={slice}
+      onsectorselectionchange={(name) => {
+        if (name != null) slice = name;
+      }}
+    >
+      {#each spending as item (item.name)}
+        <sectormark
+          angle={item.amount}
+          series={item.name}
+          innerradius={0.6}
+          angularinset={1.5}
+          radius={4}
+          opacity={slice == null || slice === item.name ? 1 : 0.4}
+        />
+      {/each}
+    </chart>
+    <txt testid="spending-slice" font="caption" color="secondary"
+      >{picked == null
+        ? "Touch and hold a slice to see what it costs."
+        : `${picked.name}: $${picked.amount.toLocaleString("en-US")} a month`}</txt
+    >
   </vstack>
 </scrollview>

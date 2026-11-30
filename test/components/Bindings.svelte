@@ -35,6 +35,7 @@
   let searches = $state(0);
   let isNameFocused = $state(false);
   let echoed = $state("");
+  let picked = $state<string | number | Date | null>(null);
 </script>
 
 <textfield
@@ -122,6 +123,7 @@
 <confirmationdialog bind:presented={isDialogPresented} title="Delete?">
   <btn role="destructive">Delete</btn>
 </confirmationdialog>
+<chart testid="chart" bind:xselection={picked}></chart>
 <txt testid="state"
   >{JSON.stringify({
     name,
@@ -156,5 +158,6 @@
     searches,
     isNameFocused,
     echoed,
+    picked,
   })}</txt
 >

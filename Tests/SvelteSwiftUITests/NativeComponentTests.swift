@@ -71,6 +71,17 @@ struct NativeComponentTests {
         #expect(throws: DecodingError.self) { try elements[1].decode(Bar.self) }
     }
 
+    @Test func knowsWhichEventsTheAppListensTo() throws {
+        let node = chart()
+        node.setOwnAttributes(["listens": ["xselectionchange", "tap"]])
+        node.owned = ["xselectionchange"]
+        let element = NativeElement(node: node, runtime: try runtime(""))
+        #expect(element.listens(to: "xselectionchange"))
+        #expect(element.listens(to: "tap"))
+        #expect(!element.listens(to: "sectorselectionchange"))
+        #expect(!node.listens(to: "xselectionchange"))
+    }
+
     @Test func reportsAttributesThatDontDecodeAsDevelopmentWarnings() async throws {
         let runtime = try runtime("")
         let element = NativeElement(node: chart().children[2], runtime: runtime)

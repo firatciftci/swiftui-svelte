@@ -1,4 +1,10 @@
-import { elements, elementValues, modifiers, modifierValues } from "./known.ts";
+import {
+  elementNames,
+  elements,
+  elementValues,
+  modifiers,
+  modifierValues,
+} from "./known.ts";
 import { textContainers } from "./markup.ts";
 
 const warned = new Set<string>();
@@ -11,6 +17,10 @@ export function isMarkup(name: string): boolean {
     textContainers.has(name) ||
     `${markupOnly} ${vectorOnly}`.split(" ").includes(name)
   );
+}
+
+export function isNative(name: string): boolean {
+  return !elementNames.has(name) && !isMarkup(name);
 }
 
 function distance(a: string, b: string): number {

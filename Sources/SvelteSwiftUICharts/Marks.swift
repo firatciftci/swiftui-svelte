@@ -28,6 +28,18 @@ nonisolated enum PlotValue: Hashable {
         }
     }
 
+    var category: String? {
+        if case let .category(text) = self { text } else { nil }
+    }
+
+    var number: Double? {
+        if case let .number(number) = self { number } else { nil }
+    }
+
+    var date: Date? {
+        if case let .date(date) = self { date } else { nil }
+    }
+
     private static func date(_ text: String) -> Date? {
         guard text.first?.isNumber == true, text.contains("-") else { return nil }
         if let date = try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(text) { return date }
@@ -42,6 +54,7 @@ enum MarkKind: String, CaseIterable {
     case point = "pointmark"
     case area = "areamark"
     case rule = "rulemark"
+    case sector = "sectormark"
 
     var attributes: Array<String> {
         let shared = ["x", "y", "series", "color", "opacity", "label"]
@@ -51,6 +64,7 @@ enum MarkKind: String, CaseIterable {
         case .point: shared + ["symbol", "size"]
         case .area: shared + ["stacking", "interpolation"]
         case .rule: ["x", "y", "color", "opacity", "label", "linewidth"]
+        case .sector: ["angle", "series", "color", "opacity", "label", "innerradius", "outerradius", "angularinset", "radius"]
         }
     }
 }
@@ -118,6 +132,10 @@ nonisolated struct MarkAttributes: Decodable {
     var symbol: Symbol?
     var linewidth: Double?
     var size: Double?
+    var angle: Double?
+    var innerradius: Double?
+    var outerradius: Double?
+    var angularinset: Double?
 }
 
 struct Mark: Identifiable {
@@ -125,6 +143,7 @@ struct Mark: Identifiable {
         case plotted(MarkShape, x: PlotValue, y: PlotValue)
         case vertical(PlotValue)
         case horizontal(PlotValue)
+        case sector(Double)
     }
 
     let id: Int
@@ -139,19 +158,38 @@ struct Mark: Identifiable {
     let symbol: BasicChartSymbolShape?
     let lineWidth: Double?
     let size: Double?
+    let sector: SectorShape
 
     var x: PlotValue? {
         switch position {
         case let .plotted(_, x, _), let .vertical(x): x
-        case .horizontal: nil
+        case .horizontal, .sector: nil
         }
     }
 
     var y: PlotValue? {
         switch position {
         case let .plotted(_, _, y), let .horizontal(y): y
-        case .vertical: nil
+        case .vertical, .sector: nil
         }
+    }
+
+    var angle: Double? {
+        if case let .sector(angle) = position { angle } else { nil }
+    }
+}
+
+struct SectorShape {
+    let innerRadius: Double?
+    let outerRadius: Double?
+    let angularInset: Double
+
+    var inner: MarkDimension {
+        innerRadius.map { .ratio($0) } ?? .automatic
+    }
+
+    var outer: MarkDimension {
+        outerRadius.map { .ratio($0) } ?? .automatic
     }
 }
 
@@ -172,6 +210,7 @@ struct Marks {
 
     init(_ elements: Array<NativeElement>) {
         var axes: [String: PlotValue.Kind] = [:]
+        var isPie: Bool?
         for element in elements {
             guard let kind = MarkKind(rawValue: element.name) else {
                 problems.append(
@@ -190,8 +229,10 @@ struct Marks {
                 id: element.id, position: position, series: attributes.series, style: attributes.color.flatMap(NativeElement.style),
                 opacity: attributes.opacity ?? 1, label: attributes.label, stacking: attributes.stacking?.method ?? .standard,
                 radius: attributes.radius ?? 0, interpolation: attributes.interpolation?.method ?? .linear,
-                symbol: attributes.symbol?.shape, lineWidth: attributes.linewidth, size: attributes.size)
-            if let problem = Self.mismatch(mark, element, &axes) {
+                symbol: attributes.symbol?.shape, lineWidth: attributes.linewidth, size: attributes.size,
+                sector: SectorShape(
+                    innerRadius: attributes.innerradius, outerRadius: attributes.outerradius, angularInset: attributes.angularinset ?? 0))
+            if let problem = Self.mismatch(mark, element, &axes, &isPie) {
                 problems.append(problem)
                 continue
             }
@@ -216,6 +257,10 @@ struct Marks {
         }
         let shape: MarkShape
         switch kind {
+        case .sector:
+            if let angle = attributes.angle, angle >= 0 { return .sector(angle) }
+            problems.append(problem(element, "<sectormark> needs an angle of zero or more, so the chart skips it."))
+            return nil
         case .rule:
             if let x { return .vertical(x) }
             if let y { return .horizontal(y) }
@@ -234,7 +279,18 @@ struct Marks {
         return .plotted(shape, x: x, y: y)
     }
 
-    private static func mismatch(_ mark: Mark, _ element: NativeElement, _ axes: inout [String: PlotValue.Kind]) -> MarkProblem? {
+    private static func mismatch(
+        _ mark: Mark, _ element: NativeElement, _ axes: inout [String: PlotValue.Kind], _ isPie: inout Bool?
+    ) -> MarkProblem? {
+        let isSector = mark.angle != nil
+        if let expected = isPie, expected != isSector {
+            return problem(
+                element,
+                isSector
+                    ? "<sectormark> draws a pie, so it can't share a <chart> with marks on x and y axes. The chart skips it."
+                    : "<\(element.name)> needs x and y axes, but this <chart> draws a pie of <sectormark>s. The chart skips the mark.")
+        }
+        isPie = isSector
         for (axis, value) in [("x", mark.x), ("y", mark.y)] {
             guard let kind = value?.kind else { continue }
             if let expected = axes[axis], expected != kind {
@@ -288,6 +344,12 @@ struct MarkContent: ChartContent {
             case let .number(y): RuleMark(y: .value(labels.y, y))
             case let .date(y): RuleMark(y: .value(labels.y, y))
             }
+        case let .sector(angle):
+            SectorMark(
+                angle: .value(labels.y, angle), innerRadius: mark.sector.inner, outerRadius: mark.sector.outer,
+                angularInset: mark.sector.angularInset
+            )
+            .cornerRadius(mark.radius)
         }
     }
 
@@ -325,7 +387,11 @@ struct MarkContent: ChartContent {
     }
 
     @ChartContentBuilder private func annotated(_ content: some ChartContent) -> some ChartContent {
-        if let label = mark.label {
+        if let label = mark.label, mark.angle != nil {
+            content.annotation(position: .overlay) {
+                Text(label).font(.caption.bold()).foregroundStyle(.white)
+            }
+        } else if let label = mark.label {
             content.annotation(position: .top, alignment: .leading) {
                 Text(label).font(.caption).foregroundStyle(.secondary)
             }

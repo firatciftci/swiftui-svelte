@@ -1,6 +1,7 @@
 import type { AST, PreprocessorGroup } from "svelte/compiler";
 import MagicString from "magic-string";
 import { parse } from "svelte/compiler";
+import { isNative } from "./dev.ts";
 import { bindings, elements, modifiers, sharedBindings } from "./known.ts";
 
 type Span = { start: number; end: number };
@@ -158,10 +159,17 @@ function rewriteBinding(
       directive.start,
       `bind:this doesn't work on <${element.name}>. Use ref() from "swiftui-svelte" with {@attach} instead.`,
     );
-  const table = {
-    ...bindings[element.name],
-    ...(elements[element.name] != null && sharedBindings),
-  };
+  const isNativeElement = isNative(element.name);
+  const table = isNativeElement
+    ? {
+        [directive.name]: sharedBindings[directive.name] ?? {
+          [`${directive.name}change`]: null,
+        },
+      }
+    : {
+        ...bindings[element.name],
+        ...(elements[element.name] != null && sharedBindings),
+      };
   const events = table[directive.name];
   if (events == null) {
     const supported = Object.keys(table).map((name) => `bind:${name}`);
@@ -177,6 +185,7 @@ function rewriteBinding(
   const { get, set } = accessors(content, filename, directive);
   const attach = `{@attach ${bindHelper}(${JSON.stringify(directive.name)}, ${set})}`;
   const isAttribute =
+    isNativeElement ||
     elements[element.name]?.includes(directive.name) === true ||
     modifiers.has(directive.name);
   if (isAttribute) {
@@ -315,9 +324,11 @@ export function rewriteMarkup(
   visit(root.fragment, [], (node, ancestors) => {
     const message = unsupported[node.type];
     if (message != null) fail(content, filename, node.start, message);
-    if (!isElement(node) || !Object.hasOwn(elements, node.name)) return;
+    if (!isElement(node)) return;
+    const isCore = Object.hasOwn(elements, node.name);
     let isFirst = true;
     for (const directive of node.attributes) {
+      if (!isCore && directive.type !== "BindDirective") continue;
       switch (directive.type) {
         case "BindDirective": {
           helpers.add(bindHelper);

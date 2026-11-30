@@ -74,6 +74,11 @@ public struct NativeElement {
         node.attachment(name).map { AnyView(Children(node: $0)) }
     }
 
+    public func listens(to event: String) -> Bool {
+        guard case let .array(types) = node.nativeAttributes["listens"] else { return false }
+        return types.contains(.string(event))
+    }
+
     public func send(_ event: String) {
         runtime.dispatch(node.id, event)
     }

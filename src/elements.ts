@@ -1439,7 +1439,7 @@ type Modifiers = {
 export type ElementModifiers = Modifiers;
 
 /**
-The type of a native component element. `Attributes` lists its attributes, and each key of `Events` becomes an `on` handler that receives its payload. A built-in modifier with the same name as one of them is replaced by the component's own.
+The type of a native component element. `Attributes` lists its attributes, and each key of `Events` becomes an `on` handler that receives its payload. An attribute also takes `bind:` if it has a matching event, its name followed by `change`, such as `selection` with `selectionchange`. A built-in modifier with the same name as one of them is replaced by the component's own.
 */
 export type NativeElement<
   Attributes extends Record<string, unknown> = Record<never, never>,
@@ -1449,6 +1449,12 @@ export type NativeElement<
     [Event in keyof Events & string as `on${Event}`]?: (
       payload: Events[Event],
     ) => void;
+  } & {
+    [
+      Name in keyof Attributes & string as `${Name}change` extends keyof Events
+        ? `bind:${Name}`
+        : never
+    ]?: Attributes[Name];
   };
 
 /** The native elements, by name. Augment it to add your own, which `NativeElement` types. */

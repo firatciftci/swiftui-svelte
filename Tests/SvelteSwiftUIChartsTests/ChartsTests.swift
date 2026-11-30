@@ -72,6 +72,54 @@ struct ChartsTests {
         #expect(reading.problems[5].message == "<chart> draws only marks, such as <barmark> and <linemark>, so it skips <txt>.")
     }
 
+    @Test func drawsSectorsAsAPieThatAxisMarksCantJoin() throws {
+        let reading = try marks([
+            ("sectormark", ["angle": 30, "series": "Rent", "innerradius": 0.6, "angularinset": 2, "label": "30%"]),
+            ("sectormark", ["angle": 0, "series": "Fun"]),
+            ("sectormark", ["series": "Food"]),
+            ("sectormark", ["angle": -4, "series": "Debt"]),
+            ("barmark", ["x": "Jan", "y": 3]),
+        ])
+        #expect(reading.marks.map(\.angle) == [30, 0])
+        #expect(reading.series == ["Rent", "Fun"])
+        #expect(reading.marks[0].sector.innerRadius == 0.6 && reading.marks[0].sector.angularInset == 2)
+        #expect(reading.marks[1].sector.innerRadius == nil && reading.marks[1].x == nil && reading.marks[1].y == nil)
+        #expect(
+            reading.problems.map(\.message) == [
+                "<sectormark> needs an angle of zero or more, so the chart skips it.",
+                "<sectormark> needs an angle of zero or more, so the chart skips it.",
+                "<barmark> needs x and y axes, but this <chart> draws a pie of <sectormark>s. The chart skips the mark.",
+            ])
+        let mixed = try marks([("barmark", ["x": "Jan", "y": 3]), ("sectormark", ["angle": 30])])
+        #expect(
+            mixed.problems.map(\.message) == [
+                "<sectormark> draws a pie, so it can't share a <chart> with marks on x and y axes. The chart skips it."
+            ])
+    }
+
+    @Test func findsTheSectorUnderAnAngleAndTheAngleOfASector() throws {
+        let reading = try marks([
+            ("sectormark", ["angle": 30, "series": "Rent"]),
+            ("sectormark", ["angle": 10]),
+            ("sectormark", ["angle": 60, "series": "Food"]),
+        ])
+        #expect(ChartScale.series(at: 12, in: reading.marks) == "Rent")
+        #expect(ChartScale.series(at: 35, in: reading.marks) == nil)
+        #expect(ChartScale.series(at: 40.5, in: reading.marks) == "Food")
+        #expect(ChartScale.series(at: 120, in: reading.marks) == nil)
+        #expect(ChartScale.angle(of: "Rent", in: reading.marks) == 15)
+        #expect(ChartScale.angle(of: "Food", in: reading.marks) == 70)
+        #expect(ChartScale.angle(of: "Fun", in: reading.marks) == nil)
+        #expect(ChartScale.angle(of: nil, in: reading.marks) == nil)
+    }
+
+    @Test func sendsTheSelectedXAsTheValueJavaScriptGaveIt() {
+        #expect(ChartScale.selection(.category("Feb")) == "Feb")
+        #expect(ChartScale.selection(.number(2.5)) == 2.5)
+        #expect(ChartScale.selection(.date(Date(timeIntervalSinceReferenceDate: 817_648_200))) == "2026-11-29T12:30:00.000Z")
+        #expect(ChartScale.selection(nil) == .null)
+    }
+
     @Test func colorsEachSeriesFromColorsOrThePalette() {
         let styles = ChartScale.styles(for: ["North", "South", "East"], ["North": "teal", "East": "nope"])
         #expect(styles.count == 3)
@@ -82,7 +130,7 @@ struct ChartsTests {
     }
 
     @Test func registersTheChartAndEveryMark() {
-        #expect(SvelteCharts.components.map(\.name) == ["chart", "barmark", "linemark", "pointmark", "areamark", "rulemark"])
+        #expect(SvelteCharts.components.map(\.name) == ["chart", "barmark", "linemark", "pointmark", "areamark", "rulemark", "sectormark"])
     }
 
     @Test func declaresTheSameAttributesInTypeScriptAsInSwift() throws {
@@ -90,7 +138,9 @@ struct ChartsTests {
         let types = try TypeDeclarations(try String(contentsOf: url, encoding: .utf8))
         #expect(try types.keys("ChartAttributes") == AttributeNames.of(ChartAttributes.self))
         let elements = types.elements()
-        #expect(elements["chart"] == "NativeElement<ChartAttributes>")
+        #expect(elements["chart"] == "NativeElement<ChartAttributes, ChartEvents>")
+        let chart = try #require(SvelteCharts.components.first)
+        #expect(try chart.owned == types.keys("ChartAttributes").union(types.keys("ChartEvents")))
         for kind in MarkKind.allCases {
             let declared = try #require(elements[kind.rawValue], "\(kind.rawValue)")
             #expect(try types.keys(declared) == Set(kind.attributes), "\(kind.rawValue)")

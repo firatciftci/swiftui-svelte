@@ -226,6 +226,8 @@ export function generate(): string {
     "",
     `export const elements: Readonly<Record<string, ReadonlyArray<string>>> = ${JSON.stringify(own)};`,
     "",
+    `export const elementNames: ReadonlySet<string> = new Set(${JSON.stringify(Object.keys(own))});`,
+    "",
     `export const modifierValues: Readonly<Record<string, ReadonlyArray<string>>> = ${JSON.stringify(sharedValues)};`,
     "",
     `export const elementValues: Readonly<Record<string, Readonly<Record<string, ReadonlyArray<string>>>>> = ${JSON.stringify(ownValues)};`,
