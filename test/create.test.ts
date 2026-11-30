@@ -358,7 +358,9 @@ describe("sveltenative create", () => {
   });
 
   it("fails on an unknown option, a bad layout, or a second folder", async () => {
-    const unknown = await output(async (out) => run(["create", "-x"], quiet(out)));
+    const unknown = await output(async (out) =>
+      run(["create", "-x"], quiet(out)),
+    );
     expect(unknown.warned).toBe(
       "sveltenative create doesn't have a -x option. Run sveltenative create --help to see its options.",
     );
@@ -369,7 +371,9 @@ describe("sveltenative create", () => {
     expect(layout.warned).toBe(
       'The layout must be stack, tabs, or split, not "grid".',
     );
-    const two = await output(async (out) => run(["create", "one", "two"], quiet(out)));
+    const two = await output(async (out) =>
+      run(["create", "one", "two"], quiet(out)),
+    );
     expect(two.warned).toBe(
       "sveltenative create takes one folder, but got 2: one, two.",
     );
@@ -380,7 +384,9 @@ describe("sveltenative create", () => {
     const { version } = JSON.parse(readFileSync("package.json", "utf8")) as {
       version: string;
     };
-    const { printed } = await output(async (out) => run(["--version"], quiet(out)));
+    const { printed } = await output(async (out) =>
+      run(["--version"], quiet(out)),
+    );
     expect(printed).toBe(`${version}\n`);
   });
 

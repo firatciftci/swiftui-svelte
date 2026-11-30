@@ -455,9 +455,7 @@ async function start(
   await attempt(async () => {
     const options = parseCreate(args);
     if (options.isHelp) {
-      output.write(
-        `${createUsage}\n`,
-      );
+      output.write(`${createUsage}\n`);
       return;
     }
     if (!isInteractive) {
