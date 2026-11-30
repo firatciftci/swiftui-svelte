@@ -8,7 +8,6 @@ extension SvelteHostUITests {
         let name = app.textFields["DOCPicker.filenameTextField"]
         XCTAssertTrue(name.appears(timeout: 10), app.debugDescription)
         XCTAssertEqual(name.value as? String, "Notes")
-        app.buttons["Cancel"].firstMatch.tap()
 
         openShareSheet("share-preview")
         XCTAssertTrue(app.navigationBars["Svelte, in orange"].appears(timeout: 10), app.debugDescription)

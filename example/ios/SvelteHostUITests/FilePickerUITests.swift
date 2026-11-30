@@ -16,7 +16,9 @@ extension SvelteHostUITests {
         app.buttons["export-file"].tap()
         let save = app.buttons["DOCPicker.actionButton"]
         XCTAssertTrue(save.appears(timeout: 10), app.debugDescription)
-        XCTAssertEqual(app.textFields["DOCPicker.filenameTextField"].value as? String, name)
+        let filename = app.textFields["DOCPicker.filenameTextField"]
+        XCTAssertTrue(filename.appears(timeout: 10), app.debugDescription)
+        XCTAssertEqual(filename.value as? String, name)
         save.tap()
         XCTAssertTrue(app.staticTexts["export-result"].waitForLabel("Saved as \(name).txt", timeout: 10), app.debugDescription)
 
@@ -34,12 +36,48 @@ extension SvelteHostUITests {
         let item = app.staticTexts[name].firstMatch
         XCTAssertTrue(item.appears(timeout: 10), app.debugDescription)
         item.tap()
-        app.buttons["DOC.navBarAction.com.apple.DocumentManager.action.multipleSelection"].tap()
+        let identifier = "DOC.navBarAction.com.apple.DocumentManager.action.multipleSelection"
+        app.buttons.matching(NSPredicate(format: "identifier == %@ OR label == 'Open'", identifier)).firstMatch.tap()
         let imported = app.staticTexts["imported-name"]
         XCTAssertTrue(imported.appears(timeout: 10), app.debugDescription)
         XCTAssertEqual(imported.label, "\(name).txt")
         XCTAssertEqual(app.staticTexts["imported-text"].label, "\(name) Buy milk Call Sam")
         XCTAssertTrue(open.waitForHittable())
+    }
+
+    func testKeepsBothOrReplacesAFileWithTheSameName() {
+        let name = "Twice \(UUID().uuidString.prefix(8))"
+        app.terminate()
+        app.launchArguments = ["-catalog", "fileexporter"]
+        app.launch()
+        let field = app.textFields["export-name"]
+        waitFor(field)
+        field.tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 5) + name)
+        let result = app.staticTexts["export-result"]
+        let save = app.buttons["DOCPicker.actionButton"]
+        func export(choosing choice: String?) {
+            app.buttons["export-file"].tap()
+            XCTAssertTrue(save.appears(timeout: 10), app.debugDescription)
+            sleep(1)
+            save.tap()
+            if let choice {
+                let button = app.buttons[choice]
+                XCTAssertTrue(button.appears(timeout: 10), app.debugDescription)
+                sleep(1)
+                button.tap()
+            }
+        }
+
+        export(choosing: nil)
+        XCTAssertTrue(result.waitForLabel("Saved as \(name).txt", timeout: 10), result.label)
+        export(choosing: "Keep Both")
+        XCTAssertTrue(result.waitForLabel("Saved as \(name) 2.txt", timeout: 10), result.label)
+        export(choosing: "Replace")
+        XCTAssertTrue(result.waitForLabel("Saved as \(name).txt", timeout: 10), result.label)
+        XCTAssertFalse(app.staticTexts["export-error"].exists)
+        app.buttons["export-file"].tap()
+        XCTAssertTrue(save.appears(timeout: 10), "the exporter opens again after saving over a file")
     }
 
     func testPicksPhotosAndShowsThemFromObjectURLs() {
