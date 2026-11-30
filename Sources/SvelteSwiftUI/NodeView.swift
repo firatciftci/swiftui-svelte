@@ -167,7 +167,7 @@ enum NodeShape {
         case "sharelink": return ShareElement(node: node)
         case "sfsymbol": return Symbol(node: node)
         case "btn": return ButtonElement(node: node)
-        case "textfield" where attributes["format"] != nil: return NumberFieldControl(node: node)
+        case "textfield" where attributes["format"] != nil: return FormattedFieldControl(node: node)
         case "textfield", "securefield", "texteditor": return TextInputControl(node: node)
         case "toggle": return ToggleElement(node: node)
         case "picker" where attributes["multiple"]?.isTrue == true: return MultiPickerControl(node: node)

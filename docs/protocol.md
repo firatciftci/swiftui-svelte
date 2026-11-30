@@ -740,7 +740,7 @@ Each of these must be a documented no-op or fallback, not a failure.
 - Event handler attributes (`on...`) are never sent. The bundle maps each one to its event type and sends the `listens` array.
 - Two-way bound attributes are written back by the host through events. A toggle sends its `change` event, and the bundle writes the new `checked` value back as an attribute. Tab views, lists, searchable fields, and split views follow the same pattern with their own event names.
 - `ref` is not an attribute. It is a bundle-side handle that uses invocations (Section 4).
-- `format` on a text field selects a number field, and `multiple` on a picker selects the multiple-selection style. The host must honor both.
+- `format` on a text field selects a field that parses its text into a number, a web address, or a person's name, and `multiple` on a picker selects the multiple-selection style. The host must honor both.
 - `animation` accepts a curve name, an object, `true`, or `false`. `true` uses the default curve, and `false` turns the animation off. When the attribute is absent, `animated` and `transition` use the default curve, and images apply no animation.
 
 ## 10. Versioning

@@ -1,10 +1,14 @@
 <script lang="ts">
+  import type { PersonName } from "swiftui-svelte";
+
   let email = $state("");
   let bio = $state("");
   let saved = $state("");
   let code = $state("");
   let price: number | null = $state(9.99);
   let rejected = $state("");
+  let website: string | null = $state(null);
+  let name: PersonName | null = $state(null);
 </script>
 
 <formview>
@@ -51,4 +55,20 @@
   {#if rejected !== ""}
     <txt>Not a price: {rejected}</txt>
   {/if}
+  <textfield
+    testid="website"
+    placeholder="Website"
+    format="url"
+    bind:value={website}
+  />
+  <txt testid="website-value">Website: {website ?? "none"}</txt>
+  <textfield
+    testid="name"
+    placeholder="Full name"
+    format="name"
+    bind:value={name}
+  />
+  <txt testid="name-value"
+    >First: {name?.givenName ?? "none"}, last: {name?.familyName ?? "none"}</txt
+  >
 </formview>

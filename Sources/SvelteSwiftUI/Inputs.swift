@@ -406,7 +406,7 @@ private enum Composition {
     #endif
 }
 
-struct NumberFieldControl: View {
+struct FormattedFieldControl: View {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
     @Environment(\.locale) private var locale
@@ -415,36 +415,36 @@ struct NumberFieldControl: View {
 
     var body: some View {
         let attributes = node.attributes
-        let number = NumberText(attributes["format"], locale: locale)
+        let format = FieldFormat(attributes["format"], locale: locale)
         TextField(attributes["placeholder"]?.string ?? "", text: $draft)
             .modifier(FieldStyle(variant: attributes["variant"]?.string))
-            .modifier(TextInputTraits(attributes: attributes, keyboard: "numbersAndPunctuation"))
+            .modifier(TextInputTraits(attributes: format.traits.merging(attributes) { $1 }))
             .focused($isEditing)
             .onSubmit {
-                commit(number)
+                commit(format)
                 runtime.submit(node.id)
             }
             .onChange(of: isEditing) { _, editing in
-                if !editing { commit(number) }
+                if !editing { commit(format) }
             }
             .onChange(of: [attributes["value"], attributes["format"]], initial: true) {
-                draft = number.string(node.attributes["value"]?.number)
+                draft = format.string(node.attributes["value"])
             }
             .modifier(Focusable(node: node))
     }
 
-    private func commit(_ number: NumberText) {
-        let current = node.attributes["value"]?.number
-        switch number.commit(draft) {
-        case let .number(value):
-            draft = number.string(value)
-            if value != current { runtime.edit(node, "value", to: .number(value), event: "input") }
+    private func commit(_ format: FieldFormat) {
+        let current = node.attributes["value"]
+        switch format.commit(draft) {
+        case let .value(value):
+            draft = format.string(value)
+            if value != current { runtime.edit(node, "value", to: value, event: "input") }
         case .cleared:
             draft = ""
-            if current != nil { runtime.edit(node, "value", to: .null, event: "input") }
+            if current != nil, current != .null { runtime.edit(node, "value", to: .null, event: "input") }
         case .rejected:
             let text = draft
-            draft = number.string(current)
+            draft = format.string(current)
             runtime.dispatch(node.id, "reject", .string(text))
         }
     }
@@ -464,12 +464,11 @@ private struct FieldStyle: ViewModifier {
 
 private struct TextInputTraits: ViewModifier {
     let attributes: [String: JSONValue]
-    var keyboard: String?
 
     func body(content: Content) -> some View {
         content
             #if os(iOS) || os(visionOS)
-                .keyboardType(Inputs.keyboardType(attributes["keyboard"]?.string ?? keyboard) ?? .default)
+                .keyboardType(Inputs.keyboardType(attributes["keyboard"]?.string) ?? .default)
                 .textContentType(Inputs.contentType(attributes["contenttype"]?.string))
                 .textInputAutocapitalization(Inputs.autocapitalization(attributes["autocapitalize"]?.string))
             #endif

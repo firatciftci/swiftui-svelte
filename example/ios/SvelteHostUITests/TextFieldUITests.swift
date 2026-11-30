@@ -28,4 +28,23 @@ extension SvelteHostUITests {
         XCTAssertTrue(app.staticTexts["Not a price: abc"].appears())
         XCTAssertTrue(amount.waitForValue("$12.50"))
     }
+
+    func testReadsWebAddressesAndNamesIntoValues() {
+        app.terminate()
+        app.launchArguments = ["-catalog", "textfield"]
+        app.launch()
+        let website = app.textFields["website"]
+        waitFor(website)
+        website.tap()
+        website.typeText("example.com/docs\n")
+        XCTAssertTrue(app.staticTexts["Website: https://example.com/docs"].appears())
+        XCTAssertTrue(website.waitForValue("https://example.com/docs"))
+        website.clearText()
+        website.typeText("not a url\n")
+        XCTAssertTrue(website.waitForValue("https://example.com/docs"))
+        let name = app.textFields["name"]
+        name.tap()
+        name.typeText("Grace Hopper\n")
+        XCTAssertTrue(app.staticTexts["First: Grace, last: Hopper"].appears())
+    }
 }

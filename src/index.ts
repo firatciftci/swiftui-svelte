@@ -10,6 +10,7 @@ export type {
   KeyPressValue,
   MagnifyValue,
   NumberFormat,
+  PersonName,
   Rect,
   RotateValue,
   RowMove,

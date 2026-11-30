@@ -859,6 +859,21 @@ export type NumberFormat =
       /** An ISO 4217 currency code, such as `EUR`. */
       currency: string;
     };
+/** A person's name split into its parts, as a `name` field reads and shows it. Every part is optional. */
+export type PersonName = {
+  /** A title before the name, such as `Dr.` */
+  namePrefix?: string;
+  /** The first name, such as `Grace`. */
+  givenName?: string;
+  /** The middle name, such as `Brewster`. */
+  middleName?: string;
+  /** The last name, such as `Hopper`. */
+  familyName?: string;
+  /** A suffix after the name, such as `Jr.` */
+  nameSuffix?: string;
+  /** A nickname, such as `Amazing Grace`. */
+  nickname?: string;
+};
 type ClipShape =
   | "rectangle"
   | "circle"
@@ -2286,7 +2301,7 @@ export interface NativeElements {
     /** Whether `effect` animates the symbol's layers one after another (`byLayer`) or the whole symbol at once (`wholeSymbol`). Without it, each effect uses its own default. `variableColor` always animates by layer. */
     effectscope?: "byLayer" | "wholeSymbol";
   };
-  /** A `TextField`: an editable text field, or a number field when `format` is set. */
+  /** A `TextField`: an editable text field, or a field for a number, a web address, or a person's name when `format` is set. */
   textfield: TextInput &
     (
       | (TextValue &
@@ -2312,6 +2327,34 @@ export interface NativeElements {
           /** Runs when the user presses Return or leaves the field, with the parsed number, or `null` if they cleared it. */
           oninput?: (value: number | null) => void;
           /** Runs with the text the user typed when it isn't a number in the field's format, such as `12abc`. The field then shows its last number again. */
+          onreject?: (text: string) => void;
+        }
+      | {
+          /** `url` edits a web address. When the user leaves out the scheme, the field adds `https://`, so `example.com` becomes `https://example.com`. The keyboard shows URL keys, and autocapitalization and autocorrection start off. */
+          format: "url";
+          /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
+          variant?: FieldVariant;
+          /** The address in the field, or `null` when it's empty. */
+          value?: string | null;
+          /** Keeps your state in sync with `value`, in both directions. @bind input */
+          "bind:value"?: string | null;
+          /** Runs when the user presses Return or leaves the field, with the full address, or `null` if they cleared it. */
+          oninput?: (value: string | null) => void;
+          /** Runs with the text the user typed when it isn't a web address, such as `not a url`. The field then shows its last address again. */
+          onreject?: (text: string) => void;
+        }
+      | {
+          /** `name` edits a person's name and splits it into parts the way the user's locale orders them, so `Dr. Grace Hopper` reads as a prefix, a first name, and a last name. Each word starts with a capital letter. */
+          format: "name";
+          /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
+          variant?: FieldVariant;
+          /** The name in the field, as its parts, or `null` when it's empty. */
+          value?: PersonName | null;
+          /** Keeps your state in sync with `value`, in both directions. @bind input */
+          "bind:value"?: PersonName | null;
+          /** Runs when the user presses Return or leaves the field, with the parts of the name, or `null` if they cleared it. */
+          oninput?: (value: PersonName | null) => void;
+          /** Runs with the text the user typed when the field can't read a name from it. The field then shows the last name it accepted. */
           onreject?: (text: string) => void;
         }
     );
