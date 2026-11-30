@@ -1,7 +1,11 @@
 import XCTest
 
 extension SvelteHostUITests {
-    func testReportsTheCameraOutsideTheSafeArea() {
+    func testReportsTheCameraOutsideTheSafeArea() throws {
+        let isDuo = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] == "iPhone19,4"
+        let reportsTheIsland = ProcessInfo.processInfo.isOperatingSystemAtLeast(
+            OperatingSystemVersion(majorVersion: 27, minorVersion: 2, patchVersion: 0))
+        try XCTSkipUnless(isDuo || reportsTheIsland, "iOS 27.1 reports no reserved region for the Dynamic Island.")
         app.terminate()
         app.launchArguments = ["-catalog", "lifecycle"]
         app.launch()
