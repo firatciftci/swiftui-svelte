@@ -2019,6 +2019,45 @@ test("TextDecoderStream and TextEncoderStream handle split characters", async (w
   await rejects(reading, "TypeError");
 });
 
+test("A body is read once, through its stream or its methods", async (web) => {
+  const tapped = new web.Response("hello");
+  const stream = tapped.body;
+  equal(await tapped.text(), "hello");
+  equal(tapped.bodyUsed, true);
+  equal(stream?.locked, true, "reading the body locks its stream");
+  throws(() => stream?.getReader(), "TypeError");
+  const read = new web.Response("hello");
+  equal(await read.text(), "hello");
+  equal(read.body?.locked, true, "the stream of a read body stays locked");
+  const drained = new web.Response("hello");
+  const reader = drained.body?.getReader();
+  await reader?.read();
+  reader?.releaseLock();
+  equal(drained.bodyUsed, true);
+  await rejects(drained.text(), "TypeError");
+  const request = new web.Request("https://example.com/", {
+    method: "POST",
+    body: "sent",
+  });
+  const sent = request.body;
+  equal(await request.text(), "sent");
+  equal(sent?.locked, true);
+  const first = new web.Request("https://example.com/", {
+    method: "POST",
+    body: "passed on",
+  });
+  const tap = first.body;
+  const second = new web.Request(first);
+  equal(first.bodyUsed, true);
+  equal(await second.text(), "passed on");
+  throws(() => tap?.getReader(), "TypeError");
+  const original = new web.Response("hello");
+  equal(original.body, original.body, "the body is one stream");
+  const copy = original.clone();
+  equal(await original.text(), "hello");
+  equal(await copy.text(), "hello");
+});
+
 test("Response and Request bodies accept streams and report bodyUsed", async (web) => {
   const stream = (): ReadableStream<Uint8Array> =>
     new web.ReadableStream<Uint8Array>({

@@ -479,11 +479,22 @@ function use(target: BodyShim): BodyState {
   return body;
 }
 
+function openStream(body: BodyState): ByteStream | null {
+  if (body.source == null) return null;
+  if (!(body.source instanceof Uint8Array)) return body.source;
+  if (body.stream == null) {
+    const bytes = body.source;
+    body.stream = byteStream((controller) => {
+      if (bytes.length > 0) controller.enqueue(new Uint8Array(bytes));
+      controller.close();
+    });
+  }
+  return body.stream;
+}
+
 async function consume(target: BodyShim): Promise<Uint8Array<ArrayBuffer>> {
-  const body = use(target);
-  if (body.source == null) return new Uint8Array();
-  if (body.source instanceof Uint8Array) return new Uint8Array(body.source);
-  return readAll(body.source);
+  const stream = openStream(use(target));
+  return stream == null ? new Uint8Array() : readAll(stream);
 }
 
 abstract class BodyShim {
@@ -497,16 +508,7 @@ abstract class BodyShim {
     const body = state(this);
     const sniffedURL = isDevelopment ? sniffed.get(this) : undefined;
     if (sniffedURL != null) warnSniffed(sniffedURL);
-    if (body.source == null) return null;
-    if (!(body.source instanceof Uint8Array)) return body.source;
-    if (body.stream == null) {
-      const bytes = body.source;
-      body.stream = byteStream((controller) => {
-        if (bytes.length > 0) controller.enqueue(new Uint8Array(bytes));
-        controller.close();
-      });
-    }
-    return body.stream;
+    return openStream(body);
   }
 
   get bodyUsed(): boolean {
@@ -678,7 +680,11 @@ export class RequestShim extends BodyShim {
         throw new TypeError(
           "Cannot construct a Request with a Request object that has already been used.",
         );
-      bodies.set(this, { source: body.source, used: false, stream: null });
+      bodies.set(this, {
+        source: body.stream ?? body.source,
+        used: false,
+        stream: null,
+      });
       if (body.source != null) body.used = true;
     } else {
       bodies.set(this, { source: null, used: false, stream: null });
