@@ -42,14 +42,19 @@ struct WebAPITests {
         #expect(failures.isEmpty, "\(failures.joined(separator: "\n"))")
     }
 
-    private func run(
-        _ script: String, on server: TestServer, lead: @escaping @Sendable (Int, Int) -> Int
-    ) async throws -> (
-        report: String?, lead: Int
-    ) {
+    private func webRuntime() throws -> SvelteRuntime {
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
         let runtime = SvelteRuntime(source: url)
         runtime.start()
+        return runtime
+    }
+
+    private func run(
+        _ script: String, on server: TestServer, in given: SvelteRuntime? = nil, lead: @escaping @Sendable (Int, Int) -> Int
+    ) async throws -> (
+        report: String?, lead: Int
+    ) {
+        let runtime = try given ?? webRuntime()
         let report = Mutex<String?>(nil)
         let maximum = Mutex(0)
         let done: @convention(block) @Sendable (String) -> Void = { json in report.withLock { $0 = json } }
@@ -113,6 +118,7 @@ struct WebAPITests {
                 if (done) break;
                 received += value.byteLength;
                 if (received - mark >= 1048576) {
+                  if (mark === 0) for (const until = Date.now() + 500; Date.now() < until; );
                   mark = received;
                   __nativeProgress(received);
                   await new Promise((resolve) => setTimeout(resolve, 10));
@@ -124,6 +130,114 @@ struct WebAPITests {
         let result = try await run(script, on: server) { read, sent in sent - read }
         #expect(result.report == String(total))
         #expect(result.lead < 64 << 20, "The server got \(result.lead >> 20) MB ahead of the app")
+    }
+
+    @Test func keepsOtherFetchesFlowingWhileAResponseWaitsToBeRead() async throws {
+        let server = try TestServer()
+        let port = try await server.start()
+        defer { server.stop() }
+        let script = """
+            (async () => {
+              const waiting = await fetch("http://127.0.0.1:\(port)/download?n=\(256 << 20)");
+              const reader = waiting.body.getReader();
+              await reader.read();
+              await new Promise((resolve) => setTimeout(resolve, 200));
+              const other = await fetch("http://127.0.0.1:\(port)/download?n=4096");
+              const size = (await other.arrayBuffer()).byteLength;
+              __nativeProgress(0);
+              await reader.cancel();
+              return String(size);
+            })().then(__nativeReport, (error) => __nativeReport(String(error)));
+            """
+        let result = try await run(script, on: server) { _, sent in sent }
+        #expect(result.report == "4096")
+        #expect(result.lead < 64 << 20, "The server sent \(result.lead >> 20) MB that the app never read")
+    }
+
+    @Test func stopsDownloadingAResponseTheAppStopsReading() async throws {
+        let server = try TestServer()
+        let port = try await server.start()
+        defer { server.stop() }
+        let script = """
+            (async () => {
+              const response = await fetch("http://127.0.0.1:\(port)/download?n=\(256 << 20)");
+              const reader = response.body.getReader();
+              let received = 0;
+              let mark = 0;
+              while (received < 32 << 20) {
+                received += (await reader.read()).value.byteLength;
+                if (received - mark >= 1048576) {
+                  mark = received;
+                  await new Promise((resolve) => setTimeout(resolve, 10));
+                }
+              }
+              await new Promise((resolve) => setTimeout(resolve, 3000));
+              __nativeProgress(received);
+              await reader.cancel();
+              return "done";
+            })().then(__nativeReport, (error) => __nativeReport(String(error)));
+            """
+        let result = try await run(script, on: server) { read, sent in sent - read }
+        #expect(result.report == "done")
+        #expect(result.lead < 64 << 20, "The server got \(result.lead >> 20) MB ahead of an app that stopped reading")
+    }
+
+    @Test func keepsFetchingWhileManyResponsesGoUnread() async throws {
+        let server = try TestServer()
+        let port = try await server.start()
+        defer { server.stop() }
+        let script = """
+            (async () => {
+              const readers = [];
+              for (let index = 0; index < 80; index++) {
+                const response = await fetch("http://127.0.0.1:\(port)/download?n=\(8 << 20)&i=" + index);
+                readers.push(response.body.getReader());
+              }
+              await new Promise((resolve) => setTimeout(resolve, 200));
+              __nativeProgress(0);
+              await new Promise((resolve) => setTimeout(resolve, 1300));
+              __nativeProgress(0);
+              const other = await fetch("http://127.0.0.1:\(port)/download?n=4096");
+              const size = (await other.arrayBuffer()).byteLength;
+              await Promise.all(readers.map((reader) => reader.cancel()));
+              return String(size);
+            })().then(__nativeReport, (error) => __nativeReport(String(error)));
+            """
+        let runtime = try webRuntime()
+        let flow = runtime.engine.fetchFlow
+        let samples = Mutex<Array<Int>>([])
+        let result = try await run(script, on: server, in: runtime) { _, _ in
+            samples.withLock { $0.append(flow.parked.load(ordering: .relaxed)) }
+            return 0
+        }
+        #expect(result.report == "4096")
+        let parked = samples.withLock { $0 }
+        #expect(parked.count == 2)
+        #expect(parked.first ?? .max <= 8, "\(parked.first ?? 0) deliveries held a thread at once")
+        #expect(parked.last == 0, "\(parked.last ?? 0) deliveries still hold a thread")
+    }
+
+    @Test func keepsAPausedResponseFromTimingOut() async throws {
+        let server = try TestServer()
+        let port = try await server.start()
+        defer { server.stop() }
+        let total = 16 << 20
+        let script = """
+            (async () => {
+              const response = await fetch("http://127.0.0.1:\(port)/download?n=\(total)", { timeout: 300 });
+              const reader = response.body.getReader();
+              let received = (await reader.read()).value.byteLength;
+              await new Promise((resolve) => setTimeout(resolve, 1000));
+              for (;;) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                received += value.byteLength;
+              }
+              return String(received);
+            })().then(__nativeReport, (error) => __nativeReport(String(error)));
+            """
+        let result = try await run(script, on: server) { _, _ in 0 }
+        #expect(result.report == String(total))
     }
 
     @Test func encodesAndDecodesLargeTextAtNativeSpeed() throws {
@@ -285,16 +399,17 @@ struct WebAPITests {
     }
 
     @Test func waitsForResponsesUnlessTheRequestSetsATimeout() throws {
-        func request(_ timeout: String) throws -> URLRequest {
+        func request(_ timeout: String) throws -> NetworkClient.FetchRequest {
             let json =
                 #"{"url":"https://example.com","method":"GET","headers":[],"redirect":"follow","credentials":"omit","cache":"default","timeout":\#(timeout)}"#
-            let fetch = try JSONDecoder().decode(NetworkClient.FetchRequest.self, from: Data(json.utf8))
-            return NetworkClient.urlRequest(fetch, to: try #require(URL(string: fetch.url)), from: nil)
+            return try JSONDecoder().decode(NetworkClient.FetchRequest.self, from: Data(json.utf8))
         }
-        #expect(try request("null").timeoutInterval == .infinity)
-        #expect(try request("2500").timeoutInterval == 2.5)
-        #expect(try request("0").timeoutInterval == .infinity)
-        #expect(try request("-5").timeoutInterval == .infinity)
+        let timed = try request("2500")
+        #expect(NetworkClient.urlRequest(timed, to: try #require(URL(string: timed.url)), from: nil).timeoutInterval == .infinity)
+        #expect(NetworkClient.idleTimeout(timed) == 2.5)
+        #expect(NetworkClient.idleTimeout(try request("null")) == nil)
+        #expect(NetworkClient.idleTimeout(try request("0")) == nil)
+        #expect(NetworkClient.idleTimeout(try request("-5")) == nil)
     }
 
     @Test func namesURLErrorsSoAppsCanTellOfflineFromOtherFailures() {

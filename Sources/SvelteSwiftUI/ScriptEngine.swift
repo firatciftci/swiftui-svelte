@@ -78,6 +78,7 @@ actor ScriptEngine {
     private var environment = "{}"
     private let modules: String
     let network: NetworkClient
+    nonisolated let fetchFlow = FetchFlow()
     private let storage: LocalStorage
     private nonisolated let diagnostics: Diagnostics
 
@@ -87,7 +88,7 @@ actor ScriptEngine {
         self.storage = storage
         self.diagnostics = diagnostics
         self.modules = modules
-        network = NetworkClient()
+        network = NetworkClient(flow: fetchFlow)
         network.engine = self
     }
 

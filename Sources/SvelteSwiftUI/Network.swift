@@ -1,5 +1,6 @@
 import Foundation
 import JavaScriptCore
+import Synchronization
 
 nonisolated final class NetworkClient {
     struct FetchRequest: Decodable {
@@ -19,8 +20,11 @@ nonisolated final class NetworkClient {
         let onEnd: JSValue
         let redirect: String
         let credentials: String
+        let timeout: Double?
         var redirected = false
         var isOpaqueRedirect = false
+        var isPaused = false
+        var activity = 0
     }
 
     private struct Socket {
@@ -31,9 +35,10 @@ nonisolated final class NetworkClient {
         var expectsNoStatus = false
     }
 
-    private let operations = OperationQueue()
+    private let flow: FetchFlow
     weak var engine: ScriptEngine?
-    private var session: URLSession?
+    private var fetchSession: URLSession?
+    private var socketSession: URLSession?
     private var fetches: [Int: Fetch] = [:]
     private var fetchTasks: [Int: URLSessionTask] = [:]
     private var bodies: [Int: BodyStream] = [:]
@@ -41,20 +46,25 @@ nonisolated final class NetworkClient {
     private var socketIDs: [Int: Int] = [:]
     var origin: String?
 
-    init() {
-        operations.maxConcurrentOperationCount = 1
+    init(flow: FetchFlow) {
+        self.flow = flow
     }
 
-    private var currentSession: URLSession {
-        if let session { return session }
-        let session = URLSession(configuration: .default, delegate: SessionEvents(engine: engine), delegateQueue: operations)
-        self.session = session
+    private func session(_ stored: inout URLSession?, concurrentEvents: Int) -> URLSession {
+        if let stored { return stored }
+        let events = OperationQueue()
+        events.maxConcurrentOperationCount = concurrentEvents
+        let session = URLSession(configuration: .default, delegate: SessionEvents(engine: engine, flow: flow), delegateQueue: events)
+        stored = session
         return session
     }
 
     func reset() {
-        session?.invalidateAndCancel()
-        session = nil
+        flow.forgetAll()
+        fetchSession?.invalidateAndCancel()
+        socketSession?.invalidateAndCancel()
+        fetchSession = nil
+        socketSession = nil
         fetches = [:]
         fetchTasks = [:]
         for body in bodies.values { body.close() }
@@ -85,16 +95,45 @@ nonisolated final class NetworkClient {
         } else {
             urlRequest.httpBody = body.bytes
         }
-        let task = currentSession.dataTask(with: urlRequest)
+        let task = session(&fetchSession, concurrentEvents: OperationQueue.defaultMaxConcurrentOperationCount)
+            .dataTask(with: urlRequest)
         fetches[task.taskIdentifier] = Fetch(
             id: id, onResponse: callbacks.onResponse, onData: callbacks.onData, onEnd: onEnd, redirect: request.redirect,
-            credentials: request.credentials)
+            credentials: request.credentials, timeout: Self.idleTimeout(request))
         fetchTasks[id] = task
+        flow.start(task)
         task.resume()
+        armTimeout(task)
+    }
+
+    static func idleTimeout(_ request: FetchRequest) -> Double? {
+        request.timeout.flatMap { $0 > 0 ? $0 / 1000 : nil }
+    }
+
+    private func armTimeout(_ task: URLSessionTask) {
+        guard var fetch = fetches[task.taskIdentifier] else { return }
+        fetch.activity += 1
+        fetches[task.taskIdentifier] = fetch
+        guard let timeout = fetch.timeout, !fetch.isPaused else { return }
+        let activity = fetch.activity
+        let engine = engine
+        DispatchQueue.global().asyncAfter(deadline: .now() + timeout) { [weak engine] in
+            engine?.async { $0.network.timeOut(task, after: activity) }
+        }
+    }
+
+    private func timeOut(_ task: URLSessionTask, after activity: Int) {
+        guard let fetch = fetches[task.taskIdentifier], fetch.activity == activity else { return }
+        fetches[task.taskIdentifier] = nil
+        fetchTasks[fetch.id] = nil
+        flow.forget(task)
+        bodies.removeValue(forKey: fetch.id)?.close()
+        fetch.onEnd.call(withArguments: [Self.failure(URLError(.timedOut)).object])
+        task.cancel()
     }
 
     static func urlRequest(_ request: FetchRequest, to url: URL, from origin: String?) -> URLRequest {
-        var urlRequest = URLRequest(url: url, timeoutInterval: request.timeout.flatMap { $0 > 0 ? $0 / 1000 : nil } ?? .infinity)
+        var urlRequest = URLRequest(url: url, timeoutInterval: .infinity)
         urlRequest.httpMethod = request.method
         for pair in request.headers where pair.count == 2 {
             urlRequest.addValue(pair[1], forHTTPHeaderField: pair[0])
@@ -148,12 +187,15 @@ nonisolated final class NetworkClient {
         bodies.removeValue(forKey: id)?.close()
         guard let task = fetchTasks.removeValue(forKey: id) else { return }
         fetches[task.taskIdentifier] = nil
+        flow.forget(task)
         task.cancel()
     }
 
     func pauseFetch(id: Int, isPaused: Bool) {
         guard let task = fetchTasks[id] else { return }
-        if isPaused { task.suspend() } else { task.resume() }
+        flow.hold(task, isHeld: isPaused)
+        fetches[task.taskIdentifier]?.isPaused = isPaused
+        armTimeout(task)
     }
 
     func openSocket(id: Int, url: String, protocols: String, handlers: JSValue) {
@@ -163,7 +205,7 @@ nonisolated final class NetworkClient {
             handlers.invokeMethod("close", withArguments: [1006, "", false])
             return
         }
-        let task = currentSession.webSocketTask(with: url, protocols: list)
+        let task = session(&socketSession, concurrentEvents: 1).webSocketTask(with: url, protocols: list)
         task.maximumMessageSize = 16 * 1024 * 1024
         sockets[id] = Socket(task: task, handlers: handlers)
         socketIDs[task.taskIdentifier] = id
@@ -224,6 +266,7 @@ nonisolated final class NetworkClient {
     }
 
     func didReceive(_ response: URLResponse, task: URLSessionTask) {
+        armTimeout(task)
         guard let fetch = fetches[task.taskIdentifier] else { return }
         if fetch.isOpaqueRedirect {
             let meta = ResponseMeta(
@@ -254,11 +297,14 @@ nonisolated final class NetworkClient {
     }
 
     func didReceive(_ data: Data, task: URLSessionTask) {
+        defer { flow.delivered(data.count, by: task) }
+        armTimeout(task)
         guard let fetch = fetches[task.taskIdentifier], !fetch.isOpaqueRedirect, let context = fetch.onData.context else { return }
         fetch.onData.call(withArguments: [context.bytes(data)])
     }
 
     func redirect(task: URLSessionTask, to request: URLRequest) -> URLRequest? {
+        armTimeout(task)
         guard var fetch = fetches[task.taskIdentifier] else { return request }
         let resendsStream = request.httpBodyStream != nil && bodies[fetch.id] != nil
         switch fetch.redirect {
@@ -270,6 +316,7 @@ nonisolated final class NetworkClient {
             _ where resendsStream:
             fetches[task.taskIdentifier] = nil
             fetchTasks[fetch.id] = nil
+            flow.forget(task)
             bodies.removeValue(forKey: fetch.id)?.close()
             let message = resendsStream ? "a streamed request body can't be sent again after a redirect" : "unexpected redirect"
             fetch.onEnd.call(withArguments: [["message": message]])
@@ -287,6 +334,7 @@ nonisolated final class NetworkClient {
     func didComplete(task: URLSessionTask, error: (any Error)?) {
         if let fetch = fetches.removeValue(forKey: task.taskIdentifier) {
             fetchTasks[fetch.id] = nil
+            flow.forget(task)
             bodies.removeValue(forKey: fetch.id)?.close()
             fetch.onEnd.call(withArguments: [error.map { Self.failure($0).object } ?? NSNull()])
             return
@@ -321,9 +369,11 @@ nonisolated final class NetworkClient {
 
 nonisolated private final class SessionEvents: NSObject, URLSessionDataDelegate, URLSessionWebSocketDelegate, Sendable {
     private weak let engine: ScriptEngine?
+    private let flow: FetchFlow
 
-    init(engine: ScriptEngine?) {
+    init(engine: ScriptEngine?, flow: FetchFlow) {
         self.engine = engine
+        self.flow = flow
     }
 
     func urlSession(
@@ -335,7 +385,10 @@ nonisolated private final class SessionEvents: NSObject, URLSessionDataDelegate,
     }
 
     func urlSession(_: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        engine?.async { $0.network.didReceive(data, task: dataTask) }
+        guard let engine else { return }
+        flow.received(data.count, by: dataTask)
+        engine.async { $0.network.didReceive(data, task: dataTask) }
+        flow.waitForRoom(dataTask)
     }
 
     func urlSession(
@@ -449,5 +502,85 @@ nonisolated private final class BodyStream: NSObject, StreamDelegate {
         output.delegate = nil
         output.close()
         output.remove(from: .current, forMode: .default)
+    }
+}
+
+nonisolated final class FetchFlow: Sendable {
+    private struct State {
+        var backlog = 0
+        var isHeld = false
+        var isSuspended = false
+        var waiter: DispatchSemaphore?
+
+        var isFull: Bool { isHeld || backlog >= FetchFlow.backlogLimit }
+    }
+
+    private static let backlogLimit = 1 << 20
+    private static let parkLimit = DispatchTimeInterval.seconds(1)
+    private static let parkCap = 8
+    private let states = Mutex<[ObjectIdentifier: State]>([:])
+    let parked = Atomic(0)
+
+    func start(_ task: URLSessionTask) {
+        states.withLock { $0[ObjectIdentifier(task)] = State() }
+    }
+
+    func forget(_ task: URLSessionTask) {
+        let waiter = states.withLock { $0.removeValue(forKey: ObjectIdentifier(task))?.waiter }
+        waiter?.signal()
+    }
+
+    func forgetAll() {
+        states.withLock { states in
+            for state in states.values { state.waiter?.signal() }
+            states = [:]
+        }
+    }
+
+    func hold(_ task: URLSessionTask, isHeld: Bool) {
+        update(task) { $0.isHeld = isHeld }
+    }
+
+    func received(_ count: Int, by task: URLSessionTask) {
+        update(task) { $0.backlog += count }
+    }
+
+    func delivered(_ count: Int, by task: URLSessionTask) {
+        update(task) { $0.backlog -= count }
+    }
+
+    func waitForRoom(_ task: URLSessionTask) {
+        let key = ObjectIdentifier(task)
+        let isOverCap = parked.add(1, ordering: .relaxed).newValue > Self.parkCap
+        defer { parked.subtract(1, ordering: .relaxed) }
+        let waiter = states.withLock { states -> DispatchSemaphore? in
+            guard var state = states[key], state.isFull, !state.isSuspended else { return nil }
+            state.isSuspended = true
+            task.suspend()
+            state.waiter = isOverCap ? nil : DispatchSemaphore(value: 0)
+            states[key] = state
+            return state.waiter
+        }
+        guard let waiter, waiter.wait(timeout: .now() + Self.parkLimit) == .timedOut else { return }
+        states.withLock { states in
+            if states[key]?.waiter === waiter { states[key]?.waiter = nil }
+        }
+    }
+
+    private func update(_ task: URLSessionTask, _ change: (inout State) -> Void) {
+        states.withLock { states in
+            let key = ObjectIdentifier(task)
+            guard var state = states[key] else { return }
+            change(&state)
+            if !state.isFull {
+                state.waiter?.signal()
+                state.waiter = nil
+                if state.isSuspended {
+                    state.isSuspended = false
+                    task.resume()
+                }
+            }
+            states[key] = state
+        }
     }
 }

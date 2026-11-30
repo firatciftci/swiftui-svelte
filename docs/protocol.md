@@ -591,7 +591,7 @@ After `onEnd`, the host must not call any callback for that ID. On success, the 
 
 Failures reach the caller as a `TypeError` with the message `fetch failed`. The bundle rejects schemes other than `http`, `https`, `file`, and `data` before any host call, and it decodes `data:` URLs itself.
 
-`__nativeFetchPause(id, isPaused)` applies backpressure to the response body. The bundle calls it with `true` when more than 1 MiB of the body is waiting to be read, and with `false` once the app has read enough of it. While a request is paused, the host should stop reading from the network, for example by suspending the task, and it may still call `onData` with bytes that it has already received. A paused request must not time out.
+`__nativeFetchPause(id, isPaused)` applies backpressure to the response body. The bundle calls it with `true` when more than 1 MiB of the body is waiting to be read, and with `false` once the app has read enough of it. While a request is paused, the host should stop reading from the network, and it may still call `onData` with bytes that it has already received. A paused request must not time out. With `URLSession`, `suspend()` does neither reliably: a suspended task can keep reading the body into memory, and its request timeout keeps running.
 
 ### 8.2 Streams and blobs
 
