@@ -5934,25 +5934,28 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ### Accessibility
 
-| Attribute          | Type                                              | Description                                                                                                                                                                          |
-| ------------------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `a11ylabel`        | `string`                                          | The label that VoiceOver reads for the element, in place of its own label.                                                                                                           |
-| `a11yvalue`        | `string \| number`                                | The value that VoiceOver reads for the element, such as a rating.                                                                                                                    |
-| `a11yhint`         | `string`                                          | A hint that VoiceOver reads after the label, describing what happens when the user activates the element.                                                                            |
-| `a11yinputlabels`  | `Array<string>`                                   | The names that Voice Control accepts for the element, in addition to its label.                                                                                                      |
-| `a11ytraits`       | `AccessibilityTrait \| Array<AccessibilityTrait>` | Adds accessibility traits, such as `button`, `header`, or `selected`, to the element.                                                                                                |
-| `a11yremovetraits` | `AccessibilityTrait \| Array<AccessibilityTrait>` | Removes accessibility traits from the element, using the same names as `a11ytraits`.                                                                                                 |
-| `a11yheading`      | `true \| 1 \| 2 \| 3 \| 4 \| 5 \| 6`              | Marks the element as a heading: `true` for no specific level, or a level from `1` to `6`.                                                                                            |
-| `a11ysortpriority` | `number`                                          | The VoiceOver order of the element. Elements with higher priorities are visited first.                                                                                               |
-| `a11ychildren`     | `"combine" \| "contain" \| "ignore"`              | How the children are grouped for VoiceOver: `combine` merges them into one element, `contain` groups them under the element, and `ignore` hides them behind the element's own label. |
-| `a11yhidden`       | `boolean`                                         | Hides the element from assistive technologies.                                                                                                                                       |
-| `a11yactions`      | `Array<string>`                                   | The names of custom actions that VoiceOver lists in its Actions rotor. Each one calls `ona11yaction` with its name.                                                                  |
-| `ona11yaction`     | `(name: string) => void`                          | Runs when the user picks one of the `a11yactions` from the VoiceOver rotor, with that action's name.                                                                                 |
-| `ona11yactivate`   | `() => void`                                      | Runs when VoiceOver activates the element by default, such as with a double tap.                                                                                                     |
-| `ona11yescape`     | `() => void`                                      | Runs when the VoiceOver escape gesture is used on the element.                                                                                                                       |
-| `ona11ymagictap`   | `() => void`                                      | Runs when the VoiceOver magic tap gesture is used on the element.                                                                                                                    |
-| `ona11yadjust`     | `(direction: "increment" \| "decrement") => void` | Runs when the VoiceOver increment or decrement gesture is used on the element, with `increment` or `decrement`.                                                                      |
-| `testid`           | `string`                                          | The accessibility identifier for UI tests. On a container, it applies to the children too, unless `a11ychildren` is `contain`.                                                       |
+| Attribute             | Type                                              | Description                                                                                                                                                                          |
+| --------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `a11ylabel`           | `string`                                          | The label that VoiceOver reads for the element, in place of its own label.                                                                                                           |
+| `a11yvalue`           | `string \| number`                                | The value that VoiceOver reads for the element, such as a rating.                                                                                                                    |
+| `a11yhint`            | `string`                                          | A hint that VoiceOver reads after the label, describing what happens when the user activates the element.                                                                            |
+| `a11yinputlabels`     | `Array<string>`                                   | The names that Voice Control accepts for the element, in addition to its label.                                                                                                      |
+| `a11ytraits`          | `AccessibilityTrait \| Array<AccessibilityTrait>` | Adds accessibility traits, such as `button`, `header`, or `selected`, to the element.                                                                                                |
+| `a11yremovetraits`    | `AccessibilityTrait \| Array<AccessibilityTrait>` | Removes accessibility traits from the element, using the same names as `a11ytraits`.                                                                                                 |
+| `a11yheading`         | `true \| 1 \| 2 \| 3 \| 4 \| 5 \| 6`              | Marks the element as a heading: `true` for no specific level, or a level from `1` to `6`.                                                                                            |
+| `a11ysortpriority`    | `number`                                          | The VoiceOver order of the element. Elements with higher priorities are visited first.                                                                                               |
+| `a11ychildren`        | `"combine" \| "contain" \| "ignore"`              | How the children are grouped for VoiceOver: `combine` merges them into one element, `contain` groups them under the element, and `ignore` hides them behind the element's own label. |
+| `a11yhidden`          | `boolean`                                         | Hides the element from assistive technologies.                                                                                                                                       |
+| `a11yactions`         | `Array<string>`                                   | The names of custom actions that VoiceOver lists in its Actions rotor. Each one calls `ona11yaction` with its name.                                                                  |
+| `ona11yaction`        | `(name: string) => void`                          | Runs when the user picks one of the `a11yactions` from the VoiceOver rotor, with that action's name.                                                                                 |
+| `ona11yactivate`      | `() => void`                                      | Runs when VoiceOver activates the element by default, such as with a double tap.                                                                                                     |
+| `ona11yescape`        | `() => void`                                      | Runs when the VoiceOver escape gesture is used on the element.                                                                                                                       |
+| `ona11ymagictap`      | `() => void`                                      | Runs when the VoiceOver magic tap gesture is used on the element.                                                                                                                    |
+| `ona11yadjust`        | `(direction: "increment" \| "decrement") => void` | Runs when the VoiceOver increment or decrement gesture is used on the element, with `increment` or `decrement`.                                                                      |
+| `a11yfocused`         | `boolean`                                         | Whether VoiceOver focus is on the element. Set it to `true` to move VoiceOver focus to the element, for example to the first result after a search.                                  |
+| `bind:a11yfocused`    | `boolean`                                         | Keeps your state in sync with `a11yfocused`, in both directions.                                                                                                                     |
+| `ona11yfocusedchange` | `(focused: boolean) => void`                      | Runs when VoiceOver focus moves onto the element or off it, with whether the element has VoiceOver focus now.                                                                        |
+| `testid`              | `string`                                          | The accessibility identifier for UI tests. On a container, it applies to the children too, unless `a11ychildren` is `contain`.                                                       |
 
 ```svelte
 <script lang="ts">
@@ -5960,6 +5963,8 @@ Every element takes these attributes, except the few whose entries say they don'
   let favorite = $state(false);
   let playing = $state(false);
   let shared = $state(false);
+  let isTitleFocused = $state(true);
+  let isSummaryFocused = $state(false);
 </script>
 
 <vstack
@@ -5969,7 +5974,12 @@ Every element takes these attributes, except the few whose entries say they don'
   ona11ymagictap={() => (playing = !playing)}
   ona11yescape={() => (favorite = false)}
 >
-  <txt font="title2" weight="bold" a11yheading={1}>Accessibility</txt>
+  <txt
+    font="title2"
+    weight="bold"
+    a11yheading={1}
+    bind:a11yfocused={isTitleFocused}>Accessibility</txt
+  >
   <hstack
     a11ychildren="ignore"
     a11ylabel="Rating"
@@ -6001,6 +6011,15 @@ Every element takes these attributes, except the few whose entries say they don'
   </hstack>
   <txt a11ysortpriority={1}>VoiceOver reads this line first.</txt>
   <sfsymbol name="sparkles" a11yhidden />
+  <btn variant="bordered" onclick={() => (isSummaryFocused = true)}>
+    Read the summary
+  </btn>
+  <txt
+    testid="summary"
+    a11yfocused={isSummaryFocused}
+    ona11yfocusedchange={(focused) => (isSummaryFocused = focused)}
+    >3 items, $12.50 in total</txt
+  >
   <txt color="secondary">
     {playing ? "Playing" : "Paused"}{shared ? ", shared" : ""}
   </txt>

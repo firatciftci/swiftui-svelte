@@ -298,7 +298,7 @@ The names follow a few rules, so you can often guess one you haven't looked up:
 | `photospicker`, `fileimporter`, `fileexporter`                                    | `presented`                             |
 | `sceneaccessory`                                                                  | `enabled`                               |
 
-Every element can also bind `focus`, the field inside it that has focus. Fields, and any element with `focusable`, can bind `focused`.
+Every element can also bind `focus`, the field inside it that has focus, and `a11yfocused`, whether VoiceOver focus is on it. Fields, and any element with `focusable`, can bind `focused`.
 
 A binding on any other attribute fails the build, with a message that lists what the element can bind. The binding updates your state before the element's own handlers run, so an `oninput` next to `bind:value` already sees the new text. To change a value on its way in, use a function binding: `bind:value={() => name, (value) => (name = value.slice(0, 12))}` limits a field to 12 characters, and the field shows the shortened text. With `bind:presented`, a presentation, from `sheet` to `confirmationdialog`, is shown while the value is true, and the value becomes false when the user dismisses it.
 
@@ -704,6 +704,7 @@ Every element is a SwiftUI view, so VoiceOver, Voice Control, and Switch Control
 | `a11yactions`, `ona11yaction(name)`                | `.accessibilityActions`: custom actions that VoiceOver lists in its Actions rotor                                                                                                   |
 | `ona11yadjust(direction)`                          | `.accessibilityAdjustableAction`, where `direction` is `"increment"` or `"decrement"`                                                                                               |
 | `ona11yactivate`, `ona11yescape`, `ona11ymagictap` | `.accessibilityAction` for the default action, the escape gesture, and the magic tap                                                                                                |
+| `a11yfocused`, `ona11yfocusedchange(focused)`      | `.accessibilityFocused`: whether VoiceOver focus is on the element. `bind:a11yfocused` keeps your state in sync in both directions                                                  |
 | `testid`                                           | `.accessibilityIdentifier`, for UI tests                                                                                                                                            |
 
 This star rating reads as one adjustable element, so VoiceOver users swipe up or down to change it:
@@ -722,5 +723,6 @@ This star rating reads as one adjustable element, so VoiceOver users swipe up or
 ```
 
 - `testid` on a container applies to every element inside it, as `accessibilityIdentifier` does in SwiftUI. To give the container its own identifier and keep the identifiers of its children, add `a11ychildren="contain"`.
+- To move VoiceOver to an element, such as the first result after a search or an error message after a failed save, set `a11yfocused` to `true`, or bind it to your state with `bind:a11yfocused`. When VoiceOver moves on, `ona11yfocusedchange` runs with `false` and a bound value is set to `false`, so setting it to `true` again moves focus back. Without VoiceOver running, the value has no effect.
 - `announce(message)` from `swiftui-svelte/app` makes VoiceOver speak a message, such as "Saved" after a background save. Pass `{ priority: "high" }` so that other speech can't interrupt it, or `{ priority: "low" }` to wait until current speech ends.
 - `env` reports whether VoiceOver or Switch Control is running and whether the user turned on the related display settings. See [Device environment](environment.md).

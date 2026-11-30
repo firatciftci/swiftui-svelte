@@ -115,7 +115,7 @@ function parseBinding(text: string, where: string): Binding {
     const [event, constant] = word.split("=", 2);
     if (
       event == null ||
-      !/^[a-z]+$/.test(event) ||
+      !/^[a-z][a-z\d]*$/.test(event) ||
       (constant != null && constant !== "true" && constant !== "false")
     )
       throw new Error(`${where} has a malformed @bind tag: "${text}".`);

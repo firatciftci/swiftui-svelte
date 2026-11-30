@@ -3,6 +3,8 @@
   let favorite = $state(false);
   let playing = $state(false);
   let shared = $state(false);
+  let isTitleFocused = $state(true);
+  let isSummaryFocused = $state(false);
 </script>
 
 <vstack
@@ -12,7 +14,12 @@
   ona11ymagictap={() => (playing = !playing)}
   ona11yescape={() => (favorite = false)}
 >
-  <txt font="title2" weight="bold" a11yheading={1}>Accessibility</txt>
+  <txt
+    font="title2"
+    weight="bold"
+    a11yheading={1}
+    bind:a11yfocused={isTitleFocused}>Accessibility</txt
+  >
   <hstack
     a11ychildren="ignore"
     a11ylabel="Rating"
@@ -44,6 +51,15 @@
   </hstack>
   <txt a11ysortpriority={1}>VoiceOver reads this line first.</txt>
   <sfsymbol name="sparkles" a11yhidden />
+  <btn variant="bordered" onclick={() => (isSummaryFocused = true)}>
+    Read the summary
+  </btn>
+  <txt
+    testid="summary"
+    a11yfocused={isSummaryFocused}
+    ona11yfocusedchange={(focused) => (isSummaryFocused = focused)}
+    >3 items, $12.50 in total</txt
+  >
   <txt color="secondary">
     {playing ? "Playing" : "Paused"}{shared ? ", shared" : ""}
   </txt>

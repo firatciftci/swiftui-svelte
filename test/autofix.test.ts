@@ -101,7 +101,7 @@ describe("autofix", () => {
     });
     expect(result).toEqual({
       issues: [
-        "<txt> supports bind:focused or bind:focus, not bind:value. at line 5, column 6",
+        "<txt> supports bind:a11yfocused, bind:focused, or bind:focus, not bind:value. at line 5, column 6",
       ],
       suggestions: [],
       require_another_tool_call_after_fixing: true,

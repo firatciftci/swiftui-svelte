@@ -622,6 +622,7 @@ const observedEvents = new Set([
   "a11yactivate",
   "a11yadjust",
   "a11yescape",
+  "a11yfocusedchange",
   "a11ymagictap",
   "appear",
   "blur",

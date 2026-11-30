@@ -1310,6 +1310,12 @@ type Modifiers = {
   a11ychildren?: "combine" | "contain" | "ignore";
   /** Hides the element from assistive technologies. */
   a11yhidden?: boolean;
+  /** Whether VoiceOver focus is on the element. Set it to `true` to move VoiceOver focus to the element, for example to the first result after a search. */
+  a11yfocused?: boolean;
+  /** Keeps your state in sync with `a11yfocused`, in both directions. @bind a11yfocusedchange */
+  "bind:a11yfocused"?: boolean;
+  /** Runs when VoiceOver focus moves onto the element or off it, with whether the element has VoiceOver focus now. */
+  ona11yfocusedchange?: (focused: boolean) => void;
   /** The names of custom actions that VoiceOver lists in its Actions rotor. Each one calls `ona11yaction` with its name. */
   a11yactions?: Array<string>;
   /** Runs when the user picks one of the `a11yactions` from the VoiceOver rotor, with that action's name. */

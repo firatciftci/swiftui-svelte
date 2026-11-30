@@ -1,6 +1,7 @@
 export const modifiers: ReadonlySet<string> = new Set([
   "a11yactions",
   "a11ychildren",
+  "a11yfocused",
   "a11yheading",
   "a11yhidden",
   "a11yhint",
@@ -101,6 +102,7 @@ export const modifiers: ReadonlySet<string> = new Set([
   "ona11yactivate",
   "ona11yadjust",
   "ona11yescape",
+  "ona11yfocusedchange",
   "ona11ymagictap",
   "onappear",
   "onblur",
@@ -1699,4 +1701,8 @@ export const bindings: Readonly<
 
 export const sharedBindings: Readonly<
   Record<string, Readonly<Record<string, boolean | null>>>
-> = { focused: { focus: true, blur: false }, focus: { focuschange: null } };
+> = {
+  a11yfocused: { a11yfocusedchange: null },
+  focused: { focus: true, blur: false },
+  focus: { focuschange: null },
+};

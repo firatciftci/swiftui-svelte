@@ -70,7 +70,7 @@ struct ModifierSet: OptionSet, Hashable {
             .transforms: ["offset", "position", "rotation", "rotationanchor", "scale", "scaleanchor"],
             .accessible: [
                 "a11ychildren", "a11yhidden", "testid", "a11yheading", "a11yhint", "a11yinputlabels", "a11ylabel",
-                "a11yremovetraits", "a11ysortpriority", "a11ytraits", "a11yvalue", "a11yactions",
+                "a11yremovetraits", "a11ysortpriority", "a11ytraits", "a11yvalue", "a11yactions", "a11yfocused",
             ],
             .lifecycle: ["taskid"],
             .gestures: ["dragdistance", "gesture", "tapcount", "longpressduration"],
@@ -106,6 +106,7 @@ struct ModifierSet: OptionSet, Hashable {
 
     static let byEvent: [String: Self] = [
         "a11yactivate": .accessible, "a11yadjust": .accessible, "a11yescape": .accessible, "a11ymagictap": .accessible,
+        "a11yfocusedchange": .accessible,
         "appear": .lifecycle, "disappear": .lifecycle, "task": .lifecycle,
         "longpress": .gestures, "tap": .gestures, "drag": .gestures, "magnify": .gestures, "rotate": .gestures,
         "hover": .pointer,

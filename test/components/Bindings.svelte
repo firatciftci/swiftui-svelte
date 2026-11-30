@@ -38,6 +38,7 @@
   let picked = $state<string | number | Date | null>(null);
   let isAccessoryEnabled = $state(true);
   let isAccessoryAvailable = $state(false);
+  let isTotalFocused = $state(false);
 </script>
 
 <textfield
@@ -135,8 +136,11 @@
     <txt>On the big screen</txt>
   </sceneaccessory>
 </vstack>
+<txt testid="total" bind:a11yfocused={isTotalFocused}>Total</txt>
+<btn testid="read-total" onclick={() => (isTotalFocused = true)}>Read</btn>
 <txt testid="state"
   >{JSON.stringify({
+    isTotalFocused,
     name,
     short,
     isOn,

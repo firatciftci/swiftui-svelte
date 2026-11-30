@@ -177,6 +177,19 @@ describe("bind: on elements", () => {
     expect(state().isNameFocused).toBe(false);
   });
 
+  it("bind VoiceOver focus both ways", async () => {
+    const total = byTestId("total");
+    expect(total?.attributes.get("a11yfocused")).toBe(false);
+    expect(total?.attributes.get("listens")).toContain("a11yfocusedchange");
+    await update(() => dispatch(byTestId("read-total"), "click"));
+    expect(total?.attributes.get("a11yfocused")).toBe(true);
+    await update(() => dispatch(total, "a11yfocusedchange", false));
+    expect(state().isTotalFocused).toBe(false);
+    expect(total?.attributes.get("a11yfocused")).toBe(false);
+    await update(() => dispatch(total, "a11yfocusedchange", true));
+    expect(state().isTotalFocused).toBe(true);
+  });
+
   it("turns a scene accessory on and off and reports when it can show", async () => {
     const accessory = find("sceneaccessory");
     expect(accessory?.attributes.get("variant")).toBe("external");
@@ -305,17 +318,17 @@ describe("the bind: preprocess", () => {
     expect(() =>
       rewriteMarkup("<toggle bind:value={on}></toggle>", "A.svelte"),
     ).toThrow(
-      "A.svelte:1:9: <toggle> supports bind:checked, bind:focused, or bind:focus, not bind:value.",
+      "A.svelte:1:9: <toggle> supports bind:checked, bind:a11yfocused, bind:focused, or bind:focus, not bind:value.",
     );
     expect(() =>
       rewriteMarkup("<textfield bind:checked={on}></textfield>", "A.svelte"),
     ).toThrow(
-      "<textfield> supports bind:value, bind:focused, or bind:focus, not bind:checked.",
+      "<textfield> supports bind:value, bind:a11yfocused, bind:focused, or bind:focus, not bind:checked.",
     );
     expect(() =>
       rewriteMarkup("<vstack bind:spacing={gap}></vstack>", "A.svelte"),
     ).toThrow(
-      "<vstack> supports bind:focused or bind:focus, not bind:spacing.",
+      "<vstack> supports bind:a11yfocused, bind:focused, or bind:focus, not bind:spacing.",
     );
     expect(() =>
       rewriteMarkup("<vstack bind:this={stack}></vstack>", "A.svelte"),

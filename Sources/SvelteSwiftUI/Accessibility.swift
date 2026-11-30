@@ -84,6 +84,25 @@ struct Accessible: ViewModifier {
             .modifier(AccessibleActions(node: node))
             .accessibilityHidden(attributes["a11yhidden"]?.isTrue == true, isEnabled: attributes["a11yhidden"] != nil)
             .accessibilityIdentifier(attributes["testid"]?.string ?? "", isEnabled: attributes["testid"]?.string != nil)
+            .modifier(AccessibilityFocus(node: node))
+    }
+}
+
+private struct AccessibilityFocus: ViewModifier {
+    let node: Node
+    @Environment(SvelteRuntime.self) private var runtime
+    @AccessibilityFocusState private var isFocused: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .accessibilityFocused($isFocused)
+            .onChange(of: node.attributes["a11yfocused"], initial: true) { _, value in
+                guard case let .bool(focused) = value, focused != isFocused else { return }
+                DispatchQueue.main.async { isFocused = focused }
+            }
+            .onChange(of: isFocused) { _, focused in
+                if node.listens(to: "a11yfocusedchange") { runtime.dispatch(node.id, "a11yfocusedchange", .bool(focused)) }
+            }
     }
 }
 
