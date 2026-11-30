@@ -11,7 +11,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Presentations](#presentations): [`sheet`](#sheet), [`dismissalconfirmation`](#dismissalconfirmation), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`preview`](#preview), [`dragpreview`](#dragpreview), [`sceneaccessory`](#sceneaccessory)
 - [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout), [`arrangementview`](#arrangementview), [`primary`](#primary), [`secondary`](#secondary)
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
-- [Lists and forms](#lists-and-forms): [`list`](#list), [`editbutton`](#editbutton), [`sectionview`](#sectionview), [`swipeactions`](#swipeactions), [`formview`](#formview), [`labeledcontent`](#labeledcontent), [`disclosuregroup`](#disclosuregroup), [`groupbox`](#groupbox), [`controlgroup`](#controlgroup)
+- [Lists and forms](#lists-and-forms): [`list`](#list), [`editbutton`](#editbutton), [`sectionview`](#sectionview), [`swipeactions`](#swipeactions), [`sectionactions`](#sectionactions), [`formview`](#formview), [`labeledcontent`](#labeledcontent), [`disclosuregroup`](#disclosuregroup), [`groupbox`](#groupbox), [`controlgroup`](#controlgroup)
 - [Text and images](#text-and-images): [`txt`](#txt), [`datetext`](#datetext), [`timelineview`](#timelineview), [`sfsymbol`](#sfsymbol), [`labelview`](#labelview), [`icon`](#icon), [`imageview`](#imageview), [`asyncimage`](#asyncimage), [`webpage`](#webpage), [`placeholder`](#placeholder), [`failure`](#failure), [`contentunavailableview`](#contentunavailableview)
 - [Controls](#controls): [`btn`](#btn), [`linkview`](#linkview), [`sharelink`](#sharelink), [`menuview`](#menuview), [`toggle`](#toggle), [`slider`](#slider), [`stepper`](#stepper), [`progressview`](#progressview), [`gauge`](#gauge)
 - [Text input](#text-input): [`textfield`](#textfield), [`securefield`](#securefield), [`texteditor`](#texteditor)
@@ -261,6 +261,10 @@ A `TabSection` that groups `tab` children under a heading.
 This element doesn't take modifiers.
 
 ```svelte
+<script lang="ts">
+  let added = $state(0);
+</script>
+
 <tabview
   variant="sidebarAdaptable"
   defaultplacement="sidebar"
@@ -268,6 +272,7 @@ This element doesn't take modifiers.
 >
   <tab title="Home" symbol="house" value="home" customization="disabled">
     <txt>Home</txt>
+    <txt testid="collections-added" color="secondary">Added: {added}</txt>
   </tab>
   <tabsection title="Collections">
     <tab title="Favorites" symbol="star" value="favorites">
@@ -284,6 +289,11 @@ This element doesn't take modifiers.
     >
       <txt>Archive</txt>
     </tab>
+    <sectionactions>
+      <btn onclick={() => (added += 1)}>
+        <labelview title="New collection" symbol="plus"></labelview>
+      </btn>
+    </sectionactions>
   </tabsection>
 </tabview>
 ```
@@ -1936,6 +1946,7 @@ A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
 | `bind:editing`            | `boolean`                                                                                           | Keeps your state in sync with `editing`, in both directions.                                                                                                                                                                                                   |
 | `sectionindex`            | `BarVisibility`                                                                                     | Shows or hides the section index along the trailing edge, for sections that have an `indexlabel`.                                                                                                                                                              |
 | `scrollcontentbackground` | `BarVisibility`                                                                                     | `hidden` or `false` removes the system background behind the rows, so a `containerbackground` or the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`.                          |
+| `rowspacing`              | `number`                                                                                            | The space between rows in points, like SwiftUI's `listRowSpacing`. iOS and visionOS only.                                                                                                                                                                      |
 
 ```svelte
 <script lang="ts">
@@ -2026,14 +2037,14 @@ A `Section`: groups rows under an optional `header` and `footer`, in a `formview
 | `indexlabel` | `string`                           | A letter for this section in the list's section index, on iOS 26 and later.                           |
 
 ```svelte
-<list>
+<list rowspacing={8}>
   <sectionview header="Fruits" footer="In season this week.">
     <txt>Apples</txt>
     <txt>Pears</txt>
   </sectionview>
   <sectionview>
     <header>
-      <labelview title="Vegetables" symbol="carrot" />
+      <labelview title="Vegetables" symbol="carrot"></labelview>
     </header>
     <txt>Carrots</txt>
   </sectionview>
@@ -2042,11 +2053,12 @@ A `Section`: groups rows under an optional `header` and `footer`, in a `formview
 
 ### `swipeactions`
 
-A `.swipeActions` modifier that adds its `btn` children as the swipe actions of the enclosing list row.
+A `.swipeActions` modifier that adds its `btn` children as the swipe actions of the enclosing list row. A row can have one for each edge.
 
-| Attribute | Type                      | Description                                                              |
-| --------- | ------------------------- | ------------------------------------------------------------------------ |
-| `edge`    | `"leading" \| "trailing"` | The edge of the row that the swipe starts from: `leading` or `trailing`. |
+| Attribute   | Type                      | Description                                                                                                   |
+| ----------- | ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `edge`      | `"leading" \| "trailing"` | The edge of the row that the swipe starts from: `leading` or `trailing`.                                      |
+| `fullswipe` | `boolean`                 | Set to `false` so a long swipe only reveals the actions instead of running the first one. Defaults to `true`. |
 
 This element doesn't take modifiers.
 
@@ -2070,7 +2082,7 @@ This element doesn't take modifiers.
         <spacer />
         <sfsymbol name="flag.fill" color="orange" label="Flagged" />
       {/if}
-      <swipeactions>
+      <swipeactions fullswipe={false}>
         <btn
           role="destructive"
           onclick={() =>
@@ -2086,6 +2098,36 @@ This element doesn't take modifiers.
       </swipeactions>
     </hstack>
   {/each}
+</list>
+```
+
+### `sectionactions`
+
+Buttons for a `sectionview` or `tabsection`, like SwiftUI's `sectionActions`. Its `btn` children appear after the section's rows on iOS, and when the pointer is over the section on macOS.
+
+This element has no attributes of its own.
+
+This element doesn't take modifiers.
+
+```svelte
+<script lang="ts">
+  let vegetables = $state(["Carrots"]);
+</script>
+
+<list>
+  <sectionview header="Vegetables">
+    {#each vegetables as vegetable (vegetable)}
+      <txt>{vegetable}</txt>
+    {/each}
+    <sectionactions>
+      <btn
+        onclick={() =>
+          (vegetables = [...vegetables, `Vegetable ${vegetables.length + 1}`])}
+      >
+        <labelview title="Add a vegetable" symbol="plus"></labelview>
+      </btn>
+    </sectionactions>
+  </sectionview>
 </list>
 ```
 
@@ -6149,15 +6191,16 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ### List rows
 
-| Attribute          | Type               | Description                                                                                                                  |
-| ------------------ | ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| `tag`              | `string \| number` | Identifies a list row for selection, as a string or a number. `onselectionchange` receives this tag.                         |
-| `rowinsets`        | `Insets`           | The insets of a list row: a number, or `{ top, leading, bottom, trailing }`, with `horizontal` and `vertical` as shorthands. |
-| `rowseparator`     | `BarVisibility`    | Shows or hides the separator below a list row: `visible`, `hidden`, or `automatic`, or a boolean.                            |
-| `rowseparatortint` | `Color`            | The color of a list row's separator.                                                                                         |
-| `rowbackground`    | `ShapeStyle`       | The background style of a list row.                                                                                          |
-| `deletedisabled`   | `boolean`          | Keeps the user from deleting the row with a swipe or in edit mode.                                                           |
-| `movedisabled`     | `boolean`          | Keeps the user from moving the row in edit mode.                                                                             |
+| Attribute           | Type               | Description                                                                                                                  |
+| ------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `tag`               | `string \| number` | Identifies a list row for selection, as a string or a number. `onselectionchange` receives this tag.                         |
+| `rowinsets`         | `Insets`           | The insets of a list row: a number, or `{ top, leading, bottom, trailing }`, with `horizontal` and `vertical` as shorthands. |
+| `rowseparator`      | `BarVisibility`    | Shows or hides the separator below a list row: `visible`, `hidden`, or `automatic`, or a boolean.                            |
+| `rowseparatortint`  | `Color`            | The color of a list row's separator.                                                                                         |
+| `rowbackground`     | `ShapeStyle`       | The background style of a list row.                                                                                          |
+| `deletedisabled`    | `boolean`          | Keeps the user from deleting the row with a swipe or in edit mode.                                                           |
+| `movedisabled`      | `boolean`          | Keeps the user from moving the row in edit mode.                                                                             |
+| `selectiondisabled` | `boolean`          | Keeps the user from selecting the row in a list that has a `selection`. The row still shows and takes taps.                  |
 
 ```svelte
 <script lang="ts">
@@ -6178,12 +6221,14 @@ Every element takes these attributes, except the few whose entries say they don'
     <txt
       tag={row}
       deletedisabled={row === "Pinned"}
+      selectiondisabled={row === "Pinned"}
       movedisabled={row === "Pinned"}
       rowbackground={row === "Pinned" ? "#FFCC0033" : undefined}
       rowseparatortint="orange">{row}</txt
     >
   {/each}
   <txt
+    testid="selected"
     color="secondary"
     rowinsets={{ vertical: 16, horizontal: 32 }}
     rowseparator="hidden"

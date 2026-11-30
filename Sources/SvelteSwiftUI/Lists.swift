@@ -33,6 +33,9 @@ struct ListElement: View {
             .modifier(SectionIndex(visibility: Bars.visibility(node.attributes["sectionindex"])))
             .modifier(Editing(node: node))
             .modifier(ScrollContentBackground(value: node.attributes["scrollcontentbackground"]))
+            #if !os(macOS)
+                .listRowSpacing(node.attributes["rowspacing"]?.number.map { CGFloat($0) })
+            #endif
     }
 
     @ViewBuilder private var styled: some View {
@@ -124,6 +127,29 @@ struct RowOptions: ViewModifier {
             .listRowBackground(Palette.style(attributes["rowbackground"]).map { Rectangle().fill($0) })
             .deleteDisabled(attributes["deletedisabled"]?.isTrue ?? false)
             .moveDisabled(attributes["movedisabled"]?.isTrue ?? false)
+            .selectionDisabled(attributes["selectiondisabled"]?.isTrue ?? false)
+    }
+}
+
+struct SwipeActions: ViewModifier {
+    let node: Node
+
+    func body(content: Content) -> some View {
+        let actions = node.children.filter { $0.kind == .element && $0.name == "swipeactions" }
+        content
+            .ifLet(actions.last { $0.attributes["edge"]?.string == "leading" }) { $0.modifier(Swipe(actions: $1, edge: .leading)) }
+            .ifLet(actions.last { $0.attributes["edge"]?.string != "leading" }) { $0.modifier(Swipe(actions: $1, edge: .trailing)) }
+    }
+}
+
+private struct Swipe: ViewModifier {
+    let actions: Node
+    let edge: HorizontalEdge
+
+    func body(content: Content) -> some View {
+        content.swipeActions(edge: edge, allowsFullSwipe: actions.attributes["fullswipe"]?.isTrue != false) {
+            ForEach(actions.renderedChildren) { ActionButton(node: $0) }
+        }
     }
 }
 

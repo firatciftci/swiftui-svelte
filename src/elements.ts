@@ -1372,6 +1372,8 @@ type Modifiers = {
   deletedisabled?: boolean;
   /** Keeps the user from moving the row in edit mode. */
   movedisabled?: boolean;
+  /** Keeps the user from selecting the row in a list that has a `selection`. The row still shows and takes taps. */
+  selectiondisabled?: boolean;
   /** Runs with the element's `{ width, height }` in points when it first appears and whenever its size changes. */
   onresize?: (size: Size) => void;
   /** Called with the reserved regions that overlap the element, such as an iPhone Duo's fold or the Dynamic Island, when the element first appears and whenever they change. Frames are in the element's coordinates, and inactive regions come with `active: false`. Before iOS 27.1 the list is always empty. */
@@ -1815,11 +1817,15 @@ export interface NativeElements {
     /** What the user can change about the tab when the `tabview` has a `customizationid`: `reorderable` lets them move it but not hide it, and `disabled` keeps it where it is. @platform ios */
     customization?: "automatic" | "reorderable" | "disabled";
   };
-  /** A `.swipeActions` modifier that adds its `btn` children as the swipe actions of the enclosing list row. */
+  /** A `.swipeActions` modifier that adds its `btn` children as the swipe actions of the enclosing list row. A row can have one for each edge. */
   swipeactions: {
     /** The edge of the row that the swipe starts from: `leading` or `trailing`. */
     edge?: "leading" | "trailing";
+    /** Set to `false` so a long swipe only reveals the actions instead of running the first one. Defaults to `true`. */
+    fullswipe?: boolean;
   };
+  /** Buttons for a `sectionview` or `tabsection`, like SwiftUI's `sectionActions`. Its `btn` children appear after the section's rows on iOS, and when the pointer is over the section on macOS. */
+  sectionactions: Record<string, never>;
   /** A `.contextMenu` that opens its children as a menu when the user touches and holds the element, or right-clicks it on Mac. */
   contextmenu: Record<string, never>;
   /** The `.contextMenu` preview: a custom view shown above the menu in place of the element. */
@@ -2051,6 +2057,8 @@ export interface NativeElements {
       sectionindex?: BarVisibility;
       /** `hidden` or `false` removes the system background behind the rows, so a `containerbackground` or the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`. */
       scrollcontentbackground?: BarVisibility;
+      /** The space between rows in points, like SwiftUI's `listRowSpacing`. iOS and visionOS only. */
+      rowspacing?: number;
     };
   /** An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in a `toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. iOS only. */
   editbutton: Modifiers;

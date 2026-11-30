@@ -231,6 +231,9 @@ private struct MultipleElement: View {
                     Text(footer)
                 }
             }
+            .ifLet(node.attachment("sectionactions")) { section, actions in
+                section.sectionActions { ForEach(actions.renderedChildren) { ActionButton(node: $0) } }
+            }
             .modifier(SectionIndexLabel(label: node.attributes["indexlabel"]?.string))
         } else {
             Group { Children(node: node) }
@@ -332,11 +335,7 @@ private struct RowTraits: ViewModifier {
         content
             .transition(MotionTransition.transition(for: attributes) ?? .opacity)
             .zIndex(attributes["zindex"]?.number ?? 0)
-            .ifLet(node.attachment("swipeactions")) { view, actions in
-                view.swipeActions(edge: actions.attributes["edge"]?.string == "leading" ? .leading : .trailing) {
-                    ForEach(actions.renderedChildren) { ActionButton(node: $0) }
-                }
-            }
+            .modifier(SwipeActions(node: node))
             .modifier(RowOptions(node: node))
     }
 }

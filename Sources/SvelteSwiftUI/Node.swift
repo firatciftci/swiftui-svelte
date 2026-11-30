@@ -191,7 +191,8 @@ final class Node: Identifiable {
         "disclosuregroup": ["label"],
         "groupbox": ["label"], "picker": ["label"], "labeledcontent": ["label"], "menuview": ["label"],
         "contentunavailableview": ["label"],
-        "popover": ["dismissalconfirmation"], "sectionview": ["header", "footer"], "sheet": ["dismissalconfirmation"],
+        "popover": ["dismissalconfirmation"], "sectionview": ["header", "footer", "sectionactions"], "tabsection": ["sectionactions"],
+        "sheet": ["dismissalconfirmation"],
         "tabview": ["bottomaccessory", "sidebarbottombar"],
     ]
     static let childOnly = Set(slots.values.joined()).union(["choice", "tabsection"])

@@ -80,6 +80,7 @@ export const sections: Array<{
       "editbutton",
       "sectionview",
       "swipeactions",
+      "sectionactions",
       "formview",
       "labeledcontent",
       "disclosuregroup",
@@ -365,6 +366,7 @@ export const modifierGroups: Array<{
       "rowbackground",
       "deletedisabled",
       "movedisabled",
+      "selectiondisabled",
     ],
   },
   {

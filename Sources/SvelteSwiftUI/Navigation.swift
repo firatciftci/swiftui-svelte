@@ -268,6 +268,9 @@ struct Tabs: View {
                                     TabEntry(node: tab, value: Self.value(of: tab, in: tabs))
                                 }
                             }
+                            .sectionActions {
+                                ForEach(entry.attachment("sectionactions")?.renderedChildren ?? []) { ActionButton(node: $0) }
+                            }
                             .customizationID("section-\(entry.attributes["title"]?.string ?? "")")
                             #if !os(macOS)
                                 .customizationBehavior(Self.behavior(entry.attributes["customization"]), for: .sidebar, .tabBar)

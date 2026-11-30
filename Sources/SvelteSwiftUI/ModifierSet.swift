@@ -94,7 +94,7 @@ struct ModifierSet: OptionSet, Hashable {
             .shared: ["namespace", "matchedid", "matchedtransitionsource"],
             .rowTraits: [
                 "transition", "in", "out", "zindex", "deletedisabled", "movedisabled", "rowbackground", "rowinsets", "rowseparator",
-                "rowseparatortint", "tag",
+                "rowseparatortint", "selectiondisabled", "tag",
             ],
         ]
         var map: [String: Self] = [:]

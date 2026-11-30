@@ -55,7 +55,8 @@
         "container": "true",
         "namespace": "\"ns\"", "matchedid": "\"m\"", "matchedtransitionsource": "\"card\"", "transition": "\"opacity\"", "in": "\"scale\"",
         "out": "\"slide\"",
-        "zindex": "1", "deletedisabled": "true", "movedisabled": "true", "rowbackground": "\"red\"", "rowinsets": "4",
+        "zindex": "1", "deletedisabled": "true", "movedisabled": "true", "selectiondisabled": "true", "rowbackground": "\"red\"",
+        "rowinsets": "4",
         "rowseparator": "\"hidden\"", "rowseparatortint": "\"red\"", "tag": "1",
     ]
 

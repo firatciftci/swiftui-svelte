@@ -1,3 +1,7 @@
+<script lang="ts">
+  let added = $state(0);
+</script>
+
 <tabview
   variant="sidebarAdaptable"
   defaultplacement="sidebar"
@@ -5,6 +9,7 @@
 >
   <tab title="Home" symbol="house" value="home" customization="disabled">
     <txt>Home</txt>
+    <txt testid="collections-added" color="secondary">Added: {added}</txt>
   </tab>
   <tabsection title="Collections">
     <tab title="Favorites" symbol="star" value="favorites">
@@ -21,5 +26,10 @@
     >
       <txt>Archive</txt>
     </tab>
+    <sectionactions>
+      <btn onclick={() => (added += 1)}>
+        <labelview title="New collection" symbol="plus"></labelview>
+      </btn>
+    </sectionactions>
   </tabsection>
 </tabview>

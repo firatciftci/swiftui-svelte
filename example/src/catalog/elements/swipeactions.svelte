@@ -17,7 +17,7 @@
         <spacer />
         <sfsymbol name="flag.fill" color="orange" label="Flagged" />
       {/if}
-      <swipeactions>
+      <swipeactions fullswipe={false}>
         <btn
           role="destructive"
           onclick={() =>
