@@ -78,6 +78,9 @@ export const sections: Array<{
     title: "Lists and forms",
     elements: [
       "list",
+      "tableview",
+      "tablecolumn",
+      "tablerow",
       "editbutton",
       "sectionview",
       "swipeactions",

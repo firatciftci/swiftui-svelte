@@ -20,6 +20,7 @@ export type {
   SearchToken,
   ShapeStyle,
   Size,
+  TableSort,
   TapValue,
   TextRange,
   Transition,

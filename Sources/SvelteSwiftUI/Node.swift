@@ -195,7 +195,7 @@ final class Node: Identifiable {
         "sheet": ["dismissalconfirmation"],
         "tabview": ["bottomaccessory", "sidebarbottombar"],
     ]
-    static let childOnly = Set(slots.values.joined()).union(["choice", "tabsection"])
+    static let childOnly = Set(slots.values.joined()).union(["choice", "tabsection", "tablecolumn", "tablerow"])
 
     func setOwnAttributes(_ attributes: [String: JSONValue]) {
         guard ownAttributes != attributes else { return }

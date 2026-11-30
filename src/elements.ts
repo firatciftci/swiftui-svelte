@@ -849,6 +849,13 @@ type PresentationOptions = {
   /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
   "bind:presented"?: boolean;
 };
+/** The column a `tableview` is sorted by: the column's `id`, or its position when it has none, and the direction. */
+export type TableSort = {
+  /** The column's `id`, or its position counting from 0. */
+  column: string | number;
+  /** `forward` for ascending order, or `reverse` for descending. */
+  order: "forward" | "reverse";
+};
 type FieldVariant = "automatic" | "plain" | "roundedBorder";
 /** How a number field shows its value: `number`, `integer`, `percent`, or `{ currency }` with an ISO currency code. */
 export type NumberFormat =
@@ -2100,6 +2107,30 @@ export interface NativeElements {
       /** The space between rows in points, like SwiftUI's `listRowSpacing`. iOS and visionOS only. */
       rowspacing?: number;
     };
+  /** A `Table`: rows of data in columns with headers, which the user can select and sort. Its `tablecolumn` children define the columns, and each `tablerow` child is a row. On iPhone and in other compact widths, a table shows only its first column. */
+  tableview: Modifiers &
+    ListSelection & {
+      /** The column the rows are sorted by, as `{ column, order }`: the column's `id` (or its position when it has none) and `forward` or `reverse`. Setting `sort`, `onsortchange`, or `bind:sort` makes the column headers sortable. The table doesn't reorder the rows itself, so sort your array when it changes. */
+      sort?: TableSort | null;
+      /** Runs when the user taps a column header to sort by it, with the new `{ column, order }`. */
+      onsortchange?: (sort: TableSort) => void;
+      /** Keeps your state in sync with `sort`, in both directions. @bind sortchange */
+      "bind:sort"?: TableSort | null;
+    };
+  /** A `TableColumn` in a `tableview`: a column with a header. Each row's child elements fill the columns in order. */
+  tablecolumn: {
+    /** Identifies the column in the table's `sort`. Without it, the column's position, counting from 0, identifies it. */
+    id?: string;
+    /** The header of the column. */
+    title: string;
+    /** The width of the column in points, or `{ min, ideal, max }` for a range. */
+    width?: number | { min?: number; ideal?: number; max?: number };
+  };
+  /** A `TableRow` in a `tableview`. Its child elements are its cells, one for each `tablecolumn` in order. */
+  tablerow: {
+    /** The value the table's `selection` holds when this row is selected. */
+    tag?: string | number;
+  };
   /** An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in a `toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. iOS only. */
   editbutton: Modifiers;
   /** A `Spacer`: takes up the free space along the axis of its stack. */

@@ -188,6 +188,7 @@ enum NodeShape {
         case "canvasview": return CanvasElement(node: node)
         case "ul", "ol": return MarkupList(node: node)
         case "table": return MarkupTable(node: node)
+        case "tableview": return TableElement(node: node)
         case "img": return MarkupImage(node: node)
         case "hr": return Divider()
         case "br": return EmptyView()

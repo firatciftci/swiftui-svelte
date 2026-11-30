@@ -11,7 +11,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Presentations](#presentations): [`sheet`](#sheet), [`dismissalconfirmation`](#dismissalconfirmation), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`a11yrepresentation`](#a11yrepresentation), [`preview`](#preview), [`dragpreview`](#dragpreview), [`sceneaccessory`](#sceneaccessory)
 - [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout), [`arrangementview`](#arrangementview), [`primary`](#primary), [`secondary`](#secondary)
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
-- [Lists and forms](#lists-and-forms): [`list`](#list), [`editbutton`](#editbutton), [`sectionview`](#sectionview), [`swipeactions`](#swipeactions), [`sectionactions`](#sectionactions), [`formview`](#formview), [`labeledcontent`](#labeledcontent), [`disclosuregroup`](#disclosuregroup), [`groupbox`](#groupbox), [`controlgroup`](#controlgroup)
+- [Lists and forms](#lists-and-forms): [`list`](#list), [`tableview`](#tableview), [`tablecolumn`](#tablecolumn), [`tablerow`](#tablerow), [`editbutton`](#editbutton), [`sectionview`](#sectionview), [`swipeactions`](#swipeactions), [`sectionactions`](#sectionactions), [`formview`](#formview), [`labeledcontent`](#labeledcontent), [`disclosuregroup`](#disclosuregroup), [`groupbox`](#groupbox), [`controlgroup`](#controlgroup)
 - [Text and images](#text-and-images): [`txt`](#txt), [`datetext`](#datetext), [`timelineview`](#timelineview), [`sfsymbol`](#sfsymbol), [`labelview`](#labelview), [`icon`](#icon), [`imageview`](#imageview), [`asyncimage`](#asyncimage), [`webpage`](#webpage), [`placeholder`](#placeholder), [`failure`](#failure), [`contentunavailableview`](#contentunavailableview)
 - [Controls](#controls): [`btn`](#btn), [`linkview`](#linkview), [`sharelink`](#sharelink), [`menuview`](#menuview), [`toggle`](#toggle), [`slider`](#slider), [`stepper`](#stepper), [`progressview`](#progressview), [`gauge`](#gauge)
 - [Text input](#text-input): [`textfield`](#textfield), [`securefield`](#securefield), [`texteditor`](#texteditor)
@@ -2033,6 +2033,121 @@ A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
 <toolbar>
   <editbutton />
 </toolbar>
+```
+
+### `tableview`
+
+A `Table`: rows of data in columns with headers, which the user can select and sort. Its `tablecolumn` children define the columns, and each `tablerow` child is a row. On iPhone and in other compact widths, a table shows only its first column.
+
+| Attribute           | Type                                                                                                | Description                                                                                                                                                                                                                                                                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `multiple`          | `false \| true`                                                                                     | Set to `false`, or leave it out, to allow only one selected row. Set to `true` to let the user select several rows.                                                                                                                                                                                          |
+| `selection`         | `string \| number \| null \| Array<string \| number>`                                               | The `tag` of the selected row, or `null` when nothing is selected. The `tag`s of the selected rows.                                                                                                                                                                                                          |
+| `onselectionchange` | `((selection: string \| number \| null) => void) \| ((selection: Array<string \| number>) => void)` | Runs when the selection changes, with the selected row's `tag`, or `null`. Runs when the selection changes, with the array of selected `tag`s.                                                                                                                                                               |
+| `bind:selection`    | `string \| number \| null \| Array<string \| number>`                                               | Keeps your state in sync with `selection`, in both directions.                                                                                                                                                                                                                                               |
+| `sort`              | `TableSort \| null`                                                                                 | The column the rows are sorted by, as `{ column, order }`: the column's `id` (or its position when it has none) and `forward` or `reverse`. Setting `sort`, `onsortchange`, or `bind:sort` makes the column headers sortable. The table doesn't reorder the rows itself, so sort your array when it changes. |
+| `onsortchange`      | `(sort: TableSort) => void`                                                                         | Runs when the user taps a column header to sort by it, with the new `{ column, order }`.                                                                                                                                                                                                                     |
+| `bind:sort`         | `TableSort \| null`                                                                                 | Keeps your state in sync with `sort`, in both directions.                                                                                                                                                                                                                                                    |
+
+```svelte
+<script lang="ts">
+  import type { TableSort } from "swiftui-svelte";
+
+  const files = $state([
+    { name: "Budget.numbers", kind: "Spreadsheet", size: 48 },
+    { name: "Notes.txt", kind: "Text", size: 2 },
+    { name: "Trip.key", kind: "Presentation", size: 1200 },
+  ]);
+  let selected = $state<string | number | null>(null);
+  let sort = $state<TableSort | null>({ column: "name", order: "forward" });
+
+  function sortBy(next: TableSort): void {
+    sort = next;
+    const direction = next.order === "forward" ? 1 : -1;
+    files.sort((a, b) =>
+      next.column === "size"
+        ? (a.size - b.size) * direction
+        : a.name.localeCompare(b.name) * direction,
+    );
+  }
+</script>
+
+<vstack spacing={0}>
+  <tableview
+    bind:selection={selected}
+    {sort}
+    onsortchange={sortBy}
+    maxheight="infinity"
+  >
+    <tablecolumn id="name" title="Name" width={{ min: 160 }} />
+    <tablecolumn id="kind" title="Kind" />
+    <tablecolumn id="size" title="Size" width={80} />
+    {#each files as file (file.name)}
+      <tablerow tag={file.name}>
+        <labelview title={file.name} symbol="doc"></labelview>
+        <txt color="secondary">{file.kind}</txt>
+        <txt monospaceddigit>{file.size} KB</txt>
+      </tablerow>
+    {/each}
+  </tableview>
+  <txt testid="table-status" font="footnote" color="secondary" padding
+    >Selected: {selected ?? "nothing"}, first: {files[0]?.name}</txt
+  >
+</vstack>
+```
+
+### `tablecolumn`
+
+A `TableColumn` in a `tableview`: a column with a header. Each row's child elements fill the columns in order.
+
+| Attribute | Type                                                        | Description                                                                                                     |
+| --------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `id`      | `string`                                                    | Identifies the column in the table's `sort`. Without it, the column's position, counting from 0, identifies it. |
+| `title`   | `string`                                                    | The header of the column.                                                                                       |
+| `width`   | `number \| { min?: number; ideal?: number; max?: number; }` | The width of the column in points, or `{ min, ideal, max }` for a range.                                        |
+
+This element doesn't take modifiers.
+
+```svelte
+<tableview>
+  <tablecolumn title="City" width={{ min: 120, ideal: 200 }} />
+  <tablecolumn title="Country" />
+  <tablecolumn title="Population" width={110} />
+  {#each [["Tokyo", "Japan", "37.1M"], ["Delhi", "India", "33.8M"], ["Shanghai", "China", "29.9M"]] as [city, country, population] (city)}
+    <tablerow>
+      <txt>{city}</txt>
+      <txt color="secondary">{country}</txt>
+      <txt monospaceddigit>{population}</txt>
+    </tablerow>
+  {/each}
+</tableview>
+```
+
+### `tablerow`
+
+A `TableRow` in a `tableview`. Its child elements are its cells, one for each `tablecolumn` in order.
+
+| Attribute | Type               | Description                                                        |
+| --------- | ------------------ | ------------------------------------------------------------------ |
+| `tag`     | `string \| number` | The value the table's `selection` holds when this row is selected. |
+
+This element doesn't take modifiers.
+
+```svelte
+<script lang="ts">
+  let picked = $state<Array<string | number>>([]);
+</script>
+
+<tableview multiple bind:selection={picked}>
+  <tablecolumn title="Task" />
+  <tablecolumn title="Owner" />
+  {#each [["Draft the brief", "Ada"], ["Review the budget", "Grace"], ["Book the venue", "Alan"]] as [task, owner] (task)}
+    <tablerow tag={task}>
+      <labelview title={task} symbol="checklist"></labelview>
+      <txt color="secondary">{owner}</txt>
+    </tablerow>
+  {/each}
+</tableview>
 ```
 
 ### `editbutton`
@@ -8010,6 +8125,19 @@ type SystemColor =
   | "systemGray4"
   | "systemGray5"
   | "systemGray6";
+```
+
+### `TableSort`
+
+The column a `tableview` is sorted by: the column's `id`, or its position when it has none, and the direction.
+
+```ts
+type TableSort = {
+  /** The column's `id`, or its position counting from 0. */
+  column: string | number;
+  /** `forward` for ascending order, or `reverse` for descending. */
+  order: "forward" | "reverse";
+};
 ```
 
 ### `TapValue`
