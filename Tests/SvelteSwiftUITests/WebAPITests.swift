@@ -242,7 +242,7 @@ struct WebAPITests {
 
     @Test func encodesAndDecodesLargeTextAtNativeSpeed() throws {
         struct Timings: Decodable {
-            let encode, decode, btoa, atob: Double
+            let textScan, binaryScan, encode, decode, btoa, atob: Double
             let isSame: Bool
         }
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
@@ -259,19 +259,26 @@ struct WebAPITests {
                 const value = run();
                 return [performance.now() - start, value];
               };
+              const scan = (value) => {
+                let sum = 0;
+                for (let index = 0; index < value.length; index++) sum += value.charCodeAt(index);
+                return sum;
+              };
+              const [textScan] = time(() => scan(text));
+              const [binaryScan] = time(() => scan(binary));
               const [encode, bytes] = time(() => new TextEncoder().encode(text));
               const [decode, back] = time(() => new TextDecoder().decode(bytes));
               const [btoaTime, encoded] = time(() => btoa(binary));
               const [atobTime, decoded] = time(() => atob(encoded));
-              return JSON.stringify({ encode, decode, btoa: btoaTime, atob: atobTime, isSame: back === text && decoded === binary });
+              return JSON.stringify({ textScan, binaryScan, encode, decode, btoa: btoaTime, atob: atobTime, isSame: back === text && decoded === binary });
             })()
             """)
         let timings = try JSONDecoder().decode(Timings.self, from: Data(try #require(json).utf8))
         #expect(timings.isSame)
-        #expect(timings.encode < 60)
-        #expect(timings.decode < 60)
-        #expect(timings.btoa < 60)
-        #expect(timings.atob < 60)
+        #expect(timings.encode < timings.textScan)
+        #expect(timings.decode < timings.textScan)
+        #expect(timings.btoa < timings.binaryScan)
+        #expect(timings.atob < timings.binaryScan)
     }
 
     @Test func exposesTheNativeCryptoAndProtocolGlobalsWithTheirErrors() throws {
