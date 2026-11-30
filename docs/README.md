@@ -20,6 +20,5 @@
 - [Testing](testing.md): rendering components in Vitest, finding elements, and tapping them.
 - [Debugging](debugging.md): live reload, logging, Safari's Web Inspector, errors, and common problems.
 - [Releasing to the App Store](app-store.md): release builds, versions, privacy, and testing before you submit.
-- [Migrating to 1.0](migrating-to-1.0.md): the attributes, events, values, and types that 1.0 renames or removes, and what to write instead.
 
 The example app shows every element in its Catalog tab. [CONTRIBUTING.md](../CONTRIBUTING.md) explains how to run it.

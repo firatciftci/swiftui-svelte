@@ -1,11 +1,6 @@
 import { flushSync } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  checkAttribute,
-  checkElement,
-  checkEvent,
-  checkValue,
-} from "swiftui-svelte/dev";
+import { checkAttribute, checkElement, checkValue } from "swiftui-svelte/dev";
 import { elements, modifiers } from "swiftui-svelte/known";
 import { byTestId, dispatch, mountComponent, settle } from "./bridge.ts";
 import FontSize from "./components/FontSize.svelte";
@@ -35,22 +30,6 @@ describe("development checks", () => {
     stop();
     checkAttribute("txt", "paddng");
     expect(warn).toHaveBeenCalledTimes(2);
-  });
-
-  it("names the new spelling of a renamed attribute or event", () => {
-    checkAttribute("labelview", "image");
-    checkAttribute("vstack", "axis");
-    checkEvent("sheet", "dismiss");
-    checkEvent("tabview", "change");
-    checkEvent("toggle", "change");
-    checkEvent("vstack", "custom");
-    checkAttribute("textfield", "axis");
-    expect(warn.mock.calls.map(([message]) => String(message))).toEqual([
-      `<labelview> doesn't have an attribute named "image". It was renamed to "name".`,
-      `<vstack> doesn't have an attribute named "axis". It was renamed to "direction".`,
-      `<sheet> doesn't have an attribute named "ondismiss". It was renamed to "onpresentedchange".`,
-      `<tabview> doesn't have an attribute named "onchange". It was renamed to "onselectionchange".`,
-    ]);
   });
 
   it("leaves known attributes, native components, and distant names alone", () => {
