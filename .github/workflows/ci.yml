@@ -278,8 +278,7 @@ jobs:
         working-directory: build/template/hello-app
         run: npm run build && npm run check && npm run lint
 
-      - name: Build the app's Xcode project for Release against this commit
-        if: matrix.device == 'iPhone'
+      - name: Point the app's Xcode project at this commit
         working-directory: build/template/hello-app/ios
         run: |
           sed -i '' \
@@ -287,6 +286,11 @@ jobs:
             -e 's#repositoryURL = "https://github.com/firatciftci/swiftui-svelte";#relativePath = "../../../..";#' \
             -e '/requirement = {/,/};/d' \
             HelloApp.xcodeproj/project.pbxproj
+
+      - name: Build the app's Xcode project for Release
+        if: matrix.device == 'iPhone'
+        working-directory: build/template/hello-app/ios
+        run: |
           xcodebuild build \
             -project HelloApp.xcodeproj \
             -scheme HelloApp \
