@@ -85,7 +85,7 @@ Import navigation helpers from `$app/navigation` and read the current route from
 
 ## Deep links
 
-An opened URL routes to the matching screen. The path after the app's scheme maps to the route: `yourapp://todos/2` opens `/todos/2`. Apps made with `npm create swiftui-svelte` register a scheme that is the Xcode target's name in lowercase, such as `myapp`. To change it, or to register one in an app you set up yourself, edit `CFBundleURLTypes` in the app's Info.plist. To open web links too, such as universal links, list your site's hosts: `<Router hosts={["example.com"]} />` routes `https://example.com/todos/2` to `/todos/2`. The router ignores web URLs from any other host. On the simulator in a debug build, launch the app with `-route /todos/2` to open a route at startup, or run `npm run ios -- --route /todos/2`, which passes it for you.
+An opened URL routes to the matching screen. The path after the app's scheme maps to the route: `yourapp://todos/2` opens `/todos/2`. Apps made with `npm create swiftui-svelte` register a scheme that is the Xcode target's name in lowercase, such as `myapp`. To change it, or to register one in an app you set up yourself, edit `CFBundleURLTypes` in the app's Info.plist. To open web links too, such as universal links, list your site's hosts: `<Router hosts={["example.com"]} />` routes `https://example.com/todos/2` to `/todos/2`. The router ignores web URLs from any other host. When a link opens the app, the app shows the root screen with the linked screen on top, so Back returns to the root, and it doesn't restore the screens from the last session. On the simulator in a debug build, launch the app with `-route /todos/2` to open a route at startup, or run `npm run ios -- --route /todos/2`, which passes it for you.
 
 ## Transitions
 
@@ -113,4 +113,4 @@ The screens share a namespace, so elements with the same `matchedid` on two scre
 - The stack lives in one tab. Each sheet renders a single page inside its own navigation stack.
 - `preloadData`, `pushState`, and `replaceState` are not available.
 
-The app restores the stack when it launches, so a user who closes the app on a detail screen returns to that screen. Pass `restore={false}` to `<Router>` so that the app starts on the root screen at every launch instead.
+The app restores the stack when it launches, so a user who closes the app on a detail screen returns to that screen. Pass `restore={false}` to `<Router>` so that the app starts on the root screen at every launch instead. An app without a `/` route starts with no screen until it navigates to one, and that first screen becomes the root.

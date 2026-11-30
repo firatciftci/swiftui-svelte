@@ -263,6 +263,7 @@ public final class SvelteRuntime {
                 isLoaded = true
                 for url in pendingURLs { deliver(url) }
                 pendingURLs.removeAll()
+                call("__svelteAppEvent", ["launch", .null], waits: false)
             case let .failedToLoad(error):
                 bundleIdentity = nil
                 loads += 1

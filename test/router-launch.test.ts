@@ -1,0 +1,33 @@
+import { flushSync } from "svelte";
+import { expect, it } from "vitest";
+import { findAll, mountComponent, reset } from "./bridge.ts";
+
+localStorage.setItem(
+  "swiftui-svelte.restorable.swiftui-svelte.routes",
+  JSON.stringify(["/items/1", "/items/3"]),
+);
+const { Router } = await import("swiftui-svelte/kit");
+const { back } = await import("swiftui-svelte/kit/navigation");
+
+async function tick(): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  flushSync();
+}
+
+function titles(): Array<unknown> {
+  return findAll("screen").map((screen) => screen.attributes.get("title"));
+}
+
+it("opens a cold-start link on top of the root instead of the restored screens", async () => {
+  reset();
+  globalThis.__svelteAppEvent("openurl", "myapp://items/2");
+  const unmount = mountComponent(Router);
+  for (let attempt = 0; attempt < 20 && titles().length < 2; attempt += 1) {
+    await tick();
+  }
+  expect(titles()).toEqual(["Home", "Item 2"]);
+  back();
+  await tick();
+  expect(titles()).toEqual(["Home"]);
+  unmount();
+});

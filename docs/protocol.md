@@ -195,7 +195,7 @@ A host must not send `input` while an input method is composing text in the fiel
 
 `introend` and `outroend` report that an element's transition has finished (Section 3.10). Their payload is `null`. The host sends `outroend` after it has removed the node, so it is the one event that names an ID the bundle has already removed.
 
-The bundle also has a `hover` event with the payload that its element documents, and two application events that are not element events (`memorywarning` and `openurl`, Section 5).
+The bundle also has a `hover` event with the payload that its element documents, and three application events that are not element events (`memorywarning`, `openurl`, and `launch`, Section 5).
 
 #### 3.6.1 `listens`
 
@@ -332,6 +332,7 @@ __svelteAppEvent(type, payload)
 | --------------- | ------------ | -------------------------------------------------------------------------------------- |
 | `memorywarning` | `null`       | The system reports low memory. The bundle runs its memory-warning listeners. iOS only. |
 | `openurl`       | a string URL | The app was asked to open a URL.                                                       |
+| `launch`        | `null`       | The bundle has loaded, and the host has sent every URL that arrived before it did.     |
 
 The bundle does not receive scene phase changes through this call. Scene phase arrives in the environment snapshot (Section 7), and the bundle derives `active`, `inactive`, and `background` transitions from it.
 
@@ -340,6 +341,8 @@ The bundle does not receive scene phase changes through this call. Scene phase a
 The host sends `openurl` for every URL that the app receives, including launch URLs and URLs that arrive while the app runs. The host must send the absolute string of each URL. The bundle parses it with `URL.canParse`, and it drops a string that does not parse.
 
 If the bundle has no `onOpenURL` listener when the URL arrives, the bundle queues the URL and delivers it when the first listener subscribes. The host must not assume the URL was handled. The host must also deliver URLs that arrive before the bundle has loaded, once the bundle has loaded. A remote bundle that is still downloading must not drop pending URLs.
+
+Once the bundle has loaded and the host has sent the URLs that arrived before it, the host sends `launch`, once for each load of the bundle. The router waits for `launch` to learn whether a link opened the app. If a URL came first, the router shows the root screen with the link on top, instead of restoring the screens it saved.
 
 ## 6. Native modules and components
 
@@ -807,7 +810,7 @@ A host conforms to protocol 3 when it does all of these:
 9. It replies to every `measure` request, and it waits for `settled` before it finishes any operation that an event carrying a request started.
 10. It implements every built-in module method with its documented argument order and result.
 11. It sends the complete environment snapshot once, and it resends each field when its value changes.
-12. It delivers `openurl` for every URL, including ones that arrive before the bundle loads.
+12. It delivers `openurl` for every URL, including ones that arrive before the bundle loads, and then sends `launch` once the bundle has loaded.
 13. It implements the `__native*` globals in Sections 6 to 8, and it fails the random and digest calls as Section 8.5 requires.
 14. It reports unsupported values through its log, once per name, and it never stops rendering because of one.
 15. It installs `__nativeProtocols` with the protocol versions it implements before it loads the bundle.

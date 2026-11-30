@@ -399,6 +399,7 @@ export function mountComponent(
   const name = `component${id}`;
   mountApp({ [name]: component });
   globalThis.__svelteMount(id, name, JSON.stringify({ props, actions }));
+  globalThis.__svelteAppEvent("launch", null);
   return () => globalThis.__svelteUnmount(id);
 }
 

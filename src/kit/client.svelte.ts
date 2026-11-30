@@ -20,6 +20,7 @@ import type {
   Screen,
 } from "./types.ts";
 import { onOpenURL, restorable, routePath } from "../app.ts";
+import { launched } from "../launch.ts";
 import { withAnimation } from "../renderer.ts";
 import { isHttpError, isRedirect, Redirect } from "./errors.ts";
 import { resolveRoute } from "./match.ts";
@@ -149,7 +150,7 @@ class Router {
 
   #save(): void {
     saved.value = this.stack
-      .slice(1)
+      .filter((entry, index) => index > 0 || entry.url.pathname !== "/")
       .map((entry) => entry.url.pathname + entry.url.search);
   }
 
@@ -542,17 +543,23 @@ export function start(
   if (lifecycle.started) return;
   lifecycle.started = true;
   const paths = shouldRestore ? [...saved.value] : [];
+  const canRoute = (url: URL): boolean => {
+    const isWeb = url.protocol === "http:" || url.protocol === "https:";
+    return !isWeb || hosts().includes(url.host);
+  };
   void reloadRoot()
-    .then(async () => navigate(new SvelteURL("/", origin), "enter", false))
     .then(async () => {
+      if (resolveRoute(routes, "/", matchers) != null)
+        await navigate(new SvelteURL("/", origin), "enter", false);
+      const links = await launched;
+      if (links.some((link) => canRoute(link))) return;
       for (const path of paths) {
         await navigate(new SvelteURL(path, origin), "enter", false);
       }
     })
     .then(() => ready.resolve());
   onOpenURL((url) => {
-    const isWeb = url.protocol === "http:" || url.protocol === "https:";
-    if (isWeb && !hosts().includes(url.host)) return;
+    if (!canRoute(url)) return;
     void ready.promise.then(async () =>
       navigate(
         new SvelteURL(routePath(url) + url.search, origin),

@@ -1,4 +1,5 @@
 import type { HostEnvironment } from "./web/environment.ts";
+import { noteLaunch, noteURL } from "./launch.ts";
 import { environment, observeEnvironment } from "./web/environment.ts";
 import { report } from "./web/events.ts";
 
@@ -35,12 +36,14 @@ function emit<T extends Array<unknown>>(
 
 const receive: typeof globalThis.__svelteAppEvent = (type, payload) => {
   if (type === "memorywarning") emit(memoryWarnings);
+  else if (type === "launch") noteLaunch();
   else if (
     type === "openurl" &&
     typeof payload === "string" &&
     URL.canParse(payload)
   ) {
     const url = new URL(payload);
+    noteURL(url);
     if (urls.size === 0) unclaimed.push(url);
     else emit(urls, url);
   }

@@ -91,4 +91,22 @@ struct OpenURLTests {
         #expect(opened(runtime) == nil)
         try await eventually { opened(runtime) == .string("sveltehost://todos/2") }
     }
+
+    @Test func announcesTheLaunchAfterTheLinksThatOpenedTheApp() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
+        try
+            (mountScript
+                + """
+                let events = [];
+                globalThis.__svelteAppEvent = (type, payload) => {
+                  events.push(payload == null ? type : `${type} ${payload}`);
+                  attr(2, "events", events.join(", "));
+                };
+                """).write(to: url, atomically: true, encoding: .utf8)
+        let runtime = SvelteRuntime(source: url)
+        runtime.open(link)
+        runtime.start()
+        runtime.settle()
+        #expect(runtime.store.node(2)?.attributes["events"] == .string("openurl sveltehost://todos/2, launch"))
+    }
 }
