@@ -69,9 +69,7 @@ private struct KeyboardDone: ViewModifier {
     let done: () -> Void
 
     func body(content: Content) -> some View {
-        #if os(visionOS)
-            content
-        #else
+        #if os(iOS)
             content.toolbar {
                 if let label {
                     ToolbarItemGroup(placement: .keyboard) {
@@ -80,6 +78,8 @@ private struct KeyboardDone: ViewModifier {
                     }
                 }
             }
+        #else
+            content
         #endif
     }
 }
