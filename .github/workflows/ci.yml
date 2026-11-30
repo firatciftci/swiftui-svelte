@@ -127,7 +127,7 @@ jobs:
         run: pnpm run template && git diff --exit-code -- template
 
       - name: Test the Swift package
-        run: xcrun swift test --enable-code-coverage -Xswiftc -warnings-as-errors
+        run: xcrun swift test --enable-code-coverage --no-parallel -Xswiftc -warnings-as-errors
 
       - name: Report Swift coverage
         run: |
@@ -404,7 +404,8 @@ jobs:
           xcodebuild test-without-building \
             -scheme SvelteSwiftUI-Package \
             -destination "id=$SIMULATOR_UDID" \
-            -derivedDataPath build/package
+            -derivedDataPath build/package \
+            -parallel-testing-enabled NO
 
   ui-tests:
     name: ${{ matrix.shard == 'duo' && 'UI tests on iPhone Duo' || format('UI tests {0} of 3', matrix.shard) }}
