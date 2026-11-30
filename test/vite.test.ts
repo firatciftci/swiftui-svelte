@@ -379,7 +379,9 @@ describe("the Vite plugin", () => {
       const { pluginContainer } = server.environments.client;
       await pluginContainer.load("\0virtual:sveltenative/tailwind");
       await pluginContainer.load("\0virtual:sveltenative/tailwind");
-      expect(added).toEqual([outside]);
+      server.watcher.add(root);
+      server.watcher.add([root, path.join(root, "src")]);
+      expect(added).toEqual([outside, path.join(root, "src")]);
     } finally {
       await server.close();
     }

@@ -32,7 +32,7 @@ import {
   syncRoutes,
 } from "./routes.ts";
 import { fixSvelte } from "./svelte-fixes.ts";
-import { watchOutside } from "./tailwind/watch.ts";
+import { keepRootWatched, watchOutside } from "./tailwind/watch.ts";
 
 function appFolders(root: string, outFile: string): Array<string> {
   let folder = path.dirname(path.resolve(root, outFile));
@@ -237,6 +237,7 @@ export function swiftui({
     },
     async configureServer(server) {
       if (isTest) return;
+      keepRootWatched(server.watcher, server.config.root);
       const file = path.resolve(root, outFile);
       const listed = listing();
       const forget = (): void => {

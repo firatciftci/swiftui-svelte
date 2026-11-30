@@ -23,3 +23,11 @@ export function watchOutside(
   }
   if (fresh.length > 0) watcher.add(fresh);
 }
+
+export function keepRootWatched(watcher: FSWatcher, root: string): void {
+  const add = watcher.add.bind(watcher);
+  watcher.add = (paths) => {
+    const rest = [paths].flat().filter((file) => path.resolve(file) !== root);
+    return rest.length > 0 ? add(rest) : watcher;
+  };
+}
