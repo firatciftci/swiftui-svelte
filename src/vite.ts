@@ -28,7 +28,7 @@ import {
   loadLibrary,
   routesModule,
   routesModuleId,
-  routesWatchPath,
+  routesWatchPaths,
   syncRoutes,
 } from "./routes.ts";
 import { fixSvelte } from "./svelte-fixes.ts";
@@ -204,8 +204,10 @@ export function swiftui({
       id === routesModuleId ? `\0${routesModuleId}` : undefined,
     load(id) {
       if (id !== `\0${routesModuleId}`) return loadLibrary(id);
-      if (this.environment.mode === "build")
-        this.addWatchFile(routesWatchPath(source()));
+      if (this.environment.mode === "build") {
+        for (const folder of routesWatchPaths(source()))
+          this.addWatchFile(folder);
+      }
       const code = routesModule(root, source());
       return this.environment.name === nativeEnvironment
         ? `${code}const slot = (globalThis.__swiftuiRoutes ??= {});\nslot.table = { root, routes, matchers };\nslot.update?.();\n`
@@ -293,18 +295,28 @@ export function swiftui({
         );
         response.end(readFileSync(target));
       });
-      const routes = routesWatchPath(source());
+      const routes = routesWatchPaths(source());
       const folders = swiftFolders();
-      server.watcher.add([routes, ...folders]);
-      server.watcher.on("all", (event, file) => {
-        if (file.startsWith(`${routes}${path.sep}`)) {
+      const table = (): string => {
+        try {
+          return routesModule(root, source());
+        } catch (error) {
+          return String(error);
+        }
+      };
+      let current = table();
+      server.watcher.add([...routes, ...folders]);
+      server.watcher.on("all", (_event, file) => {
+        if (routes.some((folder) => file.startsWith(`${folder}${path.sep}`))) {
           syncRoutes(root, source());
+          const next = table();
           const graph = server.environments[nativeEnvironment]?.moduleGraph;
           const module = graph?.getModuleById(`\0${routesModuleId}`);
-          if (module != null && event !== "change") {
+          if (module != null && next !== current) {
             graph?.invalidateModule(module);
             native.channel.reload();
           }
+          current = next;
         }
         if (
           file.endsWith(".swift") &&

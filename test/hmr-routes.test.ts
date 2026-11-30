@@ -60,6 +60,35 @@ it("reloads the app when a route is added", async () => {
     path.join(app.root, "src", "routes", "about", "+page.svelte"),
     "<txt>About</txt>\n",
   );
+  writeFileSync(
+    path.join(app.root, "src", "routes", "about", "+page.ts"),
+    "export const prerender = false;\n",
+  );
+  expect(
+    await until(() => (statSync(app.outFile).mtimeMs > before ? true : null)),
+  ).toBe(true);
+}, 30_000);
+
+it("reloads the app when a param matcher is added", async () => {
+  const before = statSync(app.outFile).mtimeMs;
+  mkdirSync(path.join(app.root, "src", "params"));
+  writeFileSync(
+    path.join(app.root, "src", "params", "digits.ts"),
+    "export function match(value: string): boolean {\n  return /^\\d+$/.test(value);\n}\n",
+  );
+  expect(
+    await until(() => (statSync(app.outFile).mtimeMs > before ? true : null)),
+  ).toBe(true);
+}, 30_000);
+
+it("reloads the app when a page gains a load function", async () => {
+  const file = path.join(app.root, "src", "routes", "about", "+page.ts");
+  const before = statSync(app.outFile).mtimeMs;
+  await edit(file, (source) =>
+    source.concat(
+      "export const load = (): { ready: boolean } => ({ ready: true });\n",
+    ),
+  );
   expect(
     await until(() => (statSync(app.outFile).mtimeMs > before ? true : null)),
   ).toBe(true);

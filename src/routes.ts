@@ -403,6 +403,6 @@ export function syncRoutes(root: string, source: string): void {
   writeFileSync(path.join(types, "app.d.ts"), ambient);
 }
 
-export function routesWatchPath(source: string): string {
-  return routesDirectory(source);
+export function routesWatchPaths(source: string): Array<string> {
+  return [routesDirectory(source), path.join(source, "params")];
 }
