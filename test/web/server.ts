@@ -76,6 +76,22 @@ async function handle(
         .end();
       break;
     }
+    case "/download": {
+      const total = Number(url.searchParams.get("n") ?? 0);
+      response.writeHead(200, {
+        "content-type": "application/octet-stream",
+        "content-length": String(total),
+      });
+      const chunk = Buffer.alloc(65_536, 7);
+      for (let sent = 0; sent < total && !response.destroyed;) {
+        const size = Math.min(chunk.byteLength, total - sent);
+        sent += size;
+        if (!response.write(chunk.subarray(0, size)))
+          await new Promise((resolve) => response.once("drain", resolve));
+      }
+      response.end();
+      break;
+    }
     case "/upload": {
       response
         .writeHead(200, { "content-type": "application/json" })

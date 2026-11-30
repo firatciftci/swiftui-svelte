@@ -557,11 +557,12 @@ The bundle provides web-compatible globals and implements them with the host cal
 
 ### 8.1 Fetch
 
-Fetch uses one call and a cancel call:
+Fetch uses one call, a cancel call, and a pause call:
 
 ```text
 __nativeFetch(id, requestJSON, body | pull | null, onResponse, onData, onEnd)
 __nativeFetchCancel(id)
+__nativeFetchPause(id, isPaused)
 ```
 
 `requestJSON` is `{ "url", "method", "headers", "redirect", "credentials", "cache", "timeout"? }`.
@@ -590,7 +591,7 @@ After `onEnd`, the host must not call any callback for that ID. On success, the 
 
 Failures reach the caller as a `TypeError` with the message `fetch failed`. The bundle rejects schemes other than `http`, `https`, `file`, and `data` before any host call, and it decodes `data:` URLs itself.
 
-Fetch has no backpressure. A host that cannot keep up with `onData` must buffer or fail the request. A future protocol version may add pause and resume.
+`__nativeFetchPause(id, isPaused)` applies backpressure to the response body. The bundle calls it with `true` when more than 1 MiB of the body is waiting to be read, and with `false` once the app has read enough of it. While a request is paused, the host should stop reading from the network, for example by suspending the task, and it may still call `onData` with bytes that it has already received. A paused request must not time out.
 
 ### 8.2 Streams and blobs
 
@@ -795,7 +796,6 @@ A host implements exactly one protocol version. A release of the bundle is compa
 These are known gaps in protocol 3. They are not part of the normative behavior above, and a host must not depend on them.
 
 - A standard way for a host to report unsupported values to the bundle, in addition to logs.
-- Pause and resume for `onData` in fetch.
 - Writing each storage key separately for `localStorage`, instead of saving the whole map at once.
 - Reporting a rejected promise from an async handler of an event that carries no request, and reporting unhandled promise rejections in general. Today neither reaches the host.
 

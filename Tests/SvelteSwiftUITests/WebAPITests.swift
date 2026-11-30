@@ -42,15 +42,37 @@ struct WebAPITests {
         #expect(failures.isEmpty, "\(failures.joined(separator: "\n"))")
     }
 
-    @Test func streamsLargeRequestBodiesWithoutHoldingThemInMemory() async throws {
-        let server = try TestServer()
-        let port = try await server.start()
-        defer { server.stop() }
+    private func run(
+        _ script: String, on server: TestServer, lead: @escaping @Sendable (Int, Int) -> Int
+    ) async throws -> (
+        report: String?, lead: Int
+    ) {
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
         let runtime = SvelteRuntime(source: url)
         runtime.start()
         let report = Mutex<String?>(nil)
-        let callback: @convention(block) @Sendable (String) -> Void = { json in report.withLock { $0 = json } }
+        let maximum = Mutex(0)
+        let done: @convention(block) @Sendable (String) -> Void = { json in report.withLock { $0 = json } }
+        let progress: @convention(block) @Sendable (Int) -> Void = { bytes in
+            let ahead = lead(bytes, server.transferredBodyBytes)
+            maximum.withLock { $0 = max($0, ahead) }
+        }
+        runtime.evaluate { context in
+            context.globalObject.setValue(done, forProperty: "__nativeReport")
+            context.globalObject.setValue(progress, forProperty: "__nativeProgress")
+            context.evaluateScript(script)
+        }
+        let deadline = ContinuousClock.now + .seconds(60)
+        while report.withLock({ $0 }) == nil, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        return (report.withLock { $0 }, maximum.withLock { $0 })
+    }
+
+    @Test func streamsLargeRequestBodiesAsTheServerTakesThem() async throws {
+        let server = try TestServer()
+        let port = try await server.start()
+        defer { server.stop() }
         let chunks = 4096
         let script = """
             (() => {
@@ -59,6 +81,7 @@ struct WebAPITests {
                 pull(controller) {
                   if (sent === \(chunks)) controller.close();
                   else controller.enqueue(new Uint8Array(65536).fill(sent++ % 256));
+                  if (sent % 16 === 0) __nativeProgress(sent * 65536);
                 },
               });
               fetch("http://127.0.0.1:\(port)/upload", { method: "POST", body, duplex: "half" })
@@ -66,22 +89,41 @@ struct WebAPITests {
                 .then(__nativeReport, (error) => __nativeReport(String(error)));
             })()
             """
-        let before = footprint()
-        runtime.evaluate { context in
-            context.globalObject.setValue(callback, forProperty: "__nativeReport")
-            context.evaluateScript(script)
-        }
-        var peak = before
-        let deadline = ContinuousClock.now + .seconds(60)
-        while report.withLock({ $0 }) == nil, ContinuousClock.now < deadline {
-            peak = max(peak, footprint())
-            try await Task.sleep(for: .milliseconds(5))
-        }
+        let result = try await run(script, on: server) { produced, received in produced - received }
         var hash = SHA256()
         for index in 0..<chunks { hash.update(data: Data(repeating: UInt8(index % 256), count: 65536)) }
         let digest = hash.finalize().map { String(format: "%02x", $0) }.joined()
-        #expect(report.withLock { $0 } == #"{"bytes":\#(chunks * 65536),"sha256":"\#(digest)","chunked":true}"#)
-        #expect(peak - before < 48, "The upload grew the footprint by \(peak - before) MB")
+        #expect(result.report == #"{"bytes":\#(chunks * 65536),"sha256":"\#(digest)","chunked":true}"#)
+        #expect(result.lead < 32 << 20, "The app got \(result.lead >> 20) MB ahead of the server")
+    }
+
+    @Test func pausesResponsesThatTheAppReadsSlowly() async throws {
+        let server = try TestServer()
+        let port = try await server.start()
+        defer { server.stop() }
+        let total = 256 << 20
+        let script = """
+            (async () => {
+              const response = await fetch("http://127.0.0.1:\(port)/download?n=\(total)");
+              const reader = response.body.getReader();
+              let received = 0;
+              let mark = 0;
+              for (;;) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                received += value.byteLength;
+                if (received - mark >= 1048576) {
+                  mark = received;
+                  __nativeProgress(received);
+                  await new Promise((resolve) => setTimeout(resolve, 10));
+                }
+              }
+              return String(received);
+            })().then(__nativeReport, (error) => __nativeReport(String(error)));
+            """
+        let result = try await run(script, on: server) { read, sent in sent - read }
+        #expect(result.report == String(total))
+        #expect(result.lead < 64 << 20, "The server got \(result.lead >> 20) MB ahead of the app")
     }
 
     @Test func exposesTheNativeCryptoAndProtocolGlobalsWithTheirErrors() throws {

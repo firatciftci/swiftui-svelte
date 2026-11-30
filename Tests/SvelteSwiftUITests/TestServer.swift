@@ -10,8 +10,10 @@ nonisolated final class TestServer: @unchecked Sendable {
     private var files: [String: String] = [:]
     private var sockets = 0
     private var log: Array<String> = []
+    private var bodyBytes = 0
 
     var openSockets: Int { queue.sync { sockets } }
+    var transferredBodyBytes: Int { queue.sync { bodyBytes } }
     var requests: Array<String> { queue.sync { log } }
 
     init() throws {
@@ -41,7 +43,8 @@ nonisolated final class TestServer: @unchecked Sendable {
                 ServerConnection(
                     connection: connection, queue: queue, files: { [weak self] in self?.files[$0] },
                     onSocket: { [weak self] change in self?.sockets += change },
-                    onRequest: { [weak self] request in self?.log.append(request) }
+                    onRequest: { [weak self] request in self?.log.append(request) },
+                    onBody: { [weak self] count in self?.bodyBytes += count }
                 ).start()
             }
             listener.start(queue: queue)
@@ -67,6 +70,7 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
     private let files: (String) -> String?
     private let onSocket: (Int) -> Void
     private let onRequest: (String) -> Void
+    private let onBody: (Int) -> Void
     private var buffer = Data()
     private var isWebSocket = false
     private var message = Data()
@@ -86,13 +90,14 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
 
     init(
         connection: NWConnection, queue: DispatchQueue, files: @escaping (String) -> String?,
-        onSocket: @escaping (Int) -> Void, onRequest: @escaping (String) -> Void
+        onSocket: @escaping (Int) -> Void, onRequest: @escaping (String) -> Void, onBody: @escaping (Int) -> Void
     ) {
         self.connection = connection
         self.queue = queue
         self.files = files
         self.onSocket = onSocket
         self.onRequest = onRequest
+        self.onBody = onBody
     }
 
     private static func httpDate(_ body: Data) -> String {
@@ -165,6 +170,7 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
             let chunk = buffer[lineEnd.upperBound..<chunkEnd]
             current.hash.update(data: chunk)
             current.count += size
+            onBody(size)
             if current.keepsBody { current.body.append(chunk) }
             buffer = Data(buffer[buffer.index(chunkEnd, offsetBy: 2)...])
             upload = size == 0 ? nil : current
@@ -204,6 +210,11 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
             respond(200, ["set-cookie": "swiftui_test=kept; Path=/"], Data("ok".utf8))
         case "/redirect":
             respond(Int(query["status"] ?? "") ?? 302, ["location": query["to"] ?? "/"], Data())
+        case "/download":
+            let total = Int(query["n"] ?? "0") ?? 0
+            let headers = ["content-type": "application/octet-stream", "content-length": String(total), "connection": "close"]
+            connection.send(content: Data(head(200, headers).utf8), completion: .idempotent)
+            download(remaining: total)
         case "/upload":
             let digest = upload ?? (body.count, SHA256.hash(data: body).map { String(format: "%02x", $0) }.joined())
             let json = #"{"bytes":\#(digest.bytes),"sha256":"\#(digest.sha256)","chunked":\#(upload != nil)}"#
@@ -247,6 +258,20 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
         default:
             respond(404, [:], Data("not found".utf8))
         }
+    }
+
+    private func download(remaining: Int) {
+        guard remaining > 0 else {
+            connection.send(content: nil, isComplete: true, completion: .contentProcessed { [connection] _ in connection.cancel() })
+            return
+        }
+        let size = min(65536, remaining)
+        connection.send(
+            content: Data(repeating: 7, count: size),
+            completion: .contentProcessed { [self] _ in
+                onBody(size)
+                download(remaining: remaining - size)
+            })
     }
 
     private func head(_ status: Int, _ headers: [String: String]) -> String {

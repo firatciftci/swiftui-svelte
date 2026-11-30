@@ -323,6 +323,9 @@ actor ScriptEngine {
         let cancelFetch: @convention(block) (Int) -> Void = { id in
             self.network.cancelFetch(id: id)
         }
+        let pauseFetch: @convention(block) (Int, Bool) -> Void = { id, isPaused in
+            self.network.pauseFetch(id: id, isPaused: isPaused)
+        }
         let openSocket: @convention(block) (Int, String, String, JSValue) -> Void = { id, url, protocols, handlers in
             self.network.openSocket(id: id, url: url, protocols: protocols, handlers: handlers)
         }
@@ -367,6 +370,7 @@ actor ScriptEngine {
         let globals: [String: Any] = [
             "__nativeFetch": fetch,
             "__nativeFetchCancel": cancelFetch,
+            "__nativeFetchPause": pauseFetch,
             "__nativeWebSocketOpen": openSocket,
             "__nativeWebSocketSend": sendSocket,
             "__nativeWebSocketClose": closeSocket,

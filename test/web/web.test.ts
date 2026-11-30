@@ -57,6 +57,8 @@ import { cases, hostCases } from "./suite.ts";
 
 const fetches = new Map<number, AbortController>();
 const cookieJar = new Map<string, string>();
+const pauses = new Map<number, PromiseWithResolvers<void>>();
+
 const fetchBridge: NativeFetchBridge = {
   start(id, json, body, onResponse, onData, onEnd) {
     const request = JSON.parse(json) as {
@@ -149,6 +151,11 @@ const fetchBridge: NativeFetchBridge = {
           for await (const chunk of response.body) {
             idle();
             onData(new Uint8Array(chunk));
+            const gate = pauses.get(id);
+            if (gate == null) continue;
+            clearTimeout(timer);
+            await gate.promise;
+            idle();
           }
         onEnd(null);
       } catch (error) {
@@ -159,7 +166,19 @@ const fetchBridge: NativeFetchBridge = {
       }
     })();
   },
-  cancel: (id) => fetches.get(id)?.abort(),
+  cancel(id) {
+    fetches.get(id)?.abort();
+    pauses.get(id)?.resolve();
+    pauses.delete(id);
+  },
+  pause(id, isPaused) {
+    if (isPaused) {
+      pauses.set(id, Promise.withResolvers<void>());
+    } else {
+      pauses.get(id)?.resolve();
+      pauses.delete(id);
+    }
+  },
 };
 
 const sockets = new Map<number, WebSocket>();

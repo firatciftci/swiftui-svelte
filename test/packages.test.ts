@@ -98,6 +98,7 @@ const nodeFetch = createFetch({
     })().catch((error: unknown) => onEnd({ message: String(error) }));
   },
   cancel() {},
+  pause() {},
 });
 
 const t = initTRPC.create({ transformer: superjson });

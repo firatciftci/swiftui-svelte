@@ -922,6 +922,7 @@ export type NativeFetchBridge = {
     ) => void,
   ) => void;
   cancel: (id: number) => void;
+  pause: (id: number, isPaused: boolean) => void;
 };
 
 function fetchBlob(url: URLShim, method: string): ResponseShim {
@@ -1041,6 +1042,7 @@ export function createFetch(native: NativeFetchBridge) {
     const { promise, resolve, reject } = Promise.withResolvers<ResponseShim>();
     let controller: ReadableByteStreamController | null = null;
     let isFinished = false;
+    let isPaused = false;
     const onAbort = (): void => {
       if (isFinished) return;
       isFinished = true;
@@ -1091,22 +1093,34 @@ export function createFetch(native: NativeFetchBridge) {
       (json) => {
         if (isFinished) return;
         const meta = JSON.parse(json) as NativeResponseMeta;
-        const stream = new ReadableStream({
-          type: "bytes",
-          start(streamController) {
-            controller = streamController;
+        const stream = new ReadableStream(
+          {
+            type: "bytes",
+            start(streamController) {
+              controller = streamController;
+            },
+            pull() {
+              if (!isPaused) return;
+              isPaused = false;
+              native.pause(id, false);
+            },
+            cancel() {
+              if (isFirstToFinish()) native.cancel(id);
+            },
           },
-          cancel() {
-            if (isFirstToFinish()) native.cancel(id);
-          },
-        });
+          { highWaterMark: 1 << 20 },
+        );
         const response = ResponseShim.native(meta, stream);
         if (isDevelopment && isSniffed(response.headers))
           sniffed.set(response, meta.url);
         resolve(response);
       },
       (chunk) => {
-        if (!isFinished && chunk.byteLength > 0) controller?.enqueue(chunk);
+        if (isFinished || controller == null || chunk.byteLength === 0) return;
+        controller.enqueue(chunk);
+        if (isPaused || (controller.desiredSize ?? 0) > 0) return;
+        isPaused = true;
+        native.pause(id, true);
       },
       (failure) => {
         if (!isFirstToFinish()) return;

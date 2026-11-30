@@ -148,6 +148,7 @@ export function installWebAPIs(): void {
     const fetchShim = createFetch({
       start: __nativeFetch,
       cancel: __nativeFetchCancel,
+      pause: __nativeFetchPause,
     });
     define("fetch", () => fetchShim);
     define("EventSource", () => createEventSource(fetchShim));

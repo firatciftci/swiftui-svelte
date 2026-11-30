@@ -95,6 +95,7 @@ declare function __nativeFetch(
   ) => void,
 ): void;
 declare function __nativeFetchCancel(id: number): void;
+declare function __nativeFetchPause(id: number, isPaused: boolean): void;
 declare function __nativeWebSocketOpen(
   id: number,
   url: string,

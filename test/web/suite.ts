@@ -1849,6 +1849,26 @@ test("fetch bodies pipe through TextDecoderStream line by line", async (web, ser
   equal(((await echo.json()) as { body: string }).body, "streamed upload");
 });
 
+test("fetch hands a large body to a slow reader without losing bytes", async (web, server) => {
+  const total = 4 * 1024 * 1024;
+  const response = await web.fetch(
+    `${server.http}/download?n=${String(total)}`,
+  );
+  const reader = response.body?.getReader();
+  ok(reader, "the response has a body");
+  let received = 0;
+  let isIntact = true;
+  for (let reads = 0; ; reads++) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    received += value.byteLength;
+    isIntact &&= value.every((byte) => byte === 7);
+    if (reads % 4 === 0) await delay(1);
+  }
+  equal(received, total);
+  equal(isIntact, true);
+});
+
 async function sha256Hex(
   web: Web,
   bytes: Uint8Array<ArrayBuffer>,

@@ -151,6 +151,11 @@ nonisolated final class NetworkClient {
         task.cancel()
     }
 
+    func pauseFetch(id: Int, isPaused: Bool) {
+        guard let task = fetchTasks[id] else { return }
+        if isPaused { task.suspend() } else { task.resume() }
+    }
+
     func openSocket(id: Int, url: String, protocols: String, handlers: JSValue) {
         let list = (try? JSONDecoder().decode(Array<String>.self, from: Data(protocols.utf8))) ?? []
         guard let url = URL(string: url) else {
