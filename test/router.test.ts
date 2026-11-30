@@ -18,6 +18,8 @@ import {
 } from "swiftui-svelte/kit/navigation";
 import { resolve } from "swiftui-svelte/kit/paths";
 import { page } from "swiftui-svelte/kit/state";
+import type { AfterNavigate, BeforeNavigate } from "../src/kit/types.ts";
+import { hooks } from "../src/kit/client.svelte.ts";
 import Router from "../src/kit/Router.svelte";
 import { routesModule } from "../src/routes.ts";
 import {
@@ -36,6 +38,10 @@ function match(
   pathname: string,
 ): Record<string, string | undefined> | null {
   return matchSegments(parseSegments(pattern), pathname, matchers);
+}
+
+function cancel(navigation: BeforeNavigate): void {
+  navigation.cancel();
 }
 
 async function tick(): Promise<void> {
@@ -289,6 +295,95 @@ describe("router", () => {
     await goto("/items/1");
     await tick();
     expect(titles()).toEqual(["Home", "Item 1"]);
+  });
+
+  it("runs the navigation hooks with popstate for every way back", async () => {
+    const seen: Array<string> = [];
+    const describe = (
+      hook: string,
+      navigation: AfterNavigate | BeforeNavigate,
+    ): void => {
+      seen.push(
+        `${hook} ${navigation.type} ${navigation.from?.url.pathname} ${navigation.to?.url.pathname}`,
+      );
+    };
+    const before = (navigation: BeforeNavigate): void =>
+      describe("before", navigation);
+    const during = (navigation: AfterNavigate): void =>
+      describe("on", navigation);
+    const after = (navigation: AfterNavigate): void =>
+      describe("after", navigation);
+    hooks.before.add(before);
+    hooks.onNavigate.add(during);
+    hooks.after.add(after);
+    const expectSeen = async (
+      move: () => void,
+      expected: Array<string>,
+    ): Promise<void> => {
+      seen.length = 0;
+      move();
+      await tick();
+      expect(seen).toEqual(expected);
+    };
+    try {
+      await goto("/items/1");
+      await goto("/items/2");
+      await tick();
+      await expectSeen(
+        () => dispatch(find("navstack"), "pop", 1),
+        ["after popstate /items/2 /items/1"],
+      );
+      await expectSeen(back, [
+        "before popstate /items/1 /",
+        "on popstate /items/1 /",
+        "after popstate /items/1 /",
+      ]);
+      await goto("/about");
+      await tick();
+      await expectSeen(
+        () => dispatch(find("sheet"), "presentedchange", false),
+        ["after popstate /about /"],
+      );
+      await goto("/about");
+      await tick();
+      await expectSeen(back, [
+        "before popstate /about /",
+        "on popstate /about /",
+        "after popstate /about /",
+      ]);
+      await goto("/items/1");
+      await goto("/items/2");
+      await tick();
+      await expectSeen(popToRoot, [
+        "before popstate /items/2 /",
+        "on popstate /items/2 /",
+        "after popstate /items/2 /",
+      ]);
+      await expectSeen(back, []);
+    } finally {
+      hooks.before.delete(before);
+      hooks.onNavigate.delete(during);
+      hooks.after.delete(after);
+    }
+  });
+
+  it("keeps the screen when beforeNavigate cancels going back", async () => {
+    await goto("/items/1");
+    await tick();
+    hooks.before.add(cancel);
+    try {
+      back();
+      await tick();
+      expect(titles()).toEqual(["Home", "Item 1"]);
+      popToRoot();
+      await tick();
+      expect(titles()).toEqual(["Home", "Item 1"]);
+    } finally {
+      hooks.before.delete(cancel);
+    }
+    back();
+    await tick();
+    expect(titles()).toEqual(["Home"]);
   });
 
   it("unmounts cleanly", () => {

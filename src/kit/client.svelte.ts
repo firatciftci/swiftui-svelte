@@ -32,6 +32,43 @@ export const hooks = {
   onNavigate: new SvelteSet<(navigation: OnNavigate) => void | Promise<void>>(),
 };
 
+async function canNavigate(
+  from: NavigationTarget | null,
+  to: NavigationTarget | null,
+  type: NavigationType,
+): Promise<boolean> {
+  const cancellation = { isCanceled: false };
+  for (const callback of hooks.before) {
+    callback({
+      from,
+      to,
+      type,
+      willUnload: false,
+      cancel: () => {
+        cancellation.isCanceled = true;
+      },
+    });
+  }
+  if (cancellation.isCanceled) return false;
+  const pending: Array<Promise<void>> = [];
+  for (const callback of hooks.onNavigate) {
+    const result = callback({ from, to, type, willUnload: false });
+    if (result instanceof Promise) pending.push(result);
+  }
+  await Promise.all(pending);
+  return true;
+}
+
+function arrive(
+  from: NavigationTarget | null,
+  to: NavigationTarget | null,
+  type: NavigationType,
+): void {
+  for (const callback of hooks.after) {
+    callback({ from, to, type, willUnload: false });
+  }
+}
+
 export type Layer =
   | {
       kind: "layout";
@@ -113,18 +150,19 @@ class Router {
       .map((entry) => entry.url.pathname + entry.url.search);
   }
 
-  #popTo(depth: number): void {
-    if (depth < 0 || depth >= this.stack.length - 1) return;
+  async #leave(stack: Array<Entry>, isNative: boolean): Promise<void> {
+    if (stack.at(-1) === this.top) return;
     const from = this.target(this.top);
-    withAnimation(() => {
-      this.stack = this.stack.slice(0, depth + 1);
+    const to = this.target(stack.at(-1) ?? null);
+    if (!isNative && !(await canNavigate(from, to, "popstate"))) return;
+    const apply = (): void => {
+      this.sheet = null;
+      this.stack = stack;
       this.#save();
-    }, this.animation);
-    const to = this.target(this.top);
-    if (from == null || to == null) return;
-    for (const callback of hooks.after) {
-      callback({ from, to, type: "popstate", willUnload: false });
-    }
+    };
+    if (isNative || stack === this.stack) apply();
+    else withAnimation(apply, this.animation);
+    arrive(from, to, "popstate");
   }
 
   get top(): Entry | null {
@@ -162,26 +200,23 @@ class Router {
   }
 
   pop(depth: number): void {
-    this.sheet = null;
-    this.stack = this.stack.slice(0, depth + 1);
-    this.#save();
+    void this.#leave(this.stack.slice(0, depth + 1), true);
   }
 
   dismiss(): void {
-    this.sheet = null;
+    void this.#leave(this.stack, true);
   }
 
   back(): void {
     if (this.sheet != null) {
-      this.sheet = null;
-      return;
+      void this.#leave(this.stack, false);
+    } else if (this.stack.length > 1) {
+      void this.#leave(this.stack.slice(0, -1), false);
     }
-    this.#popTo(this.stack.length - 2);
   }
 
   popToRoot(): void {
-    this.sheet = null;
-    this.#popTo(0);
+    void this.#leave(this.stack.slice(0, 1), false);
   }
 }
 
@@ -372,26 +407,7 @@ export async function navigate(
     route: { id: matched?.route.id ?? null },
   };
   const from = router.target(router.top);
-  const cancellation = { isCanceled: false };
-  for (const callback of hooks.before) {
-    callback({
-      from,
-      to,
-      type,
-      willUnload: false,
-      cancel: () => {
-        cancellation.isCanceled = true;
-      },
-    });
-  }
-  if (cancellation.isCanceled) return;
-
-  const pending: Array<Promise<void>> = [];
-  for (const callback of hooks.onNavigate) {
-    const result = callback({ from, to, type, willUnload: false });
-    if (result instanceof Promise) pending.push(result);
-  }
-  await Promise.all(pending);
+  if (!(await canNavigate(from, to, type))) return;
 
   const { promise: complete, resolve: finish } = Promise.withResolvers<void>();
   router.navigating = { from, to, type, willUnload: false, complete };
@@ -434,9 +450,7 @@ export async function navigate(
   router.commit(entry, shouldReplace);
   router.navigating = null;
   finish();
-  for (const callback of hooks.after) {
-    callback({ from, to, type, willUnload: false });
-  }
+  arrive(from, to, type);
 }
 
 async function refresh(entry: Entry): Promise<void> {

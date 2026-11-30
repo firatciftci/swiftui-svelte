@@ -59,7 +59,7 @@ Import navigation helpers from `$app/navigation` and read the current route from
 - `back()` pops the current screen.
 - `popToRoot()` pops every pushed screen and returns to the first one. Import it from `$app/navigation` or `swiftui-svelte/kit`.
 - `invalidate(depends)` and `invalidateAll()` run the `load` functions again.
-- `beforeNavigate(callback)` can cancel a navigation, and `afterNavigate(callback)` runs once a screen appears. As in SvelteKit, `navigation.to` is `null` when the navigation leaves the app.
+- `beforeNavigate(callback)` can cancel a navigation, `onNavigate(callback)` runs just before one, and `afterNavigate(callback)` runs once a screen appears. As in SvelteKit, `navigation.to` is `null` when the navigation leaves the app. Going back runs its hooks with `type: "popstate"`, whether it comes from `back()`, `popToRoot()`, the Back button, a swipe back, or swiping a sheet away. `back()` and `popToRoot()` run all three hooks, and `beforeNavigate` can cancel them. The Back button and the swipes have already moved the screen by the time the app hears about them, so only `afterNavigate` runs for them.
 - `page` holds the `url`, `params`, `route`, `status`, `error`, and `data` for the current screen.
 
 `Link` from `swiftui-svelte/kit` renders a button that calls `goto`.
