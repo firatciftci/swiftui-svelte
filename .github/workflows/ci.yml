@@ -206,11 +206,15 @@ jobs:
         run: pnpm test
 
   template:
-    name: App template
+    name: App template on ${{ matrix.device }}
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: xcode-27
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone, iPad]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -218,6 +222,7 @@ jobs:
           persist-credentials: false
 
       - name: Start booting an iPad simulator
+        if: matrix.device == 'iPad'
         run: scripts/ci-simulator.sh start iPad IPAD_UDID
 
       - name: Install pnpm
@@ -236,6 +241,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check that the template's Xcode project matches project.yml
+        if: matrix.device == 'iPhone'
         run: |
           xcodegen generate --spec template/ios/project.yml
           git diff --exit-code -- template/ios
@@ -255,6 +261,7 @@ jobs:
           npm install --no-audit --no-fund
 
       - name: Type-check a new route before the first build
+        if: matrix.device == 'iPhone'
         working-directory: build/template/hello-app
         run: |
           mkdir -p "src/routes/items/[id]"
@@ -267,10 +274,12 @@ jobs:
           npm run check
 
       - name: Build, check, and lint the app
+        if: matrix.device == 'iPhone'
         working-directory: build/template/hello-app
         run: npm run build && npm run check && npm run lint
 
       - name: Build the app's Xcode project for Release against this commit
+        if: matrix.device == 'iPhone'
         working-directory: build/template/hello-app/ios
         run: |
           sed -i '' \
@@ -293,32 +302,25 @@ jobs:
           fi
 
       - name: Build, install, and launch the app with swiftui-svelte ios
+        if: matrix.device == 'iPhone'
         working-directory: build/template/hello-app
         run: npm run ios
 
-      - name: Shut down the iPhone simulator
-        run: |
-          xcrun simctl list devices booted --json \
-            | jq -r '.devices[][] | select(.name | startswith("iPhone")) | .udid' \
-            | xargs -n 1 xcrun simctl shutdown
-
       - name: Launch the app on an iPad and open it from its URL scheme
+        if: matrix.device == 'iPad'
         working-directory: build/template/hello-app
         run: |
           ../../../scripts/ci-simulator.sh wait iPad IPAD_UDID
-          start=$(date +%s)
-          xcrun simctl list devices available --json > /dev/null
-          echo "simctl list took $(($(date +%s) - start)) s"
-          npx swiftui-svelte --version
-          echo "npx swiftui-svelte took $(($(date +%s) - start)) s"
           npx swiftui-svelte ios --simulator "$IPAD_UDID"
           xcrun simctl openurl "$IPAD_UDID" helloapp://items/2
 
       - name: Check the app with swiftui-svelte doctor
+        if: matrix.device == 'iPhone'
         working-directory: build/template/hello-app
         run: npx swiftui-svelte doctor
 
       - name: Create apps with the other layouts and with tests
+        if: matrix.device == 'iPhone'
         run: |
           tarball="$(ls "$PWD"/build/template/swiftui-svelte-*.tgz)"
           (cd packages/create-swiftui-svelte && pnpm pack --pack-destination ../../build/template)
