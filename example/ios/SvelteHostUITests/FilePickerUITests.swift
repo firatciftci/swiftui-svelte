@@ -62,10 +62,14 @@ extension SvelteHostUITests {
             sleep(1)
             save.tap()
             if let choice {
-                let button = app.buttons[choice]
-                XCTAssertTrue(button.appears(timeout: 10), app.debugDescription)
+                let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+                let inApp = app.buttons[choice]
+                let inSystem = springboard.buttons[choice]
+                let deadline = Date.now.addingTimeInterval(10)
+                while !inApp.exists, !inSystem.exists, Date.now < deadline { usleep(200_000) }
+                XCTAssertTrue(inApp.exists || inSystem.exists, springboard.debugDescription)
                 sleep(1)
-                button.tap()
+                (inApp.exists ? inApp : inSystem).tap()
             }
         }
 
