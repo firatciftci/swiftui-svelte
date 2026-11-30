@@ -233,3 +233,16 @@ private struct MagicTap: ViewModifier {
         #endif
     }
 }
+
+struct AccessibilityStandIn: ViewModifier {
+    let node: Node
+    @State private var size: CGSize?
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
+            .accessibilityRepresentation {
+                Children(node: node).frame(width: size?.width, height: size?.height)
+            }
+    }
+}

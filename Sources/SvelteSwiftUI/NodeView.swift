@@ -458,9 +458,7 @@ private struct Attachments: ViewModifier {
             .ifLet(node.attachment("searchable")) { $0.modifier(Searching(node: $1)) }
             .ifLet(node.attachment("contextmenu")) { $0.modifier(ContextMenu(node: $1)) }
             .ifLet(node.attachment("sceneaccessory")) { $0.modifier(SceneAccessory(node: $1)) }
-            .ifLet(node.attachment("a11yrepresentation")) { view, representation in
-                view.accessibilityRepresentation { Children(node: representation) }
-            }
+            .ifLet(node.attachment("a11yrepresentation")) { $0.modifier(AccessibilityStandIn(node: $1)) }
             .gated(node.hasToolbarItems) { $0.modifier(Toolbars(node: node)) }
             .ifLet(Bars.role(node.attributes["toolbarrole"])) { $0.toolbarRole($1) }
             .modifier(PopoverTip(node: node))
