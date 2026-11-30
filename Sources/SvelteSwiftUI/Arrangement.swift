@@ -113,10 +113,8 @@ struct ArrangementElement: View {
         let isMeasured = (primary == nil || frames[true] != nil) && (secondary == nil || frames[false] != nil)
         let axis = primary != nil && secondary != nil ? Arrangement.axis(between: frames[true], and: frames[false]) : nil
         let placement = Placement(axis: axis, isMeasured: isMeasured)
-        #if os(visionOS)
-            stacked(primary: primary, secondary: secondary, isOverlay: isOverlay, axes: axes, placement: placement)
-        #else
-            if #available(iOS 27.1, macOS 27.1, *) {
+        #if os(iOS)
+            if #available(iOS 27.1, *) {
                 let view = ArrangementView {
                     part(primary, isPrimary: true, placement: placement)
                 } secondary: {
@@ -130,6 +128,8 @@ struct ArrangementElement: View {
             } else {
                 stacked(primary: primary, secondary: secondary, isOverlay: isOverlay, axes: axes, placement: placement)
             }
+        #else
+            stacked(primary: primary, secondary: secondary, isOverlay: isOverlay, axes: axes, placement: placement)
         #endif
     }
 
@@ -184,20 +184,24 @@ private struct PartLayout: ViewModifier {
     let fixed: (horizontal: Bool, vertical: Bool)?
 
     func body(content: Content) -> some View {
-        if #available(iOS 27.1, macOS 27.1, visionOS 27.1, *) {
-            let edge = Arrangement.overlayEdge(attributes["overlayedge"])
+        #if os(iOS)
+            if #available(iOS 27.1, *) {
+                let edge = Arrangement.overlayEdge(attributes["overlayedge"])
+                content
+                    .splitArrangementLayoutRatio(attributes["ratio"]?.number.map { CGFloat($0) })
+                    .splitArrangementFixedLayoutSize(horizontal: fixed?.horizontal ?? false, vertical: fixed?.vertical ?? false)
+                    .splitArrangementLayoutSize(
+                        minWidth: length("minWidth"), idealWidth: length("idealWidth"), maxWidth: length("maxWidth"),
+                        minHeight: length("minHeight"), idealHeight: length("idealHeight"), maxHeight: length("maxHeight")
+                    )
+                    .overlayArrangementEdge(edge.flatMap(Self.vertical))
+                    .overlayArrangementEdge(edge.flatMap(Self.horizontal))
+            } else {
+                content
+            }
+        #else
             content
-                .splitArrangementLayoutRatio(attributes["ratio"]?.number.map { CGFloat($0) })
-                .splitArrangementFixedLayoutSize(horizontal: fixed?.horizontal ?? false, vertical: fixed?.vertical ?? false)
-                .splitArrangementLayoutSize(
-                    minWidth: length("minWidth"), idealWidth: length("idealWidth"), maxWidth: length("maxWidth"),
-                    minHeight: length("minHeight"), idealHeight: length("idealHeight"), maxHeight: length("maxHeight")
-                )
-                .overlayArrangementEdge(edge.flatMap(Self.vertical))
-                .overlayArrangementEdge(edge.flatMap(Self.horizontal))
-        } else {
-            content
-        }
+        #endif
     }
 
     private func length(_ key: String) -> CGFloat? {
