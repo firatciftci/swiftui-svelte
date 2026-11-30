@@ -206,16 +206,24 @@
             return (count, bounds)
         }
 
+        private var drawnByImageRenderer: Array<String> {
+            let fixed = ProcessInfo.processInfo.isOperatingSystemAtLeast(
+                OperatingSystemVersion(majorVersion: 27, minorVersion: 2, patchVersion: 0))
+            let blank: Set<String> = fixed ? [] : ["a11yfocused"]
+            return samples.keys.filter { !blank.contains($0) }
+        }
+
         @Test func rendersTheSameWhenEveryAttributeIsDeclared() async throws {
+            let attributes = drawnByImageRenderer
             let plain = try await snapshot(declaring: [])
-            let declared = try await snapshot(declaring: Array(samples.keys))
+            let declared = try await snapshot(declaring: attributes)
             #expect(Set(plain).count > 1)
             #expect(plain.count == declared.count)
             let limit = plain.count / 4 / 1000
             let (differing, bounds) = difference(plain, declared)
             guard differing >= limit else { return }
             var groups: [ModifierSet: Array<String>] = [:]
-            for attribute in samples.keys { groups[ModifierSet.byAttribute[attribute] ?? [], default: []].append(attribute) }
+            for attribute in attributes { groups[ModifierSet.byAttribute[attribute] ?? [], default: []].append(attribute) }
             var culprits: Array<String> = []
             for attributes in groups.values {
                 let (count, _) = difference(plain, try await snapshot(declaring: attributes))

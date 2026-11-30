@@ -112,7 +112,6 @@ struct Accessible: ViewModifier {
             .modifier(AccessibleActions(node: node))
             .accessibilityHidden(attributes["a11yhidden"]?.isTrue == true, isEnabled: attributes["a11yhidden"] != nil)
             .accessibilityIdentifier(attributes["testid"]?.string ?? "", isEnabled: attributes["testid"]?.string != nil)
-            .modifier(AccessibilityFocus(node: node))
             .modifier(AccessibleNavigation(node: node))
     }
 }
@@ -153,7 +152,7 @@ private struct Rotors: ViewModifier {
     }
 }
 
-private struct AccessibilityFocus: ViewModifier {
+struct AccessibilityFocus: ViewModifier {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
     @AccessibilityFocusState private var isFocused: Bool

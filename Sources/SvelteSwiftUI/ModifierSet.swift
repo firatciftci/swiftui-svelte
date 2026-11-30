@@ -37,6 +37,7 @@ struct ModifierSet: OptionSet, Hashable {
     static let aligned = Self(rawValue: 1 << 33)
     static let keyboard = Self(rawValue: 1 << 34)
     static let dragDrop = Self(rawValue: 1 << 35)
+    static let accessibilityFocused = Self(rawValue: 1 << 36)
     static let traits: Self = [.gridCell, .rowTraits, .aligned]
 
     static let byValue: [String: Self] = [
@@ -70,9 +71,10 @@ struct ModifierSet: OptionSet, Hashable {
             .transforms: ["offset", "position", "rotation", "rotationanchor", "scale", "scaleanchor"],
             .accessible: [
                 "a11ychildren", "a11yhidden", "testid", "a11yheading", "a11yhint", "a11yinputlabels", "a11ylabel",
-                "a11yremovetraits", "a11ysortpriority", "a11ytraits", "a11yvalue", "a11yactions", "a11yfocused", "a11yrotor", "a11yrotors",
+                "a11yremovetraits", "a11ysortpriority", "a11ytraits", "a11yvalue", "a11yactions", "a11yrotor", "a11yrotors",
                 "a11ylinkedgroup",
             ],
+            .accessibilityFocused: ["a11yfocused"],
             .lifecycle: ["taskid"],
             .gestures: ["dragdistance", "gesture", "tapcount", "longpressduration"],
             .pointer: ["hovereffect"],
@@ -109,7 +111,7 @@ struct ModifierSet: OptionSet, Hashable {
 
     static let byEvent: [String: Self] = [
         "a11yactivate": .accessible, "a11yadjust": .accessible, "a11yescape": .accessible, "a11ymagictap": .accessible,
-        "a11yfocusedchange": .accessible,
+        "a11yfocusedchange": .accessibilityFocused,
         "appear": .lifecycle, "disappear": .lifecycle, "task": .lifecycle,
         "longpress": .gestures, "tap": .gestures, "drag": .gestures, "magnify": .gestures, "rotate": .gestures,
         "hover": .pointer,
