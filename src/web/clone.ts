@@ -1,4 +1,5 @@
 import { BlobShim, FileShim } from "./blob.ts";
+import { cloneKey, CryptoKeyShim } from "./crypto.ts";
 import { DOMExceptionShim } from "./events.ts";
 import { isPlatformObject } from "./platform.ts";
 
@@ -109,6 +110,7 @@ export function structuredCloneShim<T>(
     }
     if (input instanceof BlobShim)
       return remember(new BlobShim([input], { type: input.type }));
+    if (input instanceof CryptoKeyShim) return remember(cloneKey(input));
     if (input instanceof DOMExceptionShim)
       return remember(new DOMExceptionShim(input.message, input.name));
     if (input instanceof Error) {

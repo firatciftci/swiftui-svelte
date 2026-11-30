@@ -624,9 +624,9 @@ EventSource runs on the fetch call, with `Accept: text/event-stream` and `Cache-
 ### 8.5 Crypto
 
 - `__nativeRandomFill(bytes)` fills a `Uint8Array` in place with cryptographically secure random bytes. It must fill at most 65,536 bytes per call. If the platform's random source fails, the host must report the failure as an error, not fill zeros. The bundle's `crypto.getRandomValues` then throws.
-- `__nativeDigest(algorithm, bytes)` returns a `Uint8Array` digest for `"SHA-1"`, `"SHA-256"`, `"SHA-384"`, or `"SHA-512"`. Any other algorithm must throw.
+- `__nativeSubtle(request, buffers, materials, done)` runs one `crypto.subtle` call. `request` is a JSON string `{ method, args, keys }`: `method` is the `SubtleCrypto` method name, and `args` are its arguments, where each `BufferSource` is replaced with `{ "$buffer": i }`, an index into `buffers`, and each `CryptoKey` with `{ "$key": i }`, an index into `keys`. `keys[i]` is the key's `{ type, extractable, algorithm, usages }`, and `materials[i]` holds its bytes as a `Uint8Array`. The host must run the operation without blocking the JavaScript thread, and then call `done` once. On success it calls `done(null, result, outputs)`, where `result` is JSON in which `{ "$buffer": i }` stands for `outputs[i]` and `{ "$key": descriptor, "$material": i }` stands for a new key whose bytes are `outputs[i]`. On failure it calls `done(error, null, [])`, where `error` is JSON `{ name, message }` and `name` is `TypeError` or a `DOMException` name. Key bytes are opaque to the bundle; only the host reads them. A host must never resolve a `{ "$buffer": i }` against `materials`.
 
-The bundle installs `crypto` only when both `__nativeRandomFill` and `__nativeDigest` are present. `crypto.subtle` exposes `digest` only. The bundle throws a `TypeError` for input that is not a typed array.
+The bundle installs `crypto` and `CryptoKey` only when both `__nativeRandomFill` and `__nativeSubtle` are present.
 
 ### 8.6 Storage
 

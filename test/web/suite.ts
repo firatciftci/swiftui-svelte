@@ -8,6 +8,7 @@ import {
   rejects,
   throws,
 } from "./assert.ts";
+import { subtleCases } from "./subtle.ts";
 import encodingData from "./wpt/encodings.json" with { type: "json" };
 import setterData from "./wpt/setters_tests.json" with { type: "json" };
 import urlData from "./wpt/urltestdata.json" with { type: "json" };
@@ -2276,6 +2277,8 @@ hostTest(
     ok(reason != null, "aborting cancels the body stream");
   },
 );
+
+cases.push(...subtleCases);
 
 export async function runCases(
   web: Web,

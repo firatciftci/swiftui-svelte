@@ -1,6 +1,7 @@
 import { Buffer } from "node:buffer";
-import { createHash, webcrypto } from "node:crypto";
+import { webcrypto } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import type { NativeSubtle } from "swiftui-svelte/web/crypto";
 import type { NativeFetchBridge } from "swiftui-svelte/web/fetch";
 import type { NativeWebSocketBridge } from "swiftui-svelte/web/websocket";
 import { AbortControllerShim, AbortSignalShim } from "swiftui-svelte/web/abort";
@@ -54,6 +55,89 @@ import { createWebSocket } from "swiftui-svelte/web/websocket";
 import type { Server, Web } from "./suite.ts";
 import { startServer } from "./server.ts";
 import { cases, hostCases } from "./suite.ts";
+
+const nodeKeys = new Array<CryptoKey>();
+
+function toNode(
+  value: unknown,
+  buffers: Array<Uint8Array>,
+  keys: Array<CryptoKey | undefined>,
+): unknown {
+  if (Array.isArray(value))
+    return value.map((item) => toNode(item, buffers, keys));
+  if (typeof value !== "object" || value == null) return value;
+  if ("$buffer" in value) return buffers[Number(value.$buffer)];
+  if ("$key" in value) return keys[Number(value.$key)];
+  return Object.fromEntries(
+    Object.entries(value).map(([name, item]) => [
+      name,
+      toNode(item, buffers, keys),
+    ]),
+  );
+}
+
+function fromNode(
+  value: unknown,
+  outputs: Array<Uint8Array<ArrayBuffer>>,
+): unknown {
+  if (value instanceof ArrayBuffer) {
+    outputs.push(new Uint8Array(value));
+    return { $buffer: outputs.length - 1 };
+  }
+  if (value instanceof CryptoKey) {
+    nodeKeys.push(value);
+    outputs.push(new TextEncoder().encode(String(nodeKeys.length - 1)));
+    const algorithm: Record<string, unknown> = { ...value.algorithm };
+    if (algorithm.publicExponent instanceof Uint8Array)
+      algorithm.publicExponent = [...algorithm.publicExponent];
+    return {
+      $key: {
+        type: value.type,
+        extractable: value.extractable,
+        algorithm,
+        usages: value.usages,
+      },
+      $material: outputs.length - 1,
+    };
+  }
+  if (typeof value === "object" && value != null && "privateKey" in value)
+    return Object.fromEntries(
+      Object.entries(value).map(([name, item]) => [
+        name,
+        fromNode(item, outputs),
+      ]),
+    );
+  return value;
+}
+
+const fakeSubtle: NativeSubtle = (request, buffers, materials, done) => {
+  const { method, args } = JSON.parse(request) as {
+    method: keyof SubtleCrypto;
+    args: Array<unknown>;
+  };
+  const keys = materials.map((material) =>
+    nodeKeys.at(Number(new TextDecoder().decode(material))),
+  );
+  const operation: unknown = Reflect.get(webcrypto.subtle, method);
+  void (async () => {
+    let result: unknown;
+    try {
+      if (typeof operation !== "function") throw new TypeError(method);
+      result = await Reflect.apply(
+        operation,
+        webcrypto.subtle,
+        toNode(args, buffers, keys) as Array<unknown>,
+      );
+    } catch (error) {
+      const { name, message } =
+        error instanceof Error ? error : new Error(String(error));
+      done(JSON.stringify({ name, message }), null, []);
+      return;
+    }
+    const outputs = new Array<Uint8Array<ArrayBuffer>>();
+    done(null, JSON.stringify(fromNode(result, outputs)), outputs);
+  })();
+};
 
 const fetches = new Map<number, AbortController>();
 const cookieJar = new Map<string, string>();
@@ -301,12 +385,7 @@ const shimValues: unknown = {
   EventSource: createEventSource(shimFetch),
   crypto: createCrypto({
     fill: (bytes) => void webcrypto.getRandomValues(bytes),
-    digest: (algorithm, data) =>
-      new Uint8Array(
-        createHash(algorithm.replace("-", "").toLowerCase())
-          .update(data)
-          .digest(),
-      ),
+    subtle: fakeSubtle,
   }),
   performance: createPerformance(() => performance.now()),
   navigator: createNavigator(),

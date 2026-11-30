@@ -75,10 +75,7 @@ declare var __svelteNativeFile: (
   info: import("./web/blob.ts").NativeFileInfo,
 ) => import("./web/blob.ts").FileShim;
 declare function __nativeRandomFill(bytes: Uint8Array<ArrayBuffer>): void;
-declare function __nativeDigest(
-  algorithm: string,
-  data: Uint8Array<ArrayBuffer>,
-): Uint8Array;
+declare var __nativeSubtle: import("./web/crypto.ts").NativeSubtle;
 declare function __nativeEnvironment(): string;
 declare var __svelteEnvironment: (json: string) => void;
 declare var __svelteAppEvent: (type: string, payload: unknown) => void;

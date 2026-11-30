@@ -2,9 +2,34 @@ import { bytesOf } from "./encoding.ts";
 import { DOMExceptionShim } from "./events.ts";
 import { platformObject } from "./platform.ts";
 
+export type NativeSubtle = (
+  request: string,
+  buffers: Array<Uint8Array<ArrayBuffer>>,
+  materials: Array<Uint8Array<ArrayBuffer>>,
+  done: (
+    failure: string | null,
+    result: string | null,
+    outputs: Array<Uint8Array<ArrayBuffer>>,
+  ) => void,
+) => void;
+
 export type NativeCryptoBridge = {
   fill: (bytes: Uint8Array<ArrayBuffer>) => void;
-  digest: (algorithm: string, data: Uint8Array<ArrayBuffer>) => Uint8Array;
+  subtle: NativeSubtle;
+};
+
+type KeyDescriptor = {
+  type: KeyType;
+  extractable: boolean;
+  algorithm: Record<string, unknown>;
+  usages: Array<KeyUsage>;
+};
+
+type KeySlot = {
+  descriptor: KeyDescriptor;
+  material: Uint8Array<ArrayBuffer>;
+  algorithm: KeyAlgorithm;
+  usages: Array<KeyUsage>;
 };
 
 const integerArrays = [
@@ -18,19 +43,129 @@ const integerArrays = [
   BigInt64Array,
   BigUint64Array,
 ];
-const digests = new Set(["SHA-1", "SHA-256", "SHA-384", "SHA-512"]);
+
+const slots = new WeakMap<object, KeySlot>();
+const construct = Symbol("construct");
+
+function slot(key: object): KeySlot {
+  const found = slots.get(key);
+  if (found == null) throw new TypeError("Illegal invocation");
+  return found;
+}
+
+export class CryptoKeyShim {
+  constructor(token?: typeof construct) {
+    if (token !== construct) throw new TypeError("Illegal constructor");
+  }
+
+  get type(): KeyType {
+    return slot(this).descriptor.type;
+  }
+
+  get extractable(): boolean {
+    return slot(this).descriptor.extractable;
+  }
+
+  get algorithm(): KeyAlgorithm {
+    return slot(this).algorithm;
+  }
+
+  get usages(): Array<KeyUsage> {
+    return slot(this).usages;
+  }
+
+  get [Symbol.toStringTag](): string {
+    return "CryptoKey";
+  }
+}
+
+function createKey(
+  descriptor: KeyDescriptor,
+  material: Uint8Array<ArrayBuffer>,
+): CryptoKeyShim {
+  const key = new CryptoKeyShim(construct);
+  const algorithm: KeyAlgorithm & Record<string, unknown> = {
+    ...descriptor.algorithm,
+    name: String(descriptor.algorithm.name),
+  };
+  const { hash, publicExponent } = algorithm;
+  if (typeof hash === "object") algorithm.hash = { ...hash };
+  if (Array.isArray(publicExponent))
+    algorithm.publicExponent = Uint8Array.from(publicExponent as Array<number>);
+  slots.set(key, {
+    descriptor,
+    material,
+    algorithm,
+    usages: [...descriptor.usages],
+  });
+  return key;
+}
+
+export function cloneKey(key: CryptoKeyShim): CryptoKeyShim {
+  const { descriptor, material } = slot(key);
+  return createKey(descriptor, material);
+}
+
+type Encoded = {
+  buffers: Array<Uint8Array<ArrayBuffer>>;
+  materials: Array<Uint8Array<ArrayBuffer>>;
+  keys: Array<KeyDescriptor>;
+};
+
+function encode(value: unknown, into: Encoded): unknown {
+  if (value instanceof CryptoKeyShim) {
+    const { descriptor, material } = slot(value);
+    into.keys.push(descriptor);
+    into.materials.push(material);
+    return { $key: into.keys.length - 1 };
+  }
+  if (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) {
+    into.buffers.push(new Uint8Array(bytesOf(value)));
+    return { $buffer: into.buffers.length - 1 };
+  }
+  if (Array.isArray(value)) return value.map((item) => encode(item, into));
+  if (typeof value !== "object" || value == null) return value;
+  const entries = new Array<[string, unknown]>();
+  for (const name in value)
+    entries.push([name, encode(Reflect.get(value, name), into)]);
+  return Object.fromEntries(entries);
+}
+
+function decode(
+  value: unknown,
+  outputs: Array<Uint8Array<ArrayBuffer>>,
+): unknown {
+  if (typeof value !== "object" || value == null || Array.isArray(value))
+    return value;
+  const output = (index: unknown): Uint8Array<ArrayBuffer> =>
+    outputs[Number(index)] ?? new Uint8Array();
+  if ("$buffer" in value) return output(value.$buffer).buffer;
+  if ("$key" in value && "$material" in value)
+    return createKey(value.$key as KeyDescriptor, output(value.$material));
+  if ("publicKey" in value && "privateKey" in value)
+    return {
+      publicKey: decode(value.publicKey, outputs),
+      privateKey: decode(value.privateKey, outputs),
+    };
+  return value;
+}
+
+function failure(json: string): Error {
+  const { name, message } = JSON.parse(json) as {
+    name: string;
+    message: string;
+  };
+  return name === "TypeError"
+    ? new TypeError(message)
+    : new DOMExceptionShim(message, name);
+}
 
 type UUID = `${string}-${string}-${string}-${string}-${string}`;
 
 type HostCrypto = {
   getRandomValues: <T extends ArrayBufferView | null>(array: T) => T;
   randomUUID: () => UUID;
-  subtle: {
-    digest: (
-      algorithm: string | { name: string },
-      data: AllowSharedBufferSource,
-    ) => Promise<ArrayBuffer>;
-  };
+  subtle: SubtleCrypto;
 };
 
 export function createCrypto(native: NativeCryptoBridge): HostCrypto {
@@ -70,22 +205,42 @@ export function createCrypto(native: NativeCryptoBridge): HostCrypto {
     return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
   };
 
-  const subtle = platformObject({
-    async digest(
-      algorithm: string | { name: string },
-      data: AllowSharedBufferSource,
-    ): Promise<ArrayBuffer> {
-      const name = typeof algorithm === "string" ? algorithm : algorithm.name;
-      const normalized = name.toUpperCase();
-      if (!digests.has(normalized))
-        throw new DOMExceptionShim(
-          "Unrecognized algorithm name",
-          "NotSupportedError",
+  const forward =
+    (method: string) =>
+    async (...args: Array<unknown>): Promise<never> => {
+      const into: Encoded = { buffers: [], materials: [], keys: [] };
+      const request = JSON.stringify({
+        method,
+        args: encode(args, into),
+        keys: into.keys,
+      });
+      return new Promise<never>((resolve, reject) => {
+        native.subtle(
+          request,
+          into.buffers,
+          into.materials,
+          (error, result, outputs) => {
+            if (error == null)
+              resolve(decode(JSON.parse(result ?? "null"), outputs) as never);
+            else reject(failure(error));
+          },
         );
-      return new Uint8Array(
-        native.digest(normalized, new Uint8Array(bytesOf(data))),
-      ).buffer;
-    },
+      });
+    };
+
+  const subtle: SubtleCrypto = platformObject({
+    encrypt: forward("encrypt"),
+    decrypt: forward("decrypt"),
+    sign: forward("sign"),
+    verify: forward("verify"),
+    digest: forward("digest"),
+    generateKey: forward("generateKey"),
+    deriveKey: forward("deriveKey"),
+    deriveBits: forward("deriveBits"),
+    importKey: forward("importKey"),
+    exportKey: forward("exportKey"),
+    wrapKey: forward("wrapKey"),
+    unwrapKey: forward("unwrapKey"),
   });
 
   return platformObject({ getRandomValues, randomUUID, subtle });

@@ -2,7 +2,7 @@ import type { HostEnvironment } from "./environment.ts";
 import { AbortControllerShim, AbortSignalShim } from "./abort.ts";
 import { BlobShim, FileShim, installFileHost, nativeFile } from "./blob.ts";
 import { structuredCloneShim } from "./clone.ts";
-import { createCrypto } from "./crypto.ts";
+import { createCrypto, CryptoKeyShim } from "./crypto.ts";
 import {
   atobShim,
   btoaShim,
@@ -155,11 +155,12 @@ export function installWebAPIs(): void {
 
   if (
     typeof __nativeRandomFill === "function" &&
-    typeof __nativeDigest === "function"
+    typeof __nativeSubtle === "function"
   ) {
     define("crypto", () =>
-      createCrypto({ fill: __nativeRandomFill, digest: __nativeDigest }),
+      createCrypto({ fill: __nativeRandomFill, subtle: __nativeSubtle }),
     );
+    define("CryptoKey", () => CryptoKeyShim);
   }
   if (typeof __nativeFetch === "function") {
     const fetchShim = createFetch({

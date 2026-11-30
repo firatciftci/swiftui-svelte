@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import JavaScriptCore
 import QuartzCore
@@ -78,6 +77,7 @@ actor ScriptEngine {
     private var environment = "{}"
     private let modules: String
     let network: NetworkClient
+    let crypto: WebCrypto
     nonisolated let fetchFlow = FetchFlow()
     private let storage: LocalStorage
     private nonisolated let diagnostics: Diagnostics
@@ -90,7 +90,10 @@ actor ScriptEngine {
         self.diagnostics = diagnostics
         self.modules = modules
         network = NetworkClient(flow: fetchFlow)
+        let crypto = WebCrypto()
+        self.crypto = crypto
         network.engine = self
+        crypto.engine = self
     }
 
     deinit {
@@ -185,6 +188,7 @@ actor ScriptEngine {
         for scheduled in timers.values { scheduled.timer.invalidate() }
         timers = [:]
         network.reset()
+        crypto.reset()
         context = nil
         outbox.withLock { $0.messages = [] }
     }
@@ -386,23 +390,6 @@ actor ScriptEngine {
                 context.exception = JSValue(newErrorFromMessage: "The platform's random source failed (\(status)).", in: context)
             }
         }
-        let digest: @convention(block) (String, JSValue) -> JSValue = { algorithm, value in
-            guard let context = JSContext.current() ?? value.context else { return JSValue() }
-            guard value.isTypedArray else {
-                context.exception = JSValue(newErrorFromMessage: "The data must be a TypedArray.", in: context)
-                return JSValue(nullIn: context)
-            }
-            let data = value.bytes ?? Data()
-            switch algorithm {
-            case "SHA-1": return context.bytes(Data(Insecure.SHA1.hash(data: data)))
-            case "SHA-256": return context.bytes(Data(SHA256.hash(data: data)))
-            case "SHA-384": return context.bytes(Data(SHA384.hash(data: data)))
-            case "SHA-512": return context.bytes(Data(SHA512.hash(data: data)))
-            default:
-                context.exception = JSValue(newErrorFromMessage: "Unsupported digest algorithm \(algorithm).", in: context)
-                return JSValue(nullIn: context)
-            }
-        }
         let globals: [String: Any] = [
             "__nativeFetch": fetch,
             "__nativeFetchCancel": cancelFetch,
@@ -411,9 +398,9 @@ actor ScriptEngine {
             "__nativeWebSocketSend": sendSocket,
             "__nativeWebSocketClose": closeSocket,
             "__nativeRandomFill": randomFill,
-            "__nativeDigest": digest,
         ]
         for (name, value) in globals { context.globalObject.setValue(value, forProperty: name) }
+        crypto.install(into: context)
         TextCodec.install(into: context)
     }
 
