@@ -28,6 +28,24 @@ struct SearchToken: Identifiable, Hashable {
         var seen: Set<String> = []
         return items.compactMap(Self.init).filter { seen.insert($0.id).inserted }
     }
+
+    static func duplicates(_ value: JSONValue?) -> Array<String> {
+        guard case let .array(items) = value else { return [] }
+        var seen: Set<String> = []
+        var repeated: Array<String> = []
+        for token in items.compactMap(Self.init) where !seen.insert(token.id).inserted && !repeated.contains(token.id) {
+            repeated.append(token.id)
+        }
+        return repeated
+    }
+
+    static func problems(in attributes: [String: JSONValue]) -> Array<String> {
+        ["tokens", "suggestedtokens"].flatMap { name in
+            duplicates(attributes[name]).map { id in
+                "<searchable> \(name) has more than one token with the id \"\(id)\", so it shows only the first one. Give each token its own id."
+            }
+        }
+    }
 }
 
 struct SearchScope: Hashable {
@@ -102,6 +120,13 @@ struct Searching: ViewModifier {
                 }
                 .modifier(Scopes(node: node, scopes: scopes))
                 .modifier(SearchMinimizing(isMinimized: attributes["minimize"]?.string == "always"))
+                #if DEBUG
+                    .onChange(of: [attributes["tokens"], attributes["suggestedtokens"]], initial: true) {
+                        for problem in SearchToken.problems(in: node.attributes) {
+                            runtime.store.diagnostics.report(problem, element: node.name, location: node.location)
+                        }
+                    }
+                #endif
         }
     }
 }

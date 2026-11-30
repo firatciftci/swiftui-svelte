@@ -413,11 +413,6 @@ public final class SvelteRuntime {
         return true
     }
 
-    func edit(_ node: Node, _ name: String, to value: JSONValue, event: String, payload: ScriptArgument? = nil) {
-        node.setOwnAttribute(name, value)
-        dispatch(node.id, event, argument: payload ?? .json(value), waits: true)
-    }
-
     func receiveMemoryWarning() {
         ImagePipeline.memory.removeAll()
         guard isStarted else { return }

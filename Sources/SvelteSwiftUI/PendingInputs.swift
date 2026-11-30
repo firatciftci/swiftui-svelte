@@ -36,6 +36,12 @@ struct PendingInputs {
 }
 
 extension SvelteRuntime {
+    func edit(_ node: Node, _ name: String, to value: JSONValue, event: String, payload: ScriptArgument? = nil) {
+        guard node.attributes[name] != value else { return }
+        node.setOwnAttribute(name, value)
+        dispatch(node.id, event, argument: payload ?? .json(value), waits: true)
+    }
+
     func deferInput(_ id: Int, _ text: String) {
         inputs.hold(text, for: id)
     }

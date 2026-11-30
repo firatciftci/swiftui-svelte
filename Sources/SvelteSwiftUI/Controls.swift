@@ -84,12 +84,13 @@ struct StepperControl: View {
 struct DatePickerControl: View {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
+    @State private var appeared = Date.now
 
     var body: some View {
         let lower = node.attributes["min"]?.date ?? .distantPast
         let picker = DatePicker(
             selection: Binding {
-                node.attributes["value"]?.date ?? .now
+                node.attributes["value"]?.date ?? appeared
             } set: { date in
                 let value = JSONValue(date)
                 runtime.edit(node, "value", to: value, event: "change", payload: .date(date))

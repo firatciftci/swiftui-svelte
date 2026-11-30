@@ -220,6 +220,22 @@ struct Tabs: View {
         } set: { value in
             runtime.edit(node, "selection", to: value, event: "selectionchange")
         }
+        styled(entries, tabs, selection)
+            .onChange(of: tabs.map(\.id)) { old, new in
+                if let moved = Self.position(of: node.attributes["selection"], from: old, to: new, in: tabs) {
+                    runtime.edit(node, "selection", to: .number(Double(moved)), event: "selectionchange")
+                }
+            }
+    }
+
+    static func position(of selection: JSONValue?, from old: Array<Int>, to new: Array<Int>, in tabs: Array<Node>) -> Int? {
+        guard let index = selection?.integer, old.indices.contains(index) else { return nil }
+        let id = old[index]
+        guard let moved = new.firstIndex(of: id), moved != index, tabs[moved].attributes["value"] == nil else { return nil }
+        return moved
+    }
+
+    @ViewBuilder private func styled(_ entries: Array<Node>, _ tabs: Array<Node>, _ selection: Binding<JSONValue>) -> some View {
         switch node.attributes["variant"]?.string {
         case "page":
             TabView(selection: selection) {

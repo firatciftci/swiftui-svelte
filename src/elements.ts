@@ -564,7 +564,7 @@ type ScrollOptions = {
   bounce?: "automatic" | "always" | "basedOnSize";
   /** The point the scroll starts at, as a unit point such as `bottom`, which suits a chat. */
   anchor?: UnitPointName;
-  /** Runs as the content scrolls, with the scroll position and sizes in points. */
+  /** Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame. */
   onscroll?: (scroll: ScrollGeometry) => void;
   /** Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request. */
   onrefresh?: (signal: AbortSignal) => Promise<unknown> | void;
@@ -1711,7 +1711,9 @@ export interface NativeElements {
   searchable: {
     /** The text in the search field. */
     value?: string;
-    /** Runs with the new text on each change. */
+    /** Milliseconds to wait after the user stops typing before `oninput` runs, such as `300` for a search that calls a server. Defaults to 0, which runs it on every change. Pressing Search or picking a suggestion sends the text right away. */
+    debounce?: number;
+    /** Runs with the new text on each change, or after the `debounce` delay. */
     oninput?: (value: string) => void;
     /** Keeps your state in sync with `value`, in both directions. @bind input */
     "bind:value"?: string;
@@ -2433,7 +2435,7 @@ export interface NativeElements {
   };
   /** A `DatePicker`: lets the user pick a date, a time, or both. */
   datepicker: Modifiers & {
-    /** The date to show, as a `Date` or an ISO 8601 string. */
+    /** The date to show, as a `Date` or an ISO 8601 string. Without it, the picker shows the date and time when it appeared, and `onchange` runs only once the user picks a date. */
     value?: Date | string;
     /** The earliest date the user can pick, as a `Date` or an ISO 8601 string. */
     min?: Date | string;

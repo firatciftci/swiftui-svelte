@@ -19,9 +19,50 @@ private func points(_ value: CGFloat) -> Double {
     (Double(value) * 100).rounded() / 100
 }
 
+@MainActor
+final class EventThrottle {
+    let interval: Duration
+    private var sent: ContinuousClock.Instant?
+    private var latest: JSONValue?
+    private var trailing: Task<Void, Never>?
+
+    init(interval: Duration) {
+        self.interval = interval
+    }
+
+    func send(_ payload: JSONValue, _ dispatch: @escaping @MainActor (JSONValue) -> Void) {
+        let now = ContinuousClock.now
+        if trailing == nil, sent.map({ now - $0 >= interval }) ?? true {
+            sent = now
+            dispatch(payload)
+            return
+        }
+        latest = payload
+        guard trailing == nil else { return }
+        let wait = interval - (now - (sent ?? now))
+        trailing = Task { [weak self] in
+            try? await Task.sleep(for: wait)
+            guard let self, !Task.isCancelled else { return }
+            trailing = nil
+            sent = .now
+            if let latest {
+                self.latest = nil
+                dispatch(latest)
+            }
+        }
+    }
+
+    func cancel() {
+        trailing?.cancel()
+        trailing = nil
+        latest = nil
+    }
+}
+
 struct ScrollOptions: ViewModifier {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
+    @State private var throttle = EventThrottle(interval: .milliseconds(1000 / 30))
 
     func body(content: Content) -> some View {
         let attributes = node.attributes
@@ -36,8 +77,11 @@ struct ScrollOptions: ViewModifier {
             .onScrollGeometryChange(
                 for: ScrollPayload?.self,
                 of: { [scrolls = node.listens(to: "scroll")] in scrolls ? ScrollPayload($0) : nil },
-                action: { _, payload in if let payload { runtime.dispatch(id, "scroll", payload.json) } }
+                action: { _, payload in
+                    if let payload { throttle.send(payload.json) { runtime.dispatch(id, "scroll", $0) } }
+                }
             )
+            .onDisappear { throttle.cancel() }
             .onScrollPhaseChange { _, phase in
                 guard node.listens(to: "scrollphase") else { return }
                 runtime.dispatch(id, "scrollphase", ["phase": .string(Self.phase(phase))])

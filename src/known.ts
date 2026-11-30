@@ -264,6 +264,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "onpresentedchange",
   ],
   searchable: [
+    "debounce",
     "drawer",
     "minimize",
     "oninput",
