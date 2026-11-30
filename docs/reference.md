@@ -8,7 +8,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 
 - [Navigation](#navigation): [`navstack`](#navstack), [`navlink`](#navlink), [`screen`](#screen), [`navsplitview`](#navsplitview), [`tabview`](#tabview), [`tab`](#tab), [`tabsection`](#tabsection), [`bottomaccessory`](#bottomaccessory), [`sidebarbottombar`](#sidebarbottombar)
 - [Toolbars and search](#toolbars-and-search): [`toolbar`](#toolbar), [`toolbarspacer`](#toolbarspacer), [`searchable`](#searchable)
-- [Presentations](#presentations): [`sheet`](#sheet), [`dismissalconfirmation`](#dismissalconfirmation), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`preview`](#preview), [`dragpreview`](#dragpreview)
+- [Presentations](#presentations): [`sheet`](#sheet), [`dismissalconfirmation`](#dismissalconfirmation), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`preview`](#preview), [`dragpreview`](#dragpreview), [`sceneaccessory`](#sceneaccessory)
 - [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout), [`arrangementview`](#arrangementview), [`primary`](#primary), [`secondary`](#secondary)
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
 - [Lists and forms](#lists-and-forms): [`list`](#list), [`editbutton`](#editbutton), [`sectionview`](#sectionview), [`swipeactions`](#swipeactions), [`formview`](#formview), [`labeledcontent`](#labeledcontent), [`disclosuregroup`](#disclosuregroup), [`groupbox`](#groupbox), [`controlgroup`](#controlgroup)
@@ -172,15 +172,16 @@ A `NavigationSplitView`: a sidebar, content, and detail layout that collapses in
 
 A `TabView` that shows the `tab` whose `value` matches `selection`.
 
-| Attribute           | Type                                                          | Description                                                                                                                                                                                            |
-| ------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `selection`         | `string \| number`                                            | The `value` of the selected tab. Without it, the first tab is selected.                                                                                                                                |
-| `onselectionchange` | `(selection: string \| number) => void`                       | Runs when the user switches tabs, with the `value` of the new tab.                                                                                                                                     |
-| `bind:selection`    | `string \| number`                                            | Keeps your state in sync with `selection`, in both directions.                                                                                                                                         |
-| `variant`           | `"automatic" \| "page" \| "sidebarAdaptable" \| "tabBarOnly"` | The tab view style: `automatic`, `page`, `sidebarAdaptable`, or `tabBarOnly`.                                                                                                                          |
-| `indexdisplay`      | `BarVisibility`                                               | Shows page dots below the tabs when `variant` is `page`: `automatic`, `visible`, or `hidden`, or a boolean.                                                                                            |
-| `minimize`          | `"automatic" \| "never" \| "onScrollDown" \| "onScrollUp"`    | On iOS 26 and later, shrinks the tab bar while the user scrolls: `automatic`, `never`, `onScrollDown`, or `onScrollUp`.                                                                                |
-| `customizationid`   | `string`                                                      | Lets the user rearrange and hide tabs on iPad, where the sidebar shows an Edit button, and saves their choices under this ID. Give each tab a `value` so it keeps its place when you change your tabs. |
+| Attribute           | Type                                                          | Description                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `selection`         | `string \| number`                                            | The `value` of the selected tab. Without it, the first tab is selected.                                                                                                                                                                                                                                                                                                     |
+| `onselectionchange` | `(selection: string \| number) => void`                       | Runs when the user switches tabs, with the `value` of the new tab.                                                                                                                                                                                                                                                                                                          |
+| `bind:selection`    | `string \| number`                                            | Keeps your state in sync with `selection`, in both directions.                                                                                                                                                                                                                                                                                                              |
+| `variant`           | `"automatic" \| "page" \| "sidebarAdaptable" \| "tabBarOnly"` | The tab view style: `automatic`, `page`, `sidebarAdaptable`, or `tabBarOnly`.                                                                                                                                                                                                                                                                                               |
+| `indexdisplay`      | `BarVisibility`                                               | Shows page dots below the tabs when `variant` is `page`: `automatic`, `visible`, or `hidden`, or a boolean.                                                                                                                                                                                                                                                                 |
+| `minimize`          | `"automatic" \| "never" \| "onScrollDown" \| "onScrollUp"`    | On iOS 26 and later, shrinks the tab bar while the user scrolls: `automatic`, `never`, `onScrollDown`, or `onScrollUp`.                                                                                                                                                                                                                                                     |
+| `customizationid`   | `string`                                                      | Lets the user rearrange and hide tabs on iPad, where the sidebar shows an Edit button, and saves their choices under this ID. Give each tab a `value` so it keeps its place when you change your tabs.                                                                                                                                                                      |
+| `defaultplacement`  | `"automatic" \| "tabBar" \| "sidebar"`                        | Where the tabs start when `variant` is `sidebarAdaptable`: `sidebar`, `tabBar`, or `automatic` to let the system decide. On iPad the user can still switch between the two. On iOS 27, macOS 27, and visionOS 27 and later, devices that show only one of the two use it to pick which one, though an iPhone in compact width keeps the tab bar and macOS has no `sidebar`. |
 
 ```svelte
 <script lang="ts">
@@ -247,7 +248,11 @@ A `TabSection` that groups `tab` children under a heading.
 This element doesn't take modifiers.
 
 ```svelte
-<tabview variant="sidebarAdaptable" customizationid="catalog-tabsection">
+<tabview
+  variant="sidebarAdaptable"
+  defaultplacement="sidebar"
+  customizationid="catalog-tabsection"
+>
   <tab title="Home" symbol="house" value="home" customization="disabled">
     <txt>Home</txt>
   </tab>
@@ -1035,6 +1040,51 @@ This element doesn't take modifiers.
   >
     <txt testid="board-status">{moved}</txt>
   </vstack>
+</vstack>
+```
+
+### `sceneaccessory`
+
+A `.sceneAccessory`: content the system can show outside the app's window, on an external display (`external`) or while the app is capturing from the camera (`camera`). Put it inside any element, and its children become its content. The system decides when to show it, so the app must work without it. iOS 27 and later, and iOS 27.1 for `camera`. _iOS-specific._
+
+| Attribute              | Type                           | Description                                                                                                                                                                                                                |
+| ---------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `variant`              | `"external" \| "camera"`       | `external` shows non-interactive content on an external display or over AirPlay. `camera` shows content the user can interact with while the app captures from the camera, such as a teleprompter. Defaults to `external`. |
+| `enabled`              | `boolean`                      | Whether the system may show the accessory when it's available. Defaults to `true`.                                                                                                                                         |
+| `onenabledchange`      | `(enabled: boolean) => void`   | Runs with the new value when the system turns the accessory on or off.                                                                                                                                                     |
+| `bind:enabled`         | `boolean`                      | Keeps your state in sync with `enabled`, in both directions.                                                                                                                                                               |
+| `onavailabilitychange` | `(available: boolean) => void` | Runs with `true` when the system can show the accessory, such as when an external display connects, and with `false` when it no longer can.                                                                                |
+
+This element doesn't take modifiers.
+
+```svelte
+<script lang="ts">
+  let isEnabled = $state(true);
+  let isAvailable = $state(false);
+</script>
+
+<vstack spacing={16} padding>
+  <txt
+    >When an external display connects, the system can show this card on it.</txt
+  >
+  <txt testid="accessory-availability" color="secondary"
+    >{isAvailable
+      ? "An external display is connected."
+      : "No external display is connected."}</txt
+  >
+  <toggle testid="accessory-enabled" bind:checked={isEnabled}
+    >Show on the external display</toggle
+  >
+  <sceneaccessory
+    bind:enabled={isEnabled}
+    onavailabilitychange={(available) => (isAvailable = available)}
+  >
+    <vstack padding background="indigo">
+      <txt testid="accessory-content" font="largeTitle" color="white"
+        >Up next: Quarterly review</txt
+      >
+    </vstack>
+  </sceneaccessory>
 </vstack>
 ```
 

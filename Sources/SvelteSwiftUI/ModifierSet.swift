@@ -120,6 +120,7 @@ struct ModifierSet: OptionSet, Hashable {
         "searchable": .attachments, "contextmenu": .attachments, "dragpreview": .dragDrop, "swipeactions": .rowTraits,
         "toolbar": .attachments,
         "toolbarspacer": .attachments,
+        "sceneaccessory": .attachments,
     ]
 
     init(rawValue: UInt64) {

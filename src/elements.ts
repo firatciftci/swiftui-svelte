@@ -1747,6 +1747,8 @@ export interface NativeElements {
     minimize?: "automatic" | "never" | "onScrollDown" | "onScrollUp";
     /** Lets the user rearrange and hide tabs on iPad, where the sidebar shows an Edit button, and saves their choices under this ID. Give each tab a `value` so it keeps its place when you change your tabs. */
     customizationid?: string;
+    /** Where the tabs start when `variant` is `sidebarAdaptable`: `sidebar`, `tabBar`, or `automatic` to let the system decide. On iPad the user can still switch between the two. On iOS 27, macOS 27, and visionOS 27 and later, devices that show only one of the two use it to pick which one, though an iPhone in compact width keeps the tab bar and macOS has no `sidebar`. */
+    defaultplacement?: "automatic" | "tabBar" | "sidebar";
   };
   /** A `.tabViewBottomAccessory` on iOS 26: a bar above the tab bar, such as a now-playing control, that moves into the tab bar when the tab bar shrinks. Put it inside a `tabview`. Its children are its content, and it shows for as long as it's rendered. @platform ios */
   bottomaccessory: {
@@ -1790,6 +1792,19 @@ export interface NativeElements {
   preview: Record<string, never>;
   /** The view under the finger while the user drags its parent, which has `draggable`, in place of the parent itself. */
   dragpreview: Record<string, never>;
+  /** A `.sceneAccessory`: content the system can show outside the app's window, on an external display (`external`) or while the app is capturing from the camera (`camera`). Put it inside any element, and its children become its content. The system decides when to show it, so the app must work without it. iOS 27 and later, and iOS 27.1 for `camera`. @platform ios */
+  sceneaccessory: {
+    /** `external` shows non-interactive content on an external display or over AirPlay. `camera` shows content the user can interact with while the app captures from the camera, such as a teleprompter. Defaults to `external`. */
+    variant?: "external" | "camera";
+    /** Whether the system may show the accessory when it's available. Defaults to `true`. */
+    enabled?: boolean;
+    /** Runs with the new value when the system turns the accessory on or off. */
+    onenabledchange?: (enabled: boolean) => void;
+    /** Keeps your state in sync with `enabled`, in both directions. @bind enabledchange */
+    "bind:enabled"?: boolean;
+    /** Runs with `true` when the system can show the accessory, such as when an external display connects, and with `false` when it no longer can. */
+    onavailabilitychange?: (available: boolean) => void;
+  };
   /** A `VStack`: lays out its children in a vertical column. */
   vstack: Modifiers &
     CSSStack & {

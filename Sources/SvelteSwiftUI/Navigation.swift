@@ -228,7 +228,9 @@ struct Tabs: View {
             #if !os(macOS)
                 .tabViewStyle(.page(indexDisplayMode: Self.indexDisplayMode(node.attributes["indexdisplay"])))
             #endif
-        case "sidebarAdaptable": tabView(entries, tabs, selection).tabViewStyle(.sidebarAdaptable)
+        case "sidebarAdaptable":
+            tabView(entries, tabs, selection).tabViewStyle(.sidebarAdaptable)
+                .modifier(DefaultTabPlacement(value: node.attributes["defaultplacement"]))
         case "tabBarOnly": tabView(entries, tabs, selection).tabViewStyle(.tabBarOnly)
         default: tabView(entries, tabs, selection)
         }
@@ -281,6 +283,17 @@ struct Tabs: View {
         switch value?.string {
         case "hidden": .hidden
         case "visible": .visible
+        default: .automatic
+        }
+    }
+
+    static func placement(_ value: JSONValue?) -> AdaptableTabBarPlacement? {
+        switch value?.string {
+        case nil: nil
+        #if !os(macOS)
+            case "sidebar": .sidebar
+        #endif
+        case "tabBar": .tabBar
         default: .automatic
         }
     }
@@ -579,6 +592,30 @@ struct ColumnWidth: ViewModifier {
                 }
             #endif
         default:
+            content
+        }
+    }
+}
+
+private struct DefaultTabPlacement: ViewModifier {
+    let value: JSONValue?
+
+    func body(content: Content) -> some View {
+        if let placement = Tabs.placement(value) {
+            #if os(iOS)
+                if #available(iOS 27, *) {
+                    content.defaultAdaptableTabBarPlacement(placement).defaultTabBarPlacement(placement)
+                } else {
+                    content.defaultAdaptableTabBarPlacement(placement)
+                }
+            #else
+                if #available(macOS 27, visionOS 27, *) {
+                    content.defaultTabBarPlacement(placement)
+                } else {
+                    content
+                }
+            #endif
+        } else {
             content
         }
     }

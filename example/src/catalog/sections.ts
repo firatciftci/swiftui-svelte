@@ -38,6 +38,7 @@ export const sections: Array<{
       "contextmenu",
       "preview",
       "dragpreview",
+      "sceneaccessory",
     ],
   },
   {

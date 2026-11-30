@@ -280,6 +280,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   toolbarspacer: ["placement", "variant"],
   tabview: [
     "customizationid",
+    "defaultplacement",
     "indexdisplay",
     "minimize",
     "onselectionchange",
@@ -302,6 +303,12 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   contextmenu: [],
   preview: [],
   dragpreview: [],
+  sceneaccessory: [
+    "enabled",
+    "onavailabilitychange",
+    "onenabledchange",
+    "variant",
+  ],
   vstack: ["alignment", "css", "direction", "spacing"],
   hstack: ["alignment", "css", "direction", "spacing"],
   flowstack: ["alignment", "linespacing", "spacing"],
@@ -594,6 +601,7 @@ export const elementNames: ReadonlySet<string> = new Set([
   "contextmenu",
   "preview",
   "dragpreview",
+  "sceneaccessory",
   "vstack",
   "hstack",
   "flowstack",
@@ -1013,6 +1021,7 @@ export const elementValues: Readonly<
     variant: ["automatic", "page", "sidebarAdaptable", "tabBarOnly"],
     indexdisplay: ["hidden", "automatic", "visible"],
     minimize: ["automatic", "never", "onScrollDown", "onScrollUp"],
+    defaultplacement: ["automatic", "sidebar", "tabBar"],
   },
   tabsection: { customization: ["disabled", "automatic", "reorderable"] },
   tab: {
@@ -1021,6 +1030,7 @@ export const elementValues: Readonly<
     customization: ["disabled", "automatic", "reorderable"],
   },
   swipeactions: { edge: ["leading", "trailing"] },
+  sceneaccessory: { variant: ["external", "camera"] },
   vstack: {
     direction: ["horizontal", "vertical"],
     alignment: [
@@ -1665,6 +1675,7 @@ export const bindings: Readonly<
     scope: { scopechange: null },
   },
   tabview: { selection: { selectionchange: null } },
+  sceneaccessory: { enabled: { enabledchange: null } },
   disclosuregroup: { expanded: { expandedchange: null } },
   scrollview: { scrollid: { scrollidchange: null } },
   list: {

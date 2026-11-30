@@ -177,6 +177,17 @@ describe("bind: on elements", () => {
     expect(state().isNameFocused).toBe(false);
   });
 
+  it("turns a scene accessory on and off and reports when it can show", async () => {
+    const accessory = find("sceneaccessory");
+    expect(accessory?.attributes.get("variant")).toBe("external");
+    expect(accessory?.attributes.get("enabled")).toBe(true);
+    await update(() => dispatch(accessory, "availabilitychange", true));
+    expect(state()).toMatchObject({ isAccessoryAvailable: true });
+    await update(() => dispatch(accessory, "enabledchange", false));
+    expect(state()).toMatchObject({ isAccessoryEnabled: false });
+    expect(accessory?.attributes.get("enabled")).toBe(false);
+  });
+
   it("present and dismiss every presentation through bound flags", async () => {
     const names = [
       "sheet",

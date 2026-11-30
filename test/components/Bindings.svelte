@@ -36,6 +36,8 @@
   let isNameFocused = $state(false);
   let echoed = $state("");
   let picked = $state<string | number | Date | null>(null);
+  let isAccessoryEnabled = $state(true);
+  let isAccessoryAvailable = $state(false);
 </script>
 
 <textfield
@@ -124,6 +126,15 @@
   <btn role="destructive">Delete</btn>
 </confirmationdialog>
 <chart testid="chart" bind:xselection={picked}></chart>
+<vstack>
+  <sceneaccessory
+    variant="external"
+    bind:enabled={isAccessoryEnabled}
+    onavailabilitychange={(available) => (isAccessoryAvailable = available)}
+  >
+    <txt>On the big screen</txt>
+  </sceneaccessory>
+</vstack>
 <txt testid="state"
   >{JSON.stringify({
     name,
@@ -140,6 +151,8 @@
     isPopoverPresented,
     isInspectorPresented,
     isDialogPresented,
+    isAccessoryEnabled,
+    isAccessoryAvailable,
     submitted,
     changes,
     isExpanded,

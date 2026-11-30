@@ -64,6 +64,18 @@ struct NavigationTests {
         #expect(Tabs.value(of: third, in: tabs) == .string("search"))
     }
 
+    @Test func readsWhereTheTabsStart() {
+        #expect(Tabs.placement(.string("tabBar")) == .tabBar)
+        #expect(Tabs.placement(.string("automatic")) == .automatic)
+        #expect(Tabs.placement(.string("top")) == .automatic)
+        #expect(Tabs.placement(nil) == nil)
+        #if os(macOS)
+            #expect(Tabs.placement(.string("sidebar")) == .automatic)
+        #else
+            #expect(Tabs.placement(.string("sidebar")) == .sidebar)
+        #endif
+    }
+
     @Test func readsTabCustomization() {
         #expect(Tabs.customizationKey(nil) == nil)
         #expect(Tabs.customizationKey(.string("")) == nil)

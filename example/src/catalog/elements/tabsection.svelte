@@ -1,4 +1,8 @@
-<tabview variant="sidebarAdaptable" customizationid="catalog-tabsection">
+<tabview
+  variant="sidebarAdaptable"
+  defaultplacement="sidebar"
+  customizationid="catalog-tabsection"
+>
   <tab title="Home" symbol="house" value="home" customization="disabled">
     <txt>Home</txt>
   </tab>
