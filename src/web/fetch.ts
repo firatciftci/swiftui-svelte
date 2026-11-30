@@ -569,7 +569,10 @@ export type RequestInitShim = {
   signal?: AbortSignalShim | AbortSignal | null;
   duplex?: "half";
   priority?: RequestPriority;
+  timeout?: unknown;
 };
+
+const timeouts = new WeakMap<RequestShim, number>();
 
 export class RequestShim extends BodyShim {
   #credentials: RequestCredentials;
@@ -625,6 +628,11 @@ export class RequestShim extends BodyShim {
     this.referrerPolicy = init.referrerPolicy ?? source?.referrerPolicy ?? "";
     this.integrity = init.integrity ?? source?.integrity ?? "";
     this.keepalive = init.keepalive ?? source?.keepalive ?? false;
+    const timeout =
+      source != null && init.timeout === undefined
+        ? timeouts.get(source)
+        : init.timeout;
+    if (typeof timeout === "number") timeouts.set(this, timeout);
     const signals = [init.signal ?? source?.signal].filter(
       (signal) => signal != null,
     );
@@ -676,6 +684,7 @@ export class RequestShim extends BodyShim {
       integrity: this.integrity,
       keepalive: this.keepalive,
       signal: this.signal,
+      timeout: timeouts.get(this),
     });
     cloneBody(this, copy);
     return copy;
@@ -1031,6 +1040,7 @@ export function createFetch(native: NativeFetchBridge) {
         redirect: request.redirect,
         credentials: request.credentials,
         cache: request.cache,
+        timeout: timeouts.get(request),
       }),
       body,
       (json) => {

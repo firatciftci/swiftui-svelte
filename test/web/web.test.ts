@@ -65,12 +65,23 @@ const fetchBridge: NativeFetchBridge = {
       headers: Array<[string, string]>;
       redirect: RequestRedirect;
       credentials: RequestCredentials;
+      timeout?: number;
     };
     const hasCredentials = request.credentials === "include";
     const controller = new AbortController();
     fetches.set(id, controller);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const idle = (): void => {
+      clearTimeout(timer);
+      if (request.timeout == null || request.timeout <= 0) return;
+      timer = setTimeout(() => {
+        controller.abort();
+        onEnd({ message: "The request timed out.", name: "timedOut" });
+      }, request.timeout);
+    };
     void (async () => {
       try {
+        idle();
         const headers = [...request.headers];
         if (hasCredentials && cookieJar.size > 0)
           headers.push([
@@ -120,12 +131,15 @@ const fetchBridge: NativeFetchBridge = {
           }),
         );
         if (response.body != null)
-          for await (const chunk of response.body)
+          for await (const chunk of response.body) {
+            idle();
             onData(new Uint8Array(chunk));
+          }
         onEnd(null);
       } catch (error) {
         if (!controller.signal.aborted) onEnd({ message: String(error) });
       } finally {
+        clearTimeout(timer);
         fetches.delete(id);
       }
     })();

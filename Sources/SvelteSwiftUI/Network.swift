@@ -2,13 +2,14 @@ import Foundation
 import JavaScriptCore
 
 nonisolated final class NetworkClient {
-    private struct FetchRequest: Decodable {
+    struct FetchRequest: Decodable {
         let url: String
         let method: String
         let headers: Array<Array<String>>
         let redirect: String
         let credentials: String
         let cache: String
+        let timeout: Double?
     }
 
     private struct Fetch {
@@ -73,12 +74,22 @@ nonisolated final class NetworkClient {
             onEnd.call(withArguments: [["message": "Invalid request"]])
             return
         }
-        var urlRequest = URLRequest(url: url)
+        var urlRequest = Self.urlRequest(request, to: url, from: origin)
+        urlRequest.httpBody = body.bytes
+        let task = currentSession.dataTask(with: urlRequest)
+        fetches[task.taskIdentifier] = Fetch(
+            id: id, onResponse: callbacks.onResponse, onData: callbacks.onData, onEnd: onEnd, redirect: request.redirect,
+            credentials: request.credentials)
+        fetchTasks[id] = task
+        task.resume()
+    }
+
+    static func urlRequest(_ request: FetchRequest, to url: URL, from origin: String?) -> URLRequest {
+        var urlRequest = URLRequest(url: url, timeoutInterval: request.timeout.flatMap { $0 > 0 ? $0 / 1000 : nil } ?? .infinity)
         urlRequest.httpMethod = request.method
         for pair in request.headers where pair.count == 2 {
             urlRequest.addValue(pair[1], forHTTPHeaderField: pair[0])
         }
-        urlRequest.httpBody = body.bytes
         urlRequest.httpShouldHandleCookies = Self.sendsCookies(request.credentials, to: url, from: origin)
         urlRequest.cachePolicy =
             switch request.cache {
@@ -87,12 +98,7 @@ nonisolated final class NetworkClient {
             case "only-if-cached": .returnCacheDataDontLoad
             default: .useProtocolCachePolicy
             }
-        let task = currentSession.dataTask(with: urlRequest)
-        fetches[task.taskIdentifier] = Fetch(
-            id: id, onResponse: callbacks.onResponse, onData: callbacks.onData, onEnd: onEnd, redirect: request.redirect,
-            credentials: request.credentials)
-        fetchTasks[id] = task
-        task.resume()
+        return urlRequest
     }
 
     static func origin(of url: URL) -> String? {

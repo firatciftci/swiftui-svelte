@@ -564,7 +564,7 @@ __nativeFetch(id, requestJSON, body | null, onResponse, onData, onEnd)
 __nativeFetchCancel(id)
 ```
 
-`requestJSON` is `{ "url", "method", "headers", "redirect", "credentials", "cache" }`.
+`requestJSON` is `{ "url", "method", "headers", "redirect", "credentials", "cache", "timeout"? }`.
 
 - `url` is an absolute `http`, `https`, or `file` URL.
 - `method` is the request method, as the bundle normalizes it.
@@ -572,6 +572,7 @@ __nativeFetchCancel(id)
 - `redirect` is `"follow"`, `"error"`, or `"manual"`. Under `"manual"`, the host does not follow the redirect, and it answers with an opaque redirect response, as described below.
 - `credentials` is `"omit"`, `"same-origin"`, or `"include"`. It controls whether the host sends cookies with the request and stores the cookies that the response sets. Under `"include"`, the host always does. Under `"omit"`, it never does. Under `"same-origin"`, it does only when the request's origin is the app's origin. The host must check each redirect again against the same rule.
 - `cache` is one of the fetch cache modes that the host understands.
+- `timeout` is a number of milliseconds, and it's absent when the request has no timeout. When it's a positive number, the host must fail the request with the `timedOut` failure once no data has arrived for that long. Otherwise, the host must not time the request out.
 
 The app's origin is the origin of the bundle's source URL when the host loads the bundle over `http` or `https`, such as from a dev server or a remote bundle. A bundle that the host loads from a file has no origin, and then `"same-origin"` never matches, so only `"include"` sends cookies. Two origins match when their schemes, hosts, and ports are equal, with the default port for the scheme when the URL has none.
 

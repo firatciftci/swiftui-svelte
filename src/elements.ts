@@ -3005,6 +3005,11 @@ type SvelteSpecialElements = {
 };
 
 declare global {
+  interface RequestInit {
+    /** Fails the request with a `timedOut` error when no data arrives for this many milliseconds. Without it, a request waits as long as the server takes. */
+    timeout?: number;
+  }
+
   /** The element types that `svelte-check` uses when `tsconfig.json` sets `svelteOptions.namespace` to `swiftuiSvelte`: the native elements, the HTML and SVG subset that the host draws, and Svelte's own elements. */
   namespace swiftuiSvelte {
     interface IntrinsicElements

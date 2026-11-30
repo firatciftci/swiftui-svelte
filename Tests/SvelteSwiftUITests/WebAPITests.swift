@@ -165,6 +165,19 @@ struct WebAPITests {
         #expect(NetworkClient.sendsCookies("include", to: other, from: nil))
     }
 
+    @Test func waitsForResponsesUnlessTheRequestSetsATimeout() throws {
+        func request(_ timeout: String) throws -> URLRequest {
+            let json =
+                #"{"url":"https://example.com","method":"GET","headers":[],"redirect":"follow","credentials":"omit","cache":"default","timeout":\#(timeout)}"#
+            let fetch = try JSONDecoder().decode(NetworkClient.FetchRequest.self, from: Data(json.utf8))
+            return NetworkClient.urlRequest(fetch, to: try #require(URL(string: fetch.url)), from: nil)
+        }
+        #expect(try request("null").timeoutInterval == .infinity)
+        #expect(try request("2500").timeoutInterval == 2.5)
+        #expect(try request("0").timeoutInterval == .infinity)
+        #expect(try request("-5").timeoutInterval == .infinity)
+    }
+
     @Test func namesURLErrorsSoAppsCanTellOfflineFromOtherFailures() {
         func name(_ error: any Error) -> JSONValue? {
             guard case let .object(fields) = NetworkClient.failure(error) else { return nil }

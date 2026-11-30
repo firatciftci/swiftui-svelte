@@ -1028,6 +1028,36 @@ async function closed(socket: WebSocket): Promise<CloseEvent> {
   );
 }
 
+function causeName(error: unknown): unknown {
+  return error instanceof Error &&
+    typeof error.cause === "object" &&
+    error.cause != null &&
+    "name" in error.cause
+    ? error.cause.name
+    : undefined;
+}
+
+hostTest(
+  "fetch fails with timedOut when a timeout passes without a response",
+  async (web, server) => {
+    const started = Date.now();
+    const error = await rejects(
+      web.fetch(`${server.http}/slow`, { timeout: 200 }),
+      "TypeError",
+    );
+    equal(causeName(error), "timedOut");
+    ok(Date.now() - started < 3000, "the request fails before the response");
+    const request = new web.Request(`${server.http}/slow`, { timeout: 200 });
+    await rejects(web.fetch(request.clone()), "TypeError");
+    const response = await web.fetch(`${server.http}/stream?slow`, {
+      timeout: 300,
+    });
+    equal(causeName(await rejects(response.text(), "TypeError")), "timedOut");
+    const ignored = await web.fetch(`${server.http}/json`, { timeout: -1 });
+    equal(ignored.status, 200);
+  },
+);
+
 test("WebSocket connects, echoes text, and closes cleanly", async (web, server) => {
   const socket = await open(web, `${server.ws}/ws`);
   equal(socket.readyState, web.WebSocket.OPEN);
