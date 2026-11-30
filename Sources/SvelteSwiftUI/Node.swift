@@ -180,7 +180,8 @@ final class Node: Identifiable {
         "toolbarspacer",
     ])
     private static let slots: [String: Set<String>] = [
-        "asyncimage": ["placeholder", "failure"], "contextmenu": ["preview"], "controlgroup": ["label"], "labelview": ["icon"],
+        "arrangementview": ["primary", "secondary"], "asyncimage": ["placeholder", "failure"], "contextmenu": ["preview"],
+        "controlgroup": ["label"], "labelview": ["icon"],
         "disclosuregroup": ["label"],
         "groupbox": ["label"], "picker": ["label"], "labeledcontent": ["label"], "menuview": ["label"],
         "contentunavailableview": ["label"],

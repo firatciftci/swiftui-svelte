@@ -148,6 +148,7 @@ enum NodeShape {
             return ShapeElement(node: node)
         case "flowstack": return FlowElement(node: node)
         case "anylayout": return AnyLayoutElement(node: node)
+        case "arrangementview": return ArrangementElement(node: node)
         case "reflowstack": return ReflowElement(node: node)
         case "scrollview": return ScrollElement(node: node)
         case "list": return ListElement(node: node)

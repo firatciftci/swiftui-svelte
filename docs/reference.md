@@ -9,7 +9,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Navigation](#navigation): [`navstack`](#navstack), [`navlink`](#navlink), [`screen`](#screen), [`navsplitview`](#navsplitview), [`tabview`](#tabview), [`tab`](#tab), [`tabsection`](#tabsection), [`bottomaccessory`](#bottomaccessory), [`sidebarbottombar`](#sidebarbottombar)
 - [Toolbars and search](#toolbars-and-search): [`toolbar`](#toolbar), [`toolbarspacer`](#toolbarspacer), [`searchable`](#searchable)
 - [Presentations](#presentations): [`sheet`](#sheet), [`dismissalconfirmation`](#dismissalconfirmation), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`preview`](#preview), [`dragpreview`](#dragpreview)
-- [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout)
+- [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout), [`arrangementview`](#arrangementview), [`primary`](#primary), [`secondary`](#secondary)
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
 - [Lists and forms](#lists-and-forms): [`list`](#list), [`editbutton`](#editbutton), [`sectionview`](#sectionview), [`swipeactions`](#swipeactions), [`formview`](#formview), [`labeledcontent`](#labeledcontent), [`disclosuregroup`](#disclosuregroup), [`groupbox`](#groupbox), [`controlgroup`](#controlgroup)
 - [Text and images](#text-and-images): [`txt`](#txt), [`datetext`](#datetext), [`timelineview`](#timelineview), [`sfsymbol`](#sfsymbol), [`labelview`](#labelview), [`icon`](#icon), [`imageview`](#imageview), [`asyncimage`](#asyncimage), [`webpage`](#webpage), [`placeholder`](#placeholder), [`failure`](#failure), [`contentunavailableview`](#contentunavailableview)
@@ -1436,6 +1436,160 @@ An `AnyLayout`: lays out its children as a `vstack`, `hstack`, `zstack`, or `flo
     <txt color="secondary" testid="tiles-created">Tiles created: {created}</txt>
   </vstack>
 </scrollview>
+```
+
+### `arrangementview`
+
+An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, it falls back to a stack. Don't put it inside a `list`, `scrollview`, or `formview`, or around a `navstack`, `navsplitview`, or `tabview`; SwiftUI doesn't support those, and a debug build warns about them.
+
+| Attribute | Type                   | Description                                                                                                                                                                                                                                   |
+| --------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `variant` | `"split" \| "overlay"` | How it arranges its parts: `split` (the default) puts them side by side or one above the other, and `overlay` layers the primary part over the secondary part and can move them side by side when there's room, as on an unfolded iPhone Duo. |
+| `axes`    | `ContainerAxes`        | The directions it may split in: `horizontal`, `vertical`, or `both` (the default).                                                                                                                                                            |
+
+```svelte
+<script lang="ts">
+  type Placement = { zindex: number; axis: "horizontal" | "vertical" | null };
+
+  const variants = ["split", "overlay"] as const;
+  let index = $state(0);
+  let primary = $state<Placement>();
+  let secondary = $state<Placement>();
+
+  function describe(placement: Placement | undefined) {
+    if (placement == null) return "not reported";
+    return `${placement.axis ?? "not split"}, layer ${placement.zindex}`;
+  }
+</script>
+
+<vstack spacing={12} padding maxwidth="infinity" maxheight="infinity">
+  <btn
+    variant="bordered"
+    onclick={() => (index = (index + 1) % variants.length)}>Switch variant</btn
+  >
+  <txt font="headline" design="monospaced" testid="arrangement-variant"
+    >{variants[index]}</txt
+  >
+  <arrangementview variant={variants[index]}>
+    <primary
+      ratio={0.6}
+      overlayedge="leading"
+      onarrangementchange={(placement) => (primary = placement)}
+    >
+      <txt
+        font="title2"
+        color="white"
+        background="indigo"
+        radius={12}
+        maxwidth="infinity"
+        maxheight="infinity"
+        testid="arrangement-primary">Now playing</txt
+      >
+    </primary>
+    <secondary
+      overlayedge="trailing"
+      onarrangementchange={(placement) => (secondary = placement)}
+    >
+      <txt
+        font="title2"
+        background="orange"
+        radius={12}
+        opacity={0.85}
+        maxwidth="infinity"
+        maxheight="infinity"
+        testid="arrangement-secondary">Lyrics</txt
+      >
+    </secondary>
+  </arrangementview>
+  <txt color="secondary" testid="primary-placement"
+    >Primary: {describe(primary)}</txt
+  >
+  <txt color="secondary" testid="secondary-placement"
+    >Secondary: {describe(secondary)}</txt
+  >
+</vstack>
+```
+
+### `primary`
+
+The main part of an `arrangementview`. In an `overlay` arrangement, it's in front.
+
+| Attribute             | Type                                                                                                                           | Description                                                                                                                                                                                                                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ratio`               | `number`                                                                                                                       | The share of the split that this part prefers, from 0 to 1, such as `0.3`.                                                                                                                                                                                                                                 |
+| `fixedsize`           | `boolean \| "horizontal" \| "vertical"`                                                                                        | Keeps this part at its ideal size in a split: `true` for both directions, or `horizontal` or `vertical`.                                                                                                                                                                                                   |
+| `splitsize`           | `{ minWidth?: number; idealWidth?: number; maxWidth?: number; minHeight?: number; idealHeight?: number; maxHeight?: number; }` | The size limits of this part in a split, in points: `minWidth`, `idealWidth`, and `maxWidth` for a side-by-side split, and `minHeight`, `idealHeight`, and `maxHeight` for a split one above the other.                                                                                                    |
+| `layoutpriority`      | `number`                                                                                                                       | Sets which part the split sizes first. The higher priority goes first. Defaults to 0.                                                                                                                                                                                                                      |
+| `overlayedge`         | `"top" \| "bottom" \| "leading" \| "trailing"`                                                                                 | The edge this part moves to when an `overlay` arrangement puts its parts side by side: `top`, `bottom`, `leading`, or `trailing`.                                                                                                                                                                          |
+| `onarrangementchange` | `(arrangement: { zindex: number; axis: "horizontal" \| "vertical" \| null; }) => void`                                         | Runs when the part's place in the arrangement changes, with `zindex`, its layer in an `overlay` arrangement (higher is in front), and `axis`, the direction of the split, which is `horizontal`, `vertical`, or `null` when the parts aren't split. Use it to show less in a part that's behind or narrow. |
+
+This element doesn't take modifiers.
+
+```svelte
+<arrangementview variant="split" maxheight={320} padding>
+  <primary
+    splitsize={{
+      minWidth: 160,
+      idealWidth: 220,
+      minHeight: 120,
+      idealHeight: 180,
+    }}
+    layoutpriority={1}
+  >
+    <txt
+      color="white"
+      background="teal"
+      radius={12}
+      maxwidth="infinity"
+      maxheight="infinity">Chart</txt
+    >
+  </primary>
+  <secondary>
+    <txt
+      background="secondary"
+      radius={12}
+      maxwidth="infinity"
+      maxheight="infinity">News</txt
+    >
+  </secondary>
+</arrangementview>
+```
+
+### `secondary`
+
+The second part of an `arrangementview`. In an `overlay` arrangement, it's behind the primary part.
+
+| Attribute             | Type                                                                                                                           | Description                                                                                                                                                                                                                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ratio`               | `number`                                                                                                                       | The share of the split that this part prefers, from 0 to 1, such as `0.3`.                                                                                                                                                                                                                                 |
+| `fixedsize`           | `boolean \| "horizontal" \| "vertical"`                                                                                        | Keeps this part at its ideal size in a split: `true` for both directions, or `horizontal` or `vertical`.                                                                                                                                                                                                   |
+| `splitsize`           | `{ minWidth?: number; idealWidth?: number; maxWidth?: number; minHeight?: number; idealHeight?: number; maxHeight?: number; }` | The size limits of this part in a split, in points: `minWidth`, `idealWidth`, and `maxWidth` for a side-by-side split, and `minHeight`, `idealHeight`, and `maxHeight` for a split one above the other.                                                                                                    |
+| `layoutpriority`      | `number`                                                                                                                       | Sets which part the split sizes first. The higher priority goes first. Defaults to 0.                                                                                                                                                                                                                      |
+| `overlayedge`         | `"top" \| "bottom" \| "leading" \| "trailing"`                                                                                 | The edge this part moves to when an `overlay` arrangement puts its parts side by side: `top`, `bottom`, `leading`, or `trailing`.                                                                                                                                                                          |
+| `onarrangementchange` | `(arrangement: { zindex: number; axis: "horizontal" \| "vertical" \| null; }) => void`                                         | Runs when the part's place in the arrangement changes, with `zindex`, its layer in an `overlay` arrangement (higher is in front), and `axis`, the direction of the split, which is `horizontal`, `vertical`, or `null` when the parts aren't split. Use it to show less in a part that's behind or narrow. |
+
+This element doesn't take modifiers.
+
+```svelte
+<arrangementview variant="overlay" maxheight={320} padding>
+  <primary overlayedge="bottom">
+    <hstack spacing={24} padding background="regularMaterial" radius={16}>
+      <sfsymbol name="backward.fill" />
+      <sfsymbol name="pause.fill" font="title" />
+      <sfsymbol name="forward.fill" />
+    </hstack>
+  </primary>
+  <secondary overlayedge="top" fixedsize="vertical">
+    <txt
+      font="largeTitle"
+      color="white"
+      background="indigo"
+      radius={16}
+      maxwidth="infinity"
+      maxheight="infinity">Video</txt
+    >
+  </secondary>
+</arrangementview>
 ```
 
 ## Scrolling and lazy containers

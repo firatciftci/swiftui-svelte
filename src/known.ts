@@ -305,6 +305,9 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   hstack: ["alignment", "css", "direction", "spacing"],
   flowstack: ["alignment", "linespacing", "spacing"],
   anylayout: ["alignment", "layout", "linespacing", "spacing"],
+  arrangementview: ["axes", "variant"],
+  primary: ["onarrangementchange", "overlayedge", "ratio", "splitsize"],
+  secondary: ["onarrangementchange", "overlayedge", "ratio", "splitsize"],
   reflowstack: ["alignment", "spacing"],
   zstack: ["alignment"],
   rectangle: [
@@ -594,6 +597,9 @@ export const elementNames: ReadonlySet<string> = new Set([
   "hstack",
   "flowstack",
   "anylayout",
+  "arrangementview",
+  "primary",
+  "secondary",
   "reflowstack",
   "zstack",
   "rectangle",
@@ -1058,6 +1064,12 @@ export const elementValues: Readonly<
       "--*",
     ],
   },
+  arrangementview: {
+    variant: ["overlay", "split"],
+    axes: ["horizontal", "vertical", "both"],
+  },
+  primary: { overlayedge: ["top", "bottom", "leading", "trailing"] },
+  secondary: { overlayedge: ["top", "bottom", "leading", "trailing"] },
   reflowstack: {
     alignment: [
       "center",

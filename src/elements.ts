@@ -421,6 +421,32 @@ export type AnimationOptions =
 type ButtonFeedback = Omit<Modifiers, "pressed" | "hovered">;
 type RedactionReason = "placeholder" | "privacy" | "invalidated";
 type ContainerAxes = "horizontal" | "vertical" | "both";
+
+/** One part of an `arrangementview`. Its children are its content, stacked vertically. */
+type ArrangementPart = {
+  /** The share of the split that this part prefers, from 0 to 1, such as `0.3`. */
+  ratio?: number;
+  /** Keeps this part at its ideal size in a split: `true` for both directions, or `horizontal` or `vertical`. */
+  fixedsize?: boolean | "horizontal" | "vertical";
+  /** The size limits of this part in a split, in points: `minWidth`, `idealWidth`, and `maxWidth` for a side-by-side split, and `minHeight`, `idealHeight`, and `maxHeight` for a split one above the other. */
+  splitsize?: {
+    minWidth?: number;
+    idealWidth?: number;
+    maxWidth?: number;
+    minHeight?: number;
+    idealHeight?: number;
+    maxHeight?: number;
+  };
+  /** Sets which part the split sizes first. The higher priority goes first. Defaults to 0. */
+  layoutpriority?: number;
+  /** The edge this part moves to when an `overlay` arrangement puts its parts side by side: `top`, `bottom`, `leading`, or `trailing`. */
+  overlayedge?: "top" | "bottom" | "leading" | "trailing";
+  /** Runs when the part's place in the arrangement changes, with `zindex`, its layer in an `overlay` arrangement (higher is in front), and `axis`, the direction of the split, which is `horizontal`, `vertical`, or `null` when the parts aren't split. Use it to show less in a part that's behind or narrow. */
+  onarrangementchange?: (arrangement: {
+    zindex: number;
+    axis: "horizontal" | "vertical" | null;
+  }) => void;
+};
 type ScrollRange = [number, number] | [number, number, number];
 type NavigationTransition = {
   /** The `matchedtransitionsource` ID of the element to zoom from. */
@@ -1798,6 +1824,17 @@ export interface NativeElements {
     /** Where the children sit, such as `topLeading`. A `vstack` uses the horizontal part, an `hstack` uses the vertical part, a `zstack` uses both, and a `flowstack` uses the horizontal part to align each row. Each layout defaults to `center`, except a `flowstack`, which defaults to `leading`. */
     alignment?: LayerAlignment;
   };
+  /** An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, it falls back to a stack. Don't put it inside a `list`, `scrollview`, or `formview`, or around a `navstack`, `navsplitview`, or `tabview`; SwiftUI doesn't support those, and a debug build warns about them. */
+  arrangementview: Modifiers & {
+    /** How it arranges its parts: `split` (the default) puts them side by side or one above the other, and `overlay` layers the primary part over the secondary part and can move them side by side when there's room, as on an unfolded iPhone Duo. */
+    variant?: "split" | "overlay";
+    /** The directions it may split in: `horizontal`, `vertical`, or `both` (the default). */
+    axes?: ContainerAxes;
+  };
+  /** The main part of an `arrangementview`. In an `overlay` arrangement, it's in front. */
+  primary: ArrangementPart;
+  /** The second part of an `arrangementview`. In an `overlay` arrangement, it's behind the primary part. */
+  secondary: ArrangementPart;
   /** A layout that puts its children in one row when their ideal widths fit the width, and in a column otherwise. It keeps one set of children, so a child with a `matchedid` keeps morphing when the layout switches, which a `viewthatfits` with two copies of the children can't do. */
   reflowstack: Modifiers & {
     /** The space between children in either direction, in points. Defaults to 8. */

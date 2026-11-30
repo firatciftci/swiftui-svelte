@@ -57,6 +57,9 @@ export const sections: Array<{
       "flowstack",
       "reflowstack",
       "anylayout",
+      "arrangementview",
+      "primary",
+      "secondary",
     ],
   },
   {
