@@ -284,14 +284,6 @@ function gradientOf(
     : null;
 }
 
-function animate(result: Attributes, duration: number): void {
-  for (const state of ["pressed", "hovered"] as const) {
-    const feedback = result[state];
-    if (isPlain(feedback))
-      result[state] = { ...feedback, animation: { duration } };
-  }
-}
-
 function borderOf(widths: Attributes, color: unknown): Attributes | null {
   const isDrawn = Object.values(widths).some((width) => width !== 0);
   if (!isDrawn) return null;
@@ -321,7 +313,63 @@ function shadowLayers(
   );
 }
 
+const composed: Readonly<Record<string, string>> = {
+  $borderWidth: "border",
+  $borderColor: "border",
+  $ringWidth: "ring",
+  $ringColor: "ring",
+  $shadowColor: "boxshadow",
+  $shadowAlpha: "boxshadow",
+  $boxShadow: "boxshadow",
+  $insetShadow: "boxshadow",
+  $insetShadowColor: "boxshadow",
+  $insetShadowAlpha: "boxshadow",
+  $insetRing: "boxshadow",
+  $insetRingColor: "boxshadow",
+  $stop: "background",
+  $direction: "background",
+  $backdrop: "background",
+};
+
 function finish(output: Attributes): Attributes {
+  const result = compose(output);
+  const inherited = composable(output);
+  for (const state of ["pressed", "hovered"] as const) {
+    const feedback = result[state];
+    if (isPlain(feedback)) result[state] = finishState(feedback, inherited);
+  }
+  return result;
+}
+
+function composable(attrs: Attributes): Attributes {
+  return Object.fromEntries(
+    Object.entries(attrs).filter(([key]) => key.startsWith("$")),
+  );
+}
+
+function finishState(feedback: Attributes, inherited: Attributes): Attributes {
+  const own = composable(feedback);
+  const result: Attributes = Object.fromEntries(
+    Object.entries(feedback).filter(([key]) => !key.startsWith("$")),
+  );
+  const targets = new Set(
+    Object.keys(own).flatMap((key) => composed[key] ?? []),
+  );
+  if (targets.size > 0) {
+    const layered = compose({ ...inherited, ...own });
+    for (const target of targets) {
+      const value = layered[target];
+      if (value !== undefined) result[target] = value;
+    }
+  }
+  const duration = own.$duration ?? inherited.$duration;
+  const easing = own.$easing ?? inherited.$easing;
+  if (typeof duration === "number")
+    result.animation = isPlain(easing) ? { ...easing, duration } : { duration };
+  return result;
+}
+
+function compose(output: Attributes): Attributes {
   const {
     $borderWidth,
     $borderColor,
@@ -339,6 +387,7 @@ function finish(output: Attributes): Attributes {
     $direction,
     $backdrop,
     $duration,
+    $easing,
     ...rest
   } = output;
   const result: Attributes = rest;
@@ -366,7 +415,6 @@ function finish(output: Attributes): Attributes {
     if (gradient != null) result.background = gradient;
   }
   if (typeof $backdrop === "string") result.background = $backdrop;
-  if (typeof $duration === "number") animate(result, $duration);
   return result;
 }
 
@@ -451,24 +499,6 @@ export function resolveClasses(
   outputs.set(signature, attrs);
   return { attrs, reactive, unmatched, misplaced };
 }
-
-const composed: Readonly<Record<string, string>> = {
-  $borderWidth: "border",
-  $borderColor: "border",
-  $ringWidth: "ring",
-  $ringColor: "ring",
-  $shadowColor: "boxshadow",
-  $shadowAlpha: "boxshadow",
-  $boxShadow: "boxshadow",
-  $insetShadow: "boxshadow",
-  $insetShadowColor: "boxshadow",
-  $insetShadowAlpha: "boxshadow",
-  $insetRing: "boxshadow",
-  $insetRingColor: "boxshadow",
-  $stop: "background",
-  $direction: "background",
-  $backdrop: "background",
-};
 
 export function attributesOf(tag: string, value: string): Set<string> {
   const names = new Set<string>();

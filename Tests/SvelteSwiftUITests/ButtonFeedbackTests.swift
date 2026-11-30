@@ -24,6 +24,21 @@ struct ButtonFeedbackTests {
         #expect(ButtonFeedback(.object(["scale": .number(0.95), "animation": .bool(false)]))?.animation == nil)
     }
 
+    @Test func usesTheDefaultCurveWithoutAnAnimation() {
+        #expect(ButtonFeedback(.object(["scale": .number(0.95)]))?.animation == MotionCurve().animation)
+    }
+
+    @Test func readsTheCurveThatATimingFunctionClassProduces() {
+        let feedback = ButtonFeedback(
+            .object([
+                "opacity": .number(0.5),
+                "animation": .object([
+                    "type": .string("timingCurve"), "curve": .array([0.4, 0, 0.2, 1].map(JSONValue.number)), "duration": .number(150),
+                ]),
+            ]))
+        #expect(feedback?.animation == Animation.timingCurve(0.4, 0, 0.2, 1, duration: 0.15))
+    }
+
     @Test func ignoresValuesThatAreNotObjects() {
         #expect(ButtonFeedback(nil) == nil)
         #expect(ButtonFeedback(.string("pressed")) == nil)

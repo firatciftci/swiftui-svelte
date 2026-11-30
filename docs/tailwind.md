@@ -58,6 +58,22 @@ This stack has no padding. Inside a class string, later rules win, as they do in
 - `focus:` and `focus-visible:` have no effect. SwiftUI draws the focus ring for you, so these classes are accepted without a warning and do nothing.
 - Variants that depend on the document have no effect, and the build warns about each class that uses one. These include sibling and parent states such as `peer-checked:` and `has-[…]:`, `aria-*:` and `data-*:`, structural states such as `first:`, `last:`, `odd:`, and `not-last:`, form states such as `open:`, `invalid:`, and `required:`, pseudo-elements such as `placeholder:`, and selectors that style other elements, such as `*:` and `[&_svg]:`. A class only styles the element it's on, so a class like `[&_svg]:size-4` never resizes the element itself.
 
+### Hover and press states
+
+Any class works inside `hover:` and `active:`, including shadows, rings, borders, and gradients. These combine with the element's own classes as they do in CSS, so `shadow-xs hover:shadow-lg active:shadow-inset-sm` shows the small shadow at rest, the large one while hovered, and your inset theme shadow while pressed.
+
+`duration-*` and `ease-*` set how the states animate in and out, and so does the `transition` class, which uses Tailwind's default duration and easing. The easing can be `linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`, or a `cubic-bezier()` curve. A state's own `duration-*` or `ease-*`, such as `hover:duration-300`, applies to that state only.
+
+Your own utilities can bundle states with `@apply`, so one class gives every button the same feedback:
+
+```css
+@utility lift {
+  @apply transition hover:scale-105 hover:shadow-lg active:scale-95 active:brightness-90;
+}
+```
+
+A web stylesheet often turns off `hover:` for touch screens with a custom variant that checks an attribute on the document, such as `@custom-variant hover (&:not(:where(html[data-pointer="coarse"] *)):hover);`. A native app has no document, so the attribute check never matches, and `hover:` follows the pointer as usual. The same stylesheet works on the web and in the app.
+
 ### Platform variants
 
 Platform variants apply based on what the host reports, not on a fixed platform:

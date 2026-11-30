@@ -118,7 +118,6 @@ const IGNORED = new Set([
   "touch-action",
   "transition-behavior",
   "transition-property",
-  "transition-timing-function",
   "transform-origin",
   "will-change",
   "word-break",
@@ -823,6 +822,12 @@ const HANDLERS = new Map<string, Handler>([
     },
   ],
   [
+    "transition-timing-function",
+    (_value, context, raw) => {
+      return [{ attrs: { $easing: easing(resolved(raw, context)) } }];
+    },
+  ],
+  [
     "object-fit",
     (_value, _context, raw) => {
       return objectFit(raw);
@@ -1285,6 +1290,24 @@ function scale(raw: string): Array<Patch> {
   if (y == null || numberOf(y) === horizontal)
     return [{ attrs: { scale: horizontal } }];
   return [{ attrs: { scale: { x: horizontal, y: numberOf(y) } } }];
+}
+
+const EASINGS: Readonly<Record<string, Attributes>> = {
+  linear: { type: "linear" },
+  ease: { type: "timingCurve", curve: [0.25, 0.1, 0.25, 1] },
+  "ease-in": { type: "easeIn" },
+  "ease-out": { type: "easeOut" },
+  "ease-in-out": { type: "easeInOut" },
+};
+
+function easing(raw: string): Attributes {
+  const named = EASINGS[raw.trim()];
+  if (named != null) return named;
+  const curve = /^cubic-bezier\(([^)]*)\)$/.exec(raw.trim())?.[1];
+  const points = curve?.split(",").map((point) => Number(point.trim())) ?? [];
+  if (points.length !== 4 || points.some((point) => !Number.isFinite(point)))
+    throw new Unsupported(`transition-timing-function: ${raw} isn't supported`);
+  return { type: "timingCurve", curve: points };
 }
 
 function milliseconds(raw: string): number {

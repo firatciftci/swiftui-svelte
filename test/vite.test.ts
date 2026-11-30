@@ -40,7 +40,7 @@ const base: State = {
   containers: {},
 };
 
-const budget = { minified: 201_750, gzipped: 63_000 };
+const budget = { minified: 202_250, gzipped: 63_250 };
 
 async function bundle(
   options: { mode?: string; entry?: string } = {},
@@ -631,6 +631,142 @@ describe("tailwind selector variants", () => {
     expect(attrs).not.toHaveProperty("width");
     expect(attrs).not.toHaveProperty("height");
     expect(attrs).toMatchObject({ padding: { leading: 16, trailing: 16 } });
+  }, 60_000);
+});
+
+describe("press and hover utilities from an app's own CSS", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-press-"));
+  writeFileSync(
+    path.join(dir, "app.css"),
+    `@import "tailwindcss";
+@import "${path.resolve("src/tailwind/theme.css")}";
+@custom-variant hover (&:not(:where(html[data-pointer="coarse"] *)):hover);
+@theme {
+  --brightness-hover: 1.125;
+  --brightness-active: 0.875;
+  --shadow-xs: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;
+  --shadow-lg: rgba(0, 0, 0, 0.1) 0px 2px 3px, rgba(0, 0, 0, 0.1) 0px 4px 6px;
+  --shadow-inset-sm: rgba(0, 0, 0, 0.07) 0px 1px 2px inset, rgba(0, 0, 0, 0.07) 0px 2px 4px inset;
+}
+@utility transition-hover {
+  transition-property: scale, box-shadow, filter;
+  transition-timing-function: ease-in-out;
+  transition-duration: 0.2s;
+}
+@utility hover-xs {
+  @apply transition-hover hover:scale-103 hover:shadow-lg hover:brightness-(--brightness-hover);
+}
+@utility active-md {
+  @apply active:shadow-inset-sm active:brightness-active active:scale-99;
+}
+`,
+  );
+  writeFileSync(
+    path.join(dir, "Press.svelte"),
+    '<btn class="shadow-xs hover-xs active-md"><txt>Save</txt></btn>\n<btn class="ring-2 hover:ring-4 active:bg-linear-to-b active:from-white active:to-black ease-[cubic-bezier(0.4,0,0.2,1)] duration-150"><txt>Ring</txt></btn>\n<btn class="hover:scale-110 ease-linear duration-300"><txt>Linear</txt></btn>\n<btn class="hover:opacity-50 transition"><txt>Default</txt></btn>\n<btn class="duration-100 hover:duration-300 hover:scale-105 active:scale-95"><txt>Own</txt></btn>\n',
+  );
+  const built = buildClassTable({
+    root: process.cwd(),
+    css: path.join(dir, "app.css"),
+    sources: [dir],
+    fonts: {},
+  });
+  const xs = [
+    { color: "#32325d40", y: 2, blur: 5, spread: -1 },
+    { color: "#0000004d", y: 1, blur: 3, spread: -1 },
+  ];
+
+  it("reads the states that a utility applies, through a custom hover variant", async () => {
+    const { table, warnings } = await built;
+    expect(warnings).toEqual([]);
+    const attrs = resolveClasses(
+      table,
+      "btn",
+      "shadow-xs hover-xs active-md",
+      base,
+    ).attrs;
+    const curve = { type: "easeInOut", duration: 200 };
+    expect(attrs).toEqual({
+      boxshadow: xs,
+      hovered: {
+        scale: 1.03,
+        brightness: 0.125,
+        boxshadow: [
+          { color: "#0000001a", y: 2, blur: 3 },
+          { color: "#0000001a", y: 4, blur: 6 },
+        ],
+        animation: curve,
+      },
+      pressed: {
+        scale: 0.99,
+        brightness: -0.125,
+        boxshadow: [
+          { color: "#00000012", y: 1, blur: 2, inset: true },
+          { color: "#00000012", y: 2, blur: 4, inset: true },
+        ],
+        animation: curve,
+      },
+    });
+  }, 60_000);
+
+  it("composes rings and gradients in a state, and takes the curve from the timing function", async () => {
+    const { table } = await built;
+    const ring = resolveClasses(
+      table,
+      "btn",
+      "ring-2 hover:ring-4 active:bg-linear-to-b active:from-white active:to-black ease-[cubic-bezier(0.4,0,0.2,1)] duration-150",
+      base,
+    ).attrs;
+    const curve = {
+      type: "timingCurve",
+      curve: [0.4, 0, 0.2, 1],
+      duration: 150,
+    };
+    expect(ring).toMatchObject({
+      ring: { width: 2 },
+      hovered: { ring: { width: 4 }, animation: curve },
+      pressed: {
+        background: {
+          linear: [
+            { color: "#ffffff", location: 0 },
+            { color: "#000000", location: 1 },
+          ],
+        },
+        animation: curve,
+      },
+    });
+    const linear = resolveClasses(
+      table,
+      "btn",
+      "hover:scale-110 ease-linear duration-300",
+      base,
+    ).attrs;
+    expect(linear).toEqual({
+      hovered: { scale: 1.1, animation: { type: "linear", duration: 300 } },
+    });
+    expect(
+      resolveClasses(table, "btn", "hover:opacity-50 transition", base).attrs,
+    ).toEqual({
+      hovered: {
+        opacity: 0.5,
+        animation: {
+          type: "timingCurve",
+          curve: [0.4, 0, 0.2, 1],
+          duration: 150,
+        },
+      },
+    });
+    expect(
+      resolveClasses(
+        table,
+        "btn",
+        "duration-100 hover:duration-300 hover:scale-105 active:scale-95",
+        base,
+      ).attrs,
+    ).toEqual({
+      hovered: { scale: 1.05, animation: { duration: 300 } },
+      pressed: { scale: 0.95, animation: { duration: 100 } },
+    });
   }, 60_000);
 });
 

@@ -515,6 +515,10 @@ function stateOf(selector: string): {
       return "";
     },
   );
+  own = own.replaceAll(
+    /:not\(:where\((?:html|:root)?(?:\[[^\]]*\])+ \*\)\)/g,
+    "",
+  );
   own = own.replace(/:(?:is|where)\((?:\.dark, )?\.dark \*\)/, () => {
     when.push("dark");
     return "";
@@ -546,15 +550,32 @@ function declarationsOf(node: Container, wraps: Array<AtRule>): Array<Entry> {
   return entries;
 }
 
+function nested(selectors: Array<string>, parent: string): string {
+  const outer = parent.includes(",") ? `:is(${parent})` : parent;
+  return selectors
+    .map((selector) =>
+      selector.includes("&")
+        ? selector.replaceAll("&", () => outer)
+        : `${outer} ${selector}`,
+    )
+    .join(", ");
+}
+
 function eachRule(
   container: Container,
   wraps: Array<AtRule>,
-  visit: (rule: Rule, wraps: Array<AtRule>) => void,
+  visit: (selector: string, rule: Rule, wraps: Array<AtRule>) => void,
+  parent?: string,
 ): void {
   const children = container.nodes ?? [];
   for (const child of children) {
-    if (child.type === "rule") visit(child, wraps);
-    else if (child.type === "atrule") eachRule(child, [...wraps, child], visit);
+    if (child.type === "rule") {
+      const selector =
+        parent == null ? child.selector : nested(child.selectors, parent);
+      visit(selector, child, wraps);
+      eachRule(child, wraps, visit, selector);
+    } else if (child.type === "atrule")
+      eachRule(child, [...wraps, child], visit, parent);
   }
 }
 
@@ -614,12 +635,6 @@ function lookupFor(
 function tableRules(group: Group, patch: Patch, sink: Array<TableRule>): void {
   let attrs: Attributes = patch.attrs;
   if (group.target != null) {
-    if (Object.keys(attrs).some((key) => key.startsWith("$"))) {
-      group.problems.add(
-        "borders, gradients, and shadow colors don't work in a hover or active state",
-      );
-      return;
-    }
     if (Object.keys(attrs).length === 0) return;
     attrs = { [group.target]: attrs };
   }
@@ -704,12 +719,12 @@ function groupRules(
   const silent = new Set<string>();
   const groups = new Map<string, Group>();
   let order = 0;
-  eachRule(root, [], (rule, wraps) => {
-    const candidate = candidateOf(rule.selector, candidates);
+  eachRule(root, [], (selector, rule, wraps) => {
+    const candidate = candidateOf(selector, candidates);
     if (candidate == null) return;
     seen.add(candidate);
     const position = order++;
-    const state = stateOf(rule.selector);
+    const state = stateOf(selector);
     if (state.ignored) {
       silent.add(candidate);
       return;
