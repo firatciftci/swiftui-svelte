@@ -27,7 +27,7 @@ type Options = {
 };
 
 function runtimeVersion(runtime: string): Array<number> | null {
-  const match = /\.iOS-([\d-]+)$/.exec(runtime);
+  const match = /\.iOS-(\d+(?:-\d+)*)(?:-[A-Za-z][\w-]*)?$/.exec(runtime);
   return match?.[1]?.split("-").map(Number) ?? null;
 }
 

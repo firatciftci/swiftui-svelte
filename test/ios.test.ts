@@ -91,6 +91,25 @@ describe("swiftui-svelte ios", () => {
     expect(pickSimulator(booted, undefined)?.udid).toBe("OLD");
   });
 
+  it("finds simulators on a runtime made for one device, like the iPhone Duo's", () => {
+    const duo = {
+      devices: {
+        ...devices.devices,
+        "com.apple.CoreSimulator.SimRuntime.iOS-27-3-iPhone19-4": [
+          {
+            udid: "DUO",
+            name: "iPhone Duo",
+            state: "Shutdown",
+            isAvailable: true,
+          },
+        ],
+      },
+    };
+    expect(pickSimulator(duo, "DUO")?.udid).toBe("DUO");
+    expect(pickSimulator(duo, "iPhone Duo")?.udid).toBe("DUO");
+    expect(pickSimulator(duo, undefined)?.udid).toBe("DUO");
+  });
+
   it("builds the bundle and the app, then boots, installs, and launches it on the route", async () => {
     const root = app();
     const { commands, run } = recorder(root);
