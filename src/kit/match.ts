@@ -1,8 +1,12 @@
 export type Params = Record<string, string | undefined>;
 
-type Matcher = (value: string) => boolean;
+export type ParamMatcher = (param: string) => boolean;
 
-export type Matchers = Record<string, Matcher>;
+type ParamGuard<U extends string> = (param: string) => param is U;
+
+export type MatcherParam<M> = M extends ParamGuard<infer U> ? U : string;
+
+export type Matchers = Record<string, ParamMatcher>;
 
 export type Segment =
   | { kind: "static"; value: string }

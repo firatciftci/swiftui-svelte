@@ -314,24 +314,32 @@ function importPath(from: string, to: string): string {
   return relative.startsWith(".") ? relative : `./${relative}`;
 }
 
-function paramsType(segments: Array<Segment>): string {
+function paramsType(
+  segments: Array<Segment>,
+  file: string,
+  matchers: Map<string, string>,
+): string {
   const fields: Array<string> = [];
   for (const segment of segments) {
-    if (segment.kind !== "static") {
-      fields.push(`${segment.name}${segment.optional ? "?" : ""}: string;`);
-    }
+    if (segment.kind === "static") continue;
+    const matcher =
+      segment.matcher == null ? undefined : matchers.get(segment.matcher);
+    const type =
+      matcher == null
+        ? "string"
+        : `Kit.MatcherParam<typeof import(${JSON.stringify(importPath(file, matcher))}).match>`;
+    fields.push(`${segment.name}${segment.optional ? "?" : ""}: ${type};`);
   }
   return fields.length === 0
     ? "Record<never, never>"
     : `{ ${fields.join(" ")} }`;
 }
 
-function typesFile(root: string, directory: Directory): string {
-  const outputDirectory = path.join(
-    typesDirectory(root),
-    path.relative(root, directory.path),
-  );
-  const file = path.join(outputDirectory, "$types.d.ts");
+function typesFile(
+  file: string,
+  directory: Directory,
+  matchers: Map<string, string>,
+): string {
   const hasLayout = directory.layout != null || directory.layoutModule != null;
   const hasPage = directory.page != null || directory.pageModule != null;
   const imports = ['import type * as Kit from "swiftui-svelte/kit";'];
@@ -348,7 +356,7 @@ function typesFile(root: string, directory: Directory): string {
   const lines = [
     ...imports,
     "",
-    `export type Params = ${paramsType(directory.segments)};`,
+    `export type Params = ${paramsType(directory.segments, file, matchers)};`,
   ];
   if (hasLayout) {
     lines.push(
@@ -399,7 +407,7 @@ export function syncRoutes(root: string, source: string): void {
     recursive: true,
     force: true,
   });
-  const { directories } = scan(source);
+  const { directories, matchers } = scan(source);
   for (const directory of directories) {
     const file = path.join(
       types,
@@ -407,7 +415,7 @@ export function syncRoutes(root: string, source: string): void {
       "$types.d.ts",
     );
     mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, typesFile(root, directory));
+    writeFileSync(file, typesFile(file, directory, matchers));
   }
   mkdirSync(types, { recursive: true });
   writeFileSync(path.join(types, "app.d.ts"), ambient);

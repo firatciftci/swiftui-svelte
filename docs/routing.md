@@ -19,6 +19,17 @@ Folder names control which URLs match:
 - `[id=digits]` matches only the segments that the `digits` matcher in `src/params/digits.ts` accepts.
 - `(group)` groups routes and layouts without adding a URL segment.
 
+A matcher file exports a `match` function that takes the segment and returns whether it matches. When `match` is a type guard, the generated `$types` type the param as that type instead of `string`:
+
+```ts
+import type { ParamMatcher } from "swiftui-svelte/kit";
+
+export const match = ((param: string): param is `${number}` =>
+  /^\d+$/.test(param)) satisfies ParamMatcher;
+```
+
+With this matcher, `params.id` in `src/routes/items/[id=digits]` has the type `` `${number}` ``.
+
 When more than one route matches a URL, the app picks the most specific one. Static segments win over matchers, matchers win over `[id]`, `[id]` wins over `[[id]]`, and `[[id]]` wins over `[...path]`. Two routes that match the same URLs stop the build with an error that names both.
 
 To present a page as a sheet, export `presentation` from its module script: `<script module lang="ts">export const presentation = "sheet";</script>`. Export `"fullScreen"` instead to cover the whole screen, tab bar included. The user can't swipe a full-screen page away, so give it a button that calls `back()`.
