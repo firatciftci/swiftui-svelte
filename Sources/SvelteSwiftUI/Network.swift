@@ -110,6 +110,21 @@ nonisolated final class NetworkClient {
         request.timeout.flatMap { $0 > 0 ? $0 / 1000 : nil }
     }
 
+    static func setCookies(_ joined: String) -> Array<String> {
+        var cookies: Array<String> = []
+        var start = joined.startIndex
+        for index in joined.indices where joined[index] == "," {
+            let name = joined[joined.index(after: index)...].drop { $0 == " " || $0 == "\t" }
+            guard let end = name.firstIndex(where: { "=;,".contains($0) }), end > name.startIndex, name[end] == "=" else {
+                continue
+            }
+            cookies.append(String(joined[start..<index]))
+            start = name.startIndex
+        }
+        cookies.append(String(joined[start...]))
+        return cookies
+    }
+
     private func armTimeout(_ task: URLSessionTask) {
         guard var fetch = fetches[task.taskIdentifier] else { return }
         fetch.activity += 1
@@ -279,7 +294,10 @@ nonisolated final class NetworkClient {
         if let response = response as? HTTPURLResponse {
             status = response.statusCode
             for (name, value) in response.allHeaderFields {
-                headers.append([String(describing: name).lowercased(), String(describing: value)])
+                let name = String(describing: name).lowercased()
+                let value = String(describing: value)
+                let values = name == "set-cookie" ? Self.setCookies(value) : [value]
+                headers.append(contentsOf: values.map { [name, $0] })
             }
         } else {
             status = 200

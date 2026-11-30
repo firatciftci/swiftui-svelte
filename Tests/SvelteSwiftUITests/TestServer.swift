@@ -208,6 +208,11 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
             respond(200, ["content-type": "application/octet-stream"], Data((0..<count).map { UInt8($0 % 256) }))
         case "/cookie":
             respond(200, ["set-cookie": "swiftui_test=kept; Path=/"], Data("ok".utf8))
+        case "/cookies":
+            let head =
+                "HTTP/1.1 200 OK\r\nset-cookie: first=1; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT\r\nset-cookie: second=2; Path=/; Max-Age=0\r\n"
+                + "content-length: 2\r\nconnection: close\r\n\r\nok"
+            connection.send(content: Data(head.utf8), completion: .contentProcessed { [connection] _ in connection.cancel() })
         case "/redirect":
             respond(Int(query["status"] ?? "") ?? 302, ["location": query["to"] ?? "/"], Data())
         case "/download":

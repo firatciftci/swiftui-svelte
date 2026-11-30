@@ -68,6 +68,17 @@ async function handle(
         .end("ok");
       break;
     }
+    case "/cookies": {
+      response
+        .writeHead(200, {
+          "set-cookie": [
+            "first=1; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+            "second=2; Path=/; Max-Age=0",
+          ],
+        })
+        .end("ok");
+      break;
+    }
     case "/redirect": {
       response
         .writeHead(Number(url.searchParams.get("status") ?? 302), {

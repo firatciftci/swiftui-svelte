@@ -581,7 +581,7 @@ The app's origin is the origin of the bundle's source URL when the host loads th
 
 The host calls the callbacks in this order:
 
-1. `onResponse(metaJSON)` once, with `{ "status", "url", "redirected", "headers", "type"? }`. `headers` is an array of `[name, value]` pairs. Under `redirect: "manual"`, the status is `0` and the type is `opaqueredirect`, as it is on the web.
+1. `onResponse(metaJSON)` once, with `{ "status", "url", "redirected", "headers", "type"? }`. `headers` is an array of `[name, value]` pairs, with each `set-cookie` value in its own pair. Under `redirect: "manual"`, the status is `0` and the type is `opaqueredirect`, as it is on the web.
 2. `onData(bytes)` zero or more times, with raw `Uint8Array` chunks. A host must not send empty chunks, and it may send chunks of any size.
 3. `onEnd(null)` once on success, or `onEnd({ "message", "code"?, "name"? })` once on failure.
 

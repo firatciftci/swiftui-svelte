@@ -1154,6 +1154,18 @@ test("fetch exposes response headers", async (web, server) => {
   throws(() => response.headers.set("x-one", "2"), "TypeError");
 });
 
+test("fetch returns each Set-Cookie header separately", async (web, server) => {
+  const response = await web.fetch(`${server.http}/cookies`);
+  deep(response.headers.getSetCookie(), [
+    "first=1; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+    "second=2; Path=/; Max-Age=0",
+  ]);
+  equal(
+    response.headers.get("set-cookie"),
+    "first=1; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT, second=2; Path=/; Max-Age=0",
+  );
+});
+
 test("fetch streams response bodies as they arrive", async (web, server) => {
   const response = await web.fetch(`${server.http}/stream`);
   const reader = response.body?.getReader();
