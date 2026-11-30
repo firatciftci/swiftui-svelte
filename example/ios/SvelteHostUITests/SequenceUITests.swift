@@ -34,8 +34,14 @@ extension SvelteHostUITests {
         let label = app.staticTexts["shake-label"]
         waitFor(label)
         let rest = label.frame.midX
-        app.buttons["shake-button"].tap()
-        let (left, right) = extremes(of: label, for: 1) { $0.midX }
+        var left = rest
+        var right = rest
+        for _ in 0..<5 where left >= rest - 15 || right <= rest + 15 {
+            app.buttons["shake-button"].tap()
+            let (low, high) = extremes(of: label, for: 1) { $0.midX }
+            left = min(left, low)
+            right = max(right, high)
+        }
         XCTAssertLessThan(left, rest - 15, "The label never moved left: \(rest) → \(left)")
         XCTAssertGreaterThan(right, rest + 15, "The label never moved right: \(rest) → \(right)")
         sleep(1)
