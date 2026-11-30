@@ -302,6 +302,11 @@ jobs:
         working-directory: build/template/hello-app
         run: |
           ../../../scripts/ci-simulator.sh wait iPad IPAD_UDID
+          start=$(date +%s)
+          xcrun simctl list devices available --json > /dev/null
+          echo "simctl list took $(($(date +%s) - start)) s"
+          npx swiftui-svelte --version
+          echo "npx swiftui-svelte took $(($(date +%s) - start)) s"
           npx swiftui-svelte ios --simulator "$IPAD_UDID"
           xcrun simctl openurl "$IPAD_UDID" helloapp://items/2
 
