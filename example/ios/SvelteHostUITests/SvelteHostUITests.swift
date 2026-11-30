@@ -21,7 +21,16 @@ final class SvelteHostUITests: XCTestCase {
     }
 
     func waitFor(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(element.appears(timeout: 5), "\(element) never appeared", file: file, line: line)
+        guard !element.appears(timeout: 5) else { return }
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "screen"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "accessibility tree"
+        tree.lifetime = .keepAlways
+        add(tree)
+        XCTFail("\(element) never appeared", file: file, line: line)
     }
 
     func testAddsTogglesAndDeletesATodo() {

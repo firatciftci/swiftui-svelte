@@ -20,6 +20,7 @@ extension SvelteHostUITests {
         if filename.appears(timeout: 2) {
             XCTAssertEqual(filename.value as? String, name)
         }
+        sleep(1)
         save.tap()
         XCTAssertTrue(app.staticTexts["export-result"].waitForLabel("Saved as \(name).txt", timeout: 10), app.debugDescription)
 
@@ -30,15 +31,20 @@ extension SvelteHostUITests {
         waitFor(open)
         open.tap()
         let browse = app.buttons["Browse"]
-        XCTAssertTrue(browse.appears(timeout: 10), app.debugDescription)
-        browse.tap()
+        let item = app.staticTexts[name].firstMatch
+        let deadline = Date.now.addingTimeInterval(15)
+        while !browse.exists, !item.exists, Date.now < deadline { usleep(200_000) }
+        if browse.exists { browse.tap() }
         let phone = app.cells["DOC.sidebar.item.On My iPhone"]
         if phone.appears(timeout: 3) { phone.tap() }
-        let item = app.staticTexts[name].firstMatch
         XCTAssertTrue(item.appears(timeout: 10), app.debugDescription)
         item.tap()
         let identifier = "DOC.navBarAction.com.apple.DocumentManager.action.multipleSelection"
-        app.buttons.matching(NSPredicate(format: "identifier == %@ OR label == 'Open'", identifier)).firstMatch.tap()
+        let confirm = app.buttons.matching(NSPredicate(format: "identifier == %@ OR label == 'Open'", identifier)).firstMatch
+        let enabled = Date.now.addingTimeInterval(5)
+        while !(confirm.exists && confirm.isEnabled), Date.now < enabled { usleep(200_000) }
+        sleep(1)
+        confirm.tap()
         let imported = app.staticTexts["imported-name"]
         XCTAssertTrue(imported.appears(timeout: 10), app.debugDescription)
         XCTAssertEqual(imported.label, "\(name).txt")
@@ -92,7 +98,7 @@ extension SvelteHostUITests {
         let pick = app.buttons["pick-photos"]
         waitFor(pick)
         pick.tap()
-        let cancel = app.navigationBars["Photos"].buttons["Cancel"]
+        let cancel = app.buttons["Cancel"].firstMatch
         XCTAssertTrue(cancel.appears(timeout: 10), app.debugDescription)
         cancel.tap()
         XCTAssertTrue(cancel.disappears(timeout: 5))
@@ -103,7 +109,7 @@ extension SvelteHostUITests {
         XCTAssertTrue(photos.firstMatch.appears(timeout: 10), app.debugDescription)
         photos.element(boundBy: 0).tap()
         photos.element(boundBy: 1).tap()
-        app.navigationBars["Photos"].buttons["Done"].tap()
+        app.buttons["Done"].firstMatch.tap()
         let info = app.staticTexts.matching(identifier: "picked-info")
         XCTAssertTrue(info.element(boundBy: 1).appears(timeout: 15), app.debugDescription)
         XCTAssertEqual(info.count, 2)

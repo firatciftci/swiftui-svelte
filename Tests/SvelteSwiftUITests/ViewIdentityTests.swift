@@ -218,7 +218,12 @@
             var culprits: Array<String> = []
             for attributes in groups.values {
                 let (count, _) = difference(plain, try await snapshot(declaring: attributes))
-                if count >= limit { culprits.append("\(attributes.sorted()) (\(count) pixels)") }
+                guard count >= limit else { continue }
+                culprits.append("\(attributes.sorted()) (\(count) pixels)")
+                for attribute in attributes where attributes.count > 1 {
+                    let (alone, _) = difference(plain, try await snapshot(declaring: [attribute]))
+                    if alone >= limit { culprits.append("\(attribute) (\(alone) pixels)") }
+                }
             }
             Issue.record(
                 "\(differing) pixels differ, within \(bounds) at 2x. Declaring these alone changes the rendering: \(culprits.sorted())")
