@@ -113,18 +113,29 @@ struct ArrangementElement: View {
         let isMeasured = (primary == nil || frames[true] != nil) && (secondary == nil || frames[false] != nil)
         let axis = primary != nil && secondary != nil ? Arrangement.axis(between: frames[true], and: frames[false]) : nil
         let placement = Placement(axis: axis, isMeasured: isMeasured)
-        if #available(iOS 27.1, macOS 27.1, visionOS 27.1, *) {
-            let view = ArrangementView {
-                part(primary, isPrimary: true, placement: placement)
-            } secondary: {
-                part(secondary, isPrimary: false, placement: placement)
-            }
-            if isOverlay {
-                view.arrangementViewStyle(.overlay.axes(axes))
+        #if os(visionOS)
+            stacked(primary: primary, secondary: secondary, isOverlay: isOverlay, axes: axes, placement: placement)
+        #else
+            if #available(iOS 27.1, macOS 27.1, *) {
+                let view = ArrangementView {
+                    part(primary, isPrimary: true, placement: placement)
+                } secondary: {
+                    part(secondary, isPrimary: false, placement: placement)
+                }
+                if isOverlay {
+                    view.arrangementViewStyle(.overlay.axes(axes))
+                } else {
+                    view.arrangementViewStyle(.split.axes(axes))
+                }
             } else {
-                view.arrangementViewStyle(.split.axes(axes))
+                stacked(primary: primary, secondary: secondary, isOverlay: isOverlay, axes: axes, placement: placement)
             }
-        } else if isOverlay {
+        #endif
+    }
+
+    @ViewBuilder
+    private func stacked(primary: Node?, secondary: Node?, isOverlay: Bool, axes: Axis.Set, placement: Placement) -> some View {
+        if isOverlay {
             ZStack {
                 part(secondary, isPrimary: false, placement: placement)
                 part(primary, isPrimary: true, placement: placement)
@@ -217,24 +228,30 @@ private struct PartReporter: ViewModifier {
     let fallbackZIndex: Int
 
     func body(content: Content) -> some View {
-        if #available(iOS 27.1, macOS 27.1, visionOS 27.1, *) {
-            content.modifier(LayerReporter(node: node, placement: placement))
-        } else {
+        #if os(iOS)
+            if #available(iOS 27.1, *) {
+                content.modifier(LayerReporter(node: node, placement: placement))
+            } else {
+                content.modifier(PlacementReporter(node: node, payload: placement.payload(zIndex: fallbackZIndex)))
+            }
+        #else
             content.modifier(PlacementReporter(node: node, payload: placement.payload(zIndex: fallbackZIndex)))
+        #endif
+    }
+}
+
+#if os(iOS)
+    @available(iOS 27.1, *)
+    private struct LayerReporter: ViewModifier {
+        let node: Node
+        let placement: Placement
+        @Environment(\.overlayArrangementZIndex) private var zIndex
+
+        func body(content: Content) -> some View {
+            content.modifier(PlacementReporter(node: node, payload: placement.payload(zIndex: zIndex)))
         }
     }
-}
-
-@available(iOS 27.1, macOS 27.1, visionOS 27.1, *)
-private struct LayerReporter: ViewModifier {
-    let node: Node
-    let placement: Placement
-    @Environment(\.overlayArrangementZIndex) private var zIndex
-
-    func body(content: Content) -> some View {
-        content.modifier(PlacementReporter(node: node, payload: placement.payload(zIndex: zIndex)))
-    }
-}
+#endif
 
 private struct PlacementReporter: ViewModifier {
     let node: Node
