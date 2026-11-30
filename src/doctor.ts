@@ -386,6 +386,37 @@ function schemeCheck(root: string, xcodeproj: string): Check | null {
       };
 }
 
+const scriptIdiom =
+  /\bidiom\s*[!=]==?\s*["'](?:phone|pad)["']|["'](?:phone|pad)["']\s*[!=]==?\s*[\w.]*\bidiom\b/;
+const swiftIdiom =
+  /\buserInterfaceIdiom\s*[!=]=\s*\.(?:phone|pad)\b|\.(?:phone|pad)\s*[!=]=\s*[\w.]*\buserInterfaceIdiom\b/;
+
+function idiomCheck(root: string, xcodeproj: string): Check | null {
+  const scripts = [".svelte", ".ts", ".js"].flatMap((extension) =>
+    files(path.join(root, "src"), extension),
+  );
+  const matches = [
+    ...scripts.filter((file) => scriptIdiom.test(readFileSync(file, "utf8"))),
+    ...files(path.dirname(xcodeproj), ".swift").filter((file) =>
+      swiftIdiom.test(readFileSync(file, "utf8")),
+    ),
+  ]
+    .map((file) => path.relative(root, file))
+    .toSorted((a, b) => a.localeCompare(b));
+  const [first] = matches;
+  if (first == null) return null;
+  const consequence =
+    "the device idiom with phone or pad to pick a layout, so the layout can be wrong on an iPhone Duo, in Split View, or in a resized iPad window.";
+  return {
+    status: "warn",
+    title:
+      matches.length === 1
+        ? `${first} compares ${consequence}`
+        : `${new Intl.ListFormat("en", { type: "conjunction" }).format(matches)} compare ${consequence}`,
+    fix: "pick the layout from `env.horizontalSizeClass` or `env.viewportWidth`, which follow the space available to the app, or from the size class in Swift.",
+  };
+}
+
 async function appChecks(
   root: string,
   home: string,
@@ -424,6 +455,7 @@ async function appChecks(
     protocolCheck(swift),
     schemeCheck(root, xcodeproj),
     dragTypeCheck(root, xcodeproj),
+    idiomCheck(root, xcodeproj),
   ];
 }
 

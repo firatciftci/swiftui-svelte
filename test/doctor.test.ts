@@ -320,4 +320,42 @@ describe("swiftui-svelte doctor", () => {
     const unused = await report(app());
     expect(unused.lines.join("\n")).not.toContain("draggable");
   }, 60_000);
+  it("warns when the app picks its layout by comparing the device idiom", async () => {
+    const message =
+      "compare the device idiom with phone or pad to pick a layout, so the layout can be wrong on an iPhone Duo, in Split View, or in a resized iPad window.";
+    const scripts = app();
+    writeFileSync(
+      path.join(scripts, "src", "Wide.svelte"),
+      '{#if env.idiom === "pad"}<hstack />{/if}',
+    );
+    mkdirSync(path.join(scripts, "src", "lib"));
+    writeFileSync(
+      path.join(scripts, "src", "lib", "layout.ts"),
+      'export const isPhone = () => "phone" == env.idiom;',
+    );
+    const both = await report(scripts);
+    expect(both.isHealthy).toBe(true);
+    expect(both.lines).toContain(
+      `! src/lib/layout.ts and src/Wide.svelte ${message}`,
+    );
+    expect(both.lines).toContain(
+      "  Fix: pick the layout from `env.horizontalSizeClass` or `env.viewportWidth`, which follow the space available to the app, or from the size class in Swift.",
+    );
+    const swift = app();
+    writeFileSync(
+      path.join(swift, "ios", "HelloApp", "Layout.swift"),
+      "let isPad = UIDevice.current.userInterfaceIdiom == .pad",
+    );
+    const fromSwift = await report(swift);
+    expect(fromSwift.lines).toContain(
+      "! ios/HelloApp/Layout.swift compares the device idiom with phone or pad to pick a layout, so the layout can be wrong on an iPhone Duo, in Split View, or in a resized iPad window.",
+    );
+    const other = app();
+    writeFileSync(
+      path.join(other, "src", "Tv.svelte"),
+      '{#if env.idiom === "tv"}<txt>Remote</txt>{/if}',
+    );
+    const unrelated = await report(other);
+    expect(unrelated.lines.join("\n")).not.toContain("idiom");
+  }, 60_000);
 });
