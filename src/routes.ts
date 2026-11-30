@@ -62,6 +62,10 @@ function routesDirectory(source: string): string {
 
 const hookNames = ["hooks.client.ts", "hooks.client.js"];
 
+const serverNames = ["+page.server", "+layout.server", "+server"].flatMap(
+  (name) => [`${name}.ts`, `${name}.js`],
+);
+
 function typesDirectory(root: string): string {
   return path.join(root, ".swiftui-svelte", "types");
 }
@@ -178,6 +182,12 @@ function scanDirectory(
   url: string,
   found: Array<Directory>,
 ): void {
+  const server = firstFile(directory, serverNames);
+  if (server != null) {
+    throw new Error(
+      `${server} can't run, because a swiftui-svelte app has no server. Load data in +page.ts or +layout.ts, and call your own API with fetch.`,
+    );
+  }
   const page = firstFile(directory, ["+page.svelte"]);
   const pageModule = firstFile(directory, ["+page.ts", "+page.js"]);
   if (pageModule != null && page == null) {

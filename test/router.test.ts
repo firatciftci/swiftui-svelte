@@ -210,6 +210,19 @@ describe("route generation", () => {
     expect(route("/plain")).toContain('presentation: "page"');
   });
 
+  it("rejects server route files", () => {
+    for (const name of ["+page.server.ts", "+layout.server.js", "+server.ts"]) {
+      const root = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-routes-"));
+      const directory = path.join(root, "src", "routes", "items");
+      mkdirSync(directory, { recursive: true });
+      writeFileSync(path.join(directory, "+page.svelte"), "<txt>x</txt>\n");
+      writeFileSync(path.join(directory, name), "export {};\n");
+      const generate = (): string => routesModule(root, path.join(root, "src"));
+      expect(generate).toThrow(name);
+      expect(generate).toThrow(/no server/);
+    }
+  });
+
   it("rejects a presentation that isn't a known string", () => {
     const root = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-routes-"));
     const directory = path.join(root, "src", "routes", "modal");

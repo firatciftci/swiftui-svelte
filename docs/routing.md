@@ -1,6 +1,6 @@
 # Routing
 
-Routes are files. A `+page.svelte` file in `src/routes` is a screen, and its folder sets the URL, so `src/routes/todos/[id]/+page.svelte` is the screen for `/todos/2`. swiftui-svelte builds the navigation stack from the current route, so back buttons, swipe to go back, and deep links work without any stack code.
+Routes are files. A `+page.svelte` file in `src/routes` is a screen, and its folder sets the URL, so `src/routes/todos/[id]/+page.svelte` is the screen for `/todos/2`. swiftui-svelte builds the navigation stack from the current route, so back buttons, swipe to go back, and deep links work without any stack code. Everything runs on the device, because the app has no server.
 
 Render `<Router />` from `swiftui-svelte/kit` where the stack should appear. The Vite plugin reads the `routes` folder next to your entry file.
 
@@ -170,7 +170,7 @@ The screens share a namespace, so elements with the same `matchedid` on two scre
 
 ## Differences from SvelteKit
 
-- The app has no server. There are no `+page.server.ts` or `+server.ts` files, server hooks, or form actions. Fetch data from the device or from your own API.
+- The app has no server. There are no `+page.server.ts` or `+server.ts` files, server hooks, form actions, or remote functions, and the build stops with an error if `src/routes` has a server file. Fetch data from the device or from your own API.
 - Screens are native. Nested layouts render inside each screen, so they remount when the user pushes a page instead of staying mounted across navigations.
 - `$app/paths` exports `base` and `assets`, which are both empty strings, plus `resolve` and `asset`. `resolve("/items/[id]", { id })` fills in the parameters of a route ID. As in SvelteKit, it takes route IDs, optionally followed by a query string or a hash, such as `resolve("/search?q=fig")`, and not paths like `/items/7`. The app generates types from your routes, so `svelte-check` fails on an ID that no route has, on a missing parameter, and on parameters passed to a route that has none. `goto` and `Link` take any string, so build links with `resolve` to get that check. `$app/types` exports the generated types: `RouteId`, `RouteParams<"/items/[id]">`, and `Pathname`.
 - Route IDs leave out `(group)` folders. The ID of `src/routes/(marketing)/about` is `/about`, where SvelteKit's is `/(marketing)/about`. That applies to `page.route.id`, `RouteId`, and `resolve`.
