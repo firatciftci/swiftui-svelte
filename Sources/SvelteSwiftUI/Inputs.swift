@@ -244,22 +244,24 @@ struct TextInputControl: View {
     }
 }
 
-private struct ControlledSelection<Content: View>: View {
+struct ControlledSelection<Content: View>: View {
     let node: Node
     let text: Binding<String>
     let content: (Binding<TextSelection?>) -> Content
     @Environment(SvelteRuntime.self) private var runtime
     @State private var selection: TextSelection?
+    @State private var written: JSONValue?
 
     var body: some View {
         content($selection)
-            .onChange(of: node.attributes["selection"], initial: true) { _, value in
-                DispatchQueue.main.async { select(value) }
+            .onChange(of: node.attributes["selection"], initial: true) {
+                DispatchQueue.main.async { select(node.attributes["selection"]) }
             }
             .onChange(of: selection) { _, selection in
                 guard let range = TextRanges.payload(selection, in: text.wrappedValue), range != node.attributes["selection"] else {
                     return
                 }
+                written = range
                 if node.listens(to: "selectionchange") {
                     runtime.edit(node, "selection", to: range, event: "selectionchange")
                 } else {
@@ -269,7 +271,8 @@ private struct ControlledSelection<Content: View>: View {
     }
 
     private func select(_ value: JSONValue?) {
-        guard let value, value != TextRanges.payload(selection, in: text.wrappedValue) else { return }
+        guard let value, value != written, value != TextRanges.payload(selection, in: text.wrappedValue) else { return }
+        written = nil
         selection = TextRanges.selection(value, in: text.wrappedValue)
     }
 }
