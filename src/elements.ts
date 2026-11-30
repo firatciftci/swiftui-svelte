@@ -733,6 +733,19 @@ type Detent =
 type ColumnWidth = number | { min?: number; ideal?: number; max?: number };
 type SplitVisibility = "automatic" | "all" | "doubleColumn" | "detailOnly";
 type SplitColumn = "sidebar" | "content" | "detail";
+
+type PhotosFilter =
+  | "images"
+  | "videos"
+  | "livePhotos"
+  | "screenshots"
+  | "screenRecordings"
+  | "slomoVideos"
+  | "timelapseVideos"
+  | "cinematicVideos"
+  | "panoramas"
+  | "depthEffectPhotos"
+  | "bursts";
 /** A token in a `searchable` field: a plain string, or an object with a `label`, and optionally an `id` and `symbol`. */
 export type SearchToken =
   | string
@@ -1577,6 +1590,53 @@ export interface NativeElements {
     /** Runs with `false` when the dialog is dismissed, so you can update your state. */
     onpresentedchange?: (presented: boolean) => void;
     /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
+    "bind:presented"?: boolean;
+  };
+  /** A `.photosPicker` that shows the photo library while it's rendered, anchored to the element it's inside. The user's picks arrive as `File` objects, and the app doesn't need permission to read the library. */
+  photospicker: {
+    /** The kinds of items the picker shows: `images`, `videos`, `livePhotos`, `screenshots`, `screenRecordings`, `slomoVideos`, `timelapseVideos`, `cinematicVideos`, `panoramas`, `depthEffectPhotos`, or `bursts`, or an array of them to show any of those kinds. Defaults to every kind. */
+    filter?: PhotosFilter | Array<PhotosFilter>;
+    /** The most items the user can pick. Defaults to 1, and 0 means no limit. */
+    maxcount?: number;
+    /** How the picker hands over photos and videos whose format another app might not read, such as HEIC and HEVC: `automatic` lets the system decide, `current` keeps the format the item is stored in, and `compatible` converts it to a widely read format such as JPEG or H.264. */
+    encoding?: "automatic" | "current" | "compatible";
+    /** Runs with the picked items as `File` objects, in the order the user picked them. Each file reads its bytes only when you call `text()`, `arrayBuffer()`, `bytes()`, or `stream()`. */
+    onpick?: (files: Array<File>) => void;
+    /** Runs with a message when an item can't be loaded, such as a photo that's only in iCloud while the device is offline. The items that loaded still arrive through `onpick`. */
+    onerror?: (message: string) => void;
+    /** Runs with `false` when the picker closes, after `onpick` if the user picked something, so you can update your state. */
+    onpresentedchange?: (presented: boolean) => void;
+    /** Presents the picker while the bound value is true, and sets the value to false when it closes. @bind presentedchange */
+    "bind:presented"?: boolean;
+  };
+  /** A `.fileImporter` that shows the system's file browser while it's rendered, anchored to the element it's inside. The picked files arrive as `File` objects. */
+  fileimporter: {
+    /** The kinds of file the user can pick: MIME types such as `application/pdf` or `image/*`, file extensions such as `.csv`, or uniform type identifiers such as `public.json`. Pass an array, or a comma-separated string as in an HTML `accept` attribute. Defaults to any file. */
+    accept?: string | Array<string>;
+    /** Lets the user pick more than one file. */
+    multiple?: boolean;
+    /** Runs with the picked files as `File` objects. Each file reads its bytes only when you call `text()`, `arrayBuffer()`, `bytes()`, or `stream()`. */
+    onpick?: (files: Array<File>) => void;
+    /** Runs with a message when the files can't be opened, such as an iCloud file that can't download. */
+    onerror?: (message: string) => void;
+    /** Runs with `false` when the picker closes, after `onpick` if the user picked something, so you can update your state. */
+    onpresentedchange?: (presented: boolean) => void;
+    /** Presents the picker while the bound value is true, and sets the value to false when it closes. @bind presentedchange */
+    "bind:presented"?: boolean;
+  };
+  /** A `.fileExporter` that lets the user save a file to a folder they choose while it's rendered, anchored to the element it's inside. */
+  fileexporter: {
+    /** The file to save: a `File`, or a `Blob` such as `new Blob([text], { type: "text/plain" })`. Its `type` picks the kind of file to save. */
+    file: Blob;
+    /** The name the dialog suggests, which the user can change. Defaults to the `File`'s name. */
+    filename?: string;
+    /** Runs with the name the file was saved under. */
+    onexport?: (name: string) => void;
+    /** Runs with a message when the file can't be saved. */
+    onerror?: (message: string) => void;
+    /** Runs with `false` when the dialog closes, after `onexport` if the user saved the file, so you can update your state. */
+    onpresentedchange?: (presented: boolean) => void;
+    /** Presents the picker while the bound value is true, and sets the value to false when it closes. @bind presentedchange */
     "bind:presented"?: boolean;
   };
   /** A `.searchable` search field, added to the navigation bar of the nearest screen. */

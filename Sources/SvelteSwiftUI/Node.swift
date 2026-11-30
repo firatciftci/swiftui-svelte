@@ -41,7 +41,9 @@ final class Node: Identifiable {
             var attached: ModifierSet = []
             for child in children where child.kind == .element {
                 if let set = ModifierSet.byAttachment[child.name] { attached.formUnion(set) }
-                if !hostsPresentations, Presenting.anchored.contains(child.name) { hostsPresentations = true }
+                if !hostsPresentations, Presenting.anchored.contains(child.name) || Presenting.pickers.contains(child.name) {
+                    hostsPresentations = true
+                }
             }
             enable(attached)
         }

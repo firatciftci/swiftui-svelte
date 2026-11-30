@@ -8,7 +8,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 
 - [Navigation](#navigation): [`navstack`](#navstack), [`navlink`](#navlink), [`screen`](#screen), [`navsplitview`](#navsplitview), [`tabview`](#tabview), [`tab`](#tab), [`tabsection`](#tabsection)
 - [Toolbars and search](#toolbars-and-search): [`toolbar`](#toolbar), [`toolbarspacer`](#toolbarspacer), [`searchable`](#searchable)
-- [Presentations](#presentations): [`sheet`](#sheet), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`contextmenu`](#contextmenu), [`preview`](#preview), [`dragpreview`](#dragpreview)
+- [Presentations](#presentations): [`sheet`](#sheet), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`preview`](#preview), [`dragpreview`](#dragpreview)
 - [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout)
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
 - [Lists and forms](#lists-and-forms): [`list`](#list), [`editbutton`](#editbutton), [`sectionview`](#sectionview), [`swipeactions`](#swipeactions), [`formview`](#formview), [`labeledcontent`](#labeledcontent), [`disclosuregroup`](#disclosuregroup), [`groupbox`](#groupbox), [`controlgroup`](#controlgroup)
@@ -595,6 +595,200 @@ This element doesn't take modifiers.
     {/if}
   </btn>
   <txt color="secondary">Picked {source}</txt>
+</vstack>
+```
+
+### `photospicker`
+
+A `.photosPicker` that shows the photo library while it's rendered, anchored to the element it's inside. The user's picks arrive as `File` objects, and the app doesn't need permission to read the library.
+
+| Attribute           | Type                                       | Description                                                                                                                                                                                                                                                                           |
+| ------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `filter`            | `PhotosFilter \| Array<PhotosFilter>`      | The kinds of items the picker shows: `images`, `videos`, `livePhotos`, `screenshots`, `screenRecordings`, `slomoVideos`, `timelapseVideos`, `cinematicVideos`, `panoramas`, `depthEffectPhotos`, or `bursts`, or an array of them to show any of those kinds. Defaults to every kind. |
+| `maxcount`          | `number`                                   | The most items the user can pick. Defaults to 1, and 0 means no limit.                                                                                                                                                                                                                |
+| `encoding`          | `"automatic" \| "current" \| "compatible"` | How the picker hands over photos and videos whose format another app might not read, such as HEIC and HEVC: `automatic` lets the system decide, `current` keeps the format the item is stored in, and `compatible` converts it to a widely read format such as JPEG or H.264.         |
+| `onpick`            | `(files: Array<File>) => void`             | Runs with the picked items as `File` objects, in the order the user picked them. Each file reads its bytes only when you call `text()`, `arrayBuffer()`, `bytes()`, or `stream()`.                                                                                                    |
+| `onerror`           | `(message: string) => void`                | Runs with a message when an item can't be loaded, such as a photo that's only in iCloud while the device is offline. The items that loaded still arrive through `onpick`.                                                                                                             |
+| `onpresentedchange` | `(presented: boolean) => void`             | Runs with `false` when the picker closes, after `onpick` if the user picked something, so you can update your state.                                                                                                                                                                  |
+| `bind:presented`    | `boolean`                                  | Presents the picker while the bound value is true, and sets the value to false when it closes.                                                                                                                                                                                        |
+
+This element doesn't take modifiers.
+
+```svelte
+<script lang="ts">
+  let picking = $state(false);
+  let photos = $state<
+    Array<{ url: string; name: string; type: string; size: number }>
+  >([]);
+
+  function show(files: Array<File>) {
+    for (const photo of photos) URL.revokeObjectURL(photo.url);
+    photos = files.map((file) => ({
+      url: URL.createObjectURL(file),
+      name: file.name,
+      type: file.type,
+      size: file.size,
+    }));
+  }
+
+  $effect(() => () => {
+    for (const photo of photos) URL.revokeObjectURL(photo.url);
+  });
+</script>
+
+<vstack spacing={12} alignment="leading">
+  <btn testid="pick-photos" variant="bordered" onclick={() => (picking = true)}>
+    Choose up to three photos
+    <photospicker
+      bind:presented={picking}
+      filter="images"
+      maxcount={3}
+      encoding="compatible"
+      onpick={show}
+    />
+  </btn>
+  <hstack spacing={8}>
+    {#each photos as photo (photo.url)}
+      <asyncimage
+        testid="picked-photo"
+        src={photo.url}
+        downsample={96}
+        fit="fill"
+        width={96}
+        height={96}
+        radius={12}
+      />
+    {/each}
+  </hstack>
+  {#each photos as photo (photo.url)}
+    <txt testid="picked-info" font="caption" color="secondary"
+      >{photo.name}, {photo.type}, {Math.round(photo.size / 1024)} KB</txt
+    >
+  {:else}
+    <txt color="secondary">No photos chosen yet</txt>
+  {/each}
+</vstack>
+```
+
+### `fileimporter`
+
+A `.fileImporter` that shows the system's file browser while it's rendered, anchored to the element it's inside. The picked files arrive as `File` objects.
+
+| Attribute           | Type                           | Description                                                                                                                                                                                                                                                                   |
+| ------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accept`            | `string \| Array<string>`      | The kinds of file the user can pick: MIME types such as `application/pdf` or `image/*`, file extensions such as `.csv`, or uniform type identifiers such as `public.json`. Pass an array, or a comma-separated string as in an HTML `accept` attribute. Defaults to any file. |
+| `multiple`          | `boolean`                      | Lets the user pick more than one file.                                                                                                                                                                                                                                        |
+| `onpick`            | `(files: Array<File>) => void` | Runs with the picked files as `File` objects. Each file reads its bytes only when you call `text()`, `arrayBuffer()`, `bytes()`, or `stream()`.                                                                                                                               |
+| `onerror`           | `(message: string) => void`    | Runs with a message when the files can't be opened, such as an iCloud file that can't download.                                                                                                                                                                               |
+| `onpresentedchange` | `(presented: boolean) => void` | Runs with `false` when the picker closes, after `onpick` if the user picked something, so you can update your state.                                                                                                                                                          |
+| `bind:presented`    | `boolean`                      | Presents the picker while the bound value is true, and sets the value to false when it closes.                                                                                                                                                                                |
+
+This element doesn't take modifiers.
+
+```svelte
+<script lang="ts">
+  let picking = $state(false);
+  let error = $state<string | null>(null);
+  let files = $state<Array<{ name: string; size: number; text: string }>>([]);
+
+  async function read(picked: Array<File>) {
+    error = null;
+    files = await Promise.all(
+      picked.map(async (file) => ({
+        name: file.name,
+        size: file.size,
+        text: await file.slice(0, 120).text(),
+      })),
+    );
+  }
+</script>
+
+<vstack spacing={12} alignment="leading">
+  <btn
+    testid="import-files"
+    variant="bordered"
+    onclick={() => (picking = true)}
+  >
+    Open text files
+    <fileimporter
+      bind:presented={picking}
+      accept={["text/plain", ".csv", "application/json"]}
+      multiple
+      onpick={read}
+      onerror={(message) => (error = message)}
+    />
+  </btn>
+  {#each files as file (file.name)}
+    <vstack spacing={2} alignment="leading">
+      <txt testid="imported-name" font="headline">{file.name}</txt>
+      <txt font="caption" color="secondary">{file.size} bytes</txt>
+      <txt testid="imported-text">{file.text}</txt>
+    </vstack>
+  {:else}
+    <txt color="secondary">No files opened yet</txt>
+  {/each}
+  {#if error != null}
+    <txt color="red">{error}</txt>
+  {/if}
+</vstack>
+```
+
+### `fileexporter`
+
+A `.fileExporter` that lets the user save a file to a folder they choose while it's rendered, anchored to the element it's inside.
+
+| Attribute           | Type                           | Description                                                                                                                            |
+| ------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `file`              | `Blob`                         | The file to save: a `File`, or a `Blob` such as `new Blob([text], { type: "text/plain" })`. Its `type` picks the kind of file to save. |
+| `filename`          | `string`                       | The name the dialog suggests, which the user can change. Defaults to the `File`'s name.                                                |
+| `onexport`          | `(name: string) => void`       | Runs with the name the file was saved under.                                                                                           |
+| `onerror`           | `(message: string) => void`    | Runs with a message when the file can't be saved.                                                                                      |
+| `onpresentedchange` | `(presented: boolean) => void` | Runs with `false` when the dialog closes, after `onexport` if the user saved the file, so you can update your state.                   |
+| `bind:presented`    | `boolean`                      | Presents the picker while the bound value is true, and sets the value to false when it closes.                                         |
+
+This element doesn't take modifiers.
+
+```svelte
+<script lang="ts">
+  let notes = $state("Buy milk\nCall Sam");
+  let name = $state("Notes");
+  let file = $state<File | null>(null);
+  let saving = $state(false);
+  let saved = $state<string | null>(null);
+  let error = $state<string | null>(null);
+
+  function save() {
+    file = new File([notes], "Notes.txt", { type: "text/plain" });
+    saving = true;
+  }
+</script>
+
+<vstack spacing={12} alignment="leading">
+  <texteditor testid="export-notes" bind:value={notes} height={88} />
+  <textfield
+    testid="export-name"
+    placeholder="File name"
+    autocorrect={false}
+    bind:value={name}
+  />
+  <btn testid="export-file" variant="bordered" onclick={save}>
+    Save the notes as a file
+    {#if file != null}
+      <fileexporter
+        bind:presented={saving}
+        {file}
+        filename={`${name}.txt`}
+        onexport={(name) => (saved = name)}
+        onerror={(message) => (error = message)}
+      />
+    {/if}
+  </btn>
+  <txt testid="export-result" font="caption" color="secondary"
+    >{saved == null ? "Not saved yet" : `Saved as ${saved}`}</txt
+  >
+  {#if error != null}
+    <txt testid="export-error" color="red">{error}</txt>
+  {/if}
 </vstack>
 ```
 
@@ -6685,6 +6879,23 @@ One step of `phases`: the effects at that step, and the `animation` curve that l
 
 ```ts
 type PhaseStep = SequenceEffects & { animation?: AnimationOptions };
+```
+
+### `PhotosFilter`
+
+```ts
+type PhotosFilter =
+  | "images"
+  | "videos"
+  | "livePhotos"
+  | "screenshots"
+  | "screenRecordings"
+  | "slomoVideos"
+  | "timelapseVideos"
+  | "cinematicVideos"
+  | "panoramas"
+  | "depthEffectPhotos"
+  | "bursts";
 ```
 
 ### `Pinned`

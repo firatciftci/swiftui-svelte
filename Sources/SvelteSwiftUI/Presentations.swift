@@ -1,9 +1,10 @@
 import SwiftUI
 
 enum Presenting {
-    static let names: Set<String> = hoisted.union(anchored)
+    static let names: Set<String> = hoisted.union(anchored).union(pickers)
     static let hoisted: Set<String> = ["alert", "fullscreencover", "inspector", "sheet"]
     static let anchored: Set<String> = ["confirmationdialog", "popover"]
+    static let pickers: Set<String> = ["fileexporter", "fileimporter", "photospicker"]
     static let hosts: Set<String> = ["screen", "tab", "sheet", "fullscreencover", "popover", "inspector"]
 
     static func detents(_ attributes: [String: JSONValue]) -> Set<PresentationDetent> {
@@ -123,12 +124,16 @@ struct Presentations: ViewModifier {
                 let message = Presenting.message(dialog)
                 if !message.isEmpty { Text(message) }
             }
+            .modifier(
+                FilePickers(
+                    importer: presentation("fileimporter"), exporter: presentation("fileexporter"), photos: presentation("photospicker"))
+            )
             .onAppear { hasAppeared = true }
     }
 
     private func presentation(_ name: String) -> Node? {
         guard hasAppeared else { return nil }
-        return Presenting.anchored.contains(name) ? node.attachment(name) : node.presented.first { $0.name == name }
+        return Presenting.hoisted.contains(name) ? node.presented.first { $0.name == name } : node.attachment(name)
     }
 
     private func presented(_ names: Array<String>) -> Binding<Node?> {

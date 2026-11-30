@@ -68,6 +68,14 @@ struct PresentationTests {
         let stack = Node(id: 6, kind: .element, name: "vstack", text: "")
         stack.children = [Node(id: 7, kind: .element, name: "sheet", text: "")]
         #expect(!stack.hostsPresentations)
+        for (index, name) in ["fileimporter", "fileexporter", "photospicker"].enumerated() {
+            let anchor = Node(id: 10 + index * 2, kind: .element, name: "btn", text: "")
+            let picker = Node(id: 11 + index * 2, kind: .element, name: name, text: "")
+            anchor.children = [picker]
+            #expect(anchor.hostsPresentations)
+            #expect(anchor.renderedChildren.isEmpty)
+            #expect(anchor.attachment(name) === picker)
+        }
     }
 
     @Test func hostsTheInspectorOnceOneIsPresented() {

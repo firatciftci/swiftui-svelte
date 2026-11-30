@@ -278,6 +278,7 @@ The names follow a few rules, so you can often guess one you haven't looked up:
 | `navsplitview`                                                                    | `visibility`, `compactcolumn`           |
 | `searchable`                                                                      | `value`, `presented`, `tokens`, `scope` |
 | `sheet`, `fullscreencover`, `popover`, `inspector`, `alert`, `confirmationdialog` | `presented`                             |
+| `photospicker`, `fileimporter`, `fileexporter`                                    | `presented`                             |
 
 Every element can also bind `focus`, the field inside it that has focus. Fields, and any element with `focusable`, can bind `focused`.
 
@@ -605,6 +606,43 @@ These elements aren't drawn where they appear. Instead, they attach to the eleme
 ```
 
 A sheet or full-screen cover can set its background with `presentationbackground`. It takes a color, material, or gradient. It also takes `clear` for no background, or `{ glass: "regular" }` for a Liquid Glass background. The glass variant `clear` is also available. Before iOS 26, the glass background falls back to a material. A sheet's detents can be a height in points, such as `detents={[320]}`, so a drawer can fit its content.
+
+## Files and photos
+
+`photospicker`, `fileimporter`, and `fileexporter` open the system pickers. Like a `confirmationdialog`, each one goes inside the `btn` that opens it, shows while its `bind:presented` value is true, and sets the value back to false when the picker closes.
+
+- `photospicker` opens the photo library, and `onpick` runs with the chosen photos and videos as an `Array<File>`. `filter` limits what the user can choose to `images`, `videos`, `livePhotos`, `screenshots`, or another kind of asset, or to an array of them. `maxcount` sets how many the user can choose: 1 by default, or 0 for no limit. `encoding="compatible"` converts HEIC photos to JPEG. The picker runs outside your app, so your app doesn't need permission to read the photo library.
+- `fileimporter` opens the Files browser. `accept` lists the kinds of files the user can open, the same way an HTML `accept` attribute does: MIME types such as `text/plain` or `image/*`, extensions such as `.csv`, or uniform type identifiers such as `public.json`. `multiple` lets the user pick more than one file. `onpick` runs with the files after they're copied into your app, so you can keep reading them after the picker closes. `onerror` runs once for each file that couldn't be opened, such as an iCloud file that couldn't download.
+- `fileexporter` saves a `File` or a `Blob` to a folder the user picks. `filename` sets the name the dialog suggests, which defaults to the `File`'s name, and the file's `type` sets its kind. `onexport` runs with the name the user saved it under.
+
+The files are regular `File` objects, so `text()`, `arrayBuffer()`, `stream()`, and `slice()` work, and you can add them to a `FormData` or send them as a `fetch` body. Their bytes stay on disk until you read them, so a long video doesn't fill memory. To show a photo, pass `URL.createObjectURL(file)` as the `src` of an `asyncimage` or an `img`, and call `URL.revokeObjectURL` once you no longer show it.
+
+```svelte
+<script lang="ts">
+  let picking = $state(false);
+  let photo = $state<string | null>(null);
+
+  function show([file]: Array<File>) {
+    if (file == null) return;
+    if (photo != null) URL.revokeObjectURL(photo);
+    photo = URL.createObjectURL(file);
+  }
+</script>
+
+<btn onclick={() => (picking = true)}>
+  Choose a photo
+  <photospicker bind:presented={picking} filter="images" onpick={show} />
+</btn>
+{#if photo != null}
+  <asyncimage
+    src={photo}
+    downsample={240}
+    width={240}
+    height={240}
+    fit="fill"
+  />
+{/if}
+```
 
 ## Accessibility
 

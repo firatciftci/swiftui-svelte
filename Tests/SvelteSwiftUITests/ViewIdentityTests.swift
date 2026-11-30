@@ -216,7 +216,7 @@
             #expect(Set(identities.seen).count == 1, "Recreated the sibling when <\(tag)> came or went")
         }
 
-        @Test(arguments: ["popover", "confirmationdialog"])
+        @Test(arguments: ["popover", "confirmationdialog", "fileimporter", "fileexporter", "photospicker"])
         func restructuresAParentOnlyTheFirstTimeAChildChangesItsShape(tag: String) async throws {
             let identities = Identities()
             let (runtime, host) = try await render(identities)
