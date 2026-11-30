@@ -262,7 +262,7 @@ zod runs unchanged, and the client side of [Superforms](https://superforms.rocks
 
 Errors update as the fields change, the way they do on the web. The app has no `<form>` element, so `use:enhance`, `submit()`, and `onUpdate` don't run. Call `validateForm()` and send the valid data yourself, for example with a tRPC or oRPC client. Import the adapter from its own path, such as `sveltekit-superforms/adapters/zod4`. Importing from `sveltekit-superforms/adapters` bundles the other adapters too. That adds about 15 KB.
 
-The Vite plugin swaps Superforms' `SuperDebug` for a native view that shows the data as JSON. `$app/forms` is available too. `deserialize` reads a form action's response, and `applyAction` sets `page.form`, follows a redirect, or shows the error page. `enhance` throws, because it needs a `<form>` element.
+The Vite plugin swaps Superforms' `SuperDebug` for a native view that shows the data as JSON. `$app/forms` is available too: `deserialize` reads a form action's response, and `applyAction` sets `page.form`, follows a redirect, or shows the error page. It has no `enhance`, because the app has no `<form>` element, and calling it is a type error that points you to `superForm`.
 
 ## svelte-sonner and mode-watcher
 

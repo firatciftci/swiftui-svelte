@@ -12,6 +12,7 @@ const config: KnipConfig = {
         "test/size/main.ts",
         "test/jsc/main.ts",
         "test/element-types.ts",
+        "test/form-types.ts",
         "example/src/routes/**/*.{svelte,ts}",
         "test/router/src/**/*.{svelte,ts}",
         "test/hmr/src/**/*.{svelte,ts}",

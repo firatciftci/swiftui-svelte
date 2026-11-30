@@ -99,6 +99,8 @@ To add a Done button above the keyboard, set `donelabel` on the field, such as `
 
 Keep validation in `$derived` state, as `valid` is in the form above, and pass it to `disabled` on the submit button. Show messages next to the field they're about, with a `txt` in the same section or in the section's `footer`. Because elements are controlled, you can also reject input as the user types: `oninput={(value) => (code = value.replace(/\D/g, "").slice(0, 6))}` keeps a field to six digits, and the field shows the cleaned-up text.
 
+To validate against a schema, use Superforms with a schema library such as zod, as [Superforms and zod](libraries.md#superforms-and-zod) shows. `superForm` checks each field as the user types, and `validateForm()` checks them all before you send the data.
+
 ## Saving the form
 
 To keep a draft when the user leaves the app, store it with `restorable` from `swiftui-svelte/app`, which saves to `localStorage` whenever the value changes. To send the form, call `fetch` from the submit button's `onclick`. [Loading data](loading-data.md) shows how to show progress and errors while the request runs.

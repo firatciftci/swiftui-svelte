@@ -13,35 +13,6 @@ export type ActionResult<
   | { type: "redirect"; status: number; location: string }
   | { type: "error"; status?: number; error: unknown };
 
-export type SubmitFunction<
-  Success extends ActionData = ActionData,
-  Failure extends ActionData = ActionData,
-> = (input: {
-  action: URL;
-  formData: FormData;
-  formElement: HTMLFormElement;
-  controller: AbortController;
-  submitter: HTMLElement | null;
-  cancel: () => void;
-}) =>
-  | Promise<void | AfterSubmit<Success, Failure>>
-  | void
-  | AfterSubmit<Success, Failure>;
-
-type AfterSubmit<
-  Success extends ActionData,
-  Failure extends ActionData,
-> = (options: {
-  formData: FormData;
-  formElement: HTMLFormElement;
-  action: URL;
-  result: ActionResult<Success, Failure>;
-  update: (options?: {
-    reset?: boolean;
-    invalidateAll?: boolean;
-  }) => Promise<void>;
-}) => Promise<void> | void;
-
 export function deserialize<
   Success extends ActionData = ActionData,
   Failure extends ActionData = ActionData,
@@ -89,14 +60,6 @@ function messageOf(error: unknown): string {
   return "Internal Error";
 }
 
-export function enhance<
-  Success extends ActionData = ActionData,
-  Failure extends ActionData = ActionData,
->(
-  _form: HTMLFormElement,
-  _submit?: SubmitFunction<Success, Failure>,
-): { destroy: () => void } {
-  throw new Error(
-    "enhance() needs a <form> element, and a swiftui-svelte app doesn't have one. Send the form data with fetch, or with superForm's validateForm() and your own request.",
-  );
-}
+export const enhance: {
+  readonly "enhance isn't available, because a swiftui-svelte app has no <form> element. Validate the fields with superForm from sveltekit-superforms, and send the data with fetch."?: never;
+} = {};
