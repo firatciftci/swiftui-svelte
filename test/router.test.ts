@@ -30,6 +30,7 @@ import {
   mountComponent,
   reset,
 } from "./bridge.ts";
+import { moving } from "./router/moving.ts";
 
 const matchers: Matchers = { digits: (value) => /^\d+$/.test(value) };
 
@@ -384,6 +385,32 @@ describe("router", () => {
     back();
     await tick();
     expect(titles()).toEqual(["Home"]);
+  });
+
+  it("keeps the result of the latest refresh when refreshes overlap", async () => {
+    await goto("/moving");
+    await tick();
+    const first = Number(text("moving")?.split(" ").at(-1));
+    moving.delays = [40, 0];
+    await Promise.all([invalidate("app:moving"), invalidate("app:moving")]);
+    await tick();
+    expect(text("moving")).toBe(`Moving run ${first + 2}`);
+  });
+
+  it("replaces the refreshed screen in place when its load redirects", async () => {
+    await goto("/moving");
+    await goto("/items/1");
+    await tick();
+    expect(titles()).toEqual(["Home", "Moving", "Item 1"]);
+    moving.redirectTo = "/items/2";
+    try {
+      await invalidate("app:moving");
+      await tick();
+      expect(titles()).toEqual(["Home", "Item 2", "Item 1"]);
+      expect(page.url.pathname).toBe("/items/1");
+    } finally {
+      moving.redirectTo = null;
+    }
   });
 
   it("unmounts cleanly", () => {

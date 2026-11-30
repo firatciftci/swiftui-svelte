@@ -118,6 +118,7 @@ export class Entry {
   view: View = $state.raw(emptyView);
   form: unknown = $state.raw(null);
   deps = new SvelteSet<string>();
+  refreshes = 0;
 
   constructor(
     key: number,
@@ -197,6 +198,17 @@ class Router {
         : [...this.stack, entry];
       this.#save();
     }, this.animation);
+  }
+
+  swap(old: Entry, next: Entry): void {
+    if (this.sheet === old) {
+      this.sheet = next;
+      return;
+    }
+    const index = this.stack.indexOf(old);
+    if (index === -1) return;
+    this.stack = this.stack.with(index, next);
+    this.#save();
   }
 
   pop(depth: number): void {
@@ -393,6 +405,30 @@ async function reloadRoot(): Promise<void> {
   router.rootDeps = deps;
 }
 
+async function visit(
+  url: URL,
+  matched = resolveRoute(routes, routePath(url), matchers),
+): Promise<Entry | Redirect> {
+  const deps = new SvelteSet<string>();
+  const view = await assemble(
+    matched?.route ?? null,
+    url,
+    matched?.params ?? {},
+    deps,
+    router.rootData,
+  );
+  if (view instanceof Redirect) return view;
+  const entry = new Entry(
+    ++counters.keys,
+    url,
+    matched?.route ?? null,
+    matched?.params ?? {},
+  );
+  entry.deps = deps;
+  entry.view = view;
+  return entry;
+}
+
 export async function navigate(
   url: URL,
   type: NavigationType,
@@ -412,23 +448,16 @@ export async function navigate(
   const { promise: complete, resolve: finish } = Promise.withResolvers<void>();
   router.navigating = { from, to, type, willUnload: false, complete };
 
-  const deps = new SvelteSet<string>();
-  const view = await assemble(
-    matched?.route ?? null,
-    url,
-    matched?.params ?? {},
-    deps,
-    router.rootData,
-  );
+  const visited = await visit(url, matched);
   if (current !== counters.serial) {
     finish();
     return;
   }
-  if (view instanceof Redirect) {
+  if (visited instanceof Redirect) {
     finish();
     if (redirects < 10) {
       await navigate(
-        new SvelteURL(view.location, url),
+        new SvelteURL(visited.location, url),
         type,
         true,
         redirects + 1,
@@ -439,22 +468,26 @@ export async function navigate(
     return;
   }
 
-  const entry = new Entry(
-    ++counters.keys,
-    url,
-    matched?.route ?? null,
-    matched?.params ?? {},
-  );
-  entry.deps = deps;
-  entry.view = view;
-  router.commit(entry, shouldReplace);
+  router.commit(visited, shouldReplace);
   router.navigating = null;
   finish();
   arrive(from, to, type);
 }
 
+async function open(url: URL): Promise<Entry | null> {
+  let location = url;
+  for (let redirects = 0; redirects <= 10; redirects += 1) {
+    const visited = await visit(location);
+    if (!(visited instanceof Redirect)) return visited;
+    location = new SvelteURL(visited.location, location);
+  }
+  console.warn("Too many redirects");
+  return null;
+}
+
 async function refresh(entry: Entry): Promise<void> {
   if (entry.route == null) return;
+  const serial = ++entry.refreshes;
   const deps = new SvelteSet<string>();
   const view = await assemble(
     entry.route,
@@ -463,8 +496,15 @@ async function refresh(entry: Entry): Promise<void> {
     deps,
     router.rootData,
   );
+  if (serial !== entry.refreshes || !router.visits().includes(entry)) return;
   if (view instanceof Redirect) {
-    await navigate(new SvelteURL(view.location, entry.url), "goto", true);
+    const location = new SvelteURL(view.location, entry.url);
+    if (entry === router.top) {
+      await navigate(location, "goto", true);
+      return;
+    }
+    const next = await open(location);
+    if (next != null && serial === entry.refreshes) router.swap(entry, next);
     return;
   }
   entry.deps = deps;
