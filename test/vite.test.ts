@@ -1,7 +1,14 @@
 import type { IncomingMessage } from "node:http";
 import type { SourceMapPayload } from "node:module";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
 import { get } from "node:http";
 import { SourceMap } from "node:module";
 import { networkInterfaces, tmpdir } from "node:os";
@@ -320,6 +327,55 @@ describe("the Vite plugin", () => {
       expect(source.body).toContain("mountApp");
       const versioned = await request(`${base}/app.js?v=1`);
       expect(versioned.tag).toBe(bundle.tag);
+    } finally {
+      await server.close();
+    }
+  }, 60_000);
+
+  it("hands the watcher only the paths outside the project, each once", async () => {
+    const root = realpathSync(
+      mkdtempSync(path.join(tmpdir(), "swiftui-svelte-watch-")),
+    );
+    const outside = realpathSync(
+      mkdtempSync(path.join(tmpdir(), "swiftui-svelte-swift-")),
+    );
+    mkdirSync(path.join(root, "src", "routes"), { recursive: true });
+    writeFileSync(path.join(root, "src", "app.css"), "");
+    writeFileSync(path.join(root, "src", "main.ts"), "");
+    writeFileSync(
+      path.join(root, "src", "routes", "+page.svelte"),
+      '<txt class="p-2">Home</txt>\n',
+    );
+    const added = new Array<string>();
+    const server = await createServer({
+      root,
+      configFile: false,
+      logLevel: "silent",
+      plugins: [
+        {
+          name: "record-watched-paths",
+          configureServer({ watcher }) {
+            const add = watcher.add.bind(watcher);
+            watcher.add = (paths) => {
+              added.push(...[paths].flat());
+              return add(paths);
+            };
+          },
+        },
+        tailwind({ css: "src/app.css" }),
+        swiftui({
+          entry: "src/main.ts",
+          outFile: "out/app.js",
+          swift: outside,
+        }),
+      ],
+      server: { port: 0, hmr: false, ws: false },
+    });
+    try {
+      const { pluginContainer } = server.environments.client;
+      await pluginContainer.load("\0virtual:swiftui-svelte/tailwind");
+      await pluginContainer.load("\0virtual:swiftui-svelte/tailwind");
+      expect(added).toEqual([outside]);
     } finally {
       await server.close();
     }

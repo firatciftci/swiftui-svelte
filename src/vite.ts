@@ -32,6 +32,7 @@ import {
   syncRoutes,
 } from "./routes.ts";
 import { fixSvelte } from "./svelte-fixes.ts";
+import { watchOutside } from "./tailwind/watch.ts";
 
 function appFolders(root: string, outFile: string): Array<string> {
   let folder = path.dirname(path.resolve(root, outFile));
@@ -305,7 +306,7 @@ export function swiftui({
         }
       };
       let current = table();
-      server.watcher.add([...routes, ...folders]);
+      watchOutside(server.watcher, server.config.root, [...routes, ...folders]);
       server.watcher.on("all", (_event, file) => {
         if (
           routes.some(

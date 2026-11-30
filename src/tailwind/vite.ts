@@ -1,5 +1,6 @@
 import type { FSWatcher, Plugin } from "vite";
 import path from "node:path";
+import { watchOutside } from "./watch.ts";
 
 export type TailwindOptions = {
   css: string;
@@ -42,8 +43,9 @@ export function tailwind({
         fonts,
         ignore,
       });
-      if (this.environment.mode === "dev") watcher?.add(files);
-      else for (const file of files) this.addWatchFile(file);
+      if (this.environment.mode !== "dev")
+        for (const file of files) this.addWatchFile(file);
+      else if (watcher != null) watchOutside(watcher, root, files);
       for (const warning of warnings) this.warn(warning);
       watched = files;
       return `import { registerClasses } from "swiftui-svelte/renderer";\nregisterClasses(${JSON.stringify(table)});\nimport.meta.hot?.accept();\n`;
