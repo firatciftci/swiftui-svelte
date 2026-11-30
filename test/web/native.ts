@@ -53,6 +53,17 @@ const web: Web = {
       self: Reflect.get(globalThis, "self"),
       global: globalThis,
     },
+    file: (text, name, type) => {
+      const bytes = new TextEncoder().encode(text);
+      const file: unknown = __svelteNativeFile({
+        token: __nativeFileStore(bytes, type),
+        name,
+        type,
+        size: bytes.length,
+        lastModified: 1,
+      });
+      return file as File;
+    },
   },
 };
 

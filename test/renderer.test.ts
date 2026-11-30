@@ -2,6 +2,7 @@ import { flushSync } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { move, protocol, withAnimation } from "swiftui-svelte";
 import { registerClasses } from "swiftui-svelte/renderer";
+import { BlobShim, FileShim, installFileHost } from "swiftui-svelte/web/blob";
 import {
   animations,
   byTestId,
@@ -1124,6 +1125,35 @@ describe("attributes", () => {
       a: 1,
       b: ["x"],
     });
+  });
+
+  it("sends a Blob or a File as a reference to the host's copy of its bytes", async () => {
+    const stored: Array<string> = [];
+    installFileHost({
+      read: () => null,
+      retain: () => {},
+      release: () => {},
+      store: (bytes, type) => {
+        stored.push(`${new TextDecoder().decode(bytes)} ${type}`);
+        return stored.length;
+      },
+      objectURL: () => "",
+      revoke: () => {},
+    });
+    await render(Values);
+    const file = new FileShim(["hi"], "a.txt", { type: "text/plain" });
+    await update(() => (state.values.file = file));
+    expect(find("vstack")?.attributes.get("data-file")).toEqual({
+      $blob: 1,
+      type: "text/plain",
+      name: "a.txt",
+    });
+    await update(() => (state.values.file = [file, new BlobShim(["b"])]));
+    expect(find("vstack")?.attributes.get("data-file")).toEqual([
+      { $blob: 1, type: "text/plain", name: "a.txt" },
+      { $blob: 2, type: "" },
+    ]);
+    expect(stored).toEqual(["hi text/plain", "b "]);
   });
 
   it("sends a changed attribute value", async () => {

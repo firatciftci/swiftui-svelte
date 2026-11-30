@@ -4,7 +4,12 @@ import { afterAll, beforeAll, describe, it } from "vitest";
 import type { NativeFetchBridge } from "swiftui-svelte/web/fetch";
 import type { NativeWebSocketBridge } from "swiftui-svelte/web/websocket";
 import { AbortControllerShim, AbortSignalShim } from "swiftui-svelte/web/abort";
-import { BlobShim, FileShim } from "swiftui-svelte/web/blob";
+import {
+  BlobShim,
+  FileShim,
+  installFileHost,
+  nativeFile,
+} from "swiftui-svelte/web/blob";
 import { structuredCloneShim } from "swiftui-svelte/web/clone";
 import { createCrypto } from "swiftui-svelte/web/crypto";
 import {
@@ -162,6 +167,47 @@ const socketBridge: NativeWebSocketBridge = {
 
 const target = new EventTargetShim();
 
+const hostFiles = new Map<
+  number,
+  { bytes: Uint8Array<ArrayBuffer>; holds: number }
+>();
+const objectURLs = new Map<string, number>();
+const tokens = { next: 1 };
+
+function retainHostFile(token: number): void {
+  const file = hostFiles.get(token);
+  if (file != null) file.holds++;
+}
+
+function releaseHostFile(token: number): void {
+  const file = hostFiles.get(token);
+  if (file != null && --file.holds <= 0) hostFiles.delete(token);
+}
+
+installFileHost({
+  read: (token, start, end) =>
+    hostFiles.get(token)?.bytes.slice(start, end) ?? null,
+  retain: retainHostFile,
+  release: releaseHostFile,
+  store: (bytes) => {
+    const token = tokens.next++;
+    hostFiles.set(token, { bytes: new Uint8Array(bytes), holds: 0 });
+    return token;
+  },
+  objectURL: (token) => {
+    const url = `blob:swiftui-svelte/${String(tokens.next++)}`;
+    objectURLs.set(url, token);
+    retainHostFile(token);
+    return url;
+  },
+  revoke: (url) => {
+    const token = objectURLs.get(url);
+    if (token == null) return;
+    objectURLs.delete(url);
+    releaseHostFile(token);
+  },
+});
+
 const shimFetch = createFetch(fetchBridge);
 const shimValues: unknown = {
   DOMException: DOMExceptionShim,
@@ -224,6 +270,18 @@ const shimValues: unknown = {
       window: Reflect.get(globalThis, "window"),
       self: Reflect.get(globalThis, "self"),
       global: globalThis,
+    },
+    file: (text: string, name: string, type: string) => {
+      const bytes = new TextEncoderShim().encode(text);
+      const token = tokens.next++;
+      hostFiles.set(token, { bytes, holds: 0 });
+      return nativeFile({
+        token,
+        name,
+        type,
+        size: bytes.length,
+        lastModified: 1,
+      });
     },
   },
 };

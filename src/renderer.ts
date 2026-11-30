@@ -129,17 +129,31 @@ const invocations: Array<
 > = [];
 const replies = new Map<number, (rect: Rect | null) => void>();
 
+const wireForm = Symbol.for("swiftui-svelte.wire");
+
+function isWired(value: object): boolean {
+  return typeof Reflect.get(value, wireForm) === "function";
+}
+
+function wiredForm(value: object): unknown {
+  const form = Reflect.get(value, wireForm) as () => unknown;
+  return form.call(value);
+}
+
 function wire(_key: string, value: unknown): unknown {
   if (typeof value === "bigint") return Number(value);
   if (value instanceof Map) return Object.fromEntries(value);
   if (value instanceof Set) return [...value];
+  if (typeof value === "object" && value != null && isWired(value))
+    return wiredForm(value);
   return value;
 }
 
 function requiresWire(value: unknown): boolean {
   if (typeof value === "bigint") return true;
   if (typeof value !== "object" || value == null) return false;
-  if (value instanceof Map || value instanceof Set) return true;
+  if (value instanceof Map || value instanceof Set || isWired(value))
+    return true;
   const items = Array.isArray(value) ? value : Object.values(value);
   return items.some((item) => requiresWire(item));
 }

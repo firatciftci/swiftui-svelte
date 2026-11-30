@@ -289,9 +289,9 @@ struct RemoteImage: View {
 
     static let invalidSource = "The image's src is empty or isn't a full URL, such as https://example.com/photo.png."
 
-    static func url(_ src: JSONValue?) -> URL? {
+    static func url(_ src: JSONValue?, files: NativeFiles = .shared) -> URL? {
         guard let text = src?.string, let url = URL(string: text), url.scheme?.isEmpty == false else { return nil }
-        return url
+        return text.hasPrefix(NativeFiles.objectURLPrefix) ? files.fileURL(forObjectURL: text) ?? url : url
     }
 
     var body: some View {

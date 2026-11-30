@@ -1,6 +1,6 @@
 import type { ByteStream, ReadableByteStreamController } from "./streams.ts";
 import { AbortSignalShim } from "./abort.ts";
-import { blobBytes, BlobShim, FileShim } from "./blob.ts";
+import { blobBytes, BlobShim, FileShim, objectURLBlob } from "./blob.ts";
 import {
   base64Decode,
   bytesOf,
@@ -881,6 +881,31 @@ export type NativeFetchBridge = {
   cancel: (id: number) => void;
 };
 
+function fetchBlob(url: URLShim, method: string): ResponseShim {
+  const hash = url.href.indexOf("#");
+  const href = hash === -1 ? url.href : url.href.slice(0, hash);
+  const blob = objectURLBlob(href);
+  if (blob == null || method !== "GET") {
+    throw new TypeError(
+      blob == null
+        ? "fetch failed: the blob URL was revoked or never created"
+        : `fetch failed: a blob URL can't take a ${method} request`,
+    );
+  }
+  return ResponseShim.native(
+    {
+      status: 200,
+      url: href,
+      redirected: false,
+      headers: [
+        ["content-type", blob.type],
+        ["content-length", String(blob.size)],
+      ],
+    },
+    blob.stream(),
+  );
+}
+
 function fetchData(url: URLShim): ResponseShim {
   const href = url.href.slice(5);
   const comma = href.indexOf(",");
@@ -940,6 +965,7 @@ export function createFetch(native: NativeFetchBridge) {
     signal.throwIfAborted();
     const url = new URLShim(request.url);
     if (url.protocol === "data:") return fetchData(url);
+    if (url.protocol === "blob:") return fetchBlob(url, request.method);
     if (
       url.protocol !== "http:" &&
       url.protocol !== "https:" &&

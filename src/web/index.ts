@@ -1,6 +1,6 @@
 import type { HostEnvironment } from "./environment.ts";
 import { AbortControllerShim, AbortSignalShim } from "./abort.ts";
-import { BlobShim, FileShim } from "./blob.ts";
+import { BlobShim, FileShim, installFileHost, nativeFile } from "./blob.ts";
 import { structuredCloneShim } from "./clone.ts";
 import { createCrypto } from "./crypto.ts";
 import {
@@ -160,6 +160,17 @@ export function installWebAPIs(): void {
         close: __nativeWebSocketClose,
       }),
     );
+  }
+  if (typeof __nativeFileRead === "function") {
+    installFileHost({
+      read: __nativeFileRead,
+      retain: __nativeFileRetain,
+      release: __nativeFileRelease,
+      store: __nativeFileStore,
+      objectURL: __nativeObjectURL,
+      revoke: __nativeRevokeObjectURL,
+    });
+    globalThis.__svelteNativeFile = nativeFile;
   }
   if (typeof __nativeStorageLoad === "function") {
     define("localStorage", () => {

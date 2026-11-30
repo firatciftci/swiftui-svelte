@@ -1,8 +1,96 @@
 import type { ReadableStream } from "./streams.ts";
 import { bytesOf, encodeUTF8, TextDecoderShim } from "./encoding.ts";
+import { DOMExceptionShim } from "./events.ts";
 import { byteStream } from "./streams.ts";
 
+export type NativeFileInfo = {
+  token: number;
+  name: string;
+  type: string;
+  size: number;
+  lastModified: number;
+};
+
+export type NativeFileHost = {
+  read: (
+    token: number,
+    start: number,
+    end: number,
+  ) => Uint8Array<ArrayBuffer> | null;
+  retain: (token: number) => void;
+  release: (token: number) => void;
+  store: (bytes: Uint8Array<ArrayBuffer>, type: string) => number;
+  objectURL: (token: number) => string;
+  revoke: (url: string) => void;
+};
+
+type NativeSource = {
+  token: number;
+  start: number;
+  end: number;
+  isWhole: boolean;
+};
+
+const wireForm = Symbol.for("swiftui-svelte.wire");
+
+const objectURLs = new Map<string, BlobShim>();
+
 const contents = new WeakMap<BlobShim, Uint8Array<ArrayBuffer>>();
+
+const sources = new WeakMap<BlobShim, NativeSource>();
+
+const stored = new WeakMap<BlobShim, number>();
+
+const fileHost: { current: NativeFileHost | null } = { current: null };
+
+const released = new FinalizationRegistry<number>((token) => {
+  fileHost.current?.release(token);
+});
+
+export function installFileHost(host: NativeFileHost): void {
+  fileHost.current = host;
+}
+
+function requireHost(): NativeFileHost {
+  const host = fileHost.current;
+  if (host == null)
+    throw new DOMExceptionShim(
+      "This host can't keep files outside JavaScript.",
+      "NotSupportedError",
+    );
+  return host;
+}
+
+function hold(blob: BlobShim, token: number): void {
+  requireHost().retain(token);
+  released.register(blob, token);
+}
+
+function attach(blob: BlobShim, source: NativeSource): void {
+  contents.delete(blob);
+  sources.set(blob, source);
+  hold(blob, source.token);
+}
+
+function relative(index: number, size: number): number {
+  const integer = Math.trunc(index);
+  if (Number.isNaN(integer)) return 0;
+  return integer < 0 ? Math.max(size + integer, 0) : Math.min(integer, size);
+}
+
+function readSource(
+  source: NativeSource,
+  start: number,
+  end: number,
+): Uint8Array<ArrayBuffer> {
+  const bytes = requireHost().read(source.token, start, end);
+  if (bytes == null)
+    throw new DOMExceptionShim(
+      "The file can't be read, because it was removed.",
+      "NotReadableError",
+    );
+  return bytes;
+}
 
 export type BlobPart = BlobShim | Blob | ArrayBuffer | ArrayBufferView | string;
 
@@ -12,8 +100,58 @@ function normalizeType(type = ""): string {
 
 export function blobBytes(blob: BlobShim): Uint8Array<ArrayBuffer> {
   const bytes = contents.get(blob);
-  if (bytes == null) throw new TypeError("Illegal invocation");
-  return bytes;
+  if (bytes != null) return bytes;
+  const source = sources.get(blob);
+  if (source == null) throw new TypeError("Illegal invocation");
+  return readSource(source, source.start, source.end);
+}
+
+function reader(
+  blob: BlobShim,
+): (from: number, to: number) => Uint8Array<ArrayBuffer> {
+  const source = sources.get(blob);
+  if (source != null)
+    return (from, to) =>
+      readSource(source, source.start + from, source.start + to);
+  const bytes = blobBytes(blob);
+  return (from, to) => bytes.slice(from, to);
+}
+
+function blobToken(blob: BlobShim): number {
+  const source = sources.get(blob);
+  if (source?.isWhole === true) return source.token;
+  const known = stored.get(blob);
+  if (known != null) return known;
+  const token = requireHost().store(blobBytes(blob), blob.type);
+  stored.set(blob, token);
+  hold(blob, token);
+  return token;
+}
+
+export function nativeFile(info: NativeFileInfo): FileShim {
+  const file = new FileShim([], info.name, {
+    type: info.type,
+    lastModified: info.lastModified,
+  });
+  attach(file, { token: info.token, start: 0, end: info.size, isWhole: true });
+  return file;
+}
+
+export function createObjectURL(blob: unknown): string {
+  if (!(blob instanceof BlobShim))
+    throw new TypeError("URL.createObjectURL takes a Blob or a File.");
+  const url = requireHost().objectURL(blobToken(blob));
+  objectURLs.set(url, blob);
+  return url;
+}
+
+export function revokeObjectURL(url: string): void {
+  objectURLs.delete(url);
+  fileHost.current?.revoke(url);
+}
+
+export function objectURLBlob(url: string): BlobShim | undefined {
+  return objectURLs.get(url);
 }
 
 export class BlobShim {
@@ -28,9 +166,20 @@ export class BlobShim {
     ) {
       throw new TypeError("The blob parts must be an iterable");
     }
+    this.type = normalizeType(options.type);
+    const list = [...parts];
+    const [first] = list;
+    const native =
+      list.length === 1 && first instanceof BlobShim
+        ? sources.get(first)
+        : undefined;
+    if (native != null) {
+      attach(this, { ...native });
+      return;
+    }
     const chunks: Array<Uint8Array> = [];
     let length = 0;
-    for (const part of parts) {
+    for (const part of list) {
       let chunk: Uint8Array;
       if (part instanceof BlobShim) chunk = blobBytes(part);
       else if (part instanceof ArrayBuffer || ArrayBuffer.isView(part))
@@ -47,17 +196,29 @@ export class BlobShim {
       offset += chunk.length;
     }
     contents.set(this, bytes);
-    this.type = normalizeType(options.type);
   }
 
   get size(): number {
-    return blobBytes(this).length;
+    const source = sources.get(this);
+    return source == null ? blobBytes(this).length : source.end - source.start;
   }
 
   slice(start?: number, end?: number, contentType?: string): BlobShim {
-    const bytes = blobBytes(this);
     const blob = new BlobShim([], { type: contentType });
-    contents.set(blob, bytes.slice(start, end));
+    const source = sources.get(this);
+    if (source == null) {
+      contents.set(blob, blobBytes(this).slice(start, end));
+      return blob;
+    }
+    const size = source.end - source.start;
+    const from = relative(start ?? 0, size);
+    const to = Math.max(from, relative(end ?? size, size));
+    attach(blob, {
+      token: source.token,
+      start: source.start + from,
+      end: source.start + to,
+      isWhole: source.isWhole && from === 0 && to === size,
+    });
     return blob;
   }
 
@@ -74,16 +235,22 @@ export class BlobShim {
   }
 
   stream(): ReadableStream<Uint8Array<ArrayBuffer>> {
-    const bytes = blobBytes(this);
+    const read = reader(this);
+    const size = this.size;
     let offset = 0;
     return byteStream((controller) => {
-      if (offset >= bytes.length) {
+      if (offset >= size) {
         controller.close();
         return;
       }
-      controller.enqueue(bytes.slice(offset, offset + 65_536));
-      offset += 65_536;
+      const end = Math.min(offset + 65_536, size);
+      controller.enqueue(read(offset, end));
+      offset = end;
     });
+  }
+
+  [wireForm](): { $blob: number; type: string; name?: string } {
+    return { $blob: blobToken(this), type: this.type };
   }
 
   get [Symbol.toStringTag](): string {
@@ -104,6 +271,10 @@ export class FileShim extends BlobShim {
     super(parts, options);
     this.name = name;
     this.lastModified = options.lastModified ?? Date.now();
+  }
+
+  override [wireForm](): { $blob: number; type: string; name?: string } {
+    return { ...super[wireForm](), name: this.name };
   }
 
   get [Symbol.toStringTag](): string {

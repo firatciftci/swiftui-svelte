@@ -14,4 +14,5 @@
   data-special={state.values.special}
   data-nested={state.values.nested}
   data-none={state.values.none}
+  data-file={state.values.file}
 />

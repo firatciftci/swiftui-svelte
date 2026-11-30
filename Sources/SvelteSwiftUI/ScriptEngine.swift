@@ -8,12 +8,17 @@ nonisolated enum ScriptArgument: Sendable {
     case json(JSONValue)
     case date(Date)
     case buffers(Array<Data>)
+    case files(Array<NativeFileInfo>)
 
     func bridged(in context: JSContext) -> Any {
         switch self {
         case let .json(value): value.object
         case let .date(date): date
         case let .buffers(buffers): buffers.map { context.bytes($0) }
+        case let .files(files):
+            files.compactMap { file in
+                context.objectForKeyedSubscript("__svelteNativeFile")?.call(withArguments: [file.json.object])
+            }
         }
     }
 }
@@ -259,6 +264,7 @@ actor ScriptEngine {
         for (name, value) in globals { context.globalObject.setValue(value, forProperty: name) }
         installTimers(into: context)
         installStorage(into: context)
+        NativeFiles.shared.install(into: context)
         installHostAPIs(into: context)
     }
 

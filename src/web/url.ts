@@ -1,3 +1,4 @@
+import { createObjectURL, revokeObjectURL } from "./blob.ts";
 import { encodeUTF8, TextDecoderShim } from "./encoding.ts";
 import { isIterable } from "./iterable.ts";
 
@@ -971,6 +972,10 @@ function toUSVString(value: unknown): string {
 }
 
 export class URLShim {
+  static createObjectURL = createObjectURL;
+
+  static revokeObjectURL = revokeObjectURL;
+
   static canParse(
     url: string | URLShim | URL,
     base?: string | URLShim | URL,

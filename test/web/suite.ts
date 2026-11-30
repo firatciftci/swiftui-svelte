@@ -65,6 +65,7 @@ export type Web = {
     ) => void;
     setEnvironment: (changes: Record<string, unknown>) => void;
     globals: { window: unknown; self: unknown; global: unknown };
+    file: (text: string, name: string, type: string) => File;
   };
 };
 
@@ -550,6 +551,75 @@ test("Blob and File store bytes, types, and names", async (web) => {
     read += new web.TextDecoder().decode(result.value);
   equal(read, "héllo world");
 });
+
+hostTest(
+  "files from the host read their bytes lazily and work as blobs",
+  async (web, server) => {
+    ok(web.host, "the host makes files");
+    const file = web.host.file("héllo world", "notes.txt", "Text/Plain");
+    ok(file instanceof web.File, "a host file is a File");
+    ok(file instanceof web.Blob, "a host file is a Blob");
+    equal(file.name, "notes.txt");
+    equal(file.type, "text/plain");
+    equal(file.size, 12);
+    equal(await file.text(), "héllo world");
+    equal(new Uint8Array(await file.arrayBuffer())[0], 0x68);
+    const bytes = await file.bytes();
+    equal(bytes.length, 12);
+    const part = file.slice(7, -1, "text/x");
+    equal(part.size, 4);
+    equal(part.type, "text/x");
+    equal(await part.text(), "worl");
+    equal(await part.slice(1, 3).text(), "or");
+    equal(await file.slice(-5).text(), "world");
+    equal(file.slice(20).size, 0);
+    equal(file.slice(5, 2).size, 0);
+    equal(await new web.Blob([file, "!"]).text(), "héllo world!");
+    equal(await new web.Blob([part]).text(), "worl");
+    const copy = web.structuredClone(file);
+    equal(copy.name, "notes.txt");
+    equal(await copy.text(), "héllo world");
+    const reader = file.stream().getReader();
+    let read = "";
+    for (
+      let result = await reader.read();
+      !result.done;
+      result = await reader.read()
+    )
+      read += new web.TextDecoder().decode(result.value);
+    equal(read, "héllo world");
+    const form = new web.FormData();
+    form.append("upload", file);
+    equal((form.get("upload") as File).name, "notes.txt");
+    const response = await web.fetch(`${server.http}/echo`, {
+      method: "POST",
+      body: file,
+    });
+    const echoed = (await response.json()) as {
+      body: string;
+      headers: Record<string, string>;
+    };
+    equal(echoed.body, "héllo world");
+    equal(echoed.headers["content-type"], "text/plain");
+    const url = web.URL.createObjectURL(file);
+    const other = web.URL.createObjectURL(new web.Blob(["x"]));
+    ok(url.startsWith("blob:"), "an object URL is a blob: URL");
+    ok(url !== other, "each object URL is new");
+    const fetched = await web.fetch(`${url}#part`);
+    equal(fetched.status, 200);
+    equal(fetched.url, url);
+    equal(fetched.headers.get("content-type"), "text/plain");
+    equal(fetched.headers.get("content-length"), String(file.size));
+    equal(await fetched.text(), "héllo world");
+    const fetchedOther = await web.fetch(other);
+    equal(await fetchedOther.text(), "x");
+    await rejects(web.fetch(url, { method: "POST", body: "x" }), "TypeError");
+    web.URL.revokeObjectURL(url);
+    web.URL.revokeObjectURL(other);
+    web.URL.revokeObjectURL("blob:unknown");
+    await rejects(web.fetch(url), "TypeError");
+  },
+);
 
 test("FormData keeps entries and turns blobs into files", async (web) => {
   const form = new web.FormData();

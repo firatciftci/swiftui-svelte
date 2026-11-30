@@ -52,6 +52,22 @@ declare function __nativeAction(
 ): void;
 declare function __nativeStorageLoad(): string;
 declare function __nativeStorageSave(json: string): void;
+declare function __nativeFileRead(
+  token: number,
+  start: number,
+  end: number,
+): Uint8Array<ArrayBuffer> | null;
+declare function __nativeFileRetain(token: number): void;
+declare function __nativeFileRelease(token: number): void;
+declare function __nativeFileStore(
+  bytes: Uint8Array<ArrayBuffer>,
+  type: string,
+): number;
+declare function __nativeObjectURL(token: number): string;
+declare function __nativeRevokeObjectURL(url: string): void;
+declare var __svelteNativeFile: (
+  info: import("./web/blob.ts").NativeFileInfo,
+) => import("./web/blob.ts").FileShim;
 declare function __nativeRandomFill(bytes: Uint8Array<ArrayBuffer>): void;
 declare function __nativeDigest(
   algorithm: string,
