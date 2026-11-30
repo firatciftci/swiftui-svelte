@@ -51,8 +51,10 @@ struct RemoteBundleTests {
                 $0.hasPrefix("HEAD") || $0 == "GET \(path)" || $0 == "GET \(path) conditional"
             }
         }
+        let start = ContinuousClock.now
         try await Task.sleep(for: .seconds(1.2))
-        #expect(polls().count <= 3)
+        let elapsed = ContinuousClock.now - start
+        #expect(polls().count <= Int(elapsed / .milliseconds(500)) + 1, "\(polls().count) polls in \(elapsed)")
         try await eventually { polls().count >= 1 }
         #expect(runtime.generation == generation)
         let expected = path.hasPrefix("/plain/") ? "GET \(path)" : "GET \(path) conditional"
