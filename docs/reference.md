@@ -2070,13 +2070,16 @@ This element has no attributes of its own.
 
 A `Section`: groups rows under an optional `header` and `footer`, in a `formview` or a `list`.
 
-| Attribute    | Type                               | Description                                                                                           |
-| ------------ | ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `ondelete`   | `(indices: Array<number>) => void` | Runs when the user deletes rows, with the positions of the deleted rows among the element's children. |
-| `onmove`     | `(move: RowMove) => void`          | Runs when the user moves a row, with the rows that moved and the position they moved to.              |
-| `header`     | `string`                           | The header shown above the rows. A `header` child can replace it with custom content.                 |
-| `footer`     | `string`                           | The footer shown below the rows. A `footer` child can replace it with custom content.                 |
-| `indexlabel` | `string`                           | A letter for this section in the list's section index, on iOS 26 and later.                           |
+| Attribute          | Type                               | Description                                                                                                                                                                                                                                                           |
+| ------------------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ondelete`         | `(indices: Array<number>) => void` | Runs when the user deletes rows, with the positions of the deleted rows among the element's children.                                                                                                                                                                 |
+| `onmove`           | `(move: RowMove) => void`          | Runs when the user moves a row, with the rows that moved and the position they moved to.                                                                                                                                                                              |
+| `header`           | `string`                           | The header shown above the rows. A `header` child can replace it with custom content.                                                                                                                                                                                 |
+| `footer`           | `string`                           | The footer shown below the rows. A `footer` child can replace it with custom content. Collapsible sections leave it out.                                                                                                                                              |
+| `indexlabel`       | `string`                           | A letter for this section in the list's section index, on iOS 26 and later.                                                                                                                                                                                           |
+| `expanded`         | `boolean`                          | Whether the section shows its rows. Setting `expanded`, `onexpandedchange`, or `bind:expanded` makes the section collapsible, like SwiftUI's `Section(isExpanded:)`. In a `sidebar` list, the user collapses it from its header. A collapsible section has no footer. |
+| `onexpandedchange` | `(expanded: boolean) => void`      | Runs when the user expands or collapses the section, with the new `expanded` value.                                                                                                                                                                                   |
+| `bind:expanded`    | `boolean`                          | Keeps your state in sync with `expanded`, in both directions.                                                                                                                                                                                                         |
 
 ```svelte
 <list rowspacing={8}>
@@ -2235,21 +2238,60 @@ A `DisclosureGroup`: shows its children when the user expands it.
 
 ```svelte
 <script lang="ts">
+  type Item = { name: string; children?: Array<Item> };
+
+  const files: Array<Item> = [
+    {
+      name: "Documents",
+      children: [
+        {
+          name: "Taxes",
+          children: [{ name: "2025.pdf" }, { name: "2026.pdf" }],
+        },
+        { name: "Resume.pages" },
+      ],
+    },
+    { name: "Photos", children: [{ name: "Beach.heic" }] },
+  ];
+  let selected = $state<string | number | null>(null);
+  let recents = $state(true);
   let expanded = $state(false);
   let logging = $state(false);
 </script>
 
-<formview>
-  <disclosuregroup
-    title="Advanced"
-    {expanded}
-    onexpandedchange={(next) => (expanded = next)}
-  >
-    <toggle checked={logging} onchange={(next) => (logging = next)}>
-      Debug logging
-    </toggle>
-  </disclosuregroup>
-</formview>
+{#snippet outline(items: Array<Item>)}
+  {#each items as item (item.name)}
+    {#if item.children == null}
+      <labelview tag={item.name} title={item.name} symbol="doc"></labelview>
+    {:else}
+      <disclosuregroup>
+        <label>
+          <labelview title={item.name} symbol="folder"></labelview>
+        </label>
+        {@render outline(item.children)}
+      </disclosuregroup>
+    {/if}
+  {/each}
+{/snippet}
+
+<list variant="sidebar" bind:selection={selected}>
+  <sectionview header="Recents" bind:expanded={recents}>
+    <labelview tag="Notes.txt" title="Notes.txt" symbol="doc"></labelview>
+  </sectionview>
+  <sectionview header="Files">
+    {@render outline(files)}
+  </sectionview>
+  <sectionview header="Settings">
+    <disclosuregroup title="Advanced" bind:expanded>
+      <toggle bind:checked={logging}>Debug logging</toggle>
+    </disclosuregroup>
+    <txt testid="outline-status" font="footnote" color="secondary"
+      >Selected: {selected ?? "nothing"}, recents {recents
+        ? "shown"
+        : "hidden"}</txt
+    >
+  </sectionview>
+</list>
 ```
 
 ### `groupbox`

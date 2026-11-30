@@ -2392,10 +2392,16 @@ export interface NativeElements {
     RowEdits & {
       /** The header shown above the rows. A `header` child can replace it with custom content. */
       header?: string;
-      /** The footer shown below the rows. A `footer` child can replace it with custom content. */
+      /** The footer shown below the rows. A `footer` child can replace it with custom content. Collapsible sections leave it out. */
       footer?: string;
       /** A letter for this section in the list's section index, on iOS 26 and later. */
       indexlabel?: string;
+      /** Whether the section shows its rows. Setting `expanded`, `onexpandedchange`, or `bind:expanded` makes the section collapsible, like SwiftUI's `Section(isExpanded:)`. In a `sidebar` list, the user collapses it from its header. A collapsible section has no footer. */
+      expanded?: boolean;
+      /** Runs when the user expands or collapses the section, with the new `expanded` value. */
+      onexpandedchange?: (expanded: boolean) => void;
+      /** Keeps your state in sync with `expanded`, in both directions. @bind expandedchange */
+      "bind:expanded"?: boolean;
     };
   /** The background of its parent element, drawn behind the parent at its size. The parent's opacity and transforms apply to it too, but its clip shape, border, and shadow don't. */
   background: {

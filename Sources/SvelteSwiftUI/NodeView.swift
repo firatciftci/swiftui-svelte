@@ -213,17 +213,38 @@ private struct LayoutPriority: ViewModifier {
 
 private struct MultipleElement: View {
     let node: Node
+    @Environment(SvelteRuntime.self) private var runtime
 
     var body: some View {
         if node.name == "sectionview" {
+            sectioned
+                .ifLet(node.attachment("sectionactions")) { section, actions in
+                    section.sectionActions { ForEach(actions.renderedChildren) { ActionButton(node: $0) } }
+                }
+                .modifier(SectionIndexLabel(label: node.attributes["indexlabel"]?.string))
+        } else {
+            Group { Children(node: node) }
+        }
+    }
+
+    @ViewBuilder private var sectioned: some View {
+        if node.attributes["expanded"] != nil || node.listens(to: "expandedchange") {
+            Section(
+                isExpanded: Binding {
+                    node.attributes["expanded"]?.isTrue ?? true
+                } set: { value in
+                    runtime.edit(node, "expanded", to: .bool(value), event: "expandedchange")
+                }
+            ) {
+                Rows(node: node)
+            } header: {
+                header
+            }
+        } else {
             Section {
                 Rows(node: node)
             } header: {
-                if let header = node.attachment("header") {
-                    Children(node: header)
-                } else if let header = node.attributes["header"]?.string {
-                    Text(header)
-                }
+                header
             } footer: {
                 if let footer = node.attachment("footer") {
                     Children(node: footer)
@@ -231,12 +252,14 @@ private struct MultipleElement: View {
                     Text(footer)
                 }
             }
-            .ifLet(node.attachment("sectionactions")) { section, actions in
-                section.sectionActions { ForEach(actions.renderedChildren) { ActionButton(node: $0) } }
-            }
-            .modifier(SectionIndexLabel(label: node.attributes["indexlabel"]?.string))
-        } else {
-            Group { Children(node: node) }
+        }
+    }
+
+    @ViewBuilder private var header: some View {
+        if let header = node.attachment("header") {
+            Children(node: header)
+        } else if let header = node.attributes["header"]?.string {
+            Text(header)
         }
     }
 }
