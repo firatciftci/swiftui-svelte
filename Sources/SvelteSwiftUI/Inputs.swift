@@ -283,6 +283,7 @@ struct ControlledText<Content: View>: View {
     @State private var pending: Task<Void, Never>?
     @State private var isComposing = false
     @State private var sentBeforeChange: String?
+    @State private var written: String?
 
     init(node: Node, submits: SubmitTriggers, @ViewBuilder content: @escaping (Binding<String>) -> Content) {
         self.node = node
@@ -300,18 +301,18 @@ struct ControlledText<Content: View>: View {
                 let isSent = typed == sentBeforeChange
                 sentBeforeChange = nil
                 guard !isSent, typed != node.attributes["value"]?.string else { return }
-                node.setOwnAttribute("value", .string(typed))
+                write(typed)
                 if !isComposing { send(typed) }
             }
-            .onChange(of: node.attributes["value"]?.string) { _, value in
-                guard let value, value != text else { return }
+            .onChange(of: node.attributes["value"]?.string) {
+                guard let value = node.attributes["value"]?.string, value != text, value != written else { return }
                 if runtime.inputs.isStaleEcho(value, of: node.id) {
-                    node.setOwnAttribute("value", .string(text))
+                    write(text)
                     return
                 }
                 pending?.cancel()
                 runtime.inputs.discard(node.id)
-                text = value
+                adopt(value)
             }
             .onDisappear {
                 pending?.cancel()
@@ -326,7 +327,7 @@ struct ControlledText<Content: View>: View {
 
     private func submit() {
         if !isComposing, text != node.attributes["value"]?.string {
-            node.setOwnAttribute("value", .string(text))
+            write(text)
             pending?.cancel()
             runtime.deferInput(node.id, text)
             sentBeforeChange = text
@@ -340,15 +341,25 @@ struct ControlledText<Content: View>: View {
         else { return }
         isComposing = state.isComposing
         guard !state.isComposing else { return }
-        node.setOwnAttribute("value", .string(state.text))
+        write(state.text)
         send(state.text)
+    }
+
+    private func write(_ value: String) {
+        written = value
+        node.setOwnAttribute("value", .string(value))
+    }
+
+    private func adopt(_ value: String) {
+        written = nil
+        text = value
     }
 
     private func send(_ typed: String) {
         pending?.cancel()
         guard let delay = node.attributes["debounce"]?.number, delay > 0 else {
             runtime.sendInput(node.id, typed)
-            settle()
+            settle(typed)
             return
         }
         runtime.deferInput(node.id, typed)
@@ -356,13 +367,14 @@ struct ControlledText<Content: View>: View {
             try? await Task.sleep(for: .milliseconds(delay))
             guard !Task.isCancelled else { return }
             runtime.flushInput(node.id)
-            settle()
+            settle(typed)
         }
     }
 
-    private func settle() {
+    private func settle(_ sent: String) {
         pending = nil
-        if let settled = node.attributes["value"]?.string, settled != text { text = settled }
+        guard text == sent, let settled = node.attributes["value"]?.string, settled != sent else { return }
+        adopt(settled)
     }
 }
 
