@@ -510,6 +510,7 @@ nonisolated final class FetchFlow: Sendable {
         var backlog = 0
         var isHeld = false
         var isSuspended = false
+        var strays = 0
         var waiter: DispatchSemaphore?
 
         var isFull: Bool { isHeld || backlog >= FetchFlow.backlogLimit }
@@ -518,6 +519,7 @@ nonisolated final class FetchFlow: Sendable {
     private static let backlogLimit = 1 << 20
     private static let parkLimit = DispatchTimeInterval.seconds(1)
     private static let parkCap = 8
+    private static let strayLimit = 4 << 20
     private let states = Mutex<[ObjectIdentifier: State]>([:])
     let parked = Atomic(0)
 
@@ -542,7 +544,15 @@ nonisolated final class FetchFlow: Sendable {
     }
 
     func received(_ count: Int, by task: URLSessionTask) {
-        update(task) { $0.backlog += count }
+        update(task) { state in
+            state.backlog += count
+            guard state.isSuspended else { return }
+            state.strays += count
+            guard state.strays >= Self.strayLimit else { return }
+            state.strays = 0
+            task.resume()
+            task.suspend()
+        }
     }
 
     func delivered(_ count: Int, by task: URLSessionTask) {
@@ -556,6 +566,7 @@ nonisolated final class FetchFlow: Sendable {
         let waiter = states.withLock { states -> DispatchSemaphore? in
             guard var state = states[key], state.isFull, !state.isSuspended else { return nil }
             state.isSuspended = true
+            state.strays = 0
             task.suspend()
             state.waiter = isOverCap ? nil : DispatchSemaphore(value: 0)
             states[key] = state
