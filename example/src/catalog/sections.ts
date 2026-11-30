@@ -26,6 +26,7 @@ export const sections: Array<{
     title: "Presentations",
     elements: [
       "sheet",
+      "dismissalconfirmation",
       "fullscreencover",
       "popover",
       "inspector",

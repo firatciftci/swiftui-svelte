@@ -8,7 +8,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 
 - [Navigation](#navigation): [`navstack`](#navstack), [`navlink`](#navlink), [`screen`](#screen), [`navsplitview`](#navsplitview), [`tabview`](#tabview), [`tab`](#tab), [`tabsection`](#tabsection), [`bottomaccessory`](#bottomaccessory), [`sidebarbottombar`](#sidebarbottombar)
 - [Toolbars and search](#toolbars-and-search): [`toolbar`](#toolbar), [`toolbarspacer`](#toolbarspacer), [`searchable`](#searchable)
-- [Presentations](#presentations): [`sheet`](#sheet), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`preview`](#preview), [`dragpreview`](#dragpreview)
+- [Presentations](#presentations): [`sheet`](#sheet), [`dismissalconfirmation`](#dismissalconfirmation), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`preview`](#preview), [`dragpreview`](#dragpreview)
 - [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout)
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
 - [Lists and forms](#lists-and-forms): [`list`](#list), [`editbutton`](#editbutton), [`sectionview`](#sectionview), [`swipeactions`](#swipeactions), [`formview`](#formview), [`labeledcontent`](#labeledcontent), [`disclosuregroup`](#disclosuregroup), [`groupbox`](#groupbox), [`controlgroup`](#controlgroup)
@@ -459,17 +459,19 @@ This element doesn't take modifiers.
 
 A `.sheet` presented from the nearest screen, tab, or presentation for as long as it's rendered.
 
-| Attribute                | Type                                                          | Description                                                                                                                                                                                                                         |
-| ------------------------ | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `detents`                | `Array<Detent>`                                               | The heights the user can drag the presentation to: `medium`, `large`, `{ fraction }` such as `{ fraction: 0.25 }`, or `{ points }` such as `{ points: 300 }`. Defaults to `large`. _iOS-specific._                                  |
-| `dragindicator`          | `BarVisibility`                                               | Shows the drag handle at the top: `visible`, `hidden`, or `automatic`, or a boolean. _iOS-specific._                                                                                                                                |
-| `dismissible`            | `boolean`                                                     | Whether the user can dismiss the presentation by swiping it away. Set it to `false` to keep it open.                                                                                                                                |
-| `backgroundinteraction`  | `boolean \| "automatic" \| "enabled" \| "disabled" \| Detent` | Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height.                                                                         |
-| `cornerradius`           | `number`                                                      | The corner radius of the presentation in points.                                                                                                                                                                                    |
-| `presentationbackground` | `ShapeStyle \| "clear" \| { glass?: "regular" \| "clear"; }`  | The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that). _iOS-specific._                     |
-| `onpresentedchange`      | `(presented: boolean) => void`                                | Runs with `false` when the user dismisses the presentation, so you can update your state.                                                                                                                                           |
-| `bind:presented`         | `boolean`                                                     | Presents the element while the bound value is true, and sets the value to false when the user dismisses it.                                                                                                                         |
-| `navigationtransition`   | `NavigationTransition`                                        | How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition. |
+| Attribute                | Type                                                          | Description                                                                                                                                                                                                                             |
+| ------------------------ | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `detents`                | `Array<Detent>`                                               | The heights the user can drag the presentation to: `medium`, `large`, `{ fraction }` such as `{ fraction: 0.25 }`, or `{ points }` such as `{ points: 300 }`. Defaults to `large`. _iOS-specific._                                      |
+| `dragindicator`          | `BarVisibility`                                               | Shows the drag handle at the top: `visible`, `hidden`, or `automatic`, or a boolean. _iOS-specific._                                                                                                                                    |
+| `dismissible`            | `boolean`                                                     | Whether the user can dismiss the presentation by swiping it away. Set it to `false` to keep it open.                                                                                                                                    |
+| `backgroundinteraction`  | `boolean \| "automatic" \| "enabled" \| "disabled" \| Detent` | Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height.                                                                             |
+| `cornerradius`           | `number`                                                      | The corner radius of the presentation in points.                                                                                                                                                                                        |
+| `contentinteraction`     | `"automatic" \| "resizes" \| "scrolls"`                       | What a swipe on the presentation's scrollable content does when the presentation has more than one detent: `resizes` grows or shrinks the presentation first, and `scrolls` scrolls the content. Defaults to `automatic`.               |
+| `presentationbackground` | `ShapeStyle \| "clear" \| { glass?: "regular" \| "clear"; }`  | The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that). _iOS-specific._                         |
+| `onpresentedchange`      | `(presented: boolean) => void`                                | Runs with `false` when the user dismisses the presentation, so you can update your state.                                                                                                                                               |
+| `bind:presented`         | `boolean`                                                     | Presents the element while the bound value is true, and sets the value to false when the user dismisses it.                                                                                                                             |
+| `sizing`                 | `"automatic" \| "page" \| "form" \| "fitted"`                 | How big the sheet is on iPad and Mac: `page` for roughly the size of a page, `form` for a smaller size that fits a form, `fitted` for the size of its content, or `automatic`. On iPhone, a sheet always fills the width of the screen. |
+| `navigationtransition`   | `NavigationTransition`                                        | How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition.     |
 
 ```svelte
 <script lang="ts">
@@ -489,6 +491,72 @@ A `.sheet` presented from the nearest screen, tab, or presentation for as long a
       <txt color="secondary">Drag it up, or swipe it away.</txt>
       <btn onclick={() => (open = false)}>Done</btn>
     </vstack>
+  </sheet>
+{/if}
+```
+
+### `dismissalconfirmation`
+
+Shows a confirmation before the user swipes away the sheet or popover it's inside, or taps outside it, for as long as it's rendered, so render it only while there are unsaved changes. Its `btn` children are its actions: a `cancel` button keeps the presentation open, and any other button runs its `onclick` and then closes the presentation. Its `txt` children are its message. It works on every supported iOS version, and on macOS it uses `.dismissalConfirmationDialog`.
+
+| Attribute | Type     | Description              |
+| --------- | -------- | ------------------------ |
+| `title`   | `string` | The title of the dialog. |
+
+This element doesn't take modifiers.
+
+```svelte
+<script lang="ts">
+  let open = $state(false);
+  let draft = $state("Buy milk");
+  let outcome = $state("none");
+</script>
+
+<vstack spacing={12}>
+  <btn variant="bordered" onclick={() => (open = true)}>Write a note</btn>
+  <txt testid="draft-outcome" color="secondary">{outcome}</txt>
+</vstack>
+{#if open}
+  <sheet
+    detents={["medium", "large"]}
+    sizing="form"
+    contentinteraction="scrolls"
+    onpresentedchange={() => (open = false)}
+  >
+    <navstack>
+      <screen title="New note">
+        <formview>
+          <sectionview>
+            <textfield
+              testid="draft-field"
+              placeholder="Note"
+              bind:value={draft}
+            />
+            <txt color="secondary"
+              >Swipe the sheet down while the note has text in it.</txt
+            >
+          </sectionview>
+          <sectionview>
+            {#each Array.from({ length: 20 }, (_, index) => index + 1) as line (line)}
+              <txt>Line {line}</txt>
+            {/each}
+          </sectionview>
+        </formview>
+      </screen>
+    </navstack>
+    {#if draft !== ""}
+      <dismissalconfirmation title="Discard this note?">
+        <btn
+          role="destructive"
+          onclick={() => {
+            draft = "";
+            outcome = "discarded";
+          }}>Discard</btn
+        >
+        <btn role="cancel" onclick={() => (outcome = "kept")}>Keep editing</btn>
+        <txt>The note hasn't been saved.</txt>
+      </dismissalconfirmation>
+    {/if}
   </sheet>
 {/if}
 ```
@@ -529,18 +597,19 @@ A `.fullScreenCover` presented for as long as it's rendered.
 
 A `.popover` anchored to the element it's inside, such as a `btn`.
 
-| Attribute                | Type                                                                 | Description                                                                                                                                                                                                     |
-| ------------------------ | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `detents`                | `Array<Detent>`                                                      | The heights the user can drag the presentation to: `medium`, `large`, `{ fraction }` such as `{ fraction: 0.25 }`, or `{ points }` such as `{ points: 300 }`. Defaults to `large`. _iOS-specific._              |
-| `dragindicator`          | `BarVisibility`                                                      | Shows the drag handle at the top: `visible`, `hidden`, or `automatic`, or a boolean. _iOS-specific._                                                                                                            |
-| `dismissible`            | `boolean`                                                            | Whether the user can dismiss the presentation by swiping it away. Set it to `false` to keep it open.                                                                                                            |
-| `backgroundinteraction`  | `boolean \| "automatic" \| "enabled" \| "disabled" \| Detent`        | Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height.                                                     |
-| `cornerradius`           | `number`                                                             | The corner radius of the presentation in points.                                                                                                                                                                |
-| `presentationbackground` | `ShapeStyle \| "clear" \| { glass?: "regular" \| "clear"; }`         | The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that). _iOS-specific._ |
-| `onpresentedchange`      | `(presented: boolean) => void`                                       | Runs with `false` when the user dismisses the presentation, so you can update your state.                                                                                                                       |
-| `bind:presented`         | `boolean`                                                            | Presents the element while the bound value is true, and sets the value to false when the user dismisses it.                                                                                                     |
-| `arrowedge`              | `Edge`                                                               | The edge of the anchor that the arrow points from: `top`, `bottom`, `leading`, or `trailing`.                                                                                                                   |
-| `adaptation`             | `"automatic" \| "none" \| "popover" \| "sheet" \| "fullScreenCover"` | How the popover adapts on iPhone, where it opens as a sheet by default: `automatic`, `none`, `popover`, `sheet`, or `fullScreenCover`. _iOS-specific._                                                          |
+| Attribute                | Type                                                                 | Description                                                                                                                                                                                                               |
+| ------------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `detents`                | `Array<Detent>`                                                      | The heights the user can drag the presentation to: `medium`, `large`, `{ fraction }` such as `{ fraction: 0.25 }`, or `{ points }` such as `{ points: 300 }`. Defaults to `large`. _iOS-specific._                        |
+| `dragindicator`          | `BarVisibility`                                                      | Shows the drag handle at the top: `visible`, `hidden`, or `automatic`, or a boolean. _iOS-specific._                                                                                                                      |
+| `dismissible`            | `boolean`                                                            | Whether the user can dismiss the presentation by swiping it away. Set it to `false` to keep it open.                                                                                                                      |
+| `backgroundinteraction`  | `boolean \| "automatic" \| "enabled" \| "disabled" \| Detent`        | Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height.                                                               |
+| `cornerradius`           | `number`                                                             | The corner radius of the presentation in points.                                                                                                                                                                          |
+| `contentinteraction`     | `"automatic" \| "resizes" \| "scrolls"`                              | What a swipe on the presentation's scrollable content does when the presentation has more than one detent: `resizes` grows or shrinks the presentation first, and `scrolls` scrolls the content. Defaults to `automatic`. |
+| `presentationbackground` | `ShapeStyle \| "clear" \| { glass?: "regular" \| "clear"; }`         | The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that). _iOS-specific._           |
+| `onpresentedchange`      | `(presented: boolean) => void`                                       | Runs with `false` when the user dismisses the presentation, so you can update your state.                                                                                                                                 |
+| `bind:presented`         | `boolean`                                                            | Presents the element while the bound value is true, and sets the value to false when the user dismisses it.                                                                                                               |
+| `arrowedge`              | `Edge`                                                               | The edge of the anchor that the arrow points from: `top`, `bottom`, `leading`, or `trailing`.                                                                                                                             |
+| `adaptation`             | `"automatic" \| "none" \| "popover" \| "sheet" \| "fullScreenCover"` | How the popover adapts on iPhone, where it opens as a sheet by default: `automatic`, `none`, `popover`, `sheet`, or `fullScreenCover`. _iOS-specific._                                                                    |
 
 ```svelte
 <script lang="ts">
@@ -567,17 +636,18 @@ A `.popover` anchored to the element it's inside, such as a `btn`.
 
 An `.inspector` shown as a column beside the content on iPad and as a sheet on iPhone, for as long as it's rendered.
 
-| Attribute                | Type                                                          | Description                                                                                                                                                                                                     |
-| ------------------------ | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `detents`                | `Array<Detent>`                                               | The heights the user can drag the presentation to: `medium`, `large`, `{ fraction }` such as `{ fraction: 0.25 }`, or `{ points }` such as `{ points: 300 }`. Defaults to `large`. _iOS-specific._              |
-| `dragindicator`          | `BarVisibility`                                               | Shows the drag handle at the top: `visible`, `hidden`, or `automatic`, or a boolean. _iOS-specific._                                                                                                            |
-| `dismissible`            | `boolean`                                                     | Whether the user can dismiss the presentation by swiping it away. Set it to `false` to keep it open.                                                                                                            |
-| `backgroundinteraction`  | `boolean \| "automatic" \| "enabled" \| "disabled" \| Detent` | Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height.                                                     |
-| `cornerradius`           | `number`                                                      | The corner radius of the presentation in points.                                                                                                                                                                |
-| `presentationbackground` | `ShapeStyle \| "clear" \| { glass?: "regular" \| "clear"; }`  | The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that). _iOS-specific._ |
-| `onpresentedchange`      | `(presented: boolean) => void`                                | Runs with `false` when the user dismisses the presentation, so you can update your state.                                                                                                                       |
-| `bind:presented`         | `boolean`                                                     | Presents the element while the bound value is true, and sets the value to false when the user dismisses it.                                                                                                     |
-| `columnwidth`            | `ColumnWidth`                                                 | The width of the inspector column on iPad, in points, or `{ min, ideal, max }`.                                                                                                                                 |
+| Attribute                | Type                                                          | Description                                                                                                                                                                                                               |
+| ------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `detents`                | `Array<Detent>`                                               | The heights the user can drag the presentation to: `medium`, `large`, `{ fraction }` such as `{ fraction: 0.25 }`, or `{ points }` such as `{ points: 300 }`. Defaults to `large`. _iOS-specific._                        |
+| `dragindicator`          | `BarVisibility`                                               | Shows the drag handle at the top: `visible`, `hidden`, or `automatic`, or a boolean. _iOS-specific._                                                                                                                      |
+| `dismissible`            | `boolean`                                                     | Whether the user can dismiss the presentation by swiping it away. Set it to `false` to keep it open.                                                                                                                      |
+| `backgroundinteraction`  | `boolean \| "automatic" \| "enabled" \| "disabled" \| Detent` | Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height.                                                               |
+| `cornerradius`           | `number`                                                      | The corner radius of the presentation in points.                                                                                                                                                                          |
+| `contentinteraction`     | `"automatic" \| "resizes" \| "scrolls"`                       | What a swipe on the presentation's scrollable content does when the presentation has more than one detent: `resizes` grows or shrinks the presentation first, and `scrolls` scrolls the content. Defaults to `automatic`. |
+| `presentationbackground` | `ShapeStyle \| "clear" \| { glass?: "regular" \| "clear"; }`  | The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that). _iOS-specific._           |
+| `onpresentedchange`      | `(presented: boolean) => void`                                | Runs with `false` when the user dismisses the presentation, so you can update your state.                                                                                                                                 |
+| `bind:presented`         | `boolean`                                                     | Presents the element while the bound value is true, and sets the value to false when the user dismisses it.                                                                                                               |
+| `columnwidth`            | `ColumnWidth`                                                 | The width of the inspector column on iPad, in points, or `{ min, ideal, max }`.                                                                                                                                           |
 
 ```svelte
 <script lang="ts">
@@ -7038,6 +7108,8 @@ type PresentationOptions = {
     | Detent;
   /** The corner radius of the presentation in points. */
   cornerradius?: number;
+  /** What a swipe on the presentation's scrollable content does when the presentation has more than one detent: `resizes` grows or shrinks the presentation first, and `scrolls` scrolls the content. Defaults to `automatic`. */
+  contentinteraction?: "automatic" | "resizes" | "scrolls";
   /** The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that). @platform ios */
   presentationbackground?:
     | ShapeStyle

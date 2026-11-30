@@ -567,6 +567,29 @@ These elements aren't drawn where they appear. Instead, they attach to the eleme
 - A `sheet`, `fullscreencover`, `alert`, or `inspector` is presented for as long as it's rendered, so you show and hide it with `{#if}` or with `bind:presented`. It can go anywhere in your markup, even inside a list row or a component: swiftui-svelte presents it from the nearest `screen`, `tab`, or presentation around it, or from the root of the app. When the user dismisses it, `onpresentedchange` runs with `false` so you can update your state. An `alert` uses its `txt` children as the message and its `btn` children as the actions. SwiftUI shows one of each kind at a time from the same place, so if two sheets are rendered under one `screen`, the second waits until the first closes, and debug builds print a warning about it. To show a sheet on top of another, put it inside the first one.
 - A `popover` or a `confirmationdialog` points at the element it's in, so put it inside the `btn` that opens it. Both support `bind:presented`. A `confirmationdialog` works like an `alert`, and `titlevisibility="visible"` shows its `title`. On iPhone, a popover opens as a sheet unless you set `adaptation="popover"`. A popover is as wide as its content, so give long text a `width`.
 - Sheets, popovers, and inspectors take `detents`, the heights the user can drag them to: `medium`, `large`, `{ fraction }` for a fraction of the screen, such as `{ fraction: 0.25 }`, or `{ points }` for a height in points, such as `{ points: 300 }`. `dragindicator="visible"` shows the handle, `dismissible={false}` keeps the user from swiping it away, `backgroundinteraction` lets the user keep using the screen behind it (`true`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height), and `cornerradius` rounds its corners. A `fullscreencover` covers the whole screen and never closes with a swipe.
+- A `sheet` also takes `sizing`, its size on iPad and Mac: `page`, `form` for a smaller size that fits a form, or `fitted` for the size of its content. Sheets, popovers, and inspectors take `contentinteraction`: with `scrolls`, a swipe on scrolling content scrolls it, and with `resizes`, the same swipe first moves the sheet between its detents.
+- A `dismissalconfirmation` inside a `sheet` or `popover` shows the user a prompt before they can swipe the sheet away or tap outside it. It stays active as long as it's rendered, so wrap it in an `{#if}` that checks for unsaved changes. Like an `alert`, it uses its `btn` children as the actions and its `txt` children as the message. A button with `role="cancel"` keeps the sheet open, and so does tapping outside the dialog on iOS 26 and later. Any other button runs its `onclick` and then closes the sheet, which runs `onpresentedchange`. It works on every iOS version swiftui-svelte supports. Your own buttons, such as a Cancel button in the toolbar, still close the sheet without asking, so ask there yourself if you need to.
+
+```svelte
+<script lang="ts">
+  let { onclose }: { onclose: () => void } = $props();
+  let draft = $state("");
+</script>
+
+<sheet onpresentedchange={onclose}>
+  <formview>
+    <textfield placeholder="Note" bind:value={draft} />
+  </formview>
+  {#if draft !== ""}
+    <dismissalconfirmation title="Discard this note?">
+      <txt>The note hasn't been saved.</txt>
+      <btn role="destructive">Discard</btn>
+      <btn role="cancel">Keep editing</btn>
+    </dismissalconfirmation>
+  {/if}
+</sheet>
+```
+
 - An `inspector` opens as a column beside the content on iPad and as a sheet on iPhone. Put it inside a `screen`, and set `columnwidth` to a width or to `{ min, ideal, max }`.
 - A `screen` takes options for its bars. `subtitle` shows a line under the title on iOS 26, and `titledisplaymode` is `automatic`, `inline`, or `large`. `backbuttonhidden` hides the back button. `navbarvisibility` and `tabbarvisibility` take `visible`, `hidden`, or `automatic`, and `navbarbackground` fills the navigation bar with a color or a material. `containerbackground` fills the whole screen behind its content, including under the bars, with a color, a gradient such as `mint.gradient`, or a material. Set it on a `navstack` to give every screen in the stack the same background. A `list` or `formview` draws its own background on top, so set `scrollcontentbackground="hidden"` on it to let the container background show through.
 - A `toolbar` inside a `screen` adds its children as toolbar items. Its `placement` picks where they go: `trailing` (the default), `leading`, `principal` (in place of the title), `bottom`, `keyboard`, or the semantic placements `primaryAction`, `secondaryAction` (in the More menu), `confirmationAction`, `cancellationAction`, `destructiveAction`, `navigation`, and `status`. A `toolbar` also works inside any other element, such as a dialog or a section of a page, and attaches to that element. For example, a `toolbar` with `placement="keyboard"` next to a `textfield` in a `vstack` shows its bar above the keyboard while the field has focus. A `menuview` in a toolbar opens as a menu. On iOS 26, a `toolbarspacer` between two toolbars with the same `placement` separates their items, with a fixed gap or with `variant="flexible"` to push them apart. On iOS 26 the floating tab bar covers the bottom bar, so set `tabbarvisibility="hidden"` on a screen that has a bottom toolbar.

@@ -38,6 +38,33 @@ enum Presenting {
         }
     }
 
+    enum Sizing {
+        case automatic, page, form, fitted
+    }
+
+    static func sizing(_ name: String?) -> Sizing? {
+        switch name {
+        case "automatic": .automatic
+        case "page": .page
+        case "form": .form
+        case "fitted": .fitted
+        default: nil
+        }
+    }
+
+    static func contentInteraction(_ name: String?) -> PresentationContentInteraction {
+        switch name {
+        case "resizes": .resizes
+        case "scrolls": .scrolls
+        default: .automatic
+        }
+    }
+
+    static func blocksDismissal(_ attributes: [String: JSONValue], confirming: Bool, canConfirm: Bool) -> Bool {
+        let isDismissible = attributes["dismissible"].map(\.isTrue) ?? true
+        return !isDismissible || (confirming && !canConfirm)
+    }
+
     static func adaptation(_ name: String?) -> PresentationAdaptation? {
         switch name {
         case "automatic": .automatic
@@ -183,16 +210,157 @@ private struct SheetOptions: ViewModifier {
 
     func body(content: Content) -> some View {
         let attributes = node.attributes
+        let confirmation = node.attachment("dismissalconfirmation")
         content
             .presentationDetents(Presenting.detents(attributes))
             .presentationDragIndicator(Bars.visibility(attributes["dragindicator"]) ?? .automatic)
             .presentationBackgroundInteraction(Presenting.backgroundInteraction(attributes["backgroundinteraction"]))
-            .interactiveDismissDisabled(attributes["dismissible"].map { !$0.isTrue } ?? false)
+            .presentationContentInteraction(Presenting.contentInteraction(attributes["contentinteraction"]?.string))
+            .interactiveDismissDisabled(
+                Presenting.blocksDismissal(attributes, confirming: confirmation != nil, canConfirm: DismissalConfirmation.isSystem)
+            )
             .presentationCornerRadius(attributes["cornerradius"]?.number.map { CGFloat($0) })
+            .modifier(SheetSizing(sizing: Presenting.sizing(attributes["sizing"]?.string) ?? .automatic))
             .modifier(PresentationBackdrop(value: attributes["presentationbackground"]))
+            .modifier(DismissalConfirmation(node: confirmation, presentation: node))
             .modifier(ZoomDestination(node: node))
     }
 }
+
+private struct SheetSizing: ViewModifier {
+    let sizing: Presenting.Sizing
+
+    func body(content: Content) -> some View {
+        switch sizing {
+        case .automatic: content.presentationSizing(.automatic)
+        case .page: content.presentationSizing(.page)
+        case .form: content.presentationSizing(.form)
+        case .fitted: content.presentationSizing(.fitted)
+        }
+    }
+}
+
+private struct DismissalConfirmation: ViewModifier {
+    let node: Node?
+    let presentation: Node
+    @Environment(SvelteRuntime.self) private var runtime
+    @State private var isAsking = false
+
+    static var isSystem: Bool {
+        #if os(macOS)
+            true
+        #else
+            false
+        #endif
+    }
+
+    func body(content: Content) -> some View {
+        let title = node?.attributes["title"]?.string ?? ""
+        #if os(macOS)
+            content.dismissalConfirmationDialog(title, shouldPresent: node != nil) {
+                actions(dismissing: false)
+            } message: {
+                message
+            }
+        #else
+            content
+                .background {
+                    if node != nil { DismissAttempts { isAsking = true } }
+                }
+                .confirmationDialog(title, isPresented: $isAsking, titleVisibility: .visible) {
+                    actions(dismissing: true)
+                } message: {
+                    message
+                }
+                .onChange(of: node == nil) { _, isGone in
+                    if isGone { isAsking = false }
+                }
+        #endif
+    }
+
+    @ViewBuilder private func actions(dismissing: Bool) -> some View {
+        if let node {
+            ForEach(node.renderedChildren.filter { $0.name == "btn" }) { button in
+                let role = Inputs.role(button.attributes["role"]?.string)
+                Button(role: role) {
+                    runtime.dispatch(button.id, "click")
+                    if dismissing, role != .cancel { runtime.dispatch(presentation.id, "presentedchange", .bool(false), waits: true) }
+                } label: {
+                    PlainLabel(node: button)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var message: some View {
+        if let node, case let text = Presenting.message(node), !text.isEmpty { Text(text) }
+    }
+}
+
+#if canImport(UIKit)
+    private struct DismissAttempts: UIViewControllerRepresentable {
+        let onAttempt: () -> Void
+
+        func makeUIViewController(context _: Context) -> Watcher { Watcher() }
+
+        func updateUIViewController(_ watcher: Watcher, context _: Context) {
+            watcher.proxy.onAttempt = onAttempt
+            watcher.watch()
+        }
+
+        static func dismantleUIViewController(_ watcher: Watcher, coordinator _: ()) {
+            watcher.stopWatching()
+        }
+
+        final class Watcher: UIViewController {
+            let proxy = DelegateProxy()
+            private weak var watched: UIPresentationController?
+
+            override func viewDidAppear(_ animated: Bool) {
+                super.viewDidAppear(animated)
+                watch()
+            }
+
+            func watch() {
+                var root: UIViewController = self
+                while let parent = root.parent { root = parent }
+                guard root.presentingViewController != nil, let controller = root.presentationController, controller.delegate !== proxy
+                else {
+                    return
+                }
+                proxy.original = controller.delegate
+                watched = controller
+                controller.delegate = proxy
+            }
+
+            func stopWatching() {
+                if let watched, watched.delegate === proxy {
+                    watched.delegate = proxy.original as? any UIAdaptivePresentationControllerDelegate
+                }
+            }
+        }
+    }
+
+    private nonisolated final class DelegateProxy: NSObject {
+        weak var original: AnyObject?
+        var onAttempt: () -> Void = {}
+
+        override func responds(to selector: Selector?) -> Bool {
+            super.responds(to: selector) || original?.responds(to: selector) == true
+        }
+
+        override func forwardingTarget(for _: Selector?) -> Any? {
+            original
+        }
+    }
+
+    extension DelegateProxy: @MainActor UIAdaptivePresentationControllerDelegate {
+        func presentationControllerDidAttemptToDismiss(_ controller: UIPresentationController) {
+            onAttempt()
+            (original as? any UIAdaptivePresentationControllerDelegate)?.presentationControllerDidAttemptToDismiss?(controller)
+        }
+    }
+#endif
 
 private struct PresentationBackdrop: ViewModifier {
     let value: JSONValue?

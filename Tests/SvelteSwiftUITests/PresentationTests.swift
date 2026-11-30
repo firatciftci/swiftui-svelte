@@ -38,6 +38,25 @@ struct PresentationTests {
         #expect(describe(.string("medium")) != describe(.string("large")))
     }
 
+    @Test func readsContentInteractionAndSizing() {
+        #expect(Presenting.contentInteraction("scrolls") == .scrolls)
+        #expect(Presenting.contentInteraction("resizes") == .resizes)
+        #expect(Presenting.contentInteraction("automatic") == .automatic)
+        #expect(Presenting.contentInteraction(nil) == .automatic)
+        #expect(Presenting.sizing("form") == .form)
+        #expect(Presenting.sizing("page") == .page)
+        #expect(Presenting.sizing("fitted") == .fitted)
+        #expect(Presenting.sizing("bogus") == nil)
+        #expect(Presenting.sizing(nil) == nil)
+    }
+
+    @Test func blocksSwipingAwayWhenItCantConfirm() {
+        #expect(!Presenting.blocksDismissal([:], confirming: false, canConfirm: false))
+        #expect(Presenting.blocksDismissal(["dismissible": .bool(false)], confirming: false, canConfirm: true))
+        #expect(!Presenting.blocksDismissal(["dismissible": .bool(true)], confirming: true, canConfirm: true))
+        #expect(Presenting.blocksDismissal([:], confirming: true, canConfirm: false))
+    }
+
     @Test func readsAdaptationsAndEdges() {
         for name in ["automatic", "none", "popover", "sheet", "fullScreenCover"] {
             #expect(Presenting.adaptation(name) != nil)

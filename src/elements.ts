@@ -782,6 +782,8 @@ type PresentationOptions = {
     | Detent;
   /** The corner radius of the presentation in points. */
   cornerradius?: number;
+  /** What a swipe on the presentation's scrollable content does when the presentation has more than one detent: `resizes` grows or shrinks the presentation first, and `scrolls` scrolls the content. Defaults to `automatic`. */
+  contentinteraction?: "automatic" | "resizes" | "scrolls";
   /** The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that). @platform ios */
   presentationbackground?:
     | ShapeStyle
@@ -1537,6 +1539,8 @@ export interface NativeElements {
   /** A `.sheet` presented from the nearest screen, tab, or presentation for as long as it's rendered. */
   sheet: Modifiers &
     PresentationOptions & {
+      /** How big the sheet is on iPad and Mac: `page` for roughly the size of a page, `form` for a smaller size that fits a form, `fitted` for the size of its content, or `automatic`. On iPhone, a sheet always fills the width of the screen. */
+      sizing?: "automatic" | "page" | "form" | "fitted";
       /** How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition. */
       navigationtransition?: NavigationTransition;
     };
@@ -1580,6 +1584,11 @@ export interface NativeElements {
     onpresentedchange?: (presented: boolean) => void;
     /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
     "bind:presented"?: boolean;
+  };
+  /** Shows a confirmation before the user swipes away the sheet or popover it's inside, or taps outside it, for as long as it's rendered, so render it only while there are unsaved changes. Its `btn` children are its actions: a `cancel` button keeps the presentation open, and any other button runs its `onclick` and then closes the presentation. Its `txt` children are its message. It works on every supported iOS version, and on macOS it uses `.dismissalConfirmationDialog`. */
+  dismissalconfirmation: {
+    /** The title of the dialog. */
+    title: string;
   };
   /** A `.confirmationDialog` anchored to the element it's inside, with `btn` children as its actions. */
   confirmationdialog: {

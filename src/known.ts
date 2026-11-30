@@ -194,6 +194,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   ],
   sheet: [
     "backgroundinteraction",
+    "contentinteraction",
     "cornerradius",
     "detents",
     "dismissible",
@@ -201,6 +202,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "navigationtransition",
     "onpresentedchange",
     "presentationbackground",
+    "sizing",
   ],
   fullscreencover: [
     "dismissible",
@@ -212,6 +214,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "adaptation",
     "arrowedge",
     "backgroundinteraction",
+    "contentinteraction",
     "cornerradius",
     "detents",
     "dismissible",
@@ -222,6 +225,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   inspector: [
     "backgroundinteraction",
     "columnwidth",
+    "contentinteraction",
     "cornerradius",
     "detents",
     "dismissible",
@@ -230,6 +234,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "presentationbackground",
   ],
   alert: ["onpresentedchange", "title"],
+  dismissalconfirmation: ["title"],
   confirmationdialog: ["onpresentedchange", "title", "titlevisibility"],
   photospicker: [
     "encoding",
@@ -568,6 +573,7 @@ export const elementNames: ReadonlySet<string> = new Set([
   "popover",
   "inspector",
   "alert",
+  "dismissalconfirmation",
   "confirmationdialog",
   "photospicker",
   "fileimporter",
@@ -909,6 +915,8 @@ export const elementValues: Readonly<
       "automatic",
       "enabled",
     ],
+    contentinteraction: ["automatic", "resizes", "scrolls"],
+    sizing: ["automatic", "page", "form", "fitted"],
   },
   popover: {
     detents: ["medium", "large"],
@@ -920,6 +928,7 @@ export const elementValues: Readonly<
       "automatic",
       "enabled",
     ],
+    contentinteraction: ["automatic", "resizes", "scrolls"],
     arrowedge: ["top", "bottom", "leading", "trailing"],
     adaptation: ["none", "automatic", "popover", "sheet", "fullScreenCover"],
   },
@@ -933,6 +942,7 @@ export const elementValues: Readonly<
       "automatic",
       "enabled",
     ],
+    contentinteraction: ["automatic", "resizes", "scrolls"],
   },
   confirmationdialog: { titlevisibility: ["hidden", "automatic", "visible"] },
   photospicker: {
