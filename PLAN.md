@@ -1,4 +1,4 @@
-# swiftui-svelte 1.0 plan
+# Svelte Native 1.0 plan
 
 The working checklist for 1.0.0. An item is checked only when it is implemented, covered by tests, documented, and verified in the simulator if it has UI. Milestones are roughly in dependency order, and later ones depend on the earlier ones.
 
@@ -74,10 +74,10 @@ Items marked _(maintainer)_ need the maintainer to do them: an iPhone connected 
 
 ## M3. Svelte integration and ergonomics
 
-- [x] Bindable components in `swiftui-svelte/components` (`TextField`, `Toggle`, `Picker`, `Slider`, `Stepper`, `DatePicker`, `TabView`, `Sheet`, and others), so `bind:value`, `bind:checked`, `bind:selection`, and `bind:presented` work
+- [x] Bindable components in `@sveltenative/swiftui/components` (`TextField`, `Toggle`, `Picker`, `Slider`, `Stepper`, `DatePicker`, `TabView`, `Sheet`, and others), so `bind:value`, `bind:checked`, `bind:selection`, and `bind:presented` work
 - [x] Transitions: `transition`, `in`, and `out` attributes map to SwiftUI transitions (`opacity`, `scale`, `slide`, `move`, `push`, and combinations), with `animation` options (`spring`, `easeInOut`, duration, and bounce)
 - [x] Per-update animation: a `withAnimation(fn, options)` helper that animates the next commit
-- [x] A reactive environment module, `swiftui-svelte/env`, with the color scheme, Dynamic Type size, locale, layout direction, size class, scene phase, safe area insets, reduce motion, and keyboard height
+- [x] A reactive environment module, `@sveltenative/swiftui/env`, with the color scheme, Dynamic Type size, locale, layout direction, size class, scene phase, safe area insets, reduce motion, and keyboard height
 - [x] App lifecycle events: active, inactive, background, memory warning, and open URL
 - [x] Focus management: a `focused` attribute, plus `focus()` and `blur()` methods through a ref helper
 - [x] Element refs: Svelte rejects `bind:this` in custom renderer components, so `ref()` attachments provide `focus`, `blur`, `scrollIntoView`, `scrollTo`, and `measure`
@@ -183,8 +183,8 @@ Every element is typed in `elements.ts`, rendered in Swift, shown in the example
 
 ## M7. Developer experience
 
-- [x] An app template, created with `npx swiftui-svelte create`: Vite, Svelte, TypeScript, and an Xcode project with the Swift package and a build phase that bundles the JS for release builds
-- [ ] Publish a `create-swiftui-svelte` package, so `npm create swiftui-svelte` runs the same template _(maintainer)_
+- [x] An app template, created with `npx sveltenative create`: Vite, Svelte, TypeScript, and an Xcode project with the Swift package and a build phase that bundles the JS for release builds
+- [ ] Publish a `@sveltenative/create` package, so `npm create @sveltenative` runs the same template _(maintainer)_
 - [ ] Loading the bundle from the Vite dev server on a physical device over the local network, with live reload _(maintainer)_
 - [x] Vite plugin: production minification, source maps, dev server integration, and clear errors
 - [x] `svelte-check` and ESLint config presets for apps

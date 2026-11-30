@@ -28,7 +28,7 @@ SvelteView(source: bundle, modules: [weather])
 In JavaScript, each function becomes an async function:
 
 ```ts
-import { isNativeError, nativeModule } from "swiftui-svelte/native";
+import { isNativeError, nativeModule } from "@sveltenative/swiftui/native";
 
 const weather = nativeModule("weather");
 try {
@@ -43,11 +43,11 @@ A function takes any number of arguments. Trailing optional arguments can be lef
 
 ### Types from your Swift code
 
-You don't write TypeScript for your modules. The plugin reads the Swift files in your Xcode project and writes `.swiftui-svelte/types/native.d.ts`, which types each module's functions, events, and errors, and the `Codable` structs and enums they use. It does this each time the app builds, when you save a Swift file while the dev server runs, and when `swiftui-svelte sync` runs. The template's `npm run check` runs `swiftui-svelte sync` first, so if you change a Swift function and forget to update the Svelte code that calls it, the check fails.
+You don't write TypeScript for your modules. The plugin reads the Swift files in your Xcode project and writes `.sveltenative/types/native.d.ts`, which types each module's functions, events, and errors, and the `Codable` structs and enums they use. It does this each time the app builds, when you save a Swift file while the dev server runs, and when `sveltenative sync` runs. The template's `npm run check` runs `sveltenative sync` first, so if you change a Swift function and forget to update the Svelte code that calls it, the check fails.
 
 The plugin looks for Swift files in the nearest folder above `outFile` that holds an `.xcodeproj` or a `project.yml`. To read other folders, pass them to the plugin as `swiftui({ outFile, swift: ["ios", "Packages/Camera"] })`.
 
-For the plugin to read a function's types, write them in the closure, as in `{ (city: String) -> Forecast in … }`. A closure without its types gets `() => Promise<unknown>`, and the plugin prints a warning that names the file and line. The `Codable` types it can read are in `NativeTypes`, so `import type { NativeTypes } from "swiftui-svelte/native"` gives you `NativeTypes.Forecast`. The plugin follows `CodingKeys`, and it types `String` and `Int` raw-value enums as unions of their values. A property whose type it can't find, or one with a type that has no JSON form, such as a tuple, becomes `unknown` with a warning.
+For the plugin to read a function's types, write them in the closure, as in `{ (city: String) -> Forecast in … }`. A closure without its types gets `() => Promise<unknown>`, and the plugin prints a warning that names the file and line. The `Codable` types it can read are in `NativeTypes`, so `import type { NativeTypes } from "@sveltenative/swiftui/native"` gives you `NativeTypes.Forecast`. The plugin follows `CodingKeys`, and it types `String` and `Int` raw-value enums as unions of their values. A property whose type it can't find, or one with a type that has no JSON form, such as a tuple, becomes `unknown` with a warning.
 
 ### Values that cross the bridge
 
@@ -137,7 +137,7 @@ The built-in `files` and `secureStorage` modules work this way.
 
 ## Built-in modules
 
-`swiftui-svelte/native` also exports modules that most apps need:
+`@sveltenative/swiftui/native` also exports modules that most apps need:
 
 | Export          | What it does                                                                                                                                                                                                                                                                                                                   |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -179,7 +179,7 @@ Each time an attribute changes, the library decodes the element's attributes int
 
 To let Svelte bind an attribute, send an event named after it with `change` on the end, carrying the new value. `bind:selection` then sets `selection` and updates the app's state each time the component sends `selectionchange`, and the generated type adds `bind:selection` when the component declares both. `element.listens(to:)` tells whether the app handles an event, so the component can skip work that nobody needs, such as a gesture.
 
-You don't write TypeScript for the element. The plugin reads the same `NativeComponent` declaration that it reads for [modules](#types-from-your-swift-code), and adds the element to `NativeElements` in `.swiftui-svelte/types/native.d.ts`. Its attributes come from the struct, with `CodingKeys` followed, and its `on<event>` handlers come from `events`. An event without `of:` gets a handler with no argument. If you rename `marker` in Swift, `npm run check` fails where Svelte still passes `marker`.
+You don't write TypeScript for the element. The plugin reads the same `NativeComponent` declaration that it reads for [modules](#types-from-your-swift-code), and adds the element to `NativeElements` in `.sveltenative/types/native.d.ts`. Its attributes come from the struct, with `CodingKeys` followed, and its `on<event>` handlers come from `events`. An event without `of:` gets a handler with no argument. If you rename `marker` in Swift, `npm run check` fails where Svelte still passes `marker`.
 
 The element owns the names in its struct and its events, so the library drops them from its modifier chain for this element. A struct with a `color` property gets the `color` attribute, which doesn't go to the `foregroundStyle` modifier, and a `hover` event goes to your `onhover` handler and not to the library's pointer handler. Every other attribute and event still works as usual. The generated element type also removes the matching built-in modifiers.
 
@@ -194,9 +194,9 @@ let probe = NativeComponent("probe", attributes: ["color"], events: [Event("hove
 This kind of component reads attributes with `string`, `number`, `bool`, `value`, and `decode(_:_:)`. Each one returns `nil` when the attribute is missing or isn't of that type, and `value` returns the attribute as a `JSONValue`. The plugin can't type this kind of element, so type it yourself with the `NativeElement` helper, which removes the matching built-in modifiers from its type:
 
 ```ts
-import type { NativeElement } from "swiftui-svelte/elements";
+import type { NativeElement } from "@sveltenative/swiftui/elements";
 
-declare module "swiftui-svelte/elements" {
+declare module "@sveltenative/swiftui/elements" {
   interface NativeElements {
     probe: NativeElement<{ color: string }, { hover: { phase: string } }>;
   }

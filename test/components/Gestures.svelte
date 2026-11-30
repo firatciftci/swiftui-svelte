@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { DragValue } from "swiftui-svelte";
+  import type { DragValue } from "@sveltenative/swiftui";
 
   let taps = $state(0);
   let drag = $state<DragValue | null>(null);

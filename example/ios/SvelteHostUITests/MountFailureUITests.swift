@@ -8,7 +8,7 @@ extension SvelteHostUITests {
         XCTAssertTrue(app.staticTexts["The app didn't start"].exists)
         let description = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'within two seconds'")).firstMatch
         XCTAssertTrue(description.exists)
-        XCTAssertTrue(description.label.contains("doesn't say which swiftui-svelte release built it"))
+        XCTAssertTrue(description.label.contains("doesn't say which @sveltenative/swiftui release built it"))
     }
 
     func testShowsABundleThatThrowsWhileMounting() throws {

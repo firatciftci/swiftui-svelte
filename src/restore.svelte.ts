@@ -1,6 +1,6 @@
 import { SvelteMap } from "svelte/reactivity";
 
-const prefix = "swiftui-svelte.restorable.";
+const prefix = "sveltenative.restorable.";
 const restored = new SvelteMap<string, { value: unknown }>();
 
 function isCompatible(value: unknown, initial: unknown): boolean {

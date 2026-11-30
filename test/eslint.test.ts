@@ -1,13 +1,13 @@
 import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
-import { swiftuiSvelte } from "swiftui-svelte/eslint";
+import { svelteNative } from "@sveltenative/swiftui/eslint";
 
 describe("the ESLint preset", () => {
   it("flags browser globals that a native app doesn't have", async () => {
     const eslint = new ESLint({
       overrideConfigFile: true,
       overrideConfig: [
-        ...swiftuiSvelte,
+        ...svelteNative,
         {
           languageOptions: {
             globals: { document: "readonly", fetch: "readonly" },
@@ -25,7 +25,7 @@ describe("the ESLint preset", () => {
       {
         line: 1,
         message:
-          "Unexpected use of 'document'. There's no DOM in a swiftui-svelte app. Use ref() for element refs.",
+          "Unexpected use of 'document'. There's no DOM in a Svelte Native app. Use ref() for element refs.",
       },
     ]);
   });
@@ -34,7 +34,7 @@ describe("the ESLint preset", () => {
     const eslint = new ESLint({
       overrideConfigFile: true,
       overrideConfig: [
-        ...swiftuiSvelte,
+        ...svelteNative,
         {
           languageOptions: {
             globals: { window: "readonly", navigator: "readonly" },
@@ -66,57 +66,57 @@ describe("the ESLint preset", () => {
       {
         line: 1,
         message:
-          "'window.document' is restricted from being used. There's no DOM in a swiftui-svelte app. Use ref() for element refs.",
+          "'window.document' is restricted from being used. There's no DOM in a Svelte Native app. Use ref() for element refs.",
       },
       {
         line: 2,
         message:
-          "'globalThis.location' is restricted from being used. Use links.open from swiftui-svelte/native to open a URL, and onOpenURL from swiftui-svelte/app to handle one.",
+          "'globalThis.location' is restricted from being used. Use links.open from @sveltenative/swiftui/native to open a URL, and onOpenURL from @sveltenative/swiftui/app to handle one.",
       },
       {
         line: 3,
         message:
-          "'window.innerWidth' is restricted from being used. Use env.viewportWidth and env.viewportHeight from swiftui-svelte/env instead.",
+          "'window.innerWidth' is restricted from being used. Use env.viewportWidth and env.viewportHeight from @sveltenative/swiftui/env instead.",
       },
       {
         line: 4,
         message:
-          "'innerHTML' is restricted from being used. There's no DOM in a swiftui-svelte app. Use <txt markdown> for formatted text.",
+          "'innerHTML' is restricted from being used. There's no DOM in a Svelte Native app. Use <txt markdown> for formatted text.",
       },
       {
         line: 5,
         message:
-          "There's no CSS in a swiftui-svelte app. Set modifier attributes on the element, such as background or padding, instead.",
+          "There's no CSS in a Svelte Native app. Set modifier attributes on the element, such as background or padding, instead.",
       },
       {
         line: 6,
         message:
-          "There's no CSS in a swiftui-svelte app. Set modifier attributes on the element, such as background or padding, instead.",
+          "There's no CSS in a Svelte Native app. Set modifier attributes on the element, such as background or padding, instead.",
       },
       {
         line: 7,
         message:
-          "Use env.viewportWidth and env.viewportHeight from swiftui-svelte/env instead.",
+          "Use env.viewportWidth and env.viewportHeight from @sveltenative/swiftui/env instead.",
       },
       {
         line: 8,
         message:
-          "There are no DOM events in a swiftui-svelte app. Use handlers on elements, or the listeners in swiftui-svelte/app, instead.",
+          "There are no DOM events in a Svelte Native app. Use handlers on elements, or the listeners in @sveltenative/swiftui/app, instead.",
       },
       {
         line: 9,
         message:
-          "'navigator.clipboard' is restricted from being used. Use clipboard from swiftui-svelte/native instead.",
+          "'navigator.clipboard' is restricted from being used. Use clipboard from @sveltenative/swiftui/native instead.",
       },
       {
         line: 10,
         message:
-          "'navigator.geolocation' is restricted from being used. There's no location API built in. Call Core Location from a native module, made with nativeModule() from swiftui-svelte/native.",
+          "'navigator.geolocation' is restricted from being used. There's no location API built in. Call Core Location from a native module, made with nativeModule() from @sveltenative/swiftui/native.",
       },
       {
         line: 11,
         message:
-          "'window.open' is restricted from being used. Use links.open from swiftui-svelte/native to open a URL.",
+          "'window.open' is restricted from being used. Use links.open from @sveltenative/swiftui/native to open a URL.",
       },
     ]);
   });

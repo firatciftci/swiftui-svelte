@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { TapValue } from "swiftui-svelte";
-  import { withAnimation } from "swiftui-svelte";
+  import type { TapValue } from "@sveltenative/swiftui";
+  import { withAnimation } from "@sveltenative/swiftui";
 
   const units = ["character", "word", "line"] as const;
 

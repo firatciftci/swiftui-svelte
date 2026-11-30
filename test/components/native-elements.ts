@@ -1,6 +1,6 @@
-import type { NativeElement } from "swiftui-svelte/elements";
+import type { NativeElement } from "@sveltenative/swiftui/elements";
 
-declare module "swiftui-svelte/elements" {
+declare module "@sveltenative/swiftui/elements" {
   interface NativeElements {
     weathermap: NativeElement<
       { latitude: number; longitude: number },

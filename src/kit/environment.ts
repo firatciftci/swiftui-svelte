@@ -1,7 +1,7 @@
-declare const __SWIFTUI_SVELTE_DEV__: boolean | undefined;
-declare const __SWIFTUI_SVELTE_VERSION__: string | undefined;
+declare const __SVELTENATIVE_DEV__: boolean | undefined;
+declare const __SVELTENATIVE_VERSION__: string | undefined;
 
 export const browser = true;
-export const dev = __SWIFTUI_SVELTE_DEV__ === true;
+export const dev = __SVELTENATIVE_DEV__ === true;
 export const building = false;
-export const version = __SWIFTUI_SVELTE_VERSION__ ?? "0";
+export const version = __SVELTENATIVE_VERSION__ ?? "0";

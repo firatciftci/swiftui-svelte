@@ -23,7 +23,7 @@ export default defineConfig({
       strategy: ["preferredLanguage", "baseLocale"],
     }),
     {
-      name: "swiftui-svelte-declarations",
+      name: "sveltenative-declarations",
       enforce: "pre",
       transform: (code, id) =>
         id.endsWith(".svelte")
@@ -40,7 +40,7 @@ export default defineConfig({
     }),
     { name: "svelte-fixes", transform: (code, id) => fixSvelte(code, id) },
     {
-      name: "swiftui-svelte-routes",
+      name: "sveltenative-routes",
       resolveId: (id) =>
         id === routesModuleId ? `\0${routesModuleId}` : undefined,
       load: (id) =>
@@ -50,11 +50,11 @@ export default defineConfig({
     },
   ],
   define: {
-    __SWIFTUI_SVELTE_DEV__: "true",
-    __SWIFTUI_SVELTE_VERSION__: JSON.stringify("test"),
+    __SVELTENATIVE_DEV__: "true",
+    __SVELTENATIVE_VERSION__: JSON.stringify("test"),
   },
   resolve: {
-    alias: [...appAliases, { find: "swiftui-svelte", replacement: src }],
+    alias: [...appAliases, { find: "@sveltenative/swiftui", replacement: src }],
     conditions: ["svelte-custom-renderer", "browser"],
   },
   test: {

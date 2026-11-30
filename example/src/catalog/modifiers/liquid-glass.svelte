@@ -10,7 +10,7 @@
     height={160}
     clipped
     backgroundextensioneffect
-    label="swiftui-svelte logo"
+    label="Svelte Native logo"
   />
   <zstack
     padding={32}

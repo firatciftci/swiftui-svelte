@@ -17,10 +17,10 @@ import { gzipSync } from "node:zlib";
 import { compile, VERSION } from "svelte/compiler";
 import { build, createServer } from "vite";
 import { describe, expect, it } from "vitest";
-import { annotate } from "swiftui-svelte/locations";
-import { networkHost } from "swiftui-svelte/native-environment";
-import { fixSvelte } from "swiftui-svelte/svelte-fixes";
-import { swiftui } from "swiftui-svelte/vite";
+import { annotate } from "@sveltenative/swiftui/locations";
+import { networkHost } from "@sveltenative/swiftui/native-environment";
+import { fixSvelte } from "@sveltenative/swiftui/svelte-fixes";
+import { swiftui } from "@sveltenative/swiftui/vite";
 import type { State } from "../src/tailwind/runtime.ts";
 import { buildClassTable } from "../src/tailwind/build.ts";
 import {
@@ -65,7 +65,9 @@ async function bundle(
     ],
     build: { write: false },
     resolve: {
-      alias: { "swiftui-svelte": path.resolve(import.meta.dirname, "../src") },
+      alias: {
+        "@sveltenative/swiftui": path.resolve(import.meta.dirname, "../src"),
+      },
     },
   });
   const outputs = Array.isArray(result) ? result : [result];
@@ -220,7 +222,9 @@ describe("the Vite plugin", () => {
     const inject = (code: string): unknown =>
       Reflect.apply(transform, {}, [code, "/app/src/main.ts"]);
     expect(
-      inject('import { mountApp } from "swiftui-svelte";\nmountApp(App);\n'),
+      inject(
+        'import { mountApp } from "@sveltenative/swiftui";\nmountApp(App);\n',
+      ),
     ).not.toBeNull();
     expect(
       inject(
@@ -274,7 +278,7 @@ describe("the Vite plugin", () => {
 
   it("stops the build when Svelte's each block no longer matches the fix", () => {
     const each = "/node_modules/svelte/src/internal/client/dom/blocks/each.js";
-    const message = `swiftui(): swiftui-svelte patches Svelte's keyed each block so that reversing a long list doesn't slow down, but Svelte ${VERSION} changed that code and the patch no longer applies. Install a Svelte version that this version of swiftui-svelte supports, or update swiftui-svelte.`;
+    const message = `swiftui(): Svelte Native patches Svelte's keyed each block so that reversing a long list doesn't slow down, but Svelte ${VERSION} changed that code and the patch no longer applies. Install a Svelte version that this version of Svelte Native supports, or update sveltenative.`;
     expect(() => fixSvelte("export {};", each)).toThrow(message);
     expect(() => fixSvelte("(seen ??= new Set()).add(current);", each)).toThrow(
       message,
@@ -291,7 +295,7 @@ describe("the Vite plugin", () => {
   }, 60_000);
 
   it("builds in watch mode and serves the bundle when hot replacement is off", async () => {
-    const outDir = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-"));
+    const outDir = mkdtempSync(path.join(tmpdir(), "sveltenative-"));
     const server = await createServer({
       configFile: false,
       logLevel: "silent",
@@ -301,7 +305,7 @@ describe("the Vite plugin", () => {
       ],
       resolve: {
         alias: {
-          "swiftui-svelte": path.resolve(import.meta.dirname, "../src"),
+          "@sveltenative/swiftui": path.resolve(import.meta.dirname, "../src"),
         },
       },
       server: { port: 0, hmr: false },
@@ -334,10 +338,10 @@ describe("the Vite plugin", () => {
 
   it("hands the watcher only the paths outside the project, each once", async () => {
     const root = realpathSync(
-      mkdtempSync(path.join(tmpdir(), "swiftui-svelte-watch-")),
+      mkdtempSync(path.join(tmpdir(), "sveltenative-watch-")),
     );
     const outside = realpathSync(
-      mkdtempSync(path.join(tmpdir(), "swiftui-svelte-swift-")),
+      mkdtempSync(path.join(tmpdir(), "sveltenative-swift-")),
     );
     mkdirSync(path.join(root, "src", "routes"), { recursive: true });
     writeFileSync(path.join(root, "src", "app.css"), "");
@@ -373,8 +377,8 @@ describe("the Vite plugin", () => {
     });
     try {
       const { pluginContainer } = server.environments.client;
-      await pluginContainer.load("\0virtual:swiftui-svelte/tailwind");
-      await pluginContainer.load("\0virtual:swiftui-svelte/tailwind");
+      await pluginContainer.load("\0virtual:sveltenative/tailwind");
+      await pluginContainer.load("\0virtual:sveltenative/tailwind");
       expect(added).toEqual([outside]);
     } finally {
       await server.close();
@@ -391,7 +395,9 @@ async function serveOn(outDir: string, host: string, isHot = false) {
       swiftui({ entry: "test/size/main.ts", outFile: `${outDir}/app.js` }),
     ],
     resolve: {
-      alias: { "swiftui-svelte": path.resolve(import.meta.dirname, "../src") },
+      alias: {
+        "@sveltenative/swiftui": path.resolve(import.meta.dirname, "../src"),
+      },
     },
     server: { host, port: 0, hmr: isHot },
   });
@@ -404,7 +410,7 @@ describe("the dev server listing", () => {
     const lan = Object.values(networkInterfaces())
       .flat()
       .find((address) => address?.family === "IPv4" && !address.internal);
-    const outDir = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-"));
+    const outDir = mkdtempSync(path.join(tmpdir(), "sveltenative-"));
     const listing = path.join(outDir, "dev-server.json");
     writeFileSync(listing, '{"url":"http://10.0.0.9:5173/app.js"}\n');
     const local = await serveOn(outDir, "127.0.0.1");
@@ -462,7 +468,7 @@ describe("the source map", () => {
 
 describe("a production build", () => {
   it("removes a dev server listing beside the bundle, and the dev server's own build keeps it", async () => {
-    const outDir = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-"));
+    const outDir = mkdtempSync(path.join(tmpdir(), "sveltenative-"));
     const listing = path.join(outDir, "dev-server.json");
     writeFileSync(listing, '{"url":"http://10.0.0.9:5173/app.js"}\n');
     await build({
@@ -475,7 +481,7 @@ describe("a production build", () => {
       build: { write: false },
       resolve: {
         alias: {
-          "swiftui-svelte": path.resolve(import.meta.dirname, "../src"),
+          "@sveltenative/swiftui": path.resolve(import.meta.dirname, "../src"),
         },
       },
     });
@@ -499,7 +505,7 @@ describe("a production build", () => {
 });
 
 describe("tailwind class table", () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-tailwind-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-tailwind-"));
   writeFileSync(
     path.join(dir, "app.css"),
     '@import "tailwindcss";\n@custom-variant dark (&:where(.dark, .dark *));\n',
@@ -530,14 +536,14 @@ describe("tailwind class table", () => {
     expect(files).toContain(dir);
     expect(warnings).toEqual([
       expect.stringMatching(
-        /^Tailwind class "grid-cols-2" in .*App\.svelte isn't supported by swiftui-svelte: .+\.$/,
+        /^Tailwind class "grid-cols-2" in .*App\.svelte isn't supported by Svelte Native: .+\.$/,
       ),
     ]);
   }, 60_000);
 });
 
 describe("tailwind class scanning", () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-scan-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-scan-"));
   writeFileSync(path.join(dir, "app.css"), '@import "tailwindcss";\n');
   writeFileSync(
     path.join(dir, "Scan.svelte"),
@@ -585,7 +591,7 @@ describe("tailwind class scanning", () => {
 });
 
 describe("tailwind selector variants", () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-selectors-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-selectors-"));
   const unsupported = [
     "peer-checked:bg-red-500",
     "aria-checked:p-1",
@@ -627,7 +633,7 @@ describe("tailwind selector variants", () => {
     path.join(dir, "Button.svelte"),
     `<btn class="${button}"></btn>\n`,
   );
-  const shadcn = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-shadcn-"));
+  const shadcn = mkdtempSync(path.join(tmpdir(), "sveltenative-shadcn-"));
   writeFileSync(
     path.join(shadcn, "app.css"),
     '@import "tailwindcss";\n@custom-variant dark (&:is(.dark *));\n',
@@ -691,7 +697,7 @@ describe("tailwind selector variants", () => {
 });
 
 describe("press and hover utilities from an app's own CSS", () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-press-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-press-"));
   writeFileSync(
     path.join(dir, "app.css"),
     `@import "tailwindcss";
@@ -827,7 +833,7 @@ describe("press and hover utilities from an app's own CSS", () => {
 });
 
 describe("native Tailwind utilities", () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-native-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-native-"));
   writeFileSync(
     path.join(dir, "app.css"),
     `@import "tailwindcss";
@@ -924,14 +930,14 @@ describe("native Tailwind utilities", () => {
     });
     expect(warnings).toEqual([
       expect.stringMatching(
-        /^Tailwind class "bad-system-color" in .*Native\.svelte isn't supported by swiftui-svelte: platformColor\(systemBlue\) isn't a system color this library supports\.$/,
+        /^Tailwind class "bad-system-color" in .*Native\.svelte isn't supported by Svelte Native: platformColor\(systemBlue\) isn't a system color this library supports\.$/,
       ),
     ]);
   }, 60_000);
 });
 
 describe("tailwind filters", () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-filters-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-filters-"));
   writeFileSync(
     path.join(dir, "app.css"),
     `@import "tailwindcss";
@@ -1017,7 +1023,7 @@ describe("tailwind filters", () => {
 });
 
 describe("tailwind layout, lengths, and containers", () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-layout-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-layout-"));
   writeFileSync(
     path.join(dir, "app.css"),
     `@import "tailwindcss";
@@ -1318,7 +1324,7 @@ describe("tailwind layout, lengths, and containers", () => {
 });
 
 describe("tailwind font families", () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-fonts-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-fonts-"));
   writeFileSync(
     path.join(dir, "app.css"),
     `@import "tailwindcss";

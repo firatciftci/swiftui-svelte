@@ -40,11 +40,11 @@ const triggers = [
 const unsupported: Readonly<Record<string, string>> = {
   HtmlTag: "{@html} needs the DOM. To show formatted text, use <txt markdown>.",
   SvelteWindow:
-    "<svelte:window> needs the DOM. Read the view's size from env.viewportWidth and env.viewportHeight in swiftui-svelte/env, or an element's own size with onresize.",
+    "<svelte:window> needs the DOM. Read the view's size from env.viewportWidth and env.viewportHeight in @sveltenative/swiftui/env, or an element's own size with onresize.",
   SvelteDocument:
-    "<svelte:document> needs the DOM. For app lifecycle events, such as the app going to the background, use onActive, onInactive, and onBackground from swiftui-svelte/app.",
+    "<svelte:document> needs the DOM. For app lifecycle events, such as the app going to the background, use onActive, onInactive, and onBackground from @sveltenative/swiftui/app.",
   SvelteHead:
-    "<svelte:head> needs the DOM. To set a screen's title, use <screen title> or useScreen() from swiftui-svelte/kit.",
+    "<svelte:head> needs the DOM. To set a screen's title, use <screen title> or useScreen() from @sveltenative/swiftui/kit.",
   SvelteBody:
     "<svelte:body> needs the DOM. Put ontap or another handler on an element instead.",
 };
@@ -157,7 +157,7 @@ function rewriteBinding(
       content,
       filename,
       directive.start,
-      `bind:this doesn't work on <${element.name}>. Use ref() from "swiftui-svelte" with {@attach} instead.`,
+      `bind:this doesn't work on <${element.name}>. Use ref() from "@sveltenative/swiftui" with {@attach} instead.`,
     );
   const isNativeElement = isNative(element.name);
   const table = isNativeElement
@@ -352,10 +352,10 @@ export function rewriteMarkup(
   if (!code.hasChanged()) return null;
   const statements = [
     helpers.has(bindHelper)
-      ? `import { bind as ${bindHelper} } from "swiftui-svelte/renderer";`
+      ? `import { bind as ${bindHelper} } from "@sveltenative/swiftui/renderer";`
       : "",
     helpers.has(motionHelper)
-      ? `import { motion as ${motionHelper} } from "swiftui-svelte/motion";`
+      ? `import { motion as ${motionHelper} } from "@sveltenative/swiftui/motion";`
       : "",
   ].join("");
   const script = root.instance ?? root.module;
@@ -369,7 +369,7 @@ export function rewriteMarkup(
 
 export function swiftuiPreprocess(): PreprocessorGroup {
   return {
-    name: "swiftui-svelte",
+    name: "sveltenative",
     markup: ({ content, filename }) =>
       rewriteMarkup(content, filename) ?? {
         code: content,

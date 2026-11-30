@@ -1,10 +1,10 @@
 import type { Snippet } from "svelte";
 import { createContext } from "svelte";
 
-declare const __SWIFTUI_SVELTE_DEV__: boolean | undefined;
+declare const __SVELTENATIVE_DEV__: boolean | undefined;
 
 const isDevelopment =
-  typeof __SWIFTUI_SVELTE_DEV__ !== "undefined" && __SWIFTUI_SVELTE_DEV__;
+  typeof __SVELTENATIVE_DEV__ !== "undefined" && __SVELTENATIVE_DEV__;
 
 export type PresentOptions = {
   /** Whether tapping the backdrop or the VoiceOver escape gesture closes the dialog. Defaults to `true`. */

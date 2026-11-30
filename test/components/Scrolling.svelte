@@ -1,5 +1,9 @@
 <script lang="ts">
-  import type { ReservedRegion, ScrollGeometry, Size } from "swiftui-svelte";
+  import type {
+    ReservedRegion,
+    ScrollGeometry,
+    Size,
+  } from "@sveltenative/swiftui";
 
   let showsScroll = $state(true);
   let watchesSize = $state(false);

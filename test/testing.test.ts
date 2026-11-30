@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanup, render } from "swiftui-svelte/testing";
+import { cleanup, render } from "@sveltenative/swiftui/testing";
 import Taps from "./components/Taps.svelte";
 
 describe("render", () => {

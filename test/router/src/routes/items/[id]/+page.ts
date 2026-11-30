@@ -1,4 +1,4 @@
-import { error } from "swiftui-svelte/kit";
+import { error } from "@sveltenative/swiftui/kit";
 
 let runs = 0;
 

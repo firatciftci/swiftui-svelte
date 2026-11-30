@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { matchURL, onOpenURL, restorable } from "swiftui-svelte/app";
-  import { Router } from "swiftui-svelte/kit";
+  import { matchURL, onOpenURL, restorable } from "@sveltenative/swiftui/app";
+  import { Router } from "@sveltenative/swiftui/kit";
   import Catalog from "./Catalog.svelte";
   import { language } from "./language.svelte";
   import { m } from "./paraglide/messages.js";

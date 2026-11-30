@@ -1,12 +1,12 @@
 import type { Params } from "./match.ts";
 
 declare global {
-  interface SwiftUISvelteRoutes {}
+  interface SvelteNativeRoutes {}
 }
 
-type Source = SwiftUISvelteRoutes[keyof SwiftUISvelteRoutes];
+type Source = SvelteNativeRoutes[keyof SvelteNativeRoutes];
 
-type IsGenerated = [keyof SwiftUISvelteRoutes] extends [never] ? false : true;
+type IsGenerated = [keyof SvelteNativeRoutes] extends [never] ? false : true;
 
 type Intersection<U> = (
   U extends unknown ? (value: U) => void : never

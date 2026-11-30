@@ -1,8 +1,8 @@
-import { swiftuiPreprocess } from "swiftui-svelte/preprocess";
+import { swiftuiPreprocess } from "@sveltenative/swiftui/preprocess";
 
 export default {
   preprocess: [swiftuiPreprocess()],
   compilerOptions: {
-    experimental: { customRenderer: "swiftui-svelte/renderer" },
+    experimental: { customRenderer: "@sveltenative/swiftui/renderer" },
   },
 };

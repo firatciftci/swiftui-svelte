@@ -1,6 +1,6 @@
 # Loading data
 
-`fetch` works as it does in a browser, backed by `URLSession`, so most of what you know about loading data on the web carries over. What's different is when to start a request and how to show its progress, and for that swiftui-svelte gives you SwiftUI's own tools: `ontask`, pull to refresh, and rows that tell you when they appear.
+`fetch` works as it does in a browser, backed by `URLSession`, so most of what you know about loading data on the web carries over. What's different is when to start a request and how to show its progress, and for that Svelte Native gives you SwiftUI's own tools: `ontask`, pull to refresh, and rows that tell you when they appear.
 
 ## A list from an API
 
@@ -104,7 +104,7 @@ $effect(() => {
 });
 ```
 
-For larger data, write a file with the `files` module from `swiftui-svelte/native`, which keeps files in the app's Application Support folder. [Native modules](native-modules.md) lists its functions.
+For larger data, write a file with the `files` module from `@sveltenative/swiftui/native`, which keeps files in the app's Application Support folder. [Native modules](native-modules.md) lists its functions.
 
 ## Live data
 

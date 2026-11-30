@@ -1,7 +1,11 @@
 import { flushSync } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkAttribute, checkElement, checkValue } from "swiftui-svelte/dev";
-import { elements, modifiers } from "swiftui-svelte/known";
+import {
+  checkAttribute,
+  checkElement,
+  checkValue,
+} from "@sveltenative/swiftui/dev";
+import { elements, modifiers } from "@sveltenative/swiftui/known";
 import { byTestId, dispatch, mountComponent, settle } from "./bridge.ts";
 import FontSize from "./components/FontSize.svelte";
 import Located from "./components/Located.svelte";

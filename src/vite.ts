@@ -99,7 +99,7 @@ export function swiftui({
   const listing = (): string =>
     path.join(path.dirname(path.resolve(root, outFile)), "dev-server.json");
   const plugin: Plugin = {
-    name: "swiftui-svelte",
+    name: "sveltenative",
     api: {
       sync: () => syncTypes(),
       outFile: () => path.resolve(root, outFile),
@@ -129,17 +129,20 @@ export function swiftui({
         resolve: {
           alias: [
             ...appAliases,
-            { find: /^svelte-sonner$/, replacement: "swiftui-svelte/sonner" },
+            {
+              find: /^svelte-sonner$/,
+              replacement: "@sveltenative/swiftui/sonner",
+            },
             {
               find: /^mode-watcher$/,
-              replacement: "swiftui-svelte/mode-watcher",
+              replacement: "@sveltenative/swiftui/mode-watcher",
             },
           ],
           ...(isTest && { conditions: ["svelte-custom-renderer", "browser"] }),
         },
         define: {
-          __SWIFTUI_SVELTE_DEV__: JSON.stringify(isDevelopment),
-          __SWIFTUI_SVELTE_VERSION__: JSON.stringify(version),
+          __SVELTENATIVE_DEV__: JSON.stringify(isDevelopment),
+          __SVELTENATIVE_VERSION__: JSON.stringify(version),
           ...(!isTest && {
             "process.env.NODE_ENV": JSON.stringify(
               isDevelopment ? "development" : "production",
@@ -173,7 +176,7 @@ export function swiftui({
       const rolldown = (optimizer.rolldownOptions ??= {});
       const plugins = Array.isArray(rolldown.plugins) ? rolldown.plugins : [];
       rolldown.plugins = [
-        { name: "swiftui-svelte:libraries", load: loadLibrary },
+        { name: "sveltenative:libraries", load: loadLibrary },
         ...plugins,
       ];
     },
@@ -182,7 +185,7 @@ export function swiftui({
       handler(code, id) {
         if (id.split("?", 1)[0] === entryId)
           return {
-            code: `import "swiftui-svelte/renderer";\n${code}`,
+            code: `import "@sveltenative/swiftui/renderer";\n${code}`,
             map: null,
           };
         if (id.endsWith(".svelte"))

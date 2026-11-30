@@ -1,5 +1,5 @@
 {
   "mcpServers": {
-    "swiftui-svelte": { "command": "npx", "args": ["swiftui-svelte", "mcp"] }
+    "sveltenative": { "command": "npx", "args": ["sveltenative", "mcp"] }
   }
 }

@@ -10,16 +10,18 @@ export default defineConfig(({ mode }) => ({
       mode === "web"
         ? {
             entry: "test/web/native.ts",
-            outFile: "Tests/SvelteSwiftUITests/Fixtures/web.js",
+            outFile: "Tests/SvelteNativeTests/Fixtures/web.js",
           }
         : {
             entry: "test/native.ts",
-            outFile: "Tests/SvelteSwiftUITests/Fixtures/app.js",
+            outFile: "Tests/SvelteNativeTests/Fixtures/app.js",
           },
     ),
   ],
   build: { minify: true, sourcemap: false },
   resolve: {
-    alias: { "swiftui-svelte": new URL("src", import.meta.url).pathname },
+    alias: {
+      "@sveltenative/swiftui": new URL("src", import.meta.url).pathname,
+    },
   },
 }));

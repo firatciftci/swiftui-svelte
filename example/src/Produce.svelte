@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { SearchToken } from "swiftui-svelte";
+  import type { SearchToken } from "@sveltenative/swiftui";
 
   const kinds = [
     { id: "fruit", label: "Fruit", symbol: "basket" },

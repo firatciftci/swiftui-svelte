@@ -27,15 +27,15 @@ import { Buffer } from "node:buffer";
 import { createServer } from "node:http";
 import superjson from "superjson";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { onActive } from "swiftui-svelte/app";
-import { connectQueryManagers } from "swiftui-svelte/query";
+import { onActive } from "@sveltenative/swiftui/app";
+import { connectQueryManagers } from "@sveltenative/swiftui/query";
 import {
   createNavigator,
   updateEnvironment,
-} from "swiftui-svelte/web/environment";
-import { createEventSource } from "swiftui-svelte/web/eventsource";
-import { createFetch } from "swiftui-svelte/web/fetch";
-import { installWebAPIs } from "swiftui-svelte/web/index";
+} from "@sveltenative/swiftui/web/environment";
+import { createEventSource } from "@sveltenative/swiftui/web/eventsource";
+import { createFetch } from "@sveltenative/swiftui/web/fetch";
+import { installWebAPIs } from "@sveltenative/swiftui/web/index";
 
 async function listen(server: Server): Promise<string> {
   return new Promise((resolve) => {
@@ -128,9 +128,9 @@ const orpcRouter = {
   }),
 };
 
-const sessionSecret = "swiftui-svelte-test-secret-0123456789";
+const sessionSecret = "sveltenative-test-secret-0123456789";
 
-describe("packages in a swiftui-svelte host", () => {
+describe("packages in a Svelte Native host", () => {
   let trpcUrl = "";
   let orpcUrl = "";
   let authUrl = "";

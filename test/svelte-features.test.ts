@@ -1,7 +1,7 @@
 import { flushSync } from "svelte";
 import { compile } from "svelte/compiler";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { rewriteMarkup } from "swiftui-svelte/preprocess";
+import { rewriteMarkup } from "@sveltenative/swiftui/preprocess";
 import { byTestId, dispatch, mountComponent, settle } from "./bridge.ts";
 import Action from "./components/features/Action.svelte";
 import Awaiting from "./components/features/Awaiting.svelte";
@@ -143,11 +143,11 @@ describe("features that need the DOM", () => {
       "<svelte:body> needs the DOM. Put ontap or another handler on an element instead.",
     );
     expect(rejects("<txt bind:this={label}>Hi</txt>")).toContain(
-      'bind:this doesn\'t work on <txt>. Use ref() from "swiftui-svelte" with {@attach} instead.',
+      'bind:this doesn\'t work on <txt>. Use ref() from "@sveltenative/swiftui" with {@attach} instead.',
     );
     expect(() =>
       compile("<script>$host();</script>", {
-        experimental: { customRenderer: "swiftui-svelte/renderer" },
+        experimental: { customRenderer: "@sveltenative/swiftui/renderer" },
       }),
     ).toThrow(
       "`$host()` can only be used inside custom element component instances",

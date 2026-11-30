@@ -2776,7 +2776,7 @@ type MarkupText = Modifiers &
 type MarkupBlock = MarkupText & Pick<NativeElements["txt"], "whitespace">;
 type Bare = Record<string, never>;
 
-/** The HTML and SVG elements that the host draws, with the attributes it reads. Any other HTML or SVG element or attribute fails `svelte-check` once `tsconfig.json` sets `svelteOptions.namespace` to `swiftuiSvelte`. */
+/** The HTML and SVG elements that the host draws, with the attributes it reads. Any other HTML or SVG element or attribute fails `svelte-check` once `tsconfig.json` sets `svelteOptions.namespace` to `svelteNative`. */
 export interface MarkupElements {
   /** A link inside text, which opens `href`. Inside an `svg`, a group. */
   a: MarkupText &
@@ -3010,8 +3010,8 @@ declare global {
     timeout?: number;
   }
 
-  /** The element types that `svelte-check` uses when `tsconfig.json` sets `svelteOptions.namespace` to `swiftuiSvelte`: the native elements, the HTML and SVG subset that the host draws, and Svelte's own elements. */
-  namespace swiftuiSvelte {
+  /** The element types that `svelte-check` uses when `tsconfig.json` sets `svelteOptions.namespace` to `svelteNative`: the native elements, the HTML and SVG subset that the host draws, and Svelte's own elements. */
+  namespace svelteNative {
     interface IntrinsicElements
       extends
         NativeElements,

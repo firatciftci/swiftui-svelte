@@ -1,5 +1,5 @@
 import Darwin
-import SvelteSwiftUI
+import SvelteNative
 
 @MainActor
 enum DiagnosticsModule {

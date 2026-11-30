@@ -1,7 +1,7 @@
 import { getContext } from "svelte";
 import type { Screen } from "./types.ts";
 
-export const screenKey = Symbol("swiftui-svelte.screen");
+export const screenKey = Symbol("sveltenative.screen");
 
 export function useScreen(): Screen {
   const screen = getContext<Screen | undefined>(screenKey);

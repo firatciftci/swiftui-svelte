@@ -1,15 +1,15 @@
 import { flushSync } from "svelte";
 import { expect, it, vi } from "vitest";
-import type { HandleClientError } from "swiftui-svelte/kit";
-import { Router } from "swiftui-svelte/kit";
-import { goto } from "swiftui-svelte/kit/navigation";
-import { page } from "swiftui-svelte/kit/state";
+import type { HandleClientError } from "@sveltenative/swiftui/kit";
+import { Router } from "@sveltenative/swiftui/kit";
+import { goto } from "@sveltenative/swiftui/kit/navigation";
+import { page } from "@sveltenative/swiftui/kit/state";
 import { byTestId, findAll, mountComponent, reset } from "./bridge.ts";
 
 const started = Promise.withResolvers<void>();
 const calls: Array<Parameters<HandleClientError>[0]> = [];
 
-vi.mock("virtual:swiftui-svelte/routes", async () => {
+vi.mock("virtual:sveltenative/routes", async () => {
   const { parseSegments } = await import("../src/kit/match.ts");
   const home = await import("./router/src/routes/+page.svelte");
   const broken = await import("./router/src/routes/broken/+page.svelte");

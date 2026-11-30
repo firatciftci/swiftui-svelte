@@ -1430,7 +1430,7 @@ function componentElements(
 function elementsAugmentation(elements: Array<string>): string {
   if (elements.length === 0) return "";
   return `
-declare module "swiftui-svelte/elements" {
+declare module "@sveltenative/swiftui/elements" {
 ${indent(block("interface NativeElements", elements, ""))}
 }
 `;
@@ -1477,12 +1477,12 @@ export function nativeTypes(
   ];
   const imports =
     elements.length === 0
-      ? `import type { NativeHandle } from "swiftui-svelte/native";`
-      : `import type { NativeElement } from "swiftui-svelte/elements";
-import type { NativeHandle, NativeTypes } from "swiftui-svelte/native";`;
+      ? `import type { NativeHandle } from "@sveltenative/swiftui/native";`
+      : `import type { NativeElement } from "@sveltenative/swiftui/elements";
+import type { NativeHandle, NativeTypes } from "@sveltenative/swiftui/native";`;
   const code = `${imports}
 
-declare module "swiftui-svelte/native" {
+declare module "@sveltenative/swiftui/native" {
 ${indent(sections.join("\n"))}
 }
 ${elementsAugmentation(elements)}`;
@@ -1494,7 +1494,7 @@ export function syncNativeTypes(
   directories: Array<string>,
 ): Array<string> {
   const { code, warnings, components } = nativeTypes(directories, root);
-  const folder = path.join(root, ".swiftui-svelte", "types");
+  const folder = path.join(root, ".sveltenative", "types");
   mkdirSync(folder, { recursive: true });
   writeFileSync(path.join(folder, "native.d.ts"), code);
   writeFileSync(

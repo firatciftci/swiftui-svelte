@@ -3,7 +3,7 @@
   fit="fit"
   width={96}
   height={96}
-  label="swiftui-svelte logo"
+  label="Svelte Native logo"
 >
   <overlay alignment="topTrailing">
     <txt

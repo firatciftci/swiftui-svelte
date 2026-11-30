@@ -1,4 +1,4 @@
-import SvelteSwiftUI
+import SvelteNative
 import UIKit
 
 struct Photo: Encodable {

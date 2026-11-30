@@ -13,7 +13,7 @@ import { parseSync } from "vite";
 import type { Segment } from "./kit/match.ts";
 import { compareSegments, parseSegments } from "./kit/match.ts";
 
-export const routesModuleId = "virtual:swiftui-svelte/routes";
+export const routesModuleId = "virtual:sveltenative/routes";
 
 const kit = path.join(import.meta.dirname, "kit");
 
@@ -67,7 +67,7 @@ const serverNames = ["+page.server", "+layout.server", "+server"].flatMap(
 );
 
 function typesDirectory(root: string): string {
-  return path.join(root, ".swiftui-svelte", "types");
+  return path.join(root, ".sveltenative", "types");
 }
 
 type ModuleExports = { program: ESTree.Program; locals: Map<string, string> };
@@ -185,7 +185,7 @@ function scanDirectory(
   const server = firstFile(directory, serverNames);
   if (server != null) {
     throw new Error(
-      `${server} can't run, because a swiftui-svelte app has no server. Load data in +page.ts or +layout.ts, and call your own API with fetch.`,
+      `${server} can't run, because a Svelte Native app has no server. Load data in +page.ts or +layout.ts, and call your own API with fetch.`,
     );
   }
   const page = firstFile(directory, ["+page.svelte"]);
@@ -474,10 +474,10 @@ function routesFile(
     ),
   );
   return [
-    'import type * as Kit from "swiftui-svelte/kit";',
+    'import type * as Kit from "@sveltenative/swiftui/kit";',
     "",
     "declare global {",
-    "  interface SwiftUISvelteRoutes {",
+    "  interface SvelteNativeRoutes {",
     `    ${JSON.stringify(key)}: {`,
     "      params: {",
     ...params,
@@ -497,7 +497,7 @@ function typesFile(
 ): string {
   const hasLayout = directory.layout != null || directory.layoutModule != null;
   const hasPage = directory.page != null || directory.pageModule != null;
-  const imports = ['import type * as Kit from "swiftui-svelte/kit";'];
+  const imports = ['import type * as Kit from "@sveltenative/swiftui/kit";'];
   if (directory.layoutModule != null) {
     imports.push(
       `import type * as Layout from ${JSON.stringify(importPath(file, directory.layoutModule))};`,
@@ -532,30 +532,30 @@ function typesFile(
   return `${lines.join("\n")}\n`;
 }
 
-const ambient = `declare module "virtual:swiftui-svelte/routes" {
-  import type { Definitions } from "swiftui-svelte/kit";
+const ambient = `declare module "virtual:sveltenative/routes" {
+  import type { Definitions } from "@sveltenative/swiftui/kit";
   export const root: Definitions["root"];
   export const routes: Definitions["routes"];
   export const matchers: Definitions["matchers"];
   export const hooks: Definitions["hooks"];
 }
 declare module "$app/navigation" {
-  export * from "swiftui-svelte/kit/navigation";
+  export * from "@sveltenative/swiftui/kit/navigation";
 }
 declare module "$app/state" {
-  export * from "swiftui-svelte/kit/state";
+  export * from "@sveltenative/swiftui/kit/state";
 }
 declare module "$app/environment" {
-  export * from "swiftui-svelte/kit/environment";
+  export * from "@sveltenative/swiftui/kit/environment";
 }
 declare module "$app/forms" {
-  export * from "swiftui-svelte/kit/forms";
+  export * from "@sveltenative/swiftui/kit/forms";
 }
 declare module "$app/paths" {
-  export * from "swiftui-svelte/kit/paths";
+  export * from "@sveltenative/swiftui/kit/paths";
 }
 declare module "$app/types" {
-  import type * as Kit from "swiftui-svelte/kit";
+  import type * as Kit from "@sveltenative/swiftui/kit";
   export interface AppTypes {
     RouteId(): Kit.RouteId;
     PageRouteId(): Kit.RouteId;
@@ -563,7 +563,7 @@ declare module "$app/types" {
     Path(): Kit.Pathname;
     ResolvedPathname(): Kit.Pathname;
   }
-  export type { Pathname, RouteId, RouteParams } from "swiftui-svelte/kit";
+  export type { Pathname, RouteId, RouteParams } from "@sveltenative/swiftui/kit";
 }
 `;
 

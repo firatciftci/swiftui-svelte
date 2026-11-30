@@ -275,7 +275,8 @@ export function create(
     override(`${layout}.test.ts`, "App.test.ts");
   }
   const dependencies: Record<string, string> = {
-    "swiftui-svelte": `^${version}`,
+    "@sveltenative/cli": `^${version}`,
+    "@sveltenative/swiftui": `^${version}`,
     svelte: peerDependencies.svelte ?? "~5.59.0",
   };
   const toolNames = hasTests ? [...tools, "vitest"] : tools;
@@ -294,11 +295,11 @@ export function create(
       dev: "vite",
       serve: "vite --host",
       build: "vite build",
-      check: "swiftui-svelte sync && svelte-check",
+      check: "sveltenative sync && svelte-check",
       lint: "eslint .",
       ...(hasTests && { test: "vitest run" }),
-      verify: `swiftui-svelte sync && svelte-check && eslint .${hasTests ? " && vitest run" : ""}`,
-      ios: "swiftui-svelte ios",
+      verify: `sveltenative sync && svelte-check && eslint .${hasTests ? " && vitest run" : ""}`,
+      ios: "sveltenative ios",
     },
     engines: { node: ">=22.12" },
     ...(manager.name !== "npm" &&
@@ -327,15 +328,15 @@ Options:
   --tests             Adds Vitest and an example test.
   -h, --help          Shows these options.`;
 
-const usage = `Usage: swiftui-svelte create [folder] [options]
-       swiftui-svelte sync
-       swiftui-svelte ios [--simulator <name or UDID>] [--route <path>]
-       swiftui-svelte doctor
-       swiftui-svelte fix <file>...
-       swiftui-svelte mcp
-       swiftui-svelte --version
+const usage = `Usage: sveltenative create [folder] [options]
+       sveltenative sync
+       sveltenative ios [--simulator <name or UDID>] [--route <path>]
+       sveltenative doctor
+       sveltenative fix <file>...
+       sveltenative mcp
+       sveltenative --version
 
-Run swiftui-svelte create --help or swiftui-svelte ios --help to see their options.`;
+Run sveltenative create --help or sveltenative ios --help to see their options.`;
 
 function parseCreate(args: Array<string>): {
   directory?: string;
@@ -364,15 +365,15 @@ function parseCreate(args: Array<string>): {
     const unknown = /^Unknown option '([^']+)'/.exec(message);
     throw new Error(
       unknown == null
-        ? `${message} Run swiftui-svelte create --help to see its options.`
-        : `swiftui-svelte create doesn't have a ${unknown[1] ?? ""} option. Run swiftui-svelte create --help to see its options.`,
+        ? `${message} Run sveltenative create --help to see its options.`
+        : `sveltenative create doesn't have a ${unknown[1] ?? ""} option. Run sveltenative create --help to see its options.`,
       { cause: error },
     );
   }
   const { values, positionals } = parsed;
   if (positionals.length > 1)
     throw new Error(
-      `swiftui-svelte create takes one folder, but got ${String(positionals.length)}: ${positionals.join(", ")}.`,
+      `sveltenative create takes one folder, but got ${String(positionals.length)}: ${positionals.join(", ")}.`,
     );
   const layout = layouts.find((candidate) => candidate === values.layout);
   if (layout == null && values.layout != null)
@@ -465,7 +466,7 @@ export async function start(
     const options = parseCreate(args);
     if (options.isHelp) {
       output.write(
-        `${createUsage(isInteractive ? "npm create swiftui-svelte@latest" : "swiftui-svelte create")}\n`,
+        `${createUsage(isInteractive ? "npm create @sveltenative@latest" : "sveltenative create")}\n`,
       );
       return;
     }

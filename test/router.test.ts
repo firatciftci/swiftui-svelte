@@ -3,14 +3,14 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { flushSync } from "svelte";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import type { Matchers } from "swiftui-svelte/kit/match";
-import { history } from "swiftui-svelte/kit";
+import type { Matchers } from "@sveltenative/swiftui/kit/match";
+import { history } from "@sveltenative/swiftui/kit";
 import {
   compareSegments,
   matchSegments,
   parseSegments,
   resolveRoute,
-} from "swiftui-svelte/kit/match";
+} from "@sveltenative/swiftui/kit/match";
 import {
   back,
   goto,
@@ -18,9 +18,9 @@ import {
   popToRoot,
   preloadCode,
   refreshAll,
-} from "swiftui-svelte/kit/navigation";
-import { resolve } from "swiftui-svelte/kit/paths";
-import { navigating, page } from "swiftui-svelte/kit/state";
+} from "@sveltenative/swiftui/kit/navigation";
+import { resolve } from "@sveltenative/swiftui/kit/paths";
+import { navigating, page } from "@sveltenative/swiftui/kit/state";
 import type { AfterNavigate, BeforeNavigate } from "../src/kit/types.ts";
 import { hooks } from "../src/kit/client.svelte.ts";
 import Router from "../src/kit/Router.svelte";
@@ -162,7 +162,7 @@ describe("route generation", () => {
   });
 
   it("exports the hooks from hooks.client.ts", () => {
-    const root = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-routes-"));
+    const root = mkdtempSync(path.join(tmpdir(), "sveltenative-routes-"));
     mkdirSync(path.join(root, "src", "routes"), { recursive: true });
     writeFileSync(
       path.join(root, "src", "routes", "+page.svelte"),
@@ -180,7 +180,7 @@ describe("route generation", () => {
   });
 
   it("reads load and presentation from the modules' exports", () => {
-    const root = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-routes-"));
+    const root = mkdtempSync(path.join(tmpdir(), "sveltenative-routes-"));
     const files: Record<string, string> = {
       "aliased/+page.svelte": "<txt>x</txt>\n",
       "aliased/+page.ts":
@@ -212,7 +212,7 @@ describe("route generation", () => {
 
   it("rejects server route files", () => {
     for (const name of ["+page.server.ts", "+layout.server.js", "+server.ts"]) {
-      const root = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-routes-"));
+      const root = mkdtempSync(path.join(tmpdir(), "sveltenative-routes-"));
       const directory = path.join(root, "src", "routes", "items");
       mkdirSync(directory, { recursive: true });
       writeFileSync(path.join(directory, "+page.svelte"), "<txt>x</txt>\n");
@@ -224,7 +224,7 @@ describe("route generation", () => {
   });
 
   it("rejects a presentation that isn't a known string", () => {
-    const root = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-routes-"));
+    const root = mkdtempSync(path.join(tmpdir(), "sveltenative-routes-"));
     const directory = path.join(root, "src", "routes", "modal");
     mkdirSync(directory, { recursive: true });
     writeFileSync(
@@ -237,7 +237,7 @@ describe("route generation", () => {
   });
 
   it("rejects routes that match the same URLs", () => {
-    const root = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-routes-"));
+    const root = mkdtempSync(path.join(tmpdir(), "sveltenative-routes-"));
     for (const group of ["(a)", "(b)"]) {
       const directory = path.join(root, "src", "routes", group, "x");
       mkdirSync(directory, { recursive: true });
@@ -249,7 +249,7 @@ describe("route generation", () => {
   });
 
   it("rejects a matcher that has no file in params", () => {
-    const root = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-routes-"));
+    const root = mkdtempSync(path.join(tmpdir(), "sveltenative-routes-"));
     const directory = path.join(root, "src", "routes", "[id=missing]");
     mkdirSync(directory, { recursive: true });
     writeFileSync(path.join(directory, "+page.svelte"), "<txt>x</txt>\n");
@@ -448,9 +448,8 @@ describe("router", () => {
     expect(page.state).toEqual({ picked: 3 });
     expect(
       JSON.parse(
-        localStorage.getItem(
-          "swiftui-svelte.restorable.swiftui-svelte.routes",
-        ) ?? "null",
+        localStorage.getItem("sveltenative.restorable.sveltenative.routes") ??
+          "null",
       ),
     ).toEqual({
       tab: 0,

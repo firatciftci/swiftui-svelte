@@ -4,7 +4,7 @@
     fit="fit"
     width={64}
     height={64}
-    label="swiftui-svelte logo"
+    label="Svelte Native logo"
   />
   <imageview
     file="logo-mono.png"

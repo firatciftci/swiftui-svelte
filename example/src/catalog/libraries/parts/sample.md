@@ -1,6 +1,6 @@
 # Markdown with mdsvex
 
-This screen is a Markdown file. mdsvex compiles it to a Svelte component, and swiftui-svelte draws each HTML tag with a SwiftUI view: **bold**, _italic_, `code`, ~~struck~~, and a [link](https://mdsvex.pngwn.io).
+This screen is a Markdown file. mdsvex compiles it to a Svelte component, and Svelte Native draws each HTML tag with a SwiftUI view: **bold**, _italic_, `code`, ~~struck~~, and a [link](https://mdsvex.pngwn.io).
 
 ## Lists
 

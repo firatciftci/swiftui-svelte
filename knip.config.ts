@@ -27,14 +27,15 @@ const config: KnipConfig = {
       ignoreFiles: [
         "template/**",
         "changelogithub.config.ts",
-        "Tests/SvelteSwiftUITests/Fixtures/**",
+        "Tests/SvelteNativeTests/Fixtures/**",
         "example/src/app.css",
         "test/jsc/app.css",
         "test/hmr/src/app.css",
         "test/hmr/packages/**",
       ],
     },
-    "packages/create-swiftui-svelte": {},
+    "packages/cli": {},
+    "packages/create": {},
     "packages/charts": {},
   },
   ignoreIssues: {

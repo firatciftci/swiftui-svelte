@@ -3,39 +3,39 @@
 The quickest start is a new app from the template:
 
 ```sh
-npm create swiftui-svelte@latest my-app
+npm create @sveltenative@latest my-app
 cd my-app
 npm install
 npm run ios
 ```
 
-`npm create` asks for the app's name, its bundle ID, the root layout (a navigation stack, tabs, or a split view), and whether to add Vitest with an example test. To skip the questions, pass the answers as flags after `--`, as in `npm create swiftui-svelte@latest my-app -- --name "My App" --bundle-id com.example.myapp --layout tabs --tests`. `npx swiftui-svelte create` takes the same flags and asks nothing. The defaults come from the folder name: for a folder named `sözlük`, the home screen shows Sözlük, the Xcode target is `Sozluk`, and the bundle ID is `com.example.sozluk`.
+`npm create` asks for the app's name, its bundle ID, the root layout (a navigation stack, tabs, or a split view), and whether to add Vitest with an example test. To skip the questions, pass the answers as flags after `--`, as in `npm create @sveltenative@latest my-app -- --name "My App" --bundle-id com.example.myapp --layout tabs --tests`. `npx sveltenative create` takes the same flags and asks nothing. The defaults come from the folder name: for a folder named `sözlük`, the home screen shows Sözlük, the Xcode target is `Sozluk`, and the bundle ID is `com.example.sozluk`.
 
-`npm run ios` bundles the JavaScript, builds the Xcode project with its build files under `.swiftui-svelte/ios`, boots a simulator, and installs and launches the app there. It picks the simulator you pass with `--simulator`, by name or UDID, or the one in `SWIFTUI_SVELTE_SIM`. Without either, it uses an iPhone simulator that's already running, or else the first iPhone on the newest iOS runtime. To open a screen at launch, pass its route: `npm run ios -- --route /todos/2`. To work in Xcode instead, open `ios/MyApp.xcodeproj`.
+`npm run ios` bundles the JavaScript, builds the Xcode project with its build files under `.sveltenative/ios`, boots a simulator, and installs and launches the app there. It picks the simulator you pass with `--simulator`, by name or UDID, or the one in `SVELTENATIVE_SIM`. Without either, it uses an iPhone simulator that's already running, or else the first iPhone on the newest iOS runtime. To open a screen at launch, pass its route: `npm run ios -- --route /todos/2`. To work in Xcode instead, open `ios/MyApp.xcodeproj`.
 
-`npm create` uses the package manager that runs it, so `pnpm create swiftui-svelte my-app`, `yarn create swiftui-svelte my-app`, and `bun create swiftui-svelte my-app` make an app whose next steps, README, and CI workflow use pnpm, Yarn, or Bun.
+`npm create` uses the package manager that runs it, so `pnpm create @sveltenative my-app`, `yarn create @sveltenative my-app`, and `bun create @sveltenative my-app` make an app whose next steps, README, and CI workflow use pnpm, Yarn, or Bun.
 
 The template has a Svelte app with TypeScript, ESLint, and the presets below, an Xcode project that depends on the Swift package, a README, and a GitHub Actions workflow. `npm run verify` type-checks and lints the app and runs its tests, and the workflow runs it along with an Xcode build of the app. A build phase in the Xcode project bundles the JavaScript for Release builds, and for any build that doesn't have a bundle yet. The phase finds Node.js on your login shell's `PATH`, or under Volta, vite-plus, fnm, mise, asdf, nvm, or Homebrew, and builds with the package manager whose lockfile it finds. Run `npm run dev` while you work, and the app in the simulator reloads each time you save. Run `npm run serve` before you build for a device, and the Debug app on the device loads from the dev server. [Testing](testing.md) covers the tests.
 
-To add swiftui-svelte to an app you already have, follow the steps below.
+To add Svelte Native to an app you already have, follow the steps below.
 
 ## 1. Set up the Svelte app
 
 Install the package alongside Svelte and Vite:
 
 ```sh
-npm install -D swiftui-svelte svelte vite @sveltejs/vite-plugin-svelte
+npm install -D @sveltenative/swiftui @sveltenative/cli svelte vite @sveltejs/vite-plugin-svelte
 ```
 
 Point the Svelte compiler at the renderer in `svelte.config.js`, and add the preprocess that makes `bind:` work on elements:
 
 ```js
-import { swiftuiPreprocess } from "swiftui-svelte/preprocess";
+import { swiftuiPreprocess } from "@sveltenative/swiftui/preprocess";
 
 export default {
   preprocess: [swiftuiPreprocess()],
   compilerOptions: {
-    experimental: { customRenderer: "swiftui-svelte/renderer" },
+    experimental: { customRenderer: "@sveltenative/swiftui/renderer" },
   },
 };
 ```
@@ -45,7 +45,7 @@ Add the Vite plugin, which bundles the app into the single file that the iOS app
 ```ts
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig } from "vite";
-import { swiftui } from "swiftui-svelte/vite";
+import { swiftui } from "@sveltenative/swiftui/vite";
 
 export default defineConfig({
   plugins: [
@@ -58,43 +58,43 @@ export default defineConfig({
 Register your root component in `src/main.ts`:
 
 ```ts
-import { mountApp } from "swiftui-svelte";
+import { mountApp } from "@sveltenative/swiftui";
 import App from "./App.svelte";
 
 mountApp(App);
 ```
 
-Finally, add `"swiftui-svelte/elements"` to `compilerOptions.types` in `tsconfig.json`, so `svelte-check` can find the elements and their attributes. Run `vite build` to write `app.js`, minified, with `app.js.map` beside it. `vite build --watch` and `--mode development` skip the minification, so the code stays readable in Safari's Web Inspector. To choose for yourself, set `build.minify` in your Vite config.
+Finally, add `"@sveltenative/swiftui/elements"` to `compilerOptions.types` in `tsconfig.json`, so `svelte-check` can find the elements and their attributes. Run `vite build` to write `app.js`, minified, with `app.js.map` beside it. `vite build --watch` and `--mode development` skip the minification, so the code stays readable in Safari's Web Inspector. To choose for yourself, set `build.minify` in your Vite config.
 
-The package also has presets for TypeScript and ESLint. To start from compiler options that match the iOS runtime, extend the TypeScript preset in `tsconfig.json`. It already includes the element types and Vite's `import.meta.env` types. `rootDirs` and the `.swiftui-svelte/types` entry let routes import their generated `./$types`, and they supply types for the `$app/*` modules:
+The package also has presets for TypeScript and ESLint. To start from compiler options that match the iOS runtime, extend the TypeScript preset in `tsconfig.json`. It already includes the element types and Vite's `import.meta.env` types. `rootDirs` and the `.sveltenative/types` entry let routes import their generated `./$types`, and they supply types for the `$app/*` modules:
 
 ```json
 {
-  "extends": "swiftui-svelte/tsconfig",
-  "compilerOptions": { "rootDirs": [".", "./.swiftui-svelte/types"] },
-  "svelteOptions": { "namespace": "swiftuiSvelte" },
-  "include": ["src", ".swiftui-svelte/types"]
+  "extends": "@sveltenative/swiftui/tsconfig",
+  "compilerOptions": { "rootDirs": [".", "./.sveltenative/types"] },
+  "svelteOptions": { "namespace": "svelteNative" },
+  "include": ["src", ".sveltenative/types"]
 }
 ```
 
-`svelteOptions` has to be in your own `tsconfig.json`, because `svelte-check` doesn't read it from a config you extend. It makes `svelte-check` use swiftui-svelte's element types, so an HTML or SVG element or attribute that the app doesn't draw, such as `<div>` or `<img srcset>`, is a type error.
+`svelteOptions` has to be in your own `tsconfig.json`, because `svelte-check` doesn't read it from a config you extend. It makes `svelte-check` use Svelte Native's element types, so an HTML or SVG element or attribute that the app doesn't draw, such as `<div>` or `<img srcset>`, is a type error.
 
-Run `swiftui-svelte sync` before `svelte-check`, as the template's `check` script does, so the generated types exist before the first build.
+Run `sveltenative sync` before `svelte-check`, as the template's `check` script does, so the generated types exist before the first build.
 
 The ESLint preset reports browser APIs that the iOS app doesn't have, such as `document`, `window.innerWidth`, `element.innerHTML`, and `navigator.geolocation`, and says what to use instead. Add it to a flat config:
 
 ```js
-import { swiftuiSvelte } from "swiftui-svelte/eslint";
+import { svelteNative } from "@sveltenative/swiftui/eslint";
 
-export default [...swiftuiSvelte];
+export default [...svelteNative];
 ```
 
 ## 2. Show it in the iOS app
 
-In Xcode, choose **File › Add Package Dependencies**, enter `https://github.com/firatciftci/swiftui-svelte`, and add the `SvelteSwiftUI` library to your app target. Add `app.js` to the app's resources, then show it with `SvelteView`:
+In Xcode, choose **File › Add Package Dependencies**, enter `https://github.com/sveltenative/swiftui`, and add the `SvelteNative` library to your app target. Add `app.js` to the app's resources, then show it with `SvelteView`:
 
 ```swift
-import SvelteSwiftUI
+import SvelteNative
 import SwiftUI
 
 @main

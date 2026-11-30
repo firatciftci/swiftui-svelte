@@ -19,9 +19,9 @@ import { routesModuleId } from "./routes.ts";
 export const nativeEnvironment = "native";
 const sharedPrefix = "swiftui://";
 const viteClient = "swiftui://vite/client";
-const endpointPath = "/@swiftui-svelte";
-const bootstrapId = "virtual:swiftui-svelte/bootstrap";
-const nested = "swiftui-svelte:shared";
+const endpointPath = "/@sveltenative";
+const bootstrapId = "virtual:sveltenative/bootstrap";
+const nested = "sveltenative:shared";
 const nodeOnly = new Set([
   "./create",
   "./eslint",
@@ -167,7 +167,7 @@ function withoutQuery(id: string): string {
 export function sharedModulesPlugin(): Plugin {
   let shared: Promise<Map<string, string>> | null = null;
   return {
-    name: "swiftui-svelte:shared-modules",
+    name: "sveltenative:shared-modules",
     resolveId: {
       order: "pre",
       async handler(id, importer, options) {
@@ -279,8 +279,8 @@ function bootstrapModule(server: ViteDevServer, entry: string): string {
     (specifier) =>
       `    ${JSON.stringify(sharedPrefix + specifier)}: () => import(${JSON.stringify(specifier)}),`,
   );
-  return `import "swiftui-svelte/renderer";
-import { startRunner } from "swiftui-svelte/hmr";
+  return `import "@sveltenative/swiftui/renderer";
+import { startRunner } from "@sveltenative/swiftui/hmr";
 ${defines(config)}
 startRunner({
   endpoint: ${JSON.stringify(`${origin(server)}${endpointPath}`)},
@@ -292,7 +292,7 @@ ${modules.join("\n")}
 `;
 }
 
-export const bootstrapName = "swiftui-svelte:bootstrap";
+export const bootstrapName = "sveltenative:bootstrap";
 
 const routeSlot = path.join(
   import.meta.dirname,

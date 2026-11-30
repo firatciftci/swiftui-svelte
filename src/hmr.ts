@@ -17,7 +17,7 @@ type ModuleContext = Parameters<ESModulesEvaluator["runInlinedModule"]>[0];
 
 const viteClient = "swiftui://vite/client";
 const svelteClient = "swiftui://svelte/internal/client";
-const routesModule = "virtual:swiftui-svelte/routes";
+const routesModule = "virtual:sveltenative/routes";
 const parameters = [
   ssrModuleExportsKey,
   ssrImportMetaKey,

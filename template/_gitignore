@@ -1,5 +1,5 @@
 node_modules
-.swiftui-svelte
+.sveltenative
 ios/build
 ios/__APP_NAME__/JavaScript/app.js
 ios/__APP_NAME__/JavaScript/app.js.map

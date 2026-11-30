@@ -1,6 +1,6 @@
 <script lang="ts">
   import { back } from "$app/navigation";
-  import { Link, useScreen } from "swiftui-svelte/kit";
+  import { Link, useScreen } from "@sveltenative/swiftui/kit";
   import type { PageProps } from "./$types";
   import { removeTodo, todos } from "../../../todos.svelte";
 

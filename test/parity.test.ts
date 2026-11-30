@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { elements, modifiers } from "swiftui-svelte/known";
+import { elements, modifiers } from "@sveltenative/swiftui/known";
 import {
   colorAttributes,
   colorNames,
@@ -15,7 +15,7 @@ function captures(text: string, pattern: RegExp): Array<string> {
   return names;
 }
 
-const directory = path.resolve(import.meta.dirname, "../Sources/SvelteSwiftUI");
+const directory = path.resolve(import.meta.dirname, "../Sources/SvelteNative");
 const files = readdirSync(directory)
   .filter((file) => file.endsWith(".swift"))
   .map((file) => ({

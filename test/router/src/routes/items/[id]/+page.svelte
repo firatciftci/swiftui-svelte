@@ -1,6 +1,6 @@
 <script lang="ts">
   import { back } from "$app/navigation";
-  import { useScreen } from "swiftui-svelte/kit";
+  import { useScreen } from "@sveltenative/swiftui/kit";
   import type { PageProps } from "./$types";
 
   const { data }: PageProps = $props();

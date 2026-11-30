@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { URLSearchParamsShim, URLShim } from "swiftui-svelte/web/url";
+import { URLSearchParamsShim, URLShim } from "@sveltenative/swiftui/web/url";
 import setters from "./wpt/setters_tests.json" with { type: "json" };
 import cases from "./wpt/urltestdata.json" with { type: "json" };
 

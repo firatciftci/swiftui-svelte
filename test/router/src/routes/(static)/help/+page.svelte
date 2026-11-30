@@ -3,7 +3,7 @@
 </script>
 
 <script lang="ts">
-  import { useScreen } from "swiftui-svelte/kit";
+  import { useScreen } from "@sveltenative/swiftui/kit";
 
   const screen = useScreen();
   screen.title = "Help";

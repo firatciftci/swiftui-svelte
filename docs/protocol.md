@@ -1,6 +1,6 @@
 # Host protocol
 
-This document specifies what a host must implement to run a swiftui-svelte app. A host is the native side that loads a Svelte bundle into a JavaScript engine, provides the `__native*` globals, and renders the batches of changes that the bundle sends. The iOS host, which renders SwiftUI, is the reference implementation. A Jetpack Compose host is planned, and this document is written so that someone can build that host from the spec alone.
+This document specifies what a host must implement to run a Svelte Native app. A host is the native side that loads a Svelte bundle into a JavaScript engine, provides the `__native*` globals, and renders the batches of changes that the bundle sends. The iOS host, which renders SwiftUI, is the reference implementation. A Jetpack Compose host is planned, and this document is written so that someone can build that host from the spec alone.
 
 The words "must," "must not," "should," and "may" are normative. Where a statement describes SwiftUI behavior, a Compose host must emulate the observable effect or document why it cannot.
 
@@ -643,7 +643,7 @@ The bundle limits each storage to 5 MB, counted as the length of every key and v
 
 A value that is not valid JSON, or that is not a JSON object of strings, is treated as empty.
 
-App state restoration uses `localStorage`. Each restorable value is stored under the key prefix `swiftui-svelte.restorable.`, as JSON. A host gets no separate restoration call.
+App state restoration uses `localStorage`. Each restorable value is stored under the key prefix `sveltenative.restorable.`, as JSON. A host gets no separate restoration call.
 
 ### 8.7 Timers and clocks
 
@@ -800,7 +800,7 @@ The host checks `protocol` in the `root` record before it applies anything from 
 
 Before it mounts a component, the bundle reads `__nativeProtocols`, an array of the protocol versions the host implements. The host must install it before it loads the bundle. If the array doesn't include the bundle's `protocol`, the bundle sends the `root` record so the host can show its error, logs a warning that names both versions, and doesn't mount the component. The bundle treats a host without `__nativeProtocols` as one that implements protocol 3 only. A future bundle that implements more than one protocol uses the array to pick one that the host implements.
 
-When the bundle is evaluated, it sets the global `__svelteBundle` to `{ "version": string, "protocol": number }`, the npm release that built it and the protocol it uses. A host reads it after evaluation, so it can name both releases in its errors, including when no `root` record arrives. A bundle without `__svelteBundle` comes from swiftui-svelte 0.2.0 or earlier.
+When the bundle is evaluated, it sets the global `__svelteBundle` to `{ "version": string, "protocol": number }`, the npm release that built it and the protocol it uses. A host reads it after evaluation, so it can name both releases in its errors, including when no `root` record arrives. A bundle without `__svelteBundle` comes from Svelte Native 0.2.0 or earlier.
 
 ### 10.4 Compatibility
 
@@ -837,7 +837,7 @@ A host conforms to protocol 4 when it does all of these:
 
 ### 12.1 Status of the iOS host
 
-The iOS host in `Sources/SvelteSwiftUI` meets every item. The table lists the tests that check each one. Test names are Swift Testing functions in `Tests/SvelteSwiftUITests`, except the ones that start with `test`, which are XCUITests in `example/ios/SvelteHostUITests`.
+The iOS host in `Sources/SvelteNative` meets every item. The table lists the tests that check each one. Test names are Swift Testing functions in `Tests/SvelteNativeTests`, except the ones that start with `test`, which are XCUITests in `example/ios/SvelteHostUITests`.
 
 | Item | Checked by                                                                                                                                                            |
 | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

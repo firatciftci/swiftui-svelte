@@ -99,10 +99,10 @@ class ElementNode implements Container, Linked {
   }
 }
 
-declare const __SWIFTUI_SVELTE_DEV__: boolean | undefined;
+declare const __SVELTENATIVE_DEV__: boolean | undefined;
 
 const isDevelopment =
-  typeof __SWIFTUI_SVELTE_DEV__ !== "undefined" && __SWIFTUI_SVELTE_DEV__;
+  typeof __SVELTENATIVE_DEV__ !== "undefined" && __SVELTENATIVE_DEV__;
 
 export const stats = {
   live: 0,
@@ -137,7 +137,7 @@ const replies = new Map<number, (rect: Rect | null) => void>();
 const completions = new Map<number, () => void>();
 const outros = new Map<number, Array<Handler>>();
 
-const wireForm = Symbol.for("swiftui-svelte.wire");
+const wireForm = Symbol.for("sveltenative.wire");
 
 function isWired(value: object): boolean {
   return typeof Reflect.get(value, wireForm) === "function";
@@ -1283,7 +1283,7 @@ globalThis.__svelteMount = (mountId, name, json) => {
     typeof __nativeProtocols === "undefined" ? [protocol] : __nativeProtocols;
   if (!supported.includes(protocol)) {
     console.warn(
-      `This bundle uses bridge protocol ${protocol}, but the app's SvelteSwiftUI package supports protocol ${supported.join(" and ")}. Install the same release of swiftui-svelte from npm and SvelteSwiftUI from Swift Package Manager, then rebuild the bundle.`,
+      `This bundle uses bridge protocol ${protocol}, but the app's SvelteNative package supports protocol ${supported.join(" and ")}. Install the same release of @sveltenative/swiftui from npm and SvelteNative from Swift Package Manager, then rebuild the bundle.`,
     );
     return;
   }

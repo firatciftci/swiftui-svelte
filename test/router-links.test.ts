@@ -1,6 +1,6 @@
 import { flushSync } from "svelte";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
-import { back, goto, preloadData } from "swiftui-svelte/kit/navigation";
+import { back, goto, preloadData } from "@sveltenative/swiftui/kit/navigation";
 import type { MirrorNode } from "./bridge.ts";
 import {
   byTestId,

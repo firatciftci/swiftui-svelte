@@ -1,5 +1,5 @@
 import MapKit
-import SvelteSwiftUI
+import SvelteNative
 import SwiftUI
 
 struct MapAttributes: Decodable {

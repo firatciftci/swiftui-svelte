@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { NativeHandle } from "swiftui-svelte/native";
+import type { NativeHandle } from "@sveltenative/swiftui/native";
 import {
   files,
   haptics,
@@ -9,7 +9,7 @@ import {
   nativeModule,
   secureStorage,
   share,
-} from "swiftui-svelte/native";
+} from "@sveltenative/swiftui/native";
 
 type Call = {
   id: number;
@@ -63,7 +63,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-declare module "swiftui-svelte/native" {
+declare module "@sveltenative/swiftui/native" {
   interface NativeModules {
     weather: {
       forecast: (city: string, days: number) => Promise<Array<number>>;
@@ -89,7 +89,7 @@ declare module "swiftui-svelte/native" {
   }
 }
 
-describe("swiftui-svelte/native", () => {
+describe("@sveltenative/swiftui/native", () => {
   it("calls a native function and resolves with its result", async () => {
     stubHost();
     const weather = nativeModule("weather");
@@ -275,7 +275,7 @@ describe("swiftui-svelte/native", () => {
     } = globalThis;
     try {
       vi.resetModules();
-      const fresh = await import("swiftui-svelte/native");
+      const fresh = await import("@sveltenative/swiftui/native");
       stubHost();
       const opened = fresh.nativeModule("handles").open();
       globalThis.__svelteNativeReply(last().id, null, '{"$handle":9}', []);

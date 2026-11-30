@@ -17,7 +17,7 @@ While the app runs from the dev server, it imports packages by name through Vite
 Besides Vite's own paths, the plugin answers these requests on the dev server:
 
 - `/app.js` and `/app.js.map`, named after `outFile`: the bundle and its source map. Each response has an `ETag` made from the file's size and modification time, and `Cache-Control: no-cache`, so the app asks again each time it checks and gets `304 Not Modified` while the file hasn't changed. That's how a Debug build notices a new bundle.
-- `/@swiftui-svelte/events`, `/@swiftui-svelte/invoke`, `/@swiftui-svelte/send`, and `/@swiftui-svelte/reload`, which live reload uses while hot module replacement is on. `events` streams the updates to the app, and the app's module loader sends the others as `POST` requests.
+- `/@sveltenative/events`, `/@sveltenative/invoke`, `/@sveltenative/send`, and `/@sveltenative/reload`, which live reload uses while hot module replacement is on. `events` streams the updates to the app, and the app's module loader sends the others as `POST` requests.
 
 Every other path goes to Vite as usual. `vite --host` makes all of them reachable from your network, the same as Vite's own paths, so run it only on a network you trust.
 
@@ -45,7 +45,7 @@ Xcode can't preview files in an app whose project folder sits inside a local Swi
 
 ## Logging
 
-`console.log`, `console.info`, `console.warn`, `console.error`, and `console.debug` write to Apple's unified log under the subsystem `swiftui-svelte` and the category `javascript`, each at the matching level. Objects are logged as JSON. Xcode's console shows these messages while the app runs, and you can filter it by subsystem or category. To read them from a device that isn't attached to Xcode, open the Console app on your Mac and search for `subsystem:swiftui-svelte`.
+`console.log`, `console.info`, `console.warn`, `console.error`, and `console.debug` write to Apple's unified log under the subsystem `dev.sveltenative` and the category `javascript`, each at the matching level. Objects are logged as JSON. Xcode's console shows these messages while the app runs, and you can filter it by subsystem or category. To read them from a device that isn't attached to Xcode, open the Console app on your Mac and search for `subsystem:Svelte Native`.
 
 The library's own warnings, such as a native module that replaces another module with the same name, use the category `diagnostics`. Each warning is logged once each time the bundle loads. Bridge errors and JavaScript exceptions are logged as errors.
 
@@ -65,9 +65,9 @@ While the app runs from the dev server, the overlay shows source positions too: 
 
 To keep an error in one part of the screen from taking down the rest, wrap that part in `<svelte:boundary>` with a `failed` snippet. Errors that a boundary catches don't show the overlay. [Elements](elements.md) explains how boundaries work. Errors print their stack trace to the console too.
 
-If the view never renders, `SvelteView` says why in every build, Release included. When the bundle doesn't load, or throws before it mounts the component, the view shows the error message and a **Reload** button. When the bundle loads but sends nothing for two seconds, the view says that the app didn't start, and it names the swiftui-svelte release and the bridge protocol of the bundle and of the app's SvelteSwiftUI package. A bundle from swiftui-svelte 0.2.0 or earlier doesn't report its release, and the view says so.
+If the view never renders, `SvelteView` says why in every build, Release included. When the bundle doesn't load, or throws before it mounts the component, the view shows the error message and a **Reload** button. When the bundle loads but sends nothing for two seconds, the view says that the app didn't start, and it names the Svelte Native release and the bridge protocol of the bundle and of the app's SvelteNative package. A bundle from Svelte Native 0.2.0 or earlier doesn't report its release, and the view says so.
 
-If the bundle was built with a different version of swiftui-svelte than the app's SvelteSwiftUI package, `SvelteView` shows a version mismatch screen that names both versions instead of rendering. Update the npm package and the Swift package to the same version, then rebuild the bundle. The bundle also checks the app's protocol version before it mounts anything, and it logs a warning that names both versions.
+If the bundle was built with a different version of Svelte Native than the app's SvelteNative package, `SvelteView` shows a version mismatch screen that names both versions instead of rendering. Update the npm package and the Swift package to the same version, then rebuild the bundle. The bundle also checks the app's protocol version before it mounts anything, and it logs a warning that names both versions.
 
 ## Development warnings
 
@@ -79,7 +79,7 @@ The Swift host adds its own warnings in every build, for problems that only the 
 
 ## Bridge statistics
 
-`stats` from `swiftui-svelte` counts the renderer's work. `live` is the number of element nodes that haven't been released yet, `commits` and `ops` count the batches and operations sent to the host, `bytes` is their total size, and `serializeMs` and `nativeMs` are the time spent encoding batches and the time spent inside the host's commit call. Read it to look for leaks and to compare performance between builds. `protocol` is the bridge protocol version the bundle was built with.
+`stats` from `@sveltenative/swiftui` counts the renderer's work. `live` is the number of element nodes that haven't been released yet, `commits` and `ops` count the batches and operations sent to the host, `bytes` is their total size, and `serializeMs` and `nativeMs` are the time spent encoding batches and the time spent inside the host's commit call. Read it to look for leaks and to compare performance between builds. `protocol` is the bridge protocol version the bundle was built with.
 
 ## Misspelled elements, attributes, and values
 
@@ -91,16 +91,16 @@ The same builds also check the values of attributes that take one of a fixed set
 
 ## Common problems
 
-Start with `swiftui-svelte doctor`, run from the app's folder:
+Start with `sveltenative doctor`, run from the app's folder:
 
 ```sh
-npx swiftui-svelte doctor
+npx sveltenative doctor
 ```
 
 It checks Node, Xcode, and that there's a simulator to run on. Then it checks the bundle: that it exists, that the installed npm package built it, and that the Xcode target includes it as a resource. It compares the Swift package's version and bridge protocol with the npm package's. When the app uses `<Router>`, it checks that Info.plist registers a URL scheme, and when the app uses `draggable`, it checks that Info.plist declares the type of dragged values. It also warns when the app's Svelte, TypeScript, or Swift code compares the device idiom with phone or pad to pick a layout, because that layout can be wrong on an iPhone Duo or in Split View. Each problem prints a line that starts with `Fix:`, and the command exits with an error when a check fails, so that a script or CI job can run it too.
 
 - **The screen is blank.** Check Xcode's console for an error from the bundle, and check that `app.js` is in the app target. If the bundle fails to load, throws before it mounts, or never mounts, the app shows a message in place of the view in every build.
-- **"`bind:` is not compatible with `customRenderer`."** Svelte compiled a component without the swiftui-svelte preprocess. Add `preprocess: [swiftuiPreprocess()]` to `svelte.config.js`, as in [Getting started](getting-started.md).
+- **"`bind:` is not compatible with `customRenderer`."** Svelte compiled a component without the Svelte Native preprocess. Add `preprocess: [swiftuiPreprocess()]` to `svelte.config.js`, as in [Getting started](getting-started.md).
 - **A control snaps back.** Elements are controlled, so a `textfield` shows `value` and a `toggle` shows `checked`. Use `bind:value` or `bind:checked`, or update your state in `oninput` or `onchange`.
 - **`document` or `window.location` is undefined.** There's no page, so the DOM APIs aren't there. [Web APIs](web-apis.md) lists what is, and the ESLint preset reports the globals that are missing.
 - **A list is slow to scroll.** Give each `{#each}` a key, and put long lists in a `list` or a lazy stack. [Performance](performance.md) has more.

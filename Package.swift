@@ -2,32 +2,32 @@
 import PackageDescription
 
 let package = Package(
-    name: "SvelteSwiftUI",
+    name: "SvelteNative",
     platforms: [.iOS(.v18), .macOS(.v15), .visionOS(.v2)],
     products: [
-        .library(name: "SvelteSwiftUI", targets: ["SvelteSwiftUI"]),
-        .library(name: "SvelteSwiftUICharts", targets: ["SvelteSwiftUICharts"]),
+        .library(name: "SvelteNative", targets: ["SvelteNative"]),
+        .library(name: "SvelteNativeCharts", targets: ["SvelteNativeCharts"]),
     ],
     targets: [
         .target(
-            name: "SvelteSwiftUI",
+            name: "SvelteNative",
             resources: [.copy("PrivacyInfo.xcprivacy"), .copy("TextEncodings.bin")],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
         .target(
-            name: "SvelteSwiftUICharts",
-            dependencies: ["SvelteSwiftUI"],
+            name: "SvelteNativeCharts",
+            dependencies: ["SvelteNative"],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
         .testTarget(
-            name: "SvelteSwiftUITests",
-            dependencies: ["SvelteSwiftUI"],
+            name: "SvelteNativeTests",
+            dependencies: ["SvelteNative"],
             resources: [.copy("Fixtures"), .process("Shaders")],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
         .testTarget(
-            name: "SvelteSwiftUIChartsTests",
-            dependencies: ["SvelteSwiftUICharts", "SvelteSwiftUI"],
+            name: "SvelteNativeChartsTests",
+            dependencies: ["SvelteNativeCharts", "SvelteNative"],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
     ]

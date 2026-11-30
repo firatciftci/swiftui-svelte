@@ -13,7 +13,7 @@
     ".svelte-kit",
     "build",
     ".build",
-    "Tests/SvelteSwiftUITests/Fixtures",
+    "Tests/SvelteNativeTests/Fixtures",
     "conformance/renderer.json",
     "example/src/paraglide"
   ]

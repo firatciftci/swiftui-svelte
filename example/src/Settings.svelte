@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { ref } from "swiftui-svelte";
-  import { env } from "swiftui-svelte/env";
+  import { ref } from "@sveltenative/swiftui";
+  import { env } from "@sveltenative/swiftui/env";
   import { language } from "./language.svelte";
   import { m } from "./paraglide/messages.js";
   import { isLocale } from "./paraglide/runtime.js";

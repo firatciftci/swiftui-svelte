@@ -1,14 +1,14 @@
 # Charts
 
-`@swiftui-svelte/charts` draws charts with Apple's Swift Charts. It ships apart from the core library, so apps that don't chart don't carry it. It has two parts at the same version as swiftui-svelte: the `SvelteSwiftUICharts` Swift product, which draws the charts, and the `@swiftui-svelte/charts` npm package, which types them.
+`@sveltenative/swiftui-charts` draws charts with Apple's Swift Charts. It ships apart from the core library, so apps that don't chart don't carry it. It has two parts at the same version as `@sveltenative/swiftui`: the `SvelteNativeCharts` Swift product, which draws the charts, and the `@sveltenative/swiftui-charts` npm package, which types them.
 
 ## Setup
 
-In Xcode, select the app target, and under **Frameworks, Libraries, and Embedded Content**, add `SvelteSwiftUICharts` from the swiftui-svelte package. Then pass its components to `SvelteView`, along with any components of your own:
+In Xcode, select the app target, and under **Frameworks, Libraries, and Embedded Content**, add `SvelteNativeCharts` from the SvelteNative package. Then pass its components to `SvelteView`, along with any components of your own:
 
 ```swift
-import SvelteSwiftUI
-import SvelteSwiftUICharts
+import SvelteNative
+import SvelteNativeCharts
 
 SvelteView(source: bundle, components: SvelteCharts.components)
 ```
@@ -16,11 +16,11 @@ SvelteView(source: bundle, components: SvelteCharts.components)
 Install the npm package, and import it once, such as in `src/main.ts`, so that TypeScript and `svelte-check` know the chart elements:
 
 ```sh
-npm install @swiftui-svelte/charts
+npm install @sveltenative/swiftui-charts
 ```
 
 ```ts
-import "@swiftui-svelte/charts";
+import "@sveltenative/swiftui-charts";
 ```
 
 ## Drawing a chart

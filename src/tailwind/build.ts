@@ -788,7 +788,7 @@ function warningsFor(
       const messages = problems.get(token) ?? [];
       for (const problem of messages)
         warnings.push(
-          `Tailwind class "${token}" in ${context.file} isn't supported by swiftui-svelte: ${problem}.`,
+          `Tailwind class "${token}" in ${context.file} isn't supported by Svelte Native: ${problem}.`,
         );
       if (!seen.has(token))
         warnings.push(

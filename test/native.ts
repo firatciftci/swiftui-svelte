@@ -1,5 +1,5 @@
 import { flushSync } from "svelte";
-import { mountApp } from "swiftui-svelte";
+import { mountApp } from "@sveltenative/swiftui";
 import * as bench from "./components/bench.svelte.ts";
 import Counter from "./components/Counter.svelte";
 import Greeting from "./components/Greeting.svelte";

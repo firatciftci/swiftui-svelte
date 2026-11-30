@@ -1,9 +1,9 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import type { DeviceList } from "swiftui-svelte/ios";
-import { doctor } from "swiftui-svelte/doctor";
-import { protocol, version } from "swiftui-svelte/protocol";
+import type { DeviceList } from "@sveltenative/swiftui/ios";
+import { doctor } from "@sveltenative/swiftui/doctor";
+import { protocol, version } from "@sveltenative/swiftui/protocol";
 
 const devices: DeviceList = {
   devices: {
@@ -21,7 +21,7 @@ const devices: DeviceList = {
 const pbxproj = `
 		10 /* JavaScript in Resources */ = {isa = PBXBuildFile; fileRef = 11 /* JavaScript */; };
 		11 /* JavaScript */ = {isa = PBXFileReference; lastKnownFileType = folder; name = JavaScript; path = HelloApp/JavaScript; sourceTree = SOURCE_ROOT; };
-		22 /* SvelteSwiftUI */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/firatciftci/swiftui-svelte"; };
+		22 /* SvelteNative */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/sveltenative/swiftui"; };
 `;
 
 function resolved(pin: Record<string, string>): string {
@@ -33,8 +33,8 @@ function resolved(pin: Record<string, string>): string {
         state: { version: "1.0.0" },
       },
       {
-        identity: "swiftui-svelte",
-        location: "https://github.com/firatciftci/swiftui-svelte",
+        identity: "sveltenative",
+        location: "https://github.com/sveltenative/SvelteNative",
         state: pin,
       },
     ],
@@ -110,9 +110,7 @@ function app({
           ]
         : []),
       ...(dragType
-        ? [
-            "<key>UTTypeIdentifier</key><string>dev.swiftui-svelte.value</string>",
-          ]
+        ? ["<key>UTTypeIdentifier</key><string>dev.sveltenative.value</string>"]
         : []),
       "</dict>",
     ].join(""),
@@ -154,14 +152,14 @@ async function report(
   return { isHealthy, lines };
 }
 
-describe("swiftui-svelte doctor", () => {
+describe("sveltenative doctor", () => {
   it("passes a healthy app and prints one line per check", async () => {
     const { isHealthy, lines } = await report(app());
     expect(lines).toEqual([
       "✓ Node 24.1.0",
       "✓ Xcode 27.2",
       "✓ A simulator to run on: iPhone 18 Pro",
-      `✓ The bundle at ios/HelloApp/JavaScript/app.js, built with swiftui-svelte ${version} (protocol ${String(protocol)})`,
+      `✓ The bundle at ios/HelloApp/JavaScript/app.js, built with @sveltenative/swiftui ${version} (protocol ${String(protocol)})`,
       "✓ The bundle's folder is in the app's resources",
       `✓ The Swift package resolves to ${version}, the same as the npm package`,
     ]);
@@ -177,7 +175,7 @@ describe("swiftui-svelte doctor", () => {
       `✗ The Swift package resolves to 0.1.0, but the npm package is ${version}.`,
     );
     expect(lines).toContain(
-      `  Fix: run npm install -D swiftui-svelte@0.1.0 to match the Swift package, or update the Swift package to ${version} in Xcode's Package Dependencies (or from: in project.yml).`,
+      `  Fix: run npm install -D @sveltenative/swiftui@0.1.0 to match the Swift package, or update the Swift package to ${version} in Xcode's Package Dependencies (or from: in project.yml).`,
     );
   }, 60_000);
 
@@ -193,7 +191,7 @@ describe("swiftui-svelte doctor", () => {
       }),
     );
     expect(stale.lines).toContain(
-      `✗ The bundle was built with swiftui-svelte 0.0.9 (protocol 1), but the installed package is ${version} (protocol ${String(protocol)}).`,
+      `✗ The bundle was built with @sveltenative/swiftui 0.0.9 (protocol 1), but the installed package is ${version} (protocol ${String(protocol)}).`,
     );
     const file = await report(
       app({
@@ -209,7 +207,7 @@ describe("swiftui-svelte doctor", () => {
       "✗ The Xcode project doesn't include the bundle's folder, ios/HelloApp/JavaScript, so the app can't load app.js.",
     );
     expect(outside.lines).toContain(
-      "✗ The Xcode project doesn't depend on the SvelteSwiftUI package, or Xcode hasn't resolved it yet.",
+      "✗ The Xcode project doesn't depend on the SvelteNative package, or Xcode hasn't resolved it yet.",
     );
   }, 60_000);
 
@@ -233,7 +231,7 @@ describe("swiftui-svelte doctor", () => {
     const root = app({
       project: `${pbxproj}\t\t33 /* local */ = {isa = XCLocalSwiftPackageReference; relativePath = ../swift; };\n`,
     });
-    const sources = path.join(root, "swift", "Sources", "SvelteSwiftUI");
+    const sources = path.join(root, "swift", "Sources", "SvelteNative");
     mkdirSync(sources, { recursive: true });
     writeFileSync(
       path.join(sources, "Version.swift"),
@@ -253,13 +251,13 @@ describe("swiftui-svelte doctor", () => {
     const tagged = app({ pin: { version: "0.1.0", revision: "abc" } });
     const checkout = path.join(
       tagged,
-      ".swiftui-svelte",
+      ".sveltenative",
       "ios",
       "SourcePackages",
       "checkouts",
-      "swiftui-svelte",
+      "SvelteNative",
       "Sources",
-      "SvelteSwiftUI",
+      "SvelteNative",
     );
     mkdirSync(checkout, { recursive: true });
     writeFileSync(
@@ -276,13 +274,13 @@ describe("swiftui-svelte doctor", () => {
     const same = app();
     const sameCheckout = path.join(
       same,
-      ".swiftui-svelte",
+      ".sveltenative",
       "ios",
       "SourcePackages",
       "checkouts",
-      "swiftui-svelte",
+      "SvelteNative",
       "Sources",
-      "SvelteSwiftUI",
+      "SvelteNative",
     );
     mkdirSync(sameCheckout, { recursive: true });
     writeFileSync(
@@ -311,11 +309,11 @@ describe("swiftui-svelte doctor", () => {
     const without = await report(app({ draggable: true }));
     expect(without.isHealthy).toBe(true);
     expect(without.lines).toContain(
-      "! The app uses draggable, but Info.plist doesn't declare dev.swiftui-svelte.value, the type of dragged values, so iOS doesn't know they're JSON.",
+      "! The app uses draggable, but Info.plist doesn't declare dev.sveltenative.value, the type of dragged values, so iOS doesn't know they're JSON.",
     );
     const declared = await report(app({ draggable: true, dragType: true }));
     expect(declared.lines.at(-1)).toBe(
-      "✓ Info.plist declares dev.swiftui-svelte.value for draggable",
+      "✓ Info.plist declares dev.sveltenative.value for draggable",
     );
     const unused = await report(app());
     expect(unused.lines.join("\n")).not.toContain("draggable");

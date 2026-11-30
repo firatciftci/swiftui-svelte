@@ -5,7 +5,7 @@ import {
   matchers,
   root,
   routes,
-} from "virtual:swiftui-svelte/routes";
+} from "virtual:sveltenative/routes";
 import type { AnimationOptions } from "../elements.ts";
 import type { Params } from "./match.ts";
 import type {
@@ -119,7 +119,7 @@ function isSaved(value: unknown): value is Saved {
 }
 
 const saved = restorable<SavedStacks>(
-  "swiftui-svelte.routes",
+  "sveltenative.routes",
   { tab: 0, stacks: [] },
   (value): value is SavedStacks =>
     isData(value) &&

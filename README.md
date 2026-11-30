@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src=".github/assets/logo.svg" width="96" height="115" alt="swiftui-svelte logo">
+<img src=".github/assets/logo.svg" width="96" height="115" alt="Svelte Native logo">
 
-<h1>swiftui-svelte</h1>
+<h1>Svelte Native</h1>
 
 <p><strong>Build iOS apps with Svelte 5, rendered as native SwiftUI views.</strong></p>
 
 <p>
-<a href="https://www.npmjs.com/package/swiftui-svelte"><img src="https://img.shields.io/npm/v/swiftui-svelte?style=flat&colorA=18181b&colorB=ff3e00" alt="npm version"></a>
-<a href="https://github.com/firatciftci/swiftui-svelte/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/firatciftci/swiftui-svelte/ci.yml?branch=main&style=flat&colorA=18181b&label=CI" alt="CI status"></a>
+<a href="https://www.npmjs.com/package/@sveltenative/swiftui"><img src="https://img.shields.io/npm/v/@sveltenative/swiftui?style=flat&colorA=18181b&colorB=ff3e00" alt="npm version"></a>
+<a href="https://github.com/sveltenative/swiftui/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sveltenative/swiftui/ci.yml?branch=main&style=flat&colorA=18181b&label=CI" alt="CI status"></a>
 <a href="#requirements"><img src="https://img.shields.io/badge/iOS-18%2B-0a84ff?style=flat&colorA=18181b" alt="iOS 18 or later"></a>
-<a href="./LICENSE"><img src="https://img.shields.io/github/license/firatciftci/swiftui-svelte?style=flat&colorA=18181b&colorB=ff3e00" alt="MIT license"></a>
+<a href="./LICENSE"><img src="https://img.shields.io/github/license/sveltenative/swiftui?style=flat&colorA=18181b&colorB=ff3e00" alt="MIT license"></a>
 </p>
 
 <p>
@@ -66,7 +66,7 @@
 That component is a real `NavigationStack` with a `List`, a `TextField`, a `Button`, and a `Toggle` for each to-do. There is no web view: Svelte runs in JavaScriptCore, and every element on the screen is a SwiftUI view, with the scrolling, gestures, Dynamic Type, dark mode, and accessibility that come with it.
 
 > [!NOTE]
-> swiftui-svelte is an early release, built on Svelte's experimental [custom renderer API](https://svelte.dev/docs/svelte/custom-renderers). The elements cover what the example app needs, and the API may change between 0.x releases.
+> Svelte Native is an early release, built on Svelte's experimental [custom renderer API](https://svelte.dev/docs/svelte/custom-renderers). The elements cover what the example app needs, and the API may change between 0.x releases.
 
 ## Features
 
@@ -85,30 +85,30 @@ That component is a real `NavigationStack` with a `List`, a `TextField`, a `Butt
 | The Svelte app | Svelte 5.59 (`~5.59.0`) and Vite 8 or later        |
 | The iOS app    | iOS 18 or later, and Xcode 26 or later to build it |
 
-Svelte's custom renderer API is experimental and can change in a minor release, so the package only accepts the Svelte 5.59 releases it's been tested with. CI runs the tests on Svelte 5.59.0, the first release with the custom renderer API, and on the newest 5.59 release. A new release of swiftui-svelte will widen the range once a newer Svelte is tested.
+Svelte's custom renderer API is experimental and can change in a minor release, so the package only accepts the Svelte 5.59 releases it's been tested with. CI runs the tests on Svelte 5.59.0, the first release with the custom renderer API, and on the newest 5.59 release. A new release of Svelte Native will widen the range once a newer Svelte is tested.
 
 ## Quick start
 
 The quickest start is a new app from the template:
 
 ```sh
-npm create swiftui-svelte@latest my-app
+npm create @sveltenative@latest my-app
 cd my-app
 npm install
 npm run ios
 ```
 
-`npm create` asks for the app's name, its bundle ID, the root layout (a navigation stack, tabs, or a split view), and whether to add Vitest with an example test. To skip the questions, pass the answers as flags after `--`, as in `npm create swiftui-svelte@latest my-app -- --name "My App" --bundle-id com.example.myapp --layout tabs --tests`. `npx swiftui-svelte create` takes the same flags and asks nothing. The defaults come from the folder name: for a folder named `sözlük`, the home screen shows Sözlük, the Xcode target is `Sozluk`, and the bundle ID is `com.example.sozluk`.
+`npm create` asks for the app's name, its bundle ID, the root layout (a navigation stack, tabs, or a split view), and whether to add Vitest with an example test. To skip the questions, pass the answers as flags after `--`, as in `npm create @sveltenative@latest my-app -- --name "My App" --bundle-id com.example.myapp --layout tabs --tests`. `npx sveltenative create` takes the same flags and asks nothing. The defaults come from the folder name: for a folder named `sözlük`, the home screen shows Sözlük, the Xcode target is `Sozluk`, and the bundle ID is `com.example.sozluk`.
 
-`npm run ios` bundles the JavaScript, builds the Xcode project with its build files under `.swiftui-svelte/ios`, boots a simulator, and installs and launches the app there. It picks the simulator you pass with `--simulator`, by name or UDID, or the one in `SWIFTUI_SVELTE_SIM`. Without either, it uses an iPhone simulator that's already running, or else the first iPhone on the newest iOS runtime. To open a screen at launch, pass its route: `npm run ios -- --route /todos/2`. To work in Xcode instead, open `ios/MyApp.xcodeproj`.
+`npm run ios` bundles the JavaScript, builds the Xcode project with its build files under `.sveltenative/ios`, boots a simulator, and installs and launches the app there. It picks the simulator you pass with `--simulator`, by name or UDID, or the one in `SVELTENATIVE_SIM`. Without either, it uses an iPhone simulator that's already running, or else the first iPhone on the newest iOS runtime. To open a screen at launch, pass its route: `npm run ios -- --route /todos/2`. To work in Xcode instead, open `ios/MyApp.xcodeproj`.
 
 The template has a Svelte app with TypeScript, ESLint, and the presets below, and an Xcode project that depends on the Swift package. A build phase in the Xcode project bundles the JavaScript for Release builds, and for any build that doesn't have a bundle yet. Run `npm run dev` while you work, and the app in the simulator reloads each time you save. Use `npm run serve` for an app on a device. It starts Vite's dev server.
 
-To add swiftui-svelte to an app you already have, follow [Getting started](docs/getting-started.md).
+To add Svelte Native to an app you already have, follow [Getting started](docs/getting-started.md).
 
 ## Documentation
 
-- [Getting started](docs/getting-started.md): create an app from the template, or add swiftui-svelte to an app you already have.
+- [Getting started](docs/getting-started.md): create an app from the template, or add Svelte Native to an app you already have.
 - [Element reference](docs/reference.md): every element and modifier, with the type of each attribute and an example.
 - [Elements](docs/elements.md): how the elements behave, from rich text, colors, and shapes to bindings, refs and focus, transitions, presentations, and accessibility.
 - [Navigation](docs/navigation.md): navigation stacks and search.
@@ -123,7 +123,7 @@ To add swiftui-svelte to an app you already have, follow [Getting started](docs/
 - [Tailwind CSS](docs/tailwind.md): applying Tailwind utility classes to elements, the variants for dark mode and window width, and which utilities have a native equivalent.
 - [Performance](docs/performance.md): keeping the app fast, and how to measure it on a device.
 - [Debugging](docs/debugging.md): live reload, logging, Safari's Web Inspector, errors, and common problems.
-- [AI coding tools](docs/ai-tools.md): the MCP server and `swiftui-svelte fix`, which check Svelte files the way the app compiles them.
+- [AI coding tools](docs/ai-tools.md): the MCP server and `sveltenative fix`, which check Svelte files the way the app compiles them.
 - [Releasing to the App Store](docs/app-store.md): release builds, versions, privacy, and testing before you submit.
 
 The example app shows every element in its Catalog tab.
@@ -143,7 +143,7 @@ flowchart LR
 3. `SvelteView` reads and runs the bundle in JavaScriptCore on a thread of its own, off the main thread, so a large bundle doesn't hold up the app's first frame. If the bundle takes longer than 0.4 seconds to show something, the view shows a spinner. `NodeStore` reads each batch with a small UTF-8 scanner instead of `Codable`, mirrors the tree as `@Observable` nodes, and `NodeView` turns each node into a SwiftUI view: `vstack` becomes a `VStack`, `btn` becomes a `Button`, and so on. Only the nodes that change are re-rendered.
 4. Native events go back through `__svelteDispatch`, which calls the handlers that Svelte registered. Taps, gestures, `appear` and `disappear`, scrolling, timers, network callbacks, and animation frames don't block the main thread: Swift sends the events from one main-thread turn to JavaScript together, JavaScript handles them on its thread, and Swift applies the resulting changes on the main thread as they arrive. For text input, toggles, pickers, navigation, deleting and moving list items, and new props, the update waits for JavaScript to finish, so when the handler rejects or changes a control's new value, the control shows the value from your state in the same frame and never shows the rejected one.
 5. When Svelte removes a subtree, Swift drops it and all of its descendants right away, so Swift never holds nodes that aren't on screen.
-6. The first commit carries the version of the bridge protocol. If the bundle was built with a release of swiftui-svelte that doesn't match the app's SvelteSwiftUI package, `SvelteView` shows a version mismatch screen instead of rendering a broken tree.
+6. The first commit carries the version of the bridge protocol. If the bundle was built with a release of Svelte Native that doesn't match the app's SvelteNative package, `SvelteView` shows a version mismatch screen instead of rendering a broken tree.
 
 ## Known gaps
 

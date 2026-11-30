@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { ReservedRegion } from "swiftui-svelte";
-  import { env } from "swiftui-svelte/env";
+  import type { ReservedRegion } from "@sveltenative/swiftui";
+  import { env } from "@sveltenative/swiftui/env";
 
   const rows = Array.from({ length: 40 }, (_, index) => index + 1);
   let width = $state(0);

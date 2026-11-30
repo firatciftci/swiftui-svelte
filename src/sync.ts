@@ -19,10 +19,10 @@ export async function pluginApi(
   command: string,
 ): Promise<PluginApi> {
   const config = await resolveConfig({ root, logLevel: "silent" }, "build");
-  const plugin = config.plugins.find(({ name }) => name === "swiftui-svelte");
+  const plugin = config.plugins.find(({ name }) => name === "sveltenative");
   if (plugin == null || !isPluginApi(plugin.api)) {
     throw new Error(
-      `swiftui-svelte ${command}: the Vite config in ${root} doesn't use the swiftui() plugin. Run ${command} from the folder with your vite.config.ts.`,
+      `sveltenative ${command}: the Vite config in ${root} doesn't use the swiftui() plugin. Run ${command} from the folder with your vite.config.ts.`,
     );
   }
   return plugin.api;

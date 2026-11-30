@@ -32,7 +32,7 @@ async function bundle(): Promise<string> {
         swiftui({ entry: "test/jsc/main.ts", outFile: "jsc/app.js" }),
       ],
       build: { write: false, sourcemap: false },
-      resolve: { alias: { "swiftui-svelte": path.join(root, "src") } },
+      resolve: { alias: { "@sveltenative/swiftui": path.join(root, "src") } },
     });
   } finally {
     if (environment == null) delete process.env.NODE_ENV;
@@ -51,7 +51,7 @@ export async function benchmark({
   count = 1000,
   rounds = 5,
 }: { count?: number; rounds?: number } = {}): Promise<Record<string, Sample>> {
-  const directory = mkdtempSync(path.join(tmpdir(), "swiftui-svelte-jsc-"));
+  const directory = mkdtempSync(path.join(tmpdir(), "sveltenative-jsc-"));
   try {
     const file = path.join(directory, "app.js");
     writeFileSync(file, await bundle());

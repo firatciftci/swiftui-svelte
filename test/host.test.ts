@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
-import "swiftui-svelte";
-import { protocol, version } from "swiftui-svelte/protocol";
+import "@sveltenative/swiftui";
+import { protocol, version } from "@sveltenative/swiftui/protocol";
 import { frame, native } from "./bridge.ts";
 
 it("runs the other frame callbacks when one throws", () => {
@@ -65,7 +65,7 @@ it("uses one version for the npm package and the Swift package", () => {
   const manifest = JSON.parse(readFileSync("package.json", "utf8")) as {
     version: string;
   };
-  const swift = readFileSync("Sources/SvelteSwiftUI/Version.swift", "utf8");
+  const swift = readFileSync("Sources/SvelteNative/Version.swift", "utf8");
   expect(version).toBe(manifest.version);
   expect(swift).toContain(`version = "${manifest.version}"`);
 });

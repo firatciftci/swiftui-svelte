@@ -298,7 +298,7 @@ final class SvelteHostUITests: XCTestCase {
         let content = app.buttons["Content"]
         waitFor(content)
         content.tap()
-        waitFor(app.images["swiftui-svelte logo"])
+        waitFor(app.images["Svelte Native logo"])
         app.swipeUp()
         XCTAssertTrue(app.images["Wi-Fi at half strength"].exists)
         XCTAssertTrue(app.images["Bell"].exists)

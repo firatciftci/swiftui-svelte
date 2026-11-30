@@ -22,7 +22,7 @@ function routed(href: string | URL): URL {
   const url = resolveHref(href);
   if (url == null) {
     throw new Error(
-      `${String(href)} isn't a route in this app. Use links.open from swiftui-svelte/native to open it.`,
+      `${String(href)} isn't a route in this app. Use links.open from @sveltenative/swiftui/native to open it.`,
     );
   }
   return url;

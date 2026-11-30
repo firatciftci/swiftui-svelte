@@ -127,7 +127,7 @@ export const environment: HostEnvironment = {
   platform: "unknown",
   idiom: "phone",
   onLine: true,
-  userAgent: "swiftui-svelte",
+  userAgent: "sveltenative",
 };
 
 const observers = new Set<(previous: HostEnvironment) => void>();
@@ -199,10 +199,10 @@ function feature(name: string, value: string | undefined): boolean | null {
   }
 }
 
-declare const __SWIFTUI_SVELTE_DEV__: boolean | undefined;
+declare const __SVELTENATIVE_DEV__: boolean | undefined;
 
 const isDevelopment =
-  typeof __SWIFTUI_SVELTE_DEV__ !== "undefined" && __SWIFTUI_SVELTE_DEV__;
+  typeof __SVELTENATIVE_DEV__ !== "undefined" && __SVELTENATIVE_DEV__;
 
 const warnedTerms = new Set<string>();
 

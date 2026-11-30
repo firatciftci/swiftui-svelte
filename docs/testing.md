@@ -6,10 +6,10 @@ The tests run your components' JavaScript in Node against a copy of the native v
 
 ## Render a component
 
-`render` from `swiftui-svelte/testing` mounts a component and returns queries for what it rendered:
+`render` from `@sveltenative/swiftui/testing` mounts a component and returns queries for what it rendered:
 
 ```ts
-import { render } from "swiftui-svelte/testing";
+import { render } from "@sveltenative/swiftui/testing";
 import { expect, it } from "vitest";
 import App from "./App.svelte";
 

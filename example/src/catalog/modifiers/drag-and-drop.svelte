@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { DropValue } from "swiftui-svelte";
+  import type { DropValue } from "@sveltenative/swiftui";
 
   const fruits = [
     { name: "Apple", color: "red" },

@@ -1,7 +1,10 @@
 import { flushSync } from "svelte";
 import { compile } from "svelte/compiler";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { rewriteMarkup, swiftuiPreprocess } from "swiftui-svelte/preprocess";
+import {
+  rewriteMarkup,
+  swiftuiPreprocess,
+} from "@sveltenative/swiftui/preprocess";
 import {
   byTestId,
   dispatch,
@@ -249,7 +252,7 @@ describe("bind: on elements", () => {
 function compiles(source: string): void {
   compile(source, {
     filename: "A.svelte",
-    experimental: { customRenderer: "swiftui-svelte/renderer" },
+    experimental: { customRenderer: "@sveltenative/swiftui/renderer" },
   });
 }
 
@@ -260,7 +263,7 @@ describe("the bind: preprocess", () => {
       "A.svelte",
     );
     expect(rewritten?.code).toBe(
-      '<script lang="ts">import { bind as __swiftuiBind } from "swiftui-svelte/renderer";\n  let name = $state("");\n</script>\n\n<textfield value={name} {@attach __swiftuiBind("value", (__swiftuiValue) => {name = __swiftuiValue;})}></textfield>\n',
+      '<script lang="ts">import { bind as __swiftuiBind } from "@sveltenative/swiftui/renderer";\n  let name = $state("");\n</script>\n\n<textfield value={name} {@attach __swiftuiBind("value", (__swiftuiValue) => {name = __swiftuiValue;})}></textfield>\n',
     );
   });
 
@@ -282,7 +285,7 @@ describe("the bind: preprocess", () => {
         "A.svelte",
       )?.code ?? "";
     expect(code).toContain(
-      '<script>import { bind as __swiftuiBind } from "swiftui-svelte/renderer";</script>',
+      '<script>import { bind as __swiftuiBind } from "@sveltenative/swiftui/renderer";</script>',
     );
     expect(code).toContain(
       '<textfield value={(() => text)()} {@attach __swiftuiBind("value", ((next) => (text = next.trim())))}></textfield>',

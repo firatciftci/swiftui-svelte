@@ -72,7 +72,7 @@ export function project(cwd: string): string {
   const [first] = found;
   if (first == null)
     throw new Error(
-      "There's no Xcode project in ios/. Run swiftui-svelte ios from the app's folder.",
+      "There's no Xcode project in ios/. Run sveltenative ios from the app's folder.",
     );
   return path.join(folder, first);
 }
@@ -122,10 +122,10 @@ function didOpenSimulator(run: Run, udid: string): boolean {
   }
 }
 
-const usage = `Usage: swiftui-svelte ios [--simulator <name or UDID>] [--route <path>]
+const usage = `Usage: sveltenative ios [--simulator <name or UDID>] [--route <path>]
 
 Builds the bundle and the app, then installs and launches it on a simulator.
-Without --simulator, it uses SWIFTUI_SVELTE_SIM, then a booted iPhone, then the first iPhone on the newest iOS runtime.`;
+Without --simulator, it uses SVELTENATIVE_SIM, then a booted iPhone, then the first iPhone on the newest iOS runtime.`;
 
 function system(): Options {
   return {
@@ -161,7 +161,7 @@ export async function ios(
   const list = JSON.parse(
     run("xcrun", ["simctl", "list", "devices", "available", "--json"]),
   ) as DeviceList;
-  const wanted = values.simulator ?? env.SWIFTUI_SVELTE_SIM;
+  const wanted = values.simulator ?? env.SVELTENATIVE_SIM;
   const device = pickSimulator(list, wanted);
   if (device == null)
     throw new Error(
@@ -171,7 +171,7 @@ export async function ios(
     );
   run(packageManager(env), ["run", "build"], true);
   const name = scheme(run, xcodeproj);
-  const derived = path.join(cwd, ".swiftui-svelte", "ios");
+  const derived = path.join(cwd, ".sveltenative", "ios");
   print(`Building ${name} for ${device.name}…`);
   run(
     "xcodebuild",

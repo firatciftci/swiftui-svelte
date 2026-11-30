@@ -4,7 +4,7 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: "Thanks for reporting a bug. A small reproduction gets it fixed much faster. If it's a security problem, report it privately instead: https://github.com/firatciftci/swiftui-svelte/security/advisories/new"
+      value: "Thanks for reporting a bug. A small reproduction gets it fixed much faster. If it's a security problem, report it privately instead: https://github.com/sveltenative/swiftui/security/advisories/new"
   - type: textarea
     id: what
     attributes:
@@ -23,7 +23,7 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: Run `npm ls swiftui-svelte svelte vite` and paste the output, then add your Xcode version and the iOS version of the device or simulator.
+      description: Run `npm ls @sveltenative/swiftui @sveltenative/cli svelte vite` and paste the output, then add your Xcode version and the iOS version of the device or simulator.
       render: text
     validations:
       required: true

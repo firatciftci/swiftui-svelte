@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ref } from "swiftui-svelte";
+  import { ref } from "@sveltenative/swiftui";
 
   const colors = [
     "red",

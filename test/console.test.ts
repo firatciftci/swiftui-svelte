@@ -10,7 +10,7 @@ it("logs an error's message before its stack, which JavaScriptCore leaves out", 
   const log = vi.fn<(level: string, message: string) => void>();
   vi.stubGlobal("__nativeLog", log);
   vi.resetModules();
-  await import("swiftui-svelte/host");
+  await import("@sveltenative/swiftui/host");
   const thrown = new Error("Broken on purpose");
   Object.defineProperty(thrown, "stack", {
     value: "load@file:///app/app.js:1:200\nglobal code@file:///app/app.js:1:10",

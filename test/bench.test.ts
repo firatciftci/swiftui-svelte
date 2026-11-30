@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
-import { stats } from "swiftui-svelte";
+import { stats } from "@sveltenative/swiftui";
 import { mountComponent, settle } from "./bridge.ts";
 import {
   clear,

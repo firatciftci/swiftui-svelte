@@ -1,7 +1,7 @@
 import type { Component } from "svelte";
 import { flushSync } from "svelte";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { registerClasses } from "swiftui-svelte/renderer";
+import { registerClasses } from "@sveltenative/swiftui/renderer";
 import Catalog from "../example/src/Catalog.svelte";
 import {
   libraries,

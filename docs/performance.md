@@ -33,7 +33,7 @@ The table above was measured with version 0.2.0. Since then, the bridge sends on
 
 JavaScript now runs off the main thread. In the same simulator with a Release build, the longest frame while creating 1,000 rows dropped from 124ms to 52–85ms, and while reversing them from 113ms to 46–94ms. Swift spends about 1ms on the main thread applying the ops; the rest of those frames is SwiftUI laying out the list.
 
-The bundle now loads off the main thread too, and events such as taps, `appear`, and scrolling no longer wait for JavaScript when nothing waits for them. JavaScript runs on a thread of its own, with a run loop, so JavaScriptCore's garbage collector and `FinalizationRegistry` callbacks run there as well instead of on the main thread. On a MacBook, starting the fixture app that the test suite uses held the main thread for 9.6ms before and 0.3–0.9ms after, and sending 1,000 `appear` events held it for 2.2ms before and 0.2ms after. An event that does wait, such as a keystroke, now hands off to the JavaScript thread and back: 1,000 of them held the main thread for 17ms before and 24ms after, about 7 microseconds more for each one. `Tests/SvelteSwiftUITests/MainThreadTests.swift` records these numbers.
+The bundle now loads off the main thread too, and events such as taps, `appear`, and scrolling no longer wait for JavaScript when nothing waits for them. JavaScript runs on a thread of its own, with a run loop, so JavaScriptCore's garbage collector and `FinalizationRegistry` callbacks run there as well instead of on the main thread. On a MacBook, starting the fixture app that the test suite uses held the main thread for 9.6ms before and 0.3–0.9ms after, and sending 1,000 `appear` events held it for 2.2ms before and 0.2ms after. An event that does wait, such as a keystroke, now hands off to the JavaScript thread and back: 1,000 of them held the main thread for 17ms before and 24ms after, about 7 microseconds more for each one. `Tests/SvelteNativeTests/MainThreadTests.swift` records these numbers.
 
 Released nodes are cleaned up on both sides: after 6,000 rows were created and cleared, 13 nodes were still alive in JavaScript, and Swift held only the 7 nodes on screen.
 
@@ -78,7 +78,7 @@ The example app does this. In an iPhone 18 Pro simulator with a Release build an
 
 The first row was measured under Instruments, which slows it down. With `start()` in `init`, the context and the bundle are ready before the first scene is, so only the last three rows remain after the view appears.
 
-To see these steps in your own app, record it with the Points of Interest instrument in Instruments. swiftui-svelte marks each step under the `swiftui-svelte` subsystem: `Load bundle`, `Evaluate bundle`, `Call` (each call into JavaScript, such as `__svelteMount` or an event, with the function's name), `Apply batch`, and a `Show component` event when a mounted component first appears.
+To see these steps in your own app, record it with the Points of Interest instrument in Instruments. Svelte Native marks each step under the `dev.sveltenative` subsystem: `Load bundle`, `Evaluate bundle`, `Call` (each call into JavaScript, such as `__svelteMount` or an event, with the function's name), `Apply batch`, and a `Show component` event when a mounted component first appears.
 
 ### One runtime or several
 
@@ -90,21 +90,21 @@ Each `SvelteRuntime` has its own JavaScript context, and it loads and runs the w
 | Another runtime, loading the bundle only | 69ms | 13 MB  |
 | Another view on a shared runtime         | 7ms  | 3 MB   |
 
-The first runtime in a process costs more, about 110–140ms and 36 MB, because JavaScriptCore sets itself up then. Most of the cost of another runtime is loading the bundle, so it grows with the bundle's size, while another view on a shared runtime costs only what its own nodes cost. To measure it yourself, run `nr build`, then run `EngineCostTests` in `Tests/SvelteSwiftUITests`, which prints these numbers. These are simulator numbers, and a device runs JavaScriptCore without its JIT compiler, so the times there can be higher.
+The first runtime in a process costs more, about 110–140ms and 36 MB, because JavaScriptCore sets itself up then. Most of the cost of another runtime is loading the bundle, so it grows with the bundle's size, while another view on a shared runtime costs only what its own nodes cost. To measure it yourself, run `nr build`, then run `EngineCostTests` in `Tests/SvelteNativeTests`, which prints these numbers. These are simulator numbers, and a device runs JavaScriptCore without its JIT compiler, so the times there can be higher.
 
 ### Compared with plain SwiftUI
 
 The example app includes the same benchmark written in plain SwiftUI, with `@Observable` rows in a `List` and the same page of 300 entries in a `ScrollView`. In an iPhone 18 Pro simulator, with a Release build and the JIT off, the longest frames over four runs that alternated between the two were:
 
-| Scenario                                       | swiftui-svelte | Plain SwiftUI |
-| ---------------------------------------------- | -------------- | ------------- |
-| Create 1,000 list rows                         | 66–79ms        | 56–69ms       |
-| Update all, update one, toggle all, append one | 17ms           | 17ms          |
-| Reverse 1,000 list rows                        | 44–49ms        | 39–58ms       |
-| Clear 1,000 list rows                          | 17ms           | 17ms          |
-| Create a page of 300 entries                   | 141–146ms      | 101–106ms     |
-| Update every entry on the page                 | 17–48ms        | 17–49ms       |
-| Clear the page                                 | 33–49ms        | 17–39ms       |
+| Scenario                                       | Svelte Native | Plain SwiftUI |
+| ---------------------------------------------- | ------------- | ------------- |
+| Create 1,000 list rows                         | 66–79ms       | 56–69ms       |
+| Update all, update one, toggle all, append one | 17ms          | 17ms          |
+| Reverse 1,000 list rows                        | 44–49ms       | 39–58ms       |
+| Clear 1,000 list rows                          | 17ms          | 17ms          |
+| Create a page of 300 entries                   | 141–146ms     | 101–106ms     |
+| Update every entry on the page                 | 17–48ms       | 17–49ms       |
+| Clear the page                                 | 33–49ms       | 17–39ms       |
 
 Before version 1.0, every element went through the whole chain of about 20 modifier groups, so creating the page took 518ms and clearing it took 230ms. Now each element is a single type-erased view that applies only the modifier groups it uses, and SwiftUI creates nothing for the groups it skips. A `txt` with plain text is a plain `Text`.
 
@@ -113,7 +113,7 @@ Reversing a keyed `{#each}` used to cost Svelte 109ms for 1,000 rows, because Sv
 <details>
 <summary>Running the benchmark</summary>
 
-`pnpm bench` builds [`Bench.svelte`](../example/src/Bench.svelte) instead of the example app. It runs a fixed set of scenarios on a 1,000-row `list` (create, update all, update one, toggle all, reverse, append one, simulated typing, clear, and a loop that creates and clears rows and checks that nodes get released) and logs one `BENCH` line per scenario with `console.log`. The host writes `console.log` output to the unified log under the `swiftui-svelte` subsystem, not to standard output, so read the lines from there. Run `pnpm build` afterward to get the example app back. Benchmark a Release build, because Debug builds of the Swift side are several times slower.
+`pnpm bench` builds [`Bench.svelte`](../example/src/Bench.svelte) instead of the example app. It runs a fixed set of scenarios on a 1,000-row `list` (create, update all, update one, toggle all, reverse, append one, simulated typing, clear, and a loop that creates and clears rows and checks that nodes get released) and logs one `BENCH` line per scenario with `console.log`. The host writes `console.log` output to the unified log under the `dev.sveltenative` subsystem, not to standard output, so read the lines from there. Run `pnpm build` afterward to get the example app back. Benchmark a Release build, because Debug builds of the Swift side are several times slower.
 
 To sign for a device, create `example/ios/Local.xcconfig`, which git ignores, with your team ID and a bundle ID that's free on your account:
 
@@ -136,7 +136,7 @@ xcrun devicectl device process launch --terminate-existing --device DEVICE_ID co
 Apps on iOS devices run JavaScriptCore without its JIT compiler, but the simulator has it. To get closer to device numbers in the simulator, start streaming the log in one terminal, then launch with the JIT turned off in another:
 
 ```sh
-xcrun simctl spawn booted log stream --style compact --predicate 'subsystem == "swiftui-svelte"' | grep BENCH
+xcrun simctl spawn booted log stream --style compact --predicate 'subsystem == "dev.sveltenative"' | grep BENCH
 SIMCTL_CHILD_JSC_useJIT=false xcrun simctl launch --terminate-running-process booted com.example.SvelteHost
 ```
 

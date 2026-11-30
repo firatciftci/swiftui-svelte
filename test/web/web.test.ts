@@ -1,46 +1,49 @@
 import { Buffer } from "node:buffer";
 import { webcrypto } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import type { NativeSubtle } from "swiftui-svelte/web/crypto";
-import type { NativeFetchBridge } from "swiftui-svelte/web/fetch";
-import type { NativeWebSocketBridge } from "swiftui-svelte/web/websocket";
-import { AbortControllerShim, AbortSignalShim } from "swiftui-svelte/web/abort";
+import type { NativeSubtle } from "@sveltenative/swiftui/web/crypto";
+import type { NativeFetchBridge } from "@sveltenative/swiftui/web/fetch";
+import type { NativeWebSocketBridge } from "@sveltenative/swiftui/web/websocket";
+import {
+  AbortControllerShim,
+  AbortSignalShim,
+} from "@sveltenative/swiftui/web/abort";
 import {
   BlobShim,
   FileShim,
   installFileHost,
   nativeFile,
-} from "swiftui-svelte/web/blob";
-import { structuredCloneShim } from "swiftui-svelte/web/clone";
-import { createCrypto } from "swiftui-svelte/web/crypto";
+} from "@sveltenative/swiftui/web/blob";
+import { structuredCloneShim } from "@sveltenative/swiftui/web/clone";
+import { createCrypto } from "@sveltenative/swiftui/web/crypto";
 import {
   atobShim,
   btoaShim,
   TextDecoderShim,
   TextEncoderShim,
-} from "swiftui-svelte/web/encoding";
+} from "@sveltenative/swiftui/web/encoding";
 import {
   createNavigator,
   environment,
   matchMediaShim,
   updateEnvironment,
-} from "swiftui-svelte/web/environment";
+} from "@sveltenative/swiftui/web/environment";
 import {
   CustomEventShim,
   DOMExceptionShim,
   EventShim,
   EventTargetShim,
-} from "swiftui-svelte/web/events";
-import { createEventSource } from "swiftui-svelte/web/eventsource";
+} from "@sveltenative/swiftui/web/events";
+import { createEventSource } from "@sveltenative/swiftui/web/eventsource";
 import {
   createFetch,
   FormDataShim,
   HeadersShim,
   RequestShim,
   ResponseShim,
-} from "swiftui-svelte/web/fetch";
-import { createPerformance } from "swiftui-svelte/web/performance";
-import { createStorage } from "swiftui-svelte/web/storage";
+} from "@sveltenative/swiftui/web/fetch";
+import { createPerformance } from "@sveltenative/swiftui/web/performance";
+import { createStorage } from "@sveltenative/swiftui/web/storage";
 import {
   ByteLengthQueuingStrategy as ByteLengthQueuingStrategyShim,
   CountQueuingStrategy as CountQueuingStrategyShim,
@@ -49,9 +52,9 @@ import {
   TextEncoderStreamShim,
   TransformStream as TransformStreamShim,
   WritableStream as WritableStreamShim,
-} from "swiftui-svelte/web/streams";
-import { URLSearchParamsShim, URLShim } from "swiftui-svelte/web/url";
-import { createWebSocket } from "swiftui-svelte/web/websocket";
+} from "@sveltenative/swiftui/web/streams";
+import { URLSearchParamsShim, URLShim } from "@sveltenative/swiftui/web/url";
+import { createWebSocket } from "@sveltenative/swiftui/web/websocket";
 import type { Server, Web } from "./suite.ts";
 import { startServer } from "./server.ts";
 import { cases, hostCases } from "./suite.ts";
@@ -339,7 +342,7 @@ installFileHost({
     return token;
   },
   objectURL: (token) => {
-    const url = `blob:swiftui-svelte/${String(tokens.next++)}`;
+    const url = `blob:sveltenative/${String(tokens.next++)}`;
     objectURLs.set(url, token);
     retainHostFile(token);
     return url;

@@ -5,7 +5,7 @@ import {
   dispatch,
   mountComponent,
   settle,
-} from "swiftui-svelte/test-host";
+} from "@sveltenative/swiftui/test-host";
 import Loader from "./Loader.svelte";
 
 let unmount: (() => void) | undefined;

@@ -1,13 +1,13 @@
 # Tailwind CSS
 
-swiftui-svelte reads Tailwind CSS utility classes on native elements and turns them into native attributes at build time. A `vstack` with `class="p-4 bg-white dark:bg-neutral-800"` gets padding, a background color, and a dark mode color. The app ships no CSS engine to the device.
+Svelte Native reads Tailwind CSS utility classes on native elements and turns them into native attributes at build time. A `vstack` with `class="p-4 bg-white dark:bg-neutral-800"` gets padding, a background color, and a dark mode color. The app ships no CSS engine to the device.
 
 ## Set up Tailwind
 
-Add `tailwindcss` and `postcss` as dev dependencies. Create a stylesheet that imports Tailwind and the swiftui-svelte theme, then add the plugin to `vite.config.ts` next to the `swiftui` plugin:
+Add `tailwindcss` and `postcss` as dev dependencies. Create a stylesheet that imports Tailwind and the Svelte Native theme, then add the plugin to `vite.config.ts` next to the `swiftui` plugin:
 
 ```ts
-import { tailwind } from "swiftui-svelte/tailwind";
+import { tailwind } from "@sveltenative/swiftui/tailwind";
 
 export default {
   plugins: [tailwind({ css: "src/app.css", sources: ["src"] })],
@@ -16,7 +16,7 @@ export default {
 
 ```css
 @import "tailwindcss";
-@import "swiftui-svelte/tailwind/theme.css";
+@import "@sveltenative/swiftui/tailwind/theme.css";
 ```
 
 The theme adds the platform variants and the native utilities described below. The same class strings also work in a browser build, where plain Tailwind applies them.

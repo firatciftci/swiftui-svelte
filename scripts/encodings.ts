@@ -86,7 +86,7 @@ for (const [pointer, code] of sortedRanges) {
 }
 
 writeFileSync(
-  path.join(root, "Sources/SvelteSwiftUI/TextEncodings.bin"),
+  path.join(root, "Sources/SvelteNative/TextEncodings.bin"),
   deflateRawSync(Buffer.from(bytes), { level: constants.Z_BEST_COMPRESSION }),
 );
 
@@ -109,7 +109,7 @@ const swift = [
   "",
 ];
 writeFileSync(
-  path.join(root, "Sources/SvelteSwiftUI/TextEncodingNames.swift"),
+  path.join(root, "Sources/SvelteNative/TextEncodingNames.swift"),
   swift.join("\n"),
 );
 writeFileSync(path.join(root, "test/web/wpt/encodings.json"), source);

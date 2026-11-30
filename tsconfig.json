@@ -4,7 +4,7 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "lib": ["es2024", "dom"],
-    "types": ["vite/client", "@swiftui-svelte/charts"],
+    "types": ["vite/client", "@sveltenative/swiftui-charts"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "verbatimModuleSyntax": true,
@@ -13,23 +13,23 @@
     "checkJs": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "rootDirs": [".", "./.swiftui-svelte/types"],
+    "rootDirs": [".", "./.sveltenative/types"],
     "paths": {
-      "swiftui-svelte": ["./src/index.ts"],
-      "swiftui-svelte/kit": ["./src/kit/index.ts"],
-      "swiftui-svelte/present": ["./src/present/index.ts"],
-      "swiftui-svelte/sonner": ["./src/sonner/index.ts"],
-      "swiftui-svelte/mode-watcher": ["./src/mode-watcher/index.ts"],
-      "swiftui-svelte/*": ["./src/*.ts"]
+      "@sveltenative/swiftui": ["./src/index.ts"],
+      "@sveltenative/swiftui/kit": ["./src/kit/index.ts"],
+      "@sveltenative/swiftui/present": ["./src/present/index.ts"],
+      "@sveltenative/swiftui/sonner": ["./src/sonner/index.ts"],
+      "@sveltenative/swiftui/mode-watcher": ["./src/mode-watcher/index.ts"],
+      "@sveltenative/swiftui/*": ["./src/*.ts"]
     }
   },
-  "svelteOptions": { "namespace": "swiftuiSvelte" },
+  "svelteOptions": { "namespace": "svelteNative" },
   "include": [
     "src",
     "example/src",
     "test",
     "scripts",
-    ".swiftui-svelte/types",
+    ".sveltenative/types",
     "*.ts",
     "*.js"
   ],

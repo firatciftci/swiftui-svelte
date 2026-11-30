@@ -46,7 +46,7 @@ function check(namespace: string | null): Array<string> {
     `import { swiftuiPreprocess } from ${JSON.stringify(path.join(root, "src", "preprocess.ts"))};
 export default {
   preprocess: [swiftuiPreprocess()],
-  compilerOptions: { experimental: { customRenderer: "swiftui-svelte/renderer" } },
+  compilerOptions: { experimental: { customRenderer: "@sveltenative/swiftui/renderer" } },
 };
 `,
   );
@@ -78,7 +78,7 @@ export default {
 
 describe("the markup subset", () => {
   it("types the HTML and SVG that the host draws, and fails svelte-check on the rest", () => {
-    expect(check("swiftuiSvelte")).toEqual([
+    expect(check("svelteNative")).toEqual([
       "Unsupported.svelte:3 div",
       "Unsupported.svelte:4 srcset",
       "Unsupported.svelte:5 target",

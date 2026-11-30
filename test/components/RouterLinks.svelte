@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Link, Router } from "swiftui-svelte/kit";
+  import { Link, Router } from "@sveltenative/swiftui/kit";
 </script>
 
 <Router hosts={["example.com"]} />

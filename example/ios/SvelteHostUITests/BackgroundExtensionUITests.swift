@@ -5,7 +5,7 @@ extension SvelteHostUITests {
         app.terminate()
         app.launchArguments = ["-catalog", "liquid-glass"]
         app.launch()
-        let logo = app.images["swiftui-svelte logo"]
+        let logo = app.images["Svelte Native logo"]
         let bar = app.navigationBars.firstMatch
         waitFor(logo)
         waitFor(bar)

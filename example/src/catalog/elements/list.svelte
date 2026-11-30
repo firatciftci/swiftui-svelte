@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { move } from "swiftui-svelte";
+  import { move } from "@sveltenative/swiftui";
 
   let tasks = $state([
     "Write",

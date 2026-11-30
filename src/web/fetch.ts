@@ -389,10 +389,10 @@ type BodyState = {
 
 const bodies = new WeakMap<object, BodyState>();
 
-declare const __SWIFTUI_SVELTE_DEV__: boolean | undefined;
+declare const __SVELTENATIVE_DEV__: boolean | undefined;
 
 const isDevelopment =
-  typeof __SWIFTUI_SVELTE_DEV__ !== "undefined" && __SWIFTUI_SVELTE_DEV__;
+  typeof __SVELTENATIVE_DEV__ !== "undefined" && __SVELTENATIVE_DEV__;
 
 const sniffed = new WeakMap<object, string>();
 

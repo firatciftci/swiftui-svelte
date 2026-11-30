@@ -1,10 +1,10 @@
 # Device environment, lifecycle, and localization
 
-`swiftui-svelte/env` exports `env`, a read-only object with the values SwiftUI keeps in its environment. Reading a value in markup, `$derived`, or `$effect` subscribes to it, so the component updates when the user changes a setting, rotates the device, or opens the keyboard:
+`@sveltenative/swiftui/env` exports `env`, a read-only object with the values SwiftUI keeps in its environment. Reading a value in markup, `$derived`, or `$effect` subscribes to it, so the component updates when the user changes a setting, rotates the device, or opens the keyboard:
 
 ```svelte
 <script lang="ts">
-  import { env } from "swiftui-svelte/env";
+  import { env } from "@sveltenative/swiftui/env";
 
   const isLarge = $derived(env.dynamicTypeSize.startsWith("accessibility"));
 </script>
@@ -40,7 +40,7 @@
 | `fontScale`                                                                                           | The Dynamic Type size as a multiplier of the default size, so it is `1` at the default size and grows as the user picks bigger text                                                                                                                                                                                                                                                             |
 | `platform`                                                                                            | `"ios"`, `"macos"`, or `"visionos"`                                                                                                                                                                                                                                                                                                                                                             |
 | `idiom`                                                                                               | The kind of device: `"phone"`, `"pad"`, `"tv"`, `"mac"`, or `"vision"`                                                                                                                                                                                                                                                                                                                          |
-| `userAgent`                                                                                           | A string such as `"swiftui-svelte (iOS 26.1.0)"`. It isn't a browser user agent, so don't parse it for features                                                                                                                                                                                                                                                                                 |
+| `userAgent`                                                                                           | A string such as `"sveltenative (iOS 26.1.0)"`. It isn't a browser user agent, so don't parse it for features                                                                                                                                                                                                                                                                                   |
 
 `liquidGlass`, `buttonShapes`, `dynamicTypeSize`, `horizontalSizeClass`, `verticalSizeClass`, `scenePhase`, and `idiom` use iOS names and values. For layout that doesn't depend on them, use `fontScale` for the text size, and `viewportWidth` and `viewportHeight` for the space you have.
 
@@ -48,11 +48,15 @@ Each property is tracked separately, so an effect that reads `colorScheme` doesn
 
 ## App lifecycle
 
-`swiftui-svelte/app` lets components react when the app changes state. Each function takes a listener and returns a function that removes it, so you can return it from `$effect` and the listener goes away with the component:
+`@sveltenative/swiftui/app` lets components react when the app changes state. Each function takes a listener and returns a function that removes it, so you can return it from `$effect` and the listener goes away with the component:
 
 ```svelte
 <script lang="ts">
-  import { onBackground, onMemoryWarning, onOpenURL } from "swiftui-svelte/app";
+  import {
+    onBackground,
+    onMemoryWarning,
+    onOpenURL,
+  } from "@sveltenative/swiftui/app";
 
   $effect(() => onBackground(() => saveDraft()));
   $effect(() => onMemoryWarning(() => imageCache.clear()));
@@ -84,7 +88,7 @@ matchURL("notes/*", "sveltehost://notes/a/b"); // { "*": "a/b" }
 
 ```svelte
 <script lang="ts">
-  import { matchURL, onOpenURL, restorable } from "swiftui-svelte/app";
+  import { matchURL, onOpenURL, restorable } from "@sveltenative/swiftui/app";
 
   const tab = restorable("tab", "home");
   const path = restorable(

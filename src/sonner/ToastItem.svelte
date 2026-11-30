@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { Color, DragValue } from "swiftui-svelte/elements";
-  import { env } from "swiftui-svelte/env";
-  import { withAnimation } from "swiftui-svelte/renderer";
+  import type { Color, DragValue } from "@sveltenative/swiftui/elements";
+  import { env } from "@sveltenative/swiftui/env";
+  import { withAnimation } from "@sveltenative/swiftui/renderer";
   import type { Position, ToastT, ToastType } from "./types.ts";
   import { toastStore } from "./state.svelte.ts";
 

@@ -4,7 +4,7 @@ options:
   deploymentTarget:
     iOS: "18.0"
 packages:
-  SvelteSwiftUI:
+  SvelteNative:
     path: ../..
 settings:
   base:
@@ -22,9 +22,9 @@ targets:
       - path: SvelteHost/Resources
         buildPhase: resources
     dependencies:
-      - package: SvelteSwiftUI
-      - package: SvelteSwiftUI
-        product: SvelteSwiftUICharts
+      - package: SvelteNative
+      - package: SvelteNative
+        product: SvelteNativeCharts
     configFiles:
       Debug: SvelteHost.xcconfig
       Release: SvelteHost.xcconfig
@@ -46,8 +46,8 @@ targets:
             CFBundleURLSchemes:
               - sveltehost
         UTExportedTypeDeclarations:
-          - UTTypeIdentifier: dev.swiftui-svelte.value
-            UTTypeDescription: swiftui-svelte value
+          - UTTypeIdentifier: dev.sveltenative.value
+            UTTypeDescription: Svelte Native value
             UTTypeConformsTo:
               - public.json
     settings:

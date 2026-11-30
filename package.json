@@ -1,5 +1,5 @@
 {
-  "name": "swiftui-svelte",
+  "name": "@sveltenative/swiftui",
   "version": "0.2.0",
   "description": "Build iOS apps with Svelte 5, rendered as native SwiftUI views",
   "keywords": [
@@ -13,18 +13,17 @@
   ],
   "license": "MIT",
   "author": "Firat Ciftci <2052855+firatciftci@users.noreply.github.com>",
-  "homepage": "https://github.com/firatciftci/swiftui-svelte#readme",
-  "bugs": "https://github.com/firatciftci/swiftui-svelte/issues",
+  "homepage": "https://github.com/sveltenative/swiftui#readme",
+  "bugs": "https://github.com/sveltenative/swiftui/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/firatciftci/swiftui-svelte.git"
+    "url": "git+https://github.com/sveltenative/swiftui.git"
   },
   "type": "module",
   "publishConfig": {
     "access": "public"
   },
   "files": [
-    "bin",
     "dist",
     "template"
   ],
@@ -150,7 +149,7 @@
     "release": "bumpp",
     "fixtures": "vite build --config vite.fixtures.config.ts && vite build --config vite.fixtures.config.ts --mode web",
     "elements": "node scripts/elements.ts && oxfmt src/known.ts",
-    "encodings": "node scripts/encodings.ts && oxfmt test/web/wpt/encodings.json && xcrun swift-format format --in-place Sources/SvelteSwiftUI/TextEncodingNames.swift",
+    "encodings": "node scripts/encodings.ts && oxfmt test/web/wpt/encodings.json && xcrun swift-format format --in-place Sources/SvelteNative/TextEncodingNames.swift",
     "template": "xcodegen generate --spec template/ios/project.yml",
     "docs": "node scripts/docs.ts && oxfmt docs/reference.md"
   },
@@ -188,7 +187,7 @@
     "@sveltejs/mcp": "0.1.31",
     "@sveltejs/package": "3.0.3",
     "@sveltejs/vite-plugin-svelte": "7.3.1",
-    "@swiftui-svelte/charts": "workspace:^",
+    "@sveltenative/swiftui-charts": "workspace:^",
     "@tanstack/svelte-query": "^6.4.7",
     "@trpc/client": "^11.31.3",
     "@trpc/server": "^11.31.3",
@@ -230,8 +229,5 @@
     "devalue": "^5.9.4",
     "magic-string": "^1.4.5",
     "web-streams-polyfill": "^4.5.1"
-  },
-  "bin": {
-    "swiftui-svelte": "./bin/swiftui-svelte.js"
   }
 }

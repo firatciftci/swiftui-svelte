@@ -1,6 +1,6 @@
 # Svelte features
 
-swiftui-svelte compiles components with Svelte's custom renderer, so most of Svelte works as it does on the web. This page lists what works, what `swiftuiPreprocess()` translates into native features, and what needs the DOM and fails the build with a message that names the native alternative.
+Svelte Native compiles components with Svelte's custom renderer, so most of Svelte works as it does on the web. This page lists what works, what `swiftuiPreprocess()` translates into native features, and what needs the DOM and fails the build with a message that names the native alternative.
 
 ## What works
 
@@ -11,7 +11,7 @@ swiftui-svelte compiles components with Svelte's custom renderer, so most of Sve
 | `{#await}`                                                                                   | Shows the pending, then, and catch branches as the promise settles.                                                                                |
 | `<svelte:boundary>`                                                                          | Its `failed` snippet replaces the content when a child throws.                                                                                     |
 | `await` in components                                                                        | Turn on Svelte's async mode, then a boundary's `pending` snippet shows until the awaited values arrive. See [Async components](#async-components). |
-| `{@attach}`                                                                                  | Attachments get the element's native node. `ref()` from `swiftui-svelte` is an attachment for focus, scrolling, and measuring.                     |
+| `{@attach}`                                                                                  | Attachments get the element's native node. `ref()` from `@sveltenative/swiftui` is an attachment for focus, scrolling, and measuring.              |
 | `use:` actions                                                                               | Actions run with the element's native node, which isn't a DOM element, so actions from npm that change the DOM don't work.                         |
 | `<svelte:element this={tag}>`                                                                | Renders the native element that `tag` names, such as `labelview`.                                                                                  |
 | Component bindings and `bind:` on elements                                                   | `bind:` on an element covers the attributes that element can bind, as [Elements](elements.md) lists.                                               |
@@ -52,14 +52,14 @@ Any other transition or animation fails the build. That includes `draw` and `cro
 
 These features fail the build, and the error names the native alternative:
 
-| Feature                   | Use instead                                                                                                              |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `{@html}`                 | `<txt markdown>` for formatted text.                                                                                     |
-| `<svelte:window>`         | `env.viewportWidth` and `env.viewportHeight` from `swiftui-svelte/env` for the view's size, or `onresize` on an element. |
-| `<svelte:document>`       | `onActive`, `onInactive`, and `onBackground` from `swiftui-svelte/app` for app lifecycle events.                         |
-| `<svelte:head>`           | `<screen title>`, or `useScreen()` from `swiftui-svelte/kit`, to set a screen's title.                                   |
-| `<svelte:body>`           | `ontap` or another handler on an element.                                                                                |
-| `bind:this` on an element | `ref()` from `swiftui-svelte` with `{@attach}`.                                                                          |
+| Feature                   | Use instead                                                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `{@html}`                 | `<txt markdown>` for formatted text.                                                                                            |
+| `<svelte:window>`         | `env.viewportWidth` and `env.viewportHeight` from `@sveltenative/swiftui/env` for the view's size, or `onresize` on an element. |
+| `<svelte:document>`       | `onActive`, `onInactive`, and `onBackground` from `@sveltenative/swiftui/app` for app lifecycle events.                         |
+| `<svelte:head>`           | `<screen title>`, or `useScreen()` from `@sveltenative/swiftui/kit`, to set a screen's title.                                   |
+| `<svelte:body>`           | `ontap` or another handler on an element.                                                                                       |
+| `bind:this` on an element | `ref()` from `@sveltenative/swiftui` with `{@attach}`.                                                                          |
 
 `$host()` fails the build too, with Svelte's own error, because it only works in custom elements, which need the DOM.
 
@@ -72,7 +72,10 @@ To use `await` in a component's script or markup, turn on Svelte's async mode in
 ```js
 export default {
   compilerOptions: {
-    experimental: { async: true, customRenderer: "swiftui-svelte/renderer" },
+    experimental: {
+      async: true,
+      customRenderer: "@sveltenative/swiftui/renderer",
+    },
   },
 };
 ```
@@ -93,4 +96,4 @@ Put the component that awaits inside a `<svelte:boundary>` with a `pending` snip
 
 ## Linting
 
-The ESLint preset in `swiftui-svelte/eslint` reports browser APIs that the app doesn't have. It covers globals such as `document` and `XMLHttpRequest`, properties such as `window.location`, `window.innerWidth`, and `element.innerHTML`, and changes to `element.style`. It also reports `addEventListener` calls for DOM events and the `navigator` APIs that the app doesn't provide, such as `navigator.clipboard` and `navigator.geolocation`. Each report says what to use instead. [Getting started](getting-started.md) shows how to add the preset.
+The ESLint preset in `@sveltenative/swiftui/eslint` reports browser APIs that the app doesn't have. It covers globals such as `document` and `XMLHttpRequest`, properties such as `window.location`, `window.innerWidth`, and `element.innerHTML`, and changes to `element.style`. It also reports `addEventListener` calls for DOM events and the `navigator` APIs that the app doesn't provide, such as `navigator.clipboard` and `navigator.geolocation`. Each report says what to use instead. [Getting started](getting-started.md) shows how to add the preset.

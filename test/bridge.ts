@@ -1,1 +1,1 @@
-export * from "swiftui-svelte/test-host";
+export * from "@sveltenative/swiftui/test-host";

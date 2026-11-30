@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Report a security vulnerability
-    url: https://github.com/firatciftci/swiftui-svelte/security/advisories/new
+    url: https://github.com/sveltenative/swiftui/security/advisories/new
     about: Report it privately, not in a public issue.
   - name: Questions about Svelte's custom renderer API
     url: https://github.com/sveltejs/svelte/discussions

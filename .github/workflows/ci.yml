@@ -108,7 +108,7 @@ jobs:
         run: pnpm run fixtures
 
       - name: Check that the test fixtures are up to date
-        run: git diff --exit-code -- Tests/SvelteSwiftUITests/Fixtures conformance
+        run: git diff --exit-code -- Tests/SvelteNativeTests/Fixtures conformance
 
       - name: Check that the known element names are up to date
         run: pnpm run elements && git diff --exit-code -- src/known.ts
@@ -119,7 +119,7 @@ jobs:
       - name: Check that the JS and Swift protocol versions match
         run: |
           js=$(sed -nE 's/^export const protocol = ([0-9]+);$/\1/p' src/protocol.ts)
-          swift=$(sed -nE 's/^ *(nonisolated )?static let protocolVersion = ([0-9]+)$/\2/p' Sources/SvelteSwiftUI/NodeStore.swift)
+          swift=$(sed -nE 's/^ *(nonisolated )?static let protocolVersion = ([0-9]+)$/\2/p' Sources/SvelteNative/NodeStore.swift)
           echo "JS $js, Swift $swift"
           [ -n "$js" ] && [ "$js" = "$swift" ]
 
@@ -132,7 +132,7 @@ jobs:
       - name: Report Swift coverage
         run: |
           xcrun llvm-cov report \
-            .build/debug/SvelteSwiftUITests.xctest/Contents/MacOS/SvelteSwiftUITests \
+            .build/debug/SvelteNativeTests.xctest/Contents/MacOS/SvelteNativeTests \
             -instr-profile .build/debug/codecov/default.profdata \
             -ignore-filename-regex='(Tests|\.build)/'
 
@@ -248,18 +248,20 @@ jobs:
           xcodegen generate --spec template/ios/project.yml
           git diff --exit-code -- template/ios
 
-      - name: Pack the npm package
+      - name: Pack the npm packages
         run: |
           mkdir -p build/template
           pnpm pack --pack-destination build/template
+          (cd packages/cli && pnpm pack --pack-destination ../../build/template)
 
       - name: Create an app
         run: |
-          tarball="$(ls "$PWD"/build/template/swiftui-svelte-*.tgz)"
+          tarball="$(ls "$PWD"/build/template/sveltenative-swiftui-[0-9]*.tgz)"
+          cli="$(ls "$PWD"/build/template/sveltenative-cli-*.tgz)"
           cd build/template
-          npx --yes --package "$tarball" swiftui-svelte create hello-app
+          npx --yes --package "$tarball" --package "$cli" sveltenative create hello-app
           cd hello-app
-          npm pkg set "devDependencies.swiftui-svelte=file:$tarball"
+          npm pkg set "devDependencies.@sveltenative/swiftui=file:$tarball" "devDependencies.@sveltenative/cli=file:$cli"
           npm install --no-audit --no-fund
 
       - name: Type-check a new route before the first build
@@ -285,7 +287,7 @@ jobs:
         run: |
           sed -i '' \
             -e 's/XCRemoteSwiftPackageReference/XCLocalSwiftPackageReference/g' \
-            -e 's#repositoryURL = "https://github.com/firatciftci/swiftui-svelte";#relativePath = "../../../..";#' \
+            -e 's#repositoryURL = "https://github.com/sveltenative/SvelteNative";#relativePath = "../../../..";#' \
             -e '/requirement = {/,/};/d' \
             HelloApp.xcodeproj/project.pbxproj
 
@@ -307,7 +309,7 @@ jobs:
             exit 1
           fi
 
-      - name: Build, install, and launch the app with swiftui-svelte ios
+      - name: Build, install, and launch the app with sveltenative ios
         if: matrix.device == 'iPhone'
         working-directory: build/template/hello-app
         run: npm run ios
@@ -319,25 +321,26 @@ jobs:
           DEVICE: ${{ matrix.device }}
         run: |
           ../../../scripts/ci-simulator.sh wait "$DEVICE" DEVICE_UDID
-          npx swiftui-svelte ios --simulator "$DEVICE_UDID"
+          npx sveltenative ios --simulator "$DEVICE_UDID"
           xcrun simctl openurl "$DEVICE_UDID" helloapp://items/2
 
-      - name: Check the app with swiftui-svelte doctor
+      - name: Check the app with sveltenative doctor
         if: matrix.device == 'iPhone'
         working-directory: build/template/hello-app
-        run: npx swiftui-svelte doctor
+        run: npx sveltenative doctor
 
       - name: Create apps with the other layouts and with tests
         if: matrix.device == 'iPhone'
         run: |
-          tarball="$(ls "$PWD"/build/template/swiftui-svelte-*.tgz)"
-          (cd packages/create-swiftui-svelte && pnpm pack --pack-destination ../../build/template)
-          creator="$(ls "$PWD"/build/template/create-swiftui-svelte-*.tgz)"
+          tarball="$(ls "$PWD"/build/template/sveltenative-swiftui-[0-9]*.tgz)"
+          cli="$(ls "$PWD"/build/template/sveltenative-cli-*.tgz)"
+          (cd packages/create && pnpm pack --pack-destination ../../build/template)
+          creator="$(ls "$PWD"/build/template/sveltenative-create-*.tgz)"
           cd build/template
-          npx --yes --package "$tarball" --package "$creator" create-swiftui-svelte sözlük --layout tabs --tests < /dev/null
-          npx --yes --package "$tarball" swiftui-svelte create 2048-game --layout split --tests
+          npx --yes --package "$tarball" --package "$creator" create-sveltenative sözlük --layout tabs --tests < /dev/null
+          npx --yes --package "$tarball" --package "$cli" sveltenative create 2048-game --layout split --tests
           for app in sözlük 2048-game; do
-            (cd "$app" && npm pkg set "devDependencies.swiftui-svelte=file:$tarball" && npm install --no-audit --no-fund && npm run build && npm run verify)
+            (cd "$app" && npm pkg set "devDependencies.@sveltenative/swiftui=file:$tarball" "devDependencies.@sveltenative/cli=file:$cli" && npm install --no-audit --no-fund && npm run build && npm run verify)
           done
           test -f sözlük/ios/Sozluk.xcodeproj/project.pbxproj
           test -f 2048-game/ios/Game2048.xcodeproj/project.pbxproj
@@ -363,7 +366,7 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
         run: |
           xcodebuild build \
-            -scheme SvelteSwiftUI-Package \
+            -scheme SvelteNative-Package \
             -destination "generic/platform=$PLATFORM" \
             -derivedDataPath build/platform \
             SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
@@ -390,7 +393,7 @@ jobs:
       - name: Build the Swift tests
         run: |
           xcodebuild build-for-testing \
-            -scheme SvelteSwiftUI-Package \
+            -scheme SvelteNative-Package \
             -destination "id=$SIMULATOR_UDID" \
             -derivedDataPath build/package
 
@@ -402,7 +405,7 @@ jobs:
           TEST_RUNNER_CI: "true"
         run: |
           xcodebuild test-without-building \
-            -scheme SvelteSwiftUI-Package \
+            -scheme SvelteNative-Package \
             -destination "id=$SIMULATOR_UDID" \
             -derivedDataPath build/package \
             -parallel-testing-enabled NO

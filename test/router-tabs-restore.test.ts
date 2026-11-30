@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { find, findAll, mountComponent, reset } from "./bridge.ts";
 
 localStorage.setItem(
-  "swiftui-svelte.restorable.swiftui-svelte.routes",
+  "sveltenative.restorable.sveltenative.routes",
   JSON.stringify({
     tab: 1,
     stacks: [
@@ -14,7 +14,7 @@ localStorage.setItem(
   }),
 );
 const { default: RouterTabs } = await import("./components/RouterTabs.svelte");
-const { page } = await import("swiftui-svelte/kit/state");
+const { page } = await import("@sveltenative/swiftui/kit/state");
 
 async function tick(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));

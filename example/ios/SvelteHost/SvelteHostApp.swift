@@ -1,5 +1,5 @@
-import SvelteSwiftUI
-import SvelteSwiftUICharts
+import SvelteNative
+import SvelteNativeCharts
 import SwiftUI
 import TipKit
 

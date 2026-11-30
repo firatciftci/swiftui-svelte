@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { PersonName } from "swiftui-svelte";
+  import type { PersonName } from "@sveltenative/swiftui";
 
   let email = $state("");
   let bio = $state("");

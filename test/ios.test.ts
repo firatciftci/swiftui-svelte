@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ios, pickSimulator } from "swiftui-svelte/ios";
+import { ios, pickSimulator } from "@sveltenative/swiftui/ios";
 
 const devices = {
   devices: {
@@ -63,7 +63,7 @@ function recorder(root: string): {
       mkdirSync(
         path.join(
           root,
-          ".swiftui-svelte",
+          ".sveltenative",
           "ios",
           "Build",
           "Products",
@@ -79,7 +79,7 @@ function recorder(root: string): {
   return { commands, run };
 }
 
-describe("swiftui-svelte ios", () => {
+describe("sveltenative ios", () => {
   it("picks a named simulator, then a booted iPhone, then the first iPhone on the newest runtime", () => {
     expect(pickSimulator(devices, "AIR")?.udid).toBe("AIR");
     expect(pickSimulator(devices, "iPhone 17")?.udid).toBe("OLD");
@@ -126,11 +126,11 @@ describe("swiftui-svelte ios", () => {
       "xcrun simctl list devices available --json",
       "pnpm run build",
       "xcodebuild -list -json -project <root>/ios/HelloApp.xcodeproj",
-      "xcodebuild build -project <root>/ios/HelloApp.xcodeproj -scheme HelloApp -configuration Debug -destination id=PRO -derivedDataPath <root>/.swiftui-svelte/ios -quiet",
+      "xcodebuild build -project <root>/ios/HelloApp.xcodeproj -scheme HelloApp -configuration Debug -destination id=PRO -derivedDataPath <root>/.sveltenative/ios -quiet",
       "xcrun simctl bootstatus PRO -b",
       "open -b com.apple.iphonesimulator --args -CurrentDeviceUDID PRO",
-      "plutil -extract CFBundleIdentifier raw -o - <root>/.swiftui-svelte/ios/Build/Products/Debug-iphonesimulator/HelloApp.app/Info.plist",
-      "xcrun simctl install PRO <root>/.swiftui-svelte/ios/Build/Products/Debug-iphonesimulator/HelloApp.app",
+      "plutil -extract CFBundleIdentifier raw -o - <root>/.sveltenative/ios/Build/Products/Debug-iphonesimulator/HelloApp.app/Info.plist",
+      "xcrun simctl install PRO <root>/.sveltenative/ios/Build/Products/Debug-iphonesimulator/HelloApp.app",
       "xcrun simctl launch --terminate-running-process PRO com.example.helloapp -route /items/2",
     ]);
     expect(output.at(-1)).toBe(
@@ -138,12 +138,12 @@ describe("swiftui-svelte ios", () => {
     );
   });
 
-  it("takes the simulator from the flag or SWIFTUI_SVELTE_SIM, and runs npm without a user agent", async () => {
+  it("takes the simulator from the flag or SVELTENATIVE_SIM, and runs npm without a user agent", async () => {
     const root = app();
     const flagged = recorder(root);
     await ios(["--simulator", "iPhone Air"], {
       cwd: root,
-      env: { SWIFTUI_SVELTE_SIM: "OLD" },
+      env: { SVELTENATIVE_SIM: "OLD" },
       run: flagged.run,
       print: () => {},
     });
@@ -154,7 +154,7 @@ describe("swiftui-svelte ios", () => {
     const environment = recorder(root);
     await ios([], {
       cwd: root,
-      env: { SWIFTUI_SVELTE_SIM: "OLD" },
+      env: { SVELTENATIVE_SIM: "OLD" },
       run: environment.run,
       print: () => {},
     });
@@ -197,7 +197,7 @@ describe("swiftui-svelte ios", () => {
     await expect(
       ios([], { cwd: empty, env: {}, run: none.run, print: () => {} }),
     ).rejects.toThrow(
-      "There's no Xcode project in ios/. Run swiftui-svelte ios from the app's folder.",
+      "There's no Xcode project in ios/. Run sveltenative ios from the app's folder.",
     );
     const root = app();
     const missing = recorder(root);

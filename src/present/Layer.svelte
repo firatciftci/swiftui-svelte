@@ -1,6 +1,9 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import type { AnimationOptions, Transition } from "swiftui-svelte/elements";
+  import type {
+    AnimationOptions,
+    Transition,
+  } from "@sveltenative/swiftui/elements";
   import type { Entry } from "./state.svelte.ts";
   import { setPresentation, store } from "./state.svelte.ts";
 

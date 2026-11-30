@@ -1,7 +1,7 @@
 import { flushSync } from "svelte";
 import { beforeAll, expect, it } from "vitest";
-import { back, goto } from "swiftui-svelte/kit/navigation";
-import { page } from "swiftui-svelte/kit/state";
+import { back, goto } from "@sveltenative/swiftui/kit/navigation";
+import { page } from "@sveltenative/swiftui/kit/state";
 import type { MirrorNode } from "./bridge.ts";
 import { dispatch, find, findAll, mountComponent, reset } from "./bridge.ts";
 import RouterTabs from "./components/RouterTabs.svelte";
@@ -25,7 +25,7 @@ function stack(tab: number): Array<unknown> {
 
 function saved(): unknown {
   return JSON.parse(
-    localStorage.getItem("swiftui-svelte.restorable.swiftui-svelte.routes") ??
+    localStorage.getItem("sveltenative.restorable.sveltenative.routes") ??
       "null",
   );
 }

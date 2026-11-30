@@ -143,7 +143,7 @@ async function loadProject(
   let config: SvelteConfig = {
     preprocess: [swiftuiPreprocess()],
     compilerOptions: {
-      experimental: { customRenderer: "swiftui-svelte/renderer" },
+      experimental: { customRenderer: "@sveltenative/swiftui/renderer" },
     },
   };
   if (file != null) {
@@ -155,7 +155,7 @@ async function loadProject(
       config = isObject(loaded) ? loaded : {};
     } catch (error) {
       suggestions.push(
-        `${path.basename(file)} didn't load (${messageOf(error)}), so the check used swiftuiPreprocess() and the swiftui-svelte renderer instead.`,
+        `${path.basename(file)} didn't load (${messageOf(error)}), so the check used swiftuiPreprocess() and the Svelte Native renderer instead.`,
       );
     }
   }
@@ -170,7 +170,7 @@ async function loadProject(
 }
 
 function loadNatives(root: string): Map<string, Array<string>> {
-  const file = path.join(root, ".swiftui-svelte", "types", "native.json");
+  const file = path.join(root, ".sveltenative", "types", "native.json");
   const natives = new Map<string, Array<string>>();
   if (!existsSync(file)) return natives;
   const components = property(
@@ -638,7 +638,7 @@ export async function fix(
 ): Promise<number> {
   if (files.length === 0)
     throw new Error(
-      "Pass the files to check, such as swiftui-svelte fix src/App.svelte.",
+      "Pass the files to check, such as sveltenative fix src/App.svelte.",
     );
   let issueCount = 0;
   let suggestionCount = 0;

@@ -1,10 +1,10 @@
 # Libraries
 
-Four libraries work in a swiftui-svelte app without changes to the app's code: TanStack Query, tRPC, oRPC, and Better Auth. Each of the four talks to a server through `fetch` or `EventSource`, which the host provides, and this page covers the setup each one needs. svelte-sonner and mode-watcher also run unchanged, through native versions described at the end of this page. Markdown files compiled by mdsvex render too, because the host draws the HTML tags that mdsvex writes. Charts built with d3's scale and shape modules render as well, because the host draws SVG.
+Four libraries work in a Svelte Native app without changes to the app's code: TanStack Query, tRPC, oRPC, and Better Auth. Each of the four talks to a server through `fetch` or `EventSource`, which the host provides, and this page covers the setup each one needs. svelte-sonner and mode-watcher also run unchanged, through native versions described at the end of this page. Markdown files compiled by mdsvex render too, because the host draws the HTML tags that mdsvex writes. Charts built with d3's scale and shape modules render as well, because the host draws SVG.
 
 ## Which libraries work
 
-swiftui-svelte runs real npm packages. It doesn't ship its own versions of them. Whether a library runs depends on what it needs from the browser:
+Svelte Native runs real npm packages. It doesn't ship its own versions of them. Whether a library runs depends on what it needs from the browser:
 
 1. Libraries for logic, data, and networking run unchanged, because the host provides the web APIs they call: `fetch`, `EventSource`, `WebSocket`, `localStorage`, timers, and the `URL` and encoding APIs. This covers query and RPC clients, auth clients, validation libraries such as zod, and date and number formatting.
 2. Libraries that write markup run unchanged when the host draws their tags. That covers Markdown from mdsvex and SVG charts built with d3. The host adds tags like these only when the mapping is small and general.
@@ -14,7 +14,7 @@ A library also can't run if it uses `bind:` on HTML elements, `on:` directives, 
 
 ## TanStack Query
 
-TanStack Query needs two small changes, because its default focus and online handling assume a browser. Its focus manager listens for `visibilitychange` on `window`, which a swiftui-svelte app never fires. Its online manager starts out online and doesn't read `navigator.onLine` when the app launches. `connectQueryManagers` from `swiftui-svelte/query` connects both managers to the app: the queries refetch when the app comes to the foreground, and they pause while it's in the background. The online state follows `navigator.onLine` and the `online` and `offline` events.
+TanStack Query needs two small changes, because its default focus and online handling assume a browser. Its focus manager listens for `visibilitychange` on `window`, which a Svelte Native app never fires. Its online manager starts out online and doesn't read `navigator.onLine` when the app launches. `connectQueryManagers` from `@sveltenative/swiftui/query` connects both managers to the app: the queries refetch when the app comes to the foreground, and they pause while it's in the background. The online state follows `navigator.onLine` and the `online` and `offline` events.
 
 ```ts
 // src/queries.ts
@@ -23,7 +23,7 @@ import {
   onlineManager,
   QueryClient,
 } from "@tanstack/svelte-query";
-import { connectQueryManagers } from "swiftui-svelte/query";
+import { connectQueryManagers } from "@sveltenative/swiftui/query";
 
 connectQueryManagers({ focusManager, onlineManager });
 
@@ -106,7 +106,7 @@ Send the `Origin` header on every request. Better Auth checks the `Origin` of ea
 
 ```svelte
 <script lang="ts">
-  import { onActive } from "swiftui-svelte/app";
+  import { onActive } from "@sveltenative/swiftui/app";
   import { authClient } from "./auth-client.ts";
 
   const session = authClient.useSession();
@@ -161,7 +161,7 @@ Social sign-in doesn't work yet. Better Auth's client sends the browser to the p
 // vite.config.ts
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { mdsvex } from "mdsvex";
-import { swiftui } from "swiftui-svelte/vite";
+import { swiftui } from "@sveltenative/swiftui/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
@@ -266,9 +266,9 @@ The Vite plugin swaps Superforms' `SuperDebug` for a native view that shows the 
 
 ## svelte-sonner and mode-watcher
 
-swiftui-svelte has native versions of [svelte-sonner](https://github.com/wobsoriano/svelte-sonner) and [mode-watcher](https://mode-watcher.sveco.dev). The Vite plugin redirects imports of `svelte-sonner` to `swiftui-svelte/sonner` and imports of `mode-watcher` to `swiftui-svelte/mode-watcher`, so web code that uses them runs unchanged. The real packages render DOM elements and read `document`, so they can't run in the app.
+Svelte Native has native versions of [svelte-sonner](https://github.com/wobsoriano/svelte-sonner) and [mode-watcher](https://mode-watcher.sveco.dev). The Vite plugin redirects imports of `svelte-sonner` to `@sveltenative/swiftui/sonner` and imports of `mode-watcher` to `@sveltenative/swiftui/mode-watcher`, so web code that uses them runs unchanged. The real packages render DOM elements and read `document`, so they can't run in the app.
 
-The redirect means the real packages are never bundled. TypeScript still reads their types from the installed packages, so install them, or import from `swiftui-svelte/sonner` and `swiftui-svelte/mode-watcher` directly, which skips the redirect. Use only the options listed below. The types of the real packages include options this version doesn't support, and those compile but do nothing at runtime.
+The redirect means the real packages are never bundled. TypeScript still reads their types from the installed packages, so install them, or import from `@sveltenative/swiftui/sonner` and `@sveltenative/swiftui/mode-watcher` directly, which skips the redirect. Use only the options listed below. The types of the real packages include options this version doesn't support, and those compile but do nothing at runtime.
 
 ### Toasts
 

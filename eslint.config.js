@@ -1,5 +1,5 @@
 import antfu from "@antfu/eslint-config";
-import { swiftuiSvelte } from "./src/eslint.ts";
+import { svelteNative } from "./src/eslint.ts";
 
 export default antfu({
   type: "lib",
@@ -9,7 +9,7 @@ export default antfu({
     "build/**",
     ".build/**",
     "example/ios/**",
-    "Tests/SvelteSwiftUITests/Fixtures/**",
+    "Tests/SvelteNativeTests/Fixtures/**",
     "test/web/wpt/**",
     "example/src/paraglide/**",
     "example/src/app.css",
@@ -122,7 +122,6 @@ export default antfu({
   },
   {
     files: [
-      "bin/swiftui-svelte.js",
       "scripts/docs.ts",
       "scripts/jsc-bench.ts",
       "test/catalog.test.ts",
@@ -140,7 +139,7 @@ export default antfu({
     files: ["test/jsc/run.ts", "src/create.ts", "src/ios.ts"],
     rules: { "node/no-process-env": "off" },
   },
-  ...swiftuiSvelte.map((config) => ({ ...config, files: ["example/src/**"] })),
+  ...svelteNative.map((config) => ({ ...config, files: ["example/src/**"] })),
   {
     files: ["src/native-environment.ts", "src/tailwind/vite.ts", "src/vite.ts"],
     rules: { "unicorn/no-this-outside-of-class": "off" },

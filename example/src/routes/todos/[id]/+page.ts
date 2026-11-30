@@ -1,4 +1,4 @@
-import { error } from "swiftui-svelte/kit";
+import { error } from "@sveltenative/swiftui/kit";
 import type { PageLoadEvent } from "./$types";
 import { todos } from "../../../todos.svelte";
 

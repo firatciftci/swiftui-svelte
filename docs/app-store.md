@@ -1,6 +1,6 @@
 # Releasing to the App Store
 
-An app built with swiftui-svelte is a regular SwiftUI app that carries one JavaScript file, so it goes through TestFlight and App Review like any other app. Check these items before you archive.
+An app built with Svelte Native is a regular SwiftUI app that carries one JavaScript file, so it goes through TestFlight and App Review like any other app. Check these items before you archive.
 
 ## Build the bundle for release
 
@@ -18,11 +18,11 @@ Ship the JavaScript inside the app, and change it with app updates. App Review G
 
 ## Keep the versions in step
 
-The bundle carries the version of the bridge protocol it was built for, and `SvelteView` shows a version mismatch screen instead of your app when the Swift package doesn't match. Release the npm package and the Swift package at the same version: pin `swiftui-svelte` to an exact version in `package.json`, and choose **Exact Version** for the SvelteSwiftUI package in Xcode, or update both at once.
+The bundle carries the version of the bridge protocol it was built for, and `SvelteView` shows a version mismatch screen instead of your app when the Swift package doesn't match. Release the npm package and the Swift package at the same version: pin `@sveltenative/swiftui` to an exact version in `package.json`, and choose **Exact Version** for the SvelteNative package in Xcode, or update both at once.
 
 ## Privacy
 
-The SvelteSwiftUI package includes a privacy manifest. It declares that the package reads and writes `UserDefaults`, which backs `localStorage` and `restorable`, and that it reads file modification dates, which it uses to notice a new bundle for live reload. Xcode adds the manifest to your app's privacy report when you archive. Your app still needs a manifest of its own for what your Swift code and your other dependencies do. Data that your JavaScript sends to a server, such as analytics, counts toward the privacy details you give in App Store Connect too.
+The SvelteNative package includes a privacy manifest. It declares that the package reads and writes `UserDefaults`, which backs `localStorage` and `restorable`, and that it reads file modification dates, which it uses to notice a new bundle for live reload. Xcode adds the manifest to your app's privacy report when you archive. Your app still needs a manifest of its own for what your Swift code and your other dependencies do. Data that your JavaScript sends to a server, such as analytics, counts toward the privacy details you give in App Store Connect too.
 
 The template's Info.plist sets `NSAllowsLocalNetworking` and `NSLocalNetworkUsageDescription`, so a Debug build can load the bundle from the dev server. A Release build doesn't connect to the local network, so iOS never asks the user for access. If you'd rather not ship the keys, move them into an Info.plist that only the Debug configuration uses. Add a usage description, such as `NSCameraUsageDescription`, for each permission that your native modules ask for.
 

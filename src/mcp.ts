@@ -11,7 +11,7 @@ type Message = {
   params?: unknown;
 };
 
-const toolName = "swiftui-svelte-autofixer";
+const toolName = "sveltenative-autofixer";
 
 const resultSchema = {
   type: "object",
@@ -25,9 +25,9 @@ const resultSchema = {
 
 const tool = {
   name: toolName,
-  title: "swiftui-svelte autofixer",
+  title: "Svelte Native autofixer",
   description:
-    "Checks a Svelte component or module in a swiftui-svelte app and returns issues and suggestions to fix. Use it instead of svelte-autofixer for files in a swiftui-svelte app: it runs the app's svelte.config.js preprocessors (so bind: on native elements compiles), compiles with the app's compilerOptions, runs Svelte's own autofixer checks when @sveltejs/mcp is installed, runs the app's ESLint config, and checks element names, attributes, and attribute values against swiftui-svelte's elements. Lines and columns are 1-based and point into the original file. Call it again after fixing until require_another_tool_call_after_fixing is false.",
+    "Checks a Svelte component or module in a Svelte Native app and returns issues and suggestions to fix. Use it instead of svelte-autofixer for files in a Svelte Native app: it runs the app's svelte.config.js preprocessors (so bind: on native elements compiles), compiles with the app's compilerOptions, runs Svelte's own autofixer checks when @sveltejs/mcp is installed, runs the app's ESLint config, and checks element names, attributes, and attribute values against Svelte Native's elements. Lines and columns are 1-based and point into the original file. Call it again after fixing until require_another_tool_call_after_fixing is false.",
   inputSchema: {
     type: "object",
     properties: {
@@ -113,8 +113,8 @@ async function answer(
           protocolVersion:
             typeof requested === "string" ? requested : "2025-06-18",
           capabilities: { tools: {} },
-          serverInfo: { name: "swiftui-svelte", version },
-          instructions: `Call ${toolName} on every Svelte component or module you write or change in this swiftui-svelte app, and fix what it reports until require_another_tool_call_after_fixing is false.`,
+          serverInfo: { name: "sveltenative", version },
+          instructions: `Call ${toolName} on every Svelte component or module you write or change in this Svelte Native app, and fix what it reports until require_another_tool_call_after_fixing is false.`,
         },
       };
     }

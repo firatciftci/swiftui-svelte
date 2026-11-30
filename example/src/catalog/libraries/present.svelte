@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { present, Presenter } from "swiftui-svelte/present";
+  import { present, Presenter } from "@sveltenative/swiftui/present";
   import DiscardDialog from "./parts/DiscardDialog.svelte";
   import RenameDialog from "./parts/RenameDialog.svelte";
 

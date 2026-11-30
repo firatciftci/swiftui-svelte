@@ -1,8 +1,12 @@
 <script lang="ts">
-  import { stats, withAnimation } from "swiftui-svelte";
-  import { announce, onBackground } from "swiftui-svelte/app";
-  import { env } from "swiftui-svelte/env";
-  import { files, isNativeError, nativeModule } from "swiftui-svelte/native";
+  import { stats, withAnimation } from "@sveltenative/swiftui";
+  import { announce, onBackground } from "@sveltenative/swiftui/app";
+  import { env } from "@sveltenative/swiftui/env";
+  import {
+    files,
+    isNativeError,
+    nativeModule,
+  } from "@sveltenative/swiftui/native";
   import LongList from "./LongList.svelte";
   import Mail from "./Mail.svelte";
   import Produce from "./Produce.svelte";
@@ -529,7 +533,7 @@
             fit="fit"
             width={40}
             height={40}
-            label="swiftui-svelte logo"
+            label="Svelte Native logo"
           />
           <imageview
             file="logo-mono.png"
@@ -569,13 +573,13 @@
         <labelview title="Inbox" symbol="tray.fill" />
         <linkview href="https://svelte.dev">Svelte docs</linkview>
         <sharelink
-          item="https://github.com/firatciftci/swiftui-svelte"
-          subject="swiftui-svelte"
+          item="https://github.com/sveltenative/swiftui"
+          subject="Svelte Native"
           title="Share this project"
         />
         <hstack spacing={12}>
           <asyncimage
-            src="https://github.com/swiftui-svelte-missing-user-0000.png"
+            src="https://github.com/sveltenative-missing-user-0000.png"
             width={40}
             height={40}
             onerror={() => (imageFailed = true)}

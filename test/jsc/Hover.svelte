@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { ref } from "swiftui-svelte";
+  import { ref } from "@sveltenative/swiftui";
 
   const { children }: { children: Snippet } = $props();
   const frame = ref();

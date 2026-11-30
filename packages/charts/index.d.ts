@@ -1,4 +1,4 @@
-import type { NativeElement, ShapeStyle } from "swiftui-svelte/elements";
+import type { NativeElement, ShapeStyle } from "@sveltenative/swiftui/elements";
 
 /** A value on a chart axis. A number goes on a numeric axis, a `Date` or an ISO 8601 date string such as `2026-03-01` on a date axis, and any other string is a category. Every mark in a chart needs the same kind of value on each axis. */
 export type PlotValue = number | string | Date;
@@ -142,7 +142,7 @@ export type ChartEvents = {
   sectorselectionchange: string | null;
 };
 
-declare module "swiftui-svelte/elements" {
+declare module "@sveltenative/swiftui/elements" {
   interface NativeElements {
     /** A Swift Charts `Chart`: draws the marks inside it, such as `barmark` and `linemark`, with axes and a legend. */
     chart: NativeElement<ChartAttributes, ChartEvents>;

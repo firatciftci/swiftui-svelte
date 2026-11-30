@@ -1,7 +1,7 @@
 {
-  "name": "@swiftui-svelte/charts",
+  "name": "@sveltenative/swiftui-charts",
   "version": "0.2.0",
-  "description": "Swift Charts elements for swiftui-svelte",
+  "description": "Swift Charts elements for Svelte Native",
   "keywords": [
     "svelte",
     "swiftui",
@@ -10,11 +10,11 @@
   ],
   "license": "MIT",
   "author": "Firat Ciftci <2052855+firatciftci@users.noreply.github.com>",
-  "homepage": "https://github.com/firatciftci/swiftui-svelte/blob/main/docs/charts.md",
-  "bugs": "https://github.com/firatciftci/swiftui-svelte/issues",
+  "homepage": "https://github.com/sveltenative/swiftui/blob/main/docs/charts.md",
+  "bugs": "https://github.com/sveltenative/swiftui/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/firatciftci/swiftui-svelte.git",
+    "url": "git+https://github.com/sveltenative/swiftui.git",
     "directory": "packages/charts"
   },
   "type": "module",
@@ -32,9 +32,9 @@
     "index.js"
   ],
   "peerDependencies": {
-    "swiftui-svelte": "workspace:^"
+    "@sveltenative/swiftui": "workspace:^"
   },
   "devDependencies": {
-    "swiftui-svelte": "workspace:^"
+    "@sveltenative/swiftui": "workspace:^"
   }
 }

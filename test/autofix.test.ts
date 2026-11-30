@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { autofix, fix } from "swiftui-svelte/autofix";
-import { serve } from "swiftui-svelte/mcp";
+import { autofix, fix } from "@sveltenative/swiftui/autofix";
+import { serve } from "@sveltenative/swiftui/mcp";
 
 const repository = path.resolve(import.meta.dirname, "..");
 let app = "";
@@ -19,7 +19,7 @@ beforeAll(() => {
 
 export default {
   preprocess: [swiftuiPreprocess()],
-  compilerOptions: { experimental: { customRenderer: "swiftui-svelte/renderer" } },
+  compilerOptions: { experimental: { customRenderer: "@sveltenative/swiftui/renderer" } },
 };
 `,
   );
@@ -169,9 +169,9 @@ describe("autofix", () => {
 
 describe("native components", () => {
   it("knows the app's native components and their events from the synced types", async () => {
-    mkdirSync(path.join(app, ".swiftui-svelte", "types"), { recursive: true });
+    mkdirSync(path.join(app, ".sveltenative", "types"), { recursive: true });
     writeFileSync(
-      path.join(app, ".swiftui-svelte", "types", "native.json"),
+      path.join(app, ".sveltenative", "types", "native.json"),
       JSON.stringify({ components: { mapview: ["regionchange"] } }),
     );
     try {
@@ -195,15 +195,12 @@ describe("native components", () => {
         "There's no element named <mapvew>. Did you mean <mapview>? If <mapvew> is a native component, register it with SvelteView(components:). at line 7, column 1",
       ]);
     } finally {
-      rmSync(path.join(app, ".swiftui-svelte"), {
-        recursive: true,
-        force: true,
-      });
+      rmSync(path.join(app, ".sveltenative"), { recursive: true, force: true });
     }
   }, 60_000);
 });
 
-describe("swiftui-svelte fix", () => {
+describe("sveltenative fix", () => {
   it("prints each file's findings and fails when there are issues", async () => {
     const output = new PassThrough();
     let text = "";
@@ -221,12 +218,12 @@ describe("swiftui-svelte fix", () => {
       `${broken}\n  ✖ <txt> doesn't have an attribute named "colr". Did you mean "color"? at line 2, column 8\nChecked 2 files and found 1 issue and 0 suggestions.\n`,
     );
     await expect(fix([])).rejects.toThrow(
-      "Pass the files to check, such as swiftui-svelte fix src/App.svelte.",
+      "Pass the files to check, such as sveltenative fix src/App.svelte.",
     );
   }, 60_000);
 });
 
-describe("swiftui-svelte mcp", () => {
+describe("sveltenative mcp", () => {
   it("serves the autofixer over stdio", async () => {
     const input = new PassThrough();
     const output = new PassThrough();
@@ -247,13 +244,13 @@ describe("swiftui-svelte mcp", () => {
         jsonrpc: "2.0",
         id: 3,
         method: "tools/call",
-        params: { name: "swiftui-svelte-autofixer", arguments: { code: file } },
+        params: { name: "sveltenative-autofixer", arguments: { code: file } },
       },
       {
         jsonrpc: "2.0",
         id: 4,
         method: "tools/call",
-        params: { name: "swiftui-svelte-autofixer", arguments: { code: 4 } },
+        params: { name: "sveltenative-autofixer", arguments: { code: 4 } },
       },
       { jsonrpc: "2.0", id: 5, method: "resources/list" },
     ])
@@ -276,10 +273,10 @@ describe("swiftui-svelte mcp", () => {
     expect(byId.get(1)?.result).toMatchObject({
       protocolVersion: "2025-06-18",
       capabilities: { tools: {} },
-      serverInfo: { name: "swiftui-svelte", version: "9.9.9" },
+      serverInfo: { name: "sveltenative", version: "9.9.9" },
     });
     expect(byId.get(2)?.result).toMatchObject({
-      tools: [{ name: "swiftui-svelte-autofixer" }],
+      tools: [{ name: "sveltenative-autofixer" }],
     });
     expect(byId.get(3)?.result).toMatchObject({
       structuredContent: {

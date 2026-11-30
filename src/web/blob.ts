@@ -31,7 +31,7 @@ type NativeSource = {
   isWhole: boolean;
 };
 
-const wireForm = Symbol.for("swiftui-svelte.wire");
+const wireForm = Symbol.for("sveltenative.wire");
 
 const objectURLs = new Map<string, BlobShim>();
 

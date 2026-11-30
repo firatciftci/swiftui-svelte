@@ -1,6 +1,6 @@
 # Element reference
 
-This page lists every element and modifier in swiftui-svelte, with the type of each attribute and an example. A script generates it from the TSDoc in [`src/elements.ts`](../src/elements.ts) and the examples in [`example/src/catalog`](../example/src/catalog), which the example app shows in its Catalog tab. To change the page, edit those files and run `nr docs`.
+This page lists every element and modifier in Svelte Native, with the type of each attribute and an example. A script generates it from the TSDoc in [`src/elements.ts`](../src/elements.ts) and the examples in [`example/src/catalog`](../example/src/catalog), which the example app shows in its Catalog tab. To change the page, edit those files and run `nr docs`.
 
 Every element also takes the [modifiers](#modifiers), unless its entry says it doesn't.
 
@@ -1512,7 +1512,7 @@ An `AnyLayout`: lays out its children as a `vstack`, `hstack`, `zstack`, or `flo
 
 ```svelte
 <script lang="ts">
-  import { withAnimation } from "swiftui-svelte";
+  import { withAnimation } from "@sveltenative/swiftui";
 
   const layouts = ["vstack", "hstack", "zstack", "flowstack"] as const;
   const tiles = [
@@ -1737,7 +1737,7 @@ A `ScrollView`: scrolls its children, vertically by default.
 
 ```svelte
 <script lang="ts">
-  import { ref } from "swiftui-svelte";
+  import { ref } from "@sveltenative/swiftui";
 
   const colors = [
     "red",
@@ -1992,7 +1992,7 @@ A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
 
 ```svelte
 <script lang="ts">
-  import { move } from "swiftui-svelte";
+  import { move } from "@sveltenative/swiftui";
 
   let tasks = $state([
     "Write",
@@ -2051,7 +2051,7 @@ A `Table`: rows of data in columns with headers, which the user can select and s
 
 ```svelte
 <script lang="ts">
-  import type { TableSort } from "swiftui-svelte";
+  import type { TableSort } from "@sveltenative/swiftui";
 
   const files = $state([
     { name: "Budget.numbers", kind: "Spreadsheet", size: 48 },
@@ -2480,8 +2480,8 @@ A `Text`: displays text. Its `txt` children style spans of it, and it can render
 
 ```svelte
 <script lang="ts">
-  import type { TapValue } from "swiftui-svelte";
-  import { withAnimation } from "swiftui-svelte";
+  import type { TapValue } from "@sveltenative/swiftui";
+  import { withAnimation } from "@sveltenative/swiftui";
 
   const units = ["character", "word", "line"] as const;
 
@@ -2725,7 +2725,7 @@ A `Label`: shows a title with an icon.
 ```svelte
 <vstack alignment="leading" spacing={12}>
   <labelview title="Favorites" symbol="star.fill" />
-  <labelview title="swiftui-svelte" name="Logo" />
+  <labelview title="Svelte Native" name="Logo" />
   <labelview title="Alerts" symbol="bell" variant="iconOnly" />
 </vstack>
 ```
@@ -2768,7 +2768,7 @@ An `Image`: shows an image from the asset catalog or the app bundle.
     fit="fit"
     width={64}
     height={64}
-    label="swiftui-svelte logo"
+    label="Svelte Native logo"
   />
   <imageview
     file="logo-mono.png"
@@ -3417,7 +3417,7 @@ A `TextField`: an editable text field, or a field for a number, a web address, o
 
 ```svelte
 <script lang="ts">
-  import type { PersonName } from "swiftui-svelte";
+  import type { PersonName } from "@sveltenative/swiftui";
 
   let email = $state("");
   let bio = $state("");
@@ -3556,7 +3556,7 @@ A `TextEditor`: an editable area for many lines of text that scrolls. Give it a 
 
 ```svelte
 <script lang="ts">
-  import type { TextRange } from "swiftui-svelte";
+  import type { TextRange } from "@sveltenative/swiftui";
 
   let notes = $state("");
   let selection = $state<TextRange>({ start: 0, end: 0 });
@@ -4060,7 +4060,7 @@ This element doesn't take modifiers.
   fit="fit"
   width={96}
   height={96}
-  label="swiftui-svelte logo"
+  label="Svelte Native logo"
 >
   <overlay alignment="topTrailing">
     <txt
@@ -4145,7 +4145,7 @@ A `GlassEffectContainer`: renders the Liquid Glass of its children together on i
 
 ## HTML and SVG
 
-Besides its own elements, swiftui-svelte draws the HTML and SVG elements below, and each one takes only the attributes in its table. With `svelteOptions.namespace` set to `swiftuiSvelte` in `tsconfig.json`, as the template sets it, `svelte-check` reports any other HTML or SVG element or attribute. Most HTML elements also take the modifiers. The elements inside an `svg` take only their SVG attributes, and an `svg` passes its own presentation attributes, such as `fill` and `stroke`, down to them.
+Besides its own elements, Svelte Native draws the HTML and SVG elements below, and each one takes only the attributes in its table. With `svelteOptions.namespace` set to `svelteNative` in `tsconfig.json`, as the template sets it, `svelte-check` reports any other HTML or SVG element or attribute. Most HTML elements also take the modifiers. The elements inside an `svg` take only their SVG attributes, and an `svg` passes its own presentation attributes, such as `fill` and `stroke`, down to them.
 
 ### `a`
 
@@ -5451,7 +5451,7 @@ Every element takes these attributes, except the few whose entries say they don'
       width={80}
       height={80}
       clipshape="circle"
-      label="swiftui-svelte logo"
+      label="Svelte Native logo"
     />
     <hstack spacing={64} padding={{ vertical: 20 }}>
       <vstack spacing={32}>
@@ -5531,7 +5531,7 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ```svelte
 <script lang="ts">
-  import { withAnimation } from "swiftui-svelte";
+  import { withAnimation } from "@sveltenative/swiftui";
 
   const items = $state([1, 2, 3]);
   let saved = $state(false);
@@ -6040,7 +6040,7 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ```svelte
 <script lang="ts">
-  import type { DropValue } from "swiftui-svelte";
+  import type { DropValue } from "@sveltenative/swiftui";
 
   const fruits = [
     { name: "Apple", color: "red" },
@@ -6285,8 +6285,8 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ```svelte
 <script lang="ts">
-  import type { ReservedRegion } from "swiftui-svelte";
-  import { env } from "swiftui-svelte/env";
+  import type { ReservedRegion } from "@sveltenative/swiftui";
+  import { env } from "@sveltenative/swiftui/env";
 
   const rows = Array.from({ length: 40 }, (_, index) => index + 1);
   let width = $state(0);
@@ -6499,7 +6499,7 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ```svelte
 <script lang="ts">
-  import { move } from "swiftui-svelte";
+  import { move } from "@sveltenative/swiftui";
 
   let rows = $state(["Pinned", "Second", "Third", "Fourth"]);
   let selected = $state<string | number | null>(null);
@@ -6675,7 +6675,7 @@ Every element takes these attributes, except the few whose entries say they don'
     height={160}
     clipped
     backgroundextensioneffect
-    label="swiftui-svelte logo"
+    label="Svelte Native logo"
   />
   <zstack
     padding={32}
@@ -6809,7 +6809,7 @@ Every element takes these attributes, except the few whose entries say they don'
           function: "duotone",
           arguments: [{ color: "#1a0a3d" }, { color: "#00ff00" }],
         }}
-        label="swiftui-svelte logo in duotone"
+        label="Svelte Native logo in duotone"
       />
       <txt font="caption" color="secondary">Color shader: duotone</txt>
     </vstack>
@@ -6835,7 +6835,7 @@ Every element takes these attributes, except the few whose entries say they don'
         fit="fit"
         height={120}
         shader={{ function: "pixelate", type: "layer", arguments: [8] }}
-        label="swiftui-svelte logo, pixelated"
+        label="Svelte Native logo, pixelated"
       />
       <txt font="caption" color="secondary">Layer shader: pixelate</txt>
     </vstack>

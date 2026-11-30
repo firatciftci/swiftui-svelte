@@ -18,8 +18,8 @@ import {
   packageManager,
   run,
   start,
-} from "swiftui-svelte/create";
-import { sync } from "swiftui-svelte/sync";
+} from "@sveltenative/swiftui/create";
+import { sync } from "@sveltenative/swiftui/sync";
 
 function project(config: string): string {
   const cache = path.resolve(import.meta.dirname, "../node_modules/.cache");
@@ -39,7 +39,7 @@ function files(directory: string): Array<string> {
 }
 
 function temporary(name: string): string {
-  return path.join(mkdtempSync(path.join(tmpdir(), "swiftui-svelte-")), name);
+  return path.join(mkdtempSync(path.join(tmpdir(), "sveltenative-")), name);
 }
 
 function read(directory: string, file: string): string {
@@ -218,7 +218,7 @@ describe("the app template", () => {
     expect(manifest.name).toBe("weather-app");
     expect(manifest.scripts.test).toBeUndefined();
     expect(manifest.scripts.verify).toBe(
-      "swiftui-svelte sync && svelte-check && eslint .",
+      "sveltenative sync && svelte-check && eslint .",
     );
     expect(manifest).toMatchObject({ engines: { node: ">=22.12" } });
     expect(manifest).not.toHaveProperty("packageManager");
@@ -231,21 +231,25 @@ describe("the app template", () => {
     expect(read(directory, "README.md")).toContain(
       "npm install\nnpm run ios\n",
     );
-    expect(manifest.devDependencies["swiftui-svelte"]).toBe(`^${version}`);
-    expect(read(directory, "AGENTS.md")).toContain("npx swiftui-svelte fix");
+    expect(manifest.devDependencies["@sveltenative/swiftui"]).toBe(
+      `^${version}`,
+    );
+    expect(manifest.devDependencies["@sveltenative/cli"]).toBe(`^${version}`);
+    expect(read(directory, "AGENTS.md")).toContain("npx sveltenative fix");
     expect(JSON.parse(read(directory, ".mcp.json"))).toEqual({
       mcpServers: {
-        "swiftui-svelte": { command: "npx", args: ["swiftui-svelte", "mcp"] },
+        sveltenative: { command: "npx", args: ["sveltenative", "mcp"] },
       },
     });
     expect(Object.keys(manifest.devDependencies)).toEqual([
       "@sveltejs/mcp",
       "@sveltejs/vite-plugin-svelte",
+      "@sveltenative/cli",
+      "@sveltenative/swiftui",
       "eslint",
       "eslint-plugin-svelte",
       "svelte",
       "svelte-check",
-      "swiftui-svelte",
       "typescript",
       "typescript-eslint",
       "vite",
@@ -335,14 +339,12 @@ describe("the app template", () => {
   });
 });
 
-describe("swiftui-svelte create", () => {
+describe("sveltenative create", () => {
   it("prints its options for --help and creates nothing", async () => {
     const { printed, exitCode } = await output(async (out) =>
       run(["create", "--help"], out),
     );
-    expect(printed).toContain(
-      "Usage: swiftui-svelte create [folder] [options]",
-    );
+    expect(printed).toContain("Usage: sveltenative create [folder] [options]");
     expect(printed).toContain("--layout <layout>");
     expect(exitCode).toBeUndefined();
     expect(existsSync(path.resolve("--help"))).toBe(false);
@@ -351,7 +353,7 @@ describe("swiftui-svelte create", () => {
   it("fails on an unknown option, a bad layout, or a second folder", async () => {
     const unknown = await output(async (out) => run(["create", "-x"], out));
     expect(unknown.warned).toBe(
-      "swiftui-svelte create doesn't have a -x option. Run swiftui-svelte create --help to see its options.",
+      "sveltenative create doesn't have a -x option. Run sveltenative create --help to see its options.",
     );
     expect(unknown.exitCode).toBe(1);
     const layout = await output(async (out) =>
@@ -362,7 +364,7 @@ describe("swiftui-svelte create", () => {
     );
     const two = await output(async (out) => run(["create", "one", "two"], out));
     expect(two.warned).toBe(
-      "swiftui-svelte create takes one folder, but got 2: one, two.",
+      "sveltenative create takes one folder, but got 2: one, two.",
     );
     expect(existsSync(path.resolve("one"))).toBe(false);
   });
@@ -402,7 +404,7 @@ describe("swiftui-svelte create", () => {
   });
 });
 
-describe("npm create swiftui-svelte", () => {
+describe("npm create @sveltenative", () => {
   it("asks for each choice that no flag answered", async () => {
     const parent = temporary("");
     const answers = `${path.join(parent, "sözlük")}\n\nnet.sozluk.app\n4\n2\nmaybe\ny\n`;
@@ -434,23 +436,36 @@ describe("npm create swiftui-svelte", () => {
     );
   });
 
-  it("ships as create-swiftui-svelte at the same version", () => {
-    const { version } = JSON.parse(readFileSync("package.json", "utf8")) as {
-      version: string;
-    };
-    const creator = "packages/create-swiftui-svelte";
-    const manifest = JSON.parse(read(creator, "package.json")) as {
-      version: string;
-      bin: Record<string, string>;
-      dependencies: Record<string, string>;
-    };
-    expect(manifest.version).toBe(version);
-    expect(manifest.dependencies).toEqual({ "swiftui-svelte": "workspace:^" });
-    expect(manifest.bin).toEqual({ "create-swiftui-svelte": "./index.js" });
-    expect(read(creator, "index.js")).toContain(
-      'import { start } from "swiftui-svelte/create";',
-    );
-  });
+  it.each([
+    {
+      folder: "packages/create",
+      bin: "create-sveltenative",
+      entry: 'import { start } from "@sveltenative/swiftui/create";',
+    },
+    {
+      folder: "packages/cli",
+      bin: "sveltenative",
+      entry: 'import { run } from "@sveltenative/swiftui/create";',
+    },
+  ])(
+    "ships $folder at the same version, with the $bin command",
+    ({ folder, bin, entry }) => {
+      const { version } = JSON.parse(readFileSync("package.json", "utf8")) as {
+        version: string;
+      };
+      const manifest = JSON.parse(read(folder, "package.json")) as {
+        version: string;
+        bin: Record<string, string>;
+        dependencies: Record<string, string>;
+      };
+      expect(manifest.version).toBe(version);
+      expect(manifest.dependencies).toEqual({
+        "@sveltenative/swiftui": "workspace:^",
+      });
+      expect(manifest.bin).toEqual({ [bin]: "./index.js" });
+      expect(read(folder, "index.js")).toContain(entry);
+    },
+  );
 
   it("asks nothing that a flag answered, or when the terminal isn't interactive", async () => {
     const directory = temporary("quiet");
@@ -486,7 +501,7 @@ describe("npm create swiftui-svelte", () => {
   });
 });
 
-describe("swiftui-svelte sync", () => {
+describe("sveltenative sync", () => {
   it("writes the route types without a build", async () => {
     const plugin = JSON.stringify(
       path.resolve(import.meta.dirname, "../src/vite.ts"),
@@ -499,10 +514,7 @@ describe("swiftui-svelte sync", () => {
     writeFileSync(path.join(route, "+page.svelte"), "<txt>Item</txt>\n");
     await sync(root);
     const types = readFileSync(
-      path.join(
-        root,
-        ".swiftui-svelte/types/src/routes/items/[id]/$types.d.ts",
-      ),
+      path.join(root, ".sveltenative/types/src/routes/items/[id]/$types.d.ts"),
       "utf8",
     );
     expect(types).toContain("export type Params = { id: string; };");
@@ -512,7 +524,7 @@ describe("swiftui-svelte sync", () => {
   it("explains a Vite config without the plugin", async () => {
     const root = project("export default {};\n");
     await expect(sync(root)).rejects.toThrow(
-      `swiftui-svelte sync: the Vite config in ${root} doesn't use the swiftui() plugin`,
+      `sveltenative sync: the Vite config in ${root} doesn't use the swiftui() plugin`,
     );
   }, 60_000);
 });

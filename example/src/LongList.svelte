@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import { ref } from "swiftui-svelte";
-  import { nativeModule } from "swiftui-svelte/native";
+  import { ref } from "@sveltenative/swiftui";
+  import { nativeModule } from "@sveltenative/swiftui/native";
 
   const { kind }: { kind: "list" | "lazyvstack" } = $props();
   const diagnostics = nativeModule("diagnostics");

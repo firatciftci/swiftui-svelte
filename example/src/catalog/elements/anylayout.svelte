@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { withAnimation } from "swiftui-svelte";
+  import { withAnimation } from "@sveltenative/swiftui";
 
   const layouts = ["vstack", "hstack", "zstack", "flowstack"] as const;
   const tiles = [

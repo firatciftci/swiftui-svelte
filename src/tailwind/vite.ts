@@ -9,7 +9,7 @@ export type TailwindOptions = {
   ignore?: Array<string>;
 };
 
-const ID = "virtual:swiftui-svelte/tailwind";
+const ID = "virtual:sveltenative/tailwind";
 const RESOLVED_ID = `\0${ID}`;
 
 export function tailwind({
@@ -22,7 +22,7 @@ export function tailwind({
   let watched: Array<string> = [];
   let watcher: FSWatcher | null = null;
   return {
-    name: "swiftui-svelte:tailwind",
+    name: "sveltenative:tailwind",
     enforce: "pre",
     configResolved(config) {
       ({ root } = config);
@@ -48,7 +48,7 @@ export function tailwind({
       else if (watcher != null) watchOutside(watcher, root, files);
       for (const warning of warnings) this.warn(warning);
       watched = files;
-      return `import { registerClasses } from "swiftui-svelte/renderer";\nregisterClasses(${JSON.stringify(table)});\nimport.meta.hot?.accept();\n`;
+      return `import { registerClasses } from "@sveltenative/swiftui/renderer";\nregisterClasses(${JSON.stringify(table)});\nimport.meta.hot?.accept();\n`;
     },
     hotUpdate({ file, modules }) {
       const { moduleGraph } = this.environment;

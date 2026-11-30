@@ -61,5 +61,5 @@ function messageOf(error: unknown): string {
 }
 
 export const enhance: {
-  readonly "enhance isn't available, because a swiftui-svelte app has no <form> element. Validate the fields with superForm from sveltekit-superforms, and send the data with fetch."?: never;
+  readonly "enhance isn't available, because a Svelte Native app has no <form> element. Validate the fields with superForm from sveltekit-superforms, and send the data with fetch."?: never;
 } = {};

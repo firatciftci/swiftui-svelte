@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { toast, Toaster } from "swiftui-svelte/sonner";
+  import { toast, Toaster } from "@sveltenative/swiftui/sonner";
   import CustomToast from "./parts/CustomToast.svelte";
 
   const delay = (milliseconds: number) =>

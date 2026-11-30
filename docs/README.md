@@ -1,6 +1,6 @@
-# swiftui-svelte documentation
+# Svelte Native documentation
 
-- [Getting started](getting-started.md): create an app from the template, or add swiftui-svelte to an app you already have.
+- [Getting started](getting-started.md): create an app from the template, or add Svelte Native to an app you already have.
 - [Element reference](reference.md): every element and modifier, with the type of each attribute and an example.
 - [Elements](elements.md): how the elements behave, from rich text, colors, and shapes to bindable components, refs and focus, transitions, presentations, and accessibility.
 - [Svelte features](svelte-features.md): which Svelte features work, how transitions and `animate:flip` become native animations, and what to use instead of the features that need the DOM.
@@ -13,14 +13,14 @@
 - [Libraries](libraries.md): TanStack Query, tRPC, oRPC, and Better Auth, and the setup each one needs in the app.
 - [Web APIs](web-apis.md): `fetch`, `WebSocket`, `localStorage`, and the other browser APIs that the app provides.
 - [Native modules and components](native-modules.md): calling Swift from JavaScript, the built-in modules, and SwiftUI views as new elements.
-- [Charts](charts.md): bar, line, point, area, rule, and pie charts drawn by Swift Charts, with selection, from the `@swiftui-svelte/charts` add-on.
-- [Host protocol](protocol.md): what a native host must implement to run a swiftui-svelte app, including the render opcodes, value encoding, host globals, events, environment fields, and versioning.
+- [Charts](charts.md): bar, line, point, area, rule, and pie charts drawn by Swift Charts, with selection, from the `@sveltenative/swiftui-charts` add-on.
+- [Host protocol](protocol.md): what a native host must implement to run a Svelte Native app, including the render opcodes, value encoding, host globals, events, environment fields, and versioning.
 - [Embedding in a Swift app](embedding.md): props, actions, several components in one bundle, and views that share one runtime.
 - [Tailwind CSS](tailwind.md): applying Tailwind utility classes to elements, the variants for dark mode and window width, and which utilities have a native equivalent.
 - [Performance](performance.md): keeping the app fast, and how to measure it on a device.
 - [Testing](testing.md): rendering components in Vitest, finding elements, and tapping them.
 - [Debugging](debugging.md): live reload, logging, Safari's Web Inspector, errors, and common problems.
-- [AI coding tools](ai-tools.md): the MCP server and `swiftui-svelte fix`, which check Svelte files the way the app compiles them.
+- [AI coding tools](ai-tools.md): the MCP server and `sveltenative fix`, which check Svelte files the way the app compiles them.
 - [Releasing to the App Store](app-store.md): release builds, versions, privacy, and testing before you submit.
 
 The example app shows every element in its Catalog tab. [CONTRIBUTING.md](../CONTRIBUTING.md) explains how to run it.

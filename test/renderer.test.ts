@@ -1,8 +1,12 @@
 import { flushSync } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { move, protocol, withAnimation } from "swiftui-svelte";
-import { registerClasses } from "swiftui-svelte/renderer";
-import { BlobShim, FileShim, installFileHost } from "swiftui-svelte/web/blob";
+import { move, protocol, withAnimation } from "@sveltenative/swiftui";
+import { registerClasses } from "@sveltenative/swiftui/renderer";
+import {
+  BlobShim,
+  FileShim,
+  installFileHost,
+} from "@sveltenative/swiftui/web/blob";
 import {
   animations,
   byTestId,
@@ -257,7 +261,7 @@ describe("props and actions", () => {
       expect(native.root?.children).toEqual([]);
       expect(warn).toHaveBeenCalledWith(
         expect.stringContaining(
-          `This bundle uses bridge protocol ${protocol}, but the app's SvelteSwiftUI package supports protocol ${protocol + 1}.`,
+          `This bundle uses bridge protocol ${protocol}, but the app's SvelteNative package supports protocol ${protocol + 1}.`,
         ),
       );
     } finally {

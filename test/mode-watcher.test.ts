@@ -9,8 +9,8 @@ import {
   systemPrefersMode,
   toggleMode,
   userPrefersMode,
-} from "swiftui-svelte/mode-watcher";
-import { updateEnvironment } from "swiftui-svelte/web/environment";
+} from "@sveltenative/swiftui/mode-watcher";
+import { updateEnvironment } from "@sveltenative/swiftui/web/environment";
 import { mountComponent, reset } from "./bridge.ts";
 
 beforeEach(() => {

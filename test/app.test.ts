@@ -9,8 +9,8 @@ import {
   onMemoryWarning,
   onOpenURL,
   restorable,
-} from "swiftui-svelte/app";
-import { createStorage } from "swiftui-svelte/web/storage";
+} from "@sveltenative/swiftui/app";
+import { createStorage } from "@sveltenative/swiftui/web/storage";
 import { invocations } from "./bridge.ts";
 
 const cleanups: Array<() => void> = [];
@@ -24,7 +24,7 @@ afterEach(() => {
   phase("active");
 });
 
-describe("swiftui-svelte/app", () => {
+describe("@sveltenative/swiftui/app", () => {
   it("reports scene phase changes in order", () => {
     const seen: Array<string> = [];
     cleanups.push(
@@ -164,9 +164,9 @@ describe("restorable", () => {
     vi.stubGlobal(
       "localStorage",
       createStorage([
-        ["swiftui-svelte.restorable.stack", "[3,4]"],
-        ["swiftui-svelte.restorable.tab", "42"],
-        ["swiftui-svelte.restorable.broken", "{"],
+        ["sveltenative.restorable.stack", "[3,4]"],
+        ["sveltenative.restorable.tab", "42"],
+        ["sveltenative.restorable.broken", "{"],
       ]),
     );
     try {
@@ -175,7 +175,7 @@ describe("restorable", () => {
       expect(restorable<Array<number>>("stack", [])).toBe(stack);
       stack.value.push(5);
       flushSync();
-      expect(localStorage.getItem("swiftui-svelte.restorable.stack")).toBe(
+      expect(localStorage.getItem("sveltenative.restorable.stack")).toBe(
         "[3,4,5]",
       );
       expect(restorable("tab", "todos").value).toBe("todos");
@@ -184,9 +184,7 @@ describe("restorable", () => {
         Array.isArray(value) && value.every((item) => typeof item === "number");
       expect(restorable("fresh", [1], isIDs).value).toEqual([1]);
       flushSync();
-      expect(localStorage.getItem("swiftui-svelte.restorable.fresh")).toBe(
-        "[1]",
-      );
+      expect(localStorage.getItem("sveltenative.restorable.fresh")).toBe("[1]");
     } finally {
       vi.unstubAllGlobals();
     }

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { flushSync, onMount } from "svelte";
-  import { stats } from "swiftui-svelte";
+  import { stats } from "@sveltenative/swiftui";
 
   const ROWS = 1000;
 
@@ -55,7 +55,7 @@
     __nativeStats();
     __nativeWatchFrames(2000);
     const latencies: Array<number> = [];
-    for (const character of "swiftui-svelte") {
+    for (const character of "Svelte Native") {
       const start = __nativeNow();
       if (field != null) __svelteDispatch(field.id, "input", text + character);
       await wait(0);

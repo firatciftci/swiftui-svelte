@@ -5,7 +5,7 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { nativeTypes, syncNativeTypes } from "../src/native-types.ts";
 
-const swift = String.raw`import SvelteSwiftUI
+const swift = String.raw`import SvelteNative
 
 /* A photo, with "quotes" and { braces } in a comment. */
 struct Photo: Codable {
@@ -99,8 +99,8 @@ enum Module {
 `.replaceAll("\\`", "`");
 
 const usage = `import type { SvelteHTMLElements } from "svelte/elements";
-import { isNativeError, nativeModule } from "swiftui-svelte/native";
-import type { NativeTypes } from "swiftui-svelte/native";
+import { isNativeError, nativeModule } from "@sveltenative/swiftui/native";
+import type { NativeTypes } from "@sveltenative/swiftui/native";
 
 const camera = nativeModule("camera");
 const photo: NativeTypes.Photo = await camera.take("Sepia", 2);
@@ -150,8 +150,8 @@ const options: ts.CompilerOptions = {
   lib: ["lib.es2024.d.ts", "lib.dom.d.ts", "lib.esnext.disposable.d.ts"],
   types: [],
   paths: {
-    "swiftui-svelte/native": [path.join(source, "native.ts")],
-    "swiftui-svelte/elements": [path.join(source, "elements.ts")],
+    "@sveltenative/swiftui/native": [path.join(source, "native.ts")],
+    "@sveltenative/swiftui/elements": [path.join(source, "elements.ts")],
     "svelte/elements": [
       path.resolve(import.meta.dirname, "../node_modules/svelte/elements.d.ts"),
     ],
@@ -297,7 +297,7 @@ describe("native module types from Swift", () => {
     );
     const warnings = syncNativeTypes(root, [path.join(root, "ios")]);
     const file = readFileSync(
-      path.join(root, ".swiftui-svelte", "types", "native.d.ts"),
+      path.join(root, ".sveltenative", "types", "native.d.ts"),
       "utf8",
     );
     expect(file).toContain("camera: {");
@@ -306,7 +306,7 @@ describe("native module types from Swift", () => {
     expect(
       JSON.parse(
         readFileSync(
-          path.join(root, ".swiftui-svelte", "types", "native.json"),
+          path.join(root, ".sveltenative", "types", "native.json"),
           "utf8",
         ),
       ),

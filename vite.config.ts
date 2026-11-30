@@ -21,6 +21,8 @@ export default defineConfig({
     }),
   ],
   resolve: {
-    alias: { "swiftui-svelte": new URL("src", import.meta.url).pathname },
+    alias: {
+      "@sveltenative/swiftui": new URL("src", import.meta.url).pathname,
+    },
   },
 });

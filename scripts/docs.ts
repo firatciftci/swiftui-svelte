@@ -278,7 +278,7 @@ export function generate(): string {
   return [
     "# Element reference",
     "",
-    "This page lists every element and modifier in swiftui-svelte, with the type of each attribute and an example. A script generates it from the TSDoc in [`src/elements.ts`](../src/elements.ts) and the examples in [`example/src/catalog`](../example/src/catalog), which the example app shows in its Catalog tab. To change the page, edit those files and run `nr docs`.",
+    "This page lists every element and modifier in Svelte Native, with the type of each attribute and an example. A script generates it from the TSDoc in [`src/elements.ts`](../src/elements.ts) and the examples in [`example/src/catalog`](../example/src/catalog), which the example app shows in its Catalog tab. To change the page, edit those files and run `nr docs`.",
     "",
     "Every element also takes the [modifiers](#modifiers), unless its entry says it doesn't.",
     "",
@@ -299,7 +299,7 @@ export function generate(): string {
     "",
     "## HTML and SVG",
     "",
-    "Besides its own elements, swiftui-svelte draws the HTML and SVG elements below, and each one takes only the attributes in its table. With `svelteOptions.namespace` set to `swiftuiSvelte` in `tsconfig.json`, as the template sets it, `svelte-check` reports any other HTML or SVG element or attribute. Most HTML elements also take the modifiers. The elements inside an `svg` take only their SVG attributes, and an `svg` passes its own presentation attributes, such as `fill` and `stroke`, down to them.",
+    "Besides its own elements, Svelte Native draws the HTML and SVG elements below, and each one takes only the attributes in its table. With `svelteOptions.namespace` set to `svelteNative` in `tsconfig.json`, as the template sets it, `svelte-check` reports any other HTML or SVG element or attribute. Most HTML elements also take the modifiers. The elements inside an `svg` take only their SVG attributes, and an `svg` passes its own presentation attributes, such as `fill` and `stroke`, down to them.",
     ...[...markup].flatMap(([name, entry]) => entrySection(name, entry)),
     "",
     "## Modifiers",

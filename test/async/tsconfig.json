@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.json",
-  "include": [".", "../../.swiftui-svelte/types", "../../src/globals.d.ts"],
+  "include": [".", "../../.sveltenative/types", "../../src/globals.d.ts"],
   "exclude": []
 }

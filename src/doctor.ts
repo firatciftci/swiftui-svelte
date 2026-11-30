@@ -64,7 +64,7 @@ function xcodeCheck(run: Run): Check {
     ? { status: "ok", title: `Xcode ${xcode}` }
     : {
         status: "fail",
-        title: `Xcode ${xcode} is older than the Xcode 26 that swiftui-svelte needs.`,
+        title: `Xcode ${xcode} is older than the Xcode 26 that Svelte Native needs.`,
         fix,
       };
 }
@@ -123,18 +123,18 @@ function bundleCheck(root: string, outFile: string): Check {
   if (info == null)
     return {
       status: "fail",
-      title: `The bundle at ${shown} doesn't say which swiftui-svelte built it.`,
+      title: `The bundle at ${shown} doesn't say which @sveltenative/swiftui release built it.`,
       fix: "run npm run build.",
     };
   if (info.version !== version || info.protocol !== protocol)
     return {
       status: "fail",
-      title: `The bundle was built with swiftui-svelte ${info.version} (protocol ${String(info.protocol)}), but the installed package is ${version} (protocol ${String(protocol)}).`,
+      title: `The bundle was built with @sveltenative/swiftui ${info.version} (protocol ${String(info.protocol)}), but the installed package is ${version} (protocol ${String(protocol)}).`,
       fix: "run npm run build.",
     };
   return {
     status: "ok",
-    title: `The bundle at ${shown}, built with swiftui-svelte ${version} (protocol ${String(protocol)})`,
+    title: `The bundle at ${shown}, built with @sveltenative/swiftui ${version} (protocol ${String(protocol)})`,
   };
 }
 
@@ -193,12 +193,17 @@ function resourcesCheck(
 }
 
 function swiftVersion(folder: string): string | null {
-  const file = path.join(folder, "Sources", "SvelteSwiftUI", "Version.swift");
+  const file = path.join(folder, "Sources", "SvelteNative", "Version.swift");
   if (!existsSync(file)) return null;
   return /version = "([^"]+)"/.exec(readFileSync(file, "utf8"))?.[1] ?? null;
 }
 
-function checkouts(root: string, home: string, name: string): Array<string> {
+function checkouts(
+  root: string,
+  home: string,
+  name: string,
+  folder: string,
+): Array<string> {
   const derived = path.join(
     home,
     "Library",
@@ -211,10 +216,8 @@ function checkouts(root: string, home: string, name: string): Array<string> {
         .filter((entry) => entry.startsWith(`${name}-`))
         .map((entry) => path.join(derived, entry))
     : [];
-  return [path.join(root, ".swiftui-svelte", "ios"), ...builds]
-    .map((build) =>
-      path.join(build, "SourcePackages", "checkouts", "swiftui-svelte"),
-    )
+  return [path.join(root, ".sveltenative", "ios"), ...builds]
+    .map((build) => path.join(build, "SourcePackages", "checkouts", folder))
     .filter((checkout) => existsSync(checkout));
 }
 
@@ -228,7 +231,7 @@ function swiftPackage(
     /isa = XCLocalSwiftPackageReference;[^}]*?relativePath = "?([^";]+)"?;/g,
   )) {
     const folder = path.resolve(path.dirname(xcodeproj), relative);
-    if (existsSync(path.join(folder, "Sources", "SvelteSwiftUI")))
+    if (existsSync(path.join(folder, "Sources", "SvelteNative")))
       return { kind: "local", version: swiftVersion(folder), folder };
   }
   const resolved = path.join(
@@ -248,11 +251,16 @@ function swiftPackage(
   };
   const pin = pins.find(
     ({ identity, location }) =>
-      identity === "swiftui-svelte" ||
-      location?.includes("swiftui-svelte") === true,
+      identity === "sveltenative" ||
+      location?.includes("github.com/sveltenative/swiftui") === true,
   );
   if (pin == null) return null;
-  const sources = checkouts(root, home, path.basename(xcodeproj, ".xcodeproj"));
+  const sources = checkouts(
+    root,
+    home,
+    path.basename(xcodeproj, ".xcodeproj"),
+    path.basename(pin.location ?? "SvelteNative", ".git"),
+  );
   if (pin.state?.version != null)
     return { kind: "version", version: pin.state.version, sources };
   const what = pin.state?.branch ?? pin.state?.revision?.slice(0, 7) ?? "";
@@ -264,8 +272,8 @@ function swiftCheck(swift: SwiftPackage | null): Check {
     return {
       status: "fail",
       title:
-        "The Xcode project doesn't depend on the SvelteSwiftUI package, or Xcode hasn't resolved it yet.",
-      fix: "add https://github.com/firatciftci/swiftui-svelte as a package dependency, or build the app once so Xcode resolves it.",
+        "The Xcode project doesn't depend on the SvelteNative package, or Xcode hasn't resolved it yet.",
+      fix: "add https://github.com/sveltenative/SvelteNative as a package dependency, or build the app once so Xcode resolves it.",
     };
   if (swift.kind === "pinned")
     return {
@@ -282,7 +290,7 @@ function swiftCheck(swift: SwiftPackage | null): Check {
       : {
           status: "fail",
           title: `The Swift package at ${swift.folder} is ${swift.version ?? "unknown"}, but the npm package is ${version}.`,
-          fix: "use the same swiftui-svelte checkout for both, or install the npm package from it.",
+          fix: "use the same Svelte Native checkout for both, or install the npm package from it.",
         };
   return swift.version === version
     ? {
@@ -292,7 +300,7 @@ function swiftCheck(swift: SwiftPackage | null): Check {
     : {
         status: "fail",
         title: `The Swift package resolves to ${swift.version}, but the npm package is ${version}.`,
-        fix: `run npm install -D swiftui-svelte@${swift.version} to match the Swift package, or update the Swift package to ${version} in Xcode's Package Dependencies (or from: in project.yml).`,
+        fix: `run npm install -D @sveltenative/swiftui@${swift.version} to match the Swift package, or update the Swift package to ${version} in Xcode's Package Dependencies (or from: in project.yml).`,
       };
 }
 
@@ -301,7 +309,7 @@ function protocolCheck(swift: SwiftPackage | null): Check | null {
   const folders = swift.kind === "local" ? [swift.folder] : swift.sources;
   const [folder] = folders;
   if (folder == null) return null;
-  const file = path.join(folder, "Sources", "SvelteSwiftUI", "NodeStore.swift");
+  const file = path.join(folder, "Sources", "SvelteNative", "NodeStore.swift");
   if (!existsSync(file)) return null;
   const found = /protocolVersion = (\d+)/.exec(readFileSync(file, "utf8"))?.[1];
   const isSameVersion =
@@ -354,7 +362,7 @@ function isDeclared(xcodeproj: string, key: string): boolean {
     .some((file) => readFileSync(file, "utf8").includes(key));
 }
 
-const dragType = "dev.swiftui-svelte.value";
+const dragType = "dev.sveltenative.value";
 
 function dragTypeCheck(root: string, xcodeproj: string): Check | null {
   const isUsesDraggable = files(path.join(root, "src"), ".svelte").some(

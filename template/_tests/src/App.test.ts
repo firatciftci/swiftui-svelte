@@ -1,4 +1,4 @@
-import { render } from "swiftui-svelte/testing";
+import { render } from "@sveltenative/swiftui/testing";
 import { expect, it } from "vitest";
 import App from "./App.svelte";
 

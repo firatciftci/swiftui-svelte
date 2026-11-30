@@ -1,10 +1,10 @@
 import { flushSync } from "svelte";
 import { expect, it, vi } from "vitest";
-import { Router } from "swiftui-svelte/kit";
-import { goto } from "swiftui-svelte/kit/navigation";
+import { Router } from "@sveltenative/swiftui/kit";
+import { goto } from "@sveltenative/swiftui/kit/navigation";
 import { findAll, mountComponent, reset } from "./bridge.ts";
 
-vi.mock("virtual:swiftui-svelte/routes", async () => {
+vi.mock("virtual:sveltenative/routes", async () => {
   const { parseSegments } = await import("../src/kit/match.ts");
   const page = await import("./router/src/routes/items/[id]/+page.svelte");
   const module = await import("./router/src/routes/items/[id]/+page.ts");
@@ -46,7 +46,7 @@ it("starts without a screen when the app has no / route, and saves its first scr
   await tick();
   expect(titles()).toEqual(["Item 2"]);
   expect(
-    localStorage.getItem("swiftui-svelte.restorable.swiftui-svelte.routes"),
+    localStorage.getItem("sveltenative.restorable.sveltenative.routes"),
   ).toBe(
     JSON.stringify({ tab: 0, stacks: [[{ path: "/items/2", state: {} }]] }),
   );

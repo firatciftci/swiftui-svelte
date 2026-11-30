@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { createServer } from "vite";
-import { startRunner } from "swiftui-svelte/hmr";
+import { startRunner } from "@sveltenative/swiftui/hmr";
 import { sharedSpecifiers } from "../src/native-environment.ts";
 import { byTestId } from "./bridge.ts";
 
@@ -120,7 +120,7 @@ export async function startApp(
   prepare: (root: string) => void | Promise<void> = () => {},
 ): Promise<App> {
   const root = realpathSync(
-    mkdtempSync(path.join(tmpdir(), "swiftui-svelte-hmr-")),
+    mkdtempSync(path.join(tmpdir(), "sveltenative-hmr-")),
   );
   cpSync(path.join(import.meta.dirname, "hmr"), root, { recursive: true });
   const modules = path.join(root, "node_modules");
@@ -146,12 +146,12 @@ export default {
   plugins: [
     svelte({
       configFile: false,
-      compilerOptions: { experimental: { customRenderer: "swiftui-svelte/renderer" } },
+      compilerOptions: { experimental: { customRenderer: "@sveltenative/swiftui/renderer" } },
     }),
     tailwind({ css: "src/app.css", sources: ["src"] }),
     swiftui({ entry: "src/main.ts", outFile: "out/app.js" }),
   ],
-  resolve: { alias: { "swiftui-svelte": ${JSON.stringify(path.join(repository, "src"))} } },
+  resolve: { alias: { "@sveltenative/swiftui": ${JSON.stringify(path.join(repository, "src"))} } },
   server: { fs: { allow: [${JSON.stringify(root)}, ${JSON.stringify(repository)}] } },
 };
 `,
@@ -167,7 +167,7 @@ export default {
   watch(server, root);
   const address = server.httpServer?.address();
   const port = typeof address === "object" ? address?.port : null;
-  const endpoint = `http://localhost:${port}/@swiftui-svelte`;
+  const endpoint = `http://localhost:${port}/@sveltenative`;
   Object.assign(globalThis, { EventSource: NodeEventSource });
   const errors: Array<Error> = [];
   let recoveries = 0;

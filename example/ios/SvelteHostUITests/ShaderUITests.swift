@@ -5,7 +5,7 @@ extension SvelteHostUITests {
         app.terminate()
         app.launchArguments = ["-catalog", "shaders"]
         app.launch()
-        let logo = app.images["swiftui-svelte logo in duotone"]
+        let logo = app.images["Svelte Native logo in duotone"]
         waitFor(logo)
         let frame = logo.frame
         var green = 0

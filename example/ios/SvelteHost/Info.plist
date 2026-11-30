@@ -51,9 +51,9 @@
 				<string>public.json</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>swiftui-svelte value</string>
+			<string>Svelte Native value</string>
 			<key>UTTypeIdentifier</key>
-			<string>dev.swiftui-svelte.value</string>
+			<string>dev.sveltenative.value</string>
 		</dict>
 	</array>
 </dict>

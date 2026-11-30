@@ -1,12 +1,12 @@
 # Forms
 
-A form in swiftui-svelte is a `formview`, the grouped look of the Settings app, with its rows grouped into `sectionview` elements. The controls are SwiftUI's own, so they handle Dynamic Type, VoiceOver, AutoFill, and the keyboard for you.
+A form in Svelte Native is a `formview`, the grouped look of the Settings app, with its rows grouped into `sectionview` elements. The controls are SwiftUI's own, so they handle Dynamic Type, VoiceOver, AutoFill, and the keyboard for you.
 
 ## A sign-up form
 
 ```svelte
 <script lang="ts">
-  import { ref } from "swiftui-svelte";
+  import { ref } from "@sveltenative/swiftui";
 
   let name = $state("");
   let email = $state("");
@@ -103,4 +103,4 @@ To validate against a schema, use Superforms with a schema library such as zod, 
 
 ## Saving the form
 
-To keep a draft when the user leaves the app, store it with `restorable` from `swiftui-svelte/app`, which saves to `localStorage` whenever the value changes. To send the form, call `fetch` from the submit button's `onclick`. [Loading data](loading-data.md) shows how to show progress and errors while the request runs.
+To keep a draft when the user leaves the app, store it with `restorable` from `@sveltenative/swiftui/app`, which saves to `localStorage` whenever the value changes. To send the form, call `fetch` from the submit button's `onclick`. [Loading data](loading-data.md) shows how to show progress and errors while the request runs.

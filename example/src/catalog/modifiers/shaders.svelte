@@ -10,7 +10,7 @@
           function: "duotone",
           arguments: [{ color: "#1a0a3d" }, { color: "#00ff00" }],
         }}
-        label="swiftui-svelte logo in duotone"
+        label="Svelte Native logo in duotone"
       />
       <txt font="caption" color="secondary">Color shader: duotone</txt>
     </vstack>
@@ -36,7 +36,7 @@
         fit="fit"
         height={120}
         shader={{ function: "pixelate", type: "layer", arguments: [8] }}
-        label="swiftui-svelte logo, pixelated"
+        label="Svelte Native logo, pixelated"
       />
       <txt font="caption" color="secondary">Layer shader: pixelate</txt>
     </vstack>

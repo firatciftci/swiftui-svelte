@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: npm
-      url: https://www.npmjs.com/package/swiftui-svelte
+      url: https://www.npmjs.com/package/@sveltenative/swiftui
     permissions:
       contents: write
       id-token: write
@@ -54,18 +54,28 @@ jobs:
       - name: Stage npm package
         run: |
           version="$(node --print "require('./package.json').version")"
-          if npm view "swiftui-svelte@$version" version > /dev/null 2>&1; then
-            echo "::notice::swiftui-svelte@$version is already on npm, so there is nothing to stage"
+          if npm view "@sveltenative/swiftui@$version" version > /dev/null 2>&1; then
+            echo "::notice::@sveltenative/swiftui@$version is already on npm, so there is nothing to stage"
+            exit 0
+          fi
+          pnpm stage publish --access public --no-git-checks
+
+      - name: Stage the npm CLI package
+        working-directory: packages/cli
+        run: |
+          version="$(node --print "require('./package.json').version")"
+          if npm view "@sveltenative/cli@$version" version > /dev/null 2>&1; then
+            echo "::notice::@sveltenative/cli@$version is already on npm, so there is nothing to stage"
             exit 0
           fi
           pnpm stage publish --access public --no-git-checks
 
       - name: Stage the npm create package
-        working-directory: packages/create-swiftui-svelte
+        working-directory: packages/create
         run: |
           version="$(node --print "require('./package.json').version")"
-          if npm view "create-swiftui-svelte@$version" version > /dev/null 2>&1; then
-            echo "::notice::create-swiftui-svelte@$version is already on npm, so there is nothing to stage"
+          if npm view "@sveltenative/create@$version" version > /dev/null 2>&1; then
+            echo "::notice::@sveltenative/create@$version is already on npm, so there is nothing to stage"
             exit 0
           fi
           pnpm stage publish --access public --no-git-checks

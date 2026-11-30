@@ -1,6 +1,6 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import { useScreen } from "swiftui-svelte/kit";
+  import { useScreen } from "@sveltenative/swiftui/kit";
 
   const screen = useScreen();
   screen.title = "Home";

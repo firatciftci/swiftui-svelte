@@ -1,8 +1,8 @@
 # Routing
 
-Routes are files. A `+page.svelte` file in `src/routes` is a screen, and its folder sets the URL, so `src/routes/todos/[id]/+page.svelte` is the screen for `/todos/2`. swiftui-svelte builds the navigation stack from the current route, so back buttons, swipe to go back, and deep links work without any stack code. Everything runs on the device, because the app has no server.
+Routes are files. A `+page.svelte` file in `src/routes` is a screen, and its folder sets the URL, so `src/routes/todos/[id]/+page.svelte` is the screen for `/todos/2`. Svelte Native builds the navigation stack from the current route, so back buttons, swipe to go back, and deep links work without any stack code. Everything runs on the device, because the app has no server.
 
-Render `<Router />` from `swiftui-svelte/kit` where the stack should appear. The Vite plugin reads the `routes` folder next to your entry file.
+Render `<Router />` from `@sveltenative/swiftui/kit` where the stack should appear. The Vite plugin reads the `routes` folder next to your entry file.
 
 ## Route files
 
@@ -22,7 +22,7 @@ Folder names control which URLs match:
 A matcher file exports a `match` function that takes the segment and returns whether it matches. When `match` is a type guard, the generated `$types` type the param as that type instead of `string`:
 
 ```ts
-import type { ParamMatcher } from "swiftui-svelte/kit";
+import type { ParamMatcher } from "@sveltenative/swiftui/kit";
 
 export const match = ((param: string): param is `${number}` =>
   /^\d+$/.test(param)) satisfies ParamMatcher;
@@ -36,10 +36,10 @@ To present a page as a sheet, export `presentation` from its module script: `<sc
 
 ## Load data
 
-A `load` function runs before its screen appears. Throw `error(status, message)` from `swiftui-svelte/kit` to show the nearest `+error.svelte`, or call `redirect(status, location)` to send the user somewhere else.
+A `load` function runs before its screen appears. Throw `error(status, message)` from `@sveltenative/swiftui/kit` to show the nearest `+error.svelte`, or call `redirect(status, location)` to send the user somewhere else.
 
 ```ts
-import { error } from "swiftui-svelte/kit";
+import { error } from "@sveltenative/swiftui/kit";
 import type { PageLoadEvent } from "./$types";
 
 export const load = ({ params }: PageLoadEvent) => {
@@ -60,7 +60,7 @@ The screen reads the result from `data`, typed through `PageProps`:
 </script>
 ```
 
-The `./$types` module is generated from your route files each time the app builds, and each time `swiftui-svelte sync` runs. It holds the TypeScript types that describe each route's `data` and `params`. The template's `npm run check` runs `swiftui-svelte sync` first, so a new route type-checks before you build it.
+The `./$types` module is generated from your route files each time the app builds, and each time `sveltenative sync` runs. It holds the TypeScript types that describe each route's `data` and `params`. The template's `npm run check` runs `sveltenative sync` first, so a new route type-checks before you build it.
 
 ### Show progress
 
@@ -87,16 +87,16 @@ Import navigation helpers from `$app/navigation` and read the current route from
 
 - `goto(href, { replaceState, state, invalidateAll })` pushes a route, or replaces the current one with `replaceState`. `state` becomes `page.state` on the new screen, and the app saves it with the stack, so it comes back when the stack does. `invalidateAll` runs the `load` functions of every open screen again.
 - `back()` pops the current screen.
-- `popToRoot()` pops every pushed screen and returns to the first one. Import it from `$app/navigation` or `swiftui-svelte/kit`.
+- `popToRoot()` pops every pushed screen and returns to the first one. Import it from `$app/navigation` or `@sveltenative/swiftui/kit`.
 - `invalidate(resource)`, `invalidateAll()`, and `refreshAll()` run the `load` functions again. A `load` function depends on every URL it requests through the `fetch` it receives, and on every key it passes to `depends`. `invalidate` takes one of those URLs or keys, such as `"app:items"`, or a function that receives each dependency as a `URL` and returns `true` for the ones to reload. As in SvelteKit, a relative URL or key resolves against the screen's URL, so give custom keys a scheme such as `app:`. The app has no remote functions, so `refreshAll({ includeLoadFunctions: false })` does nothing.
 - `preloadData(href)` runs a route's `load` functions ahead of time and returns `{ type: "loaded", status, data }`, or `{ type: "redirect", location }` when a load redirects. The next navigation to that URL uses the result instead of loading again. A navigation or an `invalidate` call discards preloaded results.
 - `preloadCode(pathname)` resolves right away, because the bundle already holds the code for every route. It throws for a path that isn't a route.
 - `beforeNavigate(callback)` can cancel a navigation, `onNavigate(callback)` runs just before one, and `afterNavigate(callback)` runs once a screen appears. As in SvelteKit, `navigation.to` is `null` when the navigation leaves the app. Going back runs its hooks with `type: "popstate"`, whether it comes from `back()`, `popToRoot()`, the Back button, a swipe back, or swiping a sheet away. `back()` and `popToRoot()` run all three hooks, and `beforeNavigate` can cancel them. The Back button and the swipes have already moved the screen by the time the app hears about them, so only `afterNavigate` runs for them.
 - `page` holds the `url`, `params`, `route`, `status`, `error`, `data`, and `state` for the current screen.
-- `history` from `swiftui-svelte/kit` lists the screens that are open in the current tab, from the root to the top, with any sheet or full-screen cover last. Each entry in `history.entries` holds the screen's `url`, `params`, `route`, and `title`, the title that the screen's page set through `useScreen()`. `history.previous` is the screen that Back returns to, or `null` on the root screen. A custom back button can use it to show its title.
+- `history` from `@sveltenative/swiftui/kit` lists the screens that are open in the current tab, from the root to the top, with any sheet or full-screen cover last. Each entry in `history.entries` holds the screen's `url`, `params`, `route`, and `title`, the title that the screen's page set through `useScreen()`. `history.previous` is the screen that Back returns to, or `null` on the root screen. A custom back button can use it to show its title.
 - `updated.current` turns `true` once `updated.check()` finds that the server the app loaded its bundle from now serves a newer bundle. The app loads the newer bundle the next time it launches. A bundle inside the app never changes, so `updated.current` stays `false` for it.
 
-`Link` from `swiftui-svelte/kit` renders a button that VoiceOver reads as a link. If `href` is a route, or a web URL on one of the router's `hosts`, the link pushes that route. Any other URL, such as another website or a `mailto:` link, opens through the system, as `links.open` from `swiftui-svelte/native` does. `goto` throws for those URLs. Pass `preload="viewport"` to run the route's `load` functions when the link appears, or `preload="hover"` to run them when a pointer moves over it on iPad, Mac, or Apple Vision Pro.
+`Link` from `@sveltenative/swiftui/kit` renders a button that VoiceOver reads as a link. If `href` is a route, or a web URL on one of the router's `hosts`, the link pushes that route. Any other URL, such as another website or a `mailto:` link, opens through the system, as `links.open` from `@sveltenative/swiftui/native` does. `goto` throws for those URLs. Pass `preload="viewport"` to run the route's `load` functions when the link appears, or `preload="hover"` to run them when a pointer moves over it on iPad, Mac, or Apple Vision Pro.
 
 ```svelte
 <Link href="/todos/2" preload="viewport">Next to-do</Link>
@@ -111,7 +111,7 @@ To run code when the app starts, or when loading a screen fails unexpectedly, ad
 - `handleError` runs when a `load` function throws something other than `error()` or `redirect()`, and when no route matches the URL. It receives `{ error, event, status, message }`, where `event` holds the `url`, `params`, and `route`. The object it returns becomes `page.error`. Without `handleError`, `page.error` is `{ message: "Internal Error" }`, or `{ message: "Not Found" }` for a URL that no route matches.
 
 ```ts
-import type { ClientInit, HandleClientError } from "swiftui-svelte/kit";
+import type { ClientInit, HandleClientError } from "@sveltenative/swiftui/kit";
 
 export const init: ClientInit = async () => {
   await openDatabase();
@@ -147,9 +147,9 @@ Switching tabs keeps each tab's stack where the user left it, and the app saves 
 
 ## Deep links
 
-An opened URL routes to the matching screen. The path after the app's scheme maps to the route: `yourapp://todos/2` opens `/todos/2`. Apps made with `npm create swiftui-svelte` register a scheme that is the Xcode target's name in lowercase, such as `myapp`. To change it, or to register one in an app you set up yourself, edit `CFBundleURLTypes` in the app's Info.plist. To open web links too, such as universal links, list your site's hosts: `<Router hosts={["example.com"]} />` routes `https://example.com/todos/2` to `/todos/2`. The router ignores web URLs from any other host. When a link opens the app, the app shows the root screen with the linked screen on top, so Back returns to the root, and it doesn't restore the screens from the last session. On the simulator in a debug build, launch the app with `-route /todos/2` to open a route at startup, or run `npm run ios -- --route /todos/2`, which passes it for you.
+An opened URL routes to the matching screen. The path after the app's scheme maps to the route: `yourapp://todos/2` opens `/todos/2`. Apps made with `npm create @sveltenative` register a scheme that is the Xcode target's name in lowercase, such as `myapp`. To change it, or to register one in an app you set up yourself, edit `CFBundleURLTypes` in the app's Info.plist. To open web links too, such as universal links, list your site's hosts: `<Router hosts={["example.com"]} />` routes `https://example.com/todos/2` to `/todos/2`. The router ignores web URLs from any other host. When a link opens the app, the app shows the root screen with the linked screen on top, so Back returns to the root, and it doesn't restore the screens from the last session. On the simulator in a debug build, launch the app with `-route /todos/2` to open a route at startup, or run `npm run ios -- --route /todos/2`, which passes it for you.
 
-SwiftUI delivers universal links through `onOpenURL`, so `SvelteView` passes them to the router like any other link. To set them up, add the Associated Domains capability to the app target in Xcode, with an entry such as `applinks:example.com`, and serve an `apple-app-site-association` file from that site, as Apple's [Supporting associated domains](https://developer.apple.com/documentation/xcode/supporting-associated-domains) describes. The capability needs a paid Apple Developer Program membership, so apps made with `npm create swiftui-svelte` don't include it.
+SwiftUI delivers universal links through `onOpenURL`, so `SvelteView` passes them to the router like any other link. To set them up, add the Associated Domains capability to the app target in Xcode, with an entry such as `applinks:example.com`, and serve an `apple-app-site-association` file from that site, as Apple's [Supporting associated domains](https://developer.apple.com/documentation/xcode/supporting-associated-domains) describes. The capability needs a paid Apple Developer Program membership, so apps made with `npm create @sveltenative` don't include it.
 
 ## Transitions
 

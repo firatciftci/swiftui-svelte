@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Router } from "swiftui-svelte/kit";
+  import { Router } from "@sveltenative/swiftui/kit";
 </script>
 
 <Router />

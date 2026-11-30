@@ -2,8 +2,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { compile } from "svelte/compiler";
 import { describe, expect, it } from "vitest";
-import { bindings } from "swiftui-svelte/known";
-import { rewriteMarkup } from "swiftui-svelte/preprocess";
+import { bindings } from "@sveltenative/swiftui/known";
+import { rewriteMarkup } from "@sveltenative/swiftui/preprocess";
 
 const root = path.resolve(import.meta.dirname, "..");
 const pages = [
@@ -33,7 +33,7 @@ describe("docs", () => {
         filename: `${name.replaceAll(/\W/g, "-")}.svelte`,
         experimental: {
           async: true,
-          customRenderer: "swiftui-svelte/renderer",
+          customRenderer: "@sveltenative/swiftui/renderer",
         },
       }),
     ).not.toThrow();

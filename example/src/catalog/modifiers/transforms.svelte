@@ -42,7 +42,7 @@
       width={80}
       height={80}
       clipshape="circle"
-      label="swiftui-svelte logo"
+      label="Svelte Native logo"
     />
     <hstack spacing={64} padding={{ vertical: 20 }}>
       <vstack spacing={32}>

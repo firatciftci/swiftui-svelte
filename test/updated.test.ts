@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { updated } from "swiftui-svelte/kit/state";
+import { updated } from "@sveltenative/swiftui/kit/state";
 
 const answers = [false, true];
 

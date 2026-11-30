@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import { move, ref } from "swiftui-svelte";
-  import { useScreen } from "swiftui-svelte/kit";
+  import { move, ref } from "@sveltenative/swiftui";
+  import { useScreen } from "@sveltenative/swiftui/kit";
   import { addTodo, removeTodo, todos } from "../todos.svelte";
 
   let draft = $state("");

@@ -1,6 +1,6 @@
 import { flushSync } from "svelte";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ref } from "swiftui-svelte";
+import { ref } from "@sveltenative/swiftui";
 import {
   byTestId,
   invocations,
