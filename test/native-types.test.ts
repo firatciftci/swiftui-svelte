@@ -140,26 +140,23 @@ void blank;
 const source = path.resolve(import.meta.dirname, "../src");
 
 const options: ts.CompilerOptions = {
-    strict: true,
-    noEmit: true,
-    skipLibCheck: true,
-    target: ts.ScriptTarget.ES2023,
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    allowImportingTsExtensions: true,
-    lib: ["lib.es2024.d.ts", "lib.dom.d.ts", "lib.esnext.disposable.d.ts"],
-    types: [],
-    paths: {
-      "swiftui-svelte/native": [path.join(source, "native.ts")],
-      "swiftui-svelte/elements": [path.join(source, "elements.ts")],
-      "svelte/elements": [
-        path.resolve(
-          import.meta.dirname,
-          "../node_modules/svelte/elements.d.ts",
-        ),
-      ],
-    },
-  };
+  strict: true,
+  noEmit: true,
+  skipLibCheck: true,
+  target: ts.ScriptTarget.ES2023,
+  module: ts.ModuleKind.ESNext,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  allowImportingTsExtensions: true,
+  lib: ["lib.es2024.d.ts", "lib.dom.d.ts", "lib.esnext.disposable.d.ts"],
+  types: [],
+  paths: {
+    "swiftui-svelte/native": [path.join(source, "native.ts")],
+    "swiftui-svelte/elements": [path.join(source, "elements.ts")],
+    "svelte/elements": [
+      path.resolve(import.meta.dirname, "../node_modules/svelte/elements.d.ts"),
+    ],
+  },
+};
 
 const host = ts.createCompilerHost(options);
 
