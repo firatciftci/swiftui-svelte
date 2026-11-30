@@ -282,6 +282,12 @@ jobs:
         working-directory: build/template/hello-app
         run: npm run build && npm run check && npm run lint
 
+      - name: Check that the app's Swift package URL resolves
+        working-directory: build/template/hello-app/ios
+        run: |
+          url="$(sed -n 's/.*repositoryURL = "\(.*\)";/\1/p' HelloApp.xcodeproj/project.pbxproj)"
+          git ls-remote --exit-code "$url" refs/heads/main
+
       - name: Point the app's Xcode project at this commit
         working-directory: build/template/hello-app/ios
         run: |

@@ -91,7 +91,7 @@ export default [...svelteNative];
 
 ## 2. Show it in the iOS app
 
-In Xcode, choose **File › Add Package Dependencies**, enter `https://github.com/sveltenative/swiftui`, and add the `SvelteNative` library to your app target. Add `app.js` to the app's resources, then show it with `SvelteView`:
+In Xcode, choose **File › Add Package Dependencies**, enter `https://github.com/sveltenative/SvelteNative`, and add the `SvelteNative` library to your app target. Add `app.js` to the app's resources, then show it with `SvelteView`:
 
 ```swift
 import SvelteNative
