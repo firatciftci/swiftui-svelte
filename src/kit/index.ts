@@ -6,6 +6,7 @@ export {
   Redirect,
   redirect,
 } from "./errors.ts";
+export { history } from "./history.ts";
 export { default as Link } from "./Link.svelte";
 export { popToRoot } from "./navigation.ts";
 export { default as Router } from "./Router.svelte";
@@ -18,6 +19,7 @@ export type {
   Data,
   Definitions,
   HandleClientError,
+  HistoryEntry,
   LayoutLoad,
   LayoutLoadEvent,
   LayoutProps,

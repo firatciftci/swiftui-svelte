@@ -4,6 +4,7 @@ import path from "node:path";
 import { flushSync } from "svelte";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import type { Matchers } from "swiftui-svelte/kit/match";
+import { history } from "swiftui-svelte/kit";
 import {
   compareSegments,
   matchSegments,
@@ -377,6 +378,27 @@ describe("router", () => {
     await expect(preloadCode("https://svelte.dev/docs")).rejects.toThrow(
       /links\.open/,
     );
+  });
+
+  it("lists the open screens with their titles in history", async () => {
+    expect(history.previous).toBeNull();
+    await goto("/items/1");
+    await tick();
+    expect(
+      history.entries.map((entry) => [
+        entry.url.pathname,
+        entry.route.id,
+        entry.title,
+      ]),
+    ).toEqual([
+      ["/", "/", "Home"],
+      ["/items/1", "/items/[id]", "Item 1"],
+    ]);
+    expect(history.previous?.title).toBe("Home");
+    await goto("/about");
+    await tick();
+    expect(history.entries.at(-1)?.title).toBe("About");
+    expect(history.previous?.url.pathname).toBe("/items/1");
   });
 
   it("resolves deep links through the router", async () => {

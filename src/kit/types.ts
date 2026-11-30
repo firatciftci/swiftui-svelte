@@ -108,6 +108,8 @@ export type Navigation = {
   complete: Promise<void>;
 };
 
+export type HistoryEntry = NavigationTarget & { title: string };
+
 export type BeforeNavigate = {
   from: NavigationTarget | null;
   to: NavigationTarget | null;
