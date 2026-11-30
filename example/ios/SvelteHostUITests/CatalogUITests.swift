@@ -27,9 +27,11 @@ extension SvelteHostUITests {
             }
             stalled = 0
             for identifier in fresh {
+                let row = app.buttons[identifier]
+                guard row.exists, row.isHittable else { break }
                 seen.append(identifier)
                 guard seen.count > start, end.map({ seen.count <= $0 }) ?? true else { continue }
-                app.buttons[identifier].tap()
+                row.tap()
                 open(identifier)
                 opened += 1
             }
@@ -67,8 +69,10 @@ extension SvelteHostUITests {
 
     private func open(_ identifier: String) {
         let close = app.buttons["catalog-close"]
-        let back = app.navigationBars.buttons["Catalog"]
-        XCTAssertTrue(soon { close.exists || back.exists }, "\(identifier) didn't open")
+        let titled = app.navigationBars.buttons["Catalog"]
+        let vertical = app.buttons["BackButton"].firstMatch
+        XCTAssertTrue(soon { close.exists || titled.exists || vertical.exists }, "\(identifier) didn't open")
+        let back = titled.exists ? titled : vertical
         XCTAssertFalse(
             app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Unknown element'")).firstMatch.exists,
             "\(identifier) has an unknown element")
