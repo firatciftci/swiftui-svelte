@@ -13,13 +13,13 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
 - [Lists and forms](#lists-and-forms): [`list`](#list), [`tableview`](#tableview), [`tablecolumn`](#tablecolumn), [`tablerow`](#tablerow), [`editbutton`](#editbutton), [`sectionview`](#sectionview), [`swipeactions`](#swipeactions), [`sectionactions`](#sectionactions), [`formview`](#formview), [`labeledcontent`](#labeledcontent), [`disclosuregroup`](#disclosuregroup), [`groupbox`](#groupbox), [`controlgroup`](#controlgroup)
 - [Text and images](#text-and-images): [`txt`](#txt), [`datetext`](#datetext), [`timelineview`](#timelineview), [`sfsymbol`](#sfsymbol), [`labelview`](#labelview), [`icon`](#icon), [`imageview`](#imageview), [`asyncimage`](#asyncimage), [`webpage`](#webpage), [`placeholder`](#placeholder), [`failure`](#failure), [`contentunavailableview`](#contentunavailableview)
-- [Controls](#controls): [`btn`](#btn), [`linkview`](#linkview), [`sharelink`](#sharelink), [`menuview`](#menuview), [`toggle`](#toggle), [`slider`](#slider), [`stepper`](#stepper), [`progressview`](#progressview), [`gauge`](#gauge)
+- [Controls](#controls): [`btn`](#btn), [`linkview`](#linkview), [`sharelink`](#sharelink), [`menuview`](#menuview), [`tipview`](#tipview), [`toggle`](#toggle), [`slider`](#slider), [`stepper`](#stepper), [`progressview`](#progressview), [`gauge`](#gauge)
 - [Text input](#text-input): [`textfield`](#textfield), [`securefield`](#securefield), [`texteditor`](#texteditor)
 - [Pickers](#pickers): [`picker`](#picker), [`choice`](#choice), [`datepicker`](#datepicker), [`multidatepicker`](#multidatepicker), [`colorpicker`](#colorpicker)
 - [Shapes](#shapes): [`rectangle`](#rectangle), [`roundedrectangle`](#roundedrectangle), [`unevenroundedrectangle`](#unevenroundedrectangle), [`circleshape`](#circleshape), [`ellipseshape`](#ellipseshape), [`capsule`](#capsule), [`pathshape`](#pathshape), [`canvasview`](#canvasview)
 - [Layers and Liquid Glass](#layers-and-liquid-glass): [`background`](#background), [`overlay`](#overlay), [`maskview`](#maskview), [`glasseffectcontainer`](#glasseffectcontainer)
 - [HTML and SVG](#html-and-svg)
-- [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [gesture composition](#gesture-composition), [drag and drop](#drag-and-drop), [hardware keyboards](#hardware-keyboards), [focus across fields](#focus-across-fields), [appearing, tasks, and size](#appearing-tasks-and-size), [accessibility](#accessibility), [grid cells](#grid-cells), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [phases and keyframes](#phases-and-keyframes), [metal shaders](#metal-shaders), [toolbar roles and customization](#toolbar-roles-and-customization), [search suggestions](#search-suggestions), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
+- [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [gesture composition](#gesture-composition), [drag and drop](#drag-and-drop), [hardware keyboards](#hardware-keyboards), [focus across fields](#focus-across-fields), [appearing, tasks, and size](#appearing-tasks-and-size), [accessibility](#accessibility), [grid cells](#grid-cells), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [phases and keyframes](#phases-and-keyframes), [metal shaders](#metal-shaders), [popover tips](#popover-tips), [toolbar roles and customization](#toolbar-roles-and-customization), [search suggestions](#search-suggestions), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
 - [Value types](#value-types)
 
 ## Navigation
@@ -3189,6 +3189,42 @@ A `Menu`: opens a menu of its children when tapped.
     </btn>
   </menuview>
   <txt font="caption" color="secondary">Last action: {action}</txt>
+</vstack>
+```
+
+### `tipview`
+
+A `TipView`: shows a TipKit tip inline, with a button that closes it.
+
+| Attribute | Type  | Description      |
+| --------- | ----- | ---------------- |
+| `tip`     | `Tip` | The tip to show. |
+
+```svelte
+<script lang="ts">
+  let action = $state("none");
+  let saved = $state(false);
+</script>
+
+<vstack spacing={16} padding alignment="leading">
+  <tipview
+    testid="favorites-tip"
+    tip={{
+      id: "catalog-favorites",
+      title: "Save favorites",
+      message: "Tap the star to keep a page at the top of your list.",
+      symbol: "star",
+      actions: [{ id: "learn", title: "Learn more" }],
+      invalidated: saved,
+    }}
+    ontipaction={(id) => (action = id)}
+  />
+  <btn variant="bordered" onclick={() => (saved = true)}>
+    <labelview title="Save to favorites" symbol="star"></labelview>
+  </btn>
+  <txt testid="tip-action" font="footnote" color="secondary"
+    >Action: {action}</txt
+  >
 </vstack>
 ```
 
@@ -6804,6 +6840,38 @@ Every element takes these attributes, except the few whose entries say they don'
 </scrollview>
 ```
 
+### Popover tips
+
+| Attribute     | Type                   | Description                                                                              |
+| ------------- | ---------------------- | ---------------------------------------------------------------------------------------- |
+| `popovertip`  | `Tip \| null`          | A TipKit tip shown in a popover that points at the element, like SwiftUI's `popoverTip`. |
+| `ontipaction` | `(id: string) => void` | Runs when the user taps one of the tip's `actions`, with that action's `id`.             |
+
+```svelte
+<script lang="ts">
+  let action = $state("none");
+</script>
+
+<vstack spacing={16} padding>
+  <btn
+    variant="bordered"
+    popovertip={{
+      id: "catalog-share",
+      title: "Share a page",
+      message: "Send this page to a friend.",
+      symbol: "square.and.arrow.up",
+      actions: [{ id: "later", title: "Maybe later" }],
+    }}
+    ontipaction={(id) => (action = id)}
+  >
+    <labelview title="Share" symbol="square.and.arrow.up"></labelview>
+  </btn>
+  <txt testid="popover-tip-action" font="footnote" color="secondary"
+    >Action: {action}</txt
+  >
+</vstack>
+```
+
 ### Toolbar roles and customization
 
 | Attribute     | Type                                                        | Description                                                                                                                                                                                   |
@@ -8163,6 +8231,29 @@ type TextRange = {
   start: number;
   /** The offset where the range ends, after the last selected character. */
   end: number;
+};
+```
+
+### `Tip`
+
+A TipKit tip that `tipview` and `popovertip` show.
+
+```ts
+type Tip = {
+  /** Identifies the tip. TipKit remembers by this `id` that the user closed the tip, and doesn't show it again. */
+  id: string;
+  /** The title of the tip. */
+  title: string;
+  /** A sentence or two under the title. */
+  message?: string;
+  /** An SF Symbol shown beside the tip, such as `star`. */
+  symbol?: string;
+  /** Buttons at the bottom of the tip. Each one runs `ontipaction` with its `id`, or with its `title` when it has no `id`. */
+  actions?: Array<{ id?: string; title: string }>;
+  /** The edge the tip's arrow points from: `top`, `bottom`, `leading`, or `trailing`. A `popovertip` points from the top by default, and a `tipview` shows an arrow only when `edge` is set. */
+  edge?: "top" | "bottom" | "leading" | "trailing";
+  /** Set to `true` once the user does what the tip suggests. TipKit then hides the tip for good. */
+  invalidated?: boolean;
 };
 ```
 

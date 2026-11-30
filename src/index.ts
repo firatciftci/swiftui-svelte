@@ -23,6 +23,7 @@ export type {
   TableSort,
   TapValue,
   TextRange,
+  Tip,
   Transition,
   TransitionPart,
   WebPageLoad,

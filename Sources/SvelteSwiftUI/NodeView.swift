@@ -189,6 +189,7 @@ enum NodeShape {
         case "ul", "ol": return MarkupList(node: node)
         case "table": return MarkupTable(node: node)
         case "tableview": return TableElement(node: node)
+        case "tipview": return TipElement(node: node)
         case "img": return MarkupImage(node: node)
         case "hr": return Divider()
         case "br": return EmptyView()
@@ -462,6 +463,7 @@ private struct Attachments: ViewModifier {
             }
             .gated(node.hasToolbarItems) { $0.modifier(Toolbars(node: node)) }
             .ifLet(Bars.role(node.attributes["toolbarrole"])) { $0.toolbarRole($1) }
+            .modifier(PopoverTip(node: node))
     }
 }
 

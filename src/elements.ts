@@ -849,6 +849,23 @@ type PresentationOptions = {
   /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
   "bind:presented"?: boolean;
 };
+/** A TipKit tip that `tipview` and `popovertip` show. */
+export type Tip = {
+  /** Identifies the tip. TipKit remembers by this `id` that the user closed the tip, and doesn't show it again. */
+  id: string;
+  /** The title of the tip. */
+  title: string;
+  /** A sentence or two under the title. */
+  message?: string;
+  /** An SF Symbol shown beside the tip, such as `star`. */
+  symbol?: string;
+  /** Buttons at the bottom of the tip. Each one runs `ontipaction` with its `id`, or with its `title` when it has no `id`. */
+  actions?: Array<{ id?: string; title: string }>;
+  /** The edge the tip's arrow points from: `top`, `bottom`, `leading`, or `trailing`. A `popovertip` points from the top by default, and a `tipview` shows an arrow only when `edge` is set. */
+  edge?: "top" | "bottom" | "leading" | "trailing";
+  /** Set to `true` once the user does what the tip suggests. TipKit then hides the tip for good. */
+  invalidated?: boolean;
+};
 /** The column a `tableview` is sorted by: the column's `id`, or its position when it has none, and the direction. */
 export type TableSort = {
   /** The column's `id`, or its position counting from 0. */
@@ -1468,6 +1485,10 @@ type Modifiers = {
   hovereffect?: "automatic" | "highlight" | "lift" | boolean;
   /** The role of the toolbar in the screen that contains this element: `automatic`, `navigationStack`, `browser`, or `editor`. On iPad, `browser` and `editor` move the title to the leading edge. */
   toolbarrole?: "automatic" | "navigationStack" | "browser" | "editor";
+  /** A TipKit tip shown in a popover that points at the element, like SwiftUI's `popoverTip`. */
+  popovertip?: Tip | null;
+  /** Runs when the user taps one of the tip's `actions`, with that action's `id`. */
+  ontipaction?: (id: string) => void;
   /** Identifies the element as an item of a `toolbar` with a `customizationid`, so the user's customization stays with it. */
   id?: string | number;
   /** Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other. */
@@ -2130,6 +2151,11 @@ export interface NativeElements {
   tablerow: {
     /** The value the table's `selection` holds when this row is selected. */
     tag?: string | number;
+  };
+  /** A `TipView`: shows a TipKit tip inline, with a button that closes it. */
+  tipview: Modifiers & {
+    /** The tip to show. */
+    tip: Tip;
   };
   /** An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in a `toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. iOS only. */
   editbutton: Modifiers;

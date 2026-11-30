@@ -76,7 +76,7 @@ struct ModifierSet: OptionSet, Hashable {
             .lifecycle: ["taskid"],
             .gestures: ["dragdistance", "gesture", "tapcount", "longpressduration"],
             .pointer: ["hovereffect"],
-            .attachments: ["toolbarrole"],
+            .attachments: ["toolbarrole", "popovertip"],
             .keyboard: ["focus", "focusable", "focused", "focusid", "keys", "submitscope"],
             .dragDrop: ["draggable"],
             .gridCell: ["cellanchor", "colspan", "columnalignment"],
@@ -117,6 +117,7 @@ struct ModifierSet: OptionSet, Hashable {
         "drop": .dragDrop, "droptargetchange": .dragDrop,
         "scrollvisibility": .scrolling,
         "resize": .resizing, "reservedregionschange": .resizing,
+        "tipaction": .attachments,
     ]
 
     static let byAttachment: [String: Self] = [

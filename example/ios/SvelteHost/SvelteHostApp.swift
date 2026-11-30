@@ -1,6 +1,7 @@
 import SvelteSwiftUI
 import SvelteSwiftUICharts
 import SwiftUI
+import TipKit
 
 @main
 struct SvelteHostApp: App {
@@ -9,6 +10,7 @@ struct SvelteHostApp: App {
     init() {
         if ProcessInfo.processInfo.arguments.contains("-resetStorage") {
             SvelteRuntime.clearStorage(SvelteRuntime.storageName(for: Self.source))
+            try? Tips.resetDatastore()
         }
         runtime = SvelteRuntime(
             source: Self.source, reloadsOnChange: Self.reloadsOnChange, modules: Self.modules, components: Self.components)

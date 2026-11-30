@@ -659,6 +659,13 @@ describe("lists", () => {
       "move",
     ]);
     expect(byTestId("plain")?.attributes.has("listens")).toBe(false);
+    expect(byTestId("collapsible")?.attributes.get("listens")).toEqual([
+      "expandedchange",
+    ]);
+    expect(byTestId("sortable")?.attributes.get("listens")).toEqual([
+      "sortchange",
+    ]);
+    expect(byTestId("tip")?.attributes.get("listens")).toEqual(["tipaction"]);
   });
 
   it("binds the selection and edit mode", async () => {

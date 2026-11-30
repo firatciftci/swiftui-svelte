@@ -116,6 +116,7 @@ export const sections: Array<{
       "linkview",
       "sharelink",
       "menuview",
+      "tipview",
       "toggle",
       "slider",
       "stepper",
@@ -412,6 +413,11 @@ export const modifierGroups: Array<{
     modifiers: ["phases", "keyframes"],
   },
   { name: "shaders", title: "Metal shaders", modifiers: ["shader"] },
+  {
+    name: "tips",
+    title: "Popover tips",
+    modifiers: ["popovertip", "ontipaction"],
+  },
   {
     name: "toolbar-roles",
     title: "Toolbar roles and customization",

@@ -631,6 +631,7 @@ const observedEvents = new Set([
   "drag",
   "drop",
   "droptargetchange",
+  "expandedchange",
   "focus",
   "focuschange",
   "hover",
@@ -650,9 +651,11 @@ const observedEvents = new Set([
   "scrollphase",
   "scrollvisibility",
   "selectionchange",
+  "sortchange",
   "submit",
   "tap",
   "task",
+  "tipaction",
 ]);
 
 function handlersOf(element: ElementNode, type: string): Array<Handler> {

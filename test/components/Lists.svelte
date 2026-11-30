@@ -37,3 +37,14 @@
   oneditingchange={() => {}}
 />
 <list testid="plain" />
+<list>
+  <sectionview testid="collapsible" onexpandedchange={() => {}} />
+</list>
+<tableview testid="sortable" onsortchange={() => {}}>
+  <tablecolumn title="Name" />
+</tableview>
+<tipview
+  testid="tip"
+  tip={{ id: "lists", title: "Lists" }}
+  ontipaction={() => {}}
+/>
