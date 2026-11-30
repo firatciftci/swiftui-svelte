@@ -172,7 +172,8 @@ The screens share a namespace, so elements with the same `matchedid` on two scre
 
 - The app has no server. There are no `+page.server.ts` or `+server.ts` files, server hooks, or form actions. Fetch data from the device or from your own API.
 - Screens are native. Nested layouts render inside each screen, so they remount when the user pushes a page instead of staying mounted across navigations.
-- `$app/paths` exports `base` and `assets`, which are both empty strings, plus `resolve` and `asset`. `resolve("/items/[id]", { id })` fills in the parameters and drops `(group)` segments, as it does in SvelteKit.
+- `$app/paths` exports `base` and `assets`, which are both empty strings, plus `resolve` and `asset`. `resolve("/items/[id]", { id })` fills in the parameters of a route ID. As in SvelteKit, it takes route IDs, optionally followed by a query string or a hash, such as `resolve("/search?q=fig")`, and not paths like `/items/7`. The app generates types from your routes, so `svelte-check` fails on an ID that no route has, on a missing parameter, and on parameters passed to a route that has none. `goto` and `Link` take any string, so build links with `resolve` to get that check. `$app/types` exports the generated types: `RouteId`, `RouteParams<"/items/[id]">`, and `Pathname`.
+- Route IDs leave out `(group)` folders. The ID of `src/routes/(marketing)/about` is `/about`, where SvelteKit's is `/(marketing)/about`. That applies to `page.route.id`, `RouteId`, and `resolve`.
 - `page.data` is typed as `Record<string, unknown>` because the data from every level merges into one object.
 - Each tab has its own stack. Each sheet or full-screen page renders a single page inside its own navigation stack.
 - `pushState` and `replaceState` are not available.

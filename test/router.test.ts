@@ -123,12 +123,12 @@ describe("route patterns", () => {
 
   it("resolves route IDs to paths", () => {
     expect(resolve("/items/[id]", { id: "7" })).toBe("/items/7");
-    expect(resolve("/(static)/about")).toBe("/about");
-    expect(resolve("/[[lang]]/files/[...path]", { path: "a/b" })).toBe(
-      "/files/a/b",
-    );
+    expect(resolve("/about")).toBe("/about");
+    expect(resolve("/files/[...path]", { path: "a/b" })).toBe("/files/a/b");
+    expect(resolve("/optional/[[page]]")).toBe("/optional");
+    expect(resolve("/optional/[[page]]", { page: "2" })).toBe("/optional/2");
+    expect(resolve("/about?tab=2")).toBe("/about?tab=2");
     expect(resolve("/")).toBe("/");
-    expect(resolve("arama/sonuc?sources=TDK")).toBe("arama/sonuc?sources=TDK");
   });
 
   it("resolves the first route that matches", () => {

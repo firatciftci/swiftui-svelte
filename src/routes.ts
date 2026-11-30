@@ -19,7 +19,7 @@ const kit = path.join(import.meta.dirname, "kit");
 
 export const appAliases = [
   {
-    find: /^\$app\/(environment|forms|navigation|paths|state)$/,
+    find: /^\$app\/(environment|forms|navigation|paths|state|types)$/,
     replacement: `${kit}/$1`,
   },
 ];
@@ -396,6 +396,20 @@ function importPath(from: string, to: string): string {
   return relative.startsWith(".") ? relative : `./${relative}`;
 }
 
+function paramType(
+  segment: Segment,
+  file: string,
+  matchers: Map<string, string>,
+): string {
+  const matcher =
+    segment.kind === "param" && segment.matcher != null
+      ? matchers.get(segment.matcher)
+      : undefined;
+  return matcher == null
+    ? "string"
+    : `Kit.MatcherParam<typeof import(${JSON.stringify(importPath(file, matcher))}).match>`;
+}
+
 function paramsType(
   segments: Array<Segment>,
   file: string,
@@ -404,17 +418,66 @@ function paramsType(
   const fields: Array<string> = [];
   for (const segment of segments) {
     if (segment.kind === "static") continue;
-    const matcher =
-      segment.matcher == null ? undefined : matchers.get(segment.matcher);
-    const type =
-      matcher == null
-        ? "string"
-        : `Kit.MatcherParam<typeof import(${JSON.stringify(importPath(file, matcher))}).match>`;
-    fields.push(`${segment.name}${segment.optional ? "?" : ""}: ${type};`);
+    fields.push(
+      `${segment.name}${segment.optional ? "?" : ""}: ${paramType(segment, file, matchers)};`,
+    );
   }
   return fields.length === 0
     ? "Record<never, never>"
     : `{ ${fields.join(" ")} }`;
+}
+
+function pathnameTypes(
+  segments: Array<Segment>,
+  file: string,
+  matchers: Map<string, string>,
+): Array<string> {
+  let variants = [""];
+  for (const segment of segments) {
+    const part =
+      segment.kind === "static"
+        ? segment.value.replaceAll(/[`\\]|\$\{/g, (match) => `\\${match}`)
+        : `\${${paramType(segment, file, matchers)}}`;
+    const longer = variants.map((variant) => `${variant}/${part}`);
+    variants =
+      segment.kind === "param" && (segment.optional || segment.rest)
+        ? [...variants, ...longer]
+        : longer;
+  }
+  return variants.map((variant) => `\`${variant === "" ? "/" : variant}\``);
+}
+
+function routesFile(
+  file: string,
+  key: string,
+  directories: Array<Directory>,
+  matchers: Map<string, string>,
+): string {
+  const pages = directories.filter((directory) => directory.page != null);
+  const params = pages.map(
+    (directory) =>
+      `        ${JSON.stringify(directory.url)}: ${paramsType(directory.segments, file, matchers)};`,
+  );
+  const pathnames = new Set(
+    pages.flatMap((directory) =>
+      pathnameTypes(directory.segments, file, matchers),
+    ),
+  );
+  return [
+    'import type * as Kit from "swiftui-svelte/kit";',
+    "",
+    "declare global {",
+    "  interface SwiftUISvelteRoutes {",
+    `    ${JSON.stringify(key)}: {`,
+    "      params: {",
+    ...params,
+    "      };",
+    `      pathname: ${pathnames.size === 0 ? "never" : [...pathnames].join(" | ")};`,
+    "    };",
+    "  }",
+    "}",
+    "",
+  ].join("\n");
 }
 
 function typesFile(
@@ -481,6 +544,17 @@ declare module "$app/forms" {
 declare module "$app/paths" {
   export * from "swiftui-svelte/kit/paths";
 }
+declare module "$app/types" {
+  import type * as Kit from "swiftui-svelte/kit";
+  export interface AppTypes {
+    RouteId(): Kit.RouteId;
+    PageRouteId(): Kit.RouteId;
+    RouteParams(): { [Id in Kit.RouteId]: Kit.RouteParams<Id> };
+    Path(): Kit.Pathname;
+    ResolvedPathname(): Kit.Pathname;
+  }
+  export type { Pathname, RouteId, RouteParams } from "swiftui-svelte/kit";
+}
 `;
 
 export function syncRoutes(root: string, source: string): void {
@@ -490,6 +564,17 @@ export function syncRoutes(root: string, source: string): void {
     force: true,
   });
   const { directories, matchers } = scan(source);
+  const routes = path.join(types, path.relative(root, source), "routes.d.ts");
+  mkdirSync(path.dirname(routes), { recursive: true });
+  writeFileSync(
+    routes,
+    routesFile(
+      routes,
+      path.relative(root, source).split(path.sep).join("/"),
+      directories,
+      matchers,
+    ),
+  );
   for (const directory of directories) {
     const file = path.join(
       types,
