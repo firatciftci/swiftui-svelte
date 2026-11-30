@@ -7,6 +7,12 @@ extension XCUIElement {
         return exists
     }
 
+    func clearText() {
+        coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)).tap()
+        let count = (value as? String)?.count ?? 0
+        typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: count))
+    }
+
     var hasKeyboardFocus: Bool {
         (value(forKey: "hasKeyboardFocus") as? Bool) == true
     }

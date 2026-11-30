@@ -517,6 +517,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "keyboard",
     "lines",
     "oninput",
+    "onreject",
     "onselectionchange",
     "placeholder",
     "placeholdercolor",

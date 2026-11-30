@@ -83,7 +83,7 @@ Elements are controlled. A control shows the value from your state, and when the
 
 ## Numbers and dates
 
-A `textfield` with a `format` edits a number: `format="integer"`, `format="percent"`, or `format={{ currency: "EUR" }}`. Its value is a number, or `null` when the field is empty, and it changes when the user presses Return or leaves the field. `bind:value` works on it as on any field. A `stepper` and a `slider` edit numbers with buttons and a track, and a `datepicker` picks a date, a time, or both.
+A `textfield` with a `format` edits a number: `format="integer"`, `format="percent"`, or `format={{ currency: "EUR" }}`. Its value is a number, or `null` when the field is empty, and it changes when the user presses Return or leaves the field. The field reads and shows numbers in the user's locale, so `1.234,5` is a number in German. When the text isn't a number, such as `12abc`, the field shows its last number again and runs `onreject` with the text, so you can tell the user what went wrong. `bind:value` works on it as on any field. A `stepper` and a `slider` edit numbers with buttons and a track, and a `datepicker` picks a date, a time, or both.
 
 ## Moving focus
 

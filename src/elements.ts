@@ -670,7 +670,7 @@ type Point = { x?: number; y?: number };
 type TextInput = Modifiers & {
   /** The text shown in the field while it's empty. */
   placeholder?: string;
-  /** Shows a button with this label above the keyboard while the field has focus, such as `Done`. Tapping it hides the keyboard. */
+  /** Shows a button with this label above the keyboard while the field has focus, such as `Done`. Tapping it hides the keyboard. @platform ios */
   donelabel?: string;
   /** The color of the placeholder text, such as a named color or a CSS color. Without it, the placeholder uses the system's secondary color. */
   placeholdercolor?: ShapeStyle;
@@ -2273,6 +2273,8 @@ export interface NativeElements {
           "bind:value"?: number | null;
           /** Runs when the user presses Return or leaves the field, with the parsed number, or `null` if they cleared it. */
           oninput?: (value: number | null) => void;
+          /** Runs with the text the user typed when it isn't a number in the field's format, such as `12abc`. The field then shows its last number again. */
+          onreject?: (text: string) => void;
         }
     );
   /** A `SecureField`: a text field that hides what the user types, for passwords. */

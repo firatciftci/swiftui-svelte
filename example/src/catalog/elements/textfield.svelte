@@ -4,6 +4,7 @@
   let saved = $state("");
   let code = $state("");
   let price: number | null = $state(9.99);
+  let rejected = $state("");
 </script>
 
 <formview>
@@ -40,8 +41,14 @@
   <btn onclick={() => (saved = bio)}>Save bio</btn>
   <txt>Saved bio: {saved}</txt>
   <textfield
+    testid="amount"
+    placeholder="Price"
     format={{ currency: "USD" }}
     value={price}
     oninput={(value: number | null) => (price = value)}
+    onreject={(text) => (rejected = text)}
   />
+  {#if rejected !== ""}
+    <txt>Not a price: {rejected}</txt>
+  {/if}
 </formview>

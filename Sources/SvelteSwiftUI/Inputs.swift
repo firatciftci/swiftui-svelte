@@ -397,32 +397,44 @@ private enum Composition {
 struct NumberFieldControl: View {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
+    @Environment(\.locale) private var locale
+    @FocusState private var isEditing: Bool
+    @State private var draft = ""
 
     var body: some View {
         let attributes = node.attributes
-        let placeholder = attributes["placeholder"]?.string ?? ""
-        let value = Binding<Double?> {
-            node.attributes["value"]?.number
-        } set: { number in
-            let value = number.map(JSONValue.number) ?? .null
-            runtime.edit(node, "value", to: value, event: "input")
-        }
-        Group {
-            switch attributes["format"] {
-            case .string("integer"):
-                TextField(placeholder, value: value, format: .number.precision(.fractionLength(0)))
-            case .string("percent"):
-                TextField(placeholder, value: value, format: .percent)
-            case let .object(options):
-                TextField(placeholder, value: value, format: .currency(code: options["currency"]?.string ?? "USD"))
-            default:
-                TextField(placeholder, value: value, format: .number)
+        let number = NumberText(attributes["format"], locale: locale)
+        TextField(attributes["placeholder"]?.string ?? "", text: $draft)
+            .modifier(FieldStyle(variant: attributes["variant"]?.string))
+            .modifier(TextInputTraits(attributes: attributes, keyboard: "numbersAndPunctuation"))
+            .focused($isEditing)
+            .onSubmit {
+                commit(number)
+                runtime.submit(node.id)
             }
+            .onChange(of: isEditing) { _, editing in
+                if !editing { commit(number) }
+            }
+            .onChange(of: [attributes["value"], attributes["format"]], initial: true) {
+                draft = number.string(node.attributes["value"]?.number)
+            }
+            .modifier(Focusable(node: node))
+    }
+
+    private func commit(_ number: NumberText) {
+        let current = node.attributes["value"]?.number
+        switch number.commit(draft) {
+        case let .number(value):
+            draft = number.string(value)
+            if value != current { runtime.edit(node, "value", to: .number(value), event: "input") }
+        case .cleared:
+            draft = ""
+            if current != nil { runtime.edit(node, "value", to: .null, event: "input") }
+        case .rejected:
+            let text = draft
+            draft = number.string(current)
+            runtime.dispatch(node.id, "reject", .string(text))
         }
-        .modifier(FieldStyle(variant: attributes["variant"]?.string))
-        .modifier(TextInputTraits(attributes: attributes, keyboard: "numbersAndPunctuation"))
-        .onSubmit { runtime.submit(node.id) }
-        .modifier(Focusable(node: node))
     }
 }
 
