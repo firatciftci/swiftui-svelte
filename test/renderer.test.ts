@@ -7,6 +7,7 @@ import {
   animations,
   byTestId,
   commits,
+  completions,
   dispatch,
   edit,
   find,
@@ -42,8 +43,9 @@ import Refresh from "./components/Refresh.svelte";
 import { pending, refreshSignals } from "./components/refresh.ts";
 import Scrolling from "./components/Scrolling.svelte";
 import Slots from "./components/Slots.svelte";
-import { resetState, state } from "./components/state.svelte.ts";
+import { effects, resetState, state } from "./components/state.svelte.ts";
 import Texts from "./components/Texts.svelte";
+import Transitions from "./components/Transitions.svelte";
 import Values from "./components/Values.svelte";
 
 let unmount: (() => void) | undefined;
@@ -867,12 +869,70 @@ describe("withAnimation", () => {
     expect(find("txt")).toBeDefined();
   });
 
+  it("runs oncomplete after the host reports that the animation ended", async () => {
+    await render(Items);
+    reset();
+    const done: Array<string> = [];
+    withAnimation(
+      () => (state.show = false),
+      "spring",
+      () => {
+        done.push("hidden");
+      },
+    );
+    expect(done).toEqual([]);
+    expect(completions).toHaveLength(1);
+    await settle();
+    expect(done).toEqual(["hidden"]);
+  });
+
+  it("runs oncomplete even when the callback changes nothing", async () => {
+    await render(Items);
+    reset();
+    const done: Array<string> = [];
+    withAnimation(
+      () => {},
+      "snappy",
+      () => {
+        done.push("nothing");
+      },
+    );
+    expect(commits).toEqual([]);
+    expect(done).toEqual([]);
+    await settle();
+    expect(done).toEqual(["nothing"]);
+  });
+
   it("leaves later commits unanimated", async () => {
     await render(Items);
     reset();
     withAnimation(() => (state.show = false), "spring");
     await update(() => (state.show = true));
     expect(animations).toEqual(['"spring"', undefined]);
+  });
+});
+
+describe("transition events", () => {
+  it("runs onintroend and onoutroend when the host finishes a transition", async () => {
+    await render(Transitions);
+    effects.length = 0;
+    await update(() => (state.show = false));
+    expect(byTestId("card")).toBeUndefined();
+    expect(effects.toSorted((a, b) => a.localeCompare(b))).toEqual([
+      "card out",
+      "faded out",
+    ]);
+    effects.length = 0;
+    await update(() => (state.show = true));
+    expect(effects).toEqual(["card in"]);
+  });
+
+  it("asks the host for the ends of the transitions it listens to", async () => {
+    await render(Transitions);
+    expect(byTestId("card")?.attributes.get("listens")).toEqual(
+      expect.arrayContaining(["introend", "outroend"]),
+    );
+    expect(byTestId("faded")?.attributes.get("listens")).toEqual(["outroend"]);
   });
 });
 

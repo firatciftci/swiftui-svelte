@@ -13,6 +13,10 @@ final class NodeStore {
     @ObservationIgnored private var names: Array<String> = []
     @ObservationIgnored private var dirty: Set<Int> = []
     @ObservationIgnored private var transitions: [Int: MotionCurve] = [:]
+    @ObservationIgnored private var transitionEnds: [Int: Array<(id: Int, type: String)>] = [:]
+    @ObservationIgnored var onTransitionEnd: (Int, String) -> Void = { _, _ in }
+    @ObservationIgnored var onAnimationEnd: (Int) -> Void = { _ in }
+    @ObservationIgnored private var resets = 0
     @ObservationIgnored private var presentationIDs: Set<Int> = []
     @ObservationIgnored private var hostIDs: Set<Int> = []
     @ObservationIgnored private var needsHosting = false
@@ -43,6 +47,8 @@ final class NodeStore {
         names = []
         dirty = []
         transitions = [:]
+        transitionEnds = [:]
+        resets += 1
         presentationIDs = []
         hostIDs = []
         needsHosting = false
@@ -51,14 +57,27 @@ final class NodeStore {
     }
 
     @discardableResult
-    func apply(_ json: String, animation: String? = nil) -> Bool {
-        guard let animation, let value = try? JSONValue(parsing: animation) else { return commit(json) }
+    func apply(_ json: String, animation: String? = nil, completion: Int? = nil) -> Bool {
+        let ended: (() -> Void)? = completion.map { id in { [weak self, epoch = resets] in self?.end(epoch) { $0.onAnimationEnd(id) } } }
+        guard let animation, let value = try? JSONValue(parsing: animation) else {
+            defer { ended?() }
+            return commit(json)
+        }
         var transaction = Transaction(animation: MotionCurve(value)?.animation)
         transaction.disablesAnimations = value == .bool(false)
+        if let ended { transaction.addAnimationCompletion(criteria: .logicallyComplete, ended) }
         return withTransaction(transaction) { commit(json) }
     }
 
+    private func end(_ epoch: Int, _ report: (NodeStore) -> Void) {
+        if epoch == resets { report(self) }
+    }
+
     private func commit(_ json: String) -> Bool {
+        Diagnostics.signposter.withIntervalSignpost("Apply batch") { applyBatch(json) }
+    }
+
+    private func applyBatch(_ json: String) -> Bool {
         let batch: Batch
         switch decode(json) {
         case let .failure(failure):
@@ -83,13 +102,21 @@ final class NodeStore {
         for id in dirty {
             guard let parent = nodes[id] else { continue }
             let children = children(of: parent)
+            let ends = transitionEnds.removeValue(forKey: id) ?? []
             if let curve = transitions[id] {
-                withAnimation(curve.animation) { parent.children = children }
+                withAnimation(curve.animation, completionCriteria: .logicallyComplete) {
+                    parent.children = children
+                } completion: { [weak self, epoch = resets] in
+                    self?.end(epoch) { store in for end in ends { store.onTransitionEnd(end.id, end.type) } }
+                }
             } else {
                 parent.children = children
+                for end in ends { onTransitionEnd(end.id, end.type) }
             }
         }
         dirty.removeAll(keepingCapacity: true)
+        for end in transitionEnds.values.joined() { onTransitionEnd(end.id, end.type) }
+        transitionEnds.removeAll(keepingCapacity: true)
         for id in feedbackIDs { refreshButtonFeedback(from: id) }
         feedbackIDs.removeAll()
         transitions.removeAll(keepingCapacity: true)
@@ -224,14 +251,16 @@ final class NodeStore {
                 let node = make(record)
                 insert(node, into: parent, before: nodes[beforeID])
                 if let curve = MotionTransition.curve(for: node.attributes) { transitions[parentID] = curve }
+                awaitTransition(of: node, in: parentID, type: "introend")
             case let .move(parentID, beforeID, id):
                 guard let parent = nodes[parentID], let node = nodes[id] else { continue }
                 insert(node, into: parent, before: nodes[beforeID])
                 if !presentationIDs.isEmpty { needsHosting = true }
             case let .remove(id):
                 guard let node = nodes[id] else { continue }
-                if let parentID = node.parentID, let curve = MotionTransition.curve(for: node.attributes) {
-                    transitions[parentID] = curve
+                if let parentID = node.parentID {
+                    if let curve = MotionTransition.curve(for: node.attributes) { transitions[parentID] = curve }
+                    awaitTransition(of: node, in: parentID, type: "outroend")
                 }
                 detach(node)
                 forget(node)
@@ -245,6 +274,12 @@ final class NodeStore {
                 if let node = nodes[id], node.kind == .text, node.text != text { node.text = text }
             }
         }
+    }
+
+    private func awaitTransition(of node: Node, in parentID: Int, type: String) {
+        guard node.listens(to: type), ["transition", "in", "out"].contains(where: { node.attributes[$0] != nil })
+        else { return }
+        transitionEnds[parentID, default: []].append((node.id, type))
     }
 
     private func make(_ record: Record) -> Node {

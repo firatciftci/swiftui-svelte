@@ -47,10 +47,11 @@ An element or text node that the host has not received yet is "local" to the bun
 
 ### 3.2 Batches and commits
 
-The bundle collects operations into one batch and sends it with `__nativeCommit(json)` or `__nativeCommit(json, animationJSON)`:
+The bundle collects operations into one batch and sends it with `__nativeCommit(json)`, `__nativeCommit(json, animationJSON)`, or `__nativeCommit(json, animationJSON, completion)`:
 
 - `json` is a JSON array of tokens. Each operation is an opcode number followed by its operands, in the order that Section 3.4 gives. Node records are written inline as tokens, so the whole batch is one flat array.
 - `animationJSON`, when present, is the JSON encoding of an animation option: `true`, `false`, a curve name, or an object. The host applies the batch with that animation. `false` means no animation. When the argument is absent, the host applies the batch without an animation transaction.
+- `completion`, when present, is an integer. Once the batch's animation has finished, the host must call `__svelteAnimationEnd(completion)`. It must call it exactly once, even when nothing in the batch animates, and it must not call it for a batch from a bundle that has since been reloaded.
 
 A batch is one transaction. The host must apply every operation in a batch before it renders the result. If a batch fails to decode, the host must reject the whole batch and must not apply a partial prefix. Section 3.7 describes the recovery requirement.
 
@@ -192,6 +193,8 @@ The payloads for the built-in event types that the iOS host sends are in this ta
 
 A host must not send `input` while an input method is composing text in the field (marked text). It sends `input` once the composition ends, with the field's full text, so that a handler that transforms the value never sees or replaces text that the user hasn't confirmed.
 
+`introend` and `outroend` report that an element's transition has finished (Section 3.10). Their payload is `null`. The host sends `outroend` after it has removed the node, so it is the one event that names an ID the bundle has already removed.
+
 The bundle also has a `hover` event with the payload that its element documents, and two application events that are not element events (`memorywarning` and `openurl`, Section 5).
 
 #### 3.6.1 `listens`
@@ -262,7 +265,9 @@ The bundle keeps its own map from ID to node for routing events, and that map is
 
 When a batch carries an animation (Section 3.2), the host must apply the batch's changes inside an animation transaction with the given curve. A batch with `false` must apply without animation. A batch without an animation argument must apply without an animation transaction. The bundle sends animated batches only when the app asks for an animated state change.
 
-SwiftUI uses `withAnimation` and transactions for this. A Compose host should use its own animation specs with equivalent duration and easing.
+The host must send `introend` for an inserted element, and `outroend` for a removed one, once the element's transition has finished playing. It sends them only when the element has a `transition`, `in`, or `out` attribute and lists the event in `listens`. When the batch doesn't animate the transition, the host sends the event right after it applies the batch. When a removed element's parent is removed in the same batch, nothing plays, and the host sends `outroend` right away. Only the node named by `remove` gets `outroend`, not its descendants.
+
+SwiftUI uses `withAnimation` and transactions for this. The `logicallyComplete` completion criterion runs its callback when a transition or animation has finished. A Compose host should use its own animation specs with equivalent duration and easing.
 
 ## 4. Invocations
 

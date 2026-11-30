@@ -123,11 +123,18 @@ const finalizer = new FinalizationRegistry<number>((id) => {
   elements.delete(id);
   stats.live--;
 });
-const scheduler = { nextId: 1, nextRequest: 1, isScheduled: false };
+const scheduler = {
+  nextId: 1,
+  nextRequest: 1,
+  nextCompletion: 1,
+  isScheduled: false,
+};
 const invocations: Array<
   [element: ElementNode, method: string, options: Record<string, unknown>]
 > = [];
 const replies = new Map<number, (rect: Rect | null) => void>();
+const completions = new Map<number, () => void>();
+const outros = new Map<number, Array<Handler>>();
 
 const wireForm = Symbol.for("swiftui-svelte.wire");
 
@@ -352,7 +359,7 @@ function flushInvocations(): void {
   for (const invocation of waiting) invocations.push(invocation);
 }
 
-function commit(animation?: AnimationOptions): void {
+function commit(animation?: AnimationOptions, oncomplete?: () => void): void {
   scheduler.isScheduled = false;
   const start = __nativeNow();
   flushAttributes();
@@ -360,13 +367,19 @@ function commit(animation?: AnimationOptions): void {
   flushInserts();
   if (batch.length === 0) {
     flushInvocations();
+    if (oncomplete != null)
+      queueMicrotask(() => run([oncomplete], undefined, undefined));
     return;
   }
   const json = JSON.stringify(batch);
   batch.length = 0;
   const serialized = __nativeNow();
   if (animation === undefined) __nativeCommit(json);
-  else __nativeCommit(json, JSON.stringify(animation));
+  else if (oncomplete == null) __nativeCommit(json, JSON.stringify(animation));
+  else {
+    completions.set(scheduler.nextCompletion, oncomplete);
+    __nativeCommit(json, JSON.stringify(animation), scheduler.nextCompletion++);
+  }
   stats.lastCommitEnd = __nativeNow();
   stats.commits++;
   stats.bytes += json.length;
@@ -485,9 +498,10 @@ const animating = { isApplying: false, later: [] as Array<() => void> };
 export function withAnimation<T>(
   fn: () => T,
   animation: AnimationOptions = true,
+  oncomplete?: () => void,
 ): T | undefined {
   if (animating.isApplying) {
-    animating.later.push(() => withAnimation(fn, animation));
+    animating.later.push(() => withAnimation(fn, animation, oncomplete));
     return undefined;
   }
   flushSync();
@@ -500,7 +514,7 @@ export function withAnimation<T>(
       flushSync();
     } finally {
       animating.isApplying = false;
-      commit(animation);
+      commit(animation, oncomplete);
       for (const later of animating.later.splice(0)) {
         try {
           later();
@@ -524,6 +538,7 @@ function changeAttribute(element: ElementNode, name: string): void {
 }
 
 function materialize(node: ChildNode): void {
+  outros.delete(node.id);
   node.state = State.Pending;
   pending.push(node);
   schedule();
@@ -538,8 +553,20 @@ function unmark(node: ChildNode): void {
 }
 
 function discard(node: ChildNode): void {
-  if (node.state === State.Native) send(opcodes.remove, node.id);
+  if (node.state === State.Native) {
+    send(opcodes.remove, node.id);
+    if (node.kind === "element" && isTransitioned(node)) {
+      const handlers = handlersOf(node, "outroend");
+      if (handlers.length > 0) outros.set(node.id, handlers);
+    }
+  }
   unmark(node);
+}
+
+function isTransitioned(element: ElementNode): boolean {
+  return ["transition", "in", "out"].some(
+    (name) => effective(element, name) != null,
+  );
 }
 
 function track<T extends FragmentNode | ChildNode>(node: T): T {
@@ -606,10 +633,12 @@ const observedEvents = new Set([
   "focus",
   "focuschange",
   "hover",
+  "introend",
   "keypress",
   "longpress",
   "magnify",
   "move",
+  "outroend",
   "primaryaction",
   "refresh",
   "reservedregionschange",
@@ -1126,11 +1155,30 @@ function startTask(request: number | undefined): AbortSignal {
 
 globalThis.__svelteBundle = { version, protocol };
 
-globalThis.__svelteDispatch = (id, type, payload, request) => {
+globalThis.__svelteAnimationEnd = (completion) => {
+  const oncomplete = completions.get(completion);
+  completions.delete(completion);
+  if (oncomplete != null) run([oncomplete], undefined, undefined);
+};
+
+function didDispatchWithoutElement(
+  id: number,
+  type: string,
+  payload: unknown,
+): boolean {
   if (type === "taskcancel") {
     if (typeof payload === "number") tasks.get(payload)?.abort();
-    return;
+    return true;
   }
+  if (type !== "outroend") return false;
+  const handlers = outros.get(id);
+  outros.delete(id);
+  if (handlers != null) run(handlers, payload, undefined);
+  return true;
+}
+
+globalThis.__svelteDispatch = (id, type, payload, request) => {
+  if (didDispatchWithoutElement(id, type, payload)) return;
   const found = elements.get(id)?.deref();
   const element = found?.state === State.Native ? found : undefined;
   if (

@@ -33,7 +33,7 @@ nonisolated struct NativeRequest: Sendable {
 
 actor ScriptEngine {
     enum Message: Sendable {
-        case commit(String, String?)
+        case commit(String, String?, Int?)
         case action(Int, String, String)
         case invoke(Int, String, String)
         case nativeCall(NativeRequest)
@@ -190,8 +190,11 @@ actor ScriptEngine {
     }
 
     private func install(into context: JSContext, maps: @escaping ScriptError.SourceMaps) {
-        let commit: @convention(block) (JSValue, JSValue) -> Void = { [weak self] json, animation in
-            self?.post(.commit(json.utf8String ?? "", animation.isString ? animation.toString() : nil))
+        let commit: @convention(block) (JSValue, JSValue, JSValue) -> Void = { [weak self] json, animation, completion in
+            self?.post(
+                .commit(
+                    json.utf8String ?? "", animation.isString ? animation.toString() : nil,
+                    completion.isNumber ? Int(completion.toInt32()) : nil))
         }
         let log: @convention(block) (String, String) -> Void = { level, message in
             Diagnostics.log(ScriptError.symbolicate(message, maps: maps), level: level)

@@ -1,4 +1,8 @@
-declare function __nativeCommit(json: string, animation?: string): void;
+declare function __nativeCommit(
+  json: string,
+  animation?: string,
+  completion?: number,
+): void;
 declare function __nativeNow(): number;
 declare var __nativeProtocols: Array<number> | undefined;
 declare function __nativeInvoke(id: number, method: string, json: string): void;
@@ -9,6 +13,7 @@ declare var __svelteReply: (
 declare function __nativeGC(): void;
 declare function __nativeRequestFrame(): void;
 declare var __svelteFrame: (time: number) => void;
+declare var __svelteAnimationEnd: (completion: number) => void;
 declare function __nativeWatchFrames(milliseconds: number): void;
 declare var __nativeRecovered: (() => void) | undefined;
 declare var __swiftuiRoutes:

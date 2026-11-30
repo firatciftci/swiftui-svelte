@@ -35,6 +35,7 @@ const nodes = new Map<number, MirrorNode>();
 const names: Array<string> = [];
 export const commits: Array<string> = [];
 export const animations: Array<string | undefined> = [];
+export const completions: Array<number> = [];
 export const invocations: Array<{
   id: number;
   method: string;
@@ -334,8 +335,18 @@ export function findAll(
 export function reset(): void {
   commits.length = 0;
   animations.length = 0;
+  completions.length = 0;
   invocations.length = 0;
   ops.length = 0;
+}
+
+function isTransitioned(node: MirrorNode): boolean {
+  return ["transition", "in", "out"].some((name) => node.attributes.has(name));
+}
+
+function isListening(node: MirrorNode, type: string): boolean {
+  const listened = node.attributes.get("listens");
+  return Array.isArray(listened) && listened.includes(type);
 }
 
 export async function settle(): Promise<void> {
@@ -398,15 +409,32 @@ export function lastMount(): number {
 export function installBridge(): void {
   Object.assign(globalThis, {
     localStorage: createStorage([]),
-    __nativeCommit(json: string, animation?: string): void {
+    __nativeCommit(
+      json: string,
+      animation?: string,
+      completion?: number,
+    ): void {
       commits.push(json);
       animations.push(animation);
+      const ended: Array<[id: number, type: string]> = [];
       const cursor = new Cursor(JSON.parse(json) as Array<unknown>);
       while (!cursor.isDone) {
         const op = cursor.op();
         ops.push(op);
+        const before = op.op === "remove" ? nodes.get(op.id) : undefined;
         apply(op);
+        const node = op.op === "insert" ? nodes.get(op.node.id) : before;
+        const type = op.op === "insert" ? "introend" : "outroend";
+        if (node != null && isTransitioned(node) && isListening(node, type))
+          ended.push([node.id, type]);
       }
+      if (completion != null) completions.push(completion);
+      if (completion == null && ended.length === 0) return;
+      queueMicrotask(() => {
+        for (const [id, type] of ended)
+          globalThis.__svelteDispatch(id, type, null);
+        if (completion != null) globalThis.__svelteAnimationEnd(completion);
+      });
     },
     __nativeNow: (): number => performance.now(),
     __nativeAction(mountId: number, name: string, json: string): void {

@@ -109,6 +109,8 @@ public final class SvelteRuntime {
         engine.onMessages { [weak self] in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.drain() } }
         }
+        store.onTransitionEnd = { [weak self] id, type in self?.dispatch(id, type) }
+        store.onAnimationEnd = { [weak self] in self?.call("__svelteAnimationEnd", [JSONValue($0)], waits: false) }
         reportConfiguration()
     }
 
@@ -228,8 +230,8 @@ public final class SvelteRuntime {
                 store.reset(ownedNames: ownedNames)
             }
             switch inbound.message {
-            case let .commit(json, animation) where !isStopped:
-                if Diagnostics.signposter.withIntervalSignpost("Apply batch", around: { store.apply(json, animation: animation) }) {
+            case let .commit(json, animation, completion) where !isStopped:
+                if store.apply(json, animation: animation, completion: completion) {
                     if isLoaded { isRecovering = false }
                 } else {
                     onError?(ScriptError(kind: .bridge, message: store.error ?? "The bundle sent a malformed batch.", frames: []))

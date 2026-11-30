@@ -8,6 +8,9 @@
   let count = $state(0);
   let liked = $state(false);
   let grown = $state(false);
+  let growth = $state<string | null>(null);
+  let noted = $state(false);
+  let note = $state("The note is hidden.");
   let next = 4;
 </script>
 
@@ -107,11 +110,18 @@
   <btn
     variant="bordered"
     onclick={() =>
-      withAnimation(() => (grown = !grown), {
-        type: "easeInOut",
-        duration: 1200,
-      })}>Grow the cards</btn
+      withAnimation(
+        () => (grown = !grown),
+        { type: "easeInOut", duration: 1200 },
+        () =>
+          (growth = grown
+            ? "The cards finished growing."
+            : "The cards finished shrinking."),
+      )}>Grow the cards</btn
   >
+  {#if growth != null}
+    <txt testid="growth" font="footnote" color="secondary">{growth}</txt>
+  {/if}
   <hstack spacing={12} alignment="top">
     {#each [true, false] as grouped (grouped)}
       <zstack
@@ -145,6 +155,23 @@
       </zstack>
     {/each}
   </hstack>
+  <btn variant="bordered" onclick={() => (noted = !noted)}>
+    {noted ? "Hide the note" : "Show the note"}
+  </btn>
+  <txt testid="note-status" font="footnote" color="secondary">{note}</txt>
+  {#if noted}
+    <txt
+      padding={12}
+      background="yellow"
+      radius={8}
+      in={{ move: "leading" }}
+      out="opacity"
+      animation={{ type: "easeInOut", duration: 600 }}
+      onintroend={() => (note = "The note finished sliding in.")}
+      onoutroend={() => (note = "The note finished fading out.")}
+      >This note slides in and fades out.</txt
+    >
+  {/if}
   <btn testid="zoom-card" onclick={() => (zoomed = true)}>
     <hstack
       spacing={12}

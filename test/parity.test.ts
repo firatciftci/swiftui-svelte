@@ -29,6 +29,7 @@ const resolvedInJavaScript = new Set(["class"]);
 const readByTheParent = new Set(["selfalign", "completion"]);
 const readByStateFeedback = new Set(["pressed", "hovered"]);
 const dispatchedPerAction = new Set(["ona11yaction"]);
+const dispatchedByTheStore = new Set(["onintroend", "onoutroend"]);
 const htmlAndSvgReaders = new Set(["Markup.swift", "Vector.swift"]);
 const internal = new Set(["listens"]);
 const stampedInDevelopment = new Set(["data-loc"]);
@@ -76,7 +77,9 @@ describe("the element schema and the Swift host", () => {
   it("puts every shared modifier in a ModifierSet group", () => {
     const ungrouped = [...modifiers].filter((name) =>
       name.startsWith("on")
-        ? !groupedEvents.has(name.slice(2)) && !dispatchedPerAction.has(name)
+        ? !groupedEvents.has(name.slice(2)) &&
+          !dispatchedPerAction.has(name) &&
+          !dispatchedByTheStore.has(name)
         : !groupedAttributes.has(name) &&
           !resolvedInJavaScript.has(name) &&
           !readByTheParent.has(name) &&

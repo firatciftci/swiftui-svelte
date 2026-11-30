@@ -1417,6 +1417,10 @@ type Modifiers = {
   onappear?: () => void;
   /** Runs when SwiftUI hides the element. */
   ondisappear?: () => void;
+  /** Runs when the element's `transition` or `in` finishes playing after it's added. It runs right away when the transition doesn't animate. */
+  onintroend?: () => void;
+  /** Runs when the element's `transition` or `out` finishes playing after it's removed, so you can wait for it to leave the screen. It runs right away when the transition doesn't animate. */
+  onoutroend?: () => void;
   /** Runs when the element appears, like SwiftUI's `.task`. The `AbortSignal` it receives aborts when the element disappears or when `taskid` changes. */
   ontask?: (signal: AbortSignal) => unknown;
   /** Runs `ontask` again whenever this value changes. The previous run is canceled first. */
