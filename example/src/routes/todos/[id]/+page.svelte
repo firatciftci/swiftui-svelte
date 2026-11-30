@@ -1,6 +1,6 @@
 <script lang="ts">
   import { back } from "$app/navigation";
-  import { useScreen } from "swiftui-svelte/kit";
+  import { Link, useScreen } from "swiftui-svelte/kit";
   import type { PageProps } from "./$types";
   import { removeTodo, todos } from "../../../todos.svelte";
 
@@ -8,6 +8,9 @@
 
   const screen = useScreen();
   const todo = $derived(todos.find((todo) => todo.id === data.id));
+  const next = $derived(
+    todos[todos.findIndex((todo) => todo.id === data.id) + 1],
+  );
 
   $effect.pre(() => {
     screen.title = todo?.title ?? "";
@@ -34,5 +37,8 @@
     >
       Delete
     </btn>
+    {#if next != null}
+      <Link href="/todos/{next.id}" preload="viewport">Next: {next.title}</Link>
+    {/if}
   </list>
 {/if}

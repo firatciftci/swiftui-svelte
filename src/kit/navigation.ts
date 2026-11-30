@@ -5,15 +5,45 @@ import {
   invalidateAll as invalidateEverything,
   invalidate as invalidateKey,
   navigate,
+  preload,
+  preloadedData,
   resolveHref,
   router,
 } from "./client.svelte.ts";
+import { Redirect } from "./errors.ts";
+
+function routed(href: string | URL): URL {
+  const url = resolveHref(href);
+  if (url == null) {
+    throw new Error(
+      `${String(href)} isn't a route in this app. Use links.open from swiftui-svelte/native to open it.`,
+    );
+  }
+  return url;
+}
 
 export async function goto(
   href: string | URL,
   options: { replaceState?: boolean } = {},
 ): Promise<void> {
-  return navigate(resolveHref(href), "goto", options.replaceState ?? false);
+  return navigate(routed(href), "goto", options.replaceState ?? false);
+}
+
+export async function preloadData(
+  href: string | URL,
+): Promise<
+  | { type: "loaded"; status: number; data: Record<string, unknown> }
+  | { type: "redirect"; location: string }
+> {
+  const preloaded = await preload(routed(href));
+  if (preloaded instanceof Redirect) {
+    return { type: "redirect", location: preloaded.location };
+  }
+  return {
+    type: "loaded",
+    status: preloaded.view.status,
+    data: preloadedData(preloaded),
+  };
 }
 
 export function back(): void {

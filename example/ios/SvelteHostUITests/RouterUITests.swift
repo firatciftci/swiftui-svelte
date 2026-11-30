@@ -60,6 +60,19 @@ final class RouterUITests: XCTestCase {
         XCTAssertFalse(restored.exists)
     }
 
+    func testFollowsALinkToTheNextTodo() {
+        launch(["-route", "/todos/1"])
+        let first = app.navigationBars["Read the custom renderer docs"]
+        waitFor(first)
+        let next = app.links["Next: Render Svelte with SwiftUI"]
+        waitFor(next)
+        XCTAssertFalse(app.buttons["Next: Render Svelte with SwiftUI"].exists)
+        next.tap()
+        waitFor(app.navigationBars["Render Svelte with SwiftUI"])
+        app.navigationBars.buttons.firstMatch.tap()
+        waitFor(first)
+    }
+
     func testShowsTheErrorPageForAMissingTodo() {
         launch(["-route", "/todos/999"])
         waitFor(app.staticTexts["404"])

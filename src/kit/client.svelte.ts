@@ -1,5 +1,5 @@
 import type { Component } from "svelte";
-import { SvelteSet, SvelteURL } from "svelte/reactivity";
+import { SvelteMap, SvelteSet, SvelteURL } from "svelte/reactivity";
 import { matchers, root, routes } from "virtual:swiftui-svelte/routes";
 import type { AnimationOptions } from "../elements.ts";
 import type { Params } from "./match.ts";
@@ -139,6 +139,8 @@ function isSameLocation(left: URL, right: URL): boolean {
 }
 
 const counters = { serial: 0, keys: 0 };
+const routing = { hosts: (): ReadonlyArray<string> => [] };
+const preloads = new SvelteMap<string, Promise<Entry | Redirect>>();
 
 class Router {
   stack: Array<Entry> = $state.raw([]);
@@ -452,7 +454,9 @@ export async function navigate(
   const { promise: complete, resolve: finish } = Promise.withResolvers<void>();
   router.navigating = { from, to, type, willUnload: false, complete };
 
-  const visited = await visit(url, matched);
+  const preloaded = preloads.get(url.href);
+  preloads.clear();
+  const visited = await (preloaded ?? visit(url, matched));
   if (current !== counters.serial) {
     finish();
     return;
@@ -517,6 +521,7 @@ async function refresh(entry: Entry): Promise<void> {
 }
 
 export async function invalidate(key: string): Promise<void> {
+  preloads.clear();
   const work: Array<Promise<void>> = [];
   for (const entry of router.visits()) {
     if (entry.deps.has(key)) work.push(refresh(entry));
@@ -526,14 +531,29 @@ export async function invalidate(key: string): Promise<void> {
 }
 
 export async function invalidateAll(): Promise<void> {
+  preloads.clear();
   await Promise.all([
     reloadRoot(),
     ...router.visits().map(async (entry) => refresh(entry)),
   ]);
 }
 
-export function resolveHref(href: string | URL): URL {
-  return new SvelteURL(href, router.top?.url ?? origin);
+export function resolveHref(href: string | URL): URL | null {
+  const url = new SvelteURL(href, router.top?.url ?? origin);
+  if (url.origin === origin) return url;
+  const isWeb = url.protocol === "http:" || url.protocol === "https:";
+  if (!isWeb || !routing.hosts().includes(url.host)) return null;
+  return new SvelteURL(url.pathname + url.search + url.hash, origin);
+}
+
+export async function preload(url: URL): Promise<Entry | Redirect> {
+  const pending = preloads.get(url.href) ?? visit(url);
+  preloads.set(url.href, pending);
+  return pending;
+}
+
+export function preloadedData(entry: Entry): Data {
+  return merge(router.rootData, entry.view.steps);
 }
 
 export function start(
@@ -542,6 +562,7 @@ export function start(
 ): void {
   if (lifecycle.started) return;
   lifecycle.started = true;
+  routing.hosts = hosts;
   const paths = shouldRestore ? [...saved.value] : [];
   const canRoute = (url: URL): boolean => {
     const isWeb = url.protocol === "http:" || url.protocol === "https:";

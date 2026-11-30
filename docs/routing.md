@@ -78,10 +78,16 @@ Import navigation helpers from `$app/navigation` and read the current route from
 - `back()` pops the current screen.
 - `popToRoot()` pops every pushed screen and returns to the first one. Import it from `$app/navigation` or `swiftui-svelte/kit`.
 - `invalidate(depends)` and `invalidateAll()` run the `load` functions again.
+- `preloadData(href)` runs a route's `load` functions ahead of time and returns `{ type: "loaded", status, data }`, or `{ type: "redirect", location }` when a load redirects. The next navigation to that URL uses the result instead of loading again. A navigation or an `invalidate` call discards preloaded results.
 - `beforeNavigate(callback)` can cancel a navigation, `onNavigate(callback)` runs just before one, and `afterNavigate(callback)` runs once a screen appears. As in SvelteKit, `navigation.to` is `null` when the navigation leaves the app. Going back runs its hooks with `type: "popstate"`, whether it comes from `back()`, `popToRoot()`, the Back button, a swipe back, or swiping a sheet away. `back()` and `popToRoot()` run all three hooks, and `beforeNavigate` can cancel them. The Back button and the swipes have already moved the screen by the time the app hears about them, so only `afterNavigate` runs for them.
 - `page` holds the `url`, `params`, `route`, `status`, `error`, and `data` for the current screen.
 
-`Link` from `swiftui-svelte/kit` renders a button that calls `goto`.
+`Link` from `swiftui-svelte/kit` renders a button that VoiceOver reads as a link. If `href` is a route, or a web URL on one of the router's `hosts`, the link pushes that route. Any other URL, such as another website or a `mailto:` link, opens through the system, as `links.open` from `swiftui-svelte/native` does. `goto` throws for those URLs. Pass `preload="viewport"` to run the route's `load` functions when the link appears, or `preload="hover"` to run them when a pointer moves over it on iPad, Mac, or Apple Vision Pro.
+
+```svelte
+<Link href="/todos/2" preload="viewport">Next to-do</Link>
+<Link href="https://svelte.dev/docs">Svelte docs</Link>
+```
 
 ## Deep links
 
@@ -111,6 +117,6 @@ The screens share a namespace, so elements with the same `matchedid` on two scre
 - `$app/paths` exports `base` and `assets`, which are both empty strings, plus `resolve` and `asset`. `resolve("/items/[id]", { id })` fills in the parameters and drops `(group)` segments, as it does in SvelteKit.
 - `page.data` is typed as `Record<string, unknown>` because the data from every level merges into one object.
 - The stack lives in one tab. Each sheet renders a single page inside its own navigation stack.
-- `preloadData`, `pushState`, and `replaceState` are not available.
+- `pushState` and `replaceState` are not available.
 
 The app restores the stack when it launches, so a user who closes the app on a detail screen returns to that screen. Pass `restore={false}` to `<Router>` so that the app starts on the root screen at every launch instead. An app without a `/` route starts with no screen until it navigates to one, and that first screen becomes the root.
