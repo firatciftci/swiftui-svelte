@@ -1438,6 +1438,10 @@ type Modifiers = {
   onhover?: (event: HoverValue) => void;
   /** The system effect that plays while the pointer is over the element on iPad, or while the user looks at it on Apple Vision Pro: `highlight`, `lift`, or `automatic`. `false` turns off the effect that buttons and other controls show by default. It does nothing on a Mac. */
   hovereffect?: "automatic" | "highlight" | "lift" | boolean;
+  /** The role of the toolbar in the screen that contains this element: `automatic`, `navigationStack`, `browser`, or `editor`. On iPad, `browser` and `editor` move the title to the leading edge. */
+  toolbarrole?: "automatic" | "navigationStack" | "browser" | "editor";
+  /** Identifies the element as an item of a `toolbar` with a `customizationid`, so the user's customization stays with it. */
+  id?: string | number;
   /** Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other. */
   namespace?: boolean;
   /** Matches this element with the element that has the same `matchedid` in the same namespace, so the two animate between their positions when one replaces the other. */
@@ -1768,6 +1772,10 @@ export interface NativeElements {
   toolbar: {
     /** Where the toolbar items go: `trailing` (the default), `leading`, `principal`, `bottom`, `keyboard`, or a semantic placement such as `primaryAction`. */
     placement?: ToolbarPlacement;
+    /** Which items stay in the bar when it can't fit them all, on iOS 27 and later: `high` items stay longest, and `low` items move into the More menu first. */
+    visibilitypriority?: "automatic" | "low" | "high";
+    /** Lets the user rearrange and remove the toolbar's items on iPad, and saves their choices under this ID. Give each item an `id`. */
+    customizationid?: string;
   };
   /** A `ToolbarSpacer` that separates toolbar items on iOS 26 and later. */
   toolbarspacer: {

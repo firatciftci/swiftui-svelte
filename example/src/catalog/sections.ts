@@ -406,6 +406,11 @@ export const modifierGroups: Array<{
   },
   { name: "shaders", title: "Metal shaders", modifiers: ["shader"] },
   {
+    name: "toolbar-roles",
+    title: "Toolbar roles and customization",
+    modifiers: ["toolbarrole", "id"],
+  },
+  {
     name: "search-suggestions",
     title: "Search suggestions",
     modifiers: ["completion"],

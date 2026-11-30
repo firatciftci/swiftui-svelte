@@ -14,6 +14,26 @@ struct NavigationTests {
         #expect(Bars.visibility(nil) == nil)
     }
 
+    @Test func readsToolbarRolesAndPriorities() {
+        let describe = { (value: JSONValue?) in Bars.role(value).map { String(describing: $0) } }
+        #expect(describe("editor") == String(describing: ToolbarRole.editor))
+        #expect(describe("automatic") == String(describing: ToolbarRole.automatic))
+        #expect(describe("bogus") == nil)
+        #expect(describe(nil) == nil)
+        #if os(iOS)
+            #expect(describe("browser") == String(describing: ToolbarRole.browser))
+            #expect(describe("navigationStack") == String(describing: ToolbarRole.navigationStack))
+            #expect(describe("browser") != describe("editor"))
+        #endif
+        if #available(iOS 27, macOS 26.1, *) {
+            #expect(Bars.priority(.string("low")) == .low)
+            #expect(Bars.priority(.string("high")) == .high)
+            #expect(Bars.priority(.string("automatic")) == .automatic)
+            #expect(Bars.priority(nil) == nil)
+        }
+        #expect(ModifierSet.byAttribute["toolbarrole"] == .attachments)
+    }
+
     @Test func readsToolbarPlacements() {
         let describe = { (name: String?) in String(describing: Bars.placement(name)) }
         #expect(describe("principal") == String(describing: ToolbarItemPlacement.principal))

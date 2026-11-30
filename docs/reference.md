@@ -19,7 +19,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Shapes](#shapes): [`rectangle`](#rectangle), [`roundedrectangle`](#roundedrectangle), [`unevenroundedrectangle`](#unevenroundedrectangle), [`circleshape`](#circleshape), [`ellipseshape`](#ellipseshape), [`capsule`](#capsule), [`pathshape`](#pathshape), [`canvasview`](#canvasview)
 - [Layers and Liquid Glass](#layers-and-liquid-glass): [`background`](#background), [`overlay`](#overlay), [`maskview`](#maskview), [`glasseffectcontainer`](#glasseffectcontainer)
 - [HTML and SVG](#html-and-svg)
-- [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [gesture composition](#gesture-composition), [drag and drop](#drag-and-drop), [hardware keyboards](#hardware-keyboards), [focus across fields](#focus-across-fields), [appearing, tasks, and size](#appearing-tasks-and-size), [accessibility](#accessibility), [grid cells](#grid-cells), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [phases and keyframes](#phases-and-keyframes), [metal shaders](#metal-shaders), [search suggestions](#search-suggestions), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
+- [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [gesture composition](#gesture-composition), [drag and drop](#drag-and-drop), [hardware keyboards](#hardware-keyboards), [focus across fields](#focus-across-fields), [appearing, tasks, and size](#appearing-tasks-and-size), [accessibility](#accessibility), [grid cells](#grid-cells), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [phases and keyframes](#phases-and-keyframes), [metal shaders](#metal-shaders), [toolbar roles and customization](#toolbar-roles-and-customization), [search suggestions](#search-suggestions), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
 - [Value types](#value-types)
 
 ## Navigation
@@ -368,9 +368,11 @@ This element doesn't take modifiers.
 
 A `.toolbar` whose children become toolbar items of the element it sits in, such as a screen, a dialog, or a section of a page. Put it next to a `textfield` with `placement="keyboard"` to show a bar above the keyboard while the field has focus.
 
-| Attribute   | Type               | Description                                                                                                                                          |
-| ----------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `placement` | `ToolbarPlacement` | Where the toolbar items go: `trailing` (the default), `leading`, `principal`, `bottom`, `keyboard`, or a semantic placement such as `primaryAction`. |
+| Attribute            | Type                             | Description                                                                                                                                            |
+| -------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `placement`          | `ToolbarPlacement`               | Where the toolbar items go: `trailing` (the default), `leading`, `principal`, `bottom`, `keyboard`, or a semantic placement such as `primaryAction`.   |
+| `visibilitypriority` | `"automatic" \| "low" \| "high"` | Which items stay in the bar when it can't fit them all, on iOS 27 and later: `high` items stay longest, and `low` items move into the More menu first. |
+| `customizationid`    | `string`                         | Lets the user rearrange and remove the toolbar's items on iPad, and saves their choices under this ID. Give each item an `id`.                         |
 
 This element doesn't take modifiers.
 
@@ -6568,6 +6570,41 @@ Every element takes these attributes, except the few whose entries say they don'
     </vstack>
   </vstack>
 </scrollview>
+```
+
+### Toolbar roles and customization
+
+| Attribute     | Type                                                        | Description                                                                                                                                                                                   |
+| ------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `toolbarrole` | `"automatic" \| "navigationStack" \| "browser" \| "editor"` | The role of the toolbar in the screen that contains this element: `automatic`, `navigationStack`, `browser`, or `editor`. On iPad, `browser` and `editor` move the title to the leading edge. |
+| `id`          | `string \| number`                                          | Identifies the element as an item of a `toolbar` with a `customizationid`, so the user's customization stays with it.                                                                         |
+
+```svelte
+<script lang="ts">
+  let count = $state(0);
+  let style = $state("Plain");
+</script>
+
+<vstack toolbarrole="editor" spacing={8}>
+  <txt font="largeTitle" weight="bold">{count}</txt>
+  <txt testid="text-style">Style: {style}</txt>
+  <toolbar visibilitypriority="high">
+    <btn onclick={() => count++}>
+      <sfsymbol name="plus" label="Add one"></sfsymbol>
+    </btn>
+  </toolbar>
+  <toolbar placement="secondaryAction" customizationid="catalog-formatting">
+    <btn id="bold" onclick={() => (style = "Bold")}>
+      <labelview title="Bold" symbol="bold"></labelview>
+    </btn>
+    <btn id="italic" onclick={() => (style = "Italic")}>
+      <labelview title="Italic" symbol="italic"></labelview>
+    </btn>
+    <btn id="underline" onclick={() => (style = "Underline")}>
+      <labelview title="Underline" symbol="underline"></labelview>
+    </btn>
+  </toolbar>
+</vstack>
 ```
 
 ### Search suggestions

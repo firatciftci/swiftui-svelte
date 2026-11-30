@@ -44,7 +44,8 @@
         "a11yinputlabels": "[\"Probe\"]", "a11ylabel": "\"Probe\"", "a11yremovetraits": "[\"button\"]", "a11ysortpriority": "1",
         "a11ytraits": "[\"header\"]", "a11yvalue": "\"Value\"", "a11yactions": "[\"Act\"]", "a11yfocused": "false", "taskid": "1",
         "dragdistance": "5",
-        "tapcount": "2", "hovereffect": "\"lift\"", "gesture": "{ \"priority\": \"high\" }", "focus": "\"email\"", "focusid": "\"email\"",
+        "tapcount": "2", "hovereffect": "\"lift\"", "toolbarrole": "\"editor\"", "gesture": "{ \"priority\": \"high\" }",
+        "focus": "\"email\"", "focusid": "\"email\"",
         "focusable": "true",
         "focused": "false", "keys": "[\"left\"]", "draggable": "{ id: 1 }",
         "submitscope": "true", "longpressduration": "1", "cellanchor": "\"top\"", "colspan": "2",
@@ -69,7 +70,7 @@
         "geometrygroup", "labelshidden", "privacysensitive", "colorinvert", "luminancetoalpha", "backgroundextensioneffect", "shader",
         "phases", "keyframes",
         "hidden", "lighten", "linebox", "position", "tag", "focusable", "draggable", "listens drop", "listens a11yactivate",
-        "listens a11yadjust", "listens a11yescape",
+        "listens a11yadjust", "listens a11yescape", "toolbarrole",
     ]
 
     private let restructuringOnce = Set(ModifierSet.byValue.keys)

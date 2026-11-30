@@ -74,6 +74,7 @@ export const modifiers: ReadonlySet<string> = new Set([
   "hovered",
   "hovereffect",
   "huerotation",
+  "id",
   "idealheight",
   "idealwidth",
   "ignoressafearea",
@@ -163,6 +164,7 @@ export const modifiers: ReadonlySet<string> = new Set([
   "testid",
   "textcase",
   "tint",
+  "toolbarrole",
   "transition",
   "unredacted",
   "visibilitythreshold",
@@ -283,7 +285,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "tokens",
     "value",
   ],
-  toolbar: ["placement"],
+  toolbar: ["customizationid", "placement", "visibilitypriority"],
   toolbarspacer: ["placement", "variant"],
   tabview: [
     "customizationid",
@@ -895,6 +897,7 @@ export const modifierValues: Readonly<Record<string, ReadonlyArray<string>>> = {
   ],
   rowseparator: ["hidden", "automatic", "visible"],
   hovereffect: ["automatic", "highlight", "lift"],
+  toolbarrole: ["automatic", "navigationStack", "browser", "editor"],
   dir: ["ltr", "rtl"],
   sensoryfeedback: [
     "start",
@@ -1026,6 +1029,7 @@ export const elementValues: Readonly<
       "cancellationAction",
       "destructiveAction",
     ],
+    visibilitypriority: ["automatic", "low", "high"],
   },
   toolbarspacer: {
     placement: [

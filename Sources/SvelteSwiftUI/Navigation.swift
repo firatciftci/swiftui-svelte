@@ -44,6 +44,35 @@ enum Bars {
         #endif
     }
 
+    static func role(_ value: JSONValue?) -> ToolbarRole? {
+        switch value?.string {
+        case "automatic": .automatic
+        case "editor": .editor
+        #if !os(macOS)
+            case "browser": .browser
+            case "navigationStack": .navigationStack
+        #endif
+        default: nil
+        }
+    }
+
+    #if !os(visionOS)
+        @available(iOS 27, macOS 26.1, *)
+        static func priority(_ value: JSONValue?) -> ToolbarItemVisibilityPriority? {
+            switch value?.string {
+            case "low": .low
+            case "high": .high
+            case "automatic": .automatic
+            default: nil
+            }
+        }
+    #endif
+
+    static func itemID(_ node: Node, at index: Int) -> String {
+        let id = node.attributes["id"]
+        return id?.string ?? id?.integer.map(String.init) ?? "\(index)"
+    }
+
     #if os(iOS)
         static func titleDisplayMode(_ name: String?) -> NavigationBarItem.TitleDisplayMode? {
             switch name {
@@ -140,53 +169,6 @@ struct Screen: View {
             .ifLet(Bars.visibility(attributes["tabbarvisibility"])) { $0.toolbar($1, for: .tabBar) }
             .ifLet(Palette.style(attributes["navbarbackground"])) {
                 $0.toolbarBackground($1, for: .navigationBar).toolbarBackgroundVisibility(.visible, for: .navigationBar)
-            }
-        #endif
-    }
-}
-
-extension Node {
-    var hasToolbarItems: Bool {
-        children.contains { $0.name == "toolbar" || $0.name == "toolbarspacer" }
-    }
-}
-
-struct Toolbars: ViewModifier {
-    let node: Node
-
-    func body(content: Content) -> some View {
-        content.toolbar {
-            ForEach(node.children.filter { $0.name == "toolbar" || $0.name == "toolbarspacer" }) { item in
-                if item.name == "toolbarspacer" {
-                    ToolbarGap(node: item)
-                } else {
-                    ToolbarItemGroup(placement: Bars.placement(item.attributes["placement"]?.string)) {
-                        ForEach(item.renderedChildren) { child in
-                            if child.name == "btn" {
-                                ActionButton(node: child)
-                            } else {
-                                NodeView(node: child)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-private struct ToolbarGap: ToolbarContent {
-    let node: Node
-
-    var body: some ToolbarContent {
-        #if !os(visionOS)
-            if #available(iOS 26, macOS 26, *) {
-                let placement = Bars.placement(node.attributes["placement"]?.string)
-                if node.attributes["variant"]?.string == "fixed" {
-                    ToolbarSpacer(.fixed, placement: placement)
-                } else {
-                    ToolbarSpacer(.flexible, placement: placement)
-                }
             }
         #endif
     }
