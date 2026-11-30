@@ -383,6 +383,10 @@ export type TransitionPart =
   | {
       /** Pushes the element in from this edge, and out toward the opposite edge. */
       push: Edge;
+    }
+  | {
+      /** Grows the element in from this size and shrinks it back out to it, where `1` is its full size, such as `0.95` for a subtle zoom. */
+      scale: number;
     };
 /** A transition: one part, or an array of parts that play together. */
 export type Transition = TransitionPart | Array<TransitionPart>;
@@ -666,6 +670,8 @@ type Point = { x?: number; y?: number };
 type TextInput = Modifiers & {
   /** The text shown in the field while it's empty. */
   placeholder?: string;
+  /** Shows a button with this label above the keyboard while the field has focus, such as `Done`. Tapping it hides the keyboard. */
+  donelabel?: string;
   /** The color of the placeholder text, such as a named color or a CSS color. Without it, the placeholder uses the system's secondary color. */
   placeholdercolor?: ShapeStyle;
   /** The keyboard to show, such as `email`, `url`, `number`, `decimal`, or `phone`. @platform ios */

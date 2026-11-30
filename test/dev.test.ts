@@ -166,9 +166,11 @@ describe("development checks", () => {
     checkValue("txt", "transition", { fly: "top" });
     checkValue("txt", "transition", [{ move: "top", push: "top" }]);
     checkValue("txt", "transition", [{ move: "top" }, { push: "leading" }]);
+    checkValue("txt", "transition", [{ scale: 0.95 }, "opacity"]);
+    checkValue("txt", "transition", { scale: "small" });
     checkValue("txt", "transition", "opacity");
     checkValue("txt", "transition", "scale foo");
-    const advice = `Use "opacity", "scale", "slide", "blur", "move", "push", { move: edge }, or { push: edge }, where edge is "top", "bottom", "leading", or "trailing". To play parts together, pass an array such as ["scale", "opacity"].`;
+    const advice = `Use "opacity", "scale", "slide", "blur", "move", "push", { move: edge }, { push: edge }, or { scale: size }, where edge is "top", "bottom", "leading", or "trailing", and size is a number such as 0.95. To play parts together, pass an array such as ["scale", "opacity"].`;
     expect(
       warn.mock.calls
         .map(([message]: Array<unknown>) => String(message))
@@ -180,6 +182,7 @@ describe("development checks", () => {
         `<txt> out has a part, {"move":"sideways"}, that isn't a transition, so that part doesn't play.`,
         `<txt> transition has a part, {"fly":"top"}, that isn't a transition, so that part doesn't play.`,
         `<txt> transition has a part, {"move":"top","push":"top"}, that isn't a transition, so that part doesn't play.`,
+        `<txt> transition has a part, {"scale":"small"}, that isn't a transition, so that part doesn't play.`,
       ].map((problem) => `${problem} ${advice}`),
     );
   });

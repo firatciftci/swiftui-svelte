@@ -82,7 +82,7 @@ describe("autofix", () => {
       "There's no element named <vstak>. Did you mean <vstack>? If <vstak> is a native component, register it with SvelteView(components:). at line 12, column 1",
       `<txt> font="headlin" isn't a value font accepts, so it has no effect. Did you mean "headline"? at line 13, column 8`,
       `<txt> doesn't have an attribute named "colr". Did you mean "color"? at line 13, column 23`,
-      `<txt> transition has a part, "fade", that isn't a transition, so that part doesn't play. Use "opacity", "scale", "slide", "blur", "move", "push", { move: edge }, or { push: edge }, where edge is "top", "bottom", "leading", or "trailing". To play parts together, pass an array such as ["scale", "opacity"]. at line 13, column 34`,
+      `<txt> transition has a part, "fade", that isn't a transition, so that part doesn't play. Use "opacity", "scale", "slide", "blur", "move", "push", { move: edge }, { push: edge }, or { scale: size }, where edge is "top", "bottom", "leading", or "trailing", and size is a number such as 0.95. To play parts together, pass an array such as ["scale", "opacity"]. at line 13, column 34`,
       `<textfield> has both font and size, so it ignores font="body" and uses a fixed-size system font that doesn't follow Dynamic Type. Remove one of them, or set fontname to scale a custom font relative to that text style. at line 15, column 3`,
       "'unused' is assigned a value but never used. at line 5, column 7",
     ]);

@@ -1,0 +1,23 @@
+<script lang="ts">
+  import { present, Presenter } from "swiftui-svelte/present";
+  import PresentedDialog from "./PresentedDialog.svelte";
+  import { effects } from "./state.svelte.ts";
+
+  const { dismissible = true }: { dismissible?: boolean } = $props();
+</script>
+
+{#snippet dialog()}
+  <PresentedDialog name="first" />
+{/snippet}
+
+<zstack>
+  <btn
+    testid="open"
+    onclick={() =>
+      present(dialog, {
+        dismissible,
+        onclose: () => effects.push("first closed"),
+      })}><txt>Open</txt></btn
+  >
+  <Presenter />
+</zstack>

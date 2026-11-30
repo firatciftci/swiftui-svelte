@@ -11,6 +11,7 @@
 <txt testid="fly-left" transition:fly={{ x: -40, opacity: 1 }}>Fly left</txt>
 <txt testid="scale" transition:scale={{ easing: cubicIn, delay: 50 }}>Scale</txt
 >
+<txt testid="scale-from" in:scale={{ start: 0.9, opacity: 1 }}>Scale from</txt>
 <txt testid="slide" out:slide={{ axis: "x" }}>Slide</txt>
 <txt testid="blur" transition:blur|global animation="bouncy">Blur</txt>
 <vstack testid="list">

@@ -42,6 +42,11 @@ function flyMove(params: Record<string, unknown>): Array<TransitionPart> {
   return [];
 }
 
+function scaled(start: unknown): TransitionPart {
+  const size = number(start);
+  return size > 0 ? { scale: size } : "scale";
+}
+
 function transition(
   kind: Kind,
   params: Record<string, unknown>,
@@ -51,7 +56,7 @@ function transition(
   const parts: Record<Exclude<Kind, "flip">, Array<TransitionPart>> = {
     fade: ["opacity"],
     blur: ["blur"],
-    scale: ["scale", ...fading],
+    scale: [scaled(params.start), ...fading],
     slide: [{ move: params.axis === "x" ? "leading" : "top" }, "opacity"],
     fly: [...flyMove(params), ...fading],
   };

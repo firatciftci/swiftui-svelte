@@ -112,7 +112,7 @@ Until a name that breaks a rule is renamed, it's listed in the test's `pending` 
 
 ## Versioning
 
-swiftui-svelte follows [semantic versioning](https://semver.org). The public API is what the package exports and the Swift package's public types, such as `SvelteView`, `SvelteRuntime`, `NativeModule`, and `NativeComponent`. The package exports `swiftui-svelte`, `/app`, `/elements` (the element types), `/env`, `/eslint`, `/kit` with its `/kit/environment`, `/kit/forms`, `/kit/navigation`, `/kit/paths`, and `/kit/state` subpaths, `/mode-watcher`, `/native`, `/preprocess`, `/query`, `/renderer`, `/sonner`, `/tailwind`, `/tailwind/theme.css`, `/tsconfig`, and `/vite`. Anything else in `dist` is internal and can change in any release.
+swiftui-svelte follows [semantic versioning](https://semver.org). The public API is what the package exports and the Swift package's public types, such as `SvelteView`, `SvelteRuntime`, `NativeModule`, and `NativeComponent`. The package exports `swiftui-svelte`, `/app`, `/elements` (the element types), `/env`, `/eslint`, `/kit` with its `/kit/environment`, `/kit/forms`, `/kit/navigation`, `/kit/paths`, and `/kit/state` subpaths, `/mode-watcher`, `/native`, `/present`, `/preprocess`, `/query`, `/renderer`, `/sonner`, `/tailwind`, `/tailwind/theme.css`, `/tsconfig`, and `/vite`. Anything else in `dist` is internal and can change in any release.
 
 - **Patch releases** fix bugs and don't change the public API.
 - **Minor releases** add elements, attributes, components, and Swift API. They can widen the supported Svelte range.

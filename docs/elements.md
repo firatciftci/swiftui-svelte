@@ -465,7 +465,7 @@ Svelte's `transition:`, `in:`, and `out:` directives work with `fade`, `fly`, `s
 ```
 
 - `transition` plays when the element is added and when it's removed. `in` plays only when it's added, and `out` only when it's removed, the way Svelte's directives do.
-- A transition is one part, or an array of parts that play together, as in `["scale", "opacity"]`. The parts are `opacity`, `scale`, `slide`, `blur`, `move`, and `push`. To pick the edge that `move` or `push` uses, write `{ move: "top" }` or `{ push: "leading" }`, with an edge of `top`, `bottom`, `leading`, or `trailing`. Without an edge, `move` comes from the bottom and `push` from the trailing edge. In debug builds, a part swiftui-svelte doesn't know prints a warning.
+- A transition is one part, or an array of parts that play together, as in `["scale", "opacity"]`. The parts are `opacity`, `scale`, `slide`, `blur`, `move`, and `push`. To pick the edge that `move` or `push` uses, write `{ move: "top" }` or `{ push: "leading" }`, with an edge of `top`, `bottom`, `leading`, or `trailing`. Without an edge, `move` comes from the bottom and `push` from the trailing edge. `scale` grows the element from nothing, and `{ scale: 0.95 }` grows it from 95% of its size instead. Svelte's `scale` with a `start` option becomes the same part. In debug builds, a part swiftui-svelte doesn't know prints a warning.
 - `animation` sets the curve: `default`, `linear`, `easeIn`, `easeOut`, `easeInOut`, `spring`, `snappy`, or `bouncy`. For more control, pass an object. Its `type` is the curve, `duration` and `delay` are in milliseconds, and `bounce` goes from -1 to 1 for the spring curves. It also takes `speed`, `repeat` (a count, or `true` to repeat forever), and `autoreverses`.
 - `animation` also sets the curve that `animated` uses when a container's children change.
 - `onintroend` runs when an element's `transition` or `in` finishes playing, and `onoutroend` runs when its `transition` or `out` finishes. Use `onoutroend` to wait until an element has left the screen, for example to call a callback that removes a toast. When the transition doesn't animate, such as with `animation={false}`, the handler runs right away. `onoutroend` runs even though the element is already gone. Only the element that was removed gets it, not the elements inside it, and an element without a transition never gets either event.
@@ -652,6 +652,55 @@ These elements aren't drawn where they appear. Instead, they attach to the eleme
 ```
 
 A sheet or full-screen cover can set its background with `presentationbackground`. It takes a color, material, or gradient. It also takes `clear` for no background, or `{ glass: "regular" }` for a Liquid Glass background. The glass variant `clear` is also available. Before iOS 26, the glass background falls back to a material. A sheet's detents can be a height in points, such as `detents={[320]}`, so a drawer can fit its content.
+
+### Dialogs you draw yourself
+
+A `sheet` or an `alert` looks the way iOS draws it. For a dialog with your own design, such as a card in the middle of the screen, call `present()` from `swiftui-svelte/present` with a snippet. Render one `Presenter` at the root of the app, above everything else, and it draws each presented snippet over a dimmed backdrop:
+
+```svelte
+<script lang="ts">
+  import { present, Presenter } from "swiftui-svelte/present";
+  import ConfirmDiscard from "./ConfirmDiscard.svelte";
+
+  let { children } = $props();
+</script>
+
+{#snippet discard()}
+  <ConfirmDiscard />
+{/snippet}
+
+<zstack maxwidth="infinity" maxheight="infinity">
+  {@render children()}
+  <btn
+    onclick={() => present(discard, { onclose: () => console.log("closed") })}
+  >
+    Discard
+  </btn>
+  <Presenter />
+</zstack>
+```
+
+Inside the snippet, `getPresentation()` returns the dialog it's in, so the dialog's own buttons can close it:
+
+```svelte
+<script lang="ts">
+  import { getPresentation } from "swiftui-svelte/present";
+
+  const presentation = getPresentation();
+</script>
+
+<vstack padding={20} background="secondarySystemGroupedBackground" radius={20}>
+  <txt font="headline">Discard this draft?</txt>
+  <btn onclick={presentation.close}>Keep editing</btn>
+</vstack>
+```
+
+- `present()` returns the same object, with `close()`, `isOpen`, and `dismissible`. A dialog closes when the user taps the backdrop or uses the VoiceOver escape gesture. Pass `dismissible: false` to keep it open until your code closes it, or set `presentation.dismissible` while it's open, for example while a form is saving.
+- `onclose` runs after the dialog has finished animating away, so it's safe to start the next step there, such as navigating to another screen.
+- A dialog can present another one, which shows on top of it. Closing a dialog also closes every dialog above it.
+- `presentations.isPresenting` is true while any dialog is open, and `presentations.stack` lists them from the bottom up.
+- `Presenter` takes `scrim`, the backdrop's color or material, `transition` and `animation` for how dialogs come and go, and `label`, what VoiceOver reads for the backdrop, which is "Close" by default. By default, a dialog grows from 95% of its size and fades in over 200 milliseconds.
+- `Presenter` draws over the content around it, but under native sheets and covers. To show a dialog over a sheet, use an `alert` inside the sheet, or present the sheet's content with `present()` as well.
 
 ## Files and photos
 

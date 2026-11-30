@@ -89,7 +89,7 @@ A `textfield` with a `format` edits a number: `format="integer"`, `format="perce
 
 `ref()` gives you an element's methods, so `field.focus()` moves the cursor to a field and `field.blur()` hides the keyboard. Calling `focus()` in the previous field's `onsubmit`, as in the form above, lets the user move from field to field with the Return key. To track focus in your state instead, use `bind:focused`: it becomes true when the field gains focus and false when it loses it, and setting it moves focus to the field or away from it.
 
-To add a Done button above the keyboard, put a `toolbar` with `placement="keyboard"` in the screen. To let the user hide the keyboard by scrolling, set `scrolldismisseskeyboard="interactively"` on the `formview`.
+To add a Done button above the keyboard, set `donelabel` on the field, such as `donelabel="Done"`. The button shows only while that field has focus, and tapping it hides the keyboard. For other buttons above the keyboard, put a `toolbar` with `placement="keyboard"` on the screen. To let the user hide the keyboard by scrolling, set `scrolldismisseskeyboard="interactively"` on the `formview`.
 
 ## Validation
 

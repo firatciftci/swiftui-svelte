@@ -421,6 +421,7 @@ export const modifierGroups: Array<{
 
 export const libraries: Array<string> = [
   "sonner",
+  "present",
   "mode-watcher",
   "mdsvex",
   "d3",

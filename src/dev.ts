@@ -192,12 +192,10 @@ function isTransitionPart(part: unknown): boolean {
     return modifierValues.transition?.includes(part) === true;
   if (typeof part !== "object" || part == null) return false;
   const entries = Object.entries(part);
-  const [key, edge] = entries[0] ?? [];
-  return (
-    entries.length === 1 &&
-    (key === "move" || key === "push") &&
-    edges.has(edge)
-  );
+  const [key, value] = entries[0] ?? [];
+  if (entries.length !== 1) return false;
+  if (key === "scale") return typeof value === "number" && value >= 0;
+  return (key === "move" || key === "push") && edges.has(value);
 }
 
 function transitionProblems(
@@ -212,7 +210,7 @@ function transitionProblems(
     const shown = JSON.stringify(part);
     problems.push({
       key: `<${element}> ${name}=${shown}`,
-      message: `<${element}> ${name} has a part, ${shown}, that isn't a transition, so that part doesn't play. Use "opacity", "scale", "slide", "blur", "move", "push", { move: edge }, or { push: edge }, where edge is "top", "bottom", "leading", or "trailing". To play parts together, pass an array such as ["scale", "opacity"].`,
+      message: `<${element}> ${name} has a part, ${shown}, that isn't a transition, so that part doesn't play. Use "opacity", "scale", "slide", "blur", "move", "push", { move: edge }, { push: edge }, or { scale: size }, where edge is "top", "bottom", "leading", or "trailing", and size is a number such as 0.95. To play parts together, pass an array such as ["scale", "opacity"].`,
       attribute: name,
       value: shown,
     });

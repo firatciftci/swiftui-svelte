@@ -70,6 +70,7 @@ describe("transitions and animations", () => {
       transition: ["scale", "opacity"],
       animation: { type: "easeIn", duration: 400, delay: 50 },
     });
+    expect(attributes("scale-from")).toMatchObject({ in: { scale: 0.9 } });
     expect(attributes("slide")).toMatchObject({
       out: [{ move: "leading" }, "opacity"],
     });

@@ -89,6 +89,7 @@ struct CubicBezier: Equatable {
 struct MotionTransition: Equatable {
     enum Part: Equatable {
         case opacity, scale, slide, blur
+        case scaled(Double)
         case move(Edge)
         case push(Edge)
     }
@@ -116,7 +117,9 @@ struct MotionTransition: Equatable {
         case .string("move"): .move(.bottom)
         case .string("push"): .push(.trailing)
         case let .object(options) where options.count == 1:
-            if let edge = edge(options["move"]?.string) {
+            if let size = options["scale"]?.number, size >= 0 {
+                .scaled(size)
+            } else if let edge = edge(options["move"]?.string) {
                 .move(edge)
             } else if let edge = edge(options["push"]?.string) {
                 .push(edge)
@@ -144,6 +147,7 @@ struct MotionTransition: Equatable {
                 switch part {
                 case .opacity: .opacity
                 case .scale: .scale
+                case let .scaled(size): .scale(scale: size)
                 case .slide: .slide
                 case .blur: AnyTransition(.blurReplace)
                 case let .move(edge): .move(edge: edge)

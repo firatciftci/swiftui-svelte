@@ -60,6 +60,14 @@ struct Focusable: ViewModifier {
                 node.isFocused = focused
                 runtime.dispatch(node.id, focused ? "focus" : "blur")
             }
+            .toolbar {
+                if isFocused, let label = node.attributes["donelabel"]?.string {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button(label) { isFocused = false }
+                    }
+                }
+            }
     }
 }
 

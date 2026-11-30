@@ -1,0 +1,45 @@
+<script lang="ts">
+  import { present, Presenter } from "swiftui-svelte/present";
+  import DiscardDialog from "./parts/DiscardDialog.svelte";
+  import RenameDialog from "./parts/RenameDialog.svelte";
+
+  let status = $state("No dialog has closed yet.");
+</script>
+
+{#snippet discard()}
+  <DiscardDialog />
+{/snippet}
+
+{#snippet rename()}
+  <RenameDialog />
+{/snippet}
+
+<zstack maxwidth="infinity" maxheight="infinity" alignment="top">
+  <vstack spacing={12} padding>
+    <btn
+      variant="bordered"
+      onclick={() =>
+        present(discard, {
+          onclose: () => (status = "The discard dialog closed."),
+        })}
+    >
+      Discard the draft
+    </btn>
+    <btn
+      variant="bordered"
+      onclick={() =>
+        present(rename, {
+          dismissible: false,
+          onclose: () => (status = "The rename dialog closed."),
+        })}
+    >
+      Rename the list
+    </btn>
+    <txt testid="present-status">{status}</txt>
+    <txt font="footnote" color="secondary"
+      >A dialog opened with present() closes when you tap outside it, unless it
+      isn't dismissible. Its onclose runs after it has faded out.</txt
+    >
+  </vstack>
+  <Presenter />
+</zstack>
