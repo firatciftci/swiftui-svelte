@@ -98,26 +98,14 @@ enum PhotosOptions {
     }
 }
 
-nonisolated struct ExportedFile: FileDocument {
-    static var readableContentTypes: Array<UTType> { [.item] }
-    static var writableContentTypes: Array<UTType> { [.item] }
-
+nonisolated struct ExportedFile: Transferable {
     let url: URL
     let type: UTType
     let name: String?
 
-    init(url: URL, type: UTType, name: String?) {
-        self.url = url
-        self.type = type
-        self.name = name
-    }
-
-    init(configuration _: ReadConfiguration) throws {
-        throw CocoaError(.fileReadUnsupportedScheme)
-    }
-
-    func fileWrapper(configuration _: WriteConfiguration) throws -> FileWrapper {
-        try FileWrapper(url: url, options: .immediate)
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .data) { SentTransferredFile($0.url) }
+            .suggestedFileName { $0.name ?? $0.url.lastPathComponent }
     }
 }
 
@@ -191,7 +179,7 @@ struct FilePickers: ViewModifier {
             }
             .fileExporter(
                 isPresented: shown(exporter, isReady: document != nil),
-                document: document,
+                item: document,
                 contentTypes: [document?.type ?? .data],
                 defaultFilename: document?.name
             ) { result in
