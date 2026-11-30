@@ -76,11 +76,9 @@ extension SvelteHostUITests {
         XCTAssertFalse(
             app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Unknown element'")).firstMatch.exists,
             "\(identifier) has an unknown element")
-        if close.exists {
-            close.tap()
-        } else {
-            back.tap()
-        }
+        let leave = { close.exists ? close.tap() : back.tap() }
+        leave()
+        if !app.navigationBars["Catalog"].appears(timeout: 2), close.exists || back.exists { leave() }
         XCTAssertTrue(app.navigationBars["Catalog"].appears(), "\(identifier) didn't close")
     }
 
