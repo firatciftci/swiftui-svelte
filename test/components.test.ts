@@ -177,6 +177,17 @@ describe("bind: on elements", () => {
     expect(state().isNameFocused).toBe(false);
   });
 
+  it("bind a text selection both ways", async () => {
+    const notes = byTestId("notes");
+    expect(notes?.attributes.get("selection")).toEqual({ start: 0, end: 0 });
+    await update(() =>
+      dispatch(notes, "selectionchange", { start: 3, end: 5 }),
+    );
+    expect(state().notesSelection).toEqual({ start: 3, end: 5 });
+    await update(() => dispatch(byTestId("select-notes"), "click"));
+    expect(notes?.attributes.get("selection")).toEqual({ start: 0, end: 2 });
+  });
+
   it("bind VoiceOver focus both ways", async () => {
     const total = byTestId("total");
     expect(total?.attributes.get("a11yfocused")).toBe(false);
@@ -323,7 +334,7 @@ describe("the bind: preprocess", () => {
     expect(() =>
       rewriteMarkup("<textfield bind:checked={on}></textfield>", "A.svelte"),
     ).toThrow(
-      "<textfield> supports bind:value, bind:a11yfocused, bind:focused, or bind:focus, not bind:checked.",
+      "<textfield> supports bind:value, bind:selection, bind:a11yfocused, bind:focused, or bind:focus, not bind:checked.",
     );
     expect(() =>
       rewriteMarkup("<vstack bind:spacing={gap}></vstack>", "A.svelte"),

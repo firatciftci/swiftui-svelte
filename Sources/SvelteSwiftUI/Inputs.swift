@@ -206,26 +206,30 @@ struct TextInputControl: View {
 
     var body: some View {
         ControlledText(node: node, submits: .text) { text in
-            field(text).modifier(TextInputTraits(attributes: node.attributes))
+            if node.name == "securefield" {
+                SecureField(placeholder, text: text, prompt: prompt)
+                    .modifier(FieldStyle(variant: node.attributes["variant"]?.string))
+                    .modifier(TextInputTraits(attributes: node.attributes))
+            } else {
+                ControlledSelection(node: node, text: text) { field(text, $0) }
+                    .modifier(TextInputTraits(attributes: node.attributes))
+            }
         }
         .modifier(Focusable(node: node))
     }
 
-    @ViewBuilder private func field(_ text: Binding<String>) -> some View {
+    @ViewBuilder private func field(_ text: Binding<String>, _ selection: Binding<TextSelection?>) -> some View {
         let attributes = node.attributes
-        switch node.name {
-        case "texteditor":
-            TextEditor(text: text).modifier(ScrollContentBackground(value: attributes["scrollcontentbackground"]))
-        case "securefield":
-            SecureField(placeholder, text: text, prompt: prompt).modifier(FieldStyle(variant: attributes["variant"]?.string))
-        default:
-            if attributes["axis"]?.string == "vertical" {
-                TextField(placeholder, text: text, prompt: prompt, axis: .vertical)
-                    .ifLet(Inputs.lineLimit(attributes["lines"])) { $0.lineLimit($1) }
-                    .modifier(FieldStyle(variant: attributes["variant"]?.string))
-            } else {
-                TextField(placeholder, text: text, prompt: prompt).modifier(FieldStyle(variant: attributes["variant"]?.string))
-            }
+        if node.name == "texteditor" {
+            TextEditor(text: text, selection: selection)
+                .modifier(ScrollContentBackground(value: attributes["scrollcontentbackground"]))
+        } else if attributes["axis"]?.string == "vertical" {
+            TextField(placeholder, text: text, selection: selection, prompt: prompt, axis: .vertical)
+                .ifLet(Inputs.lineLimit(attributes["lines"])) { $0.lineLimit($1) }
+                .modifier(FieldStyle(variant: attributes["variant"]?.string))
+        } else {
+            TextField(placeholder, text: text, selection: selection, prompt: prompt)
+                .modifier(FieldStyle(variant: attributes["variant"]?.string))
         }
     }
 
@@ -237,6 +241,36 @@ struct TextInputControl: View {
         let text = Text(placeholder)
         guard let color = Palette.style(node.attributes["placeholdercolor"]) else { return text }
         return text.foregroundStyle(color)
+    }
+}
+
+private struct ControlledSelection<Content: View>: View {
+    let node: Node
+    let text: Binding<String>
+    let content: (Binding<TextSelection?>) -> Content
+    @Environment(SvelteRuntime.self) private var runtime
+    @State private var selection: TextSelection?
+
+    var body: some View {
+        content($selection)
+            .onChange(of: node.attributes["selection"], initial: true) { _, value in
+                DispatchQueue.main.async { select(value) }
+            }
+            .onChange(of: selection) { _, selection in
+                guard let range = TextRanges.payload(selection, in: text.wrappedValue), range != node.attributes["selection"] else {
+                    return
+                }
+                if node.listens(to: "selectionchange") {
+                    runtime.edit(node, "selection", to: range, event: "selectionchange")
+                } else {
+                    node.setOwnAttribute("selection", range)
+                }
+            }
+    }
+
+    private func select(_ value: JSONValue?) {
+        guard let value, value != TextRanges.payload(selection, in: text.wrappedValue) else { return }
+        selection = TextRanges.selection(value, in: text.wrappedValue)
     }
 }
 

@@ -39,6 +39,7 @@
   let isAccessoryEnabled = $state(true);
   let isAccessoryAvailable = $state(false);
   let isTotalFocused = $state(false);
+  let notesSelection = $state({ start: 0, end: 0 });
 </script>
 
 <textfield
@@ -55,7 +56,12 @@
 ></textfield>
 <securefield testid="password" bind:value={password} contenttype="password"
 ></securefield>
-<texteditor testid="notes" bind:value={notes}></texteditor>
+<texteditor testid="notes" bind:value={notes} bind:selection={notesSelection}
+></texteditor>
+<btn
+  testid="select-notes"
+  onclick={() => (notesSelection = { start: 0, end: 2 })}>Select</btn
+>
 <textfield testid="price" bind:value={price} format={{ currency: "USD" }}
 ></textfield>
 <picker multiple testid="toppings" label="Toppings" bind:value={toppings}>
@@ -141,6 +147,7 @@
 <txt testid="state"
   >{JSON.stringify({
     isTotalFocused,
+    notesSelection,
     name,
     short,
     isOn,

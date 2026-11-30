@@ -531,6 +531,13 @@ export type Size = {
   /** The height in points. */
   height: number;
 };
+/** A range of text in a field, as `start` and `end` offsets into its value, counted the way JavaScript string indices count. When they're equal, the range is the insertion point. */
+export type TextRange = {
+  /** The offset where the range starts. */
+  start: number;
+  /** The offset where the range ends, after the last selected character. */
+  end: number;
+};
 /** The scroll position and sizes that `onscroll` receives, in points. */
 export type ScrollGeometry = {
   /** The horizontal scroll offset from the leading edge. */
@@ -728,6 +735,14 @@ type TextValue = {
   debounce?: number;
   /** Runs with the new text on each keystroke, or after the `debounce` delay. */
   oninput?: (value: string) => void;
+};
+type TextSelectable = {
+  /** The selected text, or the insertion point when `start` and `end` are equal. Set it to move the cursor or select part of the text, such as `{ start: 0, end: value.length }` to select everything. */
+  selection?: TextRange;
+  /** Keeps your state in sync with `selection`, in both directions. @bind selectionchange */
+  "bind:selection"?: TextRange;
+  /** Runs when the user moves the insertion point or changes the selection, with the new range. */
+  onselectionchange?: (selection: TextRange) => void;
 };
 type BarVisibility = boolean | "automatic" | "visible" | "hidden";
 type ToolbarPlacement =
@@ -2230,16 +2245,17 @@ export interface NativeElements {
   /** A `TextField`: an editable text field, or a number field when `format` is set. */
   textfield: TextInput &
     (
-      | (TextValue & {
-          /** Leave out `format` for a text field. */
-          format?: undefined;
-          /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
-          variant?: FieldVariant;
-          /** Set to `vertical` to let the field grow as the user types more lines, up to `lines`. */
-          axis?: "horizontal" | "vertical";
-          /** The maximum number of lines when `axis` is `vertical`, such as `4`, or a range such as `[2, 4]` for a minimum and a maximum. */
-          lines?: number | [number, number];
-        })
+      | (TextValue &
+          TextSelectable & {
+            /** Leave out `format` for a text field. */
+            format?: undefined;
+            /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
+            variant?: FieldVariant;
+            /** Set to `vertical` to let the field grow as the user types more lines, up to `lines`. */
+            axis?: "horizontal" | "vertical";
+            /** The maximum number of lines when `axis` is `vertical`, such as `4`, or a range such as `[2, 4]` for a minimum and a maximum. */
+            lines?: number | [number, number];
+          })
       | {
           /** How the number is formatted: `number`, `integer`, `percent`, or `{ currency }` with an ISO currency code, such as `EUR`. */
           format: NumberFormat;
@@ -2261,7 +2277,8 @@ export interface NativeElements {
     };
   /** A `TextEditor`: an editable area for many lines of text that scrolls. Give it a `height`. */
   texteditor: Omit<TextInput, "placeholder"> &
-    TextValue & {
+    TextValue &
+    TextSelectable & {
       /** `hidden` or `false` removes the editor's system background so the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`. */
       scrollcontentbackground?: BarVisibility;
     };

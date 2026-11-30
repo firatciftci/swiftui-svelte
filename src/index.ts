@@ -20,6 +20,7 @@ export type {
   ShapeStyle,
   Size,
   TapValue,
+  TextRange,
   Transition,
   TransitionPart,
   WebPageLoad,
