@@ -1,4 +1,5 @@
 import { DOMExceptionShim } from "./events.ts";
+import { platformObject } from "./platform.ts";
 
 type Entry = {
   name: string;
@@ -74,7 +75,7 @@ export function createPerformance(clock: () => number): HostPerformance {
       );
     return found.startTime;
   };
-  return {
+  return platformObject({
     timeOrigin,
     now,
     mark(
@@ -151,5 +152,5 @@ export function createPerformance(clock: () => number): HostPerformance {
       );
     },
     toJSON: () => ({ timeOrigin }),
-  };
+  });
 }

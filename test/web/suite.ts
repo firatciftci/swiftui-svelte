@@ -690,6 +690,51 @@ test("structuredClone handles errors, rejects functions, and transfers buffers",
   ok(!(point instanceof Point), "class instances become plain objects");
 });
 
+test("structuredClone rejects URLs, headers, requests, responses, forms, and streams", (web) => {
+  for (const value of [
+    new web.URL("https://example.com/"),
+    new web.URLSearchParams("a=1"),
+    new web.Headers({ a: "1" }),
+    new web.Request("https://example.com/"),
+    new web.Response("body"),
+    new web.FormData(),
+    new web.ReadableStream(),
+    new web.WritableStream(),
+    new web.TransformStream(),
+  ])
+    throws(() => web.structuredClone({ value }), "DataCloneError");
+});
+
+hostTest(
+  "structuredClone rejects events, event targets, and the other host objects",
+  (web) => {
+    class Target extends web.EventTarget {}
+    for (const value of [
+      new web.Event("ping"),
+      new web.CustomEvent("ping", { detail: 1 }),
+      new web.EventTarget(),
+      new Target(),
+      new web.AbortController(),
+      web.AbortSignal.abort(),
+      new web.TextEncoder(),
+      new web.TextDecoder(),
+      new web.TextEncoderStream(),
+      new web.TextDecoderStream(),
+      web.crypto,
+      web.navigator,
+      web.performance,
+      host(web).sessionStorage,
+      host(web).matchMedia("(min-width: 1px)"),
+    ])
+      throws(() => web.structuredClone([value]), "DataCloneError");
+    const error = web.structuredClone(
+      new web.DOMException("gone", "AbortError"),
+    );
+    equal(error.name, "AbortError");
+    equal(web.structuredClone(new web.Blob(["a"])).size, 1);
+  },
+);
+
 test("Blob and File store bytes, types, and names", async (web) => {
   const blob = new web.Blob(
     ["héllo ", new Uint8Array([0x77]), new web.Blob(["orld"])],

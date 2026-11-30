@@ -1,6 +1,7 @@
 import { createObjectURL, revokeObjectURL } from "./blob.ts";
 import { encodeUTF8, TextDecoderShim } from "./encoding.ts";
 import { isIterable } from "./iterable.ts";
+import { platformObject } from "./platform.ts";
 
 const specialPorts = new Map<string, number | null>([
   ["ftp", 21],
@@ -976,6 +977,10 @@ export class URLShim {
 
   static revokeObjectURL = revokeObjectURL;
 
+  static {
+    platformObject(this.prototype);
+  }
+
   static canParse(
     url: string | URLShim | URL,
     base?: string | URLShim | URL,
@@ -1202,6 +1207,10 @@ type SearchParamsInit =
   | Record<string, string>;
 
 export class URLSearchParamsShim {
+  static {
+    platformObject(this.prototype);
+  }
+
   constructor(init: SearchParamsInit = "") {
     const entries: Array<[string, string]> = [];
     const source: unknown = init;

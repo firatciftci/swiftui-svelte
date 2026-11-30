@@ -1,4 +1,5 @@
 import { DOMExceptionShim } from "./events.ts";
+import { platformObject } from "./platform.ts";
 
 export function bytesOf(
   input: AllowSharedBufferSource | undefined,
@@ -95,6 +96,10 @@ function writeUTF8(
 }
 
 export class TextEncoderShim {
+  static {
+    platformObject(this.prototype);
+  }
+
   readonly encoding = "utf-8";
 
   encode(input = ""): Uint8Array<ArrayBuffer> {
@@ -110,6 +115,10 @@ export class TextEncoderShim {
 }
 
 export class TextDecoderShim {
+  static {
+    platformObject(this.prototype);
+  }
+
   #started = false;
   readonly #decoder: NonNullable<ReturnType<NativeEncoding["open"]>>;
   readonly encoding: string;

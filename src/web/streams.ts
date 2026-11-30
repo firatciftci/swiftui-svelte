@@ -1,4 +1,5 @@
 import type { WritableStream } from "web-streams-polyfill";
+import * as polyfill from "web-streams-polyfill";
 import {
   ReadableStream,
   ReadableStreamBYOBReader,
@@ -6,6 +7,7 @@ import {
   TransformStream,
 } from "web-streams-polyfill";
 import { encodeUTF8, TextDecoderShim } from "./encoding.ts";
+import { platformObject } from "./platform.ts";
 
 export {
   ByteLengthQueuingStrategy,
@@ -22,6 +24,8 @@ export {
   WritableStreamDefaultController,
   WritableStreamDefaultWriter,
 } from "web-streams-polyfill";
+
+for (const type of Object.values(polyfill)) platformObject(type.prototype);
 
 const disturbed = new WeakSet<object>();
 const owners = new WeakMap<object, object>();
@@ -128,6 +132,10 @@ function isBufferSource(value: unknown): value is AllowSharedBufferSource {
 }
 
 export class TextDecoderStreamShim {
+  static {
+    platformObject(this.prototype);
+  }
+
   readonly encoding: string;
   readonly fatal: boolean;
   readonly ignoreBOM: boolean;
@@ -161,6 +169,10 @@ export class TextDecoderStreamShim {
 }
 
 export class TextEncoderStreamShim {
+  static {
+    platformObject(this.prototype);
+  }
+
   readonly encoding = "utf-8";
   readonly readable: ReadableStream<Uint8Array<ArrayBuffer>>;
   readonly writable: WritableStream<string>;

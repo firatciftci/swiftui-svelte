@@ -1,3 +1,5 @@
+import { platformObject } from "./platform.ts";
+
 const legacyCodes: Record<string, number> = {
   IndexSizeError: 1,
   HierarchyRequestError: 3,
@@ -56,6 +58,11 @@ export class EventShim {
   static readonly CAPTURING_PHASE = 1;
   static readonly AT_TARGET = 2;
   static readonly BUBBLING_PHASE = 3;
+
+  static {
+    platformObject(this.prototype);
+  }
+
   readonly NONE = 0;
   readonly CAPTURING_PHASE = 1;
   readonly AT_TARGET = 2;
@@ -134,6 +141,10 @@ export function report(error: unknown): void {
 }
 
 export class EventTargetShim {
+  static {
+    platformObject(this.prototype);
+  }
+
   addEventListener(
     type: string,
     listener: Listener | null,

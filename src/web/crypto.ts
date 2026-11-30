@@ -1,5 +1,6 @@
 import { bytesOf } from "./encoding.ts";
 import { DOMExceptionShim } from "./events.ts";
+import { platformObject } from "./platform.ts";
 
 export type NativeCryptoBridge = {
   fill: (bytes: Uint8Array<ArrayBuffer>) => void;
@@ -69,7 +70,7 @@ export function createCrypto(native: NativeCryptoBridge): HostCrypto {
     return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
   };
 
-  const subtle = {
+  const subtle = platformObject({
     async digest(
       algorithm: string | { name: string },
       data: AllowSharedBufferSource,
@@ -85,7 +86,7 @@ export function createCrypto(native: NativeCryptoBridge): HostCrypto {
         native.digest(normalized, new Uint8Array(bytesOf(data))),
       ).buffer;
     },
-  };
+  });
 
-  return { getRandomValues, randomUUID, subtle };
+  return platformObject({ getRandomValues, randomUUID, subtle });
 }

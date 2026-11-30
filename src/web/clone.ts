@@ -1,5 +1,6 @@
 import { BlobShim, FileShim } from "./blob.ts";
 import { DOMExceptionShim } from "./events.ts";
+import { isPlatformObject } from "./platform.ts";
 
 const errorTypes = new Map<string, ErrorConstructor>([
   ["Error", Error],
@@ -17,9 +18,16 @@ type TypedArrayConstructor = new (
   length: number,
 ) => ArrayBufferView;
 
+function described(value: unknown): string {
+  if (typeof value !== "object" || value == null) return String(value);
+  const type: unknown = Reflect.get(value, "constructor");
+  const name = typeof type === "function" ? type.name : "";
+  return name === "" || name === "Object" ? "An object" : `${name} object`;
+}
+
 function uncloneable(value: unknown): never {
   throw new DOMExceptionShim(
-    `${String(value)} could not be cloned.`,
+    `${described(value)} could not be cloned.`,
     "DataCloneError",
   );
 }
@@ -122,6 +130,7 @@ export function structuredCloneShim<T>(
       return output;
     }
     if (
+      isPlatformObject(input) ||
       input instanceof Promise ||
       input instanceof WeakMap ||
       input instanceof WeakSet ||

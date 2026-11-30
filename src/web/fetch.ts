@@ -9,6 +9,7 @@ import {
   TextDecoderShim,
 } from "./encoding.ts";
 import { isIterable } from "./iterable.ts";
+import { platformObject } from "./platform.ts";
 import {
   byteStream,
   isDisturbed,
@@ -47,6 +48,10 @@ type HeadersInitShim =
 const guards = new WeakMap<HeadersShim, "none" | "immutable">();
 
 export class HeadersShim {
+  static {
+    platformObject(this.prototype);
+  }
+
   static freeze(headers: HeadersShim): HeadersShim {
     guards.set(headers, "immutable");
     return headers;
@@ -184,6 +189,10 @@ function toFormValue(value: string | BlobShim, filename?: string): FormValue {
 }
 
 export class FormDataShim {
+  static {
+    platformObject(this.prototype);
+  }
+
   #list: Array<[string, FormValue]> = [];
 
   append(name: string, value: string | BlobShim, filename?: string): void {
@@ -478,6 +487,10 @@ async function consume(target: BodyShim): Promise<Uint8Array<ArrayBuffer>> {
 }
 
 abstract class BodyShim {
+  static {
+    platformObject(this.prototype);
+  }
+
   abstract readonly headers: HeadersShim;
 
   get body(): ByteStream | null {

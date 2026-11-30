@@ -1,4 +1,5 @@
 import { DOMExceptionShim } from "./events.ts";
+import { platformObject } from "./platform.ts";
 
 const quota = 5 * 1024 * 1024;
 
@@ -56,38 +57,40 @@ export function createStorage(
       changed();
     },
   };
-  return new Proxy(methods, {
-    get(target, property, receiver) {
-      if (typeof property === "symbol" || Reflect.has(target, property))
-        return Reflect.get(target, property, receiver) as unknown;
-      return items.get(property);
-    },
-    set(target, property, value) {
-      if (typeof property === "symbol" || Reflect.has(target, property))
-        return Reflect.set(target, property, value);
-      target.setItem(property, String(value));
-      return true;
-    },
-    has: (target, property) =>
-      (typeof property === "string" && items.has(property)) ||
-      Reflect.has(target, property),
-    deleteProperty(target, property) {
-      if (typeof property === "string") target.removeItem(property);
-      return true;
-    },
-    ownKeys() {
-      const keys: Array<string> = [];
-      for (const key of items.keys()) keys.push(key);
-      return keys;
-    },
-    getOwnPropertyDescriptor(target, property) {
-      if (typeof property !== "string" || !items.has(property)) return;
-      return {
-        value: items.get(property),
-        writable: true,
-        enumerable: true,
-        configurable: true,
-      };
-    },
-  });
+  return platformObject(
+    new Proxy(methods, {
+      get(target, property, receiver) {
+        if (typeof property === "symbol" || Reflect.has(target, property))
+          return Reflect.get(target, property, receiver) as unknown;
+        return items.get(property);
+      },
+      set(target, property, value) {
+        if (typeof property === "symbol" || Reflect.has(target, property))
+          return Reflect.set(target, property, value);
+        target.setItem(property, String(value));
+        return true;
+      },
+      has: (target, property) =>
+        (typeof property === "string" && items.has(property)) ||
+        Reflect.has(target, property),
+      deleteProperty(target, property) {
+        if (typeof property === "string") target.removeItem(property);
+        return true;
+      },
+      ownKeys() {
+        const keys: Array<string> = [];
+        for (const key of items.keys()) keys.push(key);
+        return keys;
+      },
+      getOwnPropertyDescriptor(target, property) {
+        if (typeof property !== "string" || !items.has(property)) return;
+        return {
+          value: items.get(property),
+          writable: true,
+          enumerable: true,
+          configurable: true,
+        };
+      },
+    }),
+  );
 }

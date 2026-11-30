@@ -1,4 +1,5 @@
 import { DOMExceptionShim, EventShim, EventTargetShim } from "./events.ts";
+import { platformObject } from "./platform.ts";
 
 const reasons = new WeakMap<AbortSignalShim, unknown>();
 const constructing = Symbol("constructing");
@@ -87,6 +88,10 @@ export class AbortSignalShim extends EventTargetShim {
 }
 
 export class AbortControllerShim {
+  static {
+    platformObject(this.prototype);
+  }
+
   readonly signal = new AbortSignalShim(constructing);
 
   abort(reason?: unknown): void {

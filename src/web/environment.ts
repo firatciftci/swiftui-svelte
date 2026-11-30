@@ -1,4 +1,5 @@
 import { EventShim, EventTargetShim } from "./events.ts";
+import { platformObject } from "./platform.ts";
 
 type SizeClass = "compact" | "regular";
 
@@ -472,7 +473,7 @@ type HostNavigator = {
 };
 
 export function createNavigator(): HostNavigator {
-  return {
+  return platformObject({
     get language(): string {
       return environment.languages[0] ?? "en-US";
     },
@@ -491,5 +492,5 @@ export function createNavigator(): HostNavigator {
     get cookieEnabled(): boolean {
       return false;
     },
-  };
+  });
 }
