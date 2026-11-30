@@ -427,11 +427,12 @@ describe("a production build", () => {
     const server = await serveOn(outDir, "0.0.0.0", true);
     try {
       const stub = path.join(outDir, "app.js");
+      const contents = (): string =>
+        existsSync(stub) ? readFileSync(stub, "utf8") : "";
       const deadline = Date.now() + 30_000;
-      while (!existsSync(stub) && Date.now() < deadline)
+      while (!contents().includes("startRunner") && Date.now() < deadline)
         await new Promise((resolve) => setTimeout(resolve, 100));
-      expect(existsSync(stub)).toBe(true);
-      expect(readFileSync(stub, "utf8")).toContain("startRunner");
+      expect(contents()).toContain("startRunner");
       expect(existsSync(listing)).toBe(
         networkHost(server.config.server.host) != null,
       );
