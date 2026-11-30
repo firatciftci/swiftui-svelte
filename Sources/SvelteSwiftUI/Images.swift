@@ -400,34 +400,3 @@ struct LinkElement: View {
         }
     }
 }
-
-struct ShareElement: View {
-    let node: Node
-
-    var body: some View {
-        let attributes = node.attributes
-        let item = attributes["item"]?.string ?? ""
-        let subject = attributes["subject"]?.string.map { Text($0) }
-        let message = attributes["message"]?.string.map { Text($0) }
-        let hasLabel = attributes["title"] != nil || !node.renderedChildren.isEmpty
-        if let url = URL(string: item), url.scheme != nil {
-            if hasLabel {
-                ShareLink(item: url, subject: subject, message: message) { label }
-            } else {
-                ShareLink(item: url, subject: subject, message: message)
-            }
-        } else if hasLabel {
-            ShareLink(item: item, subject: subject, message: message) { label }
-        } else {
-            ShareLink(item: item, subject: subject, message: message)
-        }
-    }
-
-    @ViewBuilder private var label: some View {
-        if let title = node.attributes["title"]?.string {
-            Label(title, systemImage: "square.and.arrow.up")
-        } else {
-            Children(node: node)
-        }
-    }
-}

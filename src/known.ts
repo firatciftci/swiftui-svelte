@@ -458,7 +458,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   ],
   labelview: ["name", "symbol", "title", "variant"],
   linkview: ["href", "title"],
-  sharelink: ["item", "message", "subject", "title"],
+  sharelink: ["item", "message", "preview", "subject", "title"],
   placeholder: [],
   failure: [],
   icon: [],

@@ -2063,8 +2063,10 @@ export interface NativeElements {
   };
   /** A `ShareLink`: opens the share sheet for its `item` when tapped. */
   sharelink: Modifiers & {
-    /** The URL or text to share. */
-    item: string;
+    /** What to share: a URL or text, a `File` or `Blob`, or an array of them to share together. */
+    item: string | Blob | Array<string | Blob>;
+    /** The title and image that the share sheet shows when you share one item. `image` takes a `File`, a `Blob`, or a `blob:` or `file:` URL. A file's preview shows its name, and a photo is used as the image. */
+    preview?: { title?: string; image?: Blob | string };
     /** The subject line of a shared email. */
     subject?: string;
     /** The message that is shared with the item. */

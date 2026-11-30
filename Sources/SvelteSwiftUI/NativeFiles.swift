@@ -48,15 +48,21 @@ nonisolated final class NativeFiles: Sendable {
     }
 
     func add(_ data: Data, name: String, type: String) throws -> NativeFileInfo {
-        let declared = UTType(mimeType: type)
-        let fallback = declared?.preferredFilenameExtension.map { "\(name).\($0)" } ?? name
-        let destination = try place(URL(filePath: name).pathExtension.isEmpty ? fallback : name)
+        let destination = try place(Self.named(name, type: type))
         try data.write(to: destination)
-        return register(destination, type: declared, mimeType: type)
+        return register(destination, type: UTType(mimeType: type), mimeType: type)
     }
 
     func url(of token: Int) -> URL? {
         state.withLock { $0.entries[token]?.url }
+    }
+
+    func url(of token: Int, named name: String?, type: String) throws -> URL {
+        guard let url = url(of: token) else { throw CocoaError(.fileNoSuchFile) }
+        guard let wanted = name.map({ Self.named($0, type: type) }), Self.safe(wanted) != url.lastPathComponent else { return url }
+        let copy = try place(wanted)
+        try FileManager.default.copyItem(at: url, to: copy)
+        return copy
     }
 
     func read(_ token: Int, from start: Int, to end: Int) -> Data? {
@@ -109,11 +115,22 @@ nonisolated final class NativeFiles: Sendable {
         state.withLock { state in state.objectURLs[url].flatMap { state.entries[$0]?.url } }
     }
 
+    private static func named(_ name: String, type: String) -> String {
+        guard URL(filePath: name).pathExtension.isEmpty, let suffix = UTType(mimeType: type)?.preferredFilenameExtension else {
+            return name
+        }
+        return "\(name).\(suffix)"
+    }
+
+    private static func safe(_ name: String) -> String {
+        let safe = name.replacing("/", with: "_").replacing(":", with: "_")
+        return safe.isEmpty || safe == "." || safe == ".." ? "file" : safe
+    }
+
     private func place(_ name: String) throws -> URL {
         let directory = folder.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let safe = name.replacing("/", with: "_").replacing(":", with: "_")
-        return directory.appending(path: safe.isEmpty || safe == "." || safe == ".." ? "file" : safe, directoryHint: .notDirectory)
+        return directory.appending(path: Self.safe(name), directoryHint: .notDirectory)
     }
 
     private func register(_ url: URL, type: UTType?, mimeType: String? = nil) -> NativeFileInfo {

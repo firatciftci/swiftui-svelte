@@ -44,11 +44,9 @@ enum FileTypes {
         }
     }
 
-    static func exported(_ file: [String: JSONValue]) -> UTType {
-        if let type = file["type"]?.string, !type.isEmpty, let declared = UTType(mimeType: type) { return declared }
-        if let name = file["name"]?.string, let byExtension = UTType(filenameExtension: URL(filePath: name).pathExtension) {
-            return byExtension
-        }
+    static func exported(_ file: WiredBlob) -> UTType {
+        if !file.type.isEmpty, let declared = UTType(mimeType: file.type) { return declared }
+        if let name = file.name, let byExtension = UTType(filenameExtension: URL(filePath: name).pathExtension) { return byExtension }
         return .data
     }
 }
@@ -125,10 +123,8 @@ nonisolated struct ExportedFile: FileDocument {
 
 extension ExportedFile {
     @MainActor static func of(_ node: Node?, files: NativeFiles = .shared) -> ExportedFile? {
-        guard case let .object(file)? = node?.attributes["file"], let token = file["$blob"]?.number,
-            let url = files.url(of: Int(token))
-        else { return nil }
-        return ExportedFile(url: url, type: FileTypes.exported(file), name: node?.attributes["filename"]?.string ?? file["name"]?.string)
+        guard let file = WiredBlob(node?.attributes["file"]), let url = files.url(of: file.token) else { return nil }
+        return ExportedFile(url: url, type: FileTypes.exported(file), name: node?.attributes["filename"]?.string ?? file.name)
     }
 }
 

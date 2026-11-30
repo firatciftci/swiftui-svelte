@@ -27,10 +27,10 @@ struct FilePickersTests {
     }
 
     @Test func picksTheExportedTypeFromTheBlobTypeThenTheName() {
-        #expect(FileTypes.exported(["type": .string("application/pdf")]) == .pdf)
-        #expect(FileTypes.exported(["type": .string(""), "name": .string("notes.txt")]) == .plainText)
-        #expect(FileTypes.exported(["type": .string("x/unknown-thing"), "name": .string("data")]).conforms(to: .data))
-        #expect(FileTypes.exported([:]) == .data)
+        #expect(FileTypes.exported(WiredBlob(token: 1, type: "application/pdf", name: nil)) == .pdf)
+        #expect(FileTypes.exported(WiredBlob(token: 1, type: "", name: "notes.txt")) == .plainText)
+        #expect(FileTypes.exported(WiredBlob(token: 1, type: "x/unknown-thing", name: "data")).conforms(to: .data))
+        #expect(FileTypes.exported(WiredBlob(token: 1, type: "", name: nil)) == .data)
     }
 
     @Test func exportsTheFileThatTheAttributeRefersTo() throws {
