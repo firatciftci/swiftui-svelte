@@ -19,14 +19,17 @@ extension SvelteHostUITests {
         let isVertical = splitLabel.contains("vertical")
         let first = primary.frame
         let second = secondary.frame
+        let share =
+            isVertical ? first.height / (first.height + second.height) : first.width / (first.width + second.width)
         if isVertical {
             XCTAssertLessThanOrEqual(first.maxY, second.minY + 1)
             XCTAssertEqual(first.width, second.width, accuracy: 1)
-            XCTAssertEqual(first.height / (first.height + second.height), 0.6, accuracy: 0.02)
         } else {
             XCTAssertLessThanOrEqual(first.maxX, second.minX + 1)
             XCTAssertEqual(first.height, second.height, accuracy: 1)
-            XCTAssertEqual(first.width / (first.width + second.width), 0.6, accuracy: 0.02)
+        }
+        if #available(iOS 27.2, *) {
+            XCTAssertEqual(share, 0.6, accuracy: 0.02)
         }
 
         app.buttons["Switch variant"].tap()

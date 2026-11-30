@@ -151,7 +151,7 @@ struct ArrangementElement: View {
     }
 
     private func part(_ node: Node?, isPrimary: Bool, placement: Placement) -> some View {
-        ArrangementPart(node: node, placement: placement, fallbackZIndex: isPrimary && isOverlay ? 1 : 0) { frames[isPrimary] = $0 }
+        ArrangementPart(node: node, placement: placement, zIndex: isPrimary && isOverlay ? 1 : 0) { frames[isPrimary] = $0 }
     }
 
     private var isOverlay: Bool { Arrangement.isOverlay(node.attributes["variant"]) }
@@ -160,7 +160,7 @@ struct ArrangementElement: View {
 private struct ArrangementPart: View {
     let node: Node?
     let placement: Placement
-    let fallbackZIndex: Int
+    let zIndex: Int
     let onFrame: (CGRect) -> Void
 
     var body: some View {
@@ -172,7 +172,7 @@ private struct ArrangementPart: View {
                 } action: {
                     onFrame($0)
                 }
-                .modifier(PartReporter(node: node, placement: placement, fallbackZIndex: fallbackZIndex))
+                .modifier(PlacementReporter(node: node, payload: placement.payload(zIndex: zIndex)))
                 .layoutPriority(attributes["layoutpriority"]?.number ?? 0)
                 .modifier(PartLayout(attributes: attributes, fixed: Arrangement.fixedSize(attributes["fixedsize"])))
         }
@@ -221,37 +221,6 @@ private struct PartLayout: ViewModifier {
         }
     }
 }
-
-private struct PartReporter: ViewModifier {
-    let node: Node
-    let placement: Placement
-    let fallbackZIndex: Int
-
-    func body(content: Content) -> some View {
-        #if os(iOS)
-            if #available(iOS 27.1, *) {
-                content.modifier(LayerReporter(node: node, placement: placement))
-            } else {
-                content.modifier(PlacementReporter(node: node, payload: placement.payload(zIndex: fallbackZIndex)))
-            }
-        #else
-            content.modifier(PlacementReporter(node: node, payload: placement.payload(zIndex: fallbackZIndex)))
-        #endif
-    }
-}
-
-#if os(iOS)
-    @available(iOS 27.1, *)
-    private struct LayerReporter: ViewModifier {
-        let node: Node
-        let placement: Placement
-        @Environment(\.overlayArrangementZIndex) private var zIndex
-
-        func body(content: Content) -> some View {
-            content.modifier(PlacementReporter(node: node, payload: placement.payload(zIndex: zIndex)))
-        }
-    }
-#endif
 
 private struct PlacementReporter: ViewModifier {
     let node: Node
