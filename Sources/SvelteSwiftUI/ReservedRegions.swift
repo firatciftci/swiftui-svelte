@@ -27,14 +27,23 @@ nonisolated struct ReservedArea: Equatable, Sendable {
     }
 
     static func read(_ proxy: GeometryProxy) -> Array<Self> {
-        guard #available(iOS 27.1, macOS 27.1, visionOS 27.1, *) else { return [] }
-        var areas: Array<Self> = []
-        for (kind, name) in [(ReservedRegion.Kind.division, "division"), (.occlusion, "occlusion")] {
-            for region in proxy.reservedRegions(kind: kind, options: .includeInactive) {
-                areas.append(Self(kind: name, frame: region.frame, margins: region.margins, isActive: region.isActive))
+        #if os(iOS)
+            guard #available(iOS 27.1, *) else { return [] }
+            var areas: Array<Self> = []
+            for (kind, name) in [(ReservedRegion.Kind.division, "division"), (.occlusion, "occlusion")] {
+                for region in proxy.reservedRegions(kind: kind, options: .includeInactive) {
+                    areas.append(Self(kind: name, frame: region.frame, margins: region.margins, isActive: region.isActive))
+                }
             }
-        }
-        return areas
+            return overlapping(areas, size: proxy.size)
+        #else
+            []
+        #endif
+    }
+
+    static func overlapping(_ areas: Array<Self>, size: CGSize) -> Array<Self> {
+        let bounds = CGRect(origin: .zero, size: size)
+        return areas.filter { $0.frame.intersects(bounds) }
     }
 
     private static func points(_ value: CGFloat) -> Double {
