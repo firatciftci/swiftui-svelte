@@ -11,6 +11,7 @@ import type {
   LayoutLoad,
   LayoutProps,
   Level,
+  NavigateOptions,
   Navigation,
   NavigationTarget,
   NavigationType,
@@ -99,11 +100,21 @@ type View = {
 
 const emptyView: View = { status: 200, error: null, steps: [], chain: [] };
 
-const saved = restorable<Array<string>>(
+type Saved = { path: string; state: Data };
+
+function isData(value: unknown): value is Data {
+  return typeof value === "object" && value != null && !Array.isArray(value);
+}
+
+const saved = restorable<Array<Saved>>(
   "swiftui-svelte.routes",
   [],
-  (value): value is Array<string> =>
-    Array.isArray(value) && value.every((item) => typeof item === "string"),
+  (value): value is Array<Saved> =>
+    Array.isArray(value) &&
+    value.every(
+      (item: unknown) =>
+        isData(item) && typeof item.path === "string" && isData(item.state),
+    ),
 );
 
 export class Entry {
@@ -118,6 +129,7 @@ export class Entry {
   });
   view: View = $state.raw(emptyView);
   form: unknown = $state.raw(null);
+  state: Data = {};
   deps = new SvelteSet<string>();
   refreshes = 0;
 
@@ -153,7 +165,10 @@ class Router {
   #save(): void {
     saved.value = this.stack
       .filter((entry, index) => index > 0 || entry.url.pathname !== "/")
-      .map((entry) => entry.url.pathname + entry.url.search);
+      .map((entry) => ({
+        path: entry.url.pathname + entry.url.search,
+        state: entry.state,
+      }));
   }
 
   async #leave(stack: Array<Entry>, isNative: boolean): Promise<void> {
@@ -240,6 +255,8 @@ class Router {
 }
 
 export const router = new Router();
+
+export const updates = $state({ current: false });
 
 const lifecycle = { started: false };
 const ready = Promise.withResolvers<void>();
@@ -438,7 +455,7 @@ async function visit(
 export async function navigate(
   url: URL,
   type: NavigationType,
-  shouldReplace: boolean,
+  options: NavigateOptions = {},
   redirects = 0,
 ): Promise<void> {
   const matched = resolveRoute(routes, routePath(url), matchers);
@@ -454,33 +471,38 @@ export async function navigate(
   const { promise: complete, resolve: finish } = Promise.withResolvers<void>();
   router.navigating = { from, to, type, willUnload: false, complete };
 
+  const refreshes: Array<Promise<void>> = [];
+  if (options.invalidateAll === true) {
+    preloads.clear();
+    await reloadRoot();
+    for (const entry of router.visits()) refreshes.push(refresh(entry));
+  }
   const preloaded = preloads.get(url.href);
   preloads.clear();
   const visited = await (preloaded ?? visit(url, matched));
   if (current !== counters.serial) {
     finish();
-    return;
-  }
-  if (visited instanceof Redirect) {
+  } else if (visited instanceof Redirect) {
     router.navigating = null;
     finish();
     if (redirects < 10) {
       await navigate(
         new SvelteURL(visited.location, url),
         type,
-        true,
+        { replaceState: true },
         redirects + 1,
       );
     } else {
       console.warn("Too many redirects");
     }
-    return;
+  } else {
+    visited.state = options.state ?? {};
+    router.commit(visited, options.replaceState ?? false);
+    router.navigating = null;
+    finish();
+    arrive(from, to, type);
   }
-
-  router.commit(visited, shouldReplace);
-  router.navigating = null;
-  finish();
-  arrive(from, to, type);
+  await Promise.all(refreshes);
 }
 
 async function open(url: URL): Promise<Entry | null> {
@@ -509,7 +531,7 @@ async function refresh(entry: Entry): Promise<void> {
   if (view instanceof Redirect) {
     const location = new SvelteURL(view.location, entry.url);
     if (entry === router.top) {
-      await navigate(location, "goto", true);
+      await navigate(location, "goto", { replaceState: true });
       return;
     }
     const next = await open(location);
@@ -571,22 +593,18 @@ export function start(
   void reloadRoot()
     .then(async () => {
       if (resolveRoute(routes, "/", matchers) != null)
-        await navigate(new SvelteURL("/", origin), "enter", false);
+        await navigate(new SvelteURL("/", origin), "enter");
       const links = await launched;
       if (links.some((link) => canRoute(link))) return;
-      for (const path of paths) {
-        await navigate(new SvelteURL(path, origin), "enter", false);
+      for (const { path, state } of paths) {
+        await navigate(new SvelteURL(path, origin), "enter", { state });
       }
     })
     .then(() => ready.resolve());
   onOpenURL((url) => {
     if (!canRoute(url)) return;
     void ready.promise.then(async () =>
-      navigate(
-        new SvelteURL(routePath(url) + url.search, origin),
-        "goto",
-        false,
-      ),
+      navigate(new SvelteURL(routePath(url) + url.search, origin), "goto"),
     );
   });
 }

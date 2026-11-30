@@ -1,6 +1,21 @@
 import CryptoKit
 import Foundation
 
+@MainActor final class LoadedBundle {
+    let source: URL
+    var version: String?
+
+    init(source: URL) {
+        self.source = source
+    }
+
+    func isUpdated() async -> Bool {
+        guard let version else { return false }
+        let latest = await BundleLoader.version(of: source, after: version)
+        return latest != nil && latest != version
+    }
+}
+
 nonisolated enum BundleLoader {
     struct Bundle: Sendable {
         let script: String

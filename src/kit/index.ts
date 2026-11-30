@@ -20,6 +20,7 @@ export type {
   LayoutLoadEvent,
   LayoutProps,
   LoadEvent,
+  NavigateOptions,
   Navigation,
   NavigationTarget,
   NavigationType,

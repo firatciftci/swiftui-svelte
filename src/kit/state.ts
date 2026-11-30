@@ -1,5 +1,6 @@
 import type { Data, Navigation, NavigationTarget, Page } from "./types.ts";
-import { router } from "./client.svelte.ts";
+import { nativeModule } from "../native.ts";
+import { router, updates } from "./client.svelte.ts";
 
 const home = new URL("http://localhost/");
 
@@ -26,7 +27,7 @@ export const page: Page = {
     return router.top?.form ?? null;
   },
   get state(): Data {
-    return {};
+    return router.top?.state ?? {};
   },
 };
 
@@ -58,5 +59,19 @@ export const navigating: {
   },
   get complete() {
     return router.navigating?.complete ?? null;
+  },
+};
+
+export const updated: {
+  readonly current: boolean;
+  check: () => Promise<boolean>;
+} = {
+  get current() {
+    return updates.current;
+  },
+  async check() {
+    if ((await nativeModule("bundle").isUpdated?.()) === true)
+      updates.current = true;
+    return updates.current;
   },
 };

@@ -13,6 +13,12 @@ enum BuiltInModules {
         [haptics, clipboard, share, links, secureStorage, files]
     }
 
+    static func bundle(_ loaded: LoadedBundle) -> NativeModule {
+        NativeModule("bundle") {
+            Function("isUpdated") { () async -> Bool in await loaded.isUpdated() }
+        }
+    }
+
     struct ImpactOptions: Decodable {
         var style: String?
         var intensity: Double?

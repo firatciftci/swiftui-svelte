@@ -70,6 +70,12 @@ export type Definitions = {
   matchers: Matchers;
 };
 
+export type NavigateOptions = {
+  replaceState?: boolean;
+  state?: Data;
+  invalidateAll?: boolean;
+};
+
 export type NavigationType = "enter" | "goto" | "link" | "popstate";
 
 export type NavigationTarget = {

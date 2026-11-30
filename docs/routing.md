@@ -74,13 +74,15 @@ To show your own indicator, pass `progress={false}` to `<Router>` and read `navi
 
 Import navigation helpers from `$app/navigation` and read the current route from `$app/state`:
 
-- `goto(href, { replaceState })` pushes a route, or replaces the current one.
+- `goto(href, { replaceState, state, invalidateAll })` pushes a route, or replaces the current one with `replaceState`. `state` becomes `page.state` on the new screen, and the app saves it with the stack, so it comes back when the stack does. `invalidateAll` runs the `load` functions of every open screen again.
 - `back()` pops the current screen.
 - `popToRoot()` pops every pushed screen and returns to the first one. Import it from `$app/navigation` or `swiftui-svelte/kit`.
-- `invalidate(depends)` and `invalidateAll()` run the `load` functions again.
+- `invalidate(depends)`, `invalidateAll()`, and `refreshAll()` run the `load` functions again. The app has no remote functions, so `refreshAll({ includeLoadFunctions: false })` does nothing.
 - `preloadData(href)` runs a route's `load` functions ahead of time and returns `{ type: "loaded", status, data }`, or `{ type: "redirect", location }` when a load redirects. The next navigation to that URL uses the result instead of loading again. A navigation or an `invalidate` call discards preloaded results.
+- `preloadCode(pathname)` resolves right away, because the bundle already holds the code for every route. It throws for a path that isn't a route.
 - `beforeNavigate(callback)` can cancel a navigation, `onNavigate(callback)` runs just before one, and `afterNavigate(callback)` runs once a screen appears. As in SvelteKit, `navigation.to` is `null` when the navigation leaves the app. Going back runs its hooks with `type: "popstate"`, whether it comes from `back()`, `popToRoot()`, the Back button, a swipe back, or swiping a sheet away. `back()` and `popToRoot()` run all three hooks, and `beforeNavigate` can cancel them. The Back button and the swipes have already moved the screen by the time the app hears about them, so only `afterNavigate` runs for them.
-- `page` holds the `url`, `params`, `route`, `status`, `error`, and `data` for the current screen.
+- `page` holds the `url`, `params`, `route`, `status`, `error`, `data`, and `state` for the current screen.
+- `updated.current` turns `true` once `updated.check()` finds that the server the app loaded its bundle from now serves a newer bundle. The app loads the newer bundle the next time it launches. A bundle inside the app never changes, so `updated.current` stays `false` for it.
 
 `Link` from `swiftui-svelte/kit` renders a button that VoiceOver reads as a link. If `href` is a route, or a web URL on one of the router's `hosts`, the link pushes that route. Any other URL, such as another website or a `mailto:` link, opens through the system, as `links.open` from `swiftui-svelte/native` does. `goto` throws for those URLs. Pass `preload="viewport"` to run the route's `load` functions when the link appears, or `preload="hover"` to run them when a pointer moves over it on iPad, Mac, or Apple Vision Pro.
 

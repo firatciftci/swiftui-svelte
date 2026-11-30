@@ -1,5 +1,10 @@
 import { onDestroy } from "svelte";
-import type { AfterNavigate, BeforeNavigate, OnNavigate } from "./types.ts";
+import type {
+  AfterNavigate,
+  BeforeNavigate,
+  NavigateOptions,
+  OnNavigate,
+} from "./types.ts";
 import {
   hooks,
   invalidateAll as invalidateEverything,
@@ -24,9 +29,9 @@ function routed(href: string | URL): URL {
 
 export async function goto(
   href: string | URL,
-  options: { replaceState?: boolean } = {},
+  options: NavigateOptions = {},
 ): Promise<void> {
-  return navigate(routed(href), "goto", options.replaceState ?? false);
+  return navigate(routed(href), "goto", options);
 }
 
 export async function preloadData(
@@ -44,6 +49,10 @@ export async function preloadData(
     status: preloaded.view.status,
     data: preloadedData(preloaded),
   };
+}
+
+export async function preloadCode(pathname: string): Promise<void> {
+  routed(pathname);
 }
 
 export function back(): void {
@@ -83,4 +92,10 @@ export async function invalidate(depends: string | URL): Promise<void> {
 
 export async function invalidateAll(): Promise<void> {
   return invalidateEverything();
+}
+
+export async function refreshAll({
+  includeLoadFunctions = true,
+}: { includeLoadFunctions?: boolean } = {}): Promise<void> {
+  if (includeLoadFunctions) await invalidateEverything();
 }

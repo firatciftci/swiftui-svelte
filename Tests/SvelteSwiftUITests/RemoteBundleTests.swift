@@ -64,6 +64,48 @@ struct RemoteBundleTests {
         #expect(runtime.error == nil)
     }
 
+    private func checkScript(_ text: String) -> String {
+        script(text)
+            + #"""
+
+            globalThis.__svelteNativeReply = (id, error, json) =>
+              __nativeCommit(JSON.stringify([7, `check${id}`, 4, 2, id, json]));
+            """#
+    }
+
+    private func check(_ runtime: SvelteRuntime, _ id: Int) async throws -> JSONValue? {
+        _ = runtime.evaluate { $0.evaluateScript(#"__nativeCall(\#(id), "bundle", "isUpdated", "[]", [])"#) != nil }
+        try await eventually { runtime.store.node(2)?.attributes["check\(id)"] != nil }
+        return runtime.store.node(2)?.attributes["check\(id)"]
+    }
+
+    @Test(arguments: ["/etag/app.js", "/dated/app.js", "/plain/app.js"])
+    func tellsTheBundleWhenItsSourceServesANewerBundle(path: String) async throws {
+        let server = try TestServer()
+        let port = try await server.start()
+        defer { server.stop() }
+        server.serve(checkScript("first"), at: path)
+        let source = try #require(URL(string: "http://127.0.0.1:\(port)\(path)"))
+        let runtime = SvelteRuntime(source: source)
+        runtime.start()
+        try await eventually { text(runtime) == "first" }
+        let generation = runtime.generation
+        #expect(try await check(runtime, 1) == "false")
+        server.serve(checkScript("second"), at: path)
+        #expect(try await check(runtime, 2) == "true")
+        #expect(runtime.generation == generation)
+        #expect(text(runtime) == "first")
+    }
+
+    @Test func reportsNoUpdateForABundleInTheApp() async throws {
+        let source = try bundle("bundled", server: nil)
+        try checkScript("bundled").write(to: source, atomically: true, encoding: .utf8)
+        let runtime = SvelteRuntime(source: source)
+        runtime.start()
+        try await eventually { text(runtime) == "bundled" }
+        #expect(try await check(runtime, 1) == "false")
+    }
+
     @Test func reportsABundleThatTheServerDoesNotHave() async throws {
         let server = try TestServer()
         let port = try await server.start()

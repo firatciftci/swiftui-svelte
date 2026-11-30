@@ -23,7 +23,7 @@
 
   function open(): void {
     if (target == null) void links.open(href);
-    else void navigate(target, "goto", replaceState);
+    else void navigate(target, "goto", { replaceState });
   }
 </script>
 

@@ -46,6 +46,6 @@ it("starts without a screen when the app has no / route, and saves its first scr
   expect(titles()).toEqual(["Item 2"]);
   expect(
     localStorage.getItem("swiftui-svelte.restorable.swiftui-svelte.routes"),
-  ).toBe(JSON.stringify(["/items/2"]));
+  ).toBe(JSON.stringify([{ path: "/items/2", state: {} }]));
   unmount();
 });

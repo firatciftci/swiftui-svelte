@@ -38,7 +38,7 @@ public final class SvelteRuntime {
     @ObservationIgnored private var watchesFramesUntil: CFTimeInterval = 0
     @ObservationIgnored private var mounts: [Int: Mount] = [:]
     @ObservationIgnored private var nextMountID = 1
-    @ObservationIgnored private var loadedVersion: String?
+    @ObservationIgnored private let loaded: LoadedBundle
     @ObservationIgnored private var isLoaded = false
     @ObservationIgnored private var isRecovering = false
     @ObservationIgnored private var download: Task<Void, Never>?
@@ -82,8 +82,9 @@ public final class SvelteRuntime {
         self.source = source
         self.reloadsOnChange = reloadsOnChange
         devServer = reloadsOnChange ? Self.devServer(beside: source) : nil
+        loaded = LoadedBundle(source: devServer ?? source)
         self.onError = onError
-        for module in BuiltInModules.all { self.modules[module.name] = module }
+        for module in BuiltInModules.all + [BuiltInModules.bundle(loaded)] { self.modules[module.name] = module }
         for module in modules {
             if self.modules[module.name] != nil {
                 configurationWarnings.append("The native module \(module.name) replaces another module with that name.")
@@ -167,12 +168,12 @@ public final class SvelteRuntime {
         loadSource()
         guard reloadsOnChange else { return }
         let source = devServer ?? source
-        let initial = loadedVersion
+        let initial = loaded.version
         watcher = Task.detached { [weak self] in
             var seen = initial
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(500))
-                if seen == nil { seen = await self?.loadedVersion }
+                if seen == nil { seen = await self?.loaded.version }
                 guard let version = await BundleLoader.version(of: source, after: seen), version != seen else { continue }
                 seen = version
                 await self?.reload(ifNewerThan: version)
@@ -514,7 +515,7 @@ extension SvelteRuntime {
     }
 
     private func reload(ifNewerThan version: String) {
-        guard download == nil, version != loadedVersion else { return }
+        guard download == nil, version != loaded.version else { return }
         isRecovering = false
         loadSource()
     }
@@ -553,9 +554,9 @@ extension SvelteRuntime {
         cancelNativeCalls()
         isLoaded = false
         switch downloaded {
-        case let .success(bundle): loadedVersion = bundle.version
+        case let .success(bundle): self.loaded.version = bundle.version
         case .failure: break
-        case nil: loadedVersion = BundleLoader.fileVersion(of: source)
+        case nil: self.loaded.version = BundleLoader.fileVersion(of: source)
         }
         isFrameRequested = false
         queuedCalls.removeAll()

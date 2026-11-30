@@ -15,6 +15,8 @@ import {
   goto,
   invalidate,
   popToRoot,
+  preloadCode,
+  refreshAll,
 } from "swiftui-svelte/kit/navigation";
 import { resolve } from "swiftui-svelte/kit/paths";
 import { navigating, page } from "swiftui-svelte/kit/state";
@@ -73,6 +75,12 @@ function spinning(): Array<unknown> {
       ),
     )
     .map((screen) => screen.attributes.get("title"));
+}
+
+function items(): Array<string | undefined> {
+  return findAll("txt")
+    .filter((node) => node.attributes.get("testid") === "item")
+    .map((node) => node.children[0]?.text);
 }
 
 function titles(): Array<unknown> {
@@ -297,6 +305,57 @@ describe("router", () => {
     await invalidate("app:items");
     await tick();
     expect(text("item")).not.toBe(before);
+  });
+
+  it("keeps the state passed to goto on page.state for that screen", async () => {
+    await goto("/items/1", { state: { picked: 3 } });
+    await tick();
+    expect(page.state).toEqual({ picked: 3 });
+    await goto("/items/2");
+    await tick();
+    expect(page.state).toEqual({});
+    back();
+    await tick();
+    expect(page.state).toEqual({ picked: 3 });
+    expect(
+      JSON.parse(
+        localStorage.getItem(
+          "swiftui-svelte.restorable.swiftui-svelte.routes",
+        ) ?? "null",
+      ),
+    ).toEqual([{ path: "/items/1", state: { picked: 3 } }]);
+  });
+
+  it("reruns the loads of every open screen with goto's invalidateAll", async () => {
+    await goto("/items/1");
+    await tick();
+    const [below] = items();
+    await goto("/items/2");
+    await tick();
+    expect(items()[0]).toBe(below);
+    await goto("/items/3", { invalidateAll: true });
+    await tick();
+    expect(titles()).toEqual(["Home", "Item 1", "Item 2", "Item 3"]);
+    expect(items()[0]).not.toBe(below);
+  });
+
+  it("reruns loads with refreshAll unless told to skip them", async () => {
+    await goto("/items/1");
+    await tick();
+    const before = text("item");
+    await refreshAll({ includeLoadFunctions: false });
+    await tick();
+    expect(text("item")).toBe(before);
+    await refreshAll();
+    await tick();
+    expect(text("item")).not.toBe(before);
+  });
+
+  it("preloads the code for routes and rejects URLs outside the app", async () => {
+    await expect(preloadCode("/items/1")).resolves.toBeUndefined();
+    await expect(preloadCode("https://svelte.dev/docs")).rejects.toThrow(
+      /links\.open/,
+    );
   });
 
   it("resolves deep links through the router", async () => {
