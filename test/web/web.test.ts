@@ -17,7 +17,6 @@ import {
   btoaShim,
   TextDecoderShim,
   TextEncoderShim,
-  useNativeDecoders,
 } from "swiftui-svelte/web/encoding";
 import {
   createNavigator,
@@ -267,25 +266,6 @@ installFileHost({
     objectURLs.delete(url);
     releaseHostFile(token);
   },
-});
-
-useNativeDecoders((label, isFatal) => {
-  let decoder: TextDecoder;
-  try {
-    decoder = new TextDecoder(label, { fatal: isFatal, ignoreBOM: true });
-  } catch {
-    return null;
-  }
-  return {
-    encoding: decoder.encoding,
-    decode: (bytes, isStream) => {
-      try {
-        return decoder.decode(bytes, { stream: isStream });
-      } catch {
-        return null;
-      }
-    },
-  };
 });
 
 const shimFetch = createFetch(fetchBridge);

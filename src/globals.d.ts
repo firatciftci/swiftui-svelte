@@ -103,6 +103,9 @@ declare function __nativeTextDecoder(
   encoding: string;
   decode: (bytes: Uint8Array, isStream: boolean) => string | null;
 } | null;
+declare function __nativeUTF8Encode(text: string): Uint8Array<ArrayBuffer>;
+declare function __nativeAtob(data: string): string | null;
+declare function __nativeBtoa(data: string): string | null;
 declare function __nativeWebSocketOpen(
   id: number,
   url: string,

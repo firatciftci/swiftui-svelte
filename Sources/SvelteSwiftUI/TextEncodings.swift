@@ -111,7 +111,7 @@ nonisolated private func isASCII(_ byte: Int) -> Bool { byte < 0x80 }
 nonisolated private enum Machine {
     case singleByte(Array<UInt32>)
     case userDefined
-    case utf16BE(lead: Int?, surrogate: Int?)
+    case utf16(isBigEndian: Bool, lead: Int?, surrogate: Int?)
     case gb18030(GB18030)
     case big5(lead: Int)
     case eucJP(lead: Int, isJIS0212: Bool)
@@ -137,7 +137,8 @@ nonisolated private enum Machine {
         if let table = tables.singleByte[encoding] { return .singleByte(table) }
         switch encoding {
         case "x-user-defined": return .userDefined
-        case "utf-16be": return .utf16BE(lead: nil, surrogate: nil)
+        case "utf-16be": return .utf16(isBigEndian: true, lead: nil, surrogate: nil)
+        case "utf-16le": return .utf16(isBigEndian: false, lead: nil, surrogate: nil)
         case "gbk", "gb18030": return .gb18030(GB18030())
         case "big5": return .big5(lead: 0)
         case "euc-jp": return .eucJP(lead: 0, isJIS0212: false)
@@ -157,8 +158,8 @@ nonisolated private enum Machine {
         case .userDefined:
             guard let byte else { return .finished }
             return .emit(UInt32(isASCII(byte) ? byte : 0xF780 + byte - 0x80))
-        case let .utf16BE(lead, surrogate):
-            return utf16BE(byte, lead, surrogate, &queue)
+        case let .utf16(isBigEndian, lead, surrogate):
+            return utf16(byte, isBigEndian, lead, surrogate, &queue)
         case .gb18030(let lead):
             return gb18030(byte, lead, &queue, tables)
         case .big5(let lead):
@@ -176,29 +177,31 @@ nonisolated private enum Machine {
         }
     }
 
-    private mutating func utf16BE(_ byte: Int?, _ lead: Int?, _ surrogate: Int?, _ queue: inout ByteQueue) -> Step {
+    private mutating func utf16(
+        _ byte: Int?, _ isBigEndian: Bool, _ lead: Int?, _ surrogate: Int?, _ queue: inout ByteQueue
+    ) -> Step {
         guard let byte else {
-            self = .utf16BE(lead: nil, surrogate: nil)
+            self = .utf16(isBigEndian: isBigEndian, lead: nil, surrogate: nil)
             return lead == nil && surrogate == nil ? .finished : .error
         }
         guard let lead else {
-            self = .utf16BE(lead: byte, surrogate: surrogate)
+            self = .utf16(isBigEndian: isBigEndian, lead: byte, surrogate: surrogate)
             return .next
         }
-        let unit = lead << 8 | byte
+        let unit = isBigEndian ? lead << 8 | byte : byte << 8 | lead
         if let surrogate {
-            self = .utf16BE(lead: nil, surrogate: nil)
+            self = .utf16(isBigEndian: isBigEndian, lead: nil, surrogate: nil)
             if (0xDC00...0xDFFF).contains(unit) {
                 return .emit(UInt32(0x10000 + ((surrogate - 0xD800) << 10) + unit - 0xDC00))
             }
-            queue.prepend(unit >> 8, unit & 0xFF)
+            if isBigEndian { queue.prepend(unit >> 8, unit & 0xFF) } else { queue.prepend(unit & 0xFF, unit >> 8) }
             return .error
         }
         if (0xD800...0xDBFF).contains(unit) {
-            self = .utf16BE(lead: nil, surrogate: unit)
+            self = .utf16(isBigEndian: isBigEndian, lead: nil, surrogate: unit)
             return .next
         }
-        self = .utf16BE(lead: nil, surrogate: nil)
+        self = .utf16(isBigEndian: isBigEndian, lead: nil, surrogate: nil)
         return (0xDC00...0xDFFF).contains(unit) ? .error : .emit(UInt32(unit))
     }
 
@@ -425,26 +428,38 @@ nonisolated private enum Machine {
 nonisolated final class NativeTextDecoder {
     let encoding: String
     private let isFatal: Bool
-    private let tables: TextEncodingTables
-    private var machine: Machine
+    private let tables: TextEncodingTables?
+    private var machine: Machine?
     private var queue = ByteQueue()
+    private var pending = Array<UInt8>()
 
     init?(label: String, isFatal: Bool) {
-        guard let encoding = TextEncodingNames.labels[label], let tables = TextEncodingTables.shared,
-            let machine = Machine.make(encoding, tables)
-        else { return nil }
+        guard let encoding = TextEncodingNames.labels[label] else { return nil }
+        if encoding == "utf-8" {
+            tables = nil
+            machine = nil
+        } else {
+            guard let tables = TextEncodingTables.shared, let machine = Machine.make(encoding, tables) else { return nil }
+            self.tables = tables
+            self.machine = machine
+        }
         self.encoding = encoding
         self.isFatal = isFatal
-        self.tables = tables
-        self.machine = machine
     }
 
     private func reset() {
-        machine = Machine.make(encoding, tables) ?? machine
+        machine = tables.flatMap { Machine.make(encoding, $0) }
         queue = ByteQueue()
+        pending = []
     }
 
     func decode(_ bytes: UnsafeRawBufferPointer, isStream: Bool) -> String? {
+        guard let tables, machine != nil else {
+            guard !pending.isEmpty else { return decodeUTF8(bytes, isStream: isStream) }
+            let joined = pending + Array(bytes)
+            pending = []
+            return joined.withUnsafeBytes { decodeUTF8($0, isStream: isStream) }
+        }
         var output = String.UnicodeScalarView()
         var index = 0
         while true {
@@ -459,7 +474,7 @@ nonisolated final class NativeTextDecoder {
             } else {
                 byte = nil
             }
-            switch machine.step(byte, &queue, tables) {
+            switch machine?.step(byte, &queue, tables) ?? .finished {
             case .next:
                 continue
             case .finished:
@@ -478,5 +493,35 @@ nonisolated final class NativeTextDecoder {
                 output.append(Unicode.Scalar(second) ?? "\u{FFFD}")
             }
         }
+    }
+
+    private func decodeUTF8(_ bytes: UnsafeRawBufferPointer, isStream: Bool) -> String? {
+        let end = bytes.count - (isStream ? Self.incompleteTail(bytes) : 0)
+        let body = UnsafeRawBufferPointer(rebasing: bytes[..<end])
+        guard let text = isFatal ? String(validating: body, as: UTF8.self) : String(decoding: body, as: Unicode.UTF8.self)
+        else { return nil }
+        pending = Array(bytes[end...])
+        return text
+    }
+
+    private static func incompleteTail(_ bytes: UnsafeRawBufferPointer) -> Int {
+        for back in stride(from: 1, through: min(3, bytes.count), by: 1) {
+            let lead = bytes[bytes.count - back]
+            if lead & 0xC0 == 0x80 { continue }
+            let needed =
+                switch lead {
+                case 0xC2...0xDF: 2
+                case 0xE0...0xEF: 3
+                case 0xF0...0xF4: 4
+                default: 0
+                }
+            guard needed > back else { return 0 }
+            guard back > 1 else { return back }
+            let second = bytes[bytes.count - back + 1]
+            let lower: UInt8 = lead == 0xE0 ? 0xA0 : lead == 0xF0 ? 0x90 : 0x80
+            let upper: UInt8 = lead == 0xED ? 0x9F : lead == 0xF4 ? 0x8F : 0xBF
+            return (lower...upper).contains(second) ? back : 0
+        }
+        return 0
     }
 }

@@ -77,10 +77,10 @@ function percentDecode(input: Uint8Array): Uint8Array {
   return output.subarray(0, written);
 }
 
-const decoder = new TextDecoderShim("utf-8", { ignoreBOM: true });
-
 function decodeComponent(text: string): string {
-  return decoder.decode(percentDecode(encodeUTF8(text)));
+  return new TextDecoderShim("utf-8", { ignoreBOM: true }).decode(
+    percentDecode(encodeUTF8(text)),
+  );
 }
 
 const punycodeBase = 36;

@@ -2,7 +2,7 @@ import type { ByteStream, ReadableByteStreamController } from "./streams.ts";
 import { AbortSignalShim } from "./abort.ts";
 import { blobBytes, BlobShim, FileShim, objectURLBlob } from "./blob.ts";
 import {
-  base64Decode,
+  atobShim,
   bytesOf,
   encodeUTF8,
   latin1,
@@ -963,7 +963,9 @@ function fetchData(url: URLShim): ResponseShim {
   );
   if (/;\s*base64\s*$/i.test(type)) {
     type = type.replace(/;\s*base64\s*$/i, "");
-    bytes = base64Decode(latin1(bytes));
+    bytes = Uint8Array.from(atobShim(latin1(bytes)), (character) =>
+      character.charCodeAt(0),
+    );
   }
   if (type.startsWith(";")) type = `text/plain${type}`;
   if (type === "") type = "text/plain;charset=US-ASCII";

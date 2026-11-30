@@ -288,6 +288,11 @@ test("TextEncoder encodes UTF-8, including astral and lone surrogates", (web) =>
   equal(encoder.encoding, "utf-8");
   equal(hex(encoder.encode("aé€😀")), "61c3a9e282acf09f9880");
   equal(hex(encoder.encode("\u{D800}x")), "efbfbd78");
+  equal(
+    hex(encoder.encode("\u{DC00}a\u{D83D}\u{D83D}\u{DE00}\u{D83D}")),
+    "efbfbd61efbfbdf09f9880efbfbd",
+  );
+  equal(new web.TextEncoder().encode("a\u{0}b").length, 3);
   equal(encoder.encode().length, 0);
   const target = new Uint8Array(5);
   deep(encoder.encodeInto("a😀b", target), { read: 3, written: 5 });
@@ -326,6 +331,34 @@ test("TextDecoder decodes UTF-8, handles errors, the BOM, and streaming", (web) 
   equal(decoder.decode(bytes.buffer), "Merhaba dünya 🌍");
   equal(decoder.decode(new DataView(bytes.buffer, 0, 7)), "Merhaba");
   equal(decoder.decode(), "");
+});
+
+test("TextDecoder replaces each maximal invalid UTF-8 subpart once", (web) => {
+  const decode = (bytes: Array<number>): string =>
+    new web.TextDecoder().decode(new Uint8Array(bytes));
+  equal(decode([0xc0, 0x80, 0x41]), "\u{FFFD}\u{FFFD}A");
+  equal(decode([0xe0, 0x80, 0x80]), "\u{FFFD}\u{FFFD}\u{FFFD}");
+  equal(decode([0xed, 0xa0, 0x80]), "\u{FFFD}\u{FFFD}\u{FFFD}");
+  equal(decode([0xf4, 0x90, 0x80, 0x80]), "\u{FFFD}".repeat(4));
+  equal(decode([0xf5, 0xff, 0x41]), "\u{FFFD}\u{FFFD}A");
+  equal(decode([0xe2, 0x82, 0x41, 0xf0, 0x9f, 0x98]), "\u{FFFD}A\u{FFFD}");
+  equal(decode([0x61, 0x00, 0x62]), "a\u{0}b");
+  const stream = new web.TextDecoder();
+  deep(
+    [
+      stream.decode(new Uint8Array([0xf0]), { stream: true }),
+      stream.decode(new Uint8Array([0x9f, 0x98]), { stream: true }),
+      stream.decode(new Uint8Array([0x80, 0xe2, 0x41]), { stream: true }),
+      stream.decode(new Uint8Array([0xc3]), { stream: true }),
+      stream.decode(),
+    ],
+    ["", "", "😀\u{FFFD}A", "", "\u{FFFD}"],
+  );
+  const strict = new web.TextDecoder("utf-8", { fatal: true });
+  equal(strict.decode(new Uint8Array([0xc3]), { stream: true }), "");
+  equal(strict.decode(new Uint8Array([0xa9])), "é");
+  throws(() => strict.decode(new Uint8Array([0xed, 0xa0, 0x80])), "TypeError");
+  equal(strict.decode(new Uint8Array([0x41])), "A");
 });
 
 test("TextDecoder supports UTF-16LE and Latin-1 labels", (web) => {
@@ -478,6 +511,18 @@ test("atob and btoa round trip and reject bad input", (web) => {
   throws(() => web.btoa("€"), "InvalidCharacterError");
   throws(() => web.atob("a"), "InvalidCharacterError");
   throws(() => web.atob("a*b="), "InvalidCharacterError");
+  equal(web.atob("YQ=="), "a");
+  equal(web.atob("YR"), "a");
+  equal(web.atob("\tY Q\n=\f=\r"), "a");
+  equal(web.atob(""), "");
+  throws(() => web.atob("YQ="), "InvalidCharacterError");
+  throws(() => web.atob("YQ==="), "InvalidCharacterError");
+  throws(() => web.atob("Y\u{100}"), "InvalidCharacterError");
+  throws(() => web.btoa("a\u{100}"), "InvalidCharacterError");
+  let every = "";
+  for (let code = 0; code < 256; code++) every += String.fromCharCode(code);
+  equal(web.atob(web.btoa(every)), every);
+  equal(web.btoa(every).slice(-8), "/P3+/w==");
 });
 
 type URLCase = {

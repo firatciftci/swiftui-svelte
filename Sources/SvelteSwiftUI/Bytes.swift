@@ -32,6 +32,14 @@ nonisolated extension JSValue {
         }
     }
 
+    func withUTF16<Result>(_ body: (UnsafeBufferPointer<UInt16>) -> Result) -> Result? {
+        guard let reference = jsValueRef, let context = context?.jsGlobalContextRef,
+            let string = JSValueToStringCopy(context, reference, nil)
+        else { return nil }
+        defer { JSStringRelease(string) }
+        return body(UnsafeBufferPointer(start: JSStringGetCharactersPtr(string), count: JSStringGetLength(string)))
+    }
+
     var isTypedArray: Bool {
         guard let reference = jsValueRef, let context = context?.jsGlobalContextRef else { return false }
         return JSValueGetTypedArrayType(context, reference, nil) != kJSTypedArrayTypeNone
@@ -40,11 +48,15 @@ nonisolated extension JSValue {
 
 nonisolated extension JSContext {
     func bytes(_ data: Data) -> JSValue {
-        guard let object = JSObjectMakeTypedArray(jsGlobalContextRef, kJSTypedArrayTypeUint8Array, data.count, nil),
+        bytes(count: data.count) { buffer in data.withUnsafeBytes { buffer.copyMemory(from: $0) } }
+    }
+
+    func bytes(count: Int, _ fill: (UnsafeMutableRawBufferPointer) -> Void) -> JSValue {
+        guard let object = JSObjectMakeTypedArray(jsGlobalContextRef, kJSTypedArrayTypeUint8Array, count, nil),
             let value = JSValue(jsValueRef: object, in: self)
         else { return JSValue(nullIn: self) }
-        if !data.isEmpty, let base = JSObjectGetTypedArrayBytesPtr(jsGlobalContextRef, object, nil) {
-            data.copyBytes(to: base.assumingMemoryBound(to: UInt8.self), count: data.count)
+        if count > 0, let base = JSObjectGetTypedArrayBytesPtr(jsGlobalContextRef, object, nil) {
+            fill(UnsafeMutableRawBufferPointer(start: base, count: count))
         }
         return value
     }

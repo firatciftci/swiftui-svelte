@@ -126,6 +126,40 @@ struct WebAPITests {
         #expect(result.lead < 64 << 20, "The server got \(result.lead >> 20) MB ahead of the app")
     }
 
+    @Test func encodesAndDecodesLargeTextAtNativeSpeed() throws {
+        struct Timings: Decodable {
+            let encode, decode, btoa, atob: Double
+            let isSame: Bool
+        }
+        let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
+        let runtime = SvelteRuntime(source: url)
+        runtime.start()
+        let json = evaluate(
+            runtime,
+            """
+            (() => {
+              const text = "Satır İğdır 日本 😀 {\\"id\\": 1}, ".repeat(150000);
+              const binary = "\\u{FF}\\u{0}abc\\u{80}".repeat(350000);
+              const time = (run) => {
+                const start = performance.now();
+                const value = run();
+                return [performance.now() - start, value];
+              };
+              const [encode, bytes] = time(() => new TextEncoder().encode(text));
+              const [decode, back] = time(() => new TextDecoder().decode(bytes));
+              const [btoaTime, encoded] = time(() => btoa(binary));
+              const [atobTime, decoded] = time(() => atob(encoded));
+              return JSON.stringify({ encode, decode, btoa: btoaTime, atob: atobTime, isSame: back === text && decoded === binary });
+            })()
+            """)
+        let timings = try JSONDecoder().decode(Timings.self, from: Data(try #require(json).utf8))
+        #expect(timings.isSame)
+        #expect(timings.encode < 60)
+        #expect(timings.decode < 60)
+        #expect(timings.btoa < 60)
+        #expect(timings.atob < 60)
+    }
+
     @Test func exposesTheNativeCryptoAndProtocolGlobalsWithTheirErrors() throws {
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
         let runtime = SvelteRuntime(source: url)
