@@ -804,8 +804,9 @@ export class ResponseShim extends BodyShim {
     const text: unknown = JSON.stringify(data);
     if (typeof text !== "string")
       throw new TypeError("Value is not JSON serializable");
+    const isTyped = new HeadersShim(init.headers).has("content-type");
     const response = new ResponseShim(text, init);
-    response.headers.set("content-type", "application/json");
+    if (!isTyped) response.headers.set("content-type", "application/json");
     return response;
   }
 

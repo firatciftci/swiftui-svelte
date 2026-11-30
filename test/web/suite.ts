@@ -920,6 +920,18 @@ test("Response static helpers", async (web) => {
   equal(json.status, 202);
   equal(json.headers.get("content-type"), "application/json");
   deep(await json.json(), { ok: true });
+  const problem = web.Response.json(
+    { title: "Not found" },
+    { headers: { "Content-Type": "application/problem+json" } },
+  );
+  equal(problem.headers.get("content-type"), "application/problem+json");
+  const listed = web.Response.json(1, {
+    headers: [["content-type", "application/vnd.api+json"]],
+  });
+  equal(listed.headers.get("content-type"), "application/vnd.api+json");
+  const other = web.Response.json(1, { headers: { "x-id": "1" } });
+  equal(other.headers.get("content-type"), "application/json");
+  equal(other.headers.get("x-id"), "1");
 });
 
 test("Response bodies stream and parse form data", async (web) => {
