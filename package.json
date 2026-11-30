@@ -177,6 +177,7 @@
     "@orpc/server": "^1.16.6",
     "@sveltejs/package": "3.0.3",
     "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "@swiftui-svelte/charts": "workspace:^",
     "@tanstack/svelte-query": "^6.4.7",
     "@trpc/client": "^11.31.3",
     "@trpc/server": "^11.31.3",

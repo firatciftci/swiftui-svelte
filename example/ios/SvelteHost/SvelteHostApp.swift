@@ -1,4 +1,5 @@
 import SvelteSwiftUI
+import SvelteSwiftUICharts
 import SwiftUI
 
 @main
@@ -16,7 +17,7 @@ struct SvelteHostApp: App {
 
     private static let isNativeBench = ProcessInfo.processInfo.arguments.contains("-NativeBench")
     private static let modules = [CameraModule.module, DiagnosticsModule.module]
-    private static let components = [MapElement.component]
+    private static let components = [MapElement.component] + SvelteCharts.components
 
     private static var source: URL {
         #if DEBUG

@@ -403,4 +403,5 @@ export const libraries: Array<string> = [
   "mdsvex",
   "d3",
   "superforms",
+  "charts",
 ];

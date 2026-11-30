@@ -46,4 +46,57 @@ struct NativeComponentTests {
         let component = NativeComponent("probe", attributes: ["color"], events: [Event("hover")]) { _ in EmptyView() }
         #expect(component.owned == ["color", "hover"])
     }
+
+    private struct Bar: Decodable, Equatable {
+        let x: String
+        let y: Double
+    }
+
+    private func chart() -> Node {
+        let chart = Node(id: 1, kind: .element, name: "chart", text: "")
+        let bar = Node(id: 2, kind: .element, name: "barmark", text: "")
+        bar.setOwnAttributes(["x": "Jan", "y": 3, "color": "teal"])
+        let rule = Node(id: 4, kind: .element, name: "rulemark", text: "")
+        rule.setOwnAttributes(["y": "high"])
+        chart.children = [bar, Node(id: 3, kind: .text, name: "", text: "  "), rule]
+        return chart
+    }
+
+    @Test func readsItsChildElementsAndDecodesTheirAttributes() throws {
+        let runtime = try runtime("")
+        let elements = NativeElement(node: chart(), runtime: runtime).elements
+        #expect(elements.map(\.name) == ["barmark", "rulemark"])
+        #expect(elements.map(\.id) == [2, 4])
+        #expect(try elements[0].decode(Bar.self) == Bar(x: "Jan", y: 3))
+        #expect(throws: DecodingError.self) { try elements[1].decode(Bar.self) }
+    }
+
+    @Test func reportsAttributesThatDontDecodeAsDevelopmentWarnings() async throws {
+        let runtime = try runtime("")
+        let element = NativeElement(node: chart().children[2], runtime: runtime)
+        do {
+            _ = try element.decode(Bar.self)
+        } catch {
+            element.report(error)
+        }
+        element.warn("<rulemark> only draws inside a <chart>.")
+        try await eventually {
+            runtime.diagnostics.map(\.message) == [
+                "<rulemark> needs the x attribute.", "<rulemark> only draws inside a <chart>.",
+            ]
+        }
+        #expect(runtime.diagnostics.first?.attribute == "x")
+        #expect(runtime.diagnostics.allSatisfy { $0.element == "rulemark" })
+    }
+
+    @Test func readsColorsAndStyles() throws {
+        let runtime = try runtime("")
+        let element = NativeElement(node: chart().children[0], runtime: runtime)
+        #expect(element.style("color") != nil)
+        #expect(element.style("x") == nil)
+        #expect(element.style("missing") == nil)
+        #expect(NativeElement.style(.string("#ff8800")) != nil)
+        #expect(NativeElement.style(.string("blue.gradient")) != nil)
+        #expect(NativeElement.style(.number(1)) == nil)
+    }
 }

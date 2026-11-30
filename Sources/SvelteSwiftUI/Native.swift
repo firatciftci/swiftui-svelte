@@ -8,6 +8,12 @@ public struct NativeElement {
 
     public var id: Int { node.id }
 
+    public var name: String { node.name }
+
+    public var elements: Array<Self> {
+        node.renderedChildren.filter { $0.kind == .element }.map { Self(node: $0, runtime: runtime) }
+    }
+
     public func value(_ name: String) -> JSONValue? {
         node.nativeAttributes[name]
     }
@@ -27,6 +33,33 @@ public struct NativeElement {
 
     public func decode<T: Decodable>(_: T.Type, _ name: String) -> T? {
         try? node.nativeAttributes[name]?.decode(T.self)
+    }
+
+    public func decode<T: Decodable>(_: T.Type) throws -> T {
+        try JSONValue.object(node.nativeAttributes).decode(T.self)
+    }
+
+    public func style(_ name: String) -> AnyShapeStyle? {
+        Palette.style(node.nativeAttributes[name])
+    }
+
+    public static func style(_ value: JSONValue) -> AnyShapeStyle? {
+        Palette.style(value)
+    }
+
+    public func report(_ error: any Error) {
+        let attribute = AttributeNames.path(error)
+        let value = attribute.flatMap { node.nativeAttributes[$0] }.flatMap { try? BridgeJSON.encoder().encode($0) }
+            .flatMap { String(bytes: $0, encoding: .utf8) }
+        warn(AttributeNames.describe(error, in: node.name), attribute: attribute, value: value)
+    }
+
+    public func warn(_ message: String) {
+        warn(message, attribute: nil, value: nil)
+    }
+
+    private func warn(_ message: String, attribute: String?, value: String?) {
+        runtime.store.diagnostics.report(message, element: node.name, attribute: attribute, value: value, location: node.location)
     }
 
     public var children: some View {
@@ -80,10 +113,9 @@ public struct NativeComponent {
         owned = AttributeNames.of(Attributes.self).union(events.map(\.name))
         self.body = { element in
             do {
-                let attributes = try JSONValue.object(element.node.nativeAttributes).decode(Attributes.self)
-                return AnyView(body(element, attributes))
+                return AnyView(body(element, try element.decode(Attributes.self)))
             } catch {
-                return AnyView(AttributeError(element: element, error: error, in: name))
+                return AnyView(AttributeError(element: element, error: error))
             }
         }
     }
@@ -91,19 +123,10 @@ public struct NativeComponent {
 
 private struct AttributeError: View {
     let element: NativeElement
-    private let attribute: String?
-    private let value: String?
-    let message: String
-
-    init(element: NativeElement, error: any Error, in name: String) {
-        self.element = element
-        attribute = AttributeNames.path(error)
-        value = attribute.flatMap { element.node.nativeAttributes[$0] }.flatMap { try? BridgeJSON.encoder().encode($0) }
-            .flatMap { String(bytes: $0, encoding: .utf8) }
-        message = AttributeNames.describe(error, in: name)
-    }
+    let error: any Error
 
     var body: some View {
+        let message = AttributeNames.describe(error, in: element.name)
         Group {
             #if DEBUG
                 Text(message).foregroundStyle(.red)
@@ -111,13 +134,7 @@ private struct AttributeError: View {
                 EmptyView()
             #endif
         }
-        .onAppear { report() }
-        .onChange(of: message) { report() }
-    }
-
-    private func report() {
-        element.runtime.store.diagnostics.report(
-            message, element: element.node.name, attribute: attribute, value: value, location: element.node.location)
+        .onChange(of: message, initial: true) { element.report(error) }
     }
 }
 

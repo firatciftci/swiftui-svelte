@@ -33,6 +33,7 @@ const config: KnipConfig = {
       ],
     },
     "packages/create-swiftui-svelte": {},
+    "packages/charts": {},
   },
   ignoreIssues: {
     ".github/**/*.yml": ["binaries"],

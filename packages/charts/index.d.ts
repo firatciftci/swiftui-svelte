@@ -1,0 +1,128 @@
+import type { NativeElement, ShapeStyle } from "swiftui-svelte/elements";
+
+/** A value on a chart axis. A number goes on a numeric axis, a `Date` or an ISO 8601 date string such as `2026-03-01` on a date axis, and any other string is a category. Every mark in a chart needs the same kind of value on each axis. */
+export type PlotValue = number | string | Date;
+
+type Stacking = "standard" | "normalized" | "center" | "unstacked";
+
+type Interpolation =
+  | "linear"
+  | "catmullRom"
+  | "cardinal"
+  | "monotone"
+  | "stepStart"
+  | "stepCenter"
+  | "stepEnd";
+
+type ChartSymbol =
+  | "circle"
+  | "square"
+  | "triangle"
+  | "diamond"
+  | "pentagon"
+  | "plus"
+  | "cross"
+  | "asterisk";
+
+type MarkBase = {
+  /** The mark's position along the x axis. */
+  x: PlotValue;
+  /** The mark's position along the y axis. */
+  y: PlotValue;
+  /** The series the mark belongs to. The marks of a series share a color and a legend entry, and the points of a line or area series connect. */
+  series?: string;
+  /** The mark's color, when it has no `series`. To color series, use `colors` on the `chart`. */
+  color?: ShapeStyle;
+  /** The mark's opacity, from 0 to 1. */
+  opacity?: number;
+  /** A caption drawn above the mark. */
+  label?: string;
+};
+
+export type BarMarkAttributes = MarkBase & {
+  /** How marks at the same position stack: `standard` (the default) piles them up, `normalized` scales each pile to fill the axis, `center` centers each pile on zero, and `unstacked` draws them over each other. */
+  stacking?: Stacking;
+  /** The corner radius of the bar, in points. */
+  radius?: number;
+};
+
+export type LineMarkAttributes = MarkBase & {
+  /** How the line connects its points: `linear` (the default), `catmullRom`, `cardinal`, or `monotone` for curves, or `stepStart`, `stepCenter`, or `stepEnd` for steps. */
+  interpolation?: Interpolation;
+  /** The shape drawn at each point: `circle`, `square`, `triangle`, `diamond`, `pentagon`, `plus`, `cross`, or `asterisk`. */
+  symbol?: ChartSymbol;
+  /** The width of the line, in points. */
+  linewidth?: number;
+};
+
+export type PointMarkAttributes = MarkBase & {
+  /** The shape drawn at each point: `circle`, `square`, `triangle`, `diamond`, `pentagon`, `plus`, `cross`, or `asterisk`. */
+  symbol?: ChartSymbol;
+  /** The width and height of the symbol, in points. */
+  size?: number;
+};
+
+export type AreaMarkAttributes = MarkBase & {
+  /** How marks at the same position stack: `standard` (the default) piles them up, `normalized` scales each pile to fill the axis, `center` centers each pile on zero, and `unstacked` draws them over each other. */
+  stacking?: Stacking;
+  /** How the line connects its points: `linear` (the default), `catmullRom`, `cardinal`, or `monotone` for curves, or `stepStart`, `stepCenter`, or `stepEnd` for steps. */
+  interpolation?: Interpolation;
+};
+
+export type RuleMarkAttributes = {
+  /** Where a vertical rule crosses the x axis. */
+  x?: PlotValue;
+  /** Where a horizontal rule crosses the y axis, such as a target or an average. */
+  y?: PlotValue;
+  /** The mark's color, when it has no `series`. To color series, use `colors` on the `chart`. */
+  color?: ShapeStyle;
+  /** The mark's opacity, from 0 to 1. */
+  opacity?: number;
+  /** A caption drawn above the mark. */
+  label?: string;
+  /** The width of the line, in points. */
+  linewidth?: number;
+};
+
+export type ChartAttributes = {
+  /** Where the legend of the series goes: `automatic` (the default), `visible`, `hidden`, or a position: `top`, `bottom`, `leading`, or `trailing`. */
+  legend?:
+    | "automatic"
+    | "visible"
+    | "hidden"
+    | "top"
+    | "bottom"
+    | "leading"
+    | "trailing";
+  /** Whether the x axis shows. Defaults to `true`. */
+  xaxis?: boolean;
+  /** Whether the y axis shows. Defaults to `true`. */
+  yaxis?: boolean;
+  /** A title for the x axis. */
+  xlabel?: string;
+  /** A title for the y axis. */
+  ylabel?: string;
+  /** The range of a numeric x axis, as `[lowest, highest]`. Without it, the axis fits the data. */
+  xdomain?: [number, number];
+  /** The range of a numeric y axis, as `[lowest, highest]`. Without it, the axis fits the data. */
+  ydomain?: [number, number];
+  /** The color of each series, by name, such as `{ North: "blue", South: "orange" }`. A series that isn't listed gets a color from the default palette. */
+  colors?: Record<string, ShapeStyle>;
+};
+
+declare module "swiftui-svelte/elements" {
+  interface NativeElements {
+    /** A Swift Charts `Chart`: draws the marks inside it, such as `barmark` and `linemark`, with axes and a legend. */
+    chart: NativeElement<ChartAttributes>;
+    /** A `BarMark`: a bar at `x` that reaches `y`, or a horizontal bar at `y` that reaches `x` when `x` is the number. */
+    barmark: BarMarkAttributes;
+    /** A `LineMark`: a point on the line through the marks of its series. */
+    linemark: LineMarkAttributes;
+    /** A `PointMark`: a symbol at `x` and `y`, as in a scatter plot. */
+    pointmark: PointMarkAttributes;
+    /** An `AreaMark`: fills the area between zero and the line through the marks of its series. */
+    areamark: AreaMarkAttributes;
+    /** A `RuleMark`: a vertical line at `x`, or a horizontal line at `y`. */
+    rulemark: RuleMarkAttributes;
+  }
+}

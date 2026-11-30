@@ -1,0 +1,40 @@
+{
+  "name": "@swiftui-svelte/charts",
+  "version": "0.2.0",
+  "description": "Swift Charts elements for swiftui-svelte",
+  "keywords": [
+    "svelte",
+    "swiftui",
+    "ios",
+    "charts"
+  ],
+  "license": "MIT",
+  "author": "Firat Ciftci <2052855+firatciftci@users.noreply.github.com>",
+  "homepage": "https://github.com/firatciftci/swiftui-svelte/blob/main/docs/charts.md",
+  "bugs": "https://github.com/firatciftci/swiftui-svelte/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/firatciftci/swiftui-svelte.git",
+    "directory": "packages/charts"
+  },
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.d.ts",
+    "index.js"
+  ],
+  "peerDependencies": {
+    "swiftui-svelte": "workspace:^"
+  },
+  "devDependencies": {
+    "swiftui-svelte": "workspace:^"
+  }
+}

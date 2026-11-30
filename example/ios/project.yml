@@ -23,6 +23,8 @@ targets:
         buildPhase: resources
     dependencies:
       - package: SvelteSwiftUI
+      - package: SvelteSwiftUI
+        product: SvelteSwiftUICharts
     configFiles:
       Debug: SvelteHost.xcconfig
       Release: SvelteHost.xcconfig
