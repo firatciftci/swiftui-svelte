@@ -361,10 +361,14 @@ async function loadSteps(
         params,
         url,
         route: { id: routeId },
-        fetch,
+        fetch: async (input, init) => {
+          const target = input instanceof Request ? input.url : input;
+          deps.add(new URL(target, url).href);
+          return fetch(input, init);
+        },
         parent: async () => merge(base, data),
         depends: (...keys) => {
-          for (const key of keys) deps.add(key);
+          for (const key of keys) deps.add(new URL(key, url).href);
         },
       });
       data.push(result ?? {});
@@ -657,13 +661,23 @@ async function refresh(entry: Entry): Promise<void> {
   entry.view = view;
 }
 
-export async function invalidate(key: string): Promise<void> {
+export async function invalidate(
+  resource: string | URL | ((url: URL) => boolean),
+): Promise<void> {
   preloads.clear();
+  const href =
+    typeof resource === "function"
+      ? null
+      : new SvelteURL(resource, router.top?.url ?? origin).href;
+  const isMatch = (dep: string): boolean =>
+    typeof resource === "function"
+      ? resource(new SvelteURL(dep))
+      : dep === href;
   const work: Array<Promise<void>> = [];
   for (const entry of router.visits()) {
-    if (entry.deps.has(key)) work.push(refresh(entry));
+    if ([...entry.deps].some((dep) => isMatch(dep))) work.push(refresh(entry));
   }
-  if (router.rootDeps.has(key)) work.push(reloadRoot());
+  if ([...router.rootDeps].some((dep) => isMatch(dep))) work.push(reloadRoot());
   await Promise.all(work);
 }
 

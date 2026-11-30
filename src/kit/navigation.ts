@@ -7,8 +7,7 @@ import type {
 } from "./types.ts";
 import {
   hooks,
-  invalidateAll as invalidateEverything,
-  invalidate as invalidateKey,
+  invalidateAll,
   navigate,
   preload,
   preloadedData,
@@ -16,6 +15,8 @@ import {
   router,
 } from "./client.svelte.ts";
 import { Redirect } from "./errors.ts";
+
+export { invalidate, invalidateAll } from "./client.svelte.ts";
 
 function routed(href: string | URL): URL {
   const url = resolveHref(href);
@@ -86,16 +87,8 @@ export function onNavigate(
   register(hooks.onNavigate, callback);
 }
 
-export async function invalidate(depends: string | URL): Promise<void> {
-  return invalidateKey(String(depends));
-}
-
-export async function invalidateAll(): Promise<void> {
-  return invalidateEverything();
-}
-
 export async function refreshAll({
   includeLoadFunctions = true,
 }: { includeLoadFunctions?: boolean } = {}): Promise<void> {
-  if (includeLoadFunctions) await invalidateEverything();
+  if (includeLoadFunctions) await invalidateAll();
 }

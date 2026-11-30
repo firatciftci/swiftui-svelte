@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { flushSync } from "svelte";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Matchers } from "swiftui-svelte/kit/match";
 import { history } from "swiftui-svelte/kit";
 import {
@@ -322,6 +322,48 @@ describe("router", () => {
     await tick();
     const before = text("item");
     await invalidate("app:items");
+    await tick();
+    expect(text("item")).not.toBe(before);
+  });
+
+  it("reruns loads that fetched an invalidated URL", async () => {
+    const fetched: Array<string> = [];
+    vi.stubGlobal("fetch", async (input: string | URL | Request) => {
+      fetched.push(String(input));
+      return new Response("7");
+    });
+    try {
+      await goto("/fetched");
+      await tick();
+      expect(text("fetched")).toBe("Fetched run 1");
+      await invalidate("https://api.example.com/count");
+      await tick();
+      expect(text("fetched")).toBe("Fetched run 1");
+      await invalidate("https://api.example.com/count?page=1");
+      await tick();
+      expect(text("fetched")).toBe("Fetched run 2");
+      await invalidate(new URL("https://api.example.com/count?page=1"));
+      await tick();
+      expect(text("fetched")).toBe("Fetched run 3");
+      await invalidate((url) => url.hostname === "api.example.com");
+      await tick();
+      expect(text("fetched")).toBe("Fetched run 4");
+      await invalidate((url) => url.hostname === "other.example.com");
+      await tick();
+      expect(text("fetched")).toBe("Fetched run 4");
+      expect(fetched).toHaveLength(4);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("matches depends keys in invalidate predicates", async () => {
+    await goto("/items/1");
+    await tick();
+    const before = text("item");
+    await invalidate(
+      (url) => url.protocol === "app:" && url.pathname === "items",
+    );
     await tick();
     expect(text("item")).not.toBe(before);
   });
