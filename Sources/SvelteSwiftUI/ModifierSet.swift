@@ -74,6 +74,7 @@ struct ModifierSet: OptionSet, Hashable {
             ],
             .lifecycle: ["taskid"],
             .gestures: ["dragdistance", "gesture", "tapcount", "longpressduration"],
+            .pointer: ["hovereffect"],
             .keyboard: ["focus", "focusable", "focused", "focusid", "keys", "submitscope"],
             .dragDrop: ["draggable"],
             .gridCell: ["cellanchor", "colspan", "columnalignment"],

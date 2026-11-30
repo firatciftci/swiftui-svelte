@@ -72,6 +72,7 @@ export const modifiers: ReadonlySet<string> = new Set([
   "hidden",
   "hittestable",
   "hovered",
+  "hovereffect",
   "huerotation",
   "idealheight",
   "idealwidth",
@@ -893,6 +894,7 @@ export const modifierValues: Readonly<Record<string, ReadonlyArray<string>>> = {
     "bottomTrailing",
   ],
   rowseparator: ["hidden", "automatic", "visible"],
+  hovereffect: ["automatic", "highlight", "lift"],
   dir: ["ltr", "rtl"],
   sensoryfeedback: [
     "start",

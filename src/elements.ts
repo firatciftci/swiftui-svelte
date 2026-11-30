@@ -1436,6 +1436,8 @@ type Modifiers = {
   submitscope?: boolean;
   /** Runs as the pointer moves over the element: `enter` when it arrives, `move` as it moves, and `exit` when it leaves. `location` is the pointer's `{ x, y }` in points, and it's missing on `exit`. A span inside a `txt` or a `p` also gets its `rect` and `rects` in window coordinates. */
   onhover?: (event: HoverValue) => void;
+  /** The system effect that plays while the pointer is over the element on iPad, or while the user looks at it on Apple Vision Pro: `highlight`, `lift`, or `automatic`. `false` turns off the effect that buttons and other controls show by default. It does nothing on a Mac. */
+  hovereffect?: "automatic" | "highlight" | "lift" | boolean;
   /** Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other. */
   namespace?: boolean;
   /** Matches this element with the element that has the same `matchedid` in the same namespace, so the two animate between their positions when one replaces the other. */

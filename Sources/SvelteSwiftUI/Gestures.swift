@@ -172,6 +172,40 @@ struct GestureHandlers: ViewModifier {
     }
 }
 
+enum PointerStyle: Equatable {
+    case automatic, highlight, lift, disabled
+
+    init?(_ value: JSONValue?) {
+        switch value {
+        case .bool(true), .string("automatic"): self = .automatic
+        case .bool(false): self = .disabled
+        case .string("highlight"): self = .highlight
+        case .string("lift"): self = .lift
+        default: return nil
+        }
+    }
+}
+
+private struct PointerHover: ViewModifier {
+    let style: PointerStyle?
+
+    func body(content: Content) -> some View {
+        #if os(iOS) || os(visionOS)
+            let effect: HoverEffect =
+                switch style {
+                case .highlight: .highlight
+                case .lift: .lift
+                default: .automatic
+                }
+            content
+                .hoverEffect(effect, isEnabled: style != nil && style != .disabled)
+                .hoverEffectDisabled(style == .disabled)
+        #else
+            content
+        #endif
+    }
+}
+
 struct PointerEvents: ViewModifier {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
@@ -179,7 +213,7 @@ struct PointerEvents: ViewModifier {
 
     func body(content: Content) -> some View {
         let id = node.id
-        content.onContinuousHover { phase in
+        content.modifier(PointerHover(style: PointerStyle(node.attributes["hovereffect"]))).onContinuousHover { phase in
             guard node.listens(to: "hover") else { return }
             switch phase {
             case let .active(location):

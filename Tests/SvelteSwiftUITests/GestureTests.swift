@@ -15,4 +15,15 @@ struct GestureTests {
         #expect(enter == ["phase": "enter", "location": ["x": 4.5, "y": 2]])
         #expect(Gestures.hover("exit", nil) == ["phase": "exit"])
     }
+
+    @Test func readsTheHoverEffect() {
+        #expect(PointerStyle(.string("lift")) == .lift)
+        #expect(PointerStyle(.string("highlight")) == .highlight)
+        #expect(PointerStyle(.string("automatic")) == .automatic)
+        #expect(PointerStyle(.bool(true)) == .automatic)
+        #expect(PointerStyle(.bool(false)) == .disabled)
+        #expect(PointerStyle(.string("wobble")) == nil)
+        #expect(PointerStyle(nil) == nil)
+        #expect(ModifierSet.byAttribute["hovereffect"] == .pointer)
+    }
 }

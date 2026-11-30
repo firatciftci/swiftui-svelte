@@ -275,6 +275,7 @@ export const modifierGroups: Array<{
       "onmagnify",
       "onrotate",
       "onhover",
+      "hovereffect",
       "onscrollvisibility",
       "visibilitythreshold",
       "hittestable",

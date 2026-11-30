@@ -127,4 +127,9 @@
       Press or hover
     </txt>
   </btn>
+  <hstack spacing={12}>
+    <btn variant="bordered" hovereffect="lift">Lift</btn>
+    <btn variant="bordered" hovereffect="highlight">Highlight</btn>
+    <btn variant="bordered" hovereffect={false}>No effect</btn>
+  </hstack>
 </vstack>
