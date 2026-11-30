@@ -70,13 +70,14 @@ function hasLoad(file: string | undefined): boolean {
   );
 }
 
-function isSheet(file: string | undefined): boolean {
-  return (
-    file != null &&
-    /export\s+const\s+presentation\s*=\s*["']sheet["']/.test(
+function presentation(file: string): "page" | "sheet" | "fullScreen" {
+  const match =
+    /export\s+const\s+presentation\s*=\s*["'](sheet|fullScreen)["']/.exec(
       readFileSync(file, "utf8"),
-    )
-  );
+    );
+  return match?.[1] === "sheet" || match?.[1] === "fullScreen"
+    ? match[1]
+    : "page";
 }
 
 function firstFile(
@@ -256,7 +257,7 @@ export function routesModule(root: string, source: string): string {
         hasLoad(pageModule)
           ? `      load: ${reference(pageModule ?? "")}.load,`
           : "",
-        `      presentation: ${JSON.stringify(isSheet(page) ? "sheet" : "page")},`,
+        `      presentation: ${JSON.stringify(presentation(page))},`,
         "    },",
         "  },",
       ]

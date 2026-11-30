@@ -21,7 +21,7 @@ Folder names control which URLs match:
 
 When more than one route matches a URL, the app picks the most specific one. Static segments win over matchers, matchers win over `[id]`, `[id]` wins over `[[id]]`, and `[[id]]` wins over `[...path]`. Two routes that match the same URLs stop the build with an error that names both.
 
-To present a page as a sheet, export `presentation` from its module script: `<script module lang="ts">export const presentation = "sheet";</script>`.
+To present a page as a sheet, export `presentation` from its module script: `<script module lang="ts">export const presentation = "sheet";</script>`. Export `"fullScreen"` instead to cover the whole screen, tab bar included. The user can't swipe a full-screen page away, so give it a button that calls `back()`.
 
 ## Load data
 
@@ -111,6 +111,28 @@ export const handleError: HandleClientError = ({ error, status, message }) => {
 };
 ```
 
+## Tabs
+
+Pass `tabs` to `<Router>` to show a tab bar, with one navigation stack for each tab. Each tab names the URL of its first screen, and its `title`, plus an optional SF Symbol in `symbol`, a `badge`, and `role: "search"`:
+
+```svelte
+<Router
+  tabs={[
+    { href: "/", title: "To-dos", symbol: "checklist", badge: remaining },
+    { href: "/library", title: "Library", symbol: "books.vertical" },
+    { href: "/search", title: "Search", role: "search" },
+  ]}
+/>
+```
+
+The router loads the first screen of every tab when the app starts. A navigation picks its tab from the URL:
+
+- A tab's own URL selects the tab and goes back to its first screen.
+- A URL inside a tab's URL, such as `/library/42` for the `/library` tab, selects that tab and pushes the screen onto its stack.
+- Any other URL pushes onto the selected tab's stack.
+
+Switching tabs keeps each tab's stack where the user left it, and the app saves every stack and the selected tab, so they come back at the next launch. Switching tabs runs `afterNavigate` with `type: "link"`. The tabs are read once, when the router starts, but their titles, symbols, and badges can change at any time.
+
 ## Deep links
 
 An opened URL routes to the matching screen. The path after the app's scheme maps to the route: `yourapp://todos/2` opens `/todos/2`. Apps made with `npm create swiftui-svelte` register a scheme that is the Xcode target's name in lowercase, such as `myapp`. To change it, or to register one in an app you set up yourself, edit `CFBundleURLTypes` in the app's Info.plist. To open web links too, such as universal links, list your site's hosts: `<Router hosts={["example.com"]} />` routes `https://example.com/todos/2` to `/todos/2`. The router ignores web URLs from any other host. When a link opens the app, the app shows the root screen with the linked screen on top, so Back returns to the root, and it doesn't restore the screens from the last session. On the simulator in a debug build, launch the app with `-route /todos/2` to open a route at startup, or run `npm run ios -- --route /todos/2`, which passes it for you.
@@ -138,7 +160,7 @@ The screens share a namespace, so elements with the same `matchedid` on two scre
 - Screens are native. Nested layouts render inside each screen, so they remount when the user pushes a page instead of staying mounted across navigations.
 - `$app/paths` exports `base` and `assets`, which are both empty strings, plus `resolve` and `asset`. `resolve("/items/[id]", { id })` fills in the parameters and drops `(group)` segments, as it does in SvelteKit.
 - `page.data` is typed as `Record<string, unknown>` because the data from every level merges into one object.
-- The stack lives in one tab. Each sheet renders a single page inside its own navigation stack.
+- Each tab has its own stack. Each sheet or full-screen page renders a single page inside its own navigation stack.
 - `pushState` and `replaceState` are not available.
 
 The app restores the stack when it launches, so a user who closes the app on a detail screen returns to that screen. Pass `restore={false}` to `<Router>` so that the app starts on the root screen at every launch instead. An app without a `/` route starts with no screen until it navigates to one, and that first screen becomes the root.

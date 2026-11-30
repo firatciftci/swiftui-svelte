@@ -54,7 +54,7 @@ export type Level = {
 type PageDefinition = {
   component: Component<PageProps>;
   load?: PageLoad;
-  presentation: "page" | "sheet";
+  presentation: "page" | "sheet" | "fullScreen";
 };
 
 export type RouteDefinition = {

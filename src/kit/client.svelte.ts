@@ -108,18 +108,25 @@ const emptyView: View = { status: 200, error: null, steps: [], chain: [] };
 
 type Saved = { path: string; state: Data };
 
+type SavedStacks = { tab: number; stacks: Array<Array<Saved>> };
+
 function isData(value: unknown): value is Data {
   return typeof value === "object" && value != null && !Array.isArray(value);
 }
 
-const saved = restorable<Array<Saved>>(
+function isSaved(value: unknown): value is Saved {
+  return isData(value) && typeof value.path === "string" && isData(value.state);
+}
+
+const saved = restorable<SavedStacks>(
   "swiftui-svelte.routes",
-  [],
-  (value): value is Array<Saved> =>
-    Array.isArray(value) &&
-    value.every(
-      (item: unknown) =>
-        isData(item) && typeof item.path === "string" && isData(item.state),
+  { tab: 0, stacks: [] },
+  (value): value is SavedStacks =>
+    isData(value) &&
+    typeof value.tab === "number" &&
+    Array.isArray(value.stacks) &&
+    value.stacks.every(
+      (stack: unknown) => Array.isArray(stack) && stack.every(isSaved),
     ),
 );
 
@@ -161,23 +168,44 @@ const routing = { hosts: (): ReadonlyArray<string> => [] };
 const preloads = new SvelteMap<string, Promise<Entry | Redirect>>();
 
 class Router {
-  stack: Array<Entry> = $state.raw([]);
-  sheet: Entry | null = $state.raw(null);
+  stacks: Array<Array<Entry>> = $state.raw([[]]);
+  tab = $state(0);
+  modal: Entry | null = $state.raw(null);
   rootData: Data = $state.raw({});
   navigating: Navigation | null = $state.raw(null);
   rootDeps = new SvelteSet<string>();
   animation: AnimationOptions = true;
+  tabs: ReadonlyArray<string> = [];
 
   #save(): void {
-    saved.value = this.stack
-      .filter((entry, index) => index > 0 || entry.url.pathname !== "/")
-      .map((entry) => ({
-        path: entry.url.pathname + entry.url.search,
-        state: entry.state,
-      }));
+    saved.value = {
+      tab: this.tab,
+      stacks: this.stacks.map((stack, tab) =>
+        stack
+          .filter(
+            (entry, index) =>
+              index > 0 || entry.url.pathname !== (this.tabs[tab] ?? "/"),
+          )
+          .map((entry) => ({
+            path: entry.url.pathname + entry.url.search,
+            state: entry.state,
+          })),
+      ),
+    };
   }
 
-  async #leave(stack: Array<Entry>, isNative: boolean): Promise<void> {
+  #show(tab: number, stack: Array<Entry>): void {
+    this.modal = null;
+    this.tab = tab;
+    this.stacks = this.stacks.with(tab, stack);
+    this.#save();
+  }
+
+  async #leave(
+    stack: Array<Entry>,
+    isNative: boolean,
+    tab = this.tab,
+  ): Promise<void> {
     if (stack.at(-1) === this.top) return;
     const from = this.target(this.top);
     const to = this.target(stack.at(-1) ?? null);
@@ -185,21 +213,24 @@ class Router {
     counters.serial += 1;
     this.navigating = null;
     const apply = (): void => {
-      this.sheet = null;
-      this.stack = stack;
-      this.#save();
+      this.#show(tab, stack);
     };
     if (isNative || stack === this.stack) apply();
     else withAnimation(apply, this.animation);
     arrive(from, to, "popstate");
   }
 
+  get stack(): Array<Entry> {
+    return this.stacks[this.tab] ?? [];
+  }
+
   get top(): Entry | null {
-    return this.sheet ?? this.stack.at(-1) ?? null;
+    return this.modal ?? this.stack.at(-1) ?? null;
   }
 
   visits(): Array<Entry> {
-    return this.sheet == null ? this.stack : [...this.stack, this.sheet];
+    const entries = this.stacks.flat();
+    return this.modal == null ? entries : [...entries, this.modal];
   }
 
   target(entry: Entry | null): NavigationTarget | null {
@@ -211,36 +242,75 @@ class Router {
     };
   }
 
-  commit(entry: Entry, shouldReplace: boolean): void {
+  destination(url: URL): number {
+    const exact = this.tabs.indexOf(url.pathname);
+    if (exact !== -1) return exact;
+    const within = this.tabs.findIndex(
+      (path) => path !== "/" && url.pathname.startsWith(`${path}/`),
+    );
+    return within === -1 ? this.tab : within;
+  }
+
+  tabRoot(url: URL): Entry | null {
+    const tab = this.tabs.indexOf(url.pathname);
+    return tab === -1 ? null : (this.stacks[tab]?.[0] ?? null);
+  }
+
+  open(tab: number): void {
+    if (this.stacks[tab] == null) return;
+    this.tab = tab;
+    this.#save();
+  }
+
+  reveal(root: Entry): void {
+    const tab = this.stacks.findIndex((stack) => stack[0] === root);
+    if (tab !== -1)
+      withAnimation(() => this.#show(tab, [root]), this.animation);
+  }
+
+  commit(entry: Entry, shouldReplace: boolean, tab: number): void {
     withAnimation(() => {
-      if (entry.route?.page.presentation === "sheet") {
-        this.sheet = entry;
+      const presentation = entry.route?.page.presentation;
+      if (presentation === "sheet" || presentation === "fullScreen") {
+        this.modal = entry;
         return;
       }
-      const last = this.stack.at(-1);
+      const stack = this.stacks[tab] ?? [];
+      const last = stack.at(-1);
       const isReplaces =
         last != null && (shouldReplace || isSameLocation(last.url, entry.url));
-      this.sheet = null;
-      this.stack = isReplaces
-        ? [...this.stack.slice(0, -1), entry]
-        : [...this.stack, entry];
-      this.#save();
+      this.#show(
+        tab,
+        isReplaces ? [...stack.slice(0, -1), entry] : [...stack, entry],
+      );
     }, this.animation);
   }
 
   swap(old: Entry, next: Entry): void {
-    if (this.sheet === old) {
-      this.sheet = next;
+    if (this.modal === old) {
+      this.modal = next;
       return;
     }
-    const index = this.stack.indexOf(old);
-    if (index === -1) return;
-    this.stack = this.stack.with(index, next);
-    this.#save();
+    for (const [tab, stack] of this.stacks.entries()) {
+      const index = stack.indexOf(old);
+      if (index === -1) continue;
+      this.stacks = this.stacks.with(tab, stack.with(index, next));
+      this.#save();
+      return;
+    }
   }
 
-  pop(depth: number): void {
-    void this.#leave(this.stack.slice(0, depth + 1), true);
+  select(tab: number): void {
+    if (tab === this.tab || this.stacks[tab] == null) return;
+    const from = this.target(this.top);
+    counters.serial += 1;
+    this.navigating = null;
+    this.#show(tab, this.stacks[tab]);
+    arrive(from, this.target(this.top), "link");
+  }
+
+  pop(depth: number, tab = this.tab): void {
+    void this.#leave((this.stacks[tab] ?? []).slice(0, depth + 1), true, tab);
   }
 
   dismiss(): void {
@@ -248,7 +318,7 @@ class Router {
   }
 
   back(): void {
-    if (this.sheet != null) {
+    if (this.modal != null) {
       void this.#leave(this.stack, false);
     } else if (this.stack.length > 1) {
       void this.#leave(this.stack.slice(0, -1), false);
@@ -515,11 +585,18 @@ export async function navigate(
     await reloadRoot();
     for (const entry of router.visits()) refreshes.push(refresh(entry));
   }
+  const tab = router.destination(url);
+  const root = router.tabRoot(url);
   const preloaded = preloads.get(url.href);
   preloads.clear();
-  const visited = await (preloaded ?? visit(url, matched));
+  const visited = root ?? (await (preloaded ?? visit(url, matched)));
   if (current !== counters.serial) {
     finish();
+  } else if (visited === root) {
+    router.reveal(root);
+    router.navigating = null;
+    finish();
+    arrive(from, to, type);
   } else if (visited instanceof Redirect) {
     router.navigating = null;
     finish();
@@ -535,7 +612,7 @@ export async function navigate(
     }
   } else {
     visited.state = options.state ?? {};
-    router.commit(visited, options.replaceState ?? false);
+    router.commit(visited, options.replaceState ?? false, tab);
     router.navigating = null;
     finish();
     arrive(from, to, type);
@@ -619,11 +696,16 @@ export function preloadedData(entry: Entry): Data {
 export function start(
   hosts: () => ReadonlyArray<string> = () => [],
   shouldRestore = true,
+  tabs: ReadonlyArray<string> = [],
 ): void {
   if (lifecycle.started) return;
   lifecycle.started = true;
   routing.hosts = hosts;
-  const paths = shouldRestore ? [...saved.value] : [];
+  router.tabs = tabs;
+  router.stacks = tabs.length > 0 ? tabs.map(() => []) : [[]];
+  const restored = shouldRestore
+    ? $state.snapshot(saved.value)
+    : { tab: 0, stacks: [] };
   const canRoute = (url: URL): boolean => {
     const isWeb = url.protocol === "http:" || url.protocol === "https:";
     return !isWeb || hosts().includes(url.host);
@@ -631,13 +713,24 @@ export function start(
   void Promise.resolve(appHooks.init?.())
     .then(async () => reloadRoot())
     .then(async () => {
-      if (resolveRoute(routes, "/", matchers) != null)
-        await navigate(new SvelteURL("/", origin), "enter");
-      const links = await launched;
-      if (links.some((link) => canRoute(link))) return;
-      for (const { path, state } of paths) {
-        await navigate(new SvelteURL(path, origin), "enter", { state });
+      const hasHome = resolveRoute(routes, "/", matchers) != null;
+      const roots = !hasHome || tabs.length > 0 ? tabs : ["/"];
+      for (const path of roots) {
+        await navigate(new SvelteURL(path, origin), "enter");
       }
+      const links = await launched;
+      if (links.some((link) => canRoute(link))) {
+        router.open(0);
+        return;
+      }
+      for (const [tab, stack] of restored.stacks.entries()) {
+        if (router.stacks[tab] == null) continue;
+        router.open(tab);
+        for (const { path, state } of stack) {
+          await navigate(new SvelteURL(path, origin), "enter", { state });
+        }
+      }
+      router.open(restored.tab);
     })
     .then(() => ready.resolve());
   onOpenURL((url) => {

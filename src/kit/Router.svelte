@@ -2,17 +2,26 @@
   import { untrack } from "svelte";
   import { root } from "virtual:swiftui-svelte/routes";
   import type { AnimationOptions } from "../elements.ts";
+  import type { Entry } from "./client.svelte.ts";
   import { router, start } from "./client.svelte.ts";
   import EntryView from "./EntryView.svelte";
 
   const {
     hosts = [],
+    tabs = [],
     transition = "push",
     animation = true,
     restore = true,
     progress = true,
   }: {
     hosts?: Array<string>;
+    tabs?: Array<{
+      href: string;
+      title: string;
+      symbol?: string;
+      badge?: string | number;
+      role?: "search";
+    }>;
     transition?: "push" | "fade";
     animation?: AnimationOptions;
     restore?: boolean;
@@ -26,10 +35,11 @@
   start(
     () => hosts,
     untrack(() => restore),
+    untrack(() => tabs.map((tab) => tab.href)),
   );
 
   const RootLayout = root.layout;
-  const top = $derived(router.stack.at(-1));
+  const modal = $derived(router.modal);
   let isSlow = $state(false);
 
   $effect(() => {
@@ -48,77 +58,108 @@
   {/if}
 {/snippet}
 
-{#snippet sheet()}
-  {#if router.sheet != null}
+{#snippet presented(entry: Entry)}
+  <navstack>
+    <screen
+      title={entry.screen.title}
+      subtitle={entry.screen.subtitle}
+      backbuttonhidden={entry.screen.backButtonHidden}
+    >
+      <EntryView {entry} />
+      {@render spinner()}
+    </screen>
+  </navstack>
+{/snippet}
+
+{#snippet presentations()}
+  {#if modal?.route?.page.presentation === "fullScreen"}
+    <fullscreencover onpresentedchange={() => router.dismiss()}>
+      {@render presented(modal)}
+    </fullscreencover>
+  {:else if modal != null}
     <sheet onpresentedchange={() => router.dismiss()}>
-      <navstack>
-        <screen
-          title={router.sheet.screen.title}
-          subtitle={router.sheet.screen.subtitle}
-          backbuttonhidden={router.sheet.screen.backButtonHidden}
-        >
-          <EntryView entry={router.sheet} />
-          {@render spinner()}
-        </screen>
-      </navstack>
+      {@render presented(modal)}
     </sheet>
   {/if}
 {/snippet}
 
-{#snippet pushed()}
-  <navstack onpop={(depth) => router.pop(depth)}>
-    {#each router.stack as entry (entry.key)}
+{#snippet pushed(stack: Array<Entry>, tab: number)}
+  <navstack onpop={(depth) => router.pop(depth, tab)}>
+    {#each stack as entry (entry.key)}
       <screen
         title={entry.screen.title}
         subtitle={entry.screen.subtitle}
         backbuttonhidden={entry.screen.backButtonHidden}
       >
         <EntryView {entry} />
-        {#if entry === top}
-          {#if router.sheet == null}
+        {#if entry === stack.at(-1) && tab === router.tab}
+          {#if modal == null}
             {@render spinner()}
           {/if}
-          {@render sheet()}
+          {@render presentations()}
         {/if}
       </screen>
     {/each}
   </navstack>
 {/snippet}
 
-{#snippet faded()}
+{#snippet faded(stack: Array<Entry>, tab: number)}
   <zstack maxwidth="infinity" maxheight="infinity" namespace>
-    {#if top != null}
-      {#key top.key}
-        <vstack
-          transition="opacity"
-          {animation}
-          maxwidth="infinity"
-          maxheight="infinity"
-        >
-          <EntryView entry={top} />
-        </vstack>
-      {/key}
+    {#each stack.slice(-1) as top (top.key)}
+      <vstack
+        transition="opacity"
+        {animation}
+        maxwidth="infinity"
+        maxheight="infinity"
+      >
+        <EntryView entry={top} />
+      </vstack>
+    {/each}
+    {#if tab === router.tab}
+      {#if isSlow && modal == null}
+        <progressview padding maxheight="infinity" framealignment="top"
+        ></progressview>
+      {/if}
+      {@render presentations()}
     {/if}
-    {#if isSlow && router.sheet == null}
-      <progressview padding maxheight="infinity" framealignment="top"
-      ></progressview>
-    {/if}
-    {@render sheet()}
   </zstack>
 {/snippet}
 
-{#snippet screens()}
+{#snippet screens(stack: Array<Entry>, tab: number)}
   {#if transition === "fade"}
-    {@render faded()}
+    {@render faded(stack, tab)}
   {:else}
-    {@render pushed()}
+    {@render pushed(stack, tab)}
+  {/if}
+{/snippet}
+
+{#snippet content()}
+  {#if tabs.length > 0}
+    <tabview
+      selection={router.tab}
+      onselectionchange={(value) => router.select(Number(value))}
+    >
+      {#each tabs as tab, index (tab.href)}
+        <tab
+          title={tab.title}
+          symbol={tab.symbol}
+          badge={tab.badge}
+          role={tab.role}
+          value={index}
+        >
+          {@render screens(router.stacks[index] ?? [], index)}
+        </tab>
+      {/each}
+    </tabview>
+  {:else}
+    {@render screens(router.stack, 0)}
   {/if}
 {/snippet}
 
 {#if RootLayout != null}
   <RootLayout data={router.rootData} params={{}}>
-    {@render screens()}
+    {@render content()}
   </RootLayout>
 {:else}
-  {@render screens()}
+  {@render content()}
 {/if}

@@ -341,7 +341,10 @@ describe("router", () => {
           "swiftui-svelte.restorable.swiftui-svelte.routes",
         ) ?? "null",
       ),
-    ).toEqual([{ path: "/items/1", state: { picked: 3 } }]);
+    ).toEqual({
+      tab: 0,
+      stacks: [[{ path: "/items/1", state: { picked: 3 } }]],
+    });
   });
 
   it("reruns the loads of every open screen with goto's invalidateAll", async () => {

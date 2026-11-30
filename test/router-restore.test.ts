@@ -4,10 +4,15 @@ import { findAll, mountComponent, reset } from "./bridge.ts";
 
 localStorage.setItem(
   "swiftui-svelte.restorable.swiftui-svelte.routes",
-  JSON.stringify([
-    { path: "/items/1", state: { picked: 2 } },
-    { path: "/items/3", state: {} },
-  ]),
+  JSON.stringify({
+    tab: 0,
+    stacks: [
+      [
+        { path: "/items/1", state: { picked: 2 } },
+        { path: "/items/3", state: {} },
+      ],
+    ],
+  }),
 );
 const { Router } = await import("swiftui-svelte/kit");
 const { back } = await import("swiftui-svelte/kit/navigation");
