@@ -1,13 +1,21 @@
-<tabview variant="sidebarAdaptable">
-  <tab title="Home" symbol="house">
+<tabview variant="sidebarAdaptable" customizationid="catalog-tabsection">
+  <tab title="Home" symbol="house" value="home" customization="disabled">
     <txt>Home</txt>
   </tab>
   <tabsection title="Collections">
-    <tab title="Favorites" symbol="star">
+    <tab title="Favorites" symbol="star" value="favorites">
       <txt>Favorites</txt>
     </tab>
-    <tab title="Recent" symbol="clock">
+    <tab title="Recent" symbol="clock" value="recent">
       <txt>Recent</txt>
+    </tab>
+    <tab
+      title="Archive"
+      symbol="archivebox"
+      value="archive"
+      defaultvisibility="hidden"
+    >
+      <txt>Archive</txt>
     </tab>
   </tabsection>
 </tabview>

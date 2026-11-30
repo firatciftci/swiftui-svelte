@@ -6,7 +6,7 @@ Every element also takes the [modifiers](#modifiers), unless its entry says it d
 
 Descriptions that end in _iOS-specific_ use iOS names or features, so a host for another platform might not support them.
 
-- [Navigation](#navigation): [`navstack`](#navstack), [`navlink`](#navlink), [`screen`](#screen), [`navsplitview`](#navsplitview), [`tabview`](#tabview), [`tab`](#tab), [`tabsection`](#tabsection)
+- [Navigation](#navigation): [`navstack`](#navstack), [`navlink`](#navlink), [`screen`](#screen), [`navsplitview`](#navsplitview), [`tabview`](#tabview), [`tab`](#tab), [`tabsection`](#tabsection), [`bottomaccessory`](#bottomaccessory), [`sidebarbottombar`](#sidebarbottombar)
 - [Toolbars and search](#toolbars-and-search): [`toolbar`](#toolbar), [`toolbarspacer`](#toolbarspacer), [`searchable`](#searchable)
 - [Presentations](#presentations): [`sheet`](#sheet), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`preview`](#preview), [`dragpreview`](#dragpreview)
 - [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout)
@@ -172,14 +172,15 @@ A `NavigationSplitView`: a sidebar, content, and detail layout that collapses in
 
 A `TabView` that shows the `tab` whose `value` matches `selection`.
 
-| Attribute           | Type                                                          | Description                                                                                                             |
-| ------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `selection`         | `string \| number`                                            | The `value` of the selected tab. Without it, the first tab is selected.                                                 |
-| `onselectionchange` | `(selection: string \| number) => void`                       | Runs when the user switches tabs, with the `value` of the new tab.                                                      |
-| `bind:selection`    | `string \| number`                                            | Keeps your state in sync with `selection`, in both directions.                                                          |
-| `variant`           | `"automatic" \| "page" \| "sidebarAdaptable" \| "tabBarOnly"` | The tab view style: `automatic`, `page`, `sidebarAdaptable`, or `tabBarOnly`.                                           |
-| `indexdisplay`      | `BarVisibility`                                               | Shows page dots below the tabs when `variant` is `page`: `automatic`, `visible`, or `hidden`, or a boolean.             |
-| `minimize`          | `"automatic" \| "never" \| "onScrollDown" \| "onScrollUp"`    | On iOS 26 and later, shrinks the tab bar while the user scrolls: `automatic`, `never`, `onScrollDown`, or `onScrollUp`. |
+| Attribute           | Type                                                          | Description                                                                                                                                                                                            |
+| ------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `selection`         | `string \| number`                                            | The `value` of the selected tab. Without it, the first tab is selected.                                                                                                                                |
+| `onselectionchange` | `(selection: string \| number) => void`                       | Runs when the user switches tabs, with the `value` of the new tab.                                                                                                                                     |
+| `bind:selection`    | `string \| number`                                            | Keeps your state in sync with `selection`, in both directions.                                                                                                                                         |
+| `variant`           | `"automatic" \| "page" \| "sidebarAdaptable" \| "tabBarOnly"` | The tab view style: `automatic`, `page`, `sidebarAdaptable`, or `tabBarOnly`.                                                                                                                          |
+| `indexdisplay`      | `BarVisibility`                                               | Shows page dots below the tabs when `variant` is `page`: `automatic`, `visible`, or `hidden`, or a boolean.                                                                                            |
+| `minimize`          | `"automatic" \| "never" \| "onScrollDown" \| "onScrollUp"`    | On iOS 26 and later, shrinks the tab bar while the user scrolls: `automatic`, `never`, `onScrollDown`, or `onScrollUp`.                                                                                |
+| `customizationid`   | `string`                                                      | Lets the user rearrange and hide tabs on iPad, where the sidebar shows an Edit button, and saves their choices under this ID. Give each tab a `value` so it keeps its place when you change your tabs. |
 
 ```svelte
 <script lang="ts">
@@ -206,13 +207,15 @@ A `TabView` that shows the `tab` whose `value` matches `selection`.
 
 A `Tab` that appears in the nearest `tabview`.
 
-| Attribute | Type               | Description                                                                                                                  |
-| --------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| `title`   | `string`           | The title of the tab.                                                                                                        |
-| `symbol`  | `string`           | The SF Symbol name for the tab's icon. _iOS-specific._                                                                       |
-| `value`   | `string \| number` | The value that `selection` and `onselectionchange` use for this tab. Without it, the tab's position, starting at 0, is used. |
-| `badge`   | `string \| number` | A number or a short label shown on the tab. `0` or an empty string hides it.                                                 |
-| `role`    | `"search"`         | `search` makes this the search tab, which iOS 26 sets apart at the end of the tab bar.                                       |
+| Attribute           | Type                                         | Description                                                                                                                                                                              |
+| ------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`             | `string`                                     | The title of the tab.                                                                                                                                                                    |
+| `symbol`            | `string`                                     | The SF Symbol name for the tab's icon. _iOS-specific._                                                                                                                                   |
+| `value`             | `string \| number`                           | The value that `selection` and `onselectionchange` use for this tab. Without it, the tab's position, starting at 0, is used.                                                             |
+| `badge`             | `string \| number`                           | A number or a short label shown on the tab. `0` or an empty string hides it.                                                                                                             |
+| `role`              | `"search"`                                   | `search` makes this the search tab, which iOS 26 sets apart at the end of the tab bar.                                                                                                   |
+| `defaultvisibility` | `"automatic" \| "visible" \| "hidden"`       | Whether the tab starts in the tab bar. `hidden` shows it only in the sidebar until the user adds it to the tab bar. _iOS-specific._                                                      |
+| `customization`     | `"automatic" \| "reorderable" \| "disabled"` | What the user can change about the tab when the `tabview` has a `customizationid`: `reorderable` lets them move it but not hide it, and `disabled` keeps it where it is. _iOS-specific._ |
 
 ```svelte
 <script lang="ts">
@@ -236,9 +239,84 @@ A `Tab` that appears in the nearest `tabview`.
 
 A `TabSection` that groups `tab` children under a heading.
 
-| Attribute | Type     | Description                                                                             |
-| --------- | -------- | --------------------------------------------------------------------------------------- |
-| `title`   | `string` | The title of the section. On iPad with `sidebarAdaptable`, it's a group in the sidebar. |
+| Attribute       | Type                                         | Description                                                                                                                                                                                  |
+| --------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`         | `string`                                     | The title of the section. On iPad with `sidebarAdaptable`, it's a group in the sidebar.                                                                                                      |
+| `customization` | `"automatic" \| "reorderable" \| "disabled"` | What the user can change about the section when the `tabview` has a `customizationid`: `reorderable` lets them move it but not hide it, and `disabled` keeps it where it is. _iOS-specific._ |
+
+This element doesn't take modifiers.
+
+```svelte
+<tabview variant="sidebarAdaptable" customizationid="catalog-tabsection">
+  <tab title="Home" symbol="house" value="home" customization="disabled">
+    <txt>Home</txt>
+  </tab>
+  <tabsection title="Collections">
+    <tab title="Favorites" symbol="star" value="favorites">
+      <txt>Favorites</txt>
+    </tab>
+    <tab title="Recent" symbol="clock" value="recent">
+      <txt>Recent</txt>
+    </tab>
+    <tab
+      title="Archive"
+      symbol="archivebox"
+      value="archive"
+      defaultvisibility="hidden"
+    >
+      <txt>Archive</txt>
+    </tab>
+  </tabsection>
+</tabview>
+```
+
+### `bottomaccessory`
+
+A `.tabViewBottomAccessory` on iOS 26: a bar above the tab bar, such as a now-playing control, that moves into the tab bar when the tab bar shrinks. Put it inside a `tabview`. Its children are its content, and it shows for as long as it's rendered. _iOS-specific._
+
+| Attribute           | Type                                          | Description                                                                                                                                           |
+| ------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onplacementchange` | `(placement: "expanded" \| "inline") => void` | Runs with `expanded` when the accessory sits above the tab bar and with `inline` when it moves into the shrunken tab bar, so you can show less in it. |
+
+This element doesn't take modifiers.
+
+```svelte
+<script lang="ts">
+  let placement = $state<"expanded" | "inline" | null>(null);
+  const tracks = Array.from({ length: 40 }, (_, index) => `Track ${index + 1}`);
+</script>
+
+<tabview minimize="onScrollDown">
+  <tab title="Library" symbol="music.note.list">
+    <list>
+      {#each tracks as track (track)}
+        <txt>{track}</txt>
+      {/each}
+    </list>
+  </tab>
+  <tab title="Radio" symbol="dot.radiowaves.left.and.right">
+    <txt color="secondary">Nothing on the radio</txt>
+  </tab>
+  <bottomaccessory onplacementchange={(value) => (placement = value)}>
+    <hstack spacing={8}>
+      <sfsymbol name="play.fill" />
+      <txt>Track 1</txt>
+      {#if placement === "expanded"}
+        <txt color="secondary">The Catalog Band</txt>
+      {/if}
+      <txt testid="accessory-placement" font="caption" color="secondary"
+        >{placement ?? "unknown"}</txt
+      >
+    </hstack>
+  </bottomaccessory>
+</tabview>
+```
+
+### `sidebarbottombar`
+
+A `.tabViewSidebarBottomBar`: content pinned to the bottom of a `tabview`'s sidebar on iPad, such as an account button. Its children are its content.
+
+This element has no attributes of its own.
 
 This element doesn't take modifiers.
 
@@ -247,14 +325,12 @@ This element doesn't take modifiers.
   <tab title="Home" symbol="house">
     <txt>Home</txt>
   </tab>
-  <tabsection title="Collections">
-    <tab title="Favorites" symbol="star">
-      <txt>Favorites</txt>
-    </tab>
-    <tab title="Recent" symbol="clock">
-      <txt>Recent</txt>
-    </tab>
-  </tabsection>
+  <tab title="Settings" symbol="gearshape">
+    <txt>Settings</txt>
+  </tab>
+  <sidebarbottombar>
+    <labelview title="Signed in as Sam" symbol="person.crop.circle" />
+  </sidebarbottombar>
 </tabview>
 ```
 

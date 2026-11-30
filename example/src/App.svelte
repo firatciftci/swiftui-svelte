@@ -27,6 +27,7 @@
 <tabview
   bind:selection={tab.value}
   variant="sidebarAdaptable"
+  customizationid="main"
   lang={language.locale}
   dir={language.dir}
 >

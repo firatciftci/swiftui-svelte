@@ -1708,11 +1708,22 @@ export interface NativeElements {
     indexdisplay?: BarVisibility;
     /** On iOS 26 and later, shrinks the tab bar while the user scrolls: `automatic`, `never`, `onScrollDown`, or `onScrollUp`. */
     minimize?: "automatic" | "never" | "onScrollDown" | "onScrollUp";
+    /** Lets the user rearrange and hide tabs on iPad, where the sidebar shows an Edit button, and saves their choices under this ID. Give each tab a `value` so it keeps its place when you change your tabs. */
+    customizationid?: string;
   };
+  /** A `.tabViewBottomAccessory` on iOS 26: a bar above the tab bar, such as a now-playing control, that moves into the tab bar when the tab bar shrinks. Put it inside a `tabview`. Its children are its content, and it shows for as long as it's rendered. @platform ios */
+  bottomaccessory: {
+    /** Runs with `expanded` when the accessory sits above the tab bar and with `inline` when it moves into the shrunken tab bar, so you can show less in it. */
+    onplacementchange?: (placement: "expanded" | "inline") => void;
+  };
+  /** A `.tabViewSidebarBottomBar`: content pinned to the bottom of a `tabview`'s sidebar on iPad, such as an account button. Its children are its content. */
+  sidebarbottombar: Record<string, never>;
   /** A `TabSection` that groups `tab` children under a heading. */
   tabsection: {
     /** The title of the section. On iPad with `sidebarAdaptable`, it's a group in the sidebar. */
     title: string;
+    /** What the user can change about the section when the `tabview` has a `customizationid`: `reorderable` lets them move it but not hide it, and `disabled` keeps it where it is. @platform ios */
+    customization?: "automatic" | "reorderable" | "disabled";
   };
   /** A `Tab` that appears in the nearest `tabview`. */
   tab: Modifiers & {
@@ -1726,6 +1737,10 @@ export interface NativeElements {
     badge?: string | number;
     /** `search` makes this the search tab, which iOS 26 sets apart at the end of the tab bar. */
     role?: "search";
+    /** Whether the tab starts in the tab bar. `hidden` shows it only in the sidebar until the user adds it to the tab bar. @platform ios */
+    defaultvisibility?: "automatic" | "visible" | "hidden";
+    /** What the user can change about the tab when the `tabview` has a `customizationid`: `reorderable` lets them move it but not hide it, and `disabled` keeps it where it is. @platform ios */
+    customization?: "automatic" | "reorderable" | "disabled";
   };
   /** A `.swipeActions` modifier that adds its `btn` children as the swipe actions of the enclosing list row. */
   swipeactions: {

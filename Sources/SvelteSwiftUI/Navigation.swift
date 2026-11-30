@@ -234,26 +234,66 @@ struct Tabs: View {
         }
     }
 
+    private func customizing(tabs content: some View) -> some View {
+        let key = Self.customizationKey(node.attributes["customizationid"])
+        return content.modifier(TabCustomizing(key: key)).id(key)
+    }
+
     private func tabView(_ entries: Array<Node>, _ tabs: Array<Node>, _ selection: Binding<JSONValue>) -> some View {
-        TabView(selection: selection) {
-            if entries.contains(where: { $0.name == "tabsection" }) {
-                ForEach(entries) { entry in
-                    if entry.name == "tabsection" {
-                        TabSection(entry.attributes["title"]?.string ?? "") {
-                            ForEach(entry.renderedChildren.filter { $0.name == "tab" }) { tab in
-                                TabEntry(node: tab, value: Self.value(of: tab, in: tabs))
+        customizing(
+            tabs: TabView(selection: selection) {
+                if entries.contains(where: { $0.name == "tabsection" }) {
+                    ForEach(entries) { entry in
+                        if entry.name == "tabsection" {
+                            TabSection(entry.attributes["title"]?.string ?? "") {
+                                ForEach(entry.renderedChildren.filter { $0.name == "tab" }) { tab in
+                                    TabEntry(node: tab, value: Self.value(of: tab, in: tabs))
+                                }
                             }
+                            .customizationID("section-\(entry.attributes["title"]?.string ?? "")")
+                            #if !os(macOS)
+                                .customizationBehavior(Self.behavior(entry.attributes["customization"]), for: .sidebar, .tabBar)
+                            #endif
+                        } else {
+                            TabEntry(node: entry, value: Self.value(of: entry, in: tabs))
                         }
-                    } else {
-                        TabEntry(node: entry, value: Self.value(of: entry, in: tabs))
                     }
+                } else {
+                    ForEach(tabs) { TabEntry(node: $0, value: Self.value(of: $0, in: tabs)) }
                 }
-            } else {
-                ForEach(tabs) { TabEntry(node: $0, value: Self.value(of: $0, in: tabs)) }
+            }
+        )
+        .modifier(TabBarMinimizing(name: node.attributes["minimize"]?.string))
+        .modifier(BottomAccessory(node: node.attachment("bottomaccessory")))
+        .modifier(SidebarBottomBar(node: node.attachment("sidebarbottombar")))
+    }
+
+    static func customizationKey(_ value: JSONValue?) -> String? {
+        guard let id = value?.string, !id.isEmpty else { return nil }
+        return "SvelteSwiftUI.tabs.\(id)"
+    }
+
+    static func customizationID(of value: JSONValue) -> String {
+        value.string ?? "\(value)"
+    }
+
+    static func visibility(_ value: JSONValue?) -> Visibility {
+        switch value?.string {
+        case "hidden": .hidden
+        case "visible": .visible
+        default: .automatic
+        }
+    }
+
+    #if !os(macOS)
+        static func behavior(_ value: JSONValue?) -> TabCustomizationBehavior {
+            switch value?.string {
+            case "disabled": .disabled
+            case "reorderable": .reorderable
+            default: .automatic
             }
         }
-        .modifier(TabBarMinimizing(name: node.attributes["minimize"]?.string))
-    }
+    #endif
 
     static func tabs(in entries: Array<Node>) -> Array<Node> {
         var tabs: Array<Node> = []
@@ -306,6 +346,82 @@ private struct TabEntry: @MainActor TabContent {
             NodeView(node: node)
         }
         .badge(Tabs.badge(attributes["badge"]))
+        .customizationID(Tabs.customizationID(of: value))
+        .defaultVisibility(Tabs.visibility(attributes["defaultvisibility"]), for: .tabBar)
+        #if !os(macOS)
+            .customizationBehavior(Tabs.behavior(attributes["customization"]), for: .sidebar, .tabBar)
+        #endif
+    }
+}
+
+private struct TabCustomizing: ViewModifier {
+    @AppStorage private var customization: TabViewCustomization
+    private let isStored: Bool
+
+    init(key: String?) {
+        _customization = AppStorage(wrappedValue: TabViewCustomization(), key ?? "SvelteSwiftUI.tabs")
+        isStored = key != nil
+    }
+
+    func body(content: Content) -> some View {
+        content.tabViewCustomization(isStored ? $customization : nil)
+    }
+}
+
+struct BottomAccessory: ViewModifier {
+    let node: Node?
+
+    func body(content: Content) -> some View {
+        #if os(iOS)
+            if #available(iOS 26.1, *) {
+                content.tabViewBottomAccessory(isEnabled: node != nil) {
+                    if let node { AccessoryContent(node: node) }
+                }
+            } else if #available(iOS 26, *), let node {
+                content.tabViewBottomAccessory { AccessoryContent(node: node) }
+            } else {
+                content
+            }
+        #else
+            content
+        #endif
+    }
+
+    #if os(iOS)
+        @available(iOS 26, *)
+        static func name(of placement: TabViewBottomAccessoryPlacement?) -> String? {
+            switch placement {
+            case .expanded: "expanded"
+            case .inline: "inline"
+            default: nil
+            }
+        }
+    #endif
+}
+
+#if os(iOS)
+    @available(iOS 26, *)
+    private struct AccessoryContent: View {
+        let node: Node
+        @Environment(SvelteRuntime.self) private var runtime
+        @Environment(\.tabViewBottomAccessoryPlacement) private var placement
+
+        var body: some View {
+            Children(node: node)
+                .onChange(of: BottomAccessory.name(of: placement), initial: true) { _, name in
+                    if let name { runtime.dispatch(node.id, "placementchange", .string(name)) }
+                }
+        }
+    }
+#endif
+
+private struct SidebarBottomBar: ViewModifier {
+    let node: Node?
+
+    func body(content: Content) -> some View {
+        content.tabViewSidebarBottomBar {
+            if let node { Children(node: node) }
+        }
     }
 }
 

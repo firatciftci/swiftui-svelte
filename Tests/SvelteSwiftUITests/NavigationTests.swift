@@ -64,6 +64,32 @@ struct NavigationTests {
         #expect(Tabs.value(of: third, in: tabs) == .string("search"))
     }
 
+    @Test func readsTabCustomization() {
+        #expect(Tabs.customizationKey(nil) == nil)
+        #expect(Tabs.customizationKey(.string("")) == nil)
+        #expect(Tabs.customizationKey(.string("main")) == "SvelteSwiftUI.tabs.main")
+        #expect(Tabs.customizationID(of: .string("inbox")) == "inbox")
+        #expect(Tabs.customizationID(of: .number(2)) == "2")
+        #expect(Tabs.visibility(.string("hidden")) == .hidden)
+        #expect(Tabs.visibility(.string("visible")) == .visible)
+        #expect(Tabs.visibility(nil) == .automatic)
+        #if !os(macOS)
+            let describe = { (value: JSONValue?) in String(describing: Tabs.behavior(value)) }
+            #expect(describe(.string("disabled")) == String(describing: TabCustomizationBehavior.disabled))
+            #expect(describe(.string("reorderable")) == String(describing: TabCustomizationBehavior.reorderable))
+            #expect(describe(nil) == String(describing: TabCustomizationBehavior.automatic))
+        #endif
+    }
+
+    #if os(iOS)
+        @available(iOS 26, *)
+        @Test func namesBottomAccessoryPlacements() {
+            #expect(BottomAccessory.name(of: .expanded) == "expanded")
+            #expect(BottomAccessory.name(of: .inline) == "inline")
+            #expect(BottomAccessory.name(of: nil) == nil)
+        }
+    #endif
+
     @Test func readsBadges() {
         #expect(Tabs.badge(.number(3)) != nil)
         #expect(Tabs.badge(.string("New")) != nil)

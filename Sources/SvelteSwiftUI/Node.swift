@@ -185,6 +185,7 @@ final class Node: Identifiable {
         "groupbox": ["label"], "picker": ["label"], "labeledcontent": ["label"], "menuview": ["label"],
         "contentunavailableview": ["label"],
         "sectionview": ["header", "footer"],
+        "tabview": ["bottomaccessory", "sidebarbottombar"],
     ]
     static let childOnly = Set(slots.values.joined()).union(["choice", "tabsection"])
 

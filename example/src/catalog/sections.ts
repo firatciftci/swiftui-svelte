@@ -14,6 +14,8 @@ export const sections: Array<{
       "tabview",
       "tab",
       "tabsection",
+      "bottomaccessory",
+      "sidebarbottombar",
     ],
   },
   {
