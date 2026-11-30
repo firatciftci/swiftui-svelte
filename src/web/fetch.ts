@@ -462,11 +462,16 @@ function streamOf(body: BodyState): ByteStream | null {
     : body.source;
 }
 
-async function consume(target: BodyShim): Promise<Uint8Array<ArrayBuffer>> {
+function use(target: BodyShim): BodyState {
   const body = state(target);
   if (target.bodyUsed || streamOf(body)?.locked === true)
     throw new TypeError("Body is unusable: Body has already been read");
   body.used = true;
+  return body;
+}
+
+async function consume(target: BodyShim): Promise<Uint8Array<ArrayBuffer>> {
+  const body = use(target);
   if (body.source == null) return new Uint8Array();
   if (body.source instanceof Uint8Array) return new Uint8Array(body.source);
   return readAll(body.source);
@@ -903,11 +908,13 @@ export class ResponseShim extends BodyShim {
   }
 }
 
+type NativeBodyPull = (deliver: (chunk: Uint8Array | null) => void) => void;
+
 export type NativeFetchBridge = {
   start: (
     id: number,
     request: string,
-    body: Uint8Array<ArrayBuffer> | null,
+    body: Uint8Array<ArrayBuffer> | NativeBodyPull | null,
     onResponse: (meta: string) => void,
     onData: (chunk: Uint8Array) => void,
     onEnd: (
@@ -991,6 +998,15 @@ function decodeURIComponentBytes(text: string): Array<number> {
 
 const fetchIds = { next: 1 };
 
+async function cancelQuietly(
+  reader: ReturnType<ByteStream["getReader"]> | null,
+  reason: unknown,
+): Promise<void> {
+  try {
+    await reader?.cancel(reason);
+  } catch {}
+}
+
 export function createFetch(native: NativeFetchBridge) {
   return async function fetch(
     input: string | URLShim | URL | RequestShim,
@@ -1011,7 +1027,15 @@ export function createFetch(native: NativeFetchBridge) {
         `fetch failed: the ${url.protocol} scheme is not supported`,
       );
     }
-    const body = request.body == null ? null : await request.bytes();
+    const { source } = state(request);
+    let reader: ReturnType<ByteStream["getReader"]> | null = null;
+    let bytes: Uint8Array<ArrayBuffer> | null = null;
+    if (isReadableStream(source)) {
+      use(request);
+      reader = source.getReader();
+    } else if (source != null) {
+      bytes = await request.bytes();
+    }
     signal.throwIfAborted();
     const id = fetchIds.next++;
     const { promise, resolve, reject } = Promise.withResolvers<ResponseShim>();
@@ -1023,6 +1047,7 @@ export function createFetch(native: NativeFetchBridge) {
       native.cancel(id);
       reject(signal.reason);
       controller?.error(signal.reason);
+      void cancelQuietly(reader, signal.reason);
     };
     const isFirstToFinish = (): boolean => {
       if (isFinished) return false;
@@ -1030,6 +1055,26 @@ export function createFetch(native: NativeFetchBridge) {
       signal.removeEventListener("abort", onAbort);
       return true;
     };
+    const fail = (cause: unknown): void => {
+      if (!isFirstToFinish()) return;
+      native.cancel(id);
+      const error = new TypeError("fetch failed", { cause });
+      reject(error);
+      controller?.error(error);
+    };
+    const read = async (
+      deliver: (chunk: Uint8Array | null) => void,
+    ): Promise<void> => {
+      try {
+        const chunk = await reader?.read();
+        if (chunk == null || chunk.done) deliver(null);
+        else if (chunk.value instanceof Uint8Array) deliver(chunk.value);
+        else throw new TypeError("A request body chunk must be a Uint8Array");
+      } catch (error) {
+        fail(error);
+      }
+    };
+    const pull: NativeBodyPull = (deliver) => void read(deliver);
     signal.addEventListener("abort", onAbort, { once: true });
     native.start(
       id,
@@ -1042,7 +1087,7 @@ export function createFetch(native: NativeFetchBridge) {
         cache: request.cache,
         timeout: timeouts.get(request),
       }),
-      body,
+      reader == null ? bytes : pull,
       (json) => {
         if (isFinished) return;
         const meta = JSON.parse(json) as NativeResponseMeta;

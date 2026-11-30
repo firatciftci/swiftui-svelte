@@ -84,7 +84,10 @@ declare var __svelteAppEvent: (type: string, payload: unknown) => void;
 declare function __nativeFetch(
   id: number,
   request: string,
-  body: Uint8Array<ArrayBuffer> | null,
+  body:
+    | Uint8Array<ArrayBuffer>
+    | ((deliver: (chunk: Uint8Array | null) => void) => void)
+    | null,
   onResponse: (meta: string) => void,
   onData: (chunk: Uint8Array) => void,
   onEnd: (

@@ -560,7 +560,7 @@ The bundle provides web-compatible globals and implements them with the host cal
 Fetch uses one call and a cancel call:
 
 ```text
-__nativeFetch(id, requestJSON, body | null, onResponse, onData, onEnd)
+__nativeFetch(id, requestJSON, body | pull | null, onResponse, onData, onEnd)
 __nativeFetchCancel(id)
 ```
 
@@ -576,7 +576,7 @@ __nativeFetchCancel(id)
 
 The app's origin is the origin of the bundle's source URL when the host loads the bundle over `http` or `https`, such as from a dev server or a remote bundle. A bundle that the host loads from a file has no origin, and then `"same-origin"` never matches, so only `"include"` sends cookies. Two origins match when their schemes, hosts, and ports are equal, with the default port for the scheme when the URL has none.
 
-`body` is the full request body as bytes, or `null`. The bundle buffers streamed bodies before the call, so the host never receives a stream.
+`body` is the request body as bytes, `null`, or a function `pull(deliver)` for a streamed body. The host calls `pull` each time it can take more of the body, and it doesn't call `pull` again until the bundle has called `deliver`. The bundle calls `deliver(bytes)` with the next chunk as a `Uint8Array`, or `deliver(null)` at the end of the body. If the stream fails, the bundle cancels the request with `__nativeFetchCancel`. A host that follows a redirect must fail the request instead when the redirect would resend a streamed body.
 
 The host calls the callbacks in this order:
 
@@ -594,7 +594,7 @@ Fetch has no backpressure. A host that cannot keep up with `onData` must buffer 
 
 ### 8.2 Streams and blobs
 
-Response bodies are byte streams fed by `onData`. Request bodies are read to completion in the bundle before the call. Blobs and files live only in the bundle, and the host never receives a blob handle. Bytes cross the boundary only in `__nativeFetch` and the WebSocket send call.
+Response bodies are byte streams fed by `onData`, and streamed request bodies are pulled by the host through `pull`. Blobs and files live only in the bundle, and the host never receives a blob handle. Bytes cross the boundary only in `__nativeFetch` and the WebSocket send call.
 
 ### 8.3 WebSocket
 

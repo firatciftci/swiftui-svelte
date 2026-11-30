@@ -71,7 +71,10 @@ for (const reader of [ReadableStreamDefaultReader, ReadableStreamBYOBReader]) {
 
 export type ByteStream = {
   readonly locked: boolean;
-  getReader: () => { read: () => Promise<{ done: boolean; value?: unknown }> };
+  getReader: () => {
+    read: () => Promise<{ done: boolean; value?: unknown }>;
+    cancel: (reason?: unknown) => Promise<void>;
+  };
   tee: () => [ByteStream, ByteStream];
 };
 

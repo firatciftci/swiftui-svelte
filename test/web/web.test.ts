@@ -93,10 +93,25 @@ const fetchBridge: NativeFetchBridge = {
         const response = await fetch(request.url, {
           method: request.method,
           headers,
-          body: body == null ? undefined : Buffer.from(body),
+          body:
+            typeof body === "function"
+              ? new ReadableStream<Uint8Array>({
+                  pull: async (stream) =>
+                    new Promise<void>((resolve) => {
+                      body((chunk) => {
+                        if (chunk == null) stream.close();
+                        else stream.enqueue(chunk);
+                        resolve();
+                      });
+                    }),
+                })
+              : body == null
+                ? undefined
+                : Buffer.from(body),
+          duplex: "half",
           redirect: request.redirect,
           signal: controller.signal,
-        });
+        } as RequestInit);
         if (
           request.redirect === "manual" &&
           response.status >= 300 &&

@@ -81,7 +81,7 @@ const nodeFetch = createFetch({
       const response = await fetch(request.url, {
         method: request.method,
         headers: request.headers,
-        body: body == null ? undefined : Buffer.from(body),
+        body: body instanceof Uint8Array ? Buffer.from(body) : undefined,
         redirect: request.redirect,
       });
       onResponse(

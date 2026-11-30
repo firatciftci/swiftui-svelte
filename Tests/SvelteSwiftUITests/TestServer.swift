@@ -72,6 +72,17 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
     private var message = Data()
     private var messageOpcode: UInt8 = 0
     private var isClosing = false
+    private var upload: Upload?
+
+    private struct Upload {
+        let method: String
+        let target: String
+        let headers: [String: String]
+        let keepsBody: Bool
+        var body = Data()
+        var hash = SHA256()
+        var count = 0
+    }
 
     init(
         connection: NWConnection, queue: DispatchQueue, files: @escaping (String) -> String?,
@@ -101,7 +112,7 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
     private func receive() {
         connection.receive(minimumIncompleteLength: 1, maximumLength: 1 << 20) { [self] data, _, isComplete, error in
             if let data { buffer.append(data) }
-            if isWebSocket { readFrames() } else { readRequest() }
+            if isWebSocket { readFrames() } else if upload != nil { readChunks() } else { readRequest() }
             if isComplete || error != nil {
                 if isWebSocket { onSocket(-1) }
                 connection.cancel()
@@ -125,18 +136,51 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
             let value = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
             headers[name] = headers[name].map { "\($0), \(value)" } ?? value
         }
+        let isConditional = headers["if-none-match"] != nil || headers["if-modified-since"] != nil
+        let path = String(requestLine[1].split(separator: "?", maxSplits: 1)[0])
+        if headers["transfer-encoding"]?.lowercased().contains("chunked") == true {
+            buffer = Data(buffer[end.upperBound...])
+            upload = Upload(
+                method: String(requestLine[0]), target: String(requestLine[1]), headers: headers, keepsBody: path != "/upload")
+            onRequest("\(requestLine[0]) \(path)")
+            readChunks()
+            return
+        }
         let length = Int(headers["content-length"] ?? "0") ?? 0
         guard buffer.distance(from: end.upperBound, to: buffer.endIndex) >= length else { return }
         let bodyStart = end.upperBound
         let body = Data(buffer[bodyStart..<buffer.index(bodyStart, offsetBy: length)])
         buffer = Data(buffer[buffer.index(bodyStart, offsetBy: length)...])
-        let isConditional = headers["if-none-match"] != nil || headers["if-modified-since"] != nil
-        let path = String(requestLine[1].split(separator: "?", maxSplits: 1)[0])
         onRequest("\(requestLine[0]) \(path)\(isConditional ? " conditional" : "")")
         route(method: String(requestLine[0]), target: String(requestLine[1]), headers: headers, body: body)
     }
 
-    private func route(method: String, target: String, headers: [String: String], body: Data) {
+    private func readChunks() {
+        while var current = upload {
+            guard let lineEnd = buffer.range(of: Data("\r\n".utf8)) else { return }
+            let line = String(bytes: buffer[buffer.startIndex..<lineEnd.lowerBound], encoding: .utf8) ?? ""
+            let size = Int(line.split(separator: ";", maxSplits: 1).first ?? "", radix: 16) ?? 0
+            guard buffer.distance(from: lineEnd.upperBound, to: buffer.endIndex) >= size + 2 else { return }
+            let chunkEnd = buffer.index(lineEnd.upperBound, offsetBy: size)
+            let chunk = buffer[lineEnd.upperBound..<chunkEnd]
+            current.hash.update(data: chunk)
+            current.count += size
+            if current.keepsBody { current.body.append(chunk) }
+            buffer = Data(buffer[buffer.index(chunkEnd, offsetBy: 2)...])
+            upload = size == 0 ? nil : current
+            if size == 0 {
+                let digest = current.hash.finalize().map { String(format: "%02x", $0) }.joined()
+                route(
+                    method: current.method, target: current.target, headers: current.headers, body: current.body,
+                    upload: (current.count, digest))
+            }
+        }
+    }
+
+    private func route(
+        method: String, target: String, headers: [String: String], body: Data,
+        upload: (bytes: Int, sha256: String)? = nil
+    ) {
         let components = URLComponents(string: "http://localhost\(target)")
         let path = components?.path ?? "/"
         let query = Dictionary(
@@ -159,7 +203,11 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
         case "/cookie":
             respond(200, ["set-cookie": "swiftui_test=kept; Path=/"], Data("ok".utf8))
         case "/redirect":
-            respond(302, ["location": query["to"] ?? "/"], Data())
+            respond(Int(query["status"] ?? "") ?? 302, ["location": query["to"] ?? "/"], Data())
+        case "/upload":
+            let digest = upload ?? (body.count, SHA256.hash(data: body).map { String(format: "%02x", $0) }.joined())
+            let json = #"{"bytes":\#(digest.bytes),"sha256":"\#(digest.sha256)","chunked":\#(upload != nil)}"#
+            respond(200, ["content-type": "application/json"], Data(json.utf8))
         case "/headers":
             respond(200, ["x-one": "1", "x-two": "two"], Data("ok".utf8))
         case "/stream":

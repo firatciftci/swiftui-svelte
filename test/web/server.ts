@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AddressInfo, Socket } from "node:net";
 import type * as WS from "ws";
 import { Buffer } from "node:buffer";
+import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 
@@ -69,8 +70,22 @@ async function handle(
     }
     case "/redirect": {
       response
-        .writeHead(302, { location: url.searchParams.get("to") ?? "/" })
+        .writeHead(Number(url.searchParams.get("status") ?? 302), {
+          location: url.searchParams.get("to") ?? "/",
+        })
         .end();
+      break;
+    }
+    case "/upload": {
+      response
+        .writeHead(200, { "content-type": "application/json" })
+        .end(
+          JSON.stringify({
+            bytes: body.byteLength,
+            sha256: createHash("sha256").update(body).digest("hex"),
+            chunked: request.headers["transfer-encoding"] === "chunked",
+          }),
+        );
       break;
     }
     case "/headers": {

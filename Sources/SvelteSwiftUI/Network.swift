@@ -36,6 +36,7 @@ nonisolated final class NetworkClient {
     private var session: URLSession?
     private var fetches: [Int: Fetch] = [:]
     private var fetchTasks: [Int: URLSessionTask] = [:]
+    private var bodies: [Int: BodyStream] = [:]
     private var sockets: [Int: Socket] = [:]
     private var socketIDs: [Int: Int] = [:]
     var origin: String?
@@ -56,6 +57,8 @@ nonisolated final class NetworkClient {
         session = nil
         fetches = [:]
         fetchTasks = [:]
+        for body in bodies.values { body.close() }
+        bodies = [:]
         sockets = [:]
         socketIDs = [:]
     }
@@ -75,7 +78,13 @@ nonisolated final class NetworkClient {
             return
         }
         var urlRequest = Self.urlRequest(request, to: url, from: origin)
-        urlRequest.httpBody = body.bytes
+        if body.isObject, !body.isTypedArray {
+            let stream = BodyStream(pull: body)
+            bodies[id] = stream
+            urlRequest.httpBodyStream = stream.input
+        } else {
+            urlRequest.httpBody = body.bytes
+        }
         let task = currentSession.dataTask(with: urlRequest)
         fetches[task.taskIdentifier] = Fetch(
             id: id, onResponse: callbacks.onResponse, onData: callbacks.onData, onEnd: onEnd, redirect: request.redirect,
@@ -136,6 +145,7 @@ nonisolated final class NetworkClient {
     }
 
     func cancelFetch(id: Int) {
+        bodies.removeValue(forKey: id)?.close()
         guard let task = fetchTasks.removeValue(forKey: id) else { return }
         fetches[task.taskIdentifier] = nil
         task.cancel()
@@ -245,15 +255,19 @@ nonisolated final class NetworkClient {
 
     func redirect(task: URLSessionTask, to request: URLRequest) -> URLRequest? {
         guard var fetch = fetches[task.taskIdentifier] else { return request }
+        let resendsStream = request.httpBodyStream != nil && bodies[fetch.id] != nil
         switch fetch.redirect {
         case "manual":
             fetch.isOpaqueRedirect = true
             fetches[task.taskIdentifier] = fetch
             return nil
-        case "error":
+        case "error",
+            _ where resendsStream:
             fetches[task.taskIdentifier] = nil
             fetchTasks[fetch.id] = nil
-            fetch.onEnd.call(withArguments: [["message": "unexpected redirect"]])
+            bodies.removeValue(forKey: fetch.id)?.close()
+            let message = resendsStream ? "a streamed request body can't be sent again after a redirect" : "unexpected redirect"
+            fetch.onEnd.call(withArguments: [["message": message]])
             task.cancel()
             return nil
         default:
@@ -268,6 +282,7 @@ nonisolated final class NetworkClient {
     func didComplete(task: URLSessionTask, error: (any Error)?) {
         if let fetch = fetches.removeValue(forKey: task.taskIdentifier) {
             fetchTasks[fetch.id] = nil
+            bodies.removeValue(forKey: fetch.id)?.close()
             fetch.onEnd.call(withArguments: [error.map { Self.failure($0).object } ?? NSNull()])
             return
         }
@@ -329,6 +344,12 @@ nonisolated private final class SessionEvents: NSObject, URLSessionDataDelegate,
         engine.async { completionHandler($0.network.redirect(task: task, to: request)) }
     }
 
+    func urlSession(
+        _: URLSession, task _: URLSessionTask, needNewBodyStream completionHandler: @escaping @Sendable (InputStream?) -> Void
+    ) {
+        completionHandler(nil)
+    }
+
     func urlSession(_: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
         engine?.async { $0.network.didComplete(task: task, error: error) }
     }
@@ -356,5 +377,72 @@ nonisolated private struct ResponseMeta: Encodable {
 
     var json: String {
         (try? BridgeJSON.encoder().encode(self)).flatMap { String(bytes: $0, encoding: .utf8) } ?? "{}"
+    }
+}
+
+nonisolated private final class BodyStream: NSObject, StreamDelegate {
+    let input: InputStream
+    private let output: OutputStream
+    private let pull: JSValue
+    private var pending = Data()
+    private var isWaiting = false
+    private var isEnded = false
+    private var isClosed = false
+
+    init(pull: JSValue) {
+        var input: InputStream?
+        var output: OutputStream?
+        Stream.getBoundStreams(withBufferSize: 1 << 16, inputStream: &input, outputStream: &output)
+        self.input = input ?? InputStream(data: Data())
+        self.output = output ?? OutputStream(toMemory: ())
+        self.pull = pull
+        super.init()
+        self.output.delegate = self
+        self.output.schedule(in: .current, forMode: .default)
+        self.output.open()
+    }
+
+    func stream(_: Stream, handle event: Stream.Event) {
+        if event.contains(.errorOccurred) || event.contains(.endEncountered) {
+            close()
+        } else if event.contains(.hasSpaceAvailable) {
+            flush()
+        }
+    }
+
+    private func flush() {
+        while !pending.isEmpty, output.hasSpaceAvailable {
+            let written = pending.withUnsafeBytes { buffer in
+                buffer.baseAddress.map { output.write($0.assumingMemoryBound(to: UInt8.self), maxLength: buffer.count) } ?? 0
+            }
+            guard written > 0 else {
+                if written < 0 { close() }
+                return
+            }
+            pending = pending.dropFirst(written)
+        }
+        guard pending.isEmpty, !isClosed, !isWaiting else { return }
+        if isEnded {
+            close()
+        } else {
+            isWaiting = true
+            let deliver: @convention(block) (JSValue) -> Void = { [weak self] chunk in self?.receive(chunk) }
+            pull.call(withArguments: [deliver])
+        }
+    }
+
+    private func receive(_ chunk: JSValue) {
+        guard isWaiting, !isClosed else { return }
+        isWaiting = false
+        if let bytes = chunk.bytes { pending = bytes } else { isEnded = true }
+        flush()
+    }
+
+    func close() {
+        guard !isClosed else { return }
+        isClosed = true
+        output.delegate = nil
+        output.close()
+        output.remove(from: .current, forMode: .default)
     }
 }

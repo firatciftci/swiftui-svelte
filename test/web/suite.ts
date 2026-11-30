@@ -1849,6 +1849,125 @@ test("fetch bodies pipe through TextDecoderStream line by line", async (web, ser
   equal(((await echo.json()) as { body: string }).body, "streamed upload");
 });
 
+async function sha256Hex(
+  web: Web,
+  bytes: Uint8Array<ArrayBuffer>,
+): Promise<string> {
+  const digest = new Uint8Array(
+    await web.crypto.subtle.digest("SHA-256", bytes),
+  );
+  return [...digest].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+test("fetch streams a ReadableStream request body as it reads it", async (web, server) => {
+  const encoder = new web.TextEncoder();
+  const chunks = [
+    encoder.encode("first "),
+    new Uint8Array(200_000).fill(7),
+    encoder.encode("last"),
+  ];
+  let length = 0;
+  for (const chunk of chunks) length += chunk.byteLength;
+  const whole = new Uint8Array(length);
+  let offset = 0;
+  for (const chunk of chunks) {
+    whole.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  let pulls = 0;
+  const body = new web.ReadableStream<Uint8Array>({
+    pull(controller) {
+      const chunk = chunks[pulls++];
+      if (chunk == null) controller.close();
+      else controller.enqueue(chunk);
+    },
+  });
+  const response = await web.fetch(`${server.http}/upload`, {
+    method: "POST",
+    body,
+    duplex: "half",
+  } as RequestInit);
+  const result = (await response.json()) as {
+    bytes: number;
+    sha256: string;
+    chunked: boolean;
+  };
+  equal(result.chunked, true);
+  equal(result.bytes, length);
+  equal(result.sha256, await sha256Hex(web, whole));
+});
+
+test("fetch fails a streamed request body that errors or meets a 307", async (web, server) => {
+  const broken = new web.ReadableStream<Uint8Array>({
+    pull(controller) {
+      controller.error(new Error("broken"));
+    },
+  });
+  await rejects(
+    web.fetch(`${server.http}/upload`, {
+      method: "POST",
+      body: broken,
+      duplex: "half",
+    } as RequestInit),
+    "TypeError",
+  );
+  const replayed = new web.ReadableStream<Uint8Array>({
+    pull(controller) {
+      controller.enqueue(new Uint8Array([1, 2, 3]));
+      controller.close();
+    },
+  });
+  await rejects(
+    web.fetch(`${server.http}/redirect?status=307&to=/upload`, {
+      method: "POST",
+      body: replayed,
+      duplex: "half",
+    } as RequestInit),
+    "TypeError",
+  );
+  const switched = await web.fetch(
+    `${server.http}/redirect?status=303&to=/json`,
+    {
+      method: "POST",
+      body: new web.ReadableStream<Uint8Array>({
+        pull(controller) {
+          controller.enqueue(new Uint8Array([1, 2, 3]));
+          controller.close();
+        },
+      }),
+      duplex: "half",
+    } as RequestInit,
+  );
+  equal(switched.status, 200);
+});
+
+hostTest(
+  "aborting a fetch cancels its request body stream",
+  async (web, server) => {
+    let reason: unknown = null;
+    const waiting = new web.ReadableStream<Uint8Array>({
+      async pull() {
+        await new Promise(() => {});
+      },
+      cancel(cause) {
+        reason = cause;
+      },
+    });
+    const controller = new web.AbortController();
+    const pending = web.fetch(`${server.http}/upload`, {
+      method: "POST",
+      body: waiting,
+      duplex: "half",
+      signal: controller.signal,
+    } as RequestInit);
+    await delay(50);
+    controller.abort();
+    await rejects(pending, "AbortError");
+    await delay(10);
+    ok(reason != null, "aborting cancels the body stream");
+  },
+);
+
 export async function runCases(
   web: Web,
   server: Server,

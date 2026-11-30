@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import JavaScriptCore
 import Synchronization
@@ -39,6 +40,48 @@ struct WebAPITests {
         #expect(outcomes.count >= 45)
         let failures = outcomes.compactMap { outcome in outcome.error.map { "\(outcome.name): \($0)" } }
         #expect(failures.isEmpty, "\(failures.joined(separator: "\n"))")
+    }
+
+    @Test func streamsLargeRequestBodiesWithoutHoldingThemInMemory() async throws {
+        let server = try TestServer()
+        let port = try await server.start()
+        defer { server.stop() }
+        let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
+        let runtime = SvelteRuntime(source: url)
+        runtime.start()
+        let report = Mutex<String?>(nil)
+        let callback: @convention(block) @Sendable (String) -> Void = { json in report.withLock { $0 = json } }
+        let chunks = 4096
+        let script = """
+            (() => {
+              let sent = 0;
+              const body = new ReadableStream({
+                pull(controller) {
+                  if (sent === \(chunks)) controller.close();
+                  else controller.enqueue(new Uint8Array(65536).fill(sent++ % 256));
+                },
+              });
+              fetch("http://127.0.0.1:\(port)/upload", { method: "POST", body, duplex: "half" })
+                .then((response) => response.text())
+                .then(__nativeReport, (error) => __nativeReport(String(error)));
+            })()
+            """
+        let before = footprint()
+        runtime.evaluate { context in
+            context.globalObject.setValue(callback, forProperty: "__nativeReport")
+            context.evaluateScript(script)
+        }
+        var peak = before
+        let deadline = ContinuousClock.now + .seconds(60)
+        while report.withLock({ $0 }) == nil, ContinuousClock.now < deadline {
+            peak = max(peak, footprint())
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        var hash = SHA256()
+        for index in 0..<chunks { hash.update(data: Data(repeating: UInt8(index % 256), count: 65536)) }
+        let digest = hash.finalize().map { String(format: "%02x", $0) }.joined()
+        #expect(report.withLock { $0 } == #"{"bytes":\#(chunks * 65536),"sha256":"\#(digest)","chunked":true}"#)
+        #expect(peak - before < 48, "The upload grew the footprint by \(peak - before) MB")
     }
 
     @Test func exposesTheNativeCryptoAndProtocolGlobalsWithTheirErrors() throws {
