@@ -1,5 +1,5 @@
 import type { SvelteHTMLElements } from "svelte/elements";
-import type { HostEnvironment } from "./web/environment.ts";
+import type { HostEnvironment, ReservedRegion } from "./web/environment.ts";
 
 export type { SvelteHTMLElements } from "svelte/elements";
 
@@ -1346,6 +1346,8 @@ type Modifiers = {
   movedisabled?: boolean;
   /** Runs with the element's `{ width, height }` in points when it first appears and whenever its size changes. */
   onresize?: (size: Size) => void;
+  /** Called with the reserved regions that overlap the element, such as an iPhone Duo's fold or the Dynamic Island, when the element first appears and whenever they change. Frames are in the element's coordinates, and inactive regions come with `active: false`. Before iOS 27.1 the list is always empty. */
+  onreservedregionschange?: (regions: Array<ReservedRegion>) => void;
   /** Runs when the element is tapped, with the tap's `{ x, y }` position in the element's coordinates. A span inside a `txt` or a `p` also gets its `rect` and `rects` in window coordinates, so a popover or a highlight can sit next to it. */
   ontap?: (tap: TapValue) => void;
   /** The number of taps that trigger `ontap`. Defaults to 1, so 2 means a double tap. */

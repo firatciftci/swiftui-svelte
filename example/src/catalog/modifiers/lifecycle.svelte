@@ -1,9 +1,23 @@
 <script lang="ts">
+  import type { ReservedRegion } from "swiftui-svelte";
+  import { env } from "swiftui-svelte/env";
+
   const rows = Array.from({ length: 40 }, (_, index) => index + 1);
   let width = $state(0);
   let city = $state<string | number>("Paris");
   let status = $state("");
   let visible = $state(0);
+  let regions = $state<Array<ReservedRegion>>();
+
+  function describe(found: ReadonlyArray<ReservedRegion>): string {
+    if (found.length === 0) return "none";
+    return found
+      .map(
+        (region) =>
+          `${region.kind}${region.active ? "" : " (inactive)"} at ${Math.round(region.x)}, ${Math.round(region.y)}, ${Math.round(region.width)}×${Math.round(region.height)}`,
+      )
+      .join("; ");
+  }
 
   async function load(signal: AbortSignal) {
     status = "Loading…";
@@ -16,6 +30,7 @@
   spacing={16}
   padding
   onresize={(size) => (width = Math.round(size.width))}
+  onreservedregionschange={(found) => (regions = found)}
 >
   <txt>This stack is {width} points wide.</txt>
   <picker value={city} variant="segmented" onchange={(value) => (city = value)}>
@@ -33,4 +48,12 @@
     </lazyvstack>
   </scrollview>
   <txt color="secondary">{visible} rows on screen</txt>
+  <txt testid="root-regions"
+    >Screen, {Math.round(env.viewportWidth)}×{Math.round(env.viewportHeight)}: {describe(
+      env.reservedRegions,
+    )}</txt
+  >
+  <txt testid="stack-regions"
+    >This stack: {regions == null ? "waiting" : describe(regions)}</txt
+  >
 </vstack>

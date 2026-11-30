@@ -73,6 +73,7 @@ struct EnvironmentSnapshot: Equatable {
     var scenePhase = ScenePhase.active
     var safeAreaInsets = EdgeInsets()
     var keyboardHeight = 0.0
+    var reservedRegions: Array<ReservedArea> = []
     var viewportWidth: CGFloat = 0
     var viewportHeight: CGFloat = 0
     var pixelRatio: CGFloat = 1
@@ -112,6 +113,7 @@ struct EnvironmentSnapshot: Equatable {
                 "trailing": .number(Self.points(safeAreaInsets.trailing)),
             ],
             "keyboardHeight": .number(Self.points(keyboardHeight)),
+            "reservedRegions": ReservedArea.json(reservedRegions),
             "viewportWidth": .number(Self.points(viewportWidth)),
             "viewportHeight": .number(Self.points(viewportHeight)),
             "pixelRatio": JSONValue(pixelRatio),

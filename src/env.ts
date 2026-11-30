@@ -24,7 +24,10 @@ function read<K extends Key>(key: K): HostEnvironment[K] {
   return environment[key];
 }
 
-export type { HostEnvironment as Environment } from "./web/environment.ts";
+export type {
+  HostEnvironment as Environment,
+  ReservedRegion,
+} from "./web/environment.ts";
 
 export const env: Readonly<HostEnvironment> = {
   get colorScheme() {
@@ -92,6 +95,9 @@ export const env: Readonly<HostEnvironment> = {
   },
   get keyboardHeight() {
     return read("keyboardHeight");
+  },
+  get reservedRegions() {
+    return read("reservedRegions");
   },
   get viewportWidth() {
     return read("viewportWidth");

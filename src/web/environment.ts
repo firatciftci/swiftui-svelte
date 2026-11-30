@@ -2,6 +2,29 @@ import { EventShim, EventTargetShim } from "./events.ts";
 
 type SizeClass = "compact" | "regular";
 
+/** An area of the screen that the device reserves: the fold of an iPhone Duo (`division`), or a camera, the Dynamic Island, or window controls that cover content (`occlusion`). */
+export type ReservedRegion = Readonly<{
+  /** `division` where the screen folds, or `occlusion` where hardware or system controls cover content. */
+  kind: "division" | "occlusion";
+  /** Whether the region is in effect right now, like the fold of an open iPhone Duo or a camera that's in use. */
+  active: boolean;
+  /** The horizontal position of the region's leading edge, in points. */
+  x: number;
+  /** The vertical position of the region's top edge, in points. */
+  y: number;
+  /** The region's width in points. */
+  width: number;
+  /** The region's height in points. */
+  height: number;
+  /** The space the system asks you to keep clear around the region, in points, as `{ top, leading, bottom, trailing }`. */
+  margins: Readonly<{
+    top: number;
+    leading: number;
+    bottom: number;
+    trailing: number;
+  }>;
+}>;
+
 export type HostEnvironment = {
   colorScheme: "light" | "dark";
   systemColorScheme: "light" | "dark";
@@ -48,6 +71,8 @@ export type HostEnvironment = {
     trailing: number;
   }>;
   keyboardHeight: number;
+  /** The reserved regions that overlap the root view, such as an iPhone Duo's fold or the Dynamic Island, with frames in points from the view's top leading corner. Empty before iOS 27.1. @platform ios */
+  reservedRegions: ReadonlyArray<ReservedRegion>;
   viewportWidth: number;
   viewportHeight: number;
   pixelRatio: number;
@@ -82,6 +107,7 @@ export const environment: HostEnvironment = {
   scenePhase: "active",
   safeAreaInsets: { top: 0, leading: 0, bottom: 0, trailing: 0 },
   keyboardHeight: 0,
+  reservedRegions: [],
   viewportWidth: 0,
   viewportHeight: 0,
   pixelRatio: 1,

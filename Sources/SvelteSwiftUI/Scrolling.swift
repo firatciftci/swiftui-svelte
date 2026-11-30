@@ -144,12 +144,21 @@ struct Resizing: ViewModifier {
     func body(content: Content) -> some View {
         let id = node.id
         let isMeasured = node.listens(to: "resize") || node.attributes["container"] != nil
+        let watchesRegions = node.listens(to: "reservedregionschange")
         content.onGeometryChange(
             for: CGSize?.self,
             of: { isMeasured ? $0.size : nil },
             action: { size in
                 guard let size else { return }
                 runtime.dispatch(id, "resize", ["width": .number(points(size.width)), "height": .number(points(size.height))])
+            }
+        )
+        .onGeometryChange(
+            for: Array<ReservedArea>?.self,
+            of: { watchesRegions ? ReservedArea.read($0) : nil },
+            action: { areas in
+                guard let areas else { return }
+                runtime.dispatch(id, "reservedregionschange", ReservedArea.json(areas))
             }
         )
     }

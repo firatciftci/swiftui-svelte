@@ -105,6 +105,7 @@ private struct MountedView: View {
     @State private var safeAreaInsets = EdgeInsets()
     @State private var keyboardHeight = 0.0
     @State private var viewportSize = CGSize.zero
+    @State private var reservedRegions: Array<ReservedArea> = []
     @State private var systemScheme = ColorScheme.light
     @State private var isOverdue = false
     @State private var actionBox = ActionBox()
@@ -200,6 +201,9 @@ private struct MountedView: View {
                 .onGeometryChange(for: EdgeInsets.self, of: \.safeAreaInsets) { safeAreaInsets = $0 }
                 .onGeometryChange(for: CGSize.self, of: \.size) { viewportSize = $0 }
                 .ignoresSafeArea(.keyboard)
+            Color.clear
+                .onGeometryChange(for: Array<ReservedArea>.self, of: ReservedArea.read) { reservedRegions = $0 }
+                .ignoresSafeArea()
             SystemColorSchemeObserver(appearance: runtime.appearance) { systemScheme = $0 }
         }
         #if os(iOS)
@@ -277,6 +281,7 @@ private struct MountedView: View {
             safeAreaInsets: safeAreaInsets,
             keyboardHeight: keyboardHeight
         )
+        snapshot.reservedRegions = reservedRegions.map { $0.moved(by: safeAreaInsets) }
         snapshot.viewportWidth = viewportSize.width
         snapshot.viewportHeight = viewportSize.height
         snapshot.pixelRatio = displayScale

@@ -112,7 +112,7 @@ struct ModifierSet: OptionSet, Hashable {
         "keypress": .keyboard, "submit": .keyboard, "focus": .keyboard, "blur": .keyboard, "focuschange": .keyboard,
         "drop": .dragDrop, "droptargetchange": .dragDrop,
         "scrollvisibility": .scrolling,
-        "resize": .resizing,
+        "resize": .resizing, "reservedregionschange": .resizing,
     ]
 
     static let byAttachment: [String: Self] = [

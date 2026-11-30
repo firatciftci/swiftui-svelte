@@ -5782,21 +5782,36 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ### Appearing, tasks, and size
 
-| Attribute     | Type                                  | Description                                                                                                                                       |
-| ------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onappear`    | `() => void`                          | Runs when SwiftUI shows the element, such as when a list row scrolls into view.                                                                   |
-| `ondisappear` | `() => void`                          | Runs when SwiftUI hides the element.                                                                                                              |
-| `ontask`      | `(signal: AbortSignal) => unknown`    | Runs when the element appears, like SwiftUI's `.task`. The `AbortSignal` it receives aborts when the element disappears or when `taskid` changes. |
-| `taskid`      | `string \| number \| boolean \| null` | Runs `ontask` again whenever this value changes. The previous run is canceled first.                                                              |
-| `onresize`    | `(size: Size) => void`                | Runs with the element's `{ width, height }` in points when it first appears and whenever its size changes.                                        |
+| Attribute                 | Type                                       | Description                                                                                                                                                                                                                                                                                                |
+| ------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onappear`                | `() => void`                               | Runs when SwiftUI shows the element, such as when a list row scrolls into view.                                                                                                                                                                                                                            |
+| `ondisappear`             | `() => void`                               | Runs when SwiftUI hides the element.                                                                                                                                                                                                                                                                       |
+| `ontask`                  | `(signal: AbortSignal) => unknown`         | Runs when the element appears, like SwiftUI's `.task`. The `AbortSignal` it receives aborts when the element disappears or when `taskid` changes.                                                                                                                                                          |
+| `taskid`                  | `string \| number \| boolean \| null`      | Runs `ontask` again whenever this value changes. The previous run is canceled first.                                                                                                                                                                                                                       |
+| `onresize`                | `(size: Size) => void`                     | Runs with the element's `{ width, height }` in points when it first appears and whenever its size changes.                                                                                                                                                                                                 |
+| `onreservedregionschange` | `(regions: Array<ReservedRegion>) => void` | Called with the reserved regions that overlap the element, such as an iPhone Duo's fold or the Dynamic Island, when the element first appears and whenever they change. Frames are in the element's coordinates, and inactive regions come with `active: false`. Before iOS 27.1 the list is always empty. |
 
 ```svelte
 <script lang="ts">
+  import type { ReservedRegion } from "swiftui-svelte";
+  import { env } from "swiftui-svelte/env";
+
   const rows = Array.from({ length: 40 }, (_, index) => index + 1);
   let width = $state(0);
   let city = $state<string | number>("Paris");
   let status = $state("");
   let visible = $state(0);
+  let regions = $state<Array<ReservedRegion>>();
+
+  function describe(found: ReadonlyArray<ReservedRegion>): string {
+    if (found.length === 0) return "none";
+    return found
+      .map(
+        (region) =>
+          `${region.kind}${region.active ? "" : " (inactive)"} at ${Math.round(region.x)}, ${Math.round(region.y)}, ${Math.round(region.width)}×${Math.round(region.height)}`,
+      )
+      .join("; ");
+  }
 
   async function load(signal: AbortSignal) {
     status = "Loading…";
@@ -5809,6 +5824,7 @@ Every element takes these attributes, except the few whose entries say they don'
   spacing={16}
   padding
   onresize={(size) => (width = Math.round(size.width))}
+  onreservedregionschange={(found) => (regions = found)}
 >
   <txt>This stack is {width} points wide.</txt>
   <picker value={city} variant="segmented" onchange={(value) => (city = value)}>
@@ -5826,6 +5842,14 @@ Every element takes these attributes, except the few whose entries say they don'
     </lazyvstack>
   </scrollview>
   <txt color="secondary">{visible} rows on screen</txt>
+  <txt testid="root-regions"
+    >Screen, {Math.round(env.viewportWidth)}×{Math.round(env.viewportHeight)}: {describe(
+      env.reservedRegions,
+    )}</txt
+  >
+  <txt testid="stack-regions"
+    >This stack: {regions == null ? "waiting" : describe(regions)}</txt
+  >
 </vstack>
 ```
 

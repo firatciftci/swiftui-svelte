@@ -1,11 +1,12 @@
 <script lang="ts">
-  import type { ScrollGeometry, Size } from "swiftui-svelte";
+  import type { ReservedRegion, ScrollGeometry, Size } from "swiftui-svelte";
 
   let showsScroll = $state(true);
   let watchesSize = $state(false);
   let offset = $state(0);
   let width = $state(0);
   let primaryActions = $state(0);
+  let regions = $state<Array<ReservedRegion>>([]);
 
   function scrolled(scroll: ScrollGeometry) {
     offset = scroll.y;
@@ -42,3 +43,6 @@
 </menuview>
 <menuview testid="plain-menu" title="More"><btn>Paste</btn></menuview>
 <txt>Primary {primaryActions}</txt>
+<vstack testid="regions" onreservedregionschange={(found) => (regions = found)}>
+  <txt>Regions {regions.map((region) => region.kind).join(",")}</txt>
+</vstack>

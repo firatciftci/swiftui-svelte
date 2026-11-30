@@ -114,6 +114,7 @@ export const modifiers: ReadonlySet<string> = new Set([
   "onkeypress",
   "onlongpress",
   "onmagnify",
+  "onreservedregionschange",
   "onresize",
   "onrotate",
   "onscrollvisibility",

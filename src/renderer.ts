@@ -612,6 +612,7 @@ const observedEvents = new Set([
   "move",
   "primaryaction",
   "refresh",
+  "reservedregionschange",
   "resize",
   "rotate",
   "scroll",

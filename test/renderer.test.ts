@@ -328,6 +328,26 @@ describe("observed events", () => {
     expect(byTestId("scroller")?.attributes.has("listens")).toBe(false);
   });
 
+  it("tells the host which elements watch the fold and the camera", async () => {
+    await render(Scrolling);
+    const box = byTestId("regions");
+    expect(box?.attributes.get("listens")).toEqual(["reservedregionschange"]);
+    await update(() =>
+      dispatch(box, "reservedregionschange", [
+        {
+          kind: "division",
+          active: true,
+          x: 0,
+          y: 465,
+          width: 669,
+          height: 20,
+          margins: { top: 0, leading: 0, bottom: 0, trailing: 0 },
+        },
+      ]),
+    );
+    expect(box?.children[0]?.children[0]?.text).toBe("Regions division");
+  });
+
   it("tells the host which menus have a primary action", async () => {
     await render(Scrolling);
     expect(byTestId("menu")?.attributes.get("listens")).toEqual([

@@ -33,3 +33,4 @@ export {
   stats,
   withAnimation,
 } from "./renderer.ts";
+export type { ReservedRegion } from "./web/environment.ts";

@@ -17,6 +17,9 @@
   <txt testid="insets">{env.safeAreaInsets.top},{env.safeAreaInsets.bottom}</txt
   >
   <txt testid="keyboard">{env.keyboardHeight}</txt>
+  <txt testid="regions"
+    >{env.reservedRegions.map((region) => region.kind).join(",")}</txt
+  >
   {#if env.horizontalSizeClass === "regular"}
     <txt testid="wide">wide</txt>
   {/if}

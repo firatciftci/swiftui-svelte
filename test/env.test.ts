@@ -40,6 +40,7 @@ describe("swiftui-svelte/env", () => {
     expect(text("size")).toBe("large");
     expect(text("insets")).toBe("0,0");
     expect(text("keyboard")).toBe("0");
+    expect(byTestId("regions")?.children).toEqual([]);
     expect(byTestId("wide")).toBeUndefined();
   });
 
@@ -77,6 +78,34 @@ describe("swiftui-svelte/env", () => {
       safeAreaInsets: { top: 47, leading: 0, bottom: 0, trailing: 0 },
     });
     expect(effects).toEqual(["light", "insets 0", "insets 47"]);
+  });
+
+  it("reports the fold and the camera as reserved regions", async () => {
+    const margins = { top: 0, leading: 0, bottom: 0, trailing: 0 };
+    await host({
+      reservedRegions: [
+        {
+          kind: "division",
+          active: true,
+          x: 0,
+          y: 465,
+          width: 669,
+          height: 20,
+          margins,
+        },
+        {
+          kind: "occlusion",
+          active: false,
+          x: 290,
+          y: 10,
+          width: 90,
+          height: 30,
+          margins,
+        },
+      ],
+    });
+    expect(text("regions")).toBe("division,occlusion");
+    expect(env.reservedRegions[0]?.y).toBe(465);
   });
 
   it("reads the current value outside components", async () => {
