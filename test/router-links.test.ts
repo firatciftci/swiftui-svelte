@@ -107,3 +107,14 @@ it("returns what preloadData loaded", async () => {
     location: "/",
   });
 });
+
+it("opens a universal link on one of the router's hosts, and ignores other hosts", async () => {
+  globalThis.__svelteAppEvent("openurl", "https://example.com/items/3");
+  await tick();
+  await tick();
+  expect(titles()).toEqual(["Home", "Item 3"]);
+  globalThis.__svelteAppEvent("openurl", "https://elsewhere.example/items/1");
+  await tick();
+  await tick();
+  expect(titles()).toEqual(["Home", "Item 3"]);
+});
