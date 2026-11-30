@@ -95,7 +95,7 @@
         };
         """
 
-    private func sceneScript(declaring: Bool) -> String {
+    private func sceneScript(declaring: Array<String>) -> String {
         """
         let names = 0, ids = 2;
         const named = new Map();
@@ -104,7 +104,7 @@
           if (!named.has(text)) { named.set(text, names++); ops.push(7, text); }
           return named.get(text);
         };
-        const declared = \(declaring ? Array(samples.keys).sorted() : []);
+        const declared = \(declaring.sorted());
         const element = (tag, attributes, children = []) => {
           const record = [ids++, name(tag)];
           const pairs = Object.entries(attributes);
@@ -167,7 +167,7 @@
             }
         }
 
-        private func snapshot(declaring: Bool) async throws -> Data {
+        private func snapshot(declaring: Array<String>) async throws -> Data {
             let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
             try sceneScript(declaring: declaring).write(to: url, atomically: true, encoding: .utf8)
             let runtime = SvelteRuntime(source: url)
@@ -189,20 +189,35 @@
             return try #require(image.dataProvider?.data as Data?)
         }
 
-        @Test func rendersTheSameWhenEveryAttributeIsDeclared() async throws {
-            let plain = try await snapshot(declaring: false)
-            let declared = try await snapshot(declaring: true)
-            #expect(Set(plain).count > 1)
-            #expect(plain.count == declared.count)
-            var differing = 0
+        private func difference(_ plain: Data, _ declared: Data) -> (count: Int, bounds: CGRect) {
+            var count = 0
             var bounds = CGRect.null
             for pixel in stride(from: 0, to: min(plain.count, declared.count), by: 4)
             where (0..<4).contains(where: { abs(Int(plain[pixel + $0]) - Int(declared[pixel + $0])) > 8 }) {
-                differing += 1
+                count += 1
                 let index = pixel / 4
                 bounds = bounds.union(CGRect(x: index % 640, y: index / 640, width: 1, height: 1))
             }
-            #expect(differing < plain.count / 4 / 1000, "\(differing) pixels differ, within \(bounds) at 2x")
+            return (count, bounds)
+        }
+
+        @Test func rendersTheSameWhenEveryAttributeIsDeclared() async throws {
+            let plain = try await snapshot(declaring: [])
+            let declared = try await snapshot(declaring: Array(samples.keys))
+            #expect(Set(plain).count > 1)
+            #expect(plain.count == declared.count)
+            let limit = plain.count / 4 / 1000
+            let (differing, bounds) = difference(plain, declared)
+            guard differing >= limit else { return }
+            var groups: [ModifierSet: Array<String>] = [:]
+            for attribute in samples.keys { groups[ModifierSet.byAttribute[attribute] ?? [], default: []].append(attribute) }
+            var culprits: Array<String> = []
+            for attributes in groups.values {
+                let (count, _) = difference(plain, try await snapshot(declaring: attributes))
+                if count >= limit { culprits.append("\(attributes.sorted()) (\(count) pixels)") }
+            }
+            Issue.record(
+                "\(differing) pixels differ, within \(bounds) at 2x. Declaring these alone changes the rendering: \(culprits.sorted())")
         }
 
         @Test func coversEveryModifierAttribute() {
