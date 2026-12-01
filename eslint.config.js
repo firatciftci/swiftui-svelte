@@ -123,6 +123,10 @@ export default antfu({
     rules: { "svelte/no-inspect": "off" },
   },
   {
+    files: ["test/components/features/Window.svelte"],
+    rules: { "svelte/no-at-html-tags": "off" },
+  },
+  {
     files: [
       "scripts/docs.ts",
       "scripts/ecosystem.ts",

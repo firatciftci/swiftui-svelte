@@ -152,6 +152,37 @@ export class CustomEventShim<T = unknown> extends EventShim {
   }
 }
 
+export class KeyboardEventShim extends EventShim {
+  readonly key: string;
+  readonly code: string;
+  readonly repeat: boolean;
+  readonly altKey: boolean;
+  readonly ctrlKey: boolean;
+  readonly metaKey: boolean;
+  readonly shiftKey: boolean;
+
+  constructor(type: string, init: KeyboardEventInit = {}) {
+    super(type, init);
+    this.key = init.key ?? "";
+    this.code = init.code ?? "";
+    this.repeat = init.repeat ?? false;
+    this.altKey = init.altKey ?? false;
+    this.ctrlKey = init.ctrlKey ?? false;
+    this.metaKey = init.metaKey ?? false;
+    this.shiftKey = init.shiftKey ?? false;
+  }
+
+  getModifierState(key: string): boolean {
+    const held: Record<string, boolean> = {
+      Alt: this.altKey,
+      Control: this.ctrlKey,
+      Meta: this.metaKey,
+      Shift: this.shiftKey,
+    };
+    return held[key] ?? false;
+  }
+}
+
 export function report(error: unknown): void {
   if (typeof reportError === "function") reportError(error);
   else console.error(error);

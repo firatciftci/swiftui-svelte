@@ -154,12 +154,12 @@ The **Components** column says how many of the package's `.svelte` files compile
 
 ## SEO
 
-| Package                                                              | Status               | Components | Render test | Notes                                                                                                                |
-| -------------------------------------------------------------------- | -------------------- | ---------- | ----------- | -------------------------------------------------------------------------------------------------------------------- |
-| [`svelte-meta-tags`](https://www.npmjs.com/package/svelte-meta-tags) | Doesn't run          | None       |             | It writes `<svelte:head>` tags, and an app has no document head. Set a screen's title with `<screen title>` instead. |
-| [`super-sitemap`](https://www.npmjs.com/package/super-sitemap)       | Build or server only |            |             | It writes a sitemap from SvelteKit routes.                                                                           |
-| [`svelte-seo`](https://www.npmjs.com/package/svelte-seo)             | Doesn't run          | Some       |             | It writes `<svelte:head>` tags, and an app has no document head. Set a screen's title with `<screen title>` instead. |
-| [`svead`](https://www.npmjs.com/package/svead)                       | Doesn't run          | None       |             | It writes `<svelte:head>` tags, and an app has no document head. Set a screen's title with `<screen title>` instead. |
+| Package                                                              | Status               | Components | Render test | Notes                                                                                                                                                                                                                                   |
+| -------------------------------------------------------------------- | -------------------- | ---------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`svelte-meta-tags`](https://www.npmjs.com/package/svelte-meta-tags) | Partly works         | Some       |             | `MetaTags`, imported from `svelte-meta-tags/MetaTags.svelte`, renders nothing, because an app has no document head. Importing from `svelte-meta-tags` fails, since `JsonLd` uses `{@html}`. Set a screen's title with `<screen title>`. |
+| [`super-sitemap`](https://www.npmjs.com/package/super-sitemap)       | Build or server only |            |             | It writes a sitemap from SvelteKit routes.                                                                                                                                                                                              |
+| [`svelte-seo`](https://www.npmjs.com/package/svelte-seo)             | Works                | All        |             | It renders nothing, because an app has no document head. Set a screen's title with `<screen title>`.                                                                                                                                    |
+| [`svead`](https://www.npmjs.com/package/svead)                       | Works                | All        |             | It renders nothing, because an app has no document head. Set a screen's title with `<screen title>`.                                                                                                                                    |
 
 ## Devtools
 

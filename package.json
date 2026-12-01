@@ -91,6 +91,11 @@
       "svelte": "./dist/present/index.js",
       "default": "./dist/present/index.js"
     },
+    "./window": {
+      "types": "./dist/window/index.d.ts",
+      "svelte": "./dist/window/index.js",
+      "default": "./dist/window/index.js"
+    },
     "./hmr": {
       "types": "./dist/hmr.d.ts",
       "default": "./dist/hmr.js"
@@ -134,7 +139,7 @@
     "dev": "vite",
     "bench": "vite build --mode bench",
     "bench:jsc": "node scripts/jsc-bench.ts",
-    "package": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json && publint --strict && attw --pack --profile esm-only --exclude-entrypoints ./kit ./sonner ./mode-watcher ./present ./tailwind/theme.css",
+    "package": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json && publint --strict && attw --pack --profile esm-only --exclude-entrypoints ./kit ./sonner ./mode-watcher ./present ./window ./tailwind/theme.css",
     "prepack": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json",
     "ios:project": "xcodegen generate --spec example/ios/project.yml",
     "check": "pnpm run compile-paraglide && node scripts/sync.ts && svelte-check --tsconfig ./tsconfig.json",

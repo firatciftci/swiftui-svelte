@@ -1,7 +1,7 @@
 import type { AST, PreprocessorGroup } from "svelte/compiler";
 import MagicString from "magic-string";
 import { parse } from "svelte/compiler";
-import { isMarkup, isNative } from "./dev.ts";
+import { isMarkup, isNative, warnOnce } from "./dev.ts";
 import { bindings, elements, modifiers, sharedBindings } from "./known.ts";
 
 type Span = { start: number; end: number };
@@ -22,6 +22,14 @@ type Node = Span & { type: string };
 
 const bindHelper = "__swiftuiBind";
 const motionHelper = "__swiftuiMotion";
+const windowHelper = "SvelteNativeWindow";
+const windowEvents = new Set(["onresize", "onkeydown", "onkeyup"]);
+const windowBindings = new Set([
+  "innerWidth",
+  "innerHeight",
+  "online",
+  "devicePixelRatio",
+]);
 const parameter = "__swiftuiValue";
 const transitions = new Set(["fade", "fly", "scale", "slide", "blur"]);
 const triggers = [
@@ -39,12 +47,8 @@ const triggers = [
 
 const unsupported: Readonly<Record<string, string>> = {
   HtmlTag: "{@html} needs the DOM. To show formatted text, use <txt markdown>.",
-  SvelteWindow:
-    "<svelte:window> needs the DOM. Read the view's size from env.viewportWidth and env.viewportHeight in @sveltenative/swiftui/env, or an element's own size with onresize.",
   SvelteDocument:
     "<svelte:document> needs the DOM. For app lifecycle events, such as the app going to the background, use onActive, onInactive, and onBackground from @sveltenative/swiftui/app.",
-  SvelteHead:
-    "<svelte:head> needs the DOM. To set a screen's title, use <screen title> or useScreen() from @sveltenative/swiftui/kit.",
   SvelteBody:
     "<svelte:body> needs the DOM. Put ontap or another handler on an element instead.",
 };
@@ -210,6 +214,58 @@ function rewriteBinding(
   }
 }
 
+function rewriteWindow(
+  content: string,
+  filename: string | undefined,
+  code: MagicString,
+  element: Element,
+): void {
+  for (const attribute of element.attributes) {
+    const isSupported =
+      attribute.type === "BindDirective"
+        ? windowBindings.has(attribute.name)
+        : attribute.type === "Attribute" && windowEvents.has(attribute.name);
+    if (isSupported) continue;
+    const name =
+      attribute.type === "SpreadAttribute"
+        ? "a spread"
+        : (content.slice(attribute.start, attribute.end).split("=", 1)[0] ??
+          "");
+    const hint = name.toLowerCase().includes("scroll")
+      ? " For scrolling, use onscrollphase or bind:scrollid on a scrollview or list."
+      : "";
+    fail(
+      content,
+      filename,
+      attribute.start,
+      `<svelte:window> supports onresize, onkeydown, onkeyup, bind:innerWidth, bind:innerHeight, bind:online, and bind:devicePixelRatio, not ${name}.${hint}`,
+    );
+  }
+  const tag = "<svelte:window";
+  const closing = "</svelte:window>";
+  code.overwrite(element.start, element.start + tag.length, `<${windowHelper}`);
+  if (content.slice(element.end - closing.length, element.end) === closing)
+    code.overwrite(
+      element.end - closing.length,
+      element.end,
+      `</${windowHelper}>`,
+    );
+}
+
+function removeHead(
+  content: string,
+  filename: string | undefined,
+  code: MagicString,
+  head: Node,
+): void {
+  code.remove(head.start, head.end);
+  if (filename == null || /(?:^|\/)node_modules\//.test(filename)) return;
+  warnOnce(
+    `svelte:head ${filename}`,
+    `${filename}:${position(content, head.start)}: <svelte:head> renders nothing in a native app. To set a screen's title, use <screen title> or useScreen() from @sveltenative/swiftui/kit.`,
+  );
+}
+
 function hasAttribute(element: Element, name: string): boolean {
   return element.attributes.some(
     (attribute) => attribute.type === "Attribute" && attribute.name === name,
@@ -331,6 +387,16 @@ export function rewriteMarkup(
   };
   const helpers = new Set<string>();
   visit(root.fragment, [], (node, ancestors) => {
+    if (ancestors.some((ancestor) => ancestor.type === "SvelteHead")) return;
+    if (node.type === "SvelteHead") {
+      removeHead(content, filename, code, node);
+      return;
+    }
+    if (node.type === "SvelteWindow" && "attributes" in node) {
+      helpers.add(windowHelper);
+      rewriteWindow(content, filename, code, node as Element);
+      return;
+    }
     const message = unsupported[node.type];
     if (message != null) fail(content, filename, node.start, message);
     if (!isElement(node)) return;
@@ -366,10 +432,15 @@ export function rewriteMarkup(
     helpers.has(motionHelper)
       ? `import { motion as ${motionHelper} } from "@sveltenative/swiftui/motion";`
       : "",
+    helpers.has(windowHelper)
+      ? `import { Window as ${windowHelper} } from "@sveltenative/swiftui/window";`
+      : "",
   ].join("");
   const script = root.instance ?? root.module;
-  if (script == null) code.prepend(`<script>${statements}</script>\n`);
-  else code.appendLeft(content.indexOf(">", script.start) + 1, statements);
+  if (statements !== "") {
+    if (script == null) code.prepend(`<script>${statements}</script>\n`);
+    else code.appendLeft(content.indexOf(">", script.start) + 1, statements);
+  }
   return {
     code: code.toString(),
     map: code.generateMap({ hires: true, source: filename }),

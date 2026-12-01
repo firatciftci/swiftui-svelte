@@ -48,18 +48,40 @@ Svelte's own transition and animation directives need the DOM. `swiftuiPreproces
 
 Any other transition or animation fails the build. That includes `draw` and `crossfade` and your own transition functions. To get more out of SwiftUI's transitions, such as `push` or combined transitions, use the attributes that [Transitions and animation](elements.md#transitions-and-animation) describes.
 
+## `<svelte:window>` and `<svelte:head>`
+
+`<svelte:window>` gets the view's size, the network state, and the hardware keyboard from the host:
+
+```svelte
+<script lang="ts">
+  let width = $state(0);
+  let isOnline = $state(true);
+  let page = $state(0);
+</script>
+
+<svelte:window
+  bind:innerWidth={width}
+  bind:online={isOnline}
+  onkeydown={(event) => {
+    if (event.key === "ArrowRight") page += 1;
+  }}
+/>
+```
+
+`bind:innerWidth` and `bind:innerHeight` hold the view's size in points, the same values as `env.viewportWidth` and `env.viewportHeight`, and `onresize` runs when either one changes. `bind:online` follows the network, and `bind:devicePixelRatio` holds the screen's pixels per point. `onkeydown` and `onkeyup` get every key pressed on a hardware keyboard, whichever element has focus. The event has `key`, `code`, and the modifier keys. `code` names the physical key, and for character keys `key` follows a US keyboard layout. A key held down sends one `keydown` and doesn't repeat. Scroll events and bindings fail the build, and so does any other attribute. To follow scrolling, use `onscrollphase` or `bind:scrollid` on a `scrollview` or `list`.
+
+`<svelte:head>` renders nothing, because an app has no document head, so packages that write meta tags still compile. The build notes it once for each of your own files that has one. To set a screen's title, use `<screen title>` or `useScreen()` from `@sveltenative/swiftui/kit`.
+
 ## What needs the DOM
 
 These features fail the build, and the error names the native alternative:
 
-| Feature                         | Use instead                                                                                                                     |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `{@html}`                       | `<txt markdown>` for formatted text.                                                                                            |
-| `<svelte:window>`               | `env.viewportWidth` and `env.viewportHeight` from `@sveltenative/swiftui/env` for the view's size, or `onresize` on an element. |
-| `<svelte:document>`             | `onActive`, `onInactive`, and `onBackground` from `@sveltenative/swiftui/app` for app lifecycle events.                         |
-| `<svelte:head>`                 | `<screen title>`, or `useScreen()` from `@sveltenative/swiftui/kit`, to set a screen's title.                                   |
-| `<svelte:body>`                 | `ontap` or another handler on an element.                                                                                       |
-| `bind:this` on a native element | `ref()` from `@sveltenative/swiftui` with `{@attach}`. `bind:this` works on the HTML and SVG tags that the host draws.          |
+| Feature                         | Use instead                                                                                                            |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `{@html}`                       | `<txt markdown>` for formatted text.                                                                                   |
+| `<svelte:document>`             | `onActive`, `onInactive`, and `onBackground` from `@sveltenative/swiftui/app` for app lifecycle events.                |
+| `<svelte:body>`                 | `ontap` or another handler on an element.                                                                              |
+| `bind:this` on a native element | `ref()` from `@sveltenative/swiftui` with `{@attach}`. `bind:this` works on the HTML and SVG tags that the host draws. |
 
 `$host()` fails the build too, with Svelte's own error, because it only works in custom elements, which need the DOM.
 

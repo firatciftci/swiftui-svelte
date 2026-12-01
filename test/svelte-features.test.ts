@@ -11,6 +11,7 @@ import Dynamic from "./components/features/Dynamic.svelte";
 import Motion from "./components/features/Motion.svelte";
 import Runes from "./components/features/Runes.svelte";
 import Styled from "./components/features/Styled.svelte";
+import Window from "./components/features/Window.svelte";
 
 let unmount: (() => void) | undefined;
 
@@ -129,17 +130,18 @@ describe("features that need the DOM", () => {
     expect(rejects('<txt>{@html "<b>Hi</b>"}</txt>')).toBe(
       "A.svelte:1:6: {@html} needs the DOM. To show formatted text, use <txt markdown>.",
     );
-    expect(rejects("<svelte:window onkeydown={() => {}} />")).toContain(
-      "<svelte:window> needs the DOM. Read the view's size from env.viewportWidth",
+    expect(rejects("<svelte:window onscroll={() => {}} />")).toBe(
+      "A.svelte:1:16: <svelte:window> supports onresize, onkeydown, onkeyup, bind:innerWidth, bind:innerHeight, bind:online, and bind:devicePixelRatio, not onscroll. For scrolling, use onscrollphase or bind:scrollid on a scrollview or list.",
+    );
+    expect(rejects("<svelte:window bind:scrollY={y} />")).toContain(
+      "not bind:scrollY.",
+    );
+    expect(rejects("<svelte:window {...handlers} />")).toContain(
+      "not a spread.",
     );
     expect(
       rejects("<svelte:document onvisibilitychange={() => {}} />"),
     ).toContain("<svelte:document> needs the DOM. For app lifecycle events");
-    expect(
-      rejects("<svelte:head><title>Inbox</title></svelte:head>"),
-    ).toContain(
-      "<svelte:head> needs the DOM. To set a screen's title, use <screen title>",
-    );
     expect(rejects("<svelte:body onclick={() => {}} />")).toContain(
       "<svelte:body> needs the DOM. Put ontap or another handler on an element instead.",
     );
@@ -176,6 +178,67 @@ describe("features that work", () => {
     unmount?.();
     await mount(BoundNodes, { show: false });
     expect(text("bound")).toBe("none none");
+  });
+
+  it("maps <svelte:window> to the host's size, network, and key events", async () => {
+    globalThis.__svelteEnvironment(
+      JSON.stringify({
+        viewportWidth: 390,
+        viewportHeight: 844,
+        pixelRatio: 3,
+        onLine: true,
+      }),
+    );
+    await mount(Window);
+    expect(text("window")).toBe("390x844 3 true 0");
+    globalThis.__svelteEnvironment(
+      JSON.stringify({
+        viewportWidth: 844,
+        viewportHeight: 390,
+        onLine: false,
+      }),
+    );
+    flushSync();
+    await settle();
+    expect(text("window")).toBe("844x390 3 false 1");
+    globalThis.__svelteKey(
+      JSON.stringify({ type: "keydown", key: "ArrowLeft", code: "ArrowLeft" }),
+    );
+    globalThis.__svelteKey(
+      JSON.stringify({ type: "keyup", key: "ArrowLeft", code: "ArrowLeft" }),
+    );
+    flushSync();
+    await settle();
+    expect(text("keys")).toBe("down ArrowLeft, up ArrowLeft");
+    unmount?.();
+    unmount = undefined;
+    globalThis.__svelteKey(
+      JSON.stringify({ type: "keydown", key: "a", code: "KeyA" }),
+    );
+    globalThis.__svelteEnvironment(
+      JSON.stringify({ viewportWidth: 390, viewportHeight: 844, onLine: true }),
+    );
+  });
+
+  it("renders nothing for <svelte:head>, with a note for the app's own files", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const head =
+        "<svelte:head><title>Inbox</title>{@html tags}</svelte:head><txt>Hi</txt>";
+      expect(rewriteMarkup(head, "src/Inbox.svelte")?.code).toBe(
+        "<txt>Hi</txt>",
+      );
+      expect(
+        rewriteMarkup(head, "node_modules/svelte-seo/Seo.svelte")?.code,
+      ).toBe("<txt>Hi</txt>");
+      expect(warn.mock.calls).toEqual([
+        [
+          "src/Inbox.svelte:1:1: <svelte:head> renders nothing in a native app. To set a screen's title, use <screen title> or useScreen() from @sveltenative/swiftui/kit.",
+        ],
+      ]);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it("renders <svelte:element> as the native element it names", async () => {

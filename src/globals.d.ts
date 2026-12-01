@@ -81,6 +81,7 @@ declare function __nativeRandomFill(bytes: Uint8Array<ArrayBuffer>): void;
 declare var __nativeSubtle: import("./web/crypto.ts").NativeSubtle;
 declare function __nativeEnvironment(): string;
 declare var __svelteEnvironment: (json: string) => void;
+declare var __svelteKey: (json: string) => void;
 declare var __svelteAppEvent: (type: string, payload: unknown) => void;
 declare function __nativeFetch(
   id: number,

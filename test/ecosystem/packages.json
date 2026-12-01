@@ -326,8 +326,8 @@
       "note": "It writes a sitemap from SvelteKit routes."
     },
     "svead": {
-      "status": "none",
-      "note": "It writes `<svelte:head>` tags, and an app has no document head. Set a screen's title with `<screen title>` instead."
+      "status": "works",
+      "note": "It renders nothing, because an app has no document head. Set a screen's title with `<screen title>`."
     },
     "svedit": {
       "status": "none",
@@ -382,8 +382,8 @@
       "note": "Its components, in the `@smui` packages, render HTML elements styled with CSS. Native elements already follow the platform's design."
     },
     "svelte-meta-tags": {
-      "status": "none",
-      "note": "It writes `<svelte:head>` tags, and an app has no document head. Set a screen's title with `<screen title>` instead."
+      "status": "partial",
+      "note": "`MetaTags`, imported from `svelte-meta-tags/MetaTags.svelte`, renders nothing, because an app has no document head. Importing from `svelte-meta-tags` fails, since `JsonLd` uses `{@html}`. Set a screen's title with `<screen title>`."
     },
     "svelte-motion": {
       "status": "none",
@@ -402,8 +402,8 @@
       "note": "It outlines DOM elements when they render again. See [Performance](performance.md) for measuring renders."
     },
     "svelte-seo": {
-      "status": "none",
-      "note": "It writes `<svelte:head>` tags, and an app has no document head. Set a screen's title with `<screen title>` instead."
+      "status": "works",
+      "note": "It renders nothing, because an app has no document head. Set a screen's title with `<screen title>`."
     },
     "svelte-session-manager": {
       "status": "unchecked",

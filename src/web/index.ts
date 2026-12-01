@@ -31,6 +31,7 @@ import {
   DOMExceptionShim,
   EventShim,
   EventTargetShim,
+  KeyboardEventShim,
 } from "./events.ts";
 import { createEventSource } from "./eventsource.ts";
 import {
@@ -100,6 +101,7 @@ export function installWebAPIs(): void {
   define("Event", () => EventShim);
   define("EventTarget", () => EventTargetShim);
   define("CustomEvent", () => CustomEventShim);
+  define("KeyboardEvent", () => KeyboardEventShim);
   define("ErrorEvent", () => ErrorEventShim);
   define("PromiseRejectionEvent", () => PromiseRejectionEventShim);
   define("MessageEvent", () => MessageEventShim);
@@ -240,6 +242,14 @@ export function installWebAPIs(): void {
     };
     for (const [name, method] of Object.entries(methods))
       define(name, () => method);
+    globalThis.__svelteKey = (json) => {
+      const value = hostJSON(json);
+      if (value == null || typeof value !== "object" || !("type" in value))
+        return;
+      const { type, ...init } = value as KeyboardEventInit & { type: unknown };
+      if (typeof type === "string")
+        prototype.dispatchEvent.call(target, new KeyboardEventShim(type, init));
+    };
     observeEnvironment((previous) => {
       if (previous.onLine !== environment.onLine) {
         prototype.dispatchEvent.call(
