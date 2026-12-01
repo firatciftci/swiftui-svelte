@@ -48,7 +48,7 @@ const base: State = {
   containers: {},
 };
 
-const budget = { minified: 258_000, gzipped: 78_500 };
+const budget = { minified: 258_500, gzipped: 78_500 };
 
 async function bundle(
   options: { mode?: string; entry?: string } = {},
@@ -692,7 +692,7 @@ describe("tailwind text and sizing utilities", () => {
   writeFileSync(path.join(dir, "app.css"), '@import "tailwindcss";\n');
   writeFileSync(
     path.join(dir, "Text.svelte"),
-    '<txt class="aspect-video line-clamp-2 line-clamp-none tabular-nums font-[450] font-[350] font-[600] w-[calc(100%-2rem)]">x</txt>\n',
+    '<txt class="text-4xl text-xs tracking-tight leading-tight p-[1em]">x</txt>\n<txt class="aspect-video line-clamp-2 line-clamp-none tabular-nums font-[450] font-[350] font-[600] w-[calc(100%-2rem)]">x</txt>\n',
   );
   const bad = mkdtempSync(path.join(tmpdir(), "sveltenative-bad-size-"));
   writeFileSync(path.join(bad, "app.css"), '@import "tailwindcss";\n');
@@ -722,6 +722,30 @@ describe("tailwind text and sizing utilities", () => {
       'Tailwind class "font-[350]" isn\'t supported by Svelte Native: font-weight: 350 uses the 300 weight, as a browser would.',
       "Tailwind class \"w-[calc(100%-2rem)]\" isn't supported by Svelte Native: a length can't combine % with px.",
     ]);
+  }, 60_000);
+
+  it("resolves em against the element's own text size", async () => {
+    const { table } = await buildClassTable({
+      root: process.cwd(),
+      css: path.join(dir, "app.css"),
+      sources: [dir],
+      fonts: {},
+    });
+    const resolve = (classes: string) =>
+      resolveClasses(table, "txt", classes, base).attrs;
+    expect(resolve("text-4xl tracking-tight")).toMatchObject({
+      size: 36,
+      tracking: -0.9,
+    });
+    expect(resolve("tracking-tight")).toMatchObject({ tracking: -0.4 });
+    expect(resolve("text-xs leading-tight")).toMatchObject({ linebox: 15 });
+    expect(resolve("text-4xl leading-tight")).toMatchObject({ linebox: 45 });
+    expect(resolve("text-xs p-[1em]")).toMatchObject({
+      padding: { top: 12, leading: 12, bottom: 12, trailing: 12 },
+    });
+    expect(resolve("text-4xl p-[1em]")).toMatchObject({
+      padding: { top: 36, leading: 36, bottom: 36, trailing: 36 },
+    });
   }, 60_000);
 
   it("builds the rest of the table when one font size can't resolve", async () => {

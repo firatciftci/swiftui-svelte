@@ -290,7 +290,7 @@ function fontSizeOf(
   const size = declarations.find(
     (declaration) => declaration.property === "font-size",
   );
-  if (size == null) return 16;
+  if (size == null) return { op: "fontSize", args: [] };
   try {
     return pixels(substitute(size.value, lookup), 16);
   } catch (error) {

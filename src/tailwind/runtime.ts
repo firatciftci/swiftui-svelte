@@ -10,6 +10,7 @@ export type Operator =
   | "round"
   | "roundToNearestPixel"
   | "fontScale"
+  | "fontSize"
   | "pixelRatio"
   | "hairlineWidth"
   | "viewportWidth"
@@ -182,6 +183,9 @@ function evaluate(expression: Expression, state: State): number {
     case "fontScale": {
       return state.fontScale;
     }
+    case "fontSize": {
+      return 16;
+    }
     case "pixelRatio": {
       return state.pixelRatio;
     }
@@ -213,6 +217,27 @@ function evaluate(expression: Expression, state: State): number {
       return arithmetic(expression.op, values);
     }
   }
+}
+
+function withFontSize(value: unknown, size: unknown): unknown {
+  if (isExpression(value)) {
+    if (value.op === "fontSize") return size;
+    const args = value.args.map((arg) => withFontSize(arg, size) as Expression);
+    return args.every((arg) => typeof arg === "number") &&
+      !RUNTIME_OPERATORS.has(value.op)
+      ? Number(arithmetic(value.op, args).toFixed(4))
+      : { op: value.op, args };
+  }
+  if (Array.isArray(value))
+    return value.map((item) => withFontSize(item, size));
+  if (isPlain(value))
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [
+        key,
+        withFontSize(item, size),
+      ]),
+    );
+  return value;
 }
 
 function isPlain(value: unknown): value is Attributes {
@@ -493,7 +518,13 @@ export function resolveClasses(
   );
   const output: Attributes = {};
   for (const rule of active) apply(output, rule.attrs);
-  const attrs = finish(output);
+  const finished = finish(output);
+  const attrs = withFontSize(
+    finished,
+    isExpression(finished.size) || typeof finished.size === "number"
+      ? finished.size
+      : 16,
+  ) as Attributes;
   if (isDynamic)
     return { attrs: settleAll(attrs, state), reactive, unmatched, misplaced };
   outputs.set(signature, attrs);

@@ -268,7 +268,7 @@ These CSS properties have no native equivalent, and the build accepts them, so c
 
 ## Units and colors
 
-`rem` and `em` both equal 16 points. Colors can be hex, `rgb`, `oklch`, `oklab`, or `color-mix` values, so Tailwind's default palette works as written.
+`rem` equals 16 points. `em` follows the text size that a `text-*` class on the same element sets, so `text-4xl tracking-tight` tightens by 0.9 points, and it equals 16 points when the element has no such class. Colors can be hex, `rgb`, `oklch`, `oklab`, or `color-mix` values, so Tailwind's default palette works as written.
 
 ## Performance
 
