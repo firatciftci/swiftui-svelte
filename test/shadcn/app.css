@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@sveltenative/swiftui/tailwind/theme.css";
+@import "../../src/tailwind/theme.css";
 @custom-variant dark (&:is(.dark *));
 @theme inline {
   --radius-md: calc(var(--radius) * 0.8);
