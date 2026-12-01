@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { elements, modifiers } from "@sveltenative/swiftui/known";
+import changelog from "../changelogithub.config.ts";
 import {
   colorAttributes,
   colorNames,
@@ -291,4 +292,17 @@ it("runs the Swift tests without a JIT, as JavaScriptCore runs on iPhone and iPa
   expect(scripts["test:swift"]).toMatch(/^JSC_useJIT=0 xcrun swift test /);
   expect(workflow).toContain("JSC_useJIT=0 xcrun swift test ");
   expect(workflow).toContain('TEST_RUNNER_JSC_useJIT: "0"');
+});
+
+it("groups every commit type that a pull request title may use in the release notes", () => {
+  const workflow = readFileSync(
+    path.resolve(import.meta.dirname, "../.github/workflows/pr-title.yml"),
+    "utf8",
+  );
+  const pattern = /grep -qE '\^\(([a-z|]+)\)/.exec(workflow)?.[1] ?? "";
+  const listed = /Allowed types: ([a-z, ]+)\./.exec(workflow)?.[1] ?? "";
+  const allowed = new Set(pattern.split("|"));
+  expect(allowed.size).toBeGreaterThan(5);
+  expect(new Set(listed.split(", "))).toEqual(allowed);
+  expect(new Set(Object.keys(changelog.types))).toEqual(allowed);
 });
