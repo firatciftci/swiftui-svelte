@@ -170,14 +170,14 @@ jobs:
           path: build/xcodebuild.log
           if-no-files-found: ignore
 
-  svelte:
-    name: Svelte ${{ matrix.svelte }}
+  peers:
+    name: With ${{ matrix.peer }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        svelte: [5.59.0, ~5.59.0]
+        peer: [svelte@5.59.0, svelte@~5.59.0, vite@^8.4.0, tailwindcss@^4.3.5]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -196,10 +196,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Install Svelte ${{ matrix.svelte }}
+      - name: Install ${{ matrix.peer }}
         env:
-          SVELTE: ${{ matrix.svelte }}
-        run: pnpm add --save-dev "svelte@$SVELTE"
+          PEER: ${{ matrix.peer }}
+        run: pnpm add --save-dev "$PEER"
 
       - name: Check types
         run: pnpm run check

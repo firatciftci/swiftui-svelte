@@ -86,7 +86,7 @@ That component is a real `NavigationStack` with a `List`, a `TextField`, a `Butt
 
 | Side           | Needs                                              |
 | -------------- | -------------------------------------------------- |
-| The Svelte app | Svelte 5.59 (`~5.59.0`) and Vite 8 or later        |
+| The Svelte app | Svelte 5.59 (`~5.59.0`) and Vite 8.4 or later      |
 | The iOS app    | iOS 18 or later, and Xcode 26 or later to build it |
 
 Svelte's custom renderer API is experimental and can change in a minor release, so the package only accepts the Svelte 5.59 releases it's been tested with. CI runs the tests on Svelte 5.59.0, the first release with the custom renderer API, and on the newest 5.59 release. A new release of Svelte Native will widen the range once a newer Svelte is tested.
