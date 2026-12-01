@@ -48,11 +48,7 @@ struct SceneTests {
             let windows = (0..<2).map { _ in
                 let host = NSHostingView(rootView: SvelteView(source: .bundle(url), components: [probe]))
                 host.frame = frame
-                let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
-                window.isReleasedWhenClosed = false
-                window.contentView = host
-                window.orderBack(nil)
-                return window
+                return NSWindow.offscreen(showing: host, size: frame.size)
             }
             let layout = { for window in windows { window.contentView?.layoutSubtreeIfNeeded() } }
         #endif

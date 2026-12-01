@@ -48,11 +48,7 @@
 
         private func render(_ parent: Parent) -> NSHostingView<ParentView> {
             let host = NSHostingView(rootView: ParentView(parent: parent))
-            let window = NSWindow(
-                contentRect: CGRect(x: 0, y: 0, width: 320, height: 480), styleMask: [.borderless], backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false
-            window.contentView = host
-            window.orderBack(nil)
+            NSWindow.offscreen(showing: host, size: CGSize(width: 320, height: 480))
             host.layoutSubtreeIfNeeded()
             pumpRunLoop()
             return host

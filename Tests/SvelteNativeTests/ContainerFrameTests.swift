@@ -46,10 +46,7 @@ struct ContainerFrameTests {
             .frame(width: 200, height: 100)
             let host = NSHostingView(rootView: view)
             host.frame = CGRect(x: 0, y: 0, width: 200, height: 100)
-            let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false
-            window.contentView = host
-            window.orderBack(nil)
+            let window = NSWindow.offscreen(showing: host, size: host.frame.size)
             defer { window.close() }
             try await eventually {
                 host.layoutSubtreeIfNeeded()

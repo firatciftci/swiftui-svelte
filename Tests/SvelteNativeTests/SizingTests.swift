@@ -48,10 +48,7 @@ struct SizingTests {
             let host = NSHostingView(rootView: root)
             host.sizingOptions = []
             host.frame = frame
-            let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false
-            window.contentView = host
-            window.orderBack(nil)
+            let window = NSWindow.offscreen(showing: host, size: frame.size)
             let layout = { host.layoutSubtreeIfNeeded() }
         #endif
         let viewport = {

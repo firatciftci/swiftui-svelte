@@ -46,11 +46,7 @@
             }
             let runtime = SvelteRuntime(source: .bundle(url), components: [gauge])
             let host = NSHostingView(rootView: SvelteView(runtime: runtime))
-            let window = NSWindow(
-                contentRect: CGRect(x: 0, y: 0, width: 320, height: 480), styleMask: [.borderless], backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false
-            window.contentView = host
-            window.orderBack(nil)
+            NSWindow.offscreen(showing: host, size: CGSize(width: 320, height: 480))
             return (runtime, host)
         }
 

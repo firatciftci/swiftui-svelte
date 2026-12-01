@@ -57,10 +57,7 @@ struct ScrollEffectTests {
             let host = NSHostingView(rootView: view)
             host.sizingOptions = []
             host.frame = CGRect(x: 0, y: 0, width: 100, height: 150)
-            let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false
-            window.contentView = host
-            window.orderBack(nil)
+            let window = NSWindow.offscreen(showing: host, size: host.frame.size)
             defer { window.close() }
             for _ in 0..<5 {
                 host.layoutSubtreeIfNeeded()

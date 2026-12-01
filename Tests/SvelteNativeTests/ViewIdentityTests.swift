@@ -152,11 +152,7 @@
             let host = NSHostingView(rootView: SvelteView(runtime: runtime))
             host.sizingOptions = []
             host.frame = CGRect(x: 0, y: 0, width: 320, height: 480)
-            let window = NSWindow(
-                contentRect: CGRect(x: 0, y: 0, width: 320, height: 480), styleMask: [.borderless], backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false
-            window.contentView = host
-            window.orderBack(nil)
+            NSWindow.offscreen(showing: host, size: CGSize(width: 320, height: 480))
             try await eventually {
                 host.layoutSubtreeIfNeeded()
                 return identities.seen.count == 1
@@ -180,11 +176,7 @@
             let host = NSHostingView(rootView: SvelteView(runtime: runtime))
             host.sizingOptions = []
             host.frame = CGRect(x: 0, y: 0, width: 320, height: 480)
-            let window = NSWindow(
-                contentRect: CGRect(x: 0, y: 0, width: 320, height: 480), styleMask: [.borderless], backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false
-            window.contentView = host
-            window.orderBack(nil)
+            let window = NSWindow.offscreen(showing: host, size: CGSize(width: 320, height: 480))
             try await eventually { runtime.store.node(2) != nil }
             let root = try #require(runtime.store.node(1))
             let renderer = ImageRenderer(

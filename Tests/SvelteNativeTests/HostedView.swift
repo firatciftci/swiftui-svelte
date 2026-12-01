@@ -23,10 +23,7 @@ final class HostedView {
         #else
             host = NSHostingView(rootView: root)
             host.frame = frame
-            window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false
-            window.contentView = host
-            window.orderBack(nil)
+            window = NSWindow.offscreen(showing: host, size: frame.size)
         #endif
     }
 
@@ -46,3 +43,37 @@ final class HostedView {
         #endif
     }
 }
+
+#if !canImport(UIKit)
+    final class OffscreenWindow: NSWindow {
+        static let origin = CGPoint(x: -20_000, y: -20_000)
+
+        override func setFrame(_ frameRect: NSRect, display flag: Bool) {
+            super.setFrame(NSRect(origin: Self.origin, size: frameRect.size), display: flag)
+        }
+
+        override func setFrame(_ frameRect: NSRect, display displayFlag: Bool, animate _: Bool) {
+            super.setFrame(NSRect(origin: Self.origin, size: frameRect.size), display: displayFlag, animate: false)
+        }
+
+        override func setFrameOrigin(_: NSPoint) {
+            super.setFrameOrigin(Self.origin)
+        }
+
+        override func constrainFrameRect(_ frameRect: NSRect, to _: NSScreen?) -> NSRect {
+            frameRect
+        }
+    }
+
+    extension NSWindow {
+        @discardableResult static func offscreen(showing view: NSView, size: CGSize) -> NSWindow {
+            let window = OffscreenWindow(
+                contentRect: CGRect(origin: OffscreenWindow.origin, size: size), styleMask: [.borderless], backing: .buffered,
+                defer: false)
+            window.isReleasedWhenClosed = false
+            window.contentView = view
+            window.orderBack(nil)
+            return window
+        }
+    }
+#endif

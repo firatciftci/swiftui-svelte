@@ -57,11 +57,8 @@ struct ColorSchemeScopeTests {
             let host = NSHostingView(rootView: root)
             host.sizingOptions = []
             host.frame = frame
-            let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false
+            let window = NSWindow.offscreen(showing: host, size: frame.size)
             window.appearance = NSAppearance(named: .aqua)
-            window.contentView = host
-            window.orderBack(nil)
             let layout = { host.layoutSubtreeIfNeeded() }
         #endif
         try await eventually {

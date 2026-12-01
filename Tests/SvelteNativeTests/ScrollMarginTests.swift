@@ -23,10 +23,7 @@
             let host = NSHostingView(rootView: around(AnyView(scroll)).frame(width: 200, height: 200))
             host.sizingOptions = []
             host.frame = CGRect(x: 0, y: 0, width: 200, height: 200)
-            let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false
-            window.contentView = host
-            window.orderBack(nil)
+            let window = NSWindow.offscreen(showing: host, size: host.frame.size)
             defer { window.close() }
             try await eventually {
                 host.layoutSubtreeIfNeeded()

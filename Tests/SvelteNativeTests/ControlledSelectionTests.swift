@@ -38,10 +38,7 @@
                 rootView: AnyView(
                     ControlledSelection(node: node, text: text) { Capture(selection: $0, field: field) }.environment(runtime)))
             host.frame = CGRect(x: 0, y: 0, width: 40, height: 40)
-            let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false
-            window.contentView = host
-            window.orderBack(nil)
+            let window = NSWindow.offscreen(showing: host, size: host.frame.size)
             host.layoutSubtreeIfNeeded()
             return (host, window)
         }
