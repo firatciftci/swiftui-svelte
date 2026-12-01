@@ -19,6 +19,9 @@ enum DiagnosticsModule {
                 }
                 return Double(info.phys_footprint) / 1_048_576
             }
+            Function("instructions") { () -> Double in
+                Double(Counters.instructions)
+            }
         }
     }
 }

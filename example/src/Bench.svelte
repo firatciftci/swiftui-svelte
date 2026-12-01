@@ -1,8 +1,11 @@
 <script lang="ts">
   import { flushSync, onMount } from "svelte";
   import { stats } from "@sveltenative/swiftui";
+  import { nativeModule } from "@sveltenative/swiftui/native";
 
   const ROWS = 1000;
+  const diagnostics = nativeModule("diagnostics");
+  const instructions = async () => Number(await diagnostics.instructions());
 
   let rows = $state<Array<{ id: number; label: string; done: boolean }>>([]);
   let page = $state(false);
@@ -31,10 +34,12 @@
     __nativeStats();
     __nativeWatchFrames(2000);
     const before = { ...stats };
+    const counted = await instructions();
     const start = __nativeNow();
     flushSync(change);
     const svelte = __nativeNow() - start;
     await wait(600);
+    const minstr = ((await instructions()) - counted) / 1_000_000;
     const native = __nativeStats();
     console.log(
       [
@@ -44,6 +49,7 @@
         `swift=${ms(native.applyMs)}`,
         `ops=${stats.ops - before.ops}`,
         `kb=${((stats.bytes - before.bytes) / 1024).toFixed(0)}`,
+        `minstr=${minstr.toFixed(1)}`,
         `maxFrame=${ms(native.maxFrameGapMs)}`,
       ].join(" "),
     );
@@ -109,6 +115,7 @@
     void (async () => {
       await wait(1000);
       cpu();
+      await measure("idle", () => {});
       await measure("create", () => (rows = makeRows(ROWS)));
       await measure("update-all", () => {
         for (const row of rows) row.label += "!";

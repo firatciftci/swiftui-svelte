@@ -18,10 +18,11 @@ struct SvelteHostApp: App {
         runtimes = SceneRuntimes {
             SvelteRuntime(source: Self.source, modules: Self.modules, components: Self.components)
         }
-        if !Self.isNativeBench { runtimes.prepare() }
+        if !Self.isNativeBench, !Self.isNativeKitBench { runtimes.prepare() }
     }
 
     private static let isNativeBench = ProcessInfo.processInfo.arguments.contains("-NativeBench")
+    private static let isNativeKitBench = ProcessInfo.processInfo.arguments.contains("-NativeKitBench")
     private static let modules = [CameraModule.module, DiagnosticsModule.module, SvelteNotifications.module]
     private static let components = SvelteCharts.components + SvelteMaps.components
 
@@ -54,6 +55,8 @@ struct SvelteHostApp: App {
         WindowGroup {
             if Self.isNativeBench {
                 NativeBench()
+            } else if Self.isNativeKitBench {
+                NativeKitBench().ignoresSafeArea()
             } else {
                 SceneRoot(runtimes: runtimes, props: Self.props)
             }

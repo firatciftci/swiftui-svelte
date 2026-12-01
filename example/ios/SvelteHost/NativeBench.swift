@@ -54,6 +54,7 @@ final class BenchModel {
         link.add(to: .main, forMode: .common)
         self.link = link
         try? await Task.sleep(for: .seconds(1))
+        await measure("idle") {}
         await measure("create") { self.rows = self.makeRows(1000) }
         await measure("update-all") { for row in self.rows { row.label += "!" } }
         await measure("update-one") { self.rows[self.rows.count / 2].label = "Changed" }
@@ -74,12 +75,13 @@ final class BenchModel {
         status = name
         try? await Task.sleep(for: .milliseconds(400))
         maxGap = 0
+        let counted = Counters.instructions
         let start = CACurrentMediaTime()
         change()
         let elapsed = (CACurrentMediaTime() - start) * 1000
         try? await Task.sleep(for: .milliseconds(600))
         print(
-            "NATIVE \(name.padding(toLength: 12, withPad: " ", startingAt: 0)) change=\(String(format: "%.1f", elapsed))ms maxFrame=\(String(format: "%.1f", maxGap))ms"
+            "NATIVE \(name.padding(toLength: 12, withPad: " ", startingAt: 0)) change=\(String(format: "%.1f", elapsed))ms minstr=\(Counters.megainstructions(since: counted)) maxFrame=\(String(format: "%.1f", maxGap))ms"
         )
     }
 
