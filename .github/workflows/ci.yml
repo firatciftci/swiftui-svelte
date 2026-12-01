@@ -99,7 +99,10 @@ jobs:
       - name: Find the JavaScriptCore shell for the benchmark
         run: |
           jsc=/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc
-          ls -l "$jsc" || echo "::warning::There's no JavaScriptCore shell at $jsc, so the JavaScriptCore benchmark will be skipped."
+          if ! test -x "$jsc"; then
+            echo "::error::There's no JavaScriptCore shell at $jsc, so the JavaScriptCore benchmark can't run."
+            exit 1
+          fi
 
       - name: Test the JS package
         run: pnpm run test:coverage
