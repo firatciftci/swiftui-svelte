@@ -17,6 +17,20 @@ The new app uses the package manager that ran `create`. So running `pnpm dlx @sv
 
 The template has a Svelte app with TypeScript, ESLint, and the presets below, an Xcode project that depends on the Swift package, a README, and a GitHub Actions workflow. `npm run verify` type-checks and lints the app and runs its tests, and the workflow runs it along with an Xcode build of the app. A build phase in the Xcode project bundles the JavaScript for Release builds, and for any build that doesn't have a bundle yet. The phase finds Node.js on your login shell's `PATH`, or under Volta, vite-plus, fnm, mise, asdf, nvm, or Homebrew, and builds with the package manager whose lockfile it finds. Run `npm run dev` while you work, and the app in the simulator reloads each time you save. Run `npm run serve` before you build for a device, and the Debug app on the device loads from the dev server. [Testing](testing.md) covers the tests.
 
+## Add an app beside a Svelte or SvelteKit app
+
+In a project made with `sv create`, the `@sveltenative/sv` add-on puts a native app in a `native` folder next to the web app:
+
+```sh
+npx sv add @sveltenative/sv
+npm install
+npm run ios
+```
+
+The add-on writes the native app's components, its Vite and Svelte configs, and its Xcode project to `native`, and adds four scripts to `package.json`: `native` starts its dev server, `native:build` bundles it, `native:check` type-checks it, and `ios` builds and launches it in a simulator. The web app's scripts don't change. To name the app on the home screen, run `npx sv add @sveltenative/sv="name:My App"`. Without a name, it's named after the project folder.
+
+The two apps share `src/lib`. Import from `#lib/...` in a SvelteKit 3 project, or from `$lib/...` in other projects. The native app's Vite config resolves that import to the same folder. The native app can't render HTML elements, so share the logic, such as state classes, API calls, and validation, and write each app's screens with its own elements. The apps also share one install of Svelte, so the add-on sets `svelte` to the versions that Svelte Native supports.
+
 To add Svelte Native to an app you already have, follow the steps below.
 
 ## 1. Set up the Svelte app

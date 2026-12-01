@@ -104,6 +104,8 @@ npm run ios
 
 The template has a Svelte app with TypeScript, ESLint, and the presets below, and an Xcode project that depends on the Swift package. A build phase in the Xcode project bundles the JavaScript for Release builds, and for any build that doesn't have a bundle yet. Run `npm run dev` while you work, and the app in the simulator reloads each time you save. Use `npm run serve` for an app on a device. It starts Vite's dev server.
 
+In a project made with `sv create`, `npx sv add @sveltenative/sv` adds an app in a `native` folder beside the web app, as [Getting started](docs/getting-started.md#add-an-app-beside-a-svelte-or-sveltekit-app) describes.
+
 To add Svelte Native to an app you already have, follow [Getting started](docs/getting-started.md).
 
 ## Documentation
