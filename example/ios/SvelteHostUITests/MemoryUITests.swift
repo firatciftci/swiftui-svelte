@@ -41,8 +41,9 @@ extension SvelteHostUITests {
         scroll(to: start)
         start.tap()
         let label = app.staticTexts["soak"]
-        let soaked = NSPredicate(format: "label BEGINSWITH 'Soaked'")
-        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: soaked, object: label)], timeout: 240), .completed)
+        let finished = NSPredicate(format: "label BEGINSWITH 'Soaked' OR label BEGINSWITH 'The soak stopped'")
+        let result = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: finished, object: label)], timeout: 240)
+        XCTAssertEqual(result, .completed, label.label)
         print(label.label)
         let numbers = label.label.split(whereSeparator: { !"0123456789.".contains($0) }).compactMap { Double($0) }
         XCTAssertEqual(numbers.count, 8, label.label)

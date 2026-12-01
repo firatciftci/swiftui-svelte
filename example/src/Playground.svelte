@@ -203,19 +203,30 @@
       }
       return { nodes: __nativeStats().nodes, live: stats.live, memory };
     };
-    soakStatus = "Soaking";
-    await pushAndPop(rounds);
-    const before = await sample();
-    await pushAndPop(rounds);
-    const middle = await sample(before.live);
-    await pushAndPop(rounds);
-    const after = await sample(before.live);
-    soakStatus = [
-      `Soaked twice, ${rounds} times each:`,
-      `native ${before.nodes} → ${after.nodes},`,
-      `js ${before.live} → ${after.live},`,
-      `${before.memory.toFixed(1)} → ${middle.memory.toFixed(1)} → ${after.memory.toFixed(1)} MB`,
-    ].join(" ");
+    const round = async (index: number) => {
+      soakStatus = `Soaking: pushing and popping, round ${index} of 3`;
+      await pushAndPop(rounds);
+    };
+    const measure = (index: number, target?: number) => {
+      soakStatus = `Soaking: measuring memory after round ${index}`;
+      return sample(target);
+    };
+    try {
+      await round(1);
+      const before = await measure(1);
+      await round(2);
+      const middle = await measure(2, before.live);
+      await round(3);
+      const after = await measure(3, before.live);
+      soakStatus = [
+        `Soaked twice, ${rounds} times each:`,
+        `native ${before.nodes} → ${after.nodes},`,
+        `js ${before.live} → ${after.live},`,
+        `${before.memory.toFixed(1)} → ${middle.memory.toFixed(1)} → ${after.memory.toFixed(1)} MB`,
+      ].join(" ");
+    } catch (error) {
+      soakStatus = `The soak stopped: ${error instanceof Error ? error.message : String(error)}`;
+    }
   }
 
   async function refresh() {
