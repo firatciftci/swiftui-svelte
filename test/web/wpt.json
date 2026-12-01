@@ -558,14 +558,6 @@
           "Async iterator instances should have the correct list of properties"
         ]
       }
-    },
-    {
-      "issue": 11,
-      "reason": "Blob and Body don't have textStream() yet.",
-      "tests": {
-        "FileAPI/blob/Blob-textStream.any.js": ["textStream method existence"],
-        "fetch/api/body/textstream.any.js": ["textStream method existence"]
-      }
     }
   ]
 }

@@ -16,6 +16,7 @@ import {
   isReadableStream,
   ReadableStream,
   readAll,
+  TextDecoderStreamShim,
 } from "./streams.ts";
 import {
   compareCodeUnits,
@@ -542,6 +543,19 @@ abstract class BodyShim {
 
   async text(): Promise<string> {
     return new TextDecoderShim().decode(await consume(this));
+  }
+
+  textStream(): ReadableStream<string> {
+    const reader = openStream(use(this))?.getReader();
+    return new ReadableStream<Uint8Array>({
+      async pull(controller) {
+        const chunk = await reader?.read();
+        if (chunk?.done === false)
+          controller.enqueue(chunk.value as Uint8Array);
+        else controller.close();
+      },
+      cancel: async (reason) => reader?.cancel(reason),
+    }).pipeThrough(new TextDecoderStreamShim());
   }
 
   async json(): Promise<unknown> {

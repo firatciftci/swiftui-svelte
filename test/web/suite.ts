@@ -2282,6 +2282,24 @@ hostTest("a Request keeps its blob after the URL is revoked", async (web) => {
   await rejects(web.fetch(url), "TypeError");
 });
 
+function textStream(target: object): ReadableStream<string> {
+  const method = Reflect.get(target, "textStream") as (
+    this: object,
+  ) => ReadableStream<string>;
+  return method.call(target);
+}
+
+hostTest("Blob and bodies read as text streams", async (web) => {
+  const chunks = textStream(new web.Blob(["hello ", "wörld"]));
+  for await (const chunk of chunks) equal(chunk, "hello wörld");
+  const response = new web.Response("from a body");
+  const stream = textStream(response);
+  equal(response.bodyUsed, true, "textStream uses the body right away");
+  equal(await readText(stream, web), "from a body");
+  throws(() => textStream(response), "TypeError");
+  equal(await readText(textStream(new web.Response(null)), web), "");
+});
+
 test("fetch bodies pipe through TextDecoderStream line by line", async (web, server) => {
   const response = await web.fetch(`${server.http}/stream`);
   ok(response.body, "the response has a body");

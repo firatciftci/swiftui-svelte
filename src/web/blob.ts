@@ -1,7 +1,7 @@
 import type { ReadableStream } from "./streams.ts";
 import { bytesOf, encodeUTF8, TextDecoderShim } from "./encoding.ts";
 import { DOMExceptionShim } from "./events.ts";
-import { byteStream } from "./streams.ts";
+import { byteStream, TextDecoderStreamShim } from "./streams.ts";
 
 export type NativeFileInfo = {
   token: number;
@@ -251,6 +251,10 @@ export class BlobShim {
       controller.enqueue(read(offset, end));
       offset = end;
     });
+  }
+
+  textStream(): ReadableStream<string> {
+    return this.stream().pipeThrough(new TextDecoderStreamShim());
   }
 
   [wireForm](): { $blob: number; type: string; name?: string } {
