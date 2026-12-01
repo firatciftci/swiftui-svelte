@@ -466,7 +466,7 @@ jobs:
             -parallel-testing-enabled NO
 
   ui-tests:
-    name: ${{ matrix.shard == 'duo' && 'UI tests on iPhone Duo' || format('UI tests {0} of 3', matrix.shard) }}
+    name: ${{ matrix.shard == 'duo' && 'UI tests on iPhone Duo' || matrix.shard == 'ipad' && 'UI tests on iPad' || format('UI tests {0} of 3', matrix.shard) }}
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: xcode-27
@@ -474,7 +474,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ["1", "2", "3", duo]
+        shard: ["1", "2", "3", duo, ipad]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -504,7 +504,7 @@ jobs:
 
       - name: Start booting a simulator
         env:
-          DEVICE: ${{ matrix.shard == 'duo' && 'iPhone Duo' || 'iPhone' }}
+          DEVICE: ${{ matrix.shard == 'duo' && 'iPhone Duo' || matrix.shard == 'ipad' && 'iPad' || 'iPhone' }}
         run: scripts/ci-simulator.sh start "$DEVICE"
 
       - name: Install the Metal toolchain

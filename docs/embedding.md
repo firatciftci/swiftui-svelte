@@ -58,6 +58,8 @@ Sharing a runtime also saves time and memory, because each runtime loads and run
 
 Each runtime's JavaScript work starts when the first view that uses it appears. To start it earlier, while iOS is still setting up the app's first scene, call `start()` on the runtime when you create it, for example in your `App`'s `init`. [Performance](performance.md#startup) shows the numbers.
 
+On iPad, people can open several windows of your app, and each window is its own scene. If your `App` creates one runtime and every window shares it, the windows share module state, such as stores and the router, so one window's navigation would move the other. Create a shared runtime for each scene instead, in the scene's root view. A `SvelteView(source:)` already starts one per scene. [`SvelteHostApp.swift`](../example/ios/SvelteHost/SvelteHostApp.swift) in the example starts a runtime in the `App`'s `init` for the first window and creates a new one for each window after that.
+
 A component stays mounted as long as its `SvelteView` exists, including while it's in a tab that isn't selected, and unmounts when the view goes away.
 
 A `SvelteView(source:)` creates its runtime the first time it appears and keeps it while the parent view re-renders, so the component's state survives. It starts a new runtime, and mounts the component again from scratch, only when you change `source` or `storage`, or the names of the modules or components you pass in. Passing a different `SvelteRuntime` to `SvelteView(runtime:)` also mounts the component again, this time on the new runtime.

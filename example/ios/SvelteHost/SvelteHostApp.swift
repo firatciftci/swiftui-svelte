@@ -5,15 +5,17 @@ import TipKit
 
 @main
 struct SvelteHostApp: App {
-    private let runtime: SvelteRuntime
+    private let runtimes: SceneRuntimes
 
     init() {
         if ProcessInfo.processInfo.arguments.contains("-resetStorage") {
             SvelteRuntime.clearStorage(SvelteRuntime.storageName(for: Self.source))
             try? Tips.resetDatastore()
         }
-        runtime = SvelteRuntime(source: Self.source, modules: Self.modules, components: Self.components)
-        if !Self.isNativeBench { runtime.start() }
+        runtimes = SceneRuntimes {
+            SvelteRuntime(source: Self.source, modules: Self.modules, components: Self.components)
+        }
+        if !Self.isNativeBench { runtimes.prepare() }
     }
 
     private static let isNativeBench = ProcessInfo.processInfo.arguments.contains("-NativeBench")
@@ -50,9 +52,50 @@ struct SvelteHostApp: App {
             if Self.isNativeBench {
                 NativeBench()
             } else {
-                SvelteView(runtime: runtime, props: Self.props)
-                    .colorSchemeScope(.window)
+                SceneRoot(runtimes: runtimes, props: Self.props)
             }
         }
+    }
+}
+
+final class SceneRuntimes {
+    private let make: () -> SvelteRuntime
+    private var spare: SvelteRuntime?
+
+    init(_ make: @escaping () -> SvelteRuntime) {
+        self.make = make
+    }
+
+    func prepare() {
+        let runtime = make()
+        runtime.start()
+        spare = runtime
+    }
+
+    func claim() -> SvelteRuntime {
+        defer { spare = nil }
+        return spare ?? make()
+    }
+}
+
+private struct SceneRoot: View {
+    let runtimes: SceneRuntimes
+    let props: [String: JSONValue]
+    @State private var slot = RuntimeSlot()
+
+    var body: some View {
+        SvelteView(runtime: slot.runtime(from: runtimes), props: props)
+            .colorSchemeScope(.window)
+    }
+}
+
+private final class RuntimeSlot {
+    private var runtime: SvelteRuntime?
+
+    func runtime(from runtimes: SceneRuntimes) -> SvelteRuntime {
+        if let runtime { return runtime }
+        let claimed = runtimes.claim()
+        runtime = claimed
+        return claimed
     }
 }

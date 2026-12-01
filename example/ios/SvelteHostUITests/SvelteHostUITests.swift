@@ -475,7 +475,11 @@ extension SvelteHostUITests {
         let inspectorText = app.staticTexts["On iPad, this opens as a column beside the content."]
         waitFor(inspectorText)
         attachScreenshot("inspector")
-        dismissSheet()
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            app.buttons["Hide the inspector"].tap()
+        } else {
+            dismissSheet()
+        }
         XCTAssertTrue(inspectorText.disappears(timeout: 5))
 
         app.buttons["Delete all photos"].tap()

@@ -1099,6 +1099,7 @@
         <txt color="secondary">
           On iPad, this opens as a column beside the content.
         </txt>
+        <btn onclick={() => (showsInspector = false)}>Hide the inspector</btn>
       </vstack>
     </inspector>
     <sheet detents={["medium", "large"]} bind:presented={showSheet}>

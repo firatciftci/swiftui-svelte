@@ -10,6 +10,12 @@ if [ "$shard" = duo ]; then
     ReportsTheCameraOutsideTheSafeArea ShowsTheHingeOnlyOnAFoldableIPhone KeepsTheSceneAccessoryOutOfTheAppWindow; do
     echo "SvelteHostUITests/SvelteHostUITests/test$test"
   done > build/shard.txt
+elif [ "$shard" = ipad ]; then
+  for test in OpensTheFirstHalfOfTheCatalog OpensTheSecondHalfOfTheCatalog ShowsTabSectionsInTheSidebar BrowsesASplitView \
+    RunsATabSectionActionFromTheSidebar SelectsAndSortsTheRowsOfATable ShowsEveryPresentation \
+    RunsButtonsFromTheirKeyboardShortcuts SendsKeyPressesToTheFocusedElement; do
+    echo "SvelteHostUITests/SvelteHostUITests/test$test"
+  done > build/shard.txt
 else
   xcodebuild test-without-building $project \
     -enumerate-tests \
