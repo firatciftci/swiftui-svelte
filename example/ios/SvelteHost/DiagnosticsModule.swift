@@ -1,8 +1,11 @@
 import Darwin
+import OSLog
 import SvelteNative
 
 @MainActor
 enum DiagnosticsModule {
+    private static let signposter = OSSignposter(subsystem: "dev.sveltenative.example", category: .pointsOfInterest)
+
     static var module: NativeModule {
         NativeModule("diagnostics") {
             Function("memory") { () throws -> Double in
@@ -21,6 +24,9 @@ enum DiagnosticsModule {
             }
             Function("instructions") { () -> Double in
                 Double(Counters.instructions)
+            }
+            Function("mark") { (name: String) in
+                signposter.emitEvent("bench", "\(name)")
             }
         }
     }

@@ -34,12 +34,14 @@
     __nativeStats();
     __nativeWatchFrames(2000);
     const before = { ...stats };
+    await diagnostics.mark(`${name} start`);
     const counted = await instructions();
     const start = __nativeNow();
     flushSync(change);
     const svelte = __nativeNow() - start;
     await wait(600);
     const minstr = ((await instructions()) - counted) / 1_000_000;
+    await diagnostics.mark(`${name} end`);
     const native = __nativeStats();
     console.log(
       [
