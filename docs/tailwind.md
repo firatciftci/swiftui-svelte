@@ -299,6 +299,20 @@ These CSS properties have no native equivalent, and the build accepts them, so c
 
 Theme variables resolve at build time. A variable set on `:root` applies in light mode; one set on `.dark`, `:root.dark`, or `html.dark`, or on `:root` inside `@media (prefers-color-scheme: dark)`, applies in Dark Mode. So when a theme overrides `--primary` under `.dark`, as shadcn/ui themes do, `bg-primary` switches with the color scheme.
 
+## shadcn/ui
+
+You can copy the class strings of shadcn/ui and shadcn-svelte components onto native elements, along with the theme's `:root` and `.dark` variables and its `@theme inline` block. The Button, Card, and Input classes keep their sizes, padding, radius, text styles, colors, borders, and shadows in both color schemes, and `hover:` colors animate with the `transition-*` timing.
+
+Some classes have no native equivalent, and the build warns about them:
+
+- `aria-invalid:` classes. Style an invalid field with a `{#if}` or a class you add yourself.
+- Classes that style other elements, such as `[&_svg]:size-4` and `has-[>svg]:px-3`.
+- `selection:`, `file:`, and `placeholder:` classes. Set `placeholdercolor` on a `textfield` instead.
+
+`focus-visible:` classes and `outline-*` do nothing, without a warning.
+
+shadcn's base layer colors every border with `* { border-color: var(--border) }`, and the build doesn't apply element selectors. A `border` class without a color draws in the system separator color, so add `border-border` where the exact theme color matters.
+
 ## Performance
 
 Class names are compiled at build time, so the device doesn't parse CSS. Elements with conditional classes are recomputed when the environment changes. Those classes include `dark:`, width variants, container variants, orientation variants, safe-area utilities, or device lengths. Other elements don't re-resolve their classes.

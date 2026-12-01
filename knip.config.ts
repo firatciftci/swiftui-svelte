@@ -32,6 +32,7 @@ const config: KnipConfig = {
         "example/src/app.css",
         "test/jsc/app.css",
         "test/hmr/src/app.css",
+        "test/shadcn/**",
         "test/hmr/packages/**",
       ],
     },
