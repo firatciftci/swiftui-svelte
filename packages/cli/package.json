@@ -1,6 +1,6 @@
 {
   "name": "@sveltenative/cli",
-  "version": "0.2.0",
+  "version": "0.0.0",
   "description": "The sveltenative command for Svelte Native apps",
   "keywords": [
     "svelte",

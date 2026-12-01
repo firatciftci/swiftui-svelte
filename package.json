@@ -1,6 +1,6 @@
 {
   "name": "@sveltenative/swiftui",
-  "version": "0.2.0",
+  "version": "0.0.0",
   "description": "Build iOS apps with Svelte 5, rendered as native SwiftUI views",
   "keywords": [
     "svelte",

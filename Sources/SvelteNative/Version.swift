@@ -1,3 +1,3 @@
 extension SvelteRuntime {
-    public nonisolated static let version = "0.2.0"
+    public nonisolated static let version = "0.0.0"
 }

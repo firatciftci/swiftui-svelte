@@ -1,6 +1,6 @@
 export const protocol = 4;
 
-export const version = "0.2.0";
+export const version = "0.0.0";
 
 export const opcodes = {
   root: 0,
