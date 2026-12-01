@@ -4,6 +4,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  rmdirSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -569,30 +570,44 @@ declare module "$app/types" {
 
 export function syncRoutes(root: string, source: string): void {
   const types = typesDirectory(root);
-  rmSync(path.join(types, path.relative(root, source)), {
-    recursive: true,
-    force: true,
-  });
+  const base = path.join(types, path.relative(root, source));
   const { directories, matchers } = scan(source);
-  const routes = path.join(types, path.relative(root, source), "routes.d.ts");
-  mkdirSync(path.dirname(routes), { recursive: true });
-  writeFileSync(
-    routes,
-    routesFile(
+  const routes = path.join(base, "routes.d.ts");
+  const files = new Map([
+    [
       routes,
-      path.relative(root, source).split(path.sep).join("/"),
-      directories,
-      matchers,
-    ),
-  );
+      routesFile(
+        routes,
+        path.relative(root, source).split(path.sep).join("/"),
+        directories,
+        matchers,
+      ),
+    ],
+  ]);
   for (const directory of directories) {
     const file = path.join(
       types,
       path.relative(root, directory.path),
       "$types.d.ts",
     );
+    files.set(file, typesFile(file, directory, matchers));
+  }
+  for (const [file, text] of files) {
     mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, typesFile(file, directory, matchers));
+    writeFileSync(file, text);
+  }
+  const folders: Array<string> = [];
+  const entries = readdirSync(base, { recursive: true, withFileTypes: true });
+  for (const entry of entries) {
+    const file = path.join(entry.parentPath, entry.name);
+    if (entry.isDirectory()) folders.push(file);
+    else if (!files.has(file)) rmSync(file, { force: true });
+  }
+  const deepestFirst = folders.toSorted((a, b) => b.length - a.length);
+  for (const folder of deepestFirst) {
+    try {
+      rmdirSync(folder);
+    } catch {}
   }
   mkdirSync(types, { recursive: true });
   writeFileSync(path.join(types, "app.d.ts"), ambient);
