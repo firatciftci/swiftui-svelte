@@ -72,7 +72,12 @@ const web: Web = {
 };
 
 globalThis.__runWebSuite = (json) => {
-  void runCases(web, JSON.parse(json) as { http: string; ws: string }).then(
-    (results) => __nativeReport(JSON.stringify(results)),
+  const { skip = [], ...server } = JSON.parse(json) as {
+    http: string;
+    ws: string;
+    skip?: Array<string>;
+  };
+  void runCases(web, server, (name) => !skip.includes(name)).then((results) =>
+    __nativeReport(JSON.stringify(results)),
   );
 };

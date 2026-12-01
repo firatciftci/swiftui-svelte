@@ -76,28 +76,9 @@ enum BuiltInModules {
 
     static var clipboard: NativeModule {
         NativeModule("clipboard") {
-            Function("readText") { () -> String? in
-                #if os(macOS)
-                    NSPasteboard.general.string(forType: .string)
-                #else
-                    UIPasteboard.general.string
-                #endif
-            }
-            Function("writeText") { (text: String) in
-                #if os(macOS)
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(text, forType: .string)
-                #else
-                    UIPasteboard.general.string = text
-                #endif
-            }
-            Function("hasText") { () -> Bool in
-                #if os(macOS)
-                    NSPasteboard.general.string(forType: .string) != nil
-                #else
-                    UIPasteboard.general.hasStrings
-                #endif
-            }
+            Function("readText") { () throws -> String? in try Clipboard.read() }
+            Function("writeText") { (text: String) in Clipboard.write(text) }
+            Function("hasText") { () -> Bool in Clipboard.hasText }
         }
     }
 
@@ -344,5 +325,37 @@ nonisolated enum Keychain {
         }
         let message = (SecCopyErrorMessageString(status, nil) as String?) ?? "Keychain error \(status)"
         throw NativeModuleError(code: "keychain", message: message)
+    }
+}
+
+enum Clipboard {
+    static func read() throws -> String? {
+        #if os(macOS)
+            return NSPasteboard.general.string(forType: .string)
+        #else
+            let pasteboard = UIPasteboard.general
+            if let text = pasteboard.string { return text }
+            guard !pasteboard.hasStrings else {
+                throw NativeModuleError(code: "notAllowed", message: "The system didn't allow the app to read the clipboard.")
+            }
+            return nil
+        #endif
+    }
+
+    static func write(_ text: String) {
+        #if os(macOS)
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(text, forType: .string)
+        #else
+            UIPasteboard.general.string = text
+        #endif
+    }
+
+    static var hasText: Bool {
+        #if os(macOS)
+            NSPasteboard.general.string(forType: .string) != nil
+        #else
+            UIPasteboard.general.hasStrings
+        #endif
     }
 }

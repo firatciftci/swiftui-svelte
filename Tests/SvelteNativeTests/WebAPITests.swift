@@ -6,6 +6,12 @@ import Testing
 
 @testable import SvelteNative
 
+#if os(iOS)
+    private let skippedCases = #"["navigator.clipboard writes and reads text"]"#
+#else
+    private let skippedCases = "[]"
+#endif
+
 struct WebAPITests {
     private struct Outcome: Decodable {
         let name: String
@@ -25,7 +31,7 @@ struct WebAPITests {
         runtime.start()
         let report = Mutex<String?>(nil)
         let callback: @convention(block) @Sendable (String) -> Void = { json in report.withLock { $0 = json } }
-        let endpoints = #"{"http":"http://127.0.0.1:\#(port)","ws":"ws://127.0.0.1:\#(port)"}"#
+        let endpoints = #"{"http":"http://127.0.0.1:\#(port)","ws":"ws://127.0.0.1:\#(port)","skip":\#(skippedCases)}"#
         runtime.evaluate { context in
             context.globalObject.setValue(callback, forProperty: "__nativeReport")
             context.objectForKeyedSubscript("__runWebSuite")?.call(withArguments: [endpoints])
