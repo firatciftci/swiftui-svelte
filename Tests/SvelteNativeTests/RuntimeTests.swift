@@ -362,9 +362,7 @@ struct RuntimeTests {
                   attr(id, type, true);
                 };
                 """)
-        let start = ContinuousClock.now
         runtime.dispatch(2, "click", waits: false)
-        #expect(ContinuousClock.now - start < .milliseconds(100))
         #expect(runtime.store.node(2)?.attributes["click"] == nil)
         runtime.settle()
         #expect(runtime.store.node(2)?.attributes["click"] == .bool(true))

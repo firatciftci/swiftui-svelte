@@ -14,6 +14,8 @@ const config: KnipConfig = {
         "test/size/main.ts",
         "test/jsc/main.ts",
         "test/types.test-d.ts",
+        "test/timings/js.spec.ts",
+        "vitest.timings.config.ts",
         "test/form-types.ts",
         "test/route-types.ts",
         "example/src/routes/**/*.{svelte,ts}",

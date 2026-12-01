@@ -73,6 +73,6 @@ struct EngineCostTests {
         print(
             "Another runtime: \(started.summary); loading the bundle alone: \(loaded.summary); another view on a shared runtime: \(shared.summary)"
         )
-        #expect(shared.median(shared.milliseconds) * 3 < started.median(started.milliseconds))
+        #expect(shared.median(shared.megabytes) * 3 < started.median(started.megabytes))
     }
 }

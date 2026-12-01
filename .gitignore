@@ -13,3 +13,4 @@ example/ios/Local.xcconfig
 .svelte-kit
 .sveltenative
 test/ecosystem/wuchale/locales/.wuchale
+/timings
