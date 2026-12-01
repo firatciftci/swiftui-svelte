@@ -64,6 +64,20 @@ A `SvelteView(source:)` creates its runtime the first time it appears and keeps 
 
 A runtime shuts down when nothing references it anymore: its timers stop, its requests and WebSockets close, and its JavaScript context is released. To shut one down earlier, for example when the user signs out and you're about to show a screen that doesn't use it, call `stop()`. If a view mounts a component on a stopped runtime, the runtime loads the bundle again and starts from scratch.
 
+## Sizing
+
+By default, a `SvelteView` fills the space its parent offers, and the component sees that space as its viewport in `env.viewportWidth` and `env.viewportHeight`. That suits a full screen or a tab. In a `ScrollView`, which offers no fixed height, or in a stack beside other views, pass `.sizing(.content)` instead. The view is then as tall as the component inside it. The viewport is the visible area of the enclosing scroll view, or the view's own size outside one, so a layout that depends on the viewport height can't change the height it depends on.
+
+```swift
+ScrollView {
+    ProfileHeader()
+    SvelteView(runtime: runtime, component: "Activity")
+        .sizing(.content)
+}
+```
+
+A component in `.content` mode needs a height of its own. A `tabview` or a `navstack` at its root takes whatever height it's offered, so it has no height of its own and collapses.
+
 ## Reporting errors
 
 Debug builds show JavaScript errors over your app, and Release builds only print them. To send them somewhere else in every build, such as a crash reporter, pass `onError` to `SvelteView` or to `SvelteRuntime`:

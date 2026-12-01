@@ -25,6 +25,7 @@ public struct SvelteView: View {
     private let actions: [String: ActionBody]
     var urlHandling = URLHandling.automatic
     var colorSchemeScope = ColorSchemeScope.view
+    var sizing = Sizing.fill
 
     public init(
         source: SvelteSource,
@@ -60,7 +61,7 @@ public struct SvelteView: View {
         let runtime = owner.runtime(for: runtime)
         MountedView(
             runtime: runtime, component: component, props: props, actions: actions, urlHandling: urlHandling,
-            colorSchemeScope: colorSchemeScope
+            colorSchemeScope: colorSchemeScope, sizing: sizing
         )
         .id(ObjectIdentifier(runtime))
     }
@@ -73,6 +74,17 @@ public struct SvelteView: View {
     public func colorSchemeScope(_ scope: ColorSchemeScope) -> Self {
         var view = self
         view.colorSchemeScope = scope
+        return view
+    }
+
+    nonisolated public enum Sizing: Sendable {
+        case fill
+        case content
+    }
+
+    public func sizing(_ sizing: Sizing) -> Self {
+        var view = self
+        view.sizing = sizing
         return view
     }
 
@@ -114,6 +126,7 @@ private struct MountedView: View {
     let actions: [String: ActionBody]
     let urlHandling: SvelteView.URLHandling
     let colorSchemeScope: SvelteView.ColorSchemeScope
+    let sizing: SvelteView.Sizing
     @State private var handle: MountHandle?
     @State private var appearance: Int?
     @State private var safeAreaInsets = EdgeInsets()
@@ -190,6 +203,7 @@ private struct MountedView: View {
                 LaunchView()
             }
         }
+        .modifier(SizingModifier(sizing: sizing))
         .environment(\.colorScheme, runtime.appearance ?? colorScheme)
         #if !canImport(UIKit)
             .preferredColorScheme(windowAppearance)
@@ -215,7 +229,11 @@ private struct MountedView: View {
         .background {
             Color.clear
                 .onGeometryChange(for: EdgeInsets.self, of: \.safeAreaInsets) { safeAreaInsets = $0 }
-                .onGeometryChange(for: CGSize.self, of: \.size) { viewportSize = $0 }
+                .onGeometryChange(for: CGSize.self) { [sizing] proxy in
+                    sizing == .content ? proxy.bounds(of: .scrollView)?.size ?? proxy.size : proxy.size
+                } action: {
+                    viewportSize = $0
+                }
                 .ignoresSafeArea(.keyboard)
             Color.clear
                 .onGeometryChange(for: Array<ReservedArea>.self, of: ReservedArea.read) { reservedRegions = $0 }
@@ -333,6 +351,17 @@ private struct MountedView: View {
             return max(0, screenHeight - frame.minY)
         }
     #endif
+}
+
+private struct SizingModifier: ViewModifier {
+    let sizing: SvelteView.Sizing
+
+    func body(content: Content) -> some View {
+        switch sizing {
+        case .fill: content.frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .content: content.fixedSize(horizontal: false, vertical: true)
+        }
+    }
 }
 
 private nonisolated struct RuntimeKey: Equatable {
