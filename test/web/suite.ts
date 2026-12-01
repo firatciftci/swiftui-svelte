@@ -173,6 +173,37 @@ test("events expose their target, type, and flags", (web) => {
   equal(event.isTrusted, false);
 });
 
+function trustedGetter(event: Event): unknown {
+  return Reflect.get(
+    Object.getOwnPropertyDescriptor(event, "isTrusted") ?? {},
+    "get",
+  );
+}
+
+hostTest("events read options and isTrusted the way WebIDL defines", (web) => {
+  const target = new web.EventTarget();
+  const event = new web.Event("look");
+  equal(typeof trustedGetter(event), "function");
+  equal(trustedGetter(event), trustedGetter(new web.Event("other")));
+  const read = new Array<string>();
+  const options = {
+    get capture() {
+      read.push("capture");
+      return false;
+    },
+    get once() {
+      read.push("once");
+      return false;
+    },
+    get passive() {
+      read.push("passive");
+      return false;
+    },
+  };
+  target.addEventListener("look", null, options);
+  deep(read, ["capture", "once", "passive"]);
+});
+
 test("CustomEvent carries detail", (web) => {
   const target = new web.EventTarget();
   let detail: unknown;

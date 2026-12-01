@@ -600,16 +600,6 @@
       }
     },
     {
-      "issue": 10,
-      "reason": "addEventListener reads its options only for a listener that isn't null, and isTrusted isn't an own accessor.",
-      "tests": {
-        "dom/events/AddEventListenerOptions-passive.any.js": [
-          "Supports passive option on addEventListener only"
-        ],
-        "dom/events/Event-isTrusted.any.js": ["Event-isTrusted"]
-      }
-    },
-    {
       "issue": 11,
       "reason": "Blob and Body don't have textStream() yet.",
       "tests": {

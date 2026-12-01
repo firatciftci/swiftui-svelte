@@ -67,6 +67,11 @@ export function hasListenerFailed(event: EventShim): boolean {
   return failed.has(event);
 }
 
+const trustedAccessor: PropertyDescriptor = {
+  get: () => false,
+  enumerable: true,
+};
+
 export class EventShim {
   static readonly NONE = 0;
   static readonly CAPTURING_PHASE = 1;
@@ -88,7 +93,7 @@ export class EventShim {
   readonly composed: boolean;
   readonly timeStamp =
     typeof performance === "undefined" ? 0 : performance.now();
-  readonly isTrusted = false;
+  declare readonly isTrusted: boolean;
   target: EventTargetShim | null = null;
   currentTarget: EventTargetShim | null = null;
   eventPhase = 0;
@@ -98,6 +103,7 @@ export class EventShim {
     const value: unknown = type;
     if (value === undefined)
       throw new TypeError('The "type" argument must be specified');
+    Object.defineProperty(this, "isTrusted", trustedAccessor);
     this.type = type;
     this.bubbles = Boolean(init.bubbles);
     this.cancelable = Boolean(init.cancelable);
@@ -161,10 +167,13 @@ export class EventTargetShim {
     listener: Listener | null,
     options: boolean | AddEventListenerOptions = {},
   ): void {
-    if (listener == null) return;
     const settings =
       typeof options === "boolean" ? { capture: options } : options;
-    if (settings.signal?.aborted === true) return;
+    const isCapture = Boolean(settings.capture);
+    const isOnce = Boolean(settings.once);
+    const isPassive = Boolean(settings.passive);
+    const { signal } = settings;
+    if (listener == null || signal?.aborted === true) return;
     let byType = listeners.get(this);
     if (byType == null) {
       byType = new Map();
@@ -175,7 +184,6 @@ export class EventTargetShim {
       registrations = [];
       byType.set(type, registrations);
     }
-    const isCapture = Boolean(settings.capture);
     if (
       registrations.some(
         (entry) => entry.listener === listener && entry.capture === isCapture,
@@ -186,12 +194,12 @@ export class EventTargetShim {
     const registration: Registration = {
       listener,
       capture: isCapture,
-      once: Boolean(settings.once),
-      passive: Boolean(settings.passive),
+      once: isOnce,
+      passive: isPassive,
       removed: false,
     };
     registrations.push(registration);
-    settings.signal?.addEventListener("abort", () =>
+    signal?.addEventListener("abort", () =>
       this.removeEventListener(type, listener, { capture: isCapture }),
     );
   }

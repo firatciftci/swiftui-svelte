@@ -457,9 +457,9 @@ const shimValues: unknown = {
     matchMedia: matchMediaShim,
     onLine: () => environment.onLine,
     addEventListener: (type: string, listener: (event: Event) => void) =>
-      target.addEventListener(type, listener as never),
+      target.addEventListener(type, listener),
     removeEventListener: (type: string, listener: (event: Event) => void) =>
-      target.removeEventListener(type, listener as never),
+      target.removeEventListener(type, listener),
     setEnvironment: (changes: Record<string, unknown>) => {
       const isBefore = environment.onLine;
       updateEnvironment(changes);
