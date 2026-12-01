@@ -117,3 +117,11 @@ SvelteView(source: .bundle(bundleURL), storage: "app", appGroup: "group.com.exam
 With `appGroup`, `localStorage` and IndexedDB live in the group's shared container, the `files` module reads and writes the group's Application Support folder, and `secureStorage` uses the group as its Keychain access group. Targets that pass the same group and the same `storage` name read what the others wrote. Set `storage` in each target, because it defaults to the bundle's file name, which can differ between targets. `SvelteRuntime.clearStorage(_:appGroup:)` deletes a shared storage.
 
 If the group isn't in the target's entitlements, the runtime keeps everything in the target's own container and logs a warning with the library's [other warnings](debugging.md).
+
+## App extensions
+
+The library runs the Svelte app in your app's process. It hasn't run inside an app extension yet:
+
+- **Widgets and Live Activities.** WidgetKit draws a widget from snapshots of its SwiftUI view and doesn't keep the view running, so a widget can't run the bundle. Build the widget in SwiftUI, and have the Svelte app save what the widget shows, such as a JSON file written with `files` in an [app group](#sharing-storage-with-an-app-extension). The widget reads it from `Library/Application Support/SvelteNative/` in the group's container.
+- **App Intents.** An intent declared in the app target runs in the app's process, so it can reach a `SvelteRuntime` that the app keeps: `open(_:)` sends the app a deep link, and `emit(_:from:)` sends an event to a native module's listeners. Running the bundle inside an App Intents extension isn't supported.
+- **Share extensions, App Clips, and other extensions** haven't been tried with the library.
