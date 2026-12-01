@@ -385,6 +385,44 @@ struct WebAPITests {
         #expect(saved(other).isEmpty)
     }
 
+    @Test func persistsIndexedDBAcrossRuntimesUntilTheStorageIsCleared() async throws {
+        let name = "test-\(UUID().uuidString)"
+        defer { SvelteRuntime.clearStorage(name) }
+        let write = """
+            globalThis.done = "";
+            const request = indexedDB.open("notes", 1);
+            request.onupgradeneeded = () => request.result.createObjectStore("notes", { autoIncrement: true });
+            request.onsuccess = () => {
+              const transaction = request.result.transaction("notes", "readwrite");
+              transaction.objectStore("notes").put({ text: "kept", bytes: new Uint8Array([0, 1, 255]) }, "first");
+              transaction.oncomplete = () => { request.result.close(); globalThis.done = "written"; };
+            };
+            """
+        let read = """
+            globalThis.done = "";
+            const request = indexedDB.open("notes");
+            request.onsuccess = () => {
+              const database = request.result;
+              if (!database.objectStoreNames.contains("notes")) return (globalThis.done = "empty");
+              const get = database.transaction("notes").objectStore("notes").get("first");
+              get.onsuccess = () => (globalThis.done = JSON.stringify([database.version, get.result.text, [...get.result.bytes]]));
+            };
+            request.onerror = () => (globalThis.done = String(request.error));
+            """
+        let first = try storageRuntime(name)
+        _ = evaluate(first, write)
+        try await eventually { evaluate(first, "done") == "written" }
+        let second = try storageRuntime(name)
+        _ = evaluate(second, read)
+        try await eventually { evaluate(second, "done")?.isEmpty == false }
+        #expect(evaluate(second, "done") == #"[1,"kept",[0,1,255]]"#)
+        SvelteRuntime.clearStorage(name)
+        let third = try storageRuntime(name)
+        _ = evaluate(third, read)
+        try await eventually { evaluate(third, "done")?.isEmpty == false }
+        #expect(evaluate(third, "done") == "empty")
+    }
+
     @Test func namesLocalStorageAfterTheBundleByDefault() throws {
         #expect(SvelteRuntime.storageName(for: URL(filePath: "/app/Resources/app.js")) == "app")
         #expect(SvelteRuntime.storageName(for: try #require(URL(string: "http://localhost:5173/app.js?t=1"))) == "app")

@@ -1,11 +1,13 @@
 import Foundation
 
 nonisolated final class LocalStorage {
+    let name: String
     private let domain: String
     private let defaults: UserDefaults
     private var known: [String: String] = [:]
 
     init(name: String) {
+        self.name = name
         domain = Self.domain(for: name)
         defaults = UserDefaults(suiteName: domain) ?? .standard
     }
@@ -36,5 +38,6 @@ extension SvelteRuntime {
 
     public nonisolated static func clearStorage(_ name: String) {
         UserDefaults.standard.removePersistentDomain(forName: LocalStorage.domain(for: name))
+        IndexedDBStore.remove(name)
     }
 }

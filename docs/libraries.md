@@ -6,7 +6,7 @@ Four libraries work in a Svelte Native app without changes to the app's code: Ta
 
 Svelte Native runs real npm packages. It doesn't ship its own versions of them. Whether a library runs depends on what it needs from the browser:
 
-1. Libraries for logic, data, and networking run unchanged, because the host provides the web APIs they call: `fetch`, `EventSource`, `WebSocket`, `localStorage`, timers, and the `URL` and encoding APIs. This covers query and RPC clients, auth clients, validation libraries such as zod, and date and number formatting.
+1. Libraries for logic, data, and networking run unchanged, because the host provides the web APIs they call: `fetch`, `EventSource`, `WebSocket`, `localStorage`, `indexedDB`, timers, and the `URL` and encoding APIs. The group includes query and RPC clients, auth clients, validation libraries such as zod, and date and number formatting.
 2. Libraries that write markup run unchanged when the host draws their tags. That covers Markdown from mdsvex and SVG charts built with d3. The host adds tags like these only when the mapping is small and general.
 3. Component libraries that build on the DOM, such as bits-ui and shadcn-svelte, don't run, and there's no browser emulation to make them run. A component gets a native adapter only when it maps one-to-one onto a SwiftUI control, as svelte-sonner and mode-watcher do, and each adapter lists the options it doesn't support.
 

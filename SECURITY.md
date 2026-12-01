@@ -12,6 +12,6 @@ Include what you found, the versions affected, and the steps or code to reproduc
 
 ## Scope
 
-`SvelteView` runs whatever JavaScript bundle you give it, with access to the network through `fetch` and to the app's storage through `localStorage`. Treat that bundle like the rest of your app's code: ship it inside the app, and don't load it from a server you don't control. A problem that needs an attacker to supply the bundle is out of scope, but a way for a bundle to reach more than `fetch`, `localStorage`, timers, and the console is a vulnerability, so please report it.
+`SvelteView` runs whatever JavaScript bundle you give it, with access to the network through `fetch` and to the app's storage through `localStorage` and `indexedDB`. Treat that bundle like the rest of your app's code: ship it inside the app, and don't load it from a server you don't control. A problem that needs an attacker to supply the bundle is out of scope, but a way for a bundle to reach more than `fetch`, `localStorage`, `indexedDB`, timers, and the console is a vulnerability, so please report it.
 
 If the problem is in Svelte itself rather than in this package, report it to [Svelte](https://github.com/sveltejs/svelte/security) directly.

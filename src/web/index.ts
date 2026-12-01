@@ -39,6 +39,7 @@ import {
   RequestShim,
   ResponseShim,
 } from "./fetch.ts";
+import { createIndexedDB } from "./indexeddb.ts";
 import { createPerformance } from "./performance.ts";
 import { createStorage } from "./storage.ts";
 import {
@@ -190,6 +191,11 @@ export function installWebAPIs(): void {
       revoke: __nativeRevokeObjectURL,
     });
     globalThis.__svelteNativeFile = nativeFile;
+  }
+  if (typeof __nativeIndexedDB === "function") {
+    const globals = createIndexedDB(__nativeIndexedDB);
+    for (const [name, value] of Object.entries(globals))
+      define(name, () => value);
   }
   if (typeof __nativeStorageLoad === "function") {
     define("localStorage", () => {

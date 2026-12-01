@@ -80,12 +80,14 @@ actor ScriptEngine {
     let crypto: WebCrypto
     nonisolated let fetchFlow = FetchFlow()
     private let storage: LocalStorage
+    private let indexedDB: IndexedDBStore
     private nonisolated let diagnostics: Diagnostics
     private nonisolated let isReportingException = Atomic(false)
 
     nonisolated var unownedExecutor: UnownedSerialExecutor { thread.asUnownedSerialExecutor() }
 
     init(storage: sending LocalStorage, diagnostics: Diagnostics = Diagnostics(), modules: String = "{}") {
+        indexedDB = IndexedDBStore(name: storage.name)
         self.storage = storage
         self.diagnostics = diagnostics
         self.modules = modules
@@ -339,6 +341,16 @@ actor ScriptEngine {
             guard let context, self.context === context else { return }
             self.storage.save(json)
         }
+        let indexedDB: @convention(block) (String, JSValue) -> JSValue? = { [weak context] sql, parameters in
+            guard let context, self.context === context else { return nil }
+            do {
+                return try self.indexedDB.run(sql, parameters, in: context)
+            } catch {
+                let message = (error as? IndexedDBError)?.message ?? error.localizedDescription
+                context.exception = JSValue(newErrorFromMessage: message, in: context)
+                return nil
+            }
+        }
         let environment: @convention(block) () -> String = {
             self.environment
         }
@@ -348,6 +360,7 @@ actor ScriptEngine {
         let globals: [String: Any] = [
             "__nativeStorageLoad": loadStorage,
             "__nativeStorageSave": saveStorage,
+            "__nativeIndexedDB": indexedDB,
             "__nativeEnvironment": environment,
             "__nativeModules": modules,
         ]

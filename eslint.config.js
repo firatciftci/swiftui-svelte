@@ -186,6 +186,17 @@ export default antfu({
   },
   { files: ["src/web/events.ts"], rules: { "no-console": "off" } },
   {
+    files: ["src/web/indexeddb-keys.ts"],
+    rules: { "unicorn/consistent-boolean-name": "off" },
+  },
+  {
+    files: ["test/web/indexeddb.ts"],
+    rules: {
+      "no-sparse-arrays": "off",
+      "unicorn/prefer-add-event-listener": "off",
+    },
+  },
+  {
     files: ["src/globals.d.ts"],
     rules: {
       "no-var": "off",

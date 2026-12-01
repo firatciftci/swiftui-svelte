@@ -40,6 +40,8 @@ const web: Web = {
   crypto,
   performance,
   navigator,
+  indexedDB,
+  IDBKeyRange,
   host: {
     sessionStorage,
     matchMedia,

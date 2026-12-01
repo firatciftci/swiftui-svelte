@@ -52,6 +52,20 @@ const listeners = new WeakMap<
   EventTargetShim,
   Map<string, Array<Registration>>
 >();
+const parents = new WeakMap<EventTargetShim, EventTargetShim>();
+const paths = new WeakMap<EventShim, Array<EventTargetShim>>();
+const failed = new WeakSet<EventShim>();
+
+export function setEventParent(
+  target: EventTargetShim,
+  parent: EventTargetShim,
+): void {
+  parents.set(target, parent);
+}
+
+export function hasListenerFailed(event: EventShim): boolean {
+  return failed.has(event);
+}
 
 export class EventShim {
   static readonly NONE = 0;
@@ -103,7 +117,8 @@ export class EventShim {
   }
 
   composedPath(): Array<EventTargetShim> {
-    return this.currentTarget == null ? [] : [this.currentTarget];
+    if (this.currentTarget == null) return [];
+    return paths.get(this) ?? [this.currentTarget];
   }
 
   preventDefault(): void {
@@ -209,40 +224,63 @@ export class EventTargetShim {
         "InvalidStateError",
       );
     }
+    const path: Array<EventTargetShim> = [this];
+    for (
+      let parent = parents.get(this);
+      parent != null;
+      parent = parents.get(parent)
+    )
+      path.push(parent);
     event.target = this;
-    event.currentTarget = this;
-    event.eventPhase = EventShim.AT_TARGET;
-    const registrations = [...(listeners.get(this)?.get(event.type) ?? [])];
-    const handler: unknown = Reflect.get(this, `on${event.type}`);
-    for (const registration of registrations) {
-      if (registration.removed) continue;
-      if (registration.once)
-        this.removeEventListener(
-          event.type,
-          registration.listener,
-          registration,
-        );
-      dispatching.set(event, { passive: registration.passive });
-      try {
-        const { listener } = registration;
-        if (typeof listener === "function") listener.call(this, event);
-        else listener.handleEvent(event);
-      } catch (error) {
-        report(error);
-      }
-      if (stopped.has(event)) break;
+    paths.set(event, path);
+    const ancestors = path.slice(1);
+    for (const node of ancestors.toReversed()) {
+      if (event.cancelBubble) break;
+      invoke(node, event, EventShim.CAPTURING_PHASE);
     }
-    if (typeof handler === "function" && !stopped.has(event)) {
-      dispatching.set(event, { passive: false });
-      try {
-        if (handler.call(this, event) === false) event.preventDefault();
-      } catch (error) {
-        report(error);
+    if (!event.cancelBubble) invoke(this, event, EventShim.AT_TARGET);
+    if (event.bubbles)
+      for (const node of ancestors) {
+        if (event.cancelBubble) break;
+        invoke(node, event, EventShim.BUBBLING_PHASE);
       }
-    }
     dispatching.delete(event);
+    paths.delete(event);
     event.currentTarget = null;
     event.eventPhase = EventShim.NONE;
     return !event.defaultPrevented;
+  }
+}
+
+function invoke(node: EventTargetShim, event: EventShim, phase: number): void {
+  event.currentTarget = node;
+  event.eventPhase = phase;
+  const registrations = [...(listeners.get(node)?.get(event.type) ?? [])];
+  for (const registration of registrations) {
+    if (registration.removed) continue;
+    if (phase === EventShim.CAPTURING_PHASE && !registration.capture) continue;
+    if (phase === EventShim.BUBBLING_PHASE && registration.capture) continue;
+    if (registration.once)
+      node.removeEventListener(event.type, registration.listener, registration);
+    dispatching.set(event, { passive: registration.passive });
+    try {
+      const { listener } = registration;
+      if (typeof listener === "function") listener.call(node, event);
+      else listener.handleEvent(event);
+    } catch (error) {
+      failed.add(event);
+      report(error);
+    }
+    if (stopped.has(event)) return;
+  }
+  const handler: unknown = Reflect.get(node, `on${event.type}`);
+  if (typeof handler !== "function" || phase === EventShim.CAPTURING_PHASE)
+    return;
+  dispatching.set(event, { passive: false });
+  try {
+    if (handler.call(node, event) === false) event.preventDefault();
+  } catch (error) {
+    failed.add(event);
+    report(error);
   }
 }

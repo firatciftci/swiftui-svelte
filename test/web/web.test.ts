@@ -1,8 +1,11 @@
+import type { StatementSync } from "node:sqlite";
 import { Buffer } from "node:buffer";
 import { webcrypto } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { NativeSubtle } from "@sveltenative/swiftui/web/crypto";
 import type { NativeFetchBridge } from "@sveltenative/swiftui/web/fetch";
+import type { NativeIndexedDB } from "@sveltenative/swiftui/web/indexeddb";
 import type { NativeWebSocketBridge } from "@sveltenative/swiftui/web/websocket";
 import {
   AbortControllerShim,
@@ -42,6 +45,7 @@ import {
   RequestShim,
   ResponseShim,
 } from "@sveltenative/swiftui/web/fetch";
+import { createIndexedDB } from "@sveltenative/swiftui/web/indexeddb";
 import { createPerformance } from "@sveltenative/swiftui/web/performance";
 import { createStorage } from "@sveltenative/swiftui/web/storage";
 import {
@@ -355,6 +359,31 @@ installFileHost({
   },
 });
 
+const database = new DatabaseSync(":memory:");
+const statements = new Map<string, StatementSync>();
+const sqlite: NativeIndexedDB = (sql, parameters) => {
+  let statement = statements.get(sql);
+  if (statement == null) {
+    statement = database.prepare(sql);
+    statement.setReturnArrays(true);
+    statements.set(sql, statement);
+  }
+  return statement
+    .all(...parameters)
+    .map((row) =>
+      Object.values(row).map((value) =>
+        typeof value === "bigint" ? Number(value) : value,
+      ),
+    );
+};
+const indexedDBGlobals = createIndexedDB(sqlite);
+for (const [name, value] of Object.entries(indexedDBGlobals))
+  Object.defineProperty(globalThis, name, {
+    value,
+    writable: true,
+    configurable: true,
+  });
+
 const shimFetch = createFetch(fetchBridge);
 const shimValues: unknown = {
   DOMException: DOMExceptionShim,
@@ -392,6 +421,8 @@ const shimValues: unknown = {
   }),
   performance: createPerformance(() => performance.now()),
   navigator: createNavigator(),
+  indexedDB: indexedDBGlobals.indexedDB,
+  IDBKeyRange: indexedDBGlobals.IDBKeyRange,
   host: {
     sessionStorage: createStorage([]),
     matchMedia: matchMediaShim,

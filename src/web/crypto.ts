@@ -106,6 +106,21 @@ export function cloneKey(key: CryptoKeyShim): CryptoKeyShim {
   return createKey(descriptor, material);
 }
 
+export function keyRecord(key: CryptoKeyShim): {
+  descriptor: string;
+  material: Uint8Array<ArrayBuffer>;
+} {
+  const { descriptor, material } = slot(key);
+  return { descriptor: JSON.stringify(descriptor), material };
+}
+
+export function restoreKey(
+  descriptor: string,
+  material: Uint8Array<ArrayBuffer>,
+): CryptoKeyShim {
+  return createKey(JSON.parse(descriptor) as KeyDescriptor, material);
+}
+
 type Encoded = {
   buffers: Array<Uint8Array<ArrayBuffer>>;
   materials: Array<Uint8Array<ArrayBuffer>>;

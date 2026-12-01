@@ -8,6 +8,7 @@ import {
   rejects,
   throws,
 } from "./assert.ts";
+import { indexedDBCases } from "./indexeddb.ts";
 import { subtleCases } from "./subtle.ts";
 import encodingData from "./wpt/encodings.json" with { type: "json" };
 import setterData from "./wpt/setters_tests.json" with { type: "json" };
@@ -56,6 +57,8 @@ export type Web = {
     | "clearMeasures"
   >;
   navigator: Pick<Navigator, "language" | "languages">;
+  indexedDB?: IDBFactory;
+  IDBKeyRange?: typeof IDBKeyRange;
   host?: {
     sessionStorage: Storage;
     matchMedia: (query: string) => MediaQueryList;
@@ -2285,6 +2288,10 @@ hostTest(
 );
 
 cases.push(...subtleCases);
+for (const indexedDBCase of indexedDBCases) {
+  hostCases.add(indexedDBCase.name);
+  cases.push(indexedDBCase);
+}
 
 export async function runCases(
   web: Web,

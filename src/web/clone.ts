@@ -141,7 +141,8 @@ export function structuredCloneShim<T>(
       uncloneable(input);
     }
     if (Array.isArray(input)) {
-      const output = remember(Array.from({ length: input.length }));
+      const output = remember<Array<unknown>>([]);
+      output.length = input.length;
       for (const key of Object.keys(input))
         Reflect.set(output, key, clone(Reflect.get(input, key)));
       return output;

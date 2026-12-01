@@ -58,6 +58,9 @@ declare function __nativeAction(
 ): void;
 declare function __nativeStorageLoad(): string;
 declare function __nativeStorageSave(json: string): void;
+declare var __nativeIndexedDB:
+  | import("./web/indexeddb.ts").NativeIndexedDB
+  | undefined;
 declare function __nativeFileRead(
   token: number,
   start: number,
