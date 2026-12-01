@@ -148,6 +148,8 @@ Once a stack carries one of these classes, it follows the CSS defaults for child
 
 Turn stretching off with `items-*` on the stack, or with `self-*` and `justify-self-*` on one child. A stack without these classes keeps the SwiftUI behavior.
 
+`flex-1` and `grow` make any child of a stack take the space left over along the stack's direction, as in CSS: a `txt` with `flex-1` in an `hstack` grows wider, and one in a `vstack` grows taller, with its content at the start. `shrink-0` keeps a child at its ideal size along that direction, so a long label doesn't wrap or truncate to make room for its siblings. Outside a stack, these classes have no effect. A child can also set the `grow` and `shrink` attributes directly.
+
 The keywords `content-*`, `table-fixed`, `table-auto`, and `border-collapse` are accepted and have no effect, since SwiftUI stacks have no equivalent.
 
 Alignment follows these rules:

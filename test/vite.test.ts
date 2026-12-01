@@ -1336,7 +1336,7 @@ describe("tailwind layout, lengths, and containers", () => {
   );
   writeFileSync(
     path.join(dir, "Layout.svelte"),
-    '<vstack class="@container mx-auto -mt-2 mb-[env(safe-area-inset-bottom)] grid grid-cols-1 justify-items-center justify-center border-t border-x-red-500 border-b-0 focus:outline-none focus-visible:ring-2 md:p-2 @sm:p-4 @max-xs:min-w-88 justify-between decoration-2 text-balance text-pretty text-sm w-[50vw] w-[calc(10px*2)] gap-[min(4px,1vw)] rounded-[roundToNearestPixel(10px)] content-start table-fixed border-collapse ring-2 ring-red-500 drop-shadow-md"></vstack>\n<hstack class="@container/side flex-row grid-flow-col"></hstack>\n<vstack class="flex flex-col gap-2"></vstack>\n<hstack class="grid gap-1"></hstack>\n<vstack class="w-40 border-2 h-full"></vstack>\n<vstack class="overflow-hidden overflow-visible overflow-clip rounded-lg"></vstack>\n<txt class="uppercase lowercase capitalize normal-case"></txt>\n<txt class="max-w-3xl max-w-full max-w-none text-sm leading-[normal]"></txt>\n<vstack class="shadow-md shadow-lg/20 shadow-red-500/50 inset-shadow-sm inset-ring-2 inset-ring-red-500 shadow-none [box-shadow:inset_0_0_0_1px_#fff,0_1px_2px_#000]"></vstack>\n',
+    '<vstack class="@container mx-auto -mt-2 mb-[env(safe-area-inset-bottom)] grid grid-cols-1 justify-items-center justify-center border-t border-x-red-500 border-b-0 focus:outline-none focus-visible:ring-2 md:p-2 @sm:p-4 @max-xs:min-w-88 justify-between decoration-2 text-balance text-pretty text-sm w-[50vw] w-[calc(10px*2)] gap-[min(4px,1vw)] rounded-[roundToNearestPixel(10px)] content-start table-fixed border-collapse ring-2 ring-red-500 drop-shadow-md"></vstack>\n<hstack class="@container/side flex-row grid-flow-col"></hstack>\n<vstack class="flex flex-col gap-2"></vstack>\n<hstack class="grid gap-1"></hstack>\n<vstack class="w-40 border-2 h-full"></vstack>\n<vstack class="overflow-hidden overflow-visible overflow-clip rounded-lg"></vstack>\n<txt class="uppercase lowercase capitalize normal-case"></txt>\n<txt class="flex-1 grow grow-0 shrink-0"></txt>\n<txt class="max-w-3xl max-w-full max-w-none text-sm leading-[normal]"></txt>\n<vstack class="shadow-md shadow-lg/20 shadow-red-500/50 inset-shadow-sm inset-ring-2 inset-ring-red-500 shadow-none [box-shadow:inset_0_0_0_1px_#fff,0_1px_2px_#000]"></vstack>\n',
   );
   it("maps margins, stack layout, borders, and focus states", async () => {
     const { table, warnings } = await buildClassTable({
@@ -1433,6 +1433,29 @@ describe("tailwind layout, lengths, and containers", () => {
     expect(
       resolveClasses(table, "hstack", "flex flex-col", base).attrs,
     ).toEqual({ css: true, direction: "horizontal" });
+  }, 60_000);
+
+  it("grows and keeps flex items along the parent stack, whatever the element", async () => {
+    const { table } = await buildClassTable({
+      root: process.cwd(),
+      css: path.join(dir, "app.css"),
+      sources: [dir],
+      fonts: {},
+    });
+    for (const element of ["txt", "hstack", "vstack", "img"]) {
+      expect(resolveClasses(table, element, "flex-1", base).attrs).toEqual({
+        grow: true,
+      });
+      expect(resolveClasses(table, element, "grow", base).attrs).toEqual({
+        grow: true,
+      });
+      expect(resolveClasses(table, element, "shrink-0", base).attrs).toEqual({
+        shrink: false,
+      });
+    }
+    expect(resolveClasses(table, "txt", "flex-1 grow-0", base).attrs).toEqual({
+      grow: false,
+    });
   }, 60_000);
 
   it("sizes with border-box and draws rings and shadows without layout space", async () => {

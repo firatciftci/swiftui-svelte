@@ -28,6 +28,10 @@
       <txt fixedsize layoutpriority={1} background="green"
         >Keeps its ideal size</txt
       >
+      <hstack spacing={8}>
+        <txt shrink={false} background="orange">Never wraps</txt>
+        <txt grow background="brown">Takes the rest of the row</txt>
+      </hstack>
       <txt
         maxwidth="infinity"
         framealignment="leading"

@@ -78,6 +78,7 @@ describe("shadcn/ui components", async () => {
       height: 36,
       boxsizing: "border-box",
       radius: 8,
+      shrink: false,
       padding: { leading: 16, trailing: 16, top: 8, bottom: 8 },
       size: 14,
       linebox: 20,

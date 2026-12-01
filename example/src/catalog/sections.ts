@@ -220,6 +220,8 @@ export const modifierGroups: Array<{
       "maxheight",
       "fixedsize",
       "layoutpriority",
+      "grow",
+      "shrink",
       "alignmentguide",
       "framealignment",
       "aspectratio",

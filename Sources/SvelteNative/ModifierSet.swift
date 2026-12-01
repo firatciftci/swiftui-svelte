@@ -51,6 +51,7 @@ struct ModifierSet: OptionSet, Hashable {
             .framing: [
                 "framealignment", "width", "height", "linebox", "minwidth", "idealwidth", "maxwidth", "minheight", "idealheight",
                 "maxheight", "aspectratio", "padding", "fixedsize", "layoutpriority", "boxsizing", "border", "containerrelativeframe",
+                "grow", "shrink",
             ],
             .margins: ["margin"],
             .typography: [

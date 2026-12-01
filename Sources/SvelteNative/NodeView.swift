@@ -3,13 +3,14 @@ import SwiftUI
 struct NodeView: View {
     let node: Node
     var placement: CSSPlacement?
+    var flow: Axis?
 
     static let multiple: Set<String> = [
         "sheet", "fullscreencover", "popover", "inspector", "swipeactions", "tab", "toolbar", "sectionview", "group",
     ]
 
     var body: AnyView {
-        AnyView(NodeShape.view(of: node, placement: placement))
+        AnyView(NodeShape.view(of: node, placement: placement, flow: flow))
     }
 }
 
@@ -17,11 +18,12 @@ struct Children: View {
     let node: Node
 
     var body: some View {
+        let flow = FlexItem.axis(of: node)
         ForEach(node.renderedChildren) { child in
             let placement = CSSPlacement.of(child, in: node)
-            NodeView(node: child, placement: placement)
+            NodeView(node: child, placement: placement, flow: flow)
                 .layoutValue(key: CSSPlacementKey.self, value: placement)
-                .layoutValue(key: CSSGrowthKey.self, value: CSSGrowth.of(child))
+                .layoutValue(key: CSSGrowthKey.self, value: CSSGrowth.of(FlexItem.resolved(child.attributes, along: flow)))
         }
     }
 }
@@ -32,30 +34,33 @@ enum NodeShape {
             || !(element(of: Node(id: 0, kind: .element, name: name, text: ""), placement: nil) is CustomElement)
     }
 
-    static func view(of node: Node, placement: CSSPlacement? = nil) -> any View {
+    static func view(of node: Node, placement: CSSPlacement? = nil, flow: Axis? = nil) -> any View {
         switch node.kind {
         case .text:
             Text(Whitespace.normal.collapsed(node.text))
         case .fragment:
             VStack(spacing: 0) { Children(node: node) }.modifier(Presentations(node: node))
         case .element:
-            traits(of: node, modified(element(of: node, placement: placement), node, placement))
+            traits(of: node, modified(element(of: node, placement: placement), node, placement, flow))
         }
     }
 
-    private static func modified(_ element: any View, _ node: Node, _ placement: CSSPlacement?) -> any View {
+    private static func modified(_ element: any View, _ node: Node, _ placement: CSSPlacement?, _ flow: Axis?) -> any View {
         let modifiers = node.modifiers.subtracting(.traits)
-        return hosted(behaved(shaped(element, node, modifiers, placement), node, modifiers), node, modifiers)
+        return hosted(behaved(shaped(element, node, modifiers, placement, flow), node, modifiers), node, modifiers)
     }
 
-    private static func shaped(_ element: any View, _ node: Node, _ modifiers: ModifierSet, _ placement: CSSPlacement?) -> any View {
+    private static func shaped(
+        _ element: any View, _ node: Node, _ modifiers: ModifierSet, _ placement: CSSPlacement?, _ flow: Axis?
+    ) -> any View {
         let attributes = node.attributes
         var view = element
         if let placement, case let .stretch(axis) = placement { view = view.applying(StretchFrame(axis: axis)) }
         if modifiers.contains(.safeArea) { view = view.applying(SafeAreaInsets(node: node)) }
         if modifiers.contains(.framing) {
-            view = view.applying(Framing(attributes: attributes, isBounded: modifiers.contains(.bounded))).applying(
-                Sizing(attributes: attributes))
+            let sized = FlexItem.resolved(attributes, along: flow)
+            let isBounded = modifiers.contains(.bounded) || ModifierSet(attributes: sized).contains(.bounded)
+            view = view.applying(Framing(attributes: sized, isBounded: isBounded)).applying(Sizing(attributes: sized))
         }
         if modifiers.contains(.decorations) { view = view.applying(BorderBand(attributes: attributes)) }
         if modifiers.contains(.typography) { view = view.applying(Typography(node: node)) }

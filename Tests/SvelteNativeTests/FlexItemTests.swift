@@ -1,0 +1,77 @@
+import SwiftUI
+import Testing
+
+@testable import SvelteNative
+
+@MainActor
+final class FlexItemTests {
+    private var ids = 0
+
+    private func element(_ name: String, _ attributes: [String: JSONValue] = [:], _ children: Array<Node> = []) -> Node {
+        ids += 1
+        let node = Node(id: ids, kind: .element, name: name, text: "")
+        node.setOwnAttributes(attributes)
+        node.children = children
+        return node
+    }
+
+    private func bar(_ color: String, _ width: Double, _ height: Double) -> Node {
+        element("rectangle", ["fill": .string(color), "width": .number(width), "height": .number(height)])
+    }
+
+    private func blues(in stack: Node, width: CGFloat, height: CGFloat, along axis: Axis) throws -> Int {
+        let content = AnyView(NodeShape.view(of: stack)).frame(width: width, height: height, alignment: .topLeading).background(.white)
+        let renderer = ImageRenderer(content: content)
+        renderer.scale = 1
+        let pixels = try Pixels(renderer)
+        let isBlue = { (x: Int, y: Int) in
+            let pixel = pixels.pixel(x, y)
+            return pixel[2] > 200 && pixel[0] < 100
+        }
+        return axis == .horizontal
+            ? (0..<pixels.width).count { isBlue($0, 5) }
+            : (0..<pixels.height).count { isBlue(5, $0) }
+    }
+
+    private func row(_ attributes: [String: JSONValue], grow: Bool) -> Node {
+        var box: [String: JSONValue] = ["background": .string("blue")]
+        if grow { box["grow"] = .bool(true) }
+        return element(
+            "hstack", attributes.merging(["spacing": .number(0)]) { $1 },
+            [element("vstack", box, [bar("red", 20, 10)]), bar("green", 30, 10)])
+    }
+
+    @Test func growsAChildAlongARow() throws {
+        #expect(try blues(in: row([:], grow: false), width: 200, height: 10, along: .horizontal) == 0)
+        #expect(try blues(in: row([:], grow: true), width: 200, height: 10, along: .horizontal) == 150)
+        #expect(try blues(in: row(["css": .bool(true)], grow: true), width: 200, height: 10, along: .horizontal) == 150)
+    }
+
+    @Test func growsAChildAlongAColumn() throws {
+        let column = element(
+            "vstack", ["spacing": .number(0)],
+            [element("hstack", ["background": .string("blue"), "grow": .bool(true)], [bar("red", 10, 20)]), bar("green", 10, 30)])
+        #expect(try blues(in: column, width: 10, height: 200, along: .vertical) == 150)
+        let flex = row(["css": .bool(true), "direction": .string("vertical")], grow: true)
+        #expect(try blues(in: flex, width: 30, height: 200, along: .vertical) == 180)
+    }
+
+    @Test func readsTheMainAxisOfTheParent() {
+        #expect(FlexItem.axis(of: element("hstack")) == .horizontal)
+        #expect(FlexItem.axis(of: element("lazyvstack")) == .vertical)
+        #expect(FlexItem.axis(of: element("hstack", ["css": .bool(true), "direction": .string("vertical")])) == .vertical)
+        #expect(FlexItem.axis(of: element("vstack", ["css": .bool(true), "direction": .string("horizontal")])) == .horizontal)
+        #expect(FlexItem.axis(of: element("zstack")) == nil)
+        #expect(FlexItem.axis(of: element("scrollview")) == nil)
+    }
+
+    @Test func keepsAChildAtItsIdealSizeAlongTheParentAxis() {
+        let kept: [String: JSONValue] = ["shrink": .bool(false)]
+        #expect(FlexItem.resolved(kept, along: .horizontal)["fixedsize"] == .string("horizontal"))
+        #expect(FlexItem.resolved(kept, along: .vertical)["fixedsize"] == .string("vertical"))
+        #expect(FlexItem.resolved(kept, along: nil)["fixedsize"] == nil)
+        #expect(FlexItem.resolved(["shrink": .bool(false), "fixedsize": .bool(true)], along: .vertical)["fixedsize"] == .bool(true))
+        #expect(FlexItem.resolved(["grow": .bool(true)], along: nil)["maxwidth"] == nil)
+        #expect(FlexItem.resolved(["grow": .bool(true), "maxwidth": .number(80)], along: .horizontal)["maxwidth"] == .number(80))
+    }
+}

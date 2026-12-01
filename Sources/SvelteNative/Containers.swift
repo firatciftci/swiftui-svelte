@@ -192,11 +192,36 @@ nonisolated struct CSSGrowth: Hashable {
 }
 
 extension CSSGrowth {
-    static func of(_ node: Node) -> CSSGrowth {
+    static func of(_ attributes: [String: JSONValue]) -> CSSGrowth {
         CSSGrowth(
-            width: Geometry.length(node.attributes["maxwidth"]) == .infinity,
-            height: Geometry.length(node.attributes["maxheight"]) == .infinity
+            width: Geometry.length(attributes["maxwidth"]) == .infinity,
+            height: Geometry.length(attributes["maxheight"]) == .infinity
         )
+    }
+}
+
+enum FlexItem {
+    static func axis(of parent: Node) -> Axis? {
+        switch parent.name {
+        case "hstack", "vstack": CSSStack.isColumn(parent) ? .vertical : .horizontal
+        case "lazyhstack": .horizontal
+        case "lazyvstack": .vertical
+        default: nil
+        }
+    }
+
+    static func resolved(_ attributes: [String: JSONValue], along axis: Axis?) -> [String: JSONValue] {
+        guard let axis else { return attributes }
+        var resolved = attributes
+        if attributes["grow"]?.isTrue == true {
+            let key = axis == .horizontal ? "maxwidth" : "maxheight"
+            resolved[key] = attributes[key] ?? .string("infinity")
+            resolved["framealignment"] = attributes["framealignment"] ?? .string(axis == .horizontal ? "leading" : "top")
+        }
+        if attributes["shrink"] == .bool(false) {
+            resolved["fixedsize"] = attributes["fixedsize"] ?? .string(axis == .horizontal ? "horizontal" : "vertical")
+        }
+        return resolved
     }
 }
 

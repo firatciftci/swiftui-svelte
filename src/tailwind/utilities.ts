@@ -447,10 +447,7 @@ const HANDLERS = new Map<string, Handler>([
         )
       )
         return null;
-      return [
-        { attrs: { maxwidth: "infinity" }, only: HORIZONTAL },
-        { attrs: { maxheight: "infinity" }, only: VERTICAL },
-      ];
+      return [{ attrs: { grow: true } }];
     },
   ],
   [
@@ -571,17 +568,14 @@ const HANDLERS = new Map<string, Handler>([
   [
     "flex-shrink",
     (_value, _context, raw) => {
-      if (raw !== "0") return null;
-      return [
-        { attrs: { fixedsize: "horizontal" }, only: HORIZONTAL },
-        { attrs: { fixedsize: "vertical" }, only: VERTICAL },
-      ];
+      return raw === "0" ? [{ attrs: { shrink: false } }] : null;
     },
   ],
   [
     "flex-grow",
     (_value, _context, raw) => {
-      return raw === "0" ? [{ attrs: {} }] : null;
+      if (raw === "1") return [{ attrs: { grow: true } }];
+      return raw === "0" ? [{ attrs: { grow: false } }] : null;
     },
   ],
   [
