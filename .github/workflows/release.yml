@@ -42,7 +42,25 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Find the previous release tag
+        id: previous
+        run: |
+          echo "tag=$(git describe --tags --abbrev=0 --match 'v*' --exclude "$GITHUB_REF_NAME" HEAD 2>/dev/null || true)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the hand-written release notes
+        if: steps.previous.outputs.tag == ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          notes=".github/release-notes/$GITHUB_REF_NAME.md"
+          if [ ! -f "$notes" ]; then
+            echo "::error::$GITHUB_REF_NAME is the first release, so its notes must be written by hand. Commit $notes before tagging."
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" --notes-file "$notes" --verify-tag
+
       - name: Generate GitHub Changelog
+        if: steps.previous.outputs.tag != ''
         run: pnpx changelogithub
         continue-on-error: true
         env:
