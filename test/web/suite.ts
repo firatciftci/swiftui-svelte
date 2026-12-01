@@ -1448,6 +1448,44 @@ hostTest(
 );
 
 hostTest(
+  "fetch merges, replaces, and expires the cookies that responses set",
+  async (web, server) => {
+    const setCookie = async (name: string, value: string): Promise<void> => {
+      const query = new web.URLSearchParams({ name, value });
+      const response = await web.fetch(`${server.http}/set-cookie?${query}`, {
+        credentials: "include",
+      });
+      await response.text();
+    };
+    const sent = async (): Promise<Array<string>> => {
+      const response = await web.fetch(`${server.http}/echo`, {
+        credentials: "include",
+      });
+      const { headers } = (await response.json()) as {
+        headers: Record<string, string>;
+      };
+      return (headers.cookie ?? "")
+        .split("; ")
+        .filter((pair) => pair.startsWith("merge_"))
+        .toSorted((left, right) => left.localeCompare(right));
+    };
+    try {
+      await setCookie("merge_flavor", "vanilla");
+      await setCookie("merge_size", "large");
+      deep(await sent(), ["merge_flavor=vanilla", "merge_size=large"]);
+      await setCookie("merge_flavor", "mint");
+      deep(await sent(), ["merge_flavor=mint", "merge_size=large"]);
+      await setCookie("merge_size", "");
+      deep(await sent(), ["merge_flavor=mint"]);
+    } finally {
+      await setCookie("merge_flavor", "");
+      await setCookie("merge_size", "");
+    }
+    deep(await sent(), []);
+  },
+);
+
+hostTest(
   "EventSource streams messages and named events, and reconnects with Last-Event-ID",
   async (web, server) => {
     const EventSourceCtor = eventSource(web);

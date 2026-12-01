@@ -230,9 +230,17 @@ const fetchBridge: NativeFetchBridge = {
           ? response.headers.getSetCookie()
           : [];
         for (const header of setCookies) {
-          const [pair = ""] = header.split(";", 1);
+          const [pair = "", ...attributes] = header.split(";");
           const [name = "", ...value] = pair.split("=");
-          cookieJar.set(name, value.join("="));
+          const isExpired = attributes.some((attribute) => {
+            const [key = "", setting = ""] = attribute.trim().split("=", 2);
+            if (key.toLowerCase() === "max-age") return Number(setting) <= 0;
+            if (key.toLowerCase() === "expires")
+              return Date.parse(setting) <= Date.now();
+            return false;
+          });
+          if (isExpired) cookieJar.delete(name);
+          else cookieJar.set(name, value.join("="));
         }
         onResponse(
           JSON.stringify({

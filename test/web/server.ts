@@ -68,6 +68,15 @@ async function handle(
         .end("ok");
       break;
     }
+    case "/set-cookie": {
+      const name = url.searchParams.get("name") ?? "";
+      const value = url.searchParams.get("value") ?? "";
+      const expiry = value === "" ? "; Max-Age=0" : "";
+      response
+        .writeHead(200, { "set-cookie": `${name}=${value}; Path=/${expiry}` })
+        .end("ok");
+      break;
+    }
     case "/cookies": {
       response
         .writeHead(200, {
