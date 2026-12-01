@@ -6,16 +6,16 @@ import {
   modifierValues,
 } from "./known.ts";
 import { textContainers } from "./markup.ts";
+import { vectorElements } from "./tailwind/native-style.ts";
 
 const warned = new Set<string>();
 const markupOnly = "hr img ol table tbody tfoot thead tr ul";
-const vectorOnly = "svg g path rect circle ellipse line polyline polygon title";
 
 export function isMarkup(name: string): boolean {
   if (name === "txt") return false;
   return (
     textContainers.has(name) ||
-    `${markupOnly} ${vectorOnly}`.split(" ").includes(name)
+    `${markupOnly} ${vectorElements}`.split(" ").includes(name)
   );
 }
 

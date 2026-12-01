@@ -12,6 +12,7 @@ import {
   routesModuleId,
 } from "./src/routes.ts";
 import { fixSvelte } from "./src/svelte-fixes.ts";
+import { styles } from "./src/tailwind/styles.ts";
 
 const source = path.resolve("test/router/src");
 const src = path.join(import.meta.dirname, "src");
@@ -41,6 +42,7 @@ export default defineConfig({
           : undefined,
     }),
     { name: "svelte-fixes", transform: (code, id) => fixSvelte(code, id) },
+    ...styles(),
     {
       name: "sveltenative-routes",
       resolveId: (id) =>

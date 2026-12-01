@@ -121,13 +121,14 @@ describe("svelte-exmarkdown", () => {
 });
 
 describe("@unpic/svelte", () => {
-  it("renders an img with a sized src, and its layout as a style string", async () => {
+  it("renders an img with a sized src, and maps its layout style to native attributes", async () => {
     const screen = await render(Picture);
     const [image] = screen.getAllByName("img");
     expect(image?.attributes.get("src")).toBe(
       "https://images.unsplash.com/photo-1?w=400&h=300&fit=min&auto=format",
     );
-    expect(image?.attributes.get("style")).toContain("aspect-ratio");
+    expect(image?.attributes.get("aspectratio")).toBeCloseTo(4 / 3, 3);
+    expect(image?.attributes.get("maxwidth")).toBe(400);
   });
 });
 

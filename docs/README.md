@@ -2,7 +2,7 @@
 
 - [Getting started](getting-started.md): create an app from the template, or add Svelte Native to an app you already have.
 - [Coming from SwiftUI](coming-from-swiftui.md): a screen written both ways, SwiftUI views, modifiers, and property wrappers with their Svelte Native equivalents, and what works differently, such as modifier order.
-- [Coming from SvelteKit](coming-from-sveltekit.md): what carries over from SvelteKit, the native elements that replace HTML, styling without CSS, and apps without a server.
+- [Coming from SvelteKit](coming-from-sveltekit.md): what carries over from SvelteKit, the native elements that replace HTML, styling with CSS and Tailwind, and apps without a server.
 - [Coming from React Native and Expo](coming-from-react-native.md): components, hooks, Expo Router, and Expo modules with their Svelte Native equivalents, and layout without flexbox.
 - [Element reference](reference.md): every element and modifier, with the type of each attribute and an example.
 - [Elements](elements.md): how the elements behave, from rich text, colors, and shapes to bindable components, refs and focus, transitions, presentations, and accessibility.
@@ -23,6 +23,7 @@
 - [Notifications](notifications.md): permission, local and push notifications, and taps that open deep links, from the `@sveltenative/swiftui-notifications` add-on.
 - [Host protocol](protocol.md): what a native host must implement to run a Svelte Native app, including the render opcodes, value encoding, host globals, events, environment fields, and versioning.
 - [Embedding in a Swift app](embedding.md): props, actions, several components in one bundle, and views that share one runtime.
+- [Styling](styling.md): `<style>` blocks, the `style` attribute, and how CSS selectors, media queries, and properties become native attributes.
 - [Tailwind CSS](tailwind.md): applying Tailwind utility classes to elements, the variants for dark mode and window width, and which utilities have a native equivalent.
 - [Performance](performance.md): keeping the app fast, and how to measure it on a device.
 - [Testing](testing.md): rendering components in Vitest, finding elements, and tapping them.

@@ -34,9 +34,9 @@ Each step applies a modifier group only when the node has it. `ModifierSet` in `
 
 A node only adds groups and never removes them, so a group stays on once any of its attributes has been set. The group modifiers live in several files. `Appearance`, `Compositing`, and `Typography` are in `NodeView.swift`, and `Decorations`, `BorderBand`, and `SafeAreaInsets` are in `Effects.swift`. To find one, search for the group, such as `.appearance`.
 
-## Tailwind
+## Styling
 
-Tailwind runs in two places. At build time, the `tailwind()` Vite plugin in `src/tailwind/vite.ts` scans the app's sources, compiles the CSS with Tailwind, and maps each utility's declarations to native attributes with `mapDeclaration` in `src/tailwind/utilities.ts`. The result is a class table, which the plugin registers in the bundle. At run time, `src/tailwind/runtime.ts` resolves an element's classes against that table and the current state, such as dark mode and the window width. The renderer sends the resulting attributes like any others, and an attribute written on the element wins. Swift never sees a class.
+CSS and Tailwind become native attributes in two places. At build time, the `tailwind()` Vite plugin in `src/tailwind/vite.ts` scans the app's sources, compiles the CSS with Tailwind, and maps each utility's declarations to native attributes with `mapDeclaration` in `src/tailwind/utilities.ts`. The `svelteNative()` plugin does the same for each component's `<style>` block and its fixed `style` strings, with `src/tailwind/styles.ts` and `src/tailwind/stylesheet.ts`. At run time, `src/tailwind/runtime.ts` resolves an element's classes, its `style`, and its ancestors' classes against those rules and the current state, such as dark mode and the window width. A `style` value that changes is mapped on the device by `src/style.ts`, which the plugin only adds to apps that need it. The renderer sends the resulting attributes like any others, and an attribute written on the element wins. Swift never sees a class or a stylesheet.
 
 ## Native modules and web APIs
 
@@ -57,16 +57,17 @@ The web APIs are in `src/web`. `installWebAPIs()` in `src/web/index.ts` defines 
 
 ## Where to change what
 
-| To change                                 | Edit                                                                                                  | Caught by                                                                     |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| An element's attributes, events, or types | `src/elements.ts`, then `pnpm elements`                                                               | `test/parity.test.ts`, `test/naming.test.ts`                                  |
-| How an element renders                    | `NodeShape.element(of:)` in `NodeView.swift`, or the file that draws it                               | Swift tests, UI tests                                                         |
-| A modifier that every element takes       | See [Add a modifier](#add-a-modifier)                                                                 | `test/parity.test.ts`, `test/catalog.test.ts`, `pnpm docs`                    |
-| A Tailwind utility                        | `mapDeclaration` in `src/tailwind/utilities.ts`                                                       | `test/vite.test.ts`, `test/utility-table.test.ts`, `pnpm differential`        |
-| The bridge format                         | `src/protocol.ts`, `src/renderer.ts`, `NodeStore.swift`, `BridgeReader.swift`, and `docs/protocol.md` | `test/conformance.test.ts`, `ConformanceTests.swift`, `BridgeFuzzTests.swift` |
-| A web API                                 | `src/web`, the hook in `ScriptEngine.swift`, and the Swift file for that API                          | Swift tests, including the WPT runs                                           |
-| A built-in native module                  | `BuiltInModules.swift` and `src/native.ts`                                                            | Swift tests                                                                   |
-| The element reference                     | The TSDoc in `src/elements.ts` and the catalog pages, then `pnpm docs`                                | CI, which fails when `docs/reference.md` is out of date                       |
+| To change                                 | Edit                                                                                                          | Caught by                                                                     |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| An element's attributes, events, or types | `src/elements.ts`, then `pnpm elements`                                                                       | `test/parity.test.ts`, `test/naming.test.ts`                                  |
+| How an element renders                    | `NodeShape.element(of:)` in `NodeView.swift`, or the file that draws it                                       | Swift tests, UI tests                                                         |
+| A modifier that every element takes       | See [Add a modifier](#add-a-modifier)                                                                         | `test/parity.test.ts`, `test/catalog.test.ts`, `pnpm docs`                    |
+| A Tailwind utility                        | `mapDeclaration` in `src/tailwind/utilities.ts`                                                               | `test/vite.test.ts`, `test/utility-table.test.ts`, `pnpm differential`        |
+| A CSS property, selector, or shorthand    | `src/tailwind/stylesheet.ts`, the `css-` files beside it, and `mapDeclaration` in `src/tailwind/utilities.ts` | `test/styles.test.ts`                                                         |
+| The bridge format                         | `src/protocol.ts`, `src/renderer.ts`, `NodeStore.swift`, `BridgeReader.swift`, and `docs/protocol.md`         | `test/conformance.test.ts`, `ConformanceTests.swift`, `BridgeFuzzTests.swift` |
+| A web API                                 | `src/web`, the hook in `ScriptEngine.swift`, and the Swift file for that API                                  | Swift tests, including the WPT runs                                           |
+| A built-in native module                  | `BuiltInModules.swift` and `src/native.ts`                                                                    | Swift tests                                                                   |
+| The element reference                     | The TSDoc in `src/elements.ts` and the catalog pages, then `pnpm docs`                                        | CI, which fails when `docs/reference.md` is out of date                       |
 
 ## Add a modifier
 

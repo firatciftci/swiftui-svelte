@@ -165,6 +165,7 @@ export const modifiers: ReadonlySet<string> = new Set([
   "shadow",
   "shrink",
   "size",
+  "style",
   "submitscope",
   "tag",
   "tapcount",
@@ -616,7 +617,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   colorpicker: ["onchange", "supportsopacity", "value"],
   gauge: ["current", "max", "maxlabel", "min", "minlabel", "value", "variant"],
   timelineview: ["paused", "schedule"],
-  datetext: ["date", "monospaceddigit", "style", "time", "value"],
+  datetext: ["date", "monospaceddigit", "time", "value"],
   labeledcontent: ["title", "value"],
   contentunavailableview: [
     "description",

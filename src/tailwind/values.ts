@@ -1,4 +1,5 @@
 import type { Call, Expression, Operator } from "./runtime.ts";
+import { namedColor } from "./named-colors.ts";
 import { arithmetic } from "./runtime.ts";
 
 export type Lookup = (name: string) => string | undefined;
@@ -412,6 +413,8 @@ export function parseColor(text: string): Rgba | "currentcolor" {
   if (lower === "white") return { r: 1, g: 1, b: 1, a: 1 };
   if (lower === "black") return { r: 0, g: 0, b: 0, a: 1 };
   if (value.startsWith("#")) return hex(value.slice(1));
+  const named = namedColor(lower);
+  if (named != null) return hex(named);
   const call = /^([a-z-]+)\((.*)\)$/is.exec(value);
   if (
     call == null ||
@@ -425,6 +428,10 @@ export function parseColor(text: string): Rgba | "currentcolor" {
     case "rgb":
     case "rgba": {
       return rgb(inner);
+    }
+    case "hsl":
+    case "hsla": {
+      return hsl(inner);
     }
     case "oklch": {
       return oklch(inner);
@@ -509,6 +516,27 @@ function rgb(inner: string): Rgba {
           ? 1
           : numberOf(values[3])
         : numberOf(alpha),
+  };
+}
+
+function hsl(inner: string): Rgba {
+  const { values, alpha } = components(inner);
+  const [hue = "0", saturation = "0", lightness = "0", legacyAlpha] = values;
+  const h = hue === "none" ? 0 : Number(hue.replace(/deg$/, "")) / 30;
+  const fraction = (text: string): number =>
+    Number(text.replace(/%$/, "")) / 100;
+  const l = fraction(lightness);
+  const amount = fraction(saturation) * Math.min(l, 1 - l);
+  const channel = (offset: number): number => {
+    const k = (offset + h) % 12;
+    return l - amount * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+  };
+  const opacity = alpha ?? legacyAlpha;
+  return {
+    r: channel(0),
+    g: channel(8),
+    b: channel(4),
+    a: opacity == null ? 1 : numberOf(opacity),
   };
 }
 

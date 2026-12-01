@@ -5122,20 +5122,6 @@
           }
         },
         {
-          "name": "style",
-          "description": {
-            "kind": "markdown",
-            "value": "Shows the date in one of SwiftUI's styles: `time`, `date`, `relative` (such as 2 minutes ago), `offset` (such as +2 minutes), or `timer` (a running count, such as 2:05). The `relative`, `offset`, and `timer` styles update by themselves. It overrides `date` and `time`."
-          },
-          "values": [
-            { "name": "offset" },
-            { "name": "date" },
-            { "name": "time" },
-            { "name": "relative" },
-            { "name": "timer" }
-          ]
-        },
-        {
           "name": "time",
           "description": {
             "kind": "markdown",
@@ -6775,6 +6761,13 @@
       "description": {
         "kind": "markdown",
         "value": "A font size in points. Without `fontname`, it's a fixed size, like `.system(size:)`, and it doesn't follow Dynamic Type. When an element has both, it replaces `font`, and development builds warn. With `fontname` and `font`, it's the base size that scales with Dynamic Type relative to that text style."
+      }
+    },
+    {
+      "name": "style",
+      "description": {
+        "kind": "markdown",
+        "value": "CSS declarations, such as `padding: 8px; background-color: #eee`, that set this element's attributes. A fixed string compiles at build time, and a value that changes, such as `style=\"width: {w}px\"` or a `style:` directive, maps at run time. Explicit attributes on the element take precedence, and declarations without a native equivalent produce a warning. See [Styling](styling.md)."
       }
     },
     {

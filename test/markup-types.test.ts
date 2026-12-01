@@ -82,7 +82,6 @@ describe("the markup subset", () => {
       "Unsupported.svelte:3 div",
       "Unsupported.svelte:4 srcset",
       "Unsupported.svelte:5 target",
-      "Unsupported.svelte:6 style",
       "Unsupported.svelte:7 chartreuse-ish",
       "Unsupported.svelte:8 onclick",
     ]);

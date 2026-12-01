@@ -431,6 +431,7 @@ export const modifierGroups: Array<{
     title: "Search suggestions",
     modifiers: ["completion"],
   },
+  { name: "css", title: "CSS", modifiers: ["style"] },
   {
     name: "tailwind",
     title: "Tailwind CSS",

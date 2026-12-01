@@ -32,7 +32,7 @@ The app draws SwiftUI views, so there's no `<div>`, `<button>`, or `<input>`. Us
 
 ## Styling
 
-There's no CSS engine. A `<style>` block and the `style` attribute have no effect, and development builds warn about them. Style an element with modifier attributes, such as `padding`, `background`, and `radius`, or with [Tailwind](tailwind.md) classes. The Vite plugin turns classes into the same attributes at build time, and `dark:` and the width variants follow the device.
+Style an element with modifier attributes, such as `padding`, `background`, and `radius`, with CSS in a `<style>` block or the `style` attribute, or with [Tailwind](tailwind.md) classes. There's no CSS engine on the device: The Vite plugin turns CSS and classes into the same attributes at build time, and media queries such as `prefers-color-scheme` and the `dark:` and width variants follow the device. Selectors that need the document, such as `+` and `::before`, have no native equivalent, and the build warns about them. See [Styling](styling.md).
 
 ## No server
 

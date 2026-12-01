@@ -21,12 +21,19 @@ export type Operator =
   | "insetLeft";
 export type Call = { op: Operator; args: Array<Expression> };
 export type Expression = number | Call;
+export type Step = {
+  child?: true;
+  tags?: Array<string>;
+  classes: Array<string>;
+};
+type Ancestor = { tag: string; classes: ReadonlySet<string> };
 export type Rule = {
   when?: Array<string>;
   only?: Array<string>;
   important?: boolean;
   dynamic?: boolean;
   with?: Array<string>;
+  context?: Array<Step>;
   order: number;
   attrs: Attributes;
 };
@@ -50,10 +57,12 @@ export type State = {
   pixelRatio: number;
   fontScale: number;
   containers: Record<string, number>;
+  ancestors?: Array<Ancestor>;
 };
 export type Resolution = {
   attrs: Attributes;
   reactive: boolean;
+  contextual: boolean;
   signature: string;
   unmatched: Array<string>;
   misplaced: Array<string>;
@@ -61,10 +70,164 @@ export type Resolution = {
 
 const EMPTY: ClassTable = { tokens: {}, statics: {}, breakpoints: [] };
 
-const registry: { table: ClassTable } = { table: EMPTY };
+const registry: {
+  classes: ClassTable;
+  sheets: Map<string, Record<string, Array<Rule>>>;
+  table: ClassTable;
+  contextual: boolean;
+} = { classes: EMPTY, sheets: new Map(), table: EMPTY, contextual: false };
+
+function merge(): void {
+  const { classes, sheets } = registry;
+  registry.contextual = false;
+  for (const sheet of sheets.values())
+    for (const rules of Object.values(sheet))
+      registry.contextual ||= rules.some((rule) => rule.context != null);
+  if (sheets.size === 0) {
+    registry.table = classes;
+    return;
+  }
+  const tokens: Record<string, Array<Rule>> = { ...classes.tokens };
+  for (const sheet of sheets.values())
+    for (const [token, rules] of Object.entries(sheet))
+      tokens[token] = [...(tokens[token] ?? []), ...rules];
+  const statics = Object.fromEntries(
+    Object.entries(classes.statics).filter(([key]) =>
+      key
+        .slice(key.indexOf(" ") + 1)
+        .split(/\s+/)
+        .every((word) => classes.tokens[word] === tokens[word]),
+    ),
+  );
+  registry.table = { ...classes, tokens, statics };
+}
 
 export function registerClasses(next: ClassTable): void {
-  registry.table = next;
+  registry.classes = next;
+  merge();
+}
+
+export function registerStyles(
+  file: string,
+  tokens: Record<string, Array<Rule>>,
+): void {
+  registry.sheets.set(file, tokens);
+  merge();
+}
+
+type StyleMapping = { rules: Array<Rule>; problems: Array<string> };
+type StyleMapper = (text: string) => StyleMapping;
+
+const INLINE_ORDER = 1e15;
+const INLINE_LIMIT = 500;
+const inline: {
+  canonical: (text: string) => string;
+  mapper?: StyleMapper;
+  fixed: Map<string, Array<Rule>>;
+  mapped: Map<string, StyleMapping | null>;
+} = { canonical: (text) => text.trim(), fixed: new Map(), mapped: new Map() };
+
+export function registerInlineStyles(
+  styles: Record<string, Array<Rule>>,
+): void {
+  for (const [text, rules] of Object.entries(styles))
+    inline.fixed.set(text, rules);
+  inline.mapped.clear();
+}
+
+export function registerStyleMapper(
+  canonical: (text: string) => string,
+  mapper: StyleMapper,
+): void {
+  inline.canonical = canonical;
+  inline.mapper = mapper;
+  inline.mapped.clear();
+}
+
+function inlineMapping(key: string): StyleMapping | null {
+  if (inline.mapped.has(key)) return inline.mapped.get(key) ?? null;
+  const fixed = inline.fixed.get(key);
+  const mapped =
+    fixed == null
+      ? (inline.mapper?.(key) ?? null)
+      : { rules: fixed, problems: [] };
+  const mapping =
+    mapped == null
+      ? null
+      : {
+          problems: mapped.problems,
+          rules: mapped.rules.map((rule) => ({
+            ...rule,
+            order: INLINE_ORDER + rule.order,
+          })),
+        };
+  if (inline.mapped.size >= INLINE_LIMIT) inline.mapped.clear();
+  inline.mapped.set(key, mapping);
+  return mapping;
+}
+
+function inlineRules(token: string): Array<Rule> | undefined {
+  if (!token.startsWith("style:")) return undefined;
+  return inlineMapping(token.slice(6).replaceAll("\u{1}", " "))?.rules;
+}
+
+export function inlineToken(text: string): {
+  token: string | null;
+  problems: Array<string>;
+} {
+  const key = inline.canonical(text);
+  if (key === "") return { token: null, problems: [] };
+  const mapping = inlineMapping(key);
+  if (mapping == null)
+    return {
+      token: null,
+      problems: [
+        `the style "${text}" wasn't compiled into the app. Add svelteNative() to the Vite config`,
+      ],
+    };
+  return {
+    token: `style:${key.replaceAll(/\s/g, "\u{1}")}`,
+    problems: mapping.problems,
+  };
+}
+
+export function hasContextRules(): boolean {
+  return registry.contextual;
+}
+
+function isStepMatch(step: Step, ancestor: Ancestor): boolean {
+  return (
+    (step.tags == null || step.tags.includes(ancestor.tag)) &&
+    step.classes.every((name) => ancestor.classes.has(name))
+  );
+}
+
+function isInContext(
+  steps: Array<Step>,
+  ancestors: Array<Ancestor>,
+  step = 0,
+  from = 0,
+): boolean {
+  const current = steps[step];
+  if (current == null) return true;
+  if (current.child === true) {
+    const parent = ancestors[from];
+    return (
+      parent != null &&
+      isStepMatch(current, parent) &&
+      isInContext(steps, ancestors, step + 1, from + 1)
+    );
+  }
+  for (let index = from; index < ancestors.length; index++) {
+    const ancestor = ancestors[index];
+    if (
+      ancestor != null &&
+      isStepMatch(current, ancestor) &&
+      isInContext(steps, ancestors, step + 1, index + 1)
+    )
+      return true;
+  }
+  return false;
 }
 
 export function classKey(tag: string, value: string): string {
@@ -143,6 +306,7 @@ export function arithmetic(op: Operator, values: Array<number>): number {
 
 const NAMED: Record<string, (state: State) => boolean> = {
   dark: (state) => state.dark,
+  light: (state) => !state.dark,
   "reduce-motion": (state) => state.reduceMotion,
   motion: (state) => !state.reduceMotion,
   rtl: (state) => state.rtl,
@@ -453,6 +617,44 @@ const parsedTables = new WeakMap<ClassTable, Map<string, Parsed>>();
 
 const scopeClass = /^svelte-[a-z0-9]+$/;
 
+function isUtility(next: ClassTable, token: string): boolean {
+  return (
+    !scopeClass.test(token) &&
+    !token.startsWith("style:") &&
+    next.tokens[token] === registry.classes.tokens[token]
+  );
+}
+
+function addToken(
+  parsed: Parsed,
+  {
+    next,
+    tag,
+    token,
+    words,
+  }: { next: ClassTable; tag: string; token: string; words: Set<string> },
+): void {
+  const rules = next.tokens[token] ?? inlineRules(token);
+  if (rules == null) {
+    if (!scopeClass.test(token) && !token.startsWith("style:"))
+      parsed.unmatched.push(token);
+    return;
+  }
+  const applicable = rules.filter(
+    (rule) => rule.only == null || rule.only.includes(tag),
+  );
+  if (applicable.length === 0 && isUtility(next, token))
+    parsed.misplaced.push(token);
+  const paired = applicable.filter(
+    (rule) => rule.with?.every((word) => words.has(word)) ?? true,
+  );
+  parsed.reactive ||= paired.some(
+    (rule) => rule.when != null || rule.dynamic === true,
+  );
+  parsed.contextual ||= paired.some((rule) => rule.context != null);
+  parsed.rules.push(...paired);
+}
+
 function parse(next: ClassTable, tag: string, value: string): Parsed {
   let cache = parsedTables.get(next);
   if (cache == null || cache.size > 1000) {
@@ -465,30 +667,14 @@ function parse(next: ClassTable, tag: string, value: string): Parsed {
   const parsed: Parsed = {
     rules: [],
     reactive: false,
+    contextual: false,
     unmatched: [],
     misplaced: [],
     outputs: new Map(),
   };
   const words = new Set(value.split(/\s+/));
-  for (const token of words) {
-    if (token === "") continue;
-    const rules = next.tokens[token];
-    if (rules == null) {
-      if (!scopeClass.test(token)) parsed.unmatched.push(token);
-      continue;
-    }
-    const applicable = rules.filter(
-      (rule) => rule.only == null || rule.only.includes(tag),
-    );
-    if (applicable.length === 0) parsed.misplaced.push(token);
-    const paired = applicable.filter(
-      (rule) => rule.with?.every((token) => words.has(token)) ?? true,
-    );
-    parsed.reactive ||= paired.some(
-      (rule) => rule.when != null || rule.dynamic === true,
-    );
-    parsed.rules.push(...paired);
-  }
+  for (const token of words)
+    if (token !== "") addToken(parsed, { next, tag, token, words });
   if (next.base && parsed.rules.some((rule) => "$borderWidth" in rule.attrs)) {
     parsed.rules.unshift(...next.base);
     parsed.reactive ||= next.base.some((rule) => rule.when != null);
@@ -508,16 +694,24 @@ export function resolveClasses(
     return {
       attrs: statics,
       reactive: false,
+      contextual: false,
       signature: "",
       unmatched: [],
       misplaced: [],
     };
   const parsed = parse(next, tag, value);
-  const { reactive, unmatched, misplaced, outputs } = parsed;
+  const { reactive, contextual, unmatched, misplaced, outputs } = parsed;
   const { active, signature, isDynamic } = activeRules(parsed, state);
   const known = isDynamic ? undefined : outputs.get(signature);
   if (known != null)
-    return { attrs: known, reactive, signature, unmatched, misplaced };
+    return {
+      attrs: known,
+      reactive,
+      contextual,
+      signature,
+      unmatched,
+      misplaced,
+    };
   active.sort(
     (a, b) =>
       Number(a.important ?? false) - Number(b.important ?? false) ||
@@ -536,12 +730,13 @@ export function resolveClasses(
     return {
       attrs: settleAll(attrs, state),
       reactive,
+      contextual,
       signature,
       unmatched,
       misplaced,
     };
   outputs.set(signature, attrs);
-  return { attrs, reactive, signature, unmatched, misplaced };
+  return { attrs, reactive, contextual, signature, unmatched, misplaced };
 }
 
 function activeRules(
@@ -552,8 +747,10 @@ function activeRules(
   let signature = "";
   for (const rule of parsed.rules) {
     const isActive =
-      rule.when == null ||
-      rule.when.every((condition) => isSatisfied(condition, state));
+      (rule.when == null ||
+        rule.when.every((condition) => isSatisfied(condition, state))) &&
+      (rule.context == null ||
+        isInContext(rule.context, state.ancestors ?? []));
     signature += isActive ? "1" : "0";
     if (isActive) active.push(rule);
   }

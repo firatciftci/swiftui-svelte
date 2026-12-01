@@ -495,8 +495,9 @@ function conditionOf(
     return {
       when: (motion[1] === "reduce") !== isNegated ? "reduce-motion" : "motion",
     };
-  if (!isNegated && /^prefers-color-scheme:\s*dark$/.test(content))
-    return { when: "dark" };
+  const scheme = /^prefers-color-scheme:\s*(dark|light)$/.exec(content);
+  if (scheme != null)
+    return { when: (scheme[1] === "dark") !== isNegated ? "dark" : "light" };
   if (!isNegated) {
     const environment = environmentOf(content);
     if (environment != null) return environment;
@@ -580,7 +581,7 @@ function wrapOf(wrap: AtRule): {
   return wrapConditions(wrap);
 }
 
-function conditionsOf(wraps: Array<AtRule>): {
+export function conditionsOf(wraps: Array<AtRule>): {
   when: Array<string>;
   thresholds: Array<number>;
   problem?: string;
@@ -671,7 +672,10 @@ function stateOf(selector: string): {
   return { when, target, problems, ignored: false };
 }
 
-function declarationsOf(node: Container, wraps: Array<AtRule>): Array<Entry> {
+export function declarationsOf(
+  node: Container,
+  wraps: Array<AtRule>,
+): Array<Entry> {
   const entries: Array<Entry> = [];
   const children = node.nodes ?? [];
   for (const child of children) {
@@ -701,7 +705,7 @@ function nested(selectors: Array<string>, parent: string): string {
     .join(", ");
 }
 
-function eachRule(
+export function eachRule(
   container: Container,
   wraps: Array<AtRule>,
   visit: (selector: string, rule: Rule, wraps: Array<AtRule>) => void,
@@ -927,7 +931,7 @@ function addEntry(
   if (entry.declaration.important) group.important = true;
 }
 
-function selectorList(list: string): Array<string> {
+export function selectorList(list: string): Array<string> {
   const parts: Array<string> = [];
   let depth = 0;
   let start = 0;

@@ -22,16 +22,23 @@ import {
 import { bindings, sharedBindings } from "./known.ts";
 import { textContainers } from "./markup.ts";
 import { opcodes, protocol, version } from "./protocol.ts";
+import { hasNativeStyle } from "./tailwind/native-style.ts";
 import {
   attributesOf,
   classSignature,
+  hasContextRules,
+  inlineToken,
   resolveWith,
 } from "./tailwind/runtime.ts";
 import { environment, observeEnvironment } from "./web/environment.ts";
 import { reportRejection } from "./web/errors.ts";
 
 export { protocol } from "./protocol.ts";
-export { registerClasses } from "./tailwind/runtime.ts";
+export {
+  registerClasses,
+  registerInlineStyles,
+  registerStyles,
+} from "./tailwind/runtime.ts";
 
 type Handler = (payload: unknown) => unknown;
 type Container = { first: ChildNode | null; last: ChildNode | null };
@@ -47,9 +54,13 @@ type FragmentNode = Container & {
   state: NodeState;
 };
 type Classes = {
-  value: string;
+  value: string | null;
+  style: string | null;
+  token: string | null;
+  tokens: string;
   derived: Attributes;
   reactive: boolean;
+  contextual: boolean;
   signature: string;
 };
 type TextNode = Linked & { kind: "text" | "comment"; id: number; data: string };
@@ -128,6 +139,10 @@ const batch: Array<unknown> = [];
 const pending: Array<ChildNode> = [];
 const changedAttributes = new Map<ElementNode, Set<string>>();
 const changedTexts = new Set<TextNode>();
+const contextualElements = {
+  live: new Map<number, WeakRef<ElementNode>>(),
+  dirty: false,
+};
 const names = new Map<string, number>();
 const elements = new Map<number, WeakRef<ElementNode>>();
 const finalizer = new FinalizationRegistry<number>((id) => {
@@ -373,6 +388,7 @@ function flushInvocations(): void {
 function commit(animation?: AnimationOptions, oncomplete?: () => void): void {
   scheduler.isScheduled = false;
   const start = __nativeNow();
+  if (contextualElements.dirty) reapplyContextual();
   flushAttributes();
   flushTexts();
   flushInserts();
@@ -627,6 +643,7 @@ function insertChild(
   if (anchor == null) parent.last = node;
   else anchor.prev = node;
   place(parent, node);
+  if (contextualElements.live.size > 0) contextualElements.dirty = true;
 }
 
 const observedEvents = new Set([
@@ -795,6 +812,7 @@ const containerWidths = new WeakMap<ElementNode, number>();
 const noClasses: Resolution = {
   attrs: {},
   reactive: false,
+  contextual: false,
   signature: "",
   unmatched: [],
   misplaced: [],
@@ -822,6 +840,7 @@ function classState(element: ElementNode): ClassState {
   const isRtl = environment.layoutDirection === "rightToLeft";
   const { top, bottom, leading, trailing } = environment.safeAreaInsets;
   let containers: Record<string, number> | null = null;
+  let ancestors: ReturnType<typeof ancestorsOf> | null = null;
   return {
     dark: environment.colorScheme === "dark",
     width: environment.viewportWidth,
@@ -844,7 +863,27 @@ function classState(element: ElementNode): ClassState {
       containers ??= containersOf(element);
       return containers;
     },
+    get ancestors() {
+      ancestors ??= ancestorsOf(element);
+      return ancestors;
+    },
   };
+}
+
+function ancestorsOf(
+  element: ElementNode,
+): Array<{ tag: string; classes: ReadonlySet<string> }> {
+  const ancestors: Array<{ tag: string; classes: ReadonlySet<string> }> = [];
+  for (
+    let node: ParentNode | null = element.parent;
+    node != null && isElement(node);
+    node = node.parent
+  )
+    ancestors.push({
+      tag: node.name,
+      classes: new Set(node.classes?.value?.split(/\s+/)),
+    });
+  return ancestors;
 }
 
 function classInputs(value: HostEnvironment): string {
@@ -891,28 +930,93 @@ function declare(element: ElementNode, names: Iterable<string>): void {
   for (const name of names) element.declared.add(name);
 }
 
+function follow(
+  registry: Map<number, WeakRef<ElementNode>>,
+  element: ElementNode,
+  isOn: boolean,
+): void {
+  if (isOn) registry.set(element.id, new WeakRef(element));
+  else registry.delete(element.id);
+}
+
 function applyClass(element: ElementNode, value: string | null): void {
-  if (value != null && element.state !== State.Native)
-    declare(element, attributesOf(element.name, value));
-  if (value != null && value !== "") stats.classResolves++;
+  const classes = element.classes;
+  resolveStyles(element, value, classes?.style ?? null, classes?.token ?? null);
+  if (!hasContextRules() || element.first == null) {
+    return;
+  }
+
+  contextualElements.dirty = true;
+  schedule();
+}
+
+function applyStyle(element: ElementNode, text: string | null): void {
+  let token: string | null = null;
+  if (text != null) {
+    const result = inlineToken(text);
+    token = result.token;
+    if (isDevelopment)
+      for (const problem of result.problems)
+        warnOnce(`style ${problem}`, `style ${problem}`, {
+          element: element.name,
+          attribute: "style",
+          value: text,
+          location: locationOf(element),
+        });
+  }
+  resolveStyles(element, element.classes?.value ?? null, text, token);
+}
+
+function restyle(element: ElementNode): void {
+  const { classes } = element;
+  if (classes == null) resolveStyles(element, null, null, null);
+  else resolveStyles(element, classes.value, classes.style, classes.token);
+}
+
+function didApplyStyling(
+  element: ElementNode,
+  name: string,
+  value: unknown,
+): boolean {
+  const text = value == null ? null : String(value);
+  if (name === "class") applyClass(element, text);
+  else if (name === "style" && !hasNativeStyle(element.name))
+    applyStyle(element, text);
+  else return false;
+  return true;
+}
+
+function resolveStyles(
+  element: ElementNode,
+  value: string | null,
+  style: string | null,
+  token: string | null,
+): void {
+  const tokens = token == null ? (value ?? "") : `${value ?? ""} ${token}`;
+  if (tokens !== "" && element.state !== State.Native)
+    declare(element, attributesOf(element.name, tokens));
+  if (tokens !== "") stats.classResolves++;
   const resolution =
-    value == null || value === ""
+    tokens.trim() === ""
       ? noClasses
-      : resolveWith(element.name, value, classState(element));
+      : resolveWith(element.name, tokens, classState(element));
   if (isDevelopment && value != null && !isMarkup(element.name))
     reportResolution(element, resolution);
-  if (resolution.reactive)
-    reactiveElements.set(element.id, new WeakRef(element));
-  else reactiveElements.delete(element.id);
+  follow(reactiveElements, element, resolution.reactive);
+  follow(contextualElements.live, element, resolution.contextual);
   if (resolution.attrs.container !== undefined) index(element);
   const previous = element.classes?.derived ?? noAttributes;
   element.classes =
-    value == null
+    value == null && style == null
       ? null
       : {
           value,
+          style,
+          token,
+          tokens,
           derived: resolution.attrs,
           reactive: resolution.reactive,
+          contextual: resolution.contextual,
           signature: resolution.signature,
         };
   updateDerived(element, previous, resolution.attrs);
@@ -954,15 +1058,26 @@ function reapplyReactive(container?: ElementNode): void {
   for (const [id, reference] of reactiveElements) {
     const element = reference.deref();
     if (element?.classes?.reactive !== true) reactiveElements.delete(id);
-    else if (
-      (container == null || isDescendant(element, container)) &&
-      classSignature(
-        element.name,
-        element.classes.value,
-        classState(element),
-      ) !== element.classes.signature
-    )
-      applyClass(element, element.classes.value);
+    else if (container == null || isDescendant(element, container))
+      refresh(element, element.classes);
+  }
+}
+
+function refresh(element: ElementNode, classes: Classes): void {
+  if (
+    classSignature(element.name, classes.tokens, classState(element)) !==
+    classes.signature
+  )
+    restyle(element);
+}
+
+function reapplyContextual(): void {
+  contextualElements.dirty = false;
+  for (const [id, reference] of contextualElements.live) {
+    const element = reference.deref();
+    if (element?.classes?.contextual !== true)
+      contextualElements.live.delete(id);
+    else refresh(element, element.classes);
   }
 }
 
@@ -1043,6 +1158,8 @@ const renderer = createRenderer<{
 
   getAttribute(element, name) {
     if (name === "class") return element.classes?.value ?? null;
+    if (name === "style" && !hasNativeStyle(element.name))
+      return element.classes?.style ?? null;
     const value = element.attributes?.[name];
     return value == null ? null : String(value);
   },
@@ -1057,10 +1174,7 @@ const renderer = createRenderer<{
         );
       return;
     }
-    if (name === "class") {
-      applyClass(element, value == null ? null : String(value));
-      return;
-    }
+    if (didApplyStyling(element, name, value)) return;
     if (isDevelopment && name !== "data-loc") {
       checkAttribute(element.name, name, locationOf(element));
       checkValue(element.name, name, value, locationOf(element));
@@ -1069,22 +1183,20 @@ const renderer = createRenderer<{
     setOwnAttribute(element, name, value);
     changeAttribute(element, name);
     if (name === "disabled" && element.classes?.reactive === true)
-      applyClass(element, element.classes.value);
+      restyle(element);
   },
   removeAttribute(element, name) {
-    if (name === "class") {
-      applyClass(element, null);
-      return;
-    }
+    if (didApplyStyling(element, name, null)) return;
     deleteOwnAttribute(element, name);
     changeAttribute(element, name);
     if (name === "disabled" && element.classes?.reactive === true)
-      applyClass(element, element.classes.value);
+      restyle(element);
   },
   hasAttribute(element, name) {
-    return name === "class"
-      ? element.classes != null
-      : hasOwnAttribute(element, name);
+    if (name === "class") return element.classes?.value != null;
+    if (name === "style" && !hasNativeStyle(element.name))
+      return element.classes?.style != null;
+    return hasOwnAttribute(element, name);
   },
 
   getFirstChild(node) {

@@ -85,7 +85,7 @@ These features fail the build, and the error names the native alternative:
 
 `$host()` fails the build too, with Svelte's own error, because it only works in custom elements, which need the DOM.
 
-A `<style>` block compiles, but there's no CSS engine to apply it, so it has no effect. The same goes for the `style` attribute and `style:` on native elements, and development builds warn about them. To style an element, use modifier attributes, such as `padding` and `background`, or Tailwind classes. Packages that ship their own `<style>` blocks still work, and their styles are left out.
+A `<style>` block, the `style` attribute, and `style:` work on native elements. The Vite plugin turns the CSS into native attributes, and the build warns about selectors and properties that have no native equivalent. Packages that ship their own `<style>` blocks get every rule that maps. See [Styling](styling.md).
 
 ## Async components
 

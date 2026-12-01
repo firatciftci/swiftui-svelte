@@ -144,6 +144,7 @@ export default antfu({
       "test/parity.test.ts",
       "test/shadcn.test.ts",
       "test/ui-kits.test.ts",
+      "test/styles.test.ts",
       "test/utility-table.test.ts",
       "test/vite.test.ts",
       "test/sv-addon.test.ts",
@@ -167,7 +168,12 @@ export default antfu({
   },
   ...svelteNative.map((config) => ({ ...config, files: ["example/src/**"] })),
   {
-    files: ["src/native-environment.ts", "src/tailwind/vite.ts", "src/vite.ts"],
+    files: [
+      "src/native-environment.ts",
+      "src/tailwind/styles.ts",
+      "src/tailwind/vite.ts",
+      "src/vite.ts",
+    ],
     rules: { "unicorn/no-this-outside-of-class": "off" },
   },
   {

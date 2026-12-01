@@ -33,6 +33,7 @@ import {
   syncRoutes,
 } from "./routes.ts";
 import { fixSvelte } from "./svelte-fixes.ts";
+import { styles } from "./tailwind/styles.ts";
 import { keepRootWatched, watchOutside } from "./tailwind/watch.ts";
 
 function appFolders(root: string, outFile: string): Array<string> {
@@ -351,5 +352,5 @@ export function svelteNative({
       });
     },
   };
-  return [plugin, sharedModulesPlugin(), devtoolsBridgePlugin()];
+  return [plugin, ...styles(), sharedModulesPlugin(), devtoolsBridgePlugin()];
 }

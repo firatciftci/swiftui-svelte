@@ -13,7 +13,7 @@ extension SvelteHostUITests {
         tab("Catalog")
         waitFor(app.navigationBars["Catalog"])
         let rows = catalogRows()
-        if end == nil { XCTAssertEqual(rows.count, 138, "Found \(rows)") }
+        if end == nil { XCTAssertEqual(rows.count, 139, "Found \(rows)") }
         for identifier in rows[start..<min(end ?? rows.count, rows.count)] {
             reach(identifier, in: rows)
             app.buttons[identifier].tap()
