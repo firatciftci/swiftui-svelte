@@ -135,6 +135,7 @@ export default antfu({
       "test/native-types.test.ts",
       "test/parity.test.ts",
       "test/shadcn.test.ts",
+      "test/utility-table.test.ts",
       "test/vite.test.ts",
     ],
     rules: { "no-restricted-imports": "off" },

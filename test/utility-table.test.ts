@@ -1,0 +1,253 @@
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import process from "node:process";
+import { describe, expect, it } from "vitest";
+import type { State } from "../src/tailwind/runtime.ts";
+import { buildClassTable } from "../src/tailwind/build.ts";
+import { resolveClasses } from "../src/tailwind/runtime.ts";
+
+const base: State = {
+  dark: false,
+  width: 390,
+  height: 844,
+  reduceMotion: false,
+  rtl: false,
+  disabled: false,
+  platform: "ios",
+  idiom: "phone",
+  increaseContrast: false,
+  insets: { top: 0, right: 0, bottom: 0, left: 0 },
+  pixelRatio: 3,
+  fontScale: 1,
+  containers: {},
+};
+
+function edges(value: number): Record<string, number> {
+  return { top: value, leading: value, bottom: value, trailing: value };
+}
+
+type Row = {
+  finding: string;
+  tag: string;
+  classes: string;
+  attrs: Record<string, unknown>;
+  warns?: Array<string>;
+  source?: string;
+  state?: Partial<State>;
+};
+
+const rows: Array<Row> = [
+  {
+    finding: "QA-1",
+    tag: "btn",
+    classes: "px-4 has-[>svg]:px-3",
+    attrs: { padding: { leading: 16, trailing: 16 } },
+    warns: ["has-[>svg]:px-3"],
+  },
+  {
+    finding: "QA-1",
+    tag: "btn",
+    classes: "[&_svg]:pointer-events-none",
+    attrs: {},
+    warns: ["[&_svg]:pointer-events-none"],
+  },
+  {
+    finding: "QA-1",
+    tag: "vstack",
+    classes: "peer-checked:bg-red-500 data-[state=open]:p-2 first:p-2 odd:p-2",
+    attrs: {},
+    warns: [
+      "peer-checked:bg-red-500",
+      "data-[state=open]:p-2",
+      "first:p-2",
+      "odd:p-2",
+    ],
+  },
+  {
+    finding: "QA-2",
+    tag: "txt",
+    classes: "font-bold",
+    attrs: { weight: "bold" },
+    source: `<txt class="text-emerald-500 {isChecked ? 'font-bold' : ''}">x</txt>`,
+  },
+  {
+    finding: "QA-2",
+    tag: "txt",
+    classes: "text-teal-500",
+    attrs: { color: "#00bba7" },
+    source: `<txt class="{color === 'red' ? 'text-orange-500' : 'text-teal-500'}">x</txt>`,
+  },
+  {
+    finding: "QA-3",
+    tag: "vstack",
+    classes: "hover:bg-amber-500 active:scale-95",
+    attrs: { hovered: { background: "#fe9a00" }, pressed: { scale: 0.95 } },
+  },
+  {
+    finding: "QA-4",
+    tag: "vstack",
+    classes: "aspect-video",
+    attrs: { aspectratio: 16 / 9 },
+  },
+  {
+    finding: "QA-5",
+    tag: "txt",
+    classes: "line-clamp-2",
+    attrs: { clipped: true, lines: 2 },
+  },
+  {
+    finding: "QA-6",
+    tag: "txt",
+    classes: "tabular-nums",
+    attrs: { monospaceddigit: true },
+  },
+  {
+    finding: "QA-7",
+    tag: "txt",
+    classes: "text-[length:var(--missing)] p-4",
+    attrs: { padding: edges(16) },
+    warns: ["text-[length:var(--missing)]"],
+  },
+  {
+    finding: "QA-8",
+    tag: "txt",
+    classes: "text-4xl tracking-tight",
+    attrs: { size: 36, linebox: 40, tracking: -0.9 },
+  },
+  {
+    finding: "QA-8",
+    tag: "txt",
+    classes: "text-xs p-[1em]",
+    attrs: { padding: edges(12), size: 12, linebox: 16 },
+  },
+  {
+    finding: "QA-9",
+    tag: "vstack",
+    classes: "grayscale saturate-150 hue-rotate-90",
+    attrs: { grayscale: 1, huerotation: 90, saturation: 1.5 },
+  },
+  {
+    finding: "QA-9",
+    tag: "vstack",
+    classes: "backdrop-blur-md",
+    attrs: { background: "regularMaterial" },
+  },
+  {
+    finding: "QA-10",
+    tag: "txt",
+    classes: "uppercase",
+    attrs: { textcase: "uppercase" },
+  },
+  {
+    finding: "QA-11",
+    tag: "vstack",
+    classes: "transition ease-out hover:bg-red-500",
+    attrs: {
+      hovered: {
+        background: "#fb2c36",
+        animation: {
+          type: "timingCurve",
+          curve: [0, 0, 0.2, 1],
+          duration: 150,
+        },
+      },
+    },
+  },
+  {
+    finding: "QA-12",
+    tag: "vstack",
+    classes: "shadow-md",
+    attrs: {
+      boxshadow: [
+        { color: "#0000001a", y: 4, blur: 6, spread: -1 },
+        { color: "#0000001a", y: 2, blur: 4, spread: -2 },
+      ],
+    },
+  },
+  {
+    finding: "QA-12",
+    tag: "vstack",
+    classes: "shadow-lg/20",
+    attrs: {
+      boxshadow: [
+        { color: "#00000033", y: 10, blur: 15, spread: -3 },
+        { color: "#00000033", y: 4, blur: 6, spread: -4 },
+      ],
+    },
+  },
+  {
+    finding: "QA-13",
+    tag: "txt",
+    classes: "bg-red-500",
+    attrs: { background: "#fb2c36" },
+    source: `<script>const variant = "x";</script>\n<txt class={cn("p-2", variant === "x" && "bg-red-500")}>x</txt>`,
+  },
+  {
+    finding: "QA-14",
+    tag: "vstack",
+    classes: "outline-2 scroll-smooth isolate cursor-pointer",
+    attrs: {},
+  },
+  {
+    finding: "QA-17",
+    tag: "vstack",
+    classes: "2xl:p-4",
+    attrs: { padding: edges(16) },
+    state: { width: 1600 },
+  },
+  {
+    finding: "QA-17",
+    tag: "btn",
+    classes: "group-hover/item:p-2 enabled:opacity-50",
+    attrs: { hovered: { padding: edges(8) }, opacity: 0.5 },
+  },
+  {
+    finding: "QA-17",
+    tag: "btn",
+    classes: "not-hover:p-2 not-active:p-3",
+    attrs: {},
+    warns: ["not-hover:p-2", "not-active:p-3"],
+  },
+];
+
+function markup(row: Row): string {
+  return row.source ?? `<${row.tag} class="${row.classes}"></${row.tag}>`;
+}
+
+function warnedClasses(warnings: Array<string>, row: Row): Array<string> {
+  const quoted = Array.from(
+    markup(row).matchAll(/"([^"]+)"/g),
+    ([, word = ""]) => word,
+  );
+  const tokens = new Set([...row.classes.split(" "), ...quoted]);
+  const warned = new Set<string>();
+  for (const warning of warnings) {
+    const name = /"([^"]+)"/.exec(warning)?.[1];
+    if (name != null && tokens.has(name)) warned.add(name);
+  }
+  return [...warned];
+}
+
+describe("tailwind utilities from the QA probes", async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-utility-table-"));
+  writeFileSync(path.join(dir, "app.css"), '@import "tailwindcss";\n');
+  writeFileSync(
+    path.join(dir, "Utilities.svelte"),
+    rows.map((row) => markup(row)).join("\n"),
+  );
+  const { table, warnings } = await buildClassTable({
+    root: process.cwd(),
+    css: path.join(dir, "app.css"),
+    sources: [dir],
+    fonts: {},
+  });
+
+  it.each(rows)("$finding: $classes on $tag", (row) => {
+    const state = { ...base, ...row.state };
+    expect(resolveClasses(table, row.tag, row.classes, state).attrs).toEqual(
+      row.attrs,
+    );
+    expect(warnedClasses(warnings, row)).toEqual(row.warns ?? []);
+  });
+});
