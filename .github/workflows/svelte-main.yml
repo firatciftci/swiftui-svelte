@@ -1,0 +1,92 @@
+name: Svelte main
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  svelte-main:
+    name: Check and test against Svelte's main branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Svelte from main
+        id: svelte
+        run: |
+          git clone --depth 1 https://github.com/sveltejs/svelte "$RUNNER_TEMP/svelte"
+          cd "$RUNNER_TEMP/svelte"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          pnpm install --frozen-lockfile
+          cd packages/svelte
+          pnpm build
+          pnpm pack --pack-destination "$RUNNER_TEMP"
+
+      - name: Install Svelte from main
+        run: pnpm add --save-dev "svelte@file:$(ls "$RUNNER_TEMP"/svelte-*.tgz)"
+
+      - name: Check types
+        id: check
+        continue-on-error: true
+        shell: bash
+        run: pnpm run check 2>&1 | tee "$RUNNER_TEMP/check.txt"
+
+      - name: Test the JS package
+        id: test
+        continue-on-error: true
+        shell: bash
+        run: pnpm test 2>&1 | tee "$RUNNER_TEMP/test.txt"
+
+      - name: Open an issue when something fails
+        if: steps.check.outcome == 'failure' || steps.test.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.svelte.outputs.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          body="$RUNNER_TEMP/body.md"
+          {
+            echo "The nightly run against Svelte's main branch at https://github.com/sveltejs/svelte/commit/$SHA failed in $RUN_URL."
+            echo
+            for step in check test; do
+              if grep -qE "FAIL|error|Error" "$RUNNER_TEMP/$step.txt"; then
+                echo '```'
+                grep -E "FAIL|error|Error|Expected|Received|^[-+] " "$RUNNER_TEMP/$step.txt" | head -60
+                echo '```'
+                echo
+              fi
+            done
+          } > "$body"
+          gh label create svelte-main --color d93f0b --description "Failures found by the nightly run against Svelte's main branch" --force
+          number=$(gh issue list --label svelte-main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file "$body"
+          else
+            gh issue create --title "Svelte main: check or tests failed" --label svelte-main --body-file "$body"
+          fi
+          exit 1
