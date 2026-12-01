@@ -1,5 +1,5 @@
 import { blobBytes, BlobShim } from "./blob.ts";
-import { bytesOf, encodeUTF8 } from "./encoding.ts";
+import { bytesOf, utf8Length } from "./encoding.ts";
 import { DOMExceptionShim, EventShim, EventTargetShim } from "./events.ts";
 import { URLShim } from "./url.ts";
 
@@ -202,7 +202,7 @@ class WebSocketShim extends EventTargetShim {
     let size: number;
     if (typeof data === "string") {
       payload = data;
-      size = encodeUTF8(data).length;
+      size = utf8Length(data);
     } else if (data instanceof BlobShim) {
       payload = new Uint8Array(blobBytes(data));
       size = payload.length;
@@ -211,7 +211,7 @@ class WebSocketShim extends EventTargetShim {
       size = payload.length;
     } else {
       payload = String(data);
-      size = encodeUTF8(payload).length;
+      size = utf8Length(payload);
     }
     this.#bufferedAmount += size;
     if (this.#readyState !== 1) return;
@@ -225,7 +225,7 @@ class WebSocketShim extends EventTargetShim {
         "InvalidAccessError",
       );
     }
-    if (encodeUTF8(reason).length > 123) {
+    if (utf8Length(reason) > 123) {
       throw new DOMExceptionShim(
         "Failed to execute 'close' on 'WebSocket': The close reason must not be greater than 123 UTF-8 bytes.",
         "SyntaxError",

@@ -43,6 +43,24 @@ export function encodeUTF8(text: string): Uint8Array<ArrayBuffer> {
   return native.encodeUTF8(text);
 }
 
+export function utf8Length(text: string): number {
+  let length = 0;
+  for (let index = 0; index < text.length; index += 1) {
+    const unit = text.charCodeAt(index);
+    if (unit < 0x80) length += 1;
+    else if (unit < 0x8_00) length += 2;
+    else if (
+      unit >= 0xd8_00 &&
+      unit < 0xdc_00 &&
+      (text.charCodeAt(index + 1) & 0xfc_00) === 0xdc_00
+    ) {
+      length += 4;
+      index += 1;
+    } else length += 3;
+  }
+  return length;
+}
+
 function writeUTF8(
   text: string,
   bytes: Uint8Array,

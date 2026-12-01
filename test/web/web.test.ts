@@ -24,6 +24,7 @@ import {
   btoaShim,
   TextDecoderShim,
   TextEncoderShim,
+  utf8Length,
 } from "@sveltenative/swiftui/web/encoding";
 import {
   createNavigator,
@@ -553,6 +554,22 @@ async function drain(response: ResponseShim): Promise<void> {
   let result = await reader.read();
   while (!result.done) result = await reader.read();
 }
+
+describe("utf8Length", () => {
+  it("counts the bytes that UTF-8 needs without encoding", () => {
+    for (const text of [
+      "",
+      "plain",
+      "ç ğ ş",
+      "€ and ✓",
+      "😀 and 👍🏽",
+      "lone \uD83D surrogate",
+      "trailing \uDE00",
+      "\uD83D",
+    ])
+      expect(utf8Length(text), text).toBe(Buffer.byteLength(text, "utf8"));
+  });
+});
 
 describe("the DOMException shim", () => {
   it("takes options with a name and a cause", () => {
