@@ -130,9 +130,58 @@ npx sveltenative doctor
 
 It checks Node, Xcode, and that there's a simulator to run on. Then it checks the bundle: that it exists, that the installed npm package built it, and that the Xcode target includes it as a resource. It compares the Swift package's version and bridge protocol with the npm package's. When the app uses `<Router>`, it checks that Info.plist registers a URL scheme, and when the app uses `draggable`, it checks that Info.plist declares the type of dragged values. It also warns when the app's Svelte, TypeScript, or Swift code compares the device idiom with phone or pad to pick a layout, because that layout can be wrong on an iPhone Duo or in Split View. Each problem prints a line that starts with `Fix:`, and the command exits with an error when a check fails, so that a script or CI job can run it too.
 
-- **The screen is blank.** Check Xcode's console for an error from the bundle, and check that `app.js` is in the app target. If the bundle fails to load, throws before it mounts, or never mounts, the app shows a message in place of the view in every build.
-- **"`bind:` is not compatible with `customRenderer`."** Svelte compiled a component without the Svelte Native preprocess. Add `preprocess: [svelteNativePreprocess()]` to `svelte.config.js`, as in [Getting started](getting-started.md).
-- **A control snaps back.** Elements are controlled, so a `textfield` shows `value` and a `toggle` shows `checked`. Use `bind:value` or `bind:checked`, or update your state in `oninput` or `onchange`.
-- **`document` or `window.location` is undefined.** There's no page, so the DOM APIs aren't there. [Web APIs](web-apis.md) lists what is, and the ESLint preset reports the globals that are missing.
-- **A list is slow to scroll.** Give each `{#each}` a key, and put long lists in a `list` or a lazy stack. [Performance](performance.md) has more.
-- **The simulator is fast but the device is slow.** Devices run JavaScriptCore without its JIT compiler. To see device-like speed in the simulator, launch the app with the JIT turned off, as [Performance](performance.md) shows.
+### The screen is blank
+
+Check Xcode's console for an error from the bundle, and check that `app.js` is in the app target. If the bundle fails to load, throws before it mounts, or never mounts, the app shows a message in place of the view in every build.
+
+### The app shows a version mismatch screen
+
+The bundle was built with a different release of Svelte Native than the app's SvelteNative package. Update one to match the other. `sveltenative doctor` prints both versions, and [Releasing to the App Store](app-store.md#keep-the-versions-in-step) explains how to keep them in step.
+
+### "`bind:` is not compatible with `customRenderer`"
+
+Svelte compiled a component without the Svelte Native preprocess. Add `preprocess: [svelteNativePreprocess()]` to `svelte.config.js`, as in [Getting started](getting-started.md).
+
+### A control snaps back
+
+Elements are controlled, so a `textfield` shows `value` and a `toggle` shows `checked`. Use `bind:value` or `bind:checked`, or update your state in `oninput` or `onchange`.
+
+### `document` or `window.location` is undefined
+
+There's no page, so the DOM APIs aren't there. [Web APIs](web-apis.md) lists what is there, and the ESLint preset reports the globals that are missing.
+
+### Tailwind class "…" isn't supported by Svelte Native
+
+The class has no native equivalent, and the warning ends with the reason, such as absolute positioning, CSS grid, a pseudo-element, a selector that styles other elements, a state that apps don't have, or a value like an unsupported unit. The class does nothing in the app. [Tailwind CSS](tailwind.md#variant-support) lists the variants that work, and [Unsupported utilities](tailwind.md#unsupported-utilities) shows how to stop the warning for a class you share with a web build.
+
+### "…" isn't a Tailwind utility
+
+A word in a class string isn't a class that Tailwind generates. Check its spelling, and check that the plugin or `@utility` that defines it is in your stylesheet. If the word is there on purpose, such as a class for a web build, add it to `ignore`.
+
+### `hover:` or `active:` does nothing
+
+`hover:` works on any element, but only while a pointer is over it, as on iPad, Mac, and Apple Vision Pro. `active:` works on a `btn`, on an element with an `ontap`, `onlongpress`, or `ondrag` handler, and on anything inside one. [Hover and press states](tailwind.md#hover-and-press-states) has more.
+
+### A list is slow to scroll
+
+Give each `{#each}` a key, and put long lists in a `list` or a lazy stack. [Performance](performance.md) has more.
+
+### The simulator is fast but the device is slow
+
+Devices run JavaScriptCore without its JIT compiler. To see device-like speed in the simulator, launch the app with the JIT turned off, as [Performance](performance.md) shows.
+
+### `checked` arrives as a string
+
+Svelte 5.59 sends `checked` the way it sends an HTML boolean attribute, as `""` or not at all. The host reads both, so a `toggle` works either way. The fix, [sveltejs/svelte#19437](https://github.com/sveltejs/svelte/pull/19437), is merged but not yet in a Svelte release.
+
+### Large lists take a few frames
+
+Svelte's work happens off the main thread, but SwiftUI still needs several frames to lay out 1,000 new rows. Show the first rows and load the rest as the user scrolls, as [Loading data](loading-data.md#paging-search-and-refresh) does.
+
+### Slow keyed reverses
+
+In Svelte 5.59, reversing a keyed `{#each}` takes time proportional to the square of its length. [Performance](performance.md#measurements) has the numbers, with and without Svelte's fix.
+
+### Removal transitions in lists
+
+Inside a `list` row, the row resizes on its own when an element leaves, so a removal transition there can look abrupt.

@@ -416,3 +416,31 @@ it("states the bundle budget that the size test enforces", () => {
     `about ${minified} KB minified or ${gzipped} KB gzipped`,
   );
 });
+
+it("answers every known gap and Tailwind warning in the debugging FAQ", () => {
+  const [, gaps = ""] = readRepoFile("README.md").split("## Known gaps\n", 2);
+  const [section = ""] = gaps.split("\n## ", 1);
+  const titles = Array.from(
+    section.matchAll(/^- \*\*(.+?)\.\*\*/gm),
+    (match) => match[1],
+  );
+  expect(titles.length).toBeGreaterThan(0);
+  const headings = new Set(
+    Array.from(
+      readRepoFile("docs/debugging.md").matchAll(/^### (.+)$/gm),
+      (match) => match[1],
+    ),
+  );
+  for (const title of titles) expect(headings).toContain(title);
+  const build = readRepoFile("src/tailwind/build.ts");
+  for (const [phrase, heading] of [
+    [
+      "isn't supported by Svelte Native: ",
+      'Tailwind class "…" isn\'t supported by Svelte Native',
+    ],
+    ["isn't a Tailwind utility.", '"…" isn\'t a Tailwind utility'],
+  ]) {
+    expect(build).toContain(phrase);
+    expect(headings).toContain(heading);
+  }
+});
