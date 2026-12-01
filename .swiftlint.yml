@@ -11,6 +11,7 @@ excluded:
   - build
   - example/ios/build
   - example/ios/SvelteHost.xcodeproj
+  - example/ios/SvelteHost/Theme.swift
 
 strict: true
 

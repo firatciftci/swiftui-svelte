@@ -1,5 +1,7 @@
 import type { FSWatcher, Plugin } from "vite";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import type { BuildResult } from "./build.ts";
 import { watchOutside } from "./watch.ts";
 
 export type TailwindOptions = {
@@ -8,10 +10,17 @@ export type TailwindOptions = {
   fonts?: Record<string, string>;
   ignore?: Array<string>;
   strict?: boolean;
+  tokens?: { ts?: string; swift?: string };
 };
 
 const ID = "virtual:sveltenative/tailwind";
 const RESOLVED_ID = `\0${ID}`;
+
+function writeChanged(file: string, text: string): void {
+  if (existsSync(file) && readFileSync(file, "utf8") === text) return;
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, text);
+}
 
 export function tailwind({
   css,
@@ -19,13 +28,44 @@ export function tailwind({
   fonts = {},
   ignore = [],
   strict = false,
+  tokens,
 }: TailwindOptions): Plugin {
   let root = "";
   let watched: Array<string> = [];
   let watcher: FSWatcher | null = null;
+  const build = async (): Promise<BuildResult> => {
+    const { buildClassTable } = await import("./build.ts");
+    const result = await buildClassTable({
+      root,
+      css,
+      sources,
+      fonts,
+      ignore,
+      tokens: tokens != null,
+    });
+    if (tokens?.ts != null || tokens?.swift != null) {
+      const { swiftOf, typescriptOf } = await import("./tokens.ts");
+      if (tokens.ts != null)
+        writeChanged(
+          path.resolve(root, tokens.ts),
+          typescriptOf(result.tokens),
+        );
+      if (tokens.swift != null)
+        writeChanged(
+          path.resolve(root, tokens.swift),
+          swiftOf(result.tokens, path.basename(tokens.swift, ".swift")),
+        );
+    }
+    return result;
+  };
   return {
     name: "sveltenative:tailwind",
     enforce: "pre",
+    api: {
+      sync: async () => {
+        await build();
+      },
+    },
     configResolved(config) {
       ({ root } = config);
     },
@@ -37,14 +77,7 @@ export function tailwind({
     },
     async load(id) {
       if (id !== RESOLVED_ID) return null;
-      const { buildClassTable } = await import("./build.ts");
-      const { table, warnings, files } = await buildClassTable({
-        root,
-        css,
-        sources,
-        fonts,
-        ignore,
-      });
+      const { table, warnings, files } = await build();
       if (this.environment.mode !== "dev")
         for (const file of files) this.addWatchFile(file);
       else if (watcher != null) watchOutside(watcher, root, files);

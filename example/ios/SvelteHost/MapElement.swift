@@ -29,6 +29,7 @@ struct MapElement: View {
         Map(position: $position) {
             if let title = attributes.marker {
                 Marker(title, coordinate: center)
+                    .tint(Theme.colorBrand600)
             }
         }
         .onAppear { position = .region(Self.region(center, span)) }

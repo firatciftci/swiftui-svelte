@@ -118,7 +118,10 @@ export default antfu({
 }).append(
   {
     files: ["example/**", "*.config.ts", "*.config.js"],
-    rules: { "ts/explicit-function-return-type": "off" },
+    rules: {
+      "no-restricted-imports": "off",
+      "ts/explicit-function-return-type": "off",
+    },
   },
   { files: ["example/src/Bench.svelte"], rules: { "no-console": "off" } },
   {
@@ -147,6 +150,7 @@ export default antfu({
       "test/utility-table.test.ts",
       "test/vite.test.ts",
       "test/sv-addon.test.ts",
+      "test/tokens.test.ts",
       "test/tooling.test.ts",
       "packages/sv/src/index.ts",
     ],

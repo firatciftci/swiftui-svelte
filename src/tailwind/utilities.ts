@@ -42,7 +42,7 @@ const VERTICAL = ["vstack", "lazyvstack"];
 const HORIZONTAL = ["hstack", "lazyhstack"];
 const STACKS = [...VERTICAL, ...HORIZONTAL];
 
-const WEIGHTS: Record<string, string> = {
+export const WEIGHTS: Record<string, string> = {
   "100": "ultraLight",
   "200": "thin",
   "300": "light",

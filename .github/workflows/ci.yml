@@ -110,6 +110,9 @@ jobs:
       - name: Check that the test fixtures are up to date
         run: git diff --exit-code -- Tests/SvelteNativeTests/Fixtures conformance
 
+      - name: Check that the example's design tokens are up to date
+        run: pnpm run build && git diff --exit-code -- example/src/theme.ts example/ios/SvelteHost/Theme.swift
+
       - name: Check that the known element names are up to date
         run: pnpm run elements && git diff --exit-code -- src/known.ts src/html-data.json
 

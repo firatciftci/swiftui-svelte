@@ -279,6 +279,43 @@ tailwind({
 });
 ```
 
+## Design tokens
+
+To use your `@theme` values in TypeScript and in Swift, give `tailwind()` the files to write:
+
+```ts
+tailwind({
+  css: "src/app.css",
+  sources: ["src"],
+  tokens: { ts: "src/theme.ts", swift: "ios/MyApp/Theme.swift" },
+});
+```
+
+The plugin writes the variables from your `@theme` blocks to both files whenever it builds the class table in `vite dev`, `vite build`, and `sveltenative sync`. Tailwind's default theme is left out. Commit both files, so the app builds without running Vite first.
+
+```svelte
+<script lang="ts">
+  import { theme } from "./theme.ts";
+</script>
+
+<txt color={theme.colorPrimary}>Saved</txt>
+```
+
+```swift
+Text("Saved").foregroundStyle(Theme.colorPrimary)
+```
+
+Each name is the variable's name in camel case, so `--color-primary` becomes `colorPrimary` and `--text-title--line-height` becomes `textTitleLineHeight`. The Swift enum takes its name from the file.
+
+| Variables                                                                                   | TypeScript                                                            | Swift                            |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------- |
+| `--color-*`                                                                                 | A hex string, or `light-dark(…)` when dark mode changes the color     | `Color`, which follows dark mode |
+| `--spacing`, `--radius-*`, `--text-*`, `--leading-*`, `--breakpoint-*`, and `--container-*` | Points                                                                | `CGFloat`                        |
+| `--font-*`                                                                                  | The PostScript name from the `fonts` option, or else the first family | `String`                         |
+| `--font-weight-*`                                                                           | The number                                                            | `Font.Weight`                    |
+
+Colors resolve `var()`, `light-dark()`, and the `.dark` and `prefers-color-scheme: dark` overrides, so a shadcn-style `@theme inline { --color-primary: var(--primary); }` works. The plugin skips variables in other namespaces, lengths in `em`, `%`, or viewport units, and generic font families.
+
 ## Unsupported utilities
 
 Utilities without a native equivalent produce a build warning. Some are accepted on purpose: `focus:` and `focus-visible:` classes do nothing, and `text-pretty` does nothing. When you accept losing an effect, such as `decoration-2` or `underline-offset-2`, list the class in the `ignore` option so the build stops warning about it:

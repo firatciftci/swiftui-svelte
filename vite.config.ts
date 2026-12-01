@@ -16,7 +16,14 @@ export default defineConfig({
     }),
     mdsvex({ extensions: [".md"] }),
     svelte({ extensions: [".svelte", ".md"] }),
-    tailwind({ css: "example/src/app.css", sources: ["example/src"] }),
+    tailwind({
+      css: "example/src/app.css",
+      sources: ["example/src"],
+      tokens: {
+        ts: "example/src/theme.ts",
+        swift: "example/ios/SvelteHost/Theme.swift",
+      },
+    }),
     svelteNative({
       entry: "example/src/main.ts",
       outFile: "example/ios/SvelteHost/Resources/app.js",

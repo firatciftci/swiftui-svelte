@@ -5,7 +5,10 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import postcss from "postcss";
 import { parse } from "svelte/compiler";
-import { compile } from "tailwindcss";
+import {
+  compile,
+  __unstable__loadDesignSystem as loadDesignSystem,
+} from "tailwindcss";
 import { parseSync } from "vite";
 import type {
   Attributes,
@@ -13,9 +16,11 @@ import type {
   State,
   Rule as TableRule,
 } from "./runtime.ts";
+import type { Token } from "./tokens.ts";
 import type { Declaration, Mapping, Patch } from "./utilities.ts";
 import type { Lookup } from "./values.ts";
 import { classKey, hasDynamic, resolveClasses } from "./runtime.ts";
+import { tokensOf } from "./tokens.ts";
 import { mapCandidate, NO_EQUIVALENT } from "./utilities.ts";
 import { fixedPixels, SCHEME } from "./values.ts";
 
@@ -25,13 +30,17 @@ export type BuildOptions = {
   sources: Array<string>;
   fonts: Record<string, string>;
   ignore?: Array<string>;
+  tokens?: boolean;
 };
 
 export type BuildResult = {
   table: ClassTable;
   warnings: Array<string>;
   files: Array<string>;
+  tokens: Array<Token>;
 };
+
+const DEFAULT_THEME = 4;
 
 type Context = { tag?: string; text: string; file: string };
 type Entry = { declaration: Declaration; wraps: Array<AtRule> };
@@ -860,6 +869,32 @@ async function compileStyles(
   return postcss.parse(compiler.build([...universe]));
 }
 
+async function themeTokens(
+  cssPath: string,
+  root: string,
+  variables: Variables,
+  fonts: Record<string, string>,
+): Promise<Array<Token>> {
+  const design = await loadDesignSystem(readFileSync(cssPath, "utf8"), {
+    base: path.dirname(cssPath),
+    loadStylesheet: stylesheetLoader(root),
+    loadModule: moduleLoader(),
+  });
+  const values = new Map<string, string>();
+  const own: Array<[string, string]> = [];
+  for (const [name, { value, options }] of design.theme.entries()) {
+    values.set(name, value);
+    if (options !== (options | DEFAULT_THEME)) own.push([name, value]);
+  }
+  for (const [name, value] of variables.light) values.set(name, value);
+  return tokensOf(
+    own,
+    lookupFor("light", values),
+    lookupFor("dark", values, variables.dark),
+    new Map(Object.entries(fonts)),
+  );
+}
+
 function addEntry(
   groups: Map<string, Group>,
   problems: Map<string, Set<string>>,
@@ -1209,12 +1244,11 @@ export async function buildClassTable(
   const { contexts, universe } = scanSources(sourceList, options.root);
   const root = await compileStyles(cssPath, options.root, universe);
   const variables = collectGlobals(root);
+  const hasDark =
+    variables.dark.size > 0 || root.toString().includes("light-dark(");
   const themes = {
     light: lookupFor("light", variables.light),
-    dark:
-      variables.dark.size > 0 || root.toString().includes("light-dark(")
-        ? lookupFor("dark", variables.light, variables.dark)
-        : null,
+    dark: hasDark ? lookupFor("dark", variables.light, variables.dark) : null,
   };
   const problems = new Map<string, Set<string>>();
   const { groups, seen, silent } = groupRules(root, universe, problems);
@@ -1243,6 +1277,10 @@ export async function buildClassTable(
       ...new Set(warningsFor(contexts, universe, seen, problems, isIgnored)),
     ],
     files: [cssPath, ...directories, ...sourceList],
+    tokens:
+      options.tokens === true
+        ? await themeTokens(cssPath, options.root, variables, options.fonts)
+        : [],
   };
 }
 

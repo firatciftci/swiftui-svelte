@@ -1,3 +1,7 @@
+<script lang="ts">
+  import { theme } from "../../theme.ts";
+</script>
+
 <vstack
   class="gap-3 rounded-xl corner-squircle bg-neutral-100 p-4 dark:bg-neutral-900"
 >
@@ -18,6 +22,7 @@
     >
       <sfsymbol name="star.fill" size={16} label="favorite" />
     </btn>
+    <txt color={theme.colorBrand600}>Brand color from the theme</txt>
   </hstack>
   <vstack class="hairline rounded-lg p-3">
     <txt class="text-sm text-neutral-600 dark:text-neutral-300"
