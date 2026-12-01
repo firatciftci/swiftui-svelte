@@ -5299,11 +5299,13 @@ Every element takes these attributes, except the few whose entries say they don'
 | `contentmargins`         | `Insets`                                                                                                                                             | Insets the content of a `scrollview` or `list`, or of the scroll views and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges.                                                                                                                               |
 | `zindex`                 | `number`                                                                                                                                             | The stacking order of the element among its siblings. Higher values draw in front.                                                                                                                                                                                                                                                                                                                                                         |
 | `hidden`                 | `boolean`                                                                                                                                            | Hides the element but keeps its space in the layout.                                                                                                                                                                                                                                                                                                                                                                                       |
+| `removed`                | `boolean`                                                                                                                                            | Takes the element out of the layout, as CSS `display: none` does.                                                                                                                                                                                                                                                                                                                                                                          |
 
 ```svelte
 <script lang="ts">
   const pages = ["orange", "pink", "purple"] as const;
   let hidden = $state(false);
+  let removed = $state(false);
 </script>
 
 <zstack>
@@ -5387,6 +5389,18 @@ Every element takes these attributes, except the few whose entries say they don'
           {hidden}
           color="white"
           background="red"
+          padding={{ horizontal: 8, vertical: 2 }}
+          clipshape="capsule">Badge</txt
+        >
+      </hstack>
+      <hstack>
+        <toggle checked={removed} onchange={(next) => (removed = next)}>
+          Remove the badge
+        </toggle>
+        <txt
+          {removed}
+          color="white"
+          background="blue"
           padding={{ horizontal: 8, vertical: 2 }}
           clipshape="capsule">Badge</txt
         >

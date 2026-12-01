@@ -215,6 +215,33 @@ const rows: Array<Row> = [
     classes: "rounded-full",
     attrs: { radius: 33_554_428 },
   },
+  {
+    finding: "M7.7",
+    tag: "vstack",
+    classes: "hidden md:block",
+    attrs: { removed: true },
+  },
+  {
+    finding: "M7.7",
+    tag: "vstack",
+    classes: "hidden md:block",
+    attrs: {},
+    state: { width: 800 },
+  },
+  {
+    finding: "M7.7",
+    tag: "vstack",
+    classes: "hidden md:flex",
+    attrs: { css: true, direction: "horizontal" },
+    state: { width: 800 },
+  },
+  {
+    finding: "M7.7",
+    tag: "txt",
+    classes: "hidden invisible md:visible md:block",
+    attrs: {},
+    state: { width: 800 },
+  },
 ];
 
 function markup(row: Row): string {

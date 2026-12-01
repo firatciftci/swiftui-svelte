@@ -55,7 +55,7 @@
         "columnalignment": "\"leading\"",
         "dir": "\"rtl\"", "lang": "\"tr\"", "colorscheme": "\"dark\"", "dynamictypesize": "\"large\"", "feedbacktrigger": "1",
         "preferredcolorscheme": "\"dark\"", "scrolldismisseskeyboard": "\"immediately\"", "sensoryfeedback": "\"success\"",
-        "disabled": "true", "hidden": "true", "ignoressafearea": "true", "hittestable": "false", "animated": "true",
+        "disabled": "true", "hidden": "true", "removed": "true", "ignoressafearea": "true", "hittestable": "false", "animated": "true",
         "animation": "\"spring\"", "disablesanimations": "true", "contenttransition": "\"numeric\"", "visibilitythreshold": "0.5",
         "container": "true",
         "namespace": "\"ns\"", "matchedid": "\"m\"", "matchedtransitionsource": "\"card\"", "transition": "\"opacity\"", "in": "\"scale\"",
@@ -72,7 +72,7 @@
         "drawinggroup",
         "geometrygroup", "labelshidden", "privacysensitive", "colorinvert", "luminancetoalpha", "backgroundextensioneffect", "shader",
         "phases", "keyframes",
-        "hidden", "lighten", "linebox", "position", "tag", "focusable", "draggable", "listens drop", "listens a11yactivate",
+        "hidden", "removed", "lighten", "linebox", "position", "tag", "focusable", "draggable", "listens drop", "listens a11yactivate",
         "listens a11yadjust", "listens a11yescape", "toolbarrole", "a11yrotor", "a11yrotors", "a11ylinkedgroup",
     ]
 

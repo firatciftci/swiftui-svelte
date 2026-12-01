@@ -6565,6 +6565,13 @@
       ]
     },
     {
+      "name": "removed",
+      "description": {
+        "kind": "markdown",
+        "value": "Takes the element out of the layout, as CSS `display: none` does."
+      }
+    },
+    {
       "name": "ring",
       "description": {
         "kind": "markdown",

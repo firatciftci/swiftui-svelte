@@ -240,14 +240,6 @@ const KNOWN: Partial<
       "flex-direction: the browser has row, and the native table sets nothing",
     ],
   },
-  hidden: {
-    reason:
-      "The hidden attribute keeps the element's space, and display: none removes it.",
-    differences: [
-      "display: the browser has none, and the native table sets nothing",
-      "visibility: the browser has visible, and the native table has hidden",
-    ],
-  },
 };
 
 const COMPARED = new Set([
@@ -552,6 +544,9 @@ function box(attrs: Attrs): Entries {
   );
   add("z-index", attrs.zindex != null, () => String(attrs.zindex));
   add("visibility", attrs.hidden === true, () => "hidden");
+  add("display", typeof attrs.removed === "boolean", () =>
+    attrs.removed === true ? "none" : "shown",
+  );
   add("background-color", attrs.background != null, () =>
     String(attrs.background),
   );

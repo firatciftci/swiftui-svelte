@@ -1,6 +1,7 @@
 <script lang="ts">
   const pages = ["orange", "pink", "purple"] as const;
   let hidden = $state(false);
+  let removed = $state(false);
 </script>
 
 <zstack>
@@ -84,6 +85,18 @@
           {hidden}
           color="white"
           background="red"
+          padding={{ horizontal: 8, vertical: 2 }}
+          clipshape="capsule">Badge</txt
+        >
+      </hstack>
+      <hstack>
+        <toggle checked={removed} onchange={(next) => (removed = next)}>
+          Remove the badge
+        </toggle>
+        <txt
+          {removed}
+          color="white"
+          background="blue"
           padding={{ horizontal: 8, vertical: 2 }}
           clipshape="capsule">Badge</txt
         >

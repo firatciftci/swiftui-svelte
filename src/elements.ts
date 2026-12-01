@@ -1333,6 +1333,8 @@ type Modifiers = {
   blur?: number;
   /** Hides the element but keeps its space in the layout. */
   hidden?: boolean;
+  /** Takes the element out of the layout, as CSS `display: none` does. */
+  removed?: boolean;
   /** Disables every control inside the element. */
   disabled?: boolean;
   /** Lets the element extend under the safe area: `true` for every edge, `keyboard` or `container` for only that region, an edge, an array of edges, or `{ regions, edges }`. */

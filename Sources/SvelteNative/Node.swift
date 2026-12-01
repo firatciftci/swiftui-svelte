@@ -251,7 +251,8 @@ final class Node: Identifiable {
         let slots = Self.slots[name] ?? []
         return children.filter { child in
             switch child.kind {
-            case .element: !Self.attachments.contains(child.name) && !slots.contains(child.name)
+            case .element:
+                !Self.attachments.contains(child.name) && !slots.contains(child.name) && child.attributes["removed"]?.isTrue != true
             case .text: !child.isBlank
             case .fragment: false
             }

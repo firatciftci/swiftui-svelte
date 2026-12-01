@@ -89,7 +89,7 @@ struct ModifierSet: OptionSet, Hashable {
                 "sensoryfeedback", "redacted", "unredacted", "privacysensitive",
                 "labelshidden",
             ],
-            .availability: ["disabled", "hidden", "ignoressafearea", "hittestable"],
+            .availability: ["disabled", "hidden", "removed", "ignoressafearea", "hittestable"],
             .animated: ["animated", "animation", "disablesanimations", "contenttransition"],
             .safeArea: ["safeareapadding", "contentmargins"],
             .scrolling: ["visibilitythreshold"],

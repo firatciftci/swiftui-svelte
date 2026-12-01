@@ -385,11 +385,12 @@ const HANDLERS = new Map<string, Handler>([
   [
     "display",
     (_value, _context, raw) => {
-      if (raw === "none") return [{ attrs: { hidden: true } }];
+      if (raw === "none") return [{ attrs: { removed: true } }];
+      const shown: Patch = { attrs: { removed: false } };
       if (["flex", "inline-flex"].includes(raw))
-        return stack("horizontal", STACKS);
+        return [...stack("horizontal", STACKS), shown];
       if (["grid", "inline-grid"].includes(raw))
-        return stack("vertical", STACKS);
+        return [...stack("vertical", STACKS), shown];
       return [
         "block",
         "inline",
@@ -397,7 +398,7 @@ const HANDLERS = new Map<string, Handler>([
         "contents",
         "-webkit-box",
       ].includes(raw)
-        ? [{ attrs: {} }]
+        ? [shown]
         : null;
     },
   ],
@@ -405,7 +406,7 @@ const HANDLERS = new Map<string, Handler>([
     "visibility",
     (_value, _context, raw) => {
       if (raw === "hidden") return [{ attrs: { hidden: true } }];
-      return raw === "visible" ? [{ attrs: {} }] : null;
+      return raw === "visible" ? [{ attrs: { hidden: false } }] : null;
     },
   ],
   [

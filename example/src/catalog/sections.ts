@@ -231,6 +231,7 @@ export const modifierGroups: Array<{
       "contentmargins",
       "zindex",
       "hidden",
+      "removed",
     ],
   },
   {

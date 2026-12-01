@@ -359,6 +359,8 @@ const composed: Readonly<Record<string, string>> = {
   $backdrop: "background",
 };
 
+const UNSET_WHEN_FALSE = new Set(["hidden", "removed"]);
+
 function finish(output: Attributes): Attributes {
   const result = compose(output);
   const inherited = composable(output);
@@ -366,7 +368,11 @@ function finish(output: Attributes): Attributes {
     const feedback = result[state];
     if (isPlain(feedback)) result[state] = finishState(feedback, inherited);
   }
-  return result;
+  return Object.fromEntries(
+    Object.entries(result).filter(
+      ([key, value]) => value !== false || !UNSET_WHEN_FALSE.has(key),
+    ),
+  );
 }
 
 function composable(attrs: Attributes): Attributes {
