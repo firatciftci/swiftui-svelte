@@ -94,15 +94,23 @@ Use the Svelte entry, `better-auth/svelte`, which keeps the session in a store t
 // src/auth-client.ts
 import { createAuthClient } from "better-auth/svelte";
 
-const origin = "https://api.example.com";
-
 export const authClient = createAuthClient({
-  baseURL: origin,
-  fetchOptions: { headers: { Origin: origin } },
+  baseURL: "https://api.example.com",
 });
 ```
 
-Send the `Origin` header on every request. Better Auth checks the `Origin` of each POST, and it rejects a POST without one. A native app doesn't send `Origin`, so the client has to add it. Use the same origin as `baseURL`, which the server trusts already. Any other origin, such as a custom URL scheme, needs to be listed under `trustedOrigins` on the server.
+Better Auth checks the `Origin` of each POST and rejects one from an origin it doesn't trust. The host sends the app's own origin, `sveltenative://` followed by its bundle identifier in lowercase, so list it under `trustedOrigins` on the server:
+
+```ts
+// server: auth.ts
+import { betterAuth } from "better-auth";
+
+export const auth = betterAuth({
+  trustedOrigins: ["sveltenative://com.example.notes"],
+});
+```
+
+See [Origins and CORS](web-apis.md#origins-and-cors) for when the host sends `Origin`.
 
 ```svelte
 <script lang="ts">

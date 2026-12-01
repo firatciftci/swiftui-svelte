@@ -37,6 +37,12 @@ A `fetch` that can't reach the server rejects with a `TypeError` whose message i
 
 Like in a browser, a `fetch` waits as long as the server takes to respond. To give up on a server that goes quiet, pass `timeout` in milliseconds, as in `fetch(url, { timeout: 10_000 })`. The request then fails, and its `cause` has the name `timedOut`, when no data arrives for that long, whether it's waiting for the response or for the next part of the body. Time the app spends not reading the body doesn't count toward the timeout. `timeout` isn't part of the web standard, so browsers ignore it. For a deadline on the whole request, use `signal: AbortSignal.timeout(10_000)` instead.
 
+## Origins and CORS
+
+The app isn't a web page, so the same-origin policy and CORS don't apply to it. `fetch` can reach any server, a response is never opaque, and the `mode` option is ignored. A server doesn't need CORS headers for the app.
+
+On a request whose method isn't `GET` or `HEAD`, the host sends `Origin: sveltenative://` followed by the app's bundle identifier in lowercase, as in `sveltenative://com.example.notes`. A server that checks `Origin` to stop cross-site request forgery, such as Better Auth, can add that value to its trusted origins. A request that sets its own `Origin` header keeps it. The header names the app that sent the request, but any program can send the same value, so use it for CSRF checks and not to authenticate the app.
+
 The same test suite runs against Node's built-in versions of these APIs and inside JavaScriptCore on macOS and in the iOS simulator, so the two behave the same way.
 
 A few differences from a browser:

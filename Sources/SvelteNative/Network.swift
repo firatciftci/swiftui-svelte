@@ -147,11 +147,16 @@ nonisolated final class NetworkClient {
         task.cancel()
     }
 
+    static let appOrigin = "sveltenative://\((Bundle.main.bundleIdentifier ?? "app").lowercased())"
+
     static func urlRequest(_ request: FetchRequest, to url: URL, from origin: String?) -> URLRequest {
         var urlRequest = URLRequest(url: url, timeoutInterval: .infinity)
         urlRequest.httpMethod = request.method
         for pair in request.headers where pair.count == 2 {
             urlRequest.addValue(pair[1], forHTTPHeaderField: pair[0])
+        }
+        if !["GET", "HEAD"].contains(request.method.uppercased()), urlRequest.value(forHTTPHeaderField: "Origin") == nil {
+            urlRequest.setValue(appOrigin, forHTTPHeaderField: "Origin")
         }
         urlRequest.httpShouldHandleCookies = Self.sendsCookies(request.credentials, to: url, from: origin)
         urlRequest.cachePolicy =

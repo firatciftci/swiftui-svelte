@@ -39,6 +39,21 @@ struct NetworkClientTests {
         #expect(NetworkClient.idleTimeout(try request("-5")) == nil)
     }
 
+    @Test func sendsTheAppOriginOnRequestsThatChangeData() throws {
+        func origin(_ method: String, _ headers: String = "[]") throws -> String? {
+            let json =
+                #"{"url":"https://example.com/api","method":"\#(method)","headers":\#(headers),"redirect":"follow","credentials":"omit","cache":"default","timeout":null}"#
+            let request = try JSONDecoder().decode(NetworkClient.FetchRequest.self, from: Data(json.utf8))
+            return NetworkClient.urlRequest(request, to: try #require(URL(string: request.url)), from: nil)
+                .value(forHTTPHeaderField: "Origin")
+        }
+        #expect(NetworkClient.appOrigin == "sveltenative://\((Bundle.main.bundleIdentifier ?? "app").lowercased())")
+        for method in ["POST", "PUT", "PATCH", "DELETE"] { #expect(try origin(method) == NetworkClient.appOrigin) }
+        #expect(try origin("GET") == nil)
+        #expect(try origin("HEAD") == nil)
+        #expect(try origin("POST", #"[["origin","https://example.com"]]"#) == "https://example.com")
+    }
+
     @Test func namesURLErrorsSoAppsCanTellOfflineFromOtherFailures() {
         func name(_ error: any Error) -> JSONValue? {
             guard case let .object(fields) = NetworkClient.failure(error) else { return nil }

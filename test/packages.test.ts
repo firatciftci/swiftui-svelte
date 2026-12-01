@@ -48,6 +48,19 @@ async function listen(server: Server): Promise<string> {
 
 const cookies = new Map<string, string>();
 
+const appOrigin = "sveltenative://com.example.app";
+
+async function hostFetch(
+  url: Parameters<typeof fetch>[0],
+  init?: RequestInit,
+): Promise<Response> {
+  const headers = new Headers(init?.headers);
+  const method = (init?.method ?? "GET").toUpperCase();
+  if (method !== "GET" && method !== "HEAD" && !headers.has("origin"))
+    headers.set("origin", appOrigin);
+  return jarFetch(url, { ...init, headers });
+}
+
 async function jarFetch(
   url: Parameters<typeof fetch>[0],
   init?: RequestInit,
@@ -178,6 +191,7 @@ describe("packages in a Svelte Native host", () => {
       baseURL: origin,
       secret: sessionSecret,
       emailAndPassword: { enabled: true },
+      trustedOrigins: [appOrigin],
       advanced: { disableOriginCheck: false },
     });
     const handle = toNodeHandler(handler);
@@ -265,7 +279,7 @@ describe("packages in a Svelte Native host", () => {
     expect(index).toBe(expected.length);
   });
 
-  it("better Auth rejects POSTs without an Origin header, so the client sends one", async () => {
+  it("better Auth trusts the app origin that the host sends on POSTs", async () => {
     cookies.clear();
     const email = "ada@example.com";
     const password = "correct horse battery staple";
@@ -277,9 +291,23 @@ describe("packages in a Svelte Native host", () => {
     expect(rejected.error?.status).toBe(403);
     expect(rejected.error?.code).toBe("MISSING_OR_NULL_ORIGIN");
 
+    const otherApp = createAuthClient({
+      baseURL: authUrl,
+      fetchOptions: {
+        customFetchImpl: jarFetch,
+        headers: { Origin: "sveltenative://com.example.other" },
+      },
+    });
+    const untrusted = await otherApp.signUp.email({
+      name: "Ada",
+      email,
+      password,
+    });
+    expect(untrusted.error?.status).toBe(403);
+
     const native = createAuthClient({
       baseURL: authUrl,
-      fetchOptions: { customFetchImpl: jarFetch, headers: { Origin: authUrl } },
+      fetchOptions: { customFetchImpl: hostFetch },
     });
     const store = native.useSession();
     const created = await native.signUp.email({ name: "Ada", email, password });
@@ -291,7 +319,7 @@ describe("packages in a Svelte Native host", () => {
 
     const other = createAuthClient({
       baseURL: authUrl,
-      fetchOptions: { customFetchImpl: jarFetch, headers: { Origin: authUrl } },
+      fetchOptions: { customFetchImpl: hostFetch },
     });
     const leftBehind = await other.signOut();
     expect(leftBehind.error).toBeNull();
