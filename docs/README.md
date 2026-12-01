@@ -11,6 +11,7 @@
 - [Loading data](loading-data.md): requests with loading and error states, pull to refresh, paging, saved data, and WebSockets.
 - [Device environment, lifecycle, and localization](environment.md): the device's settings, app lifecycle events, deep links, restoring state, and translations.
 - [Libraries](libraries.md): TanStack Query, tRPC, oRPC, and Better Auth, and the setup each one needs in the app.
+- [Svelte packages](ecosystem.md): every package on svelte.dev's packages page, and whether it runs in a Svelte Native app.
 - [Web APIs](web-apis.md): `fetch`, `WebSocket`, `localStorage`, and the other browser APIs that the app provides.
 - [Native modules and components](native-modules.md): calling Swift from JavaScript, the built-in modules, and SwiftUI views as new elements.
 - [Charts](charts.md): bar, line, point, area, rule, and pie charts drawn by Swift Charts, with selection, from the `@sveltenative/swiftui-charts` add-on.

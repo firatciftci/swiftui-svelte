@@ -1,0 +1,458 @@
+{
+  "commit": "1e84ecd7397039e45f106eb293d1ee4e5a53f226",
+  "packages": {
+    "@ai-sdk/svelte": {
+      "status": "unchecked",
+      "note": "It compiles and only needs `fetch` streams, but its `Chat` hasn't streamed in the app yet."
+    },
+    "@animotion/core": {
+      "status": "none",
+      "note": "Its slides are built on HTML elements and Reveal.js."
+    },
+    "@ark-ui/svelte": {
+      "status": "none",
+      "note": "Its components are built on Zag.js, which drives HTML elements. Use native elements with Tailwind classes instead."
+    },
+    "@c15t/svelte": {
+      "status": "none",
+      "note": "Its consent banners are built on HTML elements and manage browser cookies."
+    },
+    "@content-collections/core": {
+      "status": "server",
+      "note": "It turns content files into typed data at build time, so a backend can serve the data to the app."
+    },
+    "@crxjs/vite-plugin": {
+      "status": "none",
+      "note": "It builds browser extensions."
+    },
+    "@deno/svelte-adapter": {
+      "status": "server",
+      "note": "It builds a SvelteKit app for Deno Deploy. Use it for the SvelteKit backend that the app calls."
+    },
+    "@embedpdf/svelte-pdf-viewer": {
+      "status": "none",
+      "note": "It renders PDFs into a `div` with a WebAssembly engine. Show PDFs with PDFKit through a [native component](native-modules.md#native-components) instead."
+    },
+    "@event-calendar/core": {
+      "status": "none",
+      "note": "Its calendar is built on HTML elements and DOM measurements."
+    },
+    "@evidence-dev/evidence": {
+      "status": "server",
+      "note": "It builds data reports as a SvelteKit site."
+    },
+    "@iconify/tailwind4": {
+      "status": "none",
+      "note": "Its icons are CSS masks, which the host doesn't draw. Use `sfsymbol`, or an SVG icon package such as `@lucide/svelte`."
+    },
+    "@inlang/paraglide-js": {
+      "status": "setup",
+      "note": "Messages compile ahead of time, and the app picks the device's language. See [Localization](environment.md#localization)."
+    },
+    "@lottiefiles/dotlottie-svelte": {
+      "status": "none",
+      "note": "It plays animations on a `canvas` with WebAssembly. Use lottie-ios through a [native component](native-modules.md#native-components) instead."
+    },
+    "@lucide/svelte": {
+      "status": "works",
+      "note": "Icons render as `svg` with `path` elements, which the host draws."
+    },
+    "@magidoc/plugin-svelte-marked": {
+      "status": "unchecked",
+      "note": "Every component except its HTML renderer compiles, since that one uses `{@html}`. It hasn't been rendered yet."
+    },
+    "@neoconfetti/svelte": {
+      "status": "none",
+      "note": "Its action animates DOM elements. Use `keyframes` or `phases` animations instead."
+    },
+    "@orpc/svelte-query": {
+      "status": "setup",
+      "note": "It connects oRPC to TanStack Query. See [oRPC](libraries.md#orpc)."
+    },
+    "@passlock/browser": {
+      "status": "none",
+      "note": "It signs in with passkeys through the browser's WebAuthn API, which the app doesn't have. Use passkeys from AuthenticationServices through a [native module](native-modules.md) instead."
+    },
+    "@poppanator/sveltekit-svg": {
+      "status": "unchecked",
+      "note": "Its Vite plugin turns SVG files into components that draw `svg`. It hasn't been used in an app build yet."
+    },
+    "@prismicio/svelte": {
+      "status": "none",
+      "note": "Its rich text and head components use `{@html}` and `<svelte:head>`. Fetch content with `@prismicio/client` and render it with native elements instead."
+    },
+    "@roxi/routify": {
+      "status": "none",
+      "note": "It routes on the browser's URL with Svelte 4 components. Use Svelte Native's [routing](routing.md), which uses native navigation stacks."
+    },
+    "@sentry/svelte": {
+      "status": "unchecked",
+      "note": "It builds on `@sentry/browser`, which needs browser globals. It hasn't been run yet."
+    },
+    "@sentry/sveltekit": {
+      "status": "server",
+      "note": "It reports errors from a SvelteKit server and its pages."
+    },
+    "@skeletonlabs/skeleton": {
+      "status": "unchecked",
+      "note": "The design system is Tailwind classes, which haven't been checked against the class table yet. Its components, in `@skeletonlabs/skeleton-svelte`, render HTML elements."
+    },
+    "@storyblok/svelte": {
+      "status": "unchecked",
+      "note": "Its components compile, but it hasn't been rendered yet. Rich text comes as an HTML string, which needs `{@html}`."
+    },
+    "@supabase/ssr": {
+      "status": "server",
+      "note": "It keeps Supabase sessions in a server's cookies."
+    },
+    "@sveltejs/adapter-bun": {
+      "status": "server",
+      "note": "It builds a SvelteKit app for Bun. Use it for the SvelteKit backend that the app calls."
+    },
+    "@sveltejs/adapter-cloudflare": {
+      "status": "server",
+      "note": "It builds a SvelteKit app for Cloudflare. Use it for the SvelteKit backend that the app calls."
+    },
+    "@sveltejs/adapter-netlify": {
+      "status": "server",
+      "note": "It builds a SvelteKit app for Netlify. Use it for the SvelteKit backend that the app calls."
+    },
+    "@sveltejs/adapter-node": {
+      "status": "server",
+      "note": "It builds a SvelteKit app for Node. Use it for the SvelteKit backend that the app calls."
+    },
+    "@sveltejs/adapter-static": {
+      "status": "server",
+      "note": "It builds a static site. Use it for the SvelteKit backend that the app calls."
+    },
+    "@sveltejs/adapter-vercel": {
+      "status": "server",
+      "note": "It builds a SvelteKit app for Vercel. Use it for the SvelteKit backend that the app calls."
+    },
+    "@sveltejs/enhanced-img": {
+      "status": "server",
+      "note": "It writes `picture` elements for browsers at build time. Use `imageview` with images in the app's asset catalog instead."
+    },
+    "@sveltejs/mcp": {
+      "status": "works",
+      "note": "It runs next to Svelte Native's own MCP server. See [AI coding tools](ai-tools.md)."
+    },
+    "@sveltejs/vite-plugin-svelte": {
+      "status": "partial",
+      "note": "It compiles the app's components with the custom renderer set in `svelte.config.js`, as [Getting started](getting-started.md) shows. Its Svelte inspector needs the DOM."
+    },
+    "@sveltepress/vite": {
+      "status": "server",
+      "note": "It builds documentation sites."
+    },
+    "@sveltestrap/sveltestrap": {
+      "status": "none",
+      "note": "Its Svelte 4 Bootstrap components use `on:` directives and render HTML elements. Use native elements with Tailwind classes instead."
+    },
+    "@tanstack/svelte-form": {
+      "status": "works",
+      "note": "Fields update from a `textfield`, and validation runs as they change."
+    },
+    "@tanstack/svelte-query": {
+      "status": "setup",
+      "note": "Queries run over `fetch`, and `connectQueryManagers` refetches them when the app comes to the foreground. See [TanStack Query](libraries.md#tanstack-query)."
+    },
+    "@tanstack/svelte-table": {
+      "status": "works",
+      "note": "Rows render in your own markup, such as a `list`, and sort when the column's sorting changes."
+    },
+    "@tanstack/svelte-virtual": {
+      "status": "none",
+      "note": "It measures scroll containers in the DOM. Use `list` or `lazyvstack`, which only build the rows on screen."
+    },
+    "@testing-library/svelte": {
+      "status": "none",
+      "note": "It renders into the DOM. Use `@sveltenative/swiftui/testing`, which has similar queries. See [Testing](testing.md)."
+    },
+    "@threlte/core": {
+      "status": "none",
+      "note": "Three.js renders into a `canvas` with WebGL. Use RealityKit through a [native component](native-modules.md#native-components) instead."
+    },
+    "@tsparticles/svelte": {
+      "status": "none",
+      "note": "It draws particles on a `canvas`. Draw them with `canvasview` instead."
+    },
+    "@unocss/preset-icons": {
+      "status": "none",
+      "note": "Its icons are CSS masks, which the host doesn't draw. Use `sfsymbol`, or an SVG icon package such as `@lucide/svelte`."
+    },
+    "@unpic/svelte": {
+      "status": "partial",
+      "note": "The `img` loads its sized `src`, but the layout comes in a `style` string, which the host doesn't apply. Set the image's size with `width` and `height` or Tailwind classes."
+    },
+    "@uppy/svelte": {
+      "status": "none",
+      "note": "Uppy's dashboard mounts its own DOM interface into `div` elements. Use `photospicker` and `fileimporter` instead."
+    },
+    "@urql/svelte": {
+      "status": "unchecked",
+      "note": "It's a GraphQL client over `fetch`, but it hasn't been run yet."
+    },
+    "@wuchale/svelte": {
+      "status": "unchecked",
+      "note": "It compiles, and its runtime doesn't touch the DOM, but it hasn't been run yet."
+    },
+    "@xyflow/svelte": {
+      "status": "none",
+      "note": "Its node graphs are built on `div` elements, DOM measurements, and pointer events."
+    },
+    "altcha": {
+      "status": "none",
+      "note": "Its CAPTCHA is a web component, which needs the DOM."
+    },
+    "amplify-adapter": {
+      "status": "server",
+      "note": "It builds a SvelteKit app for AWS Amplify. Use it for the SvelteKit backend that the app calls."
+    },
+    "better-auth": {
+      "status": "setup",
+      "note": "The client signs in over `fetch`, and its session store works with `$session`. Social sign-in doesn't work yet. See [Better Auth](libraries.md#better-auth)."
+    },
+    "bits-ui": {
+      "status": "none",
+      "note": "Its components render HTML elements and measure them in the DOM. Use native elements such as `menuview`, `popover`, and `sheet` instead."
+    },
+    "carbon-components-svelte": {
+      "status": "none",
+      "note": "Its Svelte 4 components use `on:` directives and render HTML elements. Use native elements with Tailwind classes instead."
+    },
+    "carta-md": {
+      "status": "none",
+      "note": "The editor is a `textarea` that it measures in the DOM. Use `texteditor` to edit, and svelte-exmarkdown to preview."
+    },
+    "daisyui": {
+      "status": "unchecked",
+      "note": "Its component classes, such as `btn` and `card`, haven't been checked against the class table yet."
+    },
+    "drizzle-orm": {
+      "status": "server",
+      "note": "It queries a database from a server. Call that server from the app with TanStack Query, tRPC, or oRPC."
+    },
+    "esbuild-svelte": {
+      "status": "server",
+      "note": "It bundles with esbuild. Svelte Native apps build with Vite."
+    },
+    "eslint": {
+      "status": "setup",
+      "note": "Add the preset from `@sveltenative/swiftui/eslint`, which reports browser APIs that the app doesn't have."
+    },
+    "felte": {
+      "status": "none",
+      "note": "It binds forms through an action on a `form` element."
+    },
+    "flowbite-svelte": {
+      "status": "none",
+      "note": "Its components render HTML elements and use `{@html}`, `<svelte:window>`, and transitions on HTML elements. Use native elements with Tailwind classes instead."
+    },
+    "formsnap": {
+      "status": "none",
+      "note": "Its components render HTML elements such as `label` and `div`. Use Superforms with native fields instead."
+    },
+    "houdini": {
+      "status": "unchecked",
+      "note": "Its GraphQL code generation needs a SvelteKit project. It hasn't been tried in an app yet."
+    },
+    "i18n-js": {
+      "status": "works",
+      "note": "Its translations and formatting are plain JavaScript."
+    },
+    "layercake": {
+      "status": "none",
+      "note": "Its `Svg` layers compile, but the `LayerCake` component measures a `div`, so nothing renders. Draw charts with d3 in an `svg`, as [d3 and SVG](libraries.md#d3-and-svg) shows, or use [Charts](charts.md)."
+    },
+    "layerchart": {
+      "status": "none",
+      "note": "Its charts measure `div` elements, and some draw on a `canvas`. Draw charts with d3 in an `svg`, as [d3 and SVG](libraries.md#d3-and-svg) shows, or use [Charts](charts.md)."
+    },
+    "m3-svelte": {
+      "status": "none",
+      "note": "Its Material 3 components render HTML elements with transitions on them. Native elements already follow the platform's design."
+    },
+    "mdsvex": {
+      "status": "setup",
+      "note": "Markdown compiles to the HTML tags the host draws. See [mdsvex](libraries.md#mdsvex)."
+    },
+    "melt": {
+      "status": "none",
+      "note": "Its builders spread attributes and handlers onto HTML elements and measure them in the DOM. Use native elements with Tailwind classes instead."
+    },
+    "phosphor-svelte": {
+      "status": "works",
+      "note": "Icons render as `svg` with `rect` and `path` elements, which the host draws."
+    },
+    "playwright": {
+      "status": "none",
+      "note": "It drives a browser. Use XCUITest for UI tests on a simulator, and `@sveltenative/swiftui/testing` for component tests."
+    },
+    "prettier": {
+      "status": "works",
+      "note": "`prettier-plugin-svelte` formats native elements like any other tag."
+    },
+    "prosekit": {
+      "status": "none",
+      "note": "Its editors are built on ProseMirror, which edits the DOM. Use `texteditor` instead."
+    },
+    "rollup-plugin-svelte": {
+      "status": "server",
+      "note": "It bundles with Rollup. Svelte Native apps build with Vite."
+    },
+    "scrolly-video": {
+      "status": "none",
+      "note": "It draws video frames on a `canvas` as the page scrolls."
+    },
+    "shadcn-svelte": {
+      "status": "none",
+      "note": "Its components are built on bits-ui and HTML elements. Use native elements with Tailwind classes: the shadcn/ui theme variables map, as [shadcn/ui](tailwind.md#shadcnui) shows."
+    },
+    "sonda": {
+      "status": "server",
+      "note": "It analyzes bundle sizes at build time."
+    },
+    "sswr": {
+      "status": "unchecked",
+      "note": "It fetches data over `fetch`, but it hasn't been run yet."
+    },
+    "storybook": {
+      "status": "none",
+      "note": "It runs components in a browser. The example app's Catalog tab shows every element, and `@sveltenative/swiftui/testing` renders components in Vitest."
+    },
+    "super-sitemap": {
+      "status": "server",
+      "note": "It writes a sitemap from SvelteKit routes."
+    },
+    "svead": {
+      "status": "none",
+      "note": "It writes `<svelte:head>` tags, and an app has no document head. Set a screen's title with `<screen title>` instead."
+    },
+    "svedit": {
+      "status": "none",
+      "note": "It edits the DOM through `contenteditable`. Use `texteditor` instead."
+    },
+    "svelte-awesome": {
+      "status": "unchecked",
+      "note": "Its icons are `svg`, but one component uses `{@html}`. It hasn't been rendered yet."
+    },
+    "svelte-clerk": {
+      "status": "none",
+      "note": "Clerk's components mount Clerk's own DOM interface into a `div`. Use Clerk's iOS SDK through a [native module](native-modules.md) instead."
+    },
+    "svelte-easy-crop": {
+      "status": "none",
+      "note": "It measures elements in the DOM and listens for `window` events."
+    },
+    "svelte-exmarkdown": {
+      "status": "works",
+      "note": "Markdown renders as `h1`, `p`, `strong`, `a`, `ul`, and `li`, which the host draws."
+    },
+    "svelte-inspect-value": {
+      "status": "none",
+      "note": "Its inspector is built on HTML elements with transitions. Use `$inspect`, which logs to the console."
+    },
+    "svelte-kit-sessions": {
+      "status": "server",
+      "note": "It keeps sessions in SvelteKit server hooks."
+    },
+    "svelte-kit-sst": {
+      "status": "server",
+      "note": "It builds a SvelteKit app for AWS Lambda. Use it for the SvelteKit backend that the app calls."
+    },
+    "svelte-lexical": {
+      "status": "none",
+      "note": "Lexical edits the DOM through `contenteditable`. Use `texteditor` instead."
+    },
+    "svelte-loader": {
+      "status": "server",
+      "note": "It bundles with webpack. Svelte Native apps build with Vite."
+    },
+    "svelte-maplibre": {
+      "status": "none",
+      "note": "MapLibre draws maps into a `div` with WebGL. Show maps with MapKit through a [native component](native-modules.md#native-components) instead."
+    },
+    "svelte-maplibre-gl": {
+      "status": "none",
+      "note": "MapLibre draws maps into a `div` with WebGL. Show maps with MapKit through a [native component](native-modules.md#native-components) instead."
+    },
+    "svelte-material-ui": {
+      "status": "none",
+      "note": "Its components, in the `@smui` packages, render HTML elements styled with CSS. Native elements already follow the platform's design."
+    },
+    "svelte-meta-tags": {
+      "status": "none",
+      "note": "It writes `<svelte:head>` tags, and an app has no document head. Set a screen's title with `<screen title>` instead."
+    },
+    "svelte-motion": {
+      "status": "none",
+      "note": "Its Svelte 4 components animate DOM styles. Use transitions, `animation`, `keyframes`, or `phases` instead."
+    },
+    "svelte-pathfinder": {
+      "status": "none",
+      "note": "Its store follows the browser's URL and history. Use Svelte Native's [routing](routing.md), which uses native navigation stacks."
+    },
+    "svelte-pdf": {
+      "status": "none",
+      "note": "It draws PDF.js pages on a `canvas` and uses `on:` directives. Show PDFs with PDFKit through a [native component](native-modules.md#native-components) instead."
+    },
+    "svelte-render-scan": {
+      "status": "none",
+      "note": "It outlines DOM elements when they render again. See [Performance](performance.md) for measuring renders."
+    },
+    "svelte-seo": {
+      "status": "none",
+      "note": "It writes `<svelte:head>` tags, and an app has no document head. Set a screen's title with `<screen title>` instead."
+    },
+    "svelte-session-manager": {
+      "status": "unchecked",
+      "note": "Its session store doesn't touch the DOM, but its form component binds an `input`. It hasn't been run yet."
+    },
+    "svelte-stripe": {
+      "status": "none",
+      "note": "Stripe Elements mount iframes into `div` elements. Use Stripe's iOS SDK through a [native component](native-modules.md#native-components) instead."
+    },
+    "svelte5-router": {
+      "status": "none",
+      "note": "It routes on the browser's URL and history. Use Svelte Native's [routing](routing.md), which uses native navigation stacks."
+    },
+    "sveltekit-superforms": {
+      "status": "partial",
+      "note": "`superForm`, its stores, and client validation run. `use:enhance` and `SuperDebug` need the DOM. See [Superforms and zod](libraries.md#superforms-and-zod)."
+    },
+    "tailwindcss": {
+      "status": "setup",
+      "note": "Classes become native modifiers through the Vite plugin. See [Tailwind CSS](tailwind.md)."
+    },
+    "trpc-sveltekit": {
+      "status": "server",
+      "note": "It serves tRPC from SvelteKit hooks. Call it from the app with the tRPC client, as [tRPC](libraries.md#trpc) shows."
+    },
+    "typewriter-editor": {
+      "status": "none",
+      "note": "It edits the DOM through `contenteditable`. Use `texteditor` instead."
+    },
+    "universal-router": {
+      "status": "works",
+      "note": "It matches paths to handlers in plain JavaScript."
+    },
+    "unplugin-icons": {
+      "status": "unchecked",
+      "note": "Its Vite plugin compiles icons into components that draw `svg`. It hasn't been used in an app build yet."
+    },
+    "valibot": {
+      "status": "works",
+      "note": "Its schemas and validation are plain JavaScript."
+    },
+    "virtua": {
+      "status": "none",
+      "note": "It measures scroll containers in the DOM. Use `list` or `lazyvstack`, which only build the rows on screen."
+    },
+    "vitest": {
+      "status": "setup",
+      "note": "Render components with `@sveltenative/swiftui/testing`. See [Testing](testing.md)."
+    },
+    "wxt": { "status": "none", "note": "It builds browser extensions." }
+  }
+}

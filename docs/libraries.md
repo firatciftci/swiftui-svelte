@@ -12,6 +12,8 @@ Svelte Native runs real npm packages. It doesn't ship its own versions of them. 
 
 A library also can't run if it uses `bind:` on HTML elements, `on:` directives, or other syntax that Svelte's custom renderer doesn't compile. LayerChart is one example. Before you depend on a library, import it in a small screen and build the app. Svelte reports these errors when it compiles the library.
 
+[Svelte packages](ecosystem.md) lists every package on svelte.dev's packages page, with whether it runs in the app and what to use instead when it doesn't.
+
 ## TanStack Query
 
 TanStack Query needs two small changes, because its default focus and online handling assume a browser. Its focus manager listens for `visibilitychange` on `window`, which a Svelte Native app never fires. Its online manager starts out online and doesn't read `navigator.onLine` when the app launches. `connectQueryManagers` from `@sveltenative/swiftui/query` connects both managers to the app: the queries refetch when the app comes to the foreground, and they pause while it's in the background. The online state follows `navigator.onLine` and the `online` and `offline` events.
