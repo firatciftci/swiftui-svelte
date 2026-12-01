@@ -504,7 +504,7 @@ jobs:
 
       - name: Start booting a simulator
         env:
-          DEVICE: ${{ matrix.shard == 'duo' && 'iPhone Duo' || matrix.shard == 'ipad' && 'iPad' || 'iPhone' }}
+          DEVICE: ${{ matrix.shard == 'duo' && 'iPhone Duo' || matrix.shard == 'ipad' && 'iPad Pro 11-inch (M5)' || 'iPhone' }}
         run: scripts/ci-simulator.sh start "$DEVICE"
 
       - name: Install the Metal toolchain
