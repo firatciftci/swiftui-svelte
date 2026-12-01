@@ -832,6 +832,40 @@ function addGroup(
     tableRules(darkGroup, patch, (tokens[group.candidate] ??= []));
 }
 
+function baseBorder(
+  root: Root,
+  themes: Themes,
+  fonts: Record<string, string>,
+): Array<TableRule> {
+  let declaration: Declaration | undefined;
+  eachRule(root, [], (selector, rule, wraps) => {
+    if (
+      wraps.some((wrap) => wrap.name !== "layer") ||
+      selector.split(",").every((part) => part.trim() !== "*")
+    )
+      return;
+    for (const node of rule.nodes)
+      if (node.type === "decl" && node.prop === "border-color")
+        declaration = {
+          property: node.prop,
+          value: node.value,
+          important: node.important ?? false,
+        };
+  });
+  if (declaration == null) return [];
+  const tokens: Record<string, Array<TableRule>> = {};
+  const group: Group = {
+    candidate: "*",
+    when: [],
+    order: -1,
+    important: false,
+    declarations: [declaration],
+    problems: new Set(),
+  };
+  addGroup(group, themes, new Map(Object.entries(fonts)), tokens, new Map());
+  return tokens["*"] ?? [];
+}
+
 function tokensFor(
   groups: Map<string, Group>,
   themes: Themes,
@@ -942,6 +976,8 @@ export async function buildClassTable(
     statics: {},
     breakpoints: [...breakpoints].toSorted((a, b) => a - b),
   };
+  const base = baseBorder(root, themes, options.fonts);
+  if (base.length > 0) table.base = base;
   addStatics(table, contexts);
   return {
     table,

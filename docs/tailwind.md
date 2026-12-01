@@ -313,7 +313,7 @@ Some classes have no native equivalent, and the build warns about them:
 
 `focus-visible:` classes and `outline-*` do nothing, without a warning.
 
-shadcn's base layer colors every border with `* { border-color: var(--border) }`, and the build doesn't apply element selectors. A `border` class without a color draws in the system separator color, so add `border-border` where the exact theme color matters.
+shadcn's base layer colors every border with `* { border-color: var(--border) }`. The build reads a `*` rule's `border-color` in both color schemes, so a `border` class without a color of its own draws in the theme's border color, and a color class such as `border-input` still wins. Without such a rule, a border without a color draws in the system separator color.
 
 ## Performance
 

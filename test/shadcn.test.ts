@@ -108,7 +108,7 @@ describe("shadcn/ui components", async () => {
     expect(resolve(1, light)).toMatchObject({
       background: "#ffffff",
       hovered: { background: "#f5f5f5", color: "#171717" },
-      border: { width: hairline },
+      border: { width: hairline, color: "#e5e5e5" },
     });
     expect(resolve(1, { ...light, dark: true })).toMatchObject({
       background: "#ffffff0b",
@@ -126,7 +126,7 @@ describe("shadcn/ui components", async () => {
       background: "#ffffff",
       padding: { top: 24, bottom: 24 },
       color: "#000000",
-      border: { width: hairline },
+      border: { width: hairline, color: "#e5e5e5" },
       boxshadow: [
         { color: "#0000001a", y: 1, blur: 3 },
         { color: "#0000001a", y: 1, blur: 2, spread: -1 },
@@ -135,6 +135,7 @@ describe("shadcn/ui components", async () => {
     expect(resolve(2, { ...light, dark: true })).toMatchObject({
       background: "#171717",
       color: "#fafafa",
+      border: { width: hairline, color: "#ffffff1a" },
     });
     expect(resolve(3, light)).toEqual({ linebox: 16, weight: "semibold" });
     expect(resolve(4, light)).toEqual({

@@ -33,6 +33,7 @@ export type ClassTable = {
   tokens: Record<string, Array<Rule>>;
   statics: Record<string, Attributes>;
   breakpoints: Array<number>;
+  base?: Array<Rule>;
 };
 export type State = {
   dark: boolean;
@@ -484,6 +485,10 @@ function parse(next: ClassTable, tag: string, value: string): Parsed {
       (rule) => rule.when != null || rule.dynamic === true,
     );
     parsed.rules.push(...applicable);
+  }
+  if (next.base && parsed.rules.some((rule) => "$borderWidth" in rule.attrs)) {
+    parsed.rules.unshift(...next.base);
+    parsed.reactive ||= next.base.some((rule) => rule.when != null);
   }
   cache.set(key, parsed);
   return parsed;
