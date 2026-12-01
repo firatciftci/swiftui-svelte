@@ -132,12 +132,8 @@ jobs:
       - name: Test the Swift package
         run: JSC_useJIT=0 xcrun swift test --enable-code-coverage --no-parallel -Xswiftc -warnings-as-errors
 
-      - name: Report Swift coverage
-        run: |
-          xcrun llvm-cov report \
-            .build/debug/SvelteNativeTests.xctest/Contents/MacOS/SvelteNativeTests \
-            -instr-profile .build/debug/codecov/default.profdata \
-            -ignore-filename-regex='(Tests|\.build)/'
+      - name: Check Swift coverage
+        run: pnpm run coverage:swift
 
       - name: Build the package
         run: pnpm run package
