@@ -1,4 +1,4 @@
-import { EventShim, EventTargetShim } from "./events.ts";
+import { DOMExceptionShim, EventShim, EventTargetShim } from "./events.ts";
 import { platformObject } from "./platform.ts";
 
 type SizeClass = "compact" | "regular";
@@ -470,10 +470,85 @@ type HostNavigator = {
   readonly userAgent: string;
   readonly hardwareConcurrency: number;
   readonly cookieEnabled: boolean;
+  readonly clipboard: Pick<Clipboard, "readText" | "writeText">;
+  canShare: (data?: ShareData) => boolean;
+  share: (data?: ShareData) => Promise<void>;
 };
 
-export function createNavigator(): HostNavigator {
+type NativeSharing = {
+  clipboard: {
+    readText: () => Promise<string | null>;
+    writeText: (text: string) => Promise<void>;
+  };
+  share: (options: {
+    text?: string;
+    url?: string;
+    subject?: string;
+  }) => Promise<{ completed: boolean }>;
+};
+
+function notAllowed(error: unknown): DOMExceptionShim {
+  const reason = error instanceof Error ? error.message : String(error);
+  return new DOMExceptionShim(reason, "NotAllowedError");
+}
+
+function shareOptions(
+  data: ShareData,
+): { text?: string; url?: string; subject?: string } | null {
+  const { title, text, url, files } = data;
+  if (files != null && files.length > 0) return null;
+  if (title == null && text == null && url == null) return null;
+  let href: string | undefined;
+  if (url != null) {
+    if (!URL.canParse(url)) return null;
+    href = new URL(url).href;
+  }
+  return { subject: title, text, url: href };
+}
+
+export function createNavigator(native?: NativeSharing): HostNavigator {
+  const clipboard = platformObject({
+    async readText(): Promise<string> {
+      if (native == null) throw notAllowed("The clipboard isn't available.");
+      try {
+        return (await native.clipboard.readText()) ?? "";
+      } catch (error) {
+        throw notAllowed(error);
+      }
+    },
+    async writeText(text: unknown): Promise<void> {
+      if (native == null) throw notAllowed("The clipboard isn't available.");
+      try {
+        await native.clipboard.writeText(String(text));
+      } catch (error) {
+        throw notAllowed(error);
+      }
+    },
+  });
   return platformObject({
+    clipboard,
+    canShare(data: ShareData = {}): boolean {
+      return shareOptions(data) != null;
+    },
+    async share(data: ShareData = {}): Promise<void> {
+      const options = shareOptions(data);
+      if (options == null)
+        throw new TypeError(
+          "navigator.share needs a title, text, or a valid URL, and can't share files.",
+        );
+      if (native == null) throw notAllowed("Sharing isn't available.");
+      let isCompleted: boolean;
+      try {
+        ({ completed: isCompleted } = await native.share(options));
+      } catch (error) {
+        throw notAllowed(error);
+      }
+      if (!isCompleted)
+        throw new DOMExceptionShim(
+          "The user canceled the share.",
+          "AbortError",
+        );
+    },
     get language(): string {
       return environment.languages[0] ?? "en-US";
     },

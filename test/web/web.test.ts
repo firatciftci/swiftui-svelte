@@ -363,6 +363,8 @@ installFileHost({
   },
 });
 
+const clipboardText: { value: string | null } = { value: null };
+const shared = new Array<{ text?: string; url?: string; subject?: string }>();
 const database = new DatabaseSync(":memory:");
 const statements = new Map<string, StatementSync>();
 const sqlite: NativeIndexedDB = (sql, parameters) => {
@@ -424,7 +426,20 @@ const shimValues: unknown = {
     subtle: fakeSubtle,
   }),
   performance: createPerformance(() => performance.now()),
-  navigator: createNavigator(),
+  navigator: createNavigator({
+    clipboard: {
+      readText: async () => clipboardText.value,
+      writeText: async (text) => {
+        clipboardText.value = text;
+      },
+    },
+    share: async (options) => {
+      shared.push(options);
+      if (options.text === "cancel") return { completed: false };
+      if (options.text === "fail") throw new Error("No window to present on");
+      return { completed: true };
+    },
+  }),
   FileReader: FileReaderShim,
   ProgressEvent: ProgressEventShim,
   indexedDB: indexedDBGlobals.indexedDB,
@@ -530,6 +545,27 @@ async function drain(response: ResponseShim): Promise<void> {
   let result = await reader.read();
   while (!result.done) result = await reader.read();
 }
+
+describe("navigator.share", () => {
+  it("passes the data to the share sheet and reports how it ended", async () => {
+    const { navigator } = shims;
+    shared.length = 0;
+    await navigator.share!({
+      title: "Svelte",
+      text: "Look",
+      url: "https://svelte.dev/docs",
+    });
+    expect(shared).toEqual([
+      { subject: "Svelte", text: "Look", url: "https://svelte.dev/docs" },
+    ]);
+    await expect(navigator.share!({ text: "cancel" })).rejects.toMatchObject({
+      name: "AbortError",
+    });
+    await expect(navigator.share!({ text: "fail" })).rejects.toMatchObject({
+      name: "NotAllowedError",
+    });
+  });
+});
 
 describe("fetch in development", () => {
   it("warns once when it streams a body that URLSession holds back", async () => {

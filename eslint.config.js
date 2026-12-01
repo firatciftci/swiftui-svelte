@@ -124,6 +124,7 @@ export default antfu({
     files: [
       "scripts/docs.ts",
       "scripts/jsc-bench.ts",
+      "src/web/index.ts",
       "test/catalog.test.ts",
       "test/jsc/main.ts",
       "test/jsc/run.ts",

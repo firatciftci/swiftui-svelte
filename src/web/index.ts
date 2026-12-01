@@ -1,4 +1,5 @@
 import type { HostEnvironment } from "./environment.ts";
+import { clipboard, share } from "../native.ts";
 import { AbortControllerShim, AbortSignalShim } from "./abort.ts";
 import { BlobShim, FileShim, installFileHost, nativeFile } from "./blob.ts";
 import { structuredCloneShim } from "./clone.ts";
@@ -152,7 +153,7 @@ export function installWebAPIs(): void {
     ),
   );
   define("sessionStorage", () => createStorage([]));
-  define("navigator", createNavigator);
+  define("navigator", () => createNavigator({ clipboard, share }));
   define("matchMedia", () => matchMediaShim);
   define("MediaQueryList", () => MediaQueryListShim);
   define("MediaQueryListEvent", () => MediaQueryListEventShim);

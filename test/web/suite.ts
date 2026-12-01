@@ -10,6 +10,7 @@ import {
 } from "./assert.ts";
 import { fileReaderCases } from "./filereader.ts";
 import { indexedDBCases } from "./indexeddb.ts";
+import { navigatorCases } from "./navigator.ts";
 import { subtleCases } from "./subtle.ts";
 import encodingData from "./wpt/encodings.json" with { type: "json" };
 import setterData from "./wpt/setters_tests.json" with { type: "json" };
@@ -57,7 +58,8 @@ export type Web = {
     | "clearMarks"
     | "clearMeasures"
   >;
-  navigator: Pick<Navigator, "language" | "languages">;
+  navigator: Pick<Navigator, "language" | "languages"> &
+    Partial<Pick<Navigator, "clipboard" | "share" | "canShare">>;
   FileReader?: typeof FileReader;
   ProgressEvent?: typeof ProgressEvent;
   indexedDB?: IDBFactory;
@@ -2291,7 +2293,11 @@ hostTest(
 );
 
 cases.push(...subtleCases);
-for (const hostCase of [...fileReaderCases, ...indexedDBCases]) {
+for (const hostCase of [
+  ...fileReaderCases,
+  ...indexedDBCases,
+  ...navigatorCases,
+]) {
   hostCases.add(hostCase.name);
   cases.push(hostCase);
 }
