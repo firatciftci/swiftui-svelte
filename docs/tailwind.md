@@ -315,6 +315,26 @@ Some classes have no native equivalent, and the build warns about them:
 
 shadcn's base layer colors every border with `* { border-color: var(--border) }`. The build reads a `*` rule's `border-color` in both color schemes, so a `border` class without a color of its own draws in the theme's border color, and a color class such as `border-input` still wins. Without such a rule, a border without a color draws in the system separator color.
 
+## daisyUI and Skeleton
+
+Add daisyUI with `@plugin "daisyui";`, or Skeleton with `@import "@skeletonlabs/skeleton";` and a theme such as `@import "@skeletonlabs/skeleton/themes/cerberus";`, after `@import "tailwindcss";`. Their button, card, and input classes keep their sizes, padding, radius, text styles, colors, and borders in both color schemes:
+
+```svelte
+<btn class="btn btn-primary">Save</btn>
+<vstack class="card bg-base-100 shadow-sm">
+  <vstack class="card-body">
+    <txt class="card-title">Card title</txt>
+  </vstack>
+</vstack>
+<textfield class="input" placeholder="Name" />
+```
+
+daisyUI's modifier classes, such as `btn-primary`, `btn-sm`, and `btn-outline`, set CSS variables that `btn` reads. The build applies the variables of every class on an element, so `btn btn-outline btn-secondary` draws an outlined button in the secondary color. When you add more than one modifier with conditions, as in `cn()`, write each combination as one string.
+
+Skeleton's themes set their variables on `[data-theme="cerberus"]`. When the stylesheet has one such theme, the build applies it like `:root`. `light-dark()` colors take their first value in light mode and their second in Dark Mode.
+
+The build warns about the parts that have no native equivalent: `:disabled` and `[disabled]` styles, `::before` and `::after`, the styles that daisyUI's `card-body` and Skeleton's `btn` give their children, and `text-shadow`.
+
 ## Performance
 
 Class names are compiled at build time, so the device doesn't parse CSS. Elements with conditional classes are recomputed when the environment changes. Those classes include `dark:`, width variants, container variants, orientation variants, safe-area utilities, or device lengths. Other elements don't re-resolve their classes.

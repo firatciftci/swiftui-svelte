@@ -1,7 +1,8 @@
 import type { AtRule, Container, Root, Rule } from "postcss";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import postcss from "postcss";
 import { parse } from "svelte/compiler";
 import { compile } from "tailwindcss";
@@ -15,8 +16,8 @@ import type {
 import type { Declaration, Mapping, Patch } from "./utilities.ts";
 import type { Lookup } from "./values.ts";
 import { classKey, hasDynamic, resolveClasses } from "./runtime.ts";
-import { mapCandidate } from "./utilities.ts";
-import { fixedPixels } from "./values.ts";
+import { mapCandidate, NO_EQUIVALENT } from "./utilities.ts";
+import { fixedPixels, SCHEME } from "./values.ts";
 
 export type BuildOptions = {
   root: string;
@@ -60,7 +61,9 @@ const CLASS_HELPERS = new Set([
   "cva",
 ]);
 const CLASS_NAME = /\.((?:\\[0-9a-f]{1,6}\s?|\\[^0-9a-f\n]|[\w-])+)/gi;
-const ROOT_SELECTOR = /^:(?:root|host)(?:\s*,\s*:(?:root|host))*$/;
+const ROOT_PART =
+  /^(?::root|:host|html|:where\(:root\))(?::not\(\[data-theme\]\))?$/;
+const THEME_PART = /^\[data-theme=(["']?)([\w-]+)\1\]$/;
 const DARK_ROOT_SELECTOR = /^(?::root|html)?\.dark$/;
 const DEFAULTS: Record<string, string> = {
   "--tw-ring-offset-width": "0px",
@@ -353,13 +356,94 @@ function stylesheetLoader(
     const resolved =
       id.startsWith(".") || id.startsWith("/")
         ? path.resolve(from, id)
-        : stylesheetPath(requireFrom, id);
+        : (styleExport(id, from) ?? stylesheetPath(requireFrom, id));
     return {
       path: resolved,
       base: path.dirname(resolved),
       content: readFileSync(resolved, "utf8"),
     };
   };
+}
+
+type ModuleLoader = NonNullable<
+  NonNullable<Parameters<typeof compile>[1]>["loadModule"]
+>;
+
+function moduleLoader(): ModuleLoader {
+  return async (id, base) => {
+    const resolved =
+      id.startsWith(".") || id.startsWith("/")
+        ? path.resolve(base, id)
+        : createRequire(path.join(base, "package.json")).resolve(id);
+    const loaded = (await import(pathToFileURL(resolved).href)) as {
+      default?: unknown;
+    };
+    return {
+      path: resolved,
+      base: path.dirname(resolved),
+      module: (loaded.default ?? loaded) as Awaited<
+        ReturnType<ModuleLoader>
+      >["module"],
+    };
+  };
+}
+
+function packageFolder(name: string, from: string): string | undefined {
+  for (let folder = from; ; folder = path.dirname(folder)) {
+    const candidate = path.join(folder, "node_modules", name);
+    if (existsSync(path.join(candidate, "package.json"))) return candidate;
+    if (path.dirname(folder) === folder) return undefined;
+  }
+}
+
+function exportTarget(value: unknown): string | undefined {
+  if (typeof value === "string") return value;
+  if (value == null || typeof value !== "object") return undefined;
+  const conditions = value as Record<string, unknown>;
+  for (const condition of ["style", "import", "default"]) {
+    const target = exportTarget(conditions[condition]);
+    if (target != null) return target;
+  }
+  return undefined;
+}
+
+function subpathTarget(exports: unknown, subpath: string): string | undefined {
+  if (exports == null || typeof exports !== "object") {
+    return subpath === "." ? exportTarget(exports) : undefined;
+  }
+  const entries = exports as Record<string, unknown>;
+  if (Object.keys(entries).every((key) => !key.startsWith("."))) {
+    return subpath === "." ? exportTarget(entries) : undefined;
+  }
+  const exact = exportTarget(entries[subpath]);
+  if (exact != null) return exact;
+  for (const [key, value] of Object.entries(entries)) {
+    const star = key.indexOf("*");
+    if (star === -1) continue;
+    const [prefix, suffix] = [key.slice(0, star), key.slice(star + 1)];
+    if (!subpath.startsWith(prefix) || !subpath.endsWith(suffix)) continue;
+    const match = subpath.slice(prefix.length, subpath.length - suffix.length);
+    return exportTarget(value)?.replaceAll("*", () => match);
+  }
+  return undefined;
+}
+
+function styleExport(id: string, from: string): string | undefined {
+  const parts = id.split("/");
+  const size = id.startsWith("@") ? 2 : 1;
+  const rest = parts.slice(size).join("/");
+  const folder = packageFolder(parts.slice(0, size).join("/"), from);
+  if (folder == null) return undefined;
+  const manifest = JSON.parse(
+    readFileSync(path.join(folder, "package.json"), "utf8"),
+  ) as { exports?: unknown };
+  const target = subpathTarget(
+    manifest.exports,
+    rest === "" ? "." : `./${rest}`,
+  );
+  return target?.endsWith(".css") === true
+    ? path.join(folder, target)
+    : undefined;
 }
 
 function stylesheetPath(requireFrom: NodeJS.Require, id: string): string {
@@ -660,12 +744,23 @@ function isDarkMedia(rule: AtRule): boolean {
   );
 }
 
-type Variables = { light: Map<string, string>; dark: Map<string, string> };
+type Variables = {
+  light: Map<string, string>;
+  dark: Map<string, string>;
+  theme?: string;
+};
 
 function addVariables(rule: Rule, isDark: boolean, variables: Variables): void {
   const selector = rule.selector.trim();
+  const isRoot = selector
+    .split(",")
+    .some(
+      (part) =>
+        ROOT_PART.test(part.trim()) ||
+        (variables.theme != null && part.trim() === variables.theme),
+    );
   if (DARK_ROOT_SELECTOR.test(selector)) addRootVariables(rule, variables.dark);
-  else if (ROOT_SELECTOR.test(selector))
+  else if (isRoot)
     addRootVariables(rule, isDark ? variables.dark : variables.light);
 }
 
@@ -686,17 +781,36 @@ function walkVariables(
   }
 }
 
+function onlyTheme(root: Container): string | undefined {
+  const themes = new Map<string, string>();
+  eachRule(root, [], (selector) => {
+    for (const part of selector.split(",")) {
+      const name = THEME_PART.exec(part.trim())?.[2];
+      if (name != null) themes.set(name, part.trim());
+    }
+  });
+  return themes.size === 1 ? themes.values().next().value : undefined;
+}
+
 function collectGlobals(root: Container): Variables {
-  const variables: Variables = { light: new Map(), dark: new Map() };
+  const variables: Variables = {
+    light: new Map(),
+    dark: new Map(),
+    theme: onlyTheme(root),
+  };
   walkVariables(root, false, variables);
   return variables;
 }
 
 function lookupFor(
+  scheme: "light" | "dark",
   globals: ReadonlyMap<string, string>,
   overrides: ReadonlyMap<string, string> = new Map(),
 ): (name: string) => string | undefined {
-  return (name) => overrides.get(name) ?? globals.get(name) ?? DEFAULTS[name];
+  return (name) =>
+    name === SCHEME
+      ? scheme
+      : (overrides.get(name) ?? globals.get(name) ?? DEFAULTS[name]);
 }
 
 function tableRules(group: Group, patch: Patch, sink: Array<TableRule>): void {
@@ -741,6 +855,7 @@ async function compileStyles(
   const compiler = await compile(readFileSync(cssPath, "utf8"), {
     base: path.dirname(cssPath),
     loadStylesheet: stylesheetLoader(root),
+    loadModule: moduleLoader(),
   });
   return postcss.parse(compiler.build([...universe]));
 }
@@ -777,6 +892,38 @@ function addEntry(
   if (entry.declaration.important) group.important = true;
 }
 
+function selectorList(list: string): Array<string> {
+  const parts: Array<string> = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < list.length; index++) {
+    switch (list.charAt(index)) {
+      case "\\": {
+        index++;
+        break;
+      }
+      case "(":
+      case "[": {
+        depth++;
+        break;
+      }
+      case ")":
+      case "]": {
+        depth--;
+        break;
+      }
+      case ",": {
+        if (depth > 0) break;
+        parts.push(list.slice(start, index));
+        start = index + 1;
+        break;
+      }
+    }
+  }
+  parts.push(list.slice(start));
+  return parts;
+}
+
 function groupRules(
   root: Root,
   candidates: ReadonlySet<string>,
@@ -786,21 +933,24 @@ function groupRules(
   const silent = new Set<string>();
   const groups = new Map<string, Group>();
   let order = 0;
-  eachRule(root, [], (selector, rule, wraps) => {
-    const candidate = candidateOf(selector, candidates);
-    if (candidate == null) return;
-    seen.add(candidate);
+  eachRule(root, [], (list, rule, wraps) => {
     const position = order++;
-    const state = stateOf(selector);
-    if (state.ignored) {
-      silent.add(candidate);
-      return;
+    for (const part of selectorList(list)) {
+      const selector = part.trim();
+      const candidate = candidateOf(selector, candidates);
+      if (candidate == null) continue;
+      seen.add(candidate);
+      const state = stateOf(selector);
+      if (state.ignored) {
+        silent.add(candidate);
+        continue;
+      }
+      for (const problem of state.problems)
+        addProblem(problems, candidate, problem);
+      if (state.problems.length > 0) continue;
+      for (const entry of declarationsOf(rule, wraps))
+        addEntry(groups, problems, candidate, position, state, entry);
     }
-    for (const problem of state.problems)
-      addProblem(problems, candidate, problem);
-    if (state.problems.length > 0) return;
-    for (const entry of declarationsOf(rule, wraps))
-      addEntry(groups, problems, candidate, position, state, entry);
   });
   return { groups, seen, silent };
 }
@@ -866,8 +1016,114 @@ function baseBorder(
   return tokens["*"] ?? [];
 }
 
+function isThemeVariable(property: string): boolean {
+  return property.startsWith("--") && !property.startsWith("--tw-");
+}
+
+function hasReference(group: Group, names: ReadonlySet<string>): boolean {
+  return group.declarations.some((declaration) =>
+    [...names].some((name) => declaration.value.includes(`var(${name}`)),
+  );
+}
+
+function addCascade(
+  combo: Array<Group>,
+  readers: Array<Group>,
+  themes: Themes,
+  fonts: ReadonlyMap<string, string>,
+  tokens: Record<string, Array<TableRule>>,
+  problems: Map<string, Set<string>>,
+): void {
+  const host = combo.at(-1);
+  if (host == null) return;
+  const names = new Set(
+    combo.flatMap((group) =>
+      group.declarations
+        .map((declaration) => declaration.property)
+        .filter((property) => isThemeVariable(property)),
+    ),
+  );
+  for (const reader of readers) {
+    if (reader.candidate === host.candidate || !hasReference(reader, names))
+      continue;
+    const sources = [...combo, reader]
+      .filter(
+        (group, index, list) =>
+          list.findIndex((other) => other.candidate === group.candidate) ===
+          index,
+      )
+      .toSorted((a, b) => a.order - b.order);
+    const variables = sources.flatMap((group) =>
+      group.declarations.filter((declaration) =>
+        isThemeVariable(declaration.property),
+      ),
+    );
+    const order = reader.order + 1 - 1 / (combo.length + 1);
+    const alone: Record<string, Array<TableRule>> = {};
+    addGroup({ ...reader, order }, themes, fonts, alone, new Map());
+    const cascaded: Record<string, Array<TableRule>> = {};
+    addGroup(
+      {
+        ...reader,
+        order,
+        declarations: [
+          ...reader.declarations.filter(
+            (declaration) => !isThemeVariable(declaration.property),
+          ),
+          ...variables,
+        ],
+      },
+      themes,
+      fonts,
+      cascaded,
+      new Map(),
+    );
+    const rules = cascaded[reader.candidate] ?? [];
+    if (JSON.stringify(alone[reader.candidate] ?? []) === JSON.stringify(rules))
+      continue;
+    const partners = sources
+      .map((group) => group.candidate)
+      .filter((candidate) => candidate !== host.candidate);
+    for (const rule of rules)
+      (tokens[host.candidate] ??= []).push({ ...rule, with: partners });
+    for (const group of combo)
+      problems.get(group.candidate)?.delete(NO_EQUIVALENT);
+  }
+}
+
+function addCascades(
+  groups: Iterable<Group>,
+  contexts: Array<Context>,
+  themes: Themes,
+  fonts: ReadonlyMap<string, string>,
+  tokens: Record<string, Array<TableRule>>,
+  problems: Map<string, Set<string>>,
+): void {
+  const all = [...groups];
+  const setters = all.filter(
+    (group) =>
+      group.when.length === 0 &&
+      group.target == null &&
+      group.declarations.some((declaration) =>
+        isThemeVariable(declaration.property),
+      ),
+  );
+  const combos = new Map(setters.map((setter) => [setter.candidate, [setter]]));
+  for (const context of contexts) {
+    const words = new Set(context.text.split(/\s+/));
+    const present = setters
+      .filter((setter) => words.has(setter.candidate))
+      .toSorted((a, b) => a.order - b.order);
+    if (present.length > 1)
+      combos.set(present.map((group) => group.candidate).join(" "), present);
+  }
+  for (const combo of combos.values())
+    addCascade(combo, all, themes, fonts, tokens, problems);
+}
+
 function tokensFor(
   groups: Map<string, Group>,
+  contexts: Array<Context>,
   themes: Themes,
   fonts: Record<string, string>,
   problems: Map<string, Set<string>>,
@@ -882,6 +1138,7 @@ function tokensFor(
       if (threshold != null) breakpoints.add(Number(threshold));
     }
   }
+  addCascades(groups.values(), contexts, themes, fontMap, tokens, problems);
   for (const rules of Object.values(tokens))
     rules.sort(
       (a, b) =>
@@ -953,16 +1210,17 @@ export async function buildClassTable(
   const root = await compileStyles(cssPath, options.root, universe);
   const variables = collectGlobals(root);
   const themes = {
-    light: lookupFor(variables.light),
+    light: lookupFor("light", variables.light),
     dark:
-      variables.dark.size > 0
-        ? lookupFor(variables.light, variables.dark)
+      variables.dark.size > 0 || root.toString().includes("light-dark(")
+        ? lookupFor("dark", variables.light, variables.dark)
         : null,
   };
   const problems = new Map<string, Set<string>>();
   const { groups, seen, silent } = groupRules(root, universe, problems);
   const { tokens, breakpoints } = tokensFor(
     groups,
+    contexts,
     themes,
     options.fonts,
     problems,

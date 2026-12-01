@@ -9,6 +9,29 @@ export class Unsupported extends Error {}
 
 const REM = 16;
 
+export const SCHEME = "--sveltenative-color-scheme";
+
+function schemed(value: string, lookup: Lookup): string {
+  let result = value;
+  for (
+    let start = result.indexOf("light-dark(");
+    start !== -1;
+    start = result.indexOf("light-dark(")
+  ) {
+    const open = start + "light-dark".length;
+    const close = closingParen(result, open);
+    const inner = result.slice(open + 1, close);
+    const comma = topLevelComma(inner);
+    if (comma === -1) throw new Unsupported(`light-dark() needs two colors`);
+    const chosen =
+      lookup(SCHEME) === "dark"
+        ? inner.slice(comma + 1)
+        : inner.slice(0, comma);
+    result = result.slice(0, start) + chosen.trim() + result.slice(close + 1);
+  }
+  return result;
+}
+
 export function substitute(value: string, lookup: Lookup, depth = 0): string {
   if (depth > 24)
     throw new Unsupported(`var() nesting is too deep in "${value}"`);
@@ -22,7 +45,7 @@ export function substitute(value: string, lookup: Lookup, depth = 0): string {
     result += value.slice(index, start);
     const close = closingParen(value, start + 3);
     const inner = value.slice(start + 4, close);
-    const comma = topLevel(inner, ",");
+    const comma = topLevelComma(inner);
     const name = (comma === -1 ? inner : inner.slice(0, comma)).trim();
     const fallback = comma === -1 ? undefined : inner.slice(comma + 1).trim();
     const found = lookup(name);
@@ -32,7 +55,7 @@ export function substitute(value: string, lookup: Lookup, depth = 0): string {
     else throw new Unsupported(`${name} isn't defined`);
     index = close + 1;
   }
-  return result + value.slice(index);
+  return schemed(result + value.slice(index), lookup);
 }
 
 function closingParen(text: string, open: number): number {
@@ -47,12 +70,12 @@ function closingParen(text: string, open: number): number {
   throw new Unsupported(`unbalanced parentheses in "${text}"`);
 }
 
-function topLevel(text: string, separator: string): number {
+function topLevelComma(text: string): number {
   let depth = 0;
   for (const [index, char] of text.split("").entries()) {
     if (char === "(") depth++;
     else if (char === ")") depth--;
-    else if (depth === 0 && char === separator) return index;
+    else if (depth === 0 && char === ",") return index;
   }
   return -1;
 }
@@ -386,8 +409,11 @@ export function parseColor(text: string): Rgba | "currentcolor" {
   if (lower === "white") return { r: 1, g: 1, b: 1, a: 1 };
   if (lower === "black") return { r: 0, g: 0, b: 0, a: 1 };
   if (value.startsWith("#")) return hex(value.slice(1));
-  const call = /^([a-z-]+)\((.*)\)$/i.exec(value);
-  if (call == null)
+  const call = /^([a-z-]+)\((.*)\)$/is.exec(value);
+  if (
+    call == null ||
+    closingParen(value, value.indexOf("(")) !== value.length - 1
+  )
     throw new Unsupported(`the color "${text}" isn't supported`);
   const [, name = "", inner = ""] = call;
   if (inner.trimStart().startsWith("from "))
@@ -547,11 +573,20 @@ function colorMix(inner: string): Rgba {
   return { ...rgba, a: a * Math.min(total, 1) };
 }
 
+function weightOf(text: string): number {
+  const { value, unit } = quantityOf(text, 16);
+  if (unit !== "%" || typeof value !== "number")
+    throw new Unsupported(`the color-mix() weight "${text}" isn't supported`);
+  return value / 100;
+}
+
 function weighted(text: string): { color: Rgba; weight: number | undefined } {
-  const match = /^(.*\S)\s+(-?[\d.]+%)$/.exec(text.trim());
-  const colorText = match?.[1] ?? text;
-  const weight =
-    match?.[2] == null ? undefined : Number(match[2].slice(0, -1)) / 100;
+  const parts = splitTopLevel(text.trim(), /\s+/);
+  const last = parts.at(-1) ?? "";
+  const isWeight =
+    parts.length > 1 && (last.endsWith("%") || last.startsWith("calc("));
+  const colorText = isWeight ? parts.slice(0, -1).join(" ") : text;
+  const weight = isWeight ? weightOf(last) : undefined;
   const parsed = parseColor(colorText);
   if (parsed === "currentcolor")
     throw new Unsupported("currentcolor inside color-mix() isn't supported");
@@ -616,6 +651,12 @@ function clamp(channel: number): number {
 }
 
 export function toHex(color: Rgba): `#${string}` {
+  if (
+    [color.r, color.g, color.b, color.a].some((channel) =>
+      Number.isNaN(channel),
+    )
+  )
+    throw new Unsupported("the color has a channel that isn't a number");
   const byte = (channel: number): string =>
     Math.round(clamp(channel) * 255)
       .toString(16)

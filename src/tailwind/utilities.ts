@@ -129,6 +129,10 @@ const CORNERS: Record<string, string> = {
   "border-top-right-radius": "topTrailing",
   "border-bottom-left-radius": "bottomLeading",
   "border-bottom-right-radius": "bottomTrailing",
+  "border-start-start-radius": "topLeading",
+  "border-start-end-radius": "topTrailing",
+  "border-end-start-radius": "bottomLeading",
+  "border-end-end-radius": "bottomTrailing",
 };
 
 const PADDING_EDGES: Record<string, Array<string>> = {
@@ -243,6 +247,41 @@ function latestDeclarations(
   );
 }
 
+function isWideKeyword(value: string, lookup: Lookup): boolean {
+  try {
+    return /^(?:inherit|initial|unset|revert|revert-layer)$/.test(
+      substitute(value, lookup).trim(),
+    );
+  } catch (error) {
+    if (error instanceof Unsupported) return false;
+    throw error;
+  }
+}
+
+function addDeclaration(
+  declaration: Declaration,
+  context: Context,
+  mapping: Mapping,
+): void {
+  let problem: string;
+  try {
+    const patches = mapDeclaration(declaration, context);
+    if (patches != null) {
+      mapping.patches.push(...patches);
+      return;
+    }
+    problem = reason(declaration.property);
+  } catch (error) {
+    if (!(error instanceof Unsupported)) throw error;
+    problem = error.message;
+  }
+  if (isWideKeyword(declaration.value, context.lookup))
+    mapping.patches.push({ attrs: {} });
+  else mapping.problems.push(problem);
+}
+
+export const NO_EQUIVALENT = "This utility has no native equivalent";
+
 export function mapCandidate(
   candidate: string,
   declarations: Array<Declaration>,
@@ -265,20 +304,19 @@ export function mapCandidate(
     corners: {},
     notes: mapping.problems,
   };
-  for (const declaration of latestDeclarations(declarations)) {
-    try {
-      const patches = mapDeclaration(declaration, context);
-      if (patches == null) mapping.problems.push(reason(declaration.property));
-      else mapping.patches.push(...patches);
-    } catch (error) {
-      if (!(error instanceof Unsupported)) throw error;
-      mapping.problems.push(error.message);
-    }
-  }
-  if (Object.keys(context.corners).length > 0)
+  for (const declaration of latestDeclarations(declarations))
+    addDeclaration(declaration, context, mapping);
+  const corners = Object.values(context.corners);
+  const [first] = corners;
+  if (
+    corners.length === 4 &&
+    corners.every((corner) => JSON.stringify(corner) === JSON.stringify(first))
+  )
+    mapping.patches.push({ attrs: { radius: first } });
+  else if (corners.length > 0)
     mapping.patches.push({ attrs: { clipshape: context.corners } });
   if (mapping.patches.length === 0 && mapping.problems.length === 0)
-    mapping.problems.push("This utility has no native equivalent");
+    mapping.problems.push(NO_EQUIVALENT);
   return mapping;
 }
 
@@ -441,11 +479,10 @@ const HANDLERS = new Map<string, Handler>([
   [
     "flex",
     (value, context) => {
-      if (
-        !["1 1 0%", "1 1 0px", "1"].includes(
-          resolved(value, context).replaceAll(/\s+/g, " "),
-        )
-      )
+      const flex = resolved(value, context).replaceAll(/\s+/g, " ");
+      if (["none", "0 0 auto"].includes(flex))
+        return [{ attrs: { grow: false, shrink: false } }];
+      if (!["1 1 0%", "1 1 0px", "1", "auto", "1 1 auto"].includes(flex))
         return null;
       return [{ attrs: { grow: true } }];
     },
@@ -568,6 +605,7 @@ const HANDLERS = new Map<string, Handler>([
   [
     "flex-shrink",
     (_value, _context, raw) => {
+      if (raw === "1") return [{ attrs: { shrink: true } }];
       return raw === "0" ? [{ attrs: { shrink: false } }] : null;
     },
   ],
@@ -926,6 +964,47 @@ function boxPatches(
   return [{ attrs: { $borderColor: colorOf(value, context) } }];
 }
 
+const BORDER_STYLES = new Set([
+  "none",
+  "hidden",
+  "solid",
+  "dashed",
+  "dotted",
+  "double",
+  "groove",
+  "ridge",
+  "inset",
+  "outset",
+]);
+
+function borderShorthand(
+  property: string,
+  value: string,
+  context: Context,
+): Array<Patch> | null {
+  const patches: Array<Patch> = [];
+  for (const part of splitTopLevel(resolved(value, context).trim(), /\s/)) {
+    const isWidth = /^(?:[\d.]|calc\(|thin$|medium$|thick$)/.test(part);
+    const longhand = BORDER_STYLES.has(part)
+      ? `${property}-style`
+      : isWidth
+        ? `${property}-width`
+        : `${property}-color`;
+    const isHidden = part === "none" || part === "hidden";
+    const mapped = mapDeclaration(
+      {
+        property: isHidden ? `${property}-width` : longhand,
+        value: isHidden ? "0" : part,
+        important: false,
+      },
+      context,
+    );
+    if (mapped == null) return null;
+    patches.push(...mapped);
+  }
+  return patches;
+}
+
 function mapDeclaration(
   declaration: Declaration,
   context: Context,
@@ -940,6 +1019,8 @@ function mapDeclaration(
     property.startsWith("-moz-")
   )
     return [{ attrs: {} }];
+  if (/^border(?:-(?:top|right|bottom|left))?$/.test(property))
+    return borderShorthand(property, value, context);
   if (
     property === "transform" &&
     (raw === "none" || raw.includes("translate3d"))

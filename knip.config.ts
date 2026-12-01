@@ -27,7 +27,12 @@ const config: KnipConfig = {
         "test/ecosystem/wuchale/locales/**",
         "template/**",
       ],
-      ignoreDependencies: ["typescript-eslint", "@sveltejs/mcp"],
+      ignoreDependencies: [
+        "typescript-eslint",
+        "@sveltejs/mcp",
+        "daisyui",
+        "@skeletonlabs/skeleton",
+      ],
       ignoreBinaries: ["sandbox-exec", "swiftlint", "xcodegen"],
       ignoreUnresolved: [/^\$app\//, /\$types$/],
       ignoreFiles: [
@@ -38,6 +43,8 @@ const config: KnipConfig = {
         "test/jsc/app.css",
         "test/hmr/src/app.css",
         "test/shadcn/**",
+        "test/daisyui/**",
+        "test/skeleton/**",
         "test/hmr/packages/**",
       ],
     },

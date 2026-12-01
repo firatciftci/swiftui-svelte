@@ -26,6 +26,7 @@ export type Rule = {
   only?: Array<string>;
   important?: boolean;
   dynamic?: boolean;
+  with?: Array<string>;
   order: number;
   attrs: Attributes;
 };
@@ -470,7 +471,8 @@ function parse(next: ClassTable, tag: string, value: string): Parsed {
     misplaced: [],
     outputs: new Map(),
   };
-  for (const token of value.split(/\s+/)) {
+  const words = new Set(value.split(/\s+/));
+  for (const token of words) {
     if (token === "") continue;
     const rules = next.tokens[token];
     if (rules == null) {
@@ -481,10 +483,13 @@ function parse(next: ClassTable, tag: string, value: string): Parsed {
       (rule) => rule.only == null || rule.only.includes(tag),
     );
     if (applicable.length === 0) parsed.misplaced.push(token);
-    parsed.reactive ||= applicable.some(
+    const paired = applicable.filter(
+      (rule) => rule.with?.every((token) => words.has(token)) ?? true,
+    );
+    parsed.reactive ||= paired.some(
       (rule) => rule.when != null || rule.dynamic === true,
     );
-    parsed.rules.push(...applicable);
+    parsed.rules.push(...paired);
   }
   if (next.base && parsed.rules.some((rule) => "$borderWidth" in rule.attrs)) {
     parsed.rules.unshift(...next.base);

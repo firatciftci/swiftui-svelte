@@ -94,8 +94,8 @@
       "note": "It reports errors from a SvelteKit server and its pages."
     },
     "@skeletonlabs/skeleton": {
-      "status": "unchecked",
-      "note": "The design system is Tailwind classes, which haven't been checked against the class table yet. Its components, in `@skeletonlabs/skeleton-svelte`, render HTML elements."
+      "status": "partial",
+      "note": "Its themes and its button, card, input, and preset classes map in both color schemes. Its components, in `@skeletonlabs/skeleton-svelte`, render HTML elements. See [daisyUI and Skeleton](tailwind.md#daisyui-and-skeleton)."
     },
     "@storyblok/svelte": {
       "status": "unchecked",
@@ -226,8 +226,8 @@
       "note": "The editor is a `textarea` that it measures in the DOM. Use `texteditor` to edit, and svelte-exmarkdown to preview."
     },
     "daisyui": {
-      "status": "unchecked",
-      "note": "Its component classes, such as `btn` and `card`, haven't been checked against the class table yet."
+      "status": "partial",
+      "note": "Its button, card, and input classes map in both color schemes, along with modifiers such as `btn-primary` and `btn-outline`. Styles for children, pseudo-elements, and disabled states don't. See [daisyUI and Skeleton](tailwind.md#daisyui-and-skeleton)."
     },
     "drizzle-orm": {
       "status": "server",
