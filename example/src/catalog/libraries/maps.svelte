@@ -1,0 +1,68 @@
+<script lang="ts">
+  import type { MapRegion } from "@sveltenative/swiftui-maps";
+
+  const places = [
+    { name: "Istanbul", latitude: 41.0082, longitude: 28.9784 },
+    { name: "Ankara", latitude: 39.9334, longitude: 32.8597 },
+    { name: "İzmir", latitude: 38.4237, longitude: 27.1428 },
+  ];
+  let latitude = $state(41.0082);
+  let longitude = $state(28.9784);
+  let changes = $state(0);
+  let mapstyle: "standard" | "imagery" | "hybrid" = $state("standard");
+
+  function follow(region: MapRegion) {
+    changes += 1;
+    latitude = region.latitude;
+    longitude = region.longitude;
+  }
+</script>
+
+<vstack spacing={12} padding alignment="leading">
+  <mapview
+    testid="catalog-map"
+    {latitude}
+    {longitude}
+    span={0.2}
+    {mapstyle}
+    height={320}
+    radius={12}
+    onregionchange={follow}
+  >
+    {#each places as place (place.name)}
+      <mapmarker
+        title={place.name}
+        latitude={place.latitude}
+        longitude={place.longitude}
+        symbol="building.columns"
+      />
+    {/each}
+  </mapview>
+  <txt testid="map-changes" font="caption" color="secondary">
+    Region changes: {changes}
+  </txt>
+  <picker
+    label="Style"
+    variant="segmented"
+    value={mapstyle}
+    onchange={(value) => {
+      if (value === "standard" || value === "imagery" || value === "hybrid")
+        mapstyle = value;
+    }}
+  >
+    <choice value="standard">Standard</choice>
+    <choice value="imagery">Imagery</choice>
+    <choice value="hybrid">Hybrid</choice>
+  </picker>
+  <hstack spacing={8}>
+    {#each places as place (place.name)}
+      <btn
+        variant="bordered"
+        onclick={() => {
+          latitude = place.latitude;
+          longitude = place.longitude;
+        }}>{place.name}</btn
+      >
+    {/each}
+  </hstack>
+</vstack>

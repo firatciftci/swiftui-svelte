@@ -25,6 +25,8 @@ targets:
       - package: SvelteNative
       - package: SvelteNative
         product: SvelteNativeCharts
+      - package: SvelteNative
+        product: SvelteNativeMaps
     configFiles:
       Debug: SvelteHost.xcconfig
       Release: SvelteHost.xcconfig

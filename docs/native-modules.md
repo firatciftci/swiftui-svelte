@@ -203,7 +203,7 @@ declare module "@sveltenative/swiftui/elements" {
 }
 ```
 
-The example app's `mapview` shows a complete component built on MapKit.
+For a complete component built on MapKit, see `Sources/SvelteNativeMaps`, which draws the `mapview` and `mapmarker` elements of [Maps](maps.md).
 
 ## Names
 

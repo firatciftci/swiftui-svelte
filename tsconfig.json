@@ -4,7 +4,11 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "lib": ["es2024", "dom"],
-    "types": ["vite/client", "@sveltenative/swiftui-charts"],
+    "types": [
+      "vite/client",
+      "@sveltenative/swiftui-charts",
+      "@sveltenative/swiftui-maps"
+    ],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "verbatimModuleSyntax": true,

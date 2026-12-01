@@ -235,15 +235,14 @@ it("keeps public value types off the main actor, and views and the runtime on it
     "SvelteRuntime",
     "SvelteView",
   ]);
-  const charts = path.resolve(
-    import.meta.dirname,
-    "../Sources/SvelteNativeCharts",
-  );
   const sources = [
     ...files.map(({ text }) => text),
-    ...readdirSync(charts)
-      .filter((file) => file.endsWith(".swift"))
-      .map((file) => readFileSync(path.join(charts, file), "utf8")),
+    ...["SvelteNativeCharts", "SvelteNativeMaps"].flatMap((product) => {
+      const folder = path.resolve(import.meta.dirname, "../Sources", product);
+      return readdirSync(folder)
+        .filter((file) => file.endsWith(".swift"))
+        .map((file) => readFileSync(path.join(folder, file), "utf8"));
+    }),
   ].join("\n");
   const misplaced: Array<string> = [];
   for (const [

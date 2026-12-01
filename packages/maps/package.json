@@ -1,0 +1,41 @@
+{
+  "name": "@sveltenative/swiftui-maps",
+  "version": "0.0.0",
+  "description": "MapKit elements for Svelte Native",
+  "keywords": [
+    "svelte",
+    "swiftui",
+    "ios",
+    "maps",
+    "mapkit"
+  ],
+  "license": "MIT",
+  "author": "Firat Ciftci <2052855+firatciftci@users.noreply.github.com>",
+  "homepage": "https://github.com/sveltenative/sveltenative/blob/main/docs/maps.md",
+  "bugs": "https://github.com/sveltenative/sveltenative/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sveltenative/sveltenative.git",
+    "directory": "packages/maps"
+  },
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.d.ts",
+    "index.js"
+  ],
+  "peerDependencies": {
+    "@sveltenative/swiftui": "workspace:^"
+  },
+  "devDependencies": {
+    "@sveltenative/swiftui": "workspace:^"
+  }
+}

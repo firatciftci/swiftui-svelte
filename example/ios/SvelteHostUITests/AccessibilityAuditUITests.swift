@@ -62,6 +62,8 @@ extension SvelteHostUITests {
             return "Rows scroll under the translucent pinned headers, and the audit reads their text through the header."
         case .textClipped where !atLargestSize:
             return "At the default size the audit guesses at clipping. The audit at the largest size checks the real layout."
+        case .hitRegion where page == "maps" && label == "Legal":
+            return "MapKit draws the Legal link in the corner of the map."
         case _ where systemDrawn.contains(page):
             return "The system draws this control, chart, or tip."
         case .dynamicType where bars.contains { $0.intersects(frame) }:

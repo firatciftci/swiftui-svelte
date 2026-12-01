@@ -10,6 +10,7 @@
   import LongList from "./LongList.svelte";
   import Mail from "./Mail.svelte";
   import Produce from "./Produce.svelte";
+  import { theme } from "./theme.ts";
 
   let count = $state(0);
   let badgeHidden = $state(false);
@@ -1057,12 +1058,18 @@
           latitude={place.latitude}
           longitude={place.longitude}
           span={0.05}
-          marker={place.name}
           height={200}
           radius={12}
           onregionchange={(center) =>
             (mapCenter = `${center.latitude.toFixed(2)}, ${center.longitude.toFixed(2)}`)}
-        />
+        >
+          <mapmarker
+            title={place.name}
+            latitude={place.latitude}
+            longitude={place.longitude}
+            tint={theme.colorBrand600}
+          />
+        </mapview>
         <txt font="caption" color="secondary" testid="map-center"
           >Map center: {mapCenter}</txt
         >

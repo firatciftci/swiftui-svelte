@@ -1,5 +1,6 @@
 import SvelteNative
 import SvelteNativeCharts
+import SvelteNativeMaps
 import SwiftUI
 import TipKit
 
@@ -20,7 +21,7 @@ struct SvelteHostApp: App {
 
     private static let isNativeBench = ProcessInfo.processInfo.arguments.contains("-NativeBench")
     private static let modules = [CameraModule.module, DiagnosticsModule.module]
-    private static let components = [MapElement.component] + SvelteCharts.components
+    private static let components = SvelteCharts.components + SvelteMaps.components
 
     private static var source: SvelteSource {
         #if DEBUG

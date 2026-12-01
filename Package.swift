@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .library(name: "SvelteNative", targets: ["SvelteNative"]),
         .library(name: "SvelteNativeCharts", targets: ["SvelteNativeCharts"]),
+        .library(name: "SvelteNativeMaps", targets: ["SvelteNativeMaps"]),
     ],
     targets: [
         .target(
@@ -19,6 +20,11 @@ let package = Package(
             dependencies: ["SvelteNative"],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
+        .target(
+            name: "SvelteNativeMaps",
+            dependencies: ["SvelteNative"],
+            swiftSettings: [.defaultIsolation(MainActor.self)]
+        ),
         .testTarget(
             name: "SvelteNativeTests",
             dependencies: ["SvelteNative"],
@@ -28,6 +34,11 @@ let package = Package(
         .testTarget(
             name: "SvelteNativeChartsTests",
             dependencies: ["SvelteNativeCharts", "SvelteNative"],
+            swiftSettings: [.defaultIsolation(MainActor.self)]
+        ),
+        .testTarget(
+            name: "SvelteNativeMapsTests",
+            dependencies: ["SvelteNativeMaps", "SvelteNative"],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
     ]

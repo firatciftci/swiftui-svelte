@@ -241,6 +241,9 @@ importers:
       '@sveltenative/swiftui-charts':
         specifier: workspace:^
         version: link:packages/charts
+      '@sveltenative/swiftui-maps':
+        specifier: workspace:^
+        version: link:packages/maps
       '@tanstack/svelte-form':
         specifier: ^1.33.6
         version: 1.33.6(svelte@5.59.2(@typescript-eslint/types@8.74.0))
@@ -418,6 +421,12 @@ importers:
 
   packages/cli:
     dependencies:
+      '@sveltenative/swiftui':
+        specifier: workspace:^
+        version: link:../..
+
+  packages/maps:
+    devDependencies:
       '@sveltenative/swiftui':
         specifier: workspace:^
         version: link:../..
