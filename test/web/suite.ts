@@ -763,6 +763,11 @@ test("Blob and File store bytes, types, and names", async (web) => {
   equal(blob.slice(0, 1, "X/Y").type, "x/y");
   equal(new Uint8Array(await blob.arrayBuffer())[0], 0x68);
   equal(new web.Blob(["x"], { type: "a\u{E9}" }).type, "");
+  const letters = new web.Blob(["abcd"]);
+  equal(await letters.slice(1.5).text(), "cd");
+  equal(await letters.slice(0, 2.5).text(), "ab");
+  equal(await letters.slice(0, 3.5).text(), "abcd");
+  equal(letters.slice(0, 0, null as never).type, "null");
   const file = new web.File(["data"], "notes.txt", {
     type: "text/plain",
     lastModified: 42,
@@ -805,6 +810,7 @@ hostTest(
     equal(await part.text(), "worl");
     equal(await part.slice(1, 3).text(), "or");
     equal(await file.slice(-5).text(), "world");
+    equal(await file.slice(7.5).text(), "orld");
     equal(file.slice(20).size, 0);
     equal(file.slice(5, 2).size, 0);
     equal(await new web.Blob([file, "!"]).text(), "héllo world!");

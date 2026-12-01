@@ -73,8 +73,11 @@ function attach(blob: BlobShim, source: NativeSource): void {
 }
 
 function relative(index: number, size: number): number {
-  const integer = Math.trunc(index);
-  if (Number.isNaN(integer)) return 0;
+  if (Number.isNaN(index)) return 0;
+  const floor = Math.floor(index);
+  const fraction = index - floor;
+  const integer =
+    fraction > 0.5 || (fraction === 0.5 && floor % 2 !== 0) ? floor + 1 : floor;
   return integer < 0 ? Math.max(size + integer, 0) : Math.min(integer, size);
 }
 
@@ -94,8 +97,9 @@ function readSource(
 
 export type BlobPart = BlobShim | Blob | ArrayBuffer | ArrayBufferView | string;
 
-function normalizeType(type = ""): string {
-  return /^[\x20-\x7E]*$/.test(type) ? type.toLowerCase() : "";
+function normalizeType(type: unknown): string {
+  const text = type === undefined ? "" : String(type);
+  return /^[\x20-\x7E]*$/.test(text) ? text.toLowerCase() : "";
 }
 
 export function blobBytes(blob: BlobShim): Uint8Array<ArrayBuffer> {
@@ -206,13 +210,13 @@ export class BlobShim {
   slice(start?: number, end?: number, contentType?: string): BlobShim {
     const blob = new BlobShim([], { type: contentType });
     const source = sources.get(this);
-    if (source == null) {
-      contents.set(blob, blobBytes(this).slice(start, end));
-      return blob;
-    }
-    const size = source.end - source.start;
+    const size = this.size;
     const from = relative(start ?? 0, size);
     const to = Math.max(from, relative(end ?? size, size));
+    if (source == null) {
+      contents.set(blob, blobBytes(this).slice(from, to));
+      return blob;
+    }
     attach(blob, {
       token: source.token,
       start: source.start + from,
