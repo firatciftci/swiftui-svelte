@@ -16,6 +16,7 @@ import { annotate } from "./locations.ts";
 import {
   bootstrapName,
   createNativeChannel,
+  devtoolsBridgePlugin,
   nativeEnvironment,
   nativeEnvironmentOptions,
   networkHost,
@@ -350,5 +351,5 @@ export function swiftui({
       });
     },
   };
-  return [plugin, sharedModulesPlugin()];
+  return [plugin, sharedModulesPlugin(), devtoolsBridgePlugin()];
 }

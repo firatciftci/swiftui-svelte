@@ -195,6 +195,7 @@
     "@orpc/server": "^1.16.6",
     "@sveltejs/mcp": "0.1.31",
     "@sveltejs/package": "3.0.3",
+    "@sveltejs/vite-devtools-svelte": "0.11.1",
     "@sveltejs/vite-plugin-svelte": "7.3.1",
     "@sveltenative/swiftui-charts": "workspace:^",
     "@tanstack/svelte-form": "^1.33.6",

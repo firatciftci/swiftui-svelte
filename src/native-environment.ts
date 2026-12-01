@@ -5,8 +5,10 @@ import type {
   HotChannelClient,
   HotChannelListener,
   HotPayload,
+  NormalizedHotChannelClient,
   Plugin,
   ResolvedConfig,
+  Rollup,
   ViteDevServer,
 } from "vite";
 import { existsSync, readFileSync, utimesSync } from "node:fs";
@@ -183,11 +185,15 @@ export function sharedModulesPlugin(): Plugin {
         const resolveShared = async (): Promise<Map<string, string>> => {
           const pairs = await Promise.all(
             sharedSpecifiers(root).map(async (specifier) => {
-              const resolved = await this.resolve(
-                specifier,
-                path.join(root, "index.js"),
-                { skipSelf: true, custom },
-              );
+              const resolve = async (
+                from: string,
+              ): Promise<Rollup.ResolvedId | null> =>
+                this.resolve(specifier, from, { skipSelf: true, custom });
+              const direct = await resolve(path.join(root, "index.js"));
+              const resolved =
+                direct?.id.startsWith("\0") === true
+                  ? await resolve(direct.id)
+                  : direct;
               return [withoutQuery(resolved?.id ?? ""), specifier] as const;
             }),
           );
@@ -205,6 +211,63 @@ export function sharedModulesPlugin(): Plugin {
         return specifier == null
           ? resolved
           : { id: sharedPrefix + specifier, external: true };
+      },
+    },
+  };
+}
+
+type DevtoolsListener = (
+  data: unknown,
+  client: NormalizedHotChannelClient,
+) => void;
+
+interface DevtoolsChannel {
+  on: (event: string, listener: DevtoolsListener) => void;
+  off: (event: string, listener: DevtoolsListener) => void;
+  send: (event: string | HotPayload, data?: unknown) => void;
+}
+
+const isDevtools = (event: string): boolean =>
+  event.startsWith("svelte-devtools:");
+
+export function devtoolsBridgePlugin(): Plugin {
+  return {
+    name: "sveltenative:devtools-bridge",
+    apply: "serve",
+    configureServer: {
+      order: "pre",
+      handler(server) {
+        const native: DevtoolsChannel | undefined =
+          server.environments[nativeEnvironment]?.hot;
+        const hot: DevtoolsChannel = server.environments.client.hot;
+        if (
+          native == null ||
+          server.config.plugins.every(
+            (plugin) => plugin.name !== "vite-devtools-svelte",
+          )
+        )
+          return;
+        const on = hot.on.bind(hot);
+        const off = hot.off.bind(hot);
+        const send = hot.send.bind(hot);
+        Object.assign(hot, {
+          on(event: string, listener: DevtoolsListener) {
+            on(event, listener);
+            if (isDevtools(event)) native.on(event, listener);
+          },
+          off(event: string, listener: DevtoolsListener) {
+            off(event, listener);
+            if (isDevtools(event)) native.off(event, listener);
+          },
+          send(event: string | HotPayload, data?: unknown) {
+            if (typeof event !== "string") {
+              send(event);
+              return;
+            }
+            send(event, data);
+            if (isDevtools(event)) native.send(event, data);
+          },
+        });
       },
     },
   };

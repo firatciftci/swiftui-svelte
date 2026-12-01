@@ -1,4 +1,5 @@
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
+import { svelteDevtools } from "@sveltejs/vite-devtools-svelte";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { mdsvex } from "mdsvex";
 import { defineConfig } from "vite";
@@ -7,6 +8,7 @@ import { swiftui } from "./src/vite.ts";
 
 export default defineConfig({
   plugins: [
+    svelteDevtools(),
     paraglideVitePlugin({
       project: "./example/project.inlang",
       outdir: "./example/src/paraglide",
