@@ -27,8 +27,18 @@ const legacyCodes: Record<string, number> = {
 export class DOMExceptionShim extends Error {
   readonly code: number;
 
-  constructor(message = "", name = "Error") {
-    super(message);
+  constructor(
+    message = "",
+    options: string | { name?: string; cause?: unknown } = "Error",
+  ) {
+    const name =
+      typeof options === "string" ? options : (options.name ?? "Error");
+    super(
+      message,
+      typeof options !== "string" && "cause" in options
+        ? { cause: options.cause }
+        : undefined,
+    );
     Object.defineProperty(this, "name", { value: name, configurable: true });
     this.code = legacyCodes[name] ?? 0;
   }

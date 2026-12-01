@@ -1,4 +1,5 @@
 import Foundation
+import JavaScriptCore
 import Testing
 
 @testable import SvelteNative
@@ -56,5 +57,38 @@ struct TimerTests {
         #expect(runtime.store.node(2)?.attributes["far"] == .bool(true))
         #expect(runtime.store.node(2)?.attributes["refused"] == .bool(true))
         #expect(runtime.store.node(2)?.attributes["evaluated"] == nil)
+    }
+
+    @Test func releasesTheTimersOfTimeoutSignalsThatNothingListensTo() async throws {
+        let runtime = try webRuntime()
+        let before = runtime.engine.sync { $0.timers.count }
+        runtime.evaluate { context in
+            _ = context.evaluateScript("for (let i = 0; i < 10000; i++) AbortSignal.timeout(60000);")
+        }
+        let released = ContinuousClock.now + .seconds(5)
+        while runtime.engine.sync({ $0.timers.count }) - before >= 100, ContinuousClock.now < released {
+            runtime.evaluate { context in JSGarbageCollect(context.jsGlobalContextRef) }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(runtime.engine.sync { $0.timers.count } - before < 100)
+        let heard = runtime.evaluate { context in
+            context.evaluateScript(
+                """
+                globalThis.heard = [];
+                AbortSignal.timeout(1).addEventListener("abort", (event) => heard.push(event.target.reason.message));
+                AbortSignal.timeout(1).onabort = () => heard.push("onabort");
+                """)
+            JSGarbageCollect(context.jsGlobalContextRef)
+            return true
+        }
+        #expect(heard == true)
+        let deadline = ContinuousClock.now + .seconds(5)
+        var messages: Array<String> = []
+        while messages.count < 2, ContinuousClock.now < deadline {
+            pumpRunLoop()
+            runtime.evaluate { context in JSGarbageCollect(context.jsGlobalContextRef) }
+            messages = runtime.evaluate { $0.evaluateScript("heard")?.toArray() as? Array<String> }.flatMap(\.self) ?? []
+        }
+        #expect(Set(messages) == ["The operation timed out.", "onabort"])
     }
 }

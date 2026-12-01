@@ -554,6 +554,21 @@ async function drain(response: ResponseShim): Promise<void> {
   while (!result.done) result = await reader.read();
 }
 
+describe("the DOMException shim", () => {
+  it("takes options with a name and a cause", () => {
+    const error = new DOMExceptionShim("Stopped", {
+      name: "TimeoutError",
+      cause: "slow",
+    });
+    expect([error.name, error.code, error.cause]).toEqual([
+      "TimeoutError",
+      23,
+      "slow",
+    ]);
+    expect("cause" in new DOMExceptionShim("Stopped")).toBe(false);
+  });
+});
+
 describe("navigator.share", () => {
   it("passes the data to the share sheet and reports how it ended", async () => {
     const { navigator } = shims;

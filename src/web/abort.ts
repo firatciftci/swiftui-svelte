@@ -4,13 +4,26 @@ import { platformObject } from "./platform.ts";
 const reasons = new WeakMap<AbortSignalShim, unknown>();
 const constructing = Symbol("constructing");
 const released = new FinalizationRegistry<() => void>((detach) => detach());
+const timers = new FinalizationRegistry<ReturnType<typeof setTimeout>>((id) => {
+  clearTimeout(id);
+});
+const anchors = new WeakMap<AbortSignalShim, { signal?: AbortSignalShim }>();
+const handlers = new WeakMap<
+  AbortSignalShim,
+  (this: AbortSignalShim, event: EventShim) => unknown
+>();
+
+function hold(signal: AbortSignalShim): void {
+  const anchor = anchors.get(signal);
+  if (anchor != null && !reasons.has(signal)) anchor.signal = signal;
+}
 
 function abort(signal: AbortSignalShim, reason: unknown): void {
   if (reasons.has(signal)) return;
   reasons.set(
     signal,
     reason === undefined
-      ? new DOMExceptionShim("This operation was aborted", "AbortError")
+      ? new DOMExceptionShim("The operation was aborted.", "AbortError")
       : reason,
   );
   signal.dispatchEvent(new EventShim("abort"));
@@ -25,14 +38,18 @@ export class AbortSignalShim extends EventTargetShim {
 
   static timeout(milliseconds: number): AbortSignalShim {
     const signal = new AbortSignalShim(constructing);
-    setTimeout(
-      () =>
-        abort(
-          signal,
-          new DOMExceptionShim("The operation timed out", "TimeoutError"),
-        ),
-      milliseconds,
-    );
+    const anchor: { signal?: AbortSignalShim } = {};
+    const target = new WeakRef(signal);
+    const id = setTimeout(() => {
+      const live = anchor.signal ?? target.deref();
+      if (live == null) return;
+      abort(
+        live,
+        new DOMExceptionShim("The operation timed out.", "TimeoutError"),
+      );
+    }, milliseconds);
+    anchors.set(signal, anchor);
+    timers.register(signal, id);
     return signal;
   }
 
@@ -67,11 +84,31 @@ export class AbortSignalShim extends EventTargetShim {
     return combined;
   }
 
-  onabort: ((this: AbortSignalShim, event: EventShim) => unknown) | null = null;
-
   constructor(key?: typeof constructing) {
     super();
     if (key !== constructing) throw new TypeError("Illegal constructor");
+  }
+
+  get onabort(): ((this: AbortSignalShim, event: EventShim) => unknown) | null {
+    return handlers.get(this) ?? null;
+  }
+
+  set onabort(
+    handler: ((this: AbortSignalShim, event: EventShim) => unknown) | null,
+  ) {
+    if (handler == null) {
+      handlers.delete(this);
+      return;
+    }
+    handlers.set(this, handler);
+    hold(this);
+  }
+
+  override addEventListener(
+    ...[type, ...rest]: Parameters<EventTargetShim["addEventListener"]>
+  ): void {
+    if (type === "abort") hold(this);
+    super.addEventListener(type, ...rest);
   }
 
   get aborted(): boolean {

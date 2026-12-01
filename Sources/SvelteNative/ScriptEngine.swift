@@ -53,7 +53,7 @@ actor ScriptEngine {
         var applyTime = 0.0
     }
 
-    private struct ScheduledTimer {
+    struct ScheduledTimer {
         let timer: Foundation.Timer
         let callback: JSValue
         let arguments: Array<JSValue>
@@ -71,7 +71,7 @@ actor ScriptEngine {
     private nonisolated let outbox = Mutex(Outbox())
     private nonisolated let deliver = Mutex<(@Sendable () -> Void)?>(nil)
     private(set) var context: JSContext?
-    private var timers: [Int: ScheduledTimer] = [:]
+    private(set) var timers: [Int: ScheduledTimer] = [:]
     private nonisolated let modulesByURL = Mutex<[String: String]>([:])
     private var nextTimerID = 1
     private var environment = "{}"
