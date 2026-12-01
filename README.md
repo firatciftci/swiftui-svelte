@@ -1,19 +1,23 @@
 <div align="center">
 
-<img src=".github/assets/logo.svg" width="96" height="118" alt="Svelte Native logo">
+<a href="https://sveltenative.dev"><img src=".github/assets/logo.svg" width="96" height="118" alt="Svelte Native logo"></a>
 
 <h1>Svelte Native</h1>
 
-<p><strong>Build iOS apps with Svelte 5, rendered as native SwiftUI views.</strong></p>
+<p><strong>Native development for the rest of us</strong></p>
+
+<p>Build iOS apps with Svelte 5, rendered as native SwiftUI views.</p>
 
 <p>
 <a href="https://www.npmjs.com/package/@sveltenative/swiftui"><img src="https://img.shields.io/npm/v/@sveltenative/swiftui?style=flat&colorA=18181b&colorB=ff3e00" alt="npm version"></a>
-<a href="https://github.com/sveltenative/swiftui/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sveltenative/swiftui/ci.yml?branch=main&style=flat&colorA=18181b&label=CI" alt="CI status"></a>
+<a href="https://github.com/sveltenative/sveltenative/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sveltenative/sveltenative/ci.yml?branch=main&style=flat&colorA=18181b&label=CI" alt="CI status"></a>
 <a href="#requirements"><img src="https://img.shields.io/badge/iOS-18%2B-0a84ff?style=flat&colorA=18181b" alt="iOS 18 or later"></a>
-<a href="./LICENSE"><img src="https://img.shields.io/github/license/sveltenative/swiftui?style=flat&colorA=18181b&colorB=ff3e00" alt="MIT license"></a>
+<a href="./LICENSE"><img src="https://img.shields.io/github/license/sveltenative/sveltenative?style=flat&colorA=18181b&colorB=ff3e00" alt="MIT license"></a>
 </p>
 
 <p>
+<a href="https://sveltenative.dev">Website</a>
+·
 <a href="#quick-start">Quick start</a>
 ·
 <a href="#documentation">Documentation</a>
