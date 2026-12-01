@@ -1,7 +1,7 @@
 import Foundation
 
 extension SvelteView {
-    public enum URLHandling: Sendable {
+    nonisolated public enum URLHandling: Sendable {
         case automatic
         case preferred
         case never

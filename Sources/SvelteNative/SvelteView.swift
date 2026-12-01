@@ -2,7 +2,7 @@ import SwiftUI
 
 typealias ActionBody = @MainActor (JSONValue) throws -> Void
 
-public struct SvelteAction {
+nonisolated public struct SvelteAction: Sendable {
     let name: String
     let body: ActionBody
 
@@ -67,7 +67,7 @@ public struct SvelteView: View {
         .id(ObjectIdentifier(runtime))
     }
 
-    public enum ColorSchemeScope: Sendable {
+    nonisolated public enum ColorSchemeScope: Sendable {
         case view
         case window
     }

@@ -1,7 +1,7 @@
 import Foundation
 
 extension SvelteView {
-    public enum PreviewSource: Sendable {
+    nonisolated public enum PreviewSource: Sendable {
         case devServer(port: Int = 5173, file: String = "app.js")
         case bundle(URL)
 

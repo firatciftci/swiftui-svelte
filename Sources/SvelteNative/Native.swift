@@ -91,8 +91,7 @@ public struct NativeElement {
     }
 }
 
-@MainActor
-public struct NativeComponent {
+nonisolated public struct NativeComponent: Sendable {
     public let name: String
     let owned: Set<String>
     let body: @MainActor (NativeElement) -> AnyView

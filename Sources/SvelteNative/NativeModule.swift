@@ -1,7 +1,7 @@
 import Foundation
 import Synchronization
 
-public struct NativeModule {
+nonisolated public struct NativeModule: Sendable {
     public let name: String
     let functions: [String: Function]
     let events: Set<String>
@@ -30,13 +30,13 @@ public struct NativeModule {
     }
 }
 
-public enum NativeModuleMember {
+nonisolated public enum NativeModuleMember: Sendable {
     case function(Function)
     case event(String)
 }
 
 @resultBuilder
-public enum NativeModuleBuilder {
+nonisolated public enum NativeModuleBuilder: Sendable {
     public static func buildExpression(_ function: Function) -> Array<NativeModuleMember> {
         [.function(function)]
     }
@@ -70,7 +70,7 @@ public enum NativeModuleBuilder {
     }
 }
 
-public struct Event {
+nonisolated public struct Event: Sendable {
     let name: String
 
     public init(_ name: String) {
@@ -82,8 +82,8 @@ public struct Event {
     }
 }
 
-public struct Function {
-    enum Body {
+nonisolated public struct Function: Sendable {
+    enum Body: Sendable {
         case value(@MainActor (NativeCall) async throws -> NativePayload?)
         case stream(@MainActor (NativeCall, @MainActor (NativePayload) async -> Bool) async throws -> Void)
     }
@@ -153,7 +153,7 @@ nonisolated extension NativeError {
     }
 }
 
-nonisolated public struct NativeModuleError: NativeError, Equatable {
+nonisolated public struct NativeModuleError: NativeError, Equatable, Sendable {
     public let code: String
     public let message: String
     public let details: JSONValue?

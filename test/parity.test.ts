@@ -228,6 +228,42 @@ it("leaves concurrency checking on everywhere in the Swift package", () => {
   expect(escapes).toEqual([]);
 });
 
+it("keeps public value types off the main actor, and views and the runtime on it", () => {
+  const mainActor = new Set([
+    "NativeElement",
+    "NativeHandle",
+    "SvelteRuntime",
+    "SvelteView",
+  ]);
+  const charts = path.resolve(
+    import.meta.dirname,
+    "../Sources/SvelteNativeCharts",
+  );
+  const sources = [
+    ...files.map(({ text }) => text),
+    ...readdirSync(charts)
+      .filter((file) => file.endsWith(".swift"))
+      .map((file) => readFileSync(path.join(charts, file), "utf8")),
+  ].join("\n");
+  const misplaced: Array<string> = [];
+  for (const [
+    ,
+    modifiers = "",
+    kind,
+    name = "",
+    conformances = "",
+  ] of sources.matchAll(
+    /^[ \t]*((?:(?:nonisolated|public|final|@MainActor)[ \t]+)+)(struct|enum|class|protocol)[ \t]+(\w+)((?:[^\w{][^{]*)?)\{/gm,
+  )) {
+    if (!modifiers.includes("public")) continue;
+    const isNonisolated = modifiers.includes("nonisolated");
+    const isSendable = kind === "protocol" || conformances.includes("Sendable");
+    if (mainActor.has(name) ? isNonisolated : !isNonisolated || !isSendable)
+      misplaced.push(name);
+  }
+  expect(misplaced).toEqual([]);
+});
+
 it("runs the Swift tests without a JIT, as JavaScriptCore runs on iPhone and iPad", () => {
   const root = path.resolve(import.meta.dirname, "..");
   const { scripts } = JSON.parse(

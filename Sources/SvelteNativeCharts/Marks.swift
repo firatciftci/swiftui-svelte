@@ -48,7 +48,7 @@ nonisolated enum PlotValue: Hashable {
     }
 }
 
-enum MarkKind: String, CaseIterable {
+nonisolated enum MarkKind: String, CaseIterable {
     case bar = "barmark"
     case line = "linemark"
     case point = "pointmark"

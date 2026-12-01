@@ -2,7 +2,7 @@ import Charts
 import SvelteNative
 import SwiftUI
 
-public enum SvelteCharts {
+nonisolated public enum SvelteCharts: Sendable {
     public static var components: Array<NativeComponent> {
         [
             NativeComponent(

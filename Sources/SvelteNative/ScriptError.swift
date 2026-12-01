@@ -2,13 +2,13 @@ import Foundation
 import JavaScriptCore
 
 public nonisolated struct ScriptError: Error, Equatable, Sendable, CustomStringConvertible {
-    public enum Kind: Sendable {
+    nonisolated public enum Kind: Sendable {
         case script
         case bridge
         case load
     }
 
-    public struct Frame: Equatable, Sendable {
+    nonisolated public struct Frame: Equatable, Sendable {
         public let function: String
         public let location: String
     }
