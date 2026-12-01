@@ -16,7 +16,15 @@ describe("the ESLint preset", () => {
       ],
     });
     const [result] = await eslint.lintText(
-      "document.title = 'Inbox';\nawait fetch('/inbox');\n",
+      [
+        "document.title = 'Inbox';",
+        "await fetch('/inbox');",
+        "const channel = new MessageChannel();",
+        "const gzip = new CompressionStream('gzip');",
+        "const today = Temporal.Now.plainDateISO();",
+        "new PerformanceObserver(update);",
+        "",
+      ].join("\n"),
       { filePath: "app.js" },
     );
     expect(
@@ -26,6 +34,26 @@ describe("the ESLint preset", () => {
         line: 1,
         message:
           "Unexpected use of 'document'. There's no DOM in a Svelte Native app. Use ref() for element refs.",
+      },
+      {
+        line: 3,
+        message:
+          "Unexpected use of 'MessageChannel'. There's one JavaScript context in a Svelte Native app. Call functions or use an EventTarget instead.",
+      },
+      {
+        line: 4,
+        message:
+          "Unexpected use of 'CompressionStream'. Use a JavaScript package such as fflate instead.",
+      },
+      {
+        line: 5,
+        message:
+          "Unexpected use of 'Temporal'. Use Date and Intl, or a Temporal polyfill, instead.",
+      },
+      {
+        line: 6,
+        message:
+          "Unexpected use of 'PerformanceObserver'. Use performance.now(), performance.mark(), and performance.measure() instead.",
       },
     ]);
   });

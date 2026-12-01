@@ -55,3 +55,30 @@ A few differences from a browser:
 - `EventSource` sends cookies when you create it with `withCredentials: true`. Without it, it follows the same rule as `fetch` with `"same-origin"`.
 - JavaScriptCore has no public API that reports a promise rejection that nothing handles, so `unhandledrejection` fires only for event handlers. In debug builds, the error overlay still shows the other rejections, such as a failed `onMount`.
 - `crypto.subtle` follows the platform's crypto libraries where they're narrower than the spec. AES-GCM needs an `iv` of at least 12 bytes and a 128-bit tag. RSA keys use the public exponent 65537, RSA-PSS uses a salt as long as its hash, RSA-OAEP takes no `label`, and a private RSA JSON Web Key needs all of its CRT members. Ed25519 signatures are randomized, so they verify everywhere but don't match RFC 8032's fixed test signatures. Ed448 and X448 aren't available. Each of these fails with `NotSupportedError`.
+- `fetch` accepts `file:` URLs, which browsers refuse. A `file:` request reads any file the app can reach, such as one in its bundle or in its Documents folder.
+
+## Not available
+
+These browser APIs aren't in the app. The ESLint preset in `@sveltenative/swiftui/eslint` reports each one and names the alternative.
+
+| API                                                                       | Use instead                                                                                                                          |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `document`, `Element`, `HTMLElement`, `Node`, and `MutationObserver`      | There's no DOM. Use `ref()` for element refs.                                                                                        |
+| `innerHTML`, `outerHTML`, and `insertAdjacentHTML`                        | `<txt markdown>` for formatted text.                                                                                                 |
+| `getComputedStyle` and `element.style`                                    | Modifier attributes on the element, such as `background` or `padding`.                                                               |
+| `ResizeObserver`                                                          | The element's `onresize` event.                                                                                                      |
+| `IntersectionObserver`                                                    | `onappear` and `ondisappear`.                                                                                                        |
+| DOM events on the global object, such as `click`, `keydown`, and `resize` | Handlers on elements, or the listeners in `@sveltenative/swiftui/app`.                                                               |
+| `innerWidth`, `innerHeight`, `outerWidth`, and `outerHeight`              | `env.viewportWidth` and `env.viewportHeight` from `@sveltenative/swiftui/env`.                                                       |
+| `location` and `window.open`                                              | `links.open` from `@sveltenative/swiftui/native` to open a URL, and `onOpenURL` from `@sveltenative/swiftui/app` to handle one.      |
+| `history`                                                                 | A `navstack` and its `onpop` event.                                                                                                  |
+| `alert`, `confirm`, and `prompt`                                          | An `alert` element, with a `textfield` in it for a prompt.                                                                           |
+| `XMLHttpRequest` and `navigator.sendBeacon`                               | `fetch`.                                                                                                                             |
+| `Worker`, `SharedWorker`, and `navigator.serviceWorker`                   | JavaScript runs on one thread. Move heavy work into a native module, made with `nativeModule()` from `@sveltenative/swiftui/native`. |
+| `MessageChannel`, `MessagePort`, and `BroadcastChannel`                   | There's one JavaScript context, so call functions or use an `EventTarget` instead.                                                   |
+| `navigator.vibrate`                                                       | `haptics` from `@sveltenative/swiftui/native`.                                                                                       |
+| `navigator.geolocation`                                                   | Core Location, called from a native module.                                                                                          |
+| `navigator.mediaDevices`                                                  | AVFoundation, called from a native module.                                                                                           |
+| `CompressionStream` and `DecompressionStream`                             | A JavaScript package such as fflate.                                                                                                 |
+| `Temporal`                                                                | `Date` and `Intl`, or a Temporal polyfill.                                                                                           |
+| `PerformanceObserver`                                                     | `performance.now()`, `performance.mark()`, and `performance.measure()`.                                                              |

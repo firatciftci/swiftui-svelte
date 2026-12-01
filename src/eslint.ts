@@ -6,6 +6,11 @@ const globalObjects = ["window", "globalThis"];
 const domEvents = String.raw`/^(?:key(?:down|up|press)|(?:dbl)?click|contextmenu|mouse\w+|pointer\w+|touch\w+|wheel|scroll(?:end)?|focus(?:in|out)?|blur|drag\w*|drop|copy|cut|paste|selectionchange|load|DOMContentLoaded|beforeunload|unload|page(?:hide|show)|visibilitychange|popstate|hashchange|orientationchange)$/`;
 const listener = `:matches([callee.name='addEventListener'], [callee.object.name=/^(?:window|globalThis)$/][callee.property.name='addEventListener'])`;
 
+const workers = "There are no web workers in a Svelte Native app.";
+const channels =
+  "There's one JavaScript context in a Svelte Native app. Call functions or use an EventTarget instead.";
+const compression = "Use a JavaScript package such as fflate instead.";
+
 const unavailable = {
   document: `${dom} Use ref() for element refs.`,
   Element: dom,
@@ -22,7 +27,16 @@ const unavailable = {
   alert,
   confirm: alert,
   prompt: "Use an alert element with a textfield instead.",
-  Worker: "There are no web workers in a Svelte Native app.",
+  Worker: workers,
+  SharedWorker: workers,
+  MessageChannel: channels,
+  MessagePort: channels,
+  BroadcastChannel: channels,
+  CompressionStream: compression,
+  DecompressionStream: compression,
+  Temporal: "Use Date and Intl, or a Temporal polyfill, instead.",
+  PerformanceObserver:
+    "Use performance.now(), performance.mark(), and performance.measure() instead.",
 } satisfies Record<string, string>;
 
 const windowProperties: Record<string, string> = {
