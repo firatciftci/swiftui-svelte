@@ -768,6 +768,11 @@ test("Blob and File store bytes, types, and names", async (web) => {
   equal(await letters.slice(0, 2.5).text(), "ab");
   equal(await letters.slice(0, 3.5).text(), "abcd");
   equal(letters.slice(0, 0, null as never).type, "null");
+  const byob = letters.stream().getReader({ mode: "byob" });
+  const chunk = await byob.read(new Uint8Array(8));
+  deep([...(chunk.value ?? [])], [0x61, 0x62, 0x63, 0x64]);
+  const end = await byob.read(new Uint8Array(8));
+  ok(end.done, "the BYOB read ends");
   const file = new web.File(["data"], "notes.txt", {
     type: "text/plain",
     lastModified: 42,

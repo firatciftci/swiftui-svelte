@@ -101,7 +101,20 @@ export function byteStream(
     close: () => void;
   }) => void,
 ): ReadableStream<Uint8Array<ArrayBuffer>> {
-  return new ReadableStream({ type: "bytes", pull });
+  return new ReadableStream({
+    type: "bytes",
+    pull: (controller) => {
+      pull({
+        enqueue: (chunk) => {
+          controller.enqueue(chunk);
+        },
+        close: () => {
+          controller.close();
+          controller.byobRequest?.respond(0);
+        },
+      });
+    },
+  });
 }
 
 export async function readAll(
