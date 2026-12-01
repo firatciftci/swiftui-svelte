@@ -687,6 +687,57 @@ describe("tailwind accepted no-ops", () => {
   });
 });
 
+describe("tailwind text and sizing utilities", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-utilities-"));
+  writeFileSync(path.join(dir, "app.css"), '@import "tailwindcss";\n');
+  writeFileSync(
+    path.join(dir, "Text.svelte"),
+    '<txt class="aspect-video line-clamp-2 line-clamp-none tabular-nums font-[450] font-[350] font-[600] w-[calc(100%-2rem)]">x</txt>\n',
+  );
+  const bad = mkdtempSync(path.join(tmpdir(), "sveltenative-bad-size-"));
+  writeFileSync(path.join(bad, "app.css"), '@import "tailwindcss";\n');
+  writeFileSync(
+    path.join(bad, "Bad.svelte"),
+    '<txt class="text-[length:var(--missing)] p-4">x</txt>\n',
+  );
+
+  it("maps aspect ratios, line clamps, numerals, and rounded weights", async () => {
+    const { table, warnings } = await buildClassTable({
+      root: process.cwd(),
+      css: path.join(dir, "app.css"),
+      sources: [dir],
+      fonts: {},
+    });
+    const attrs = (token: string): Array<unknown> =>
+      (table.tokens[token] ?? []).map((rule) => rule.attrs);
+    expect(attrs("aspect-video")).toContainEqual({ aspectratio: 16 / 9 });
+    expect(attrs("line-clamp-2")).toContainEqual({ lines: 2 });
+    expect(attrs("line-clamp-none")).toContainEqual({ lines: null });
+    expect(attrs("tabular-nums")).toContainEqual({ monospaceddigit: true });
+    expect(attrs("font-[450]")).toContainEqual({ weight: "medium" });
+    expect(attrs("font-[350]")).toContainEqual({ weight: "light" });
+    expect(attrs("font-[600]")).toContainEqual({ weight: "semibold" });
+    expect(warnings.map((warning) => warning.replace(/ in \S+/, ""))).toEqual([
+      'Tailwind class "font-[450]" isn\'t supported by Svelte Native: font-weight: 450 uses the 500 weight, as a browser would.',
+      'Tailwind class "font-[350]" isn\'t supported by Svelte Native: font-weight: 350 uses the 300 weight, as a browser would.',
+      "Tailwind class \"w-[calc(100%-2rem)]\" isn't supported by Svelte Native: a length can't combine % with px.",
+    ]);
+  }, 60_000);
+
+  it("builds the rest of the table when one font size can't resolve", async () => {
+    const { table, warnings } = await buildClassTable({
+      root: process.cwd(),
+      css: path.join(bad, "app.css"),
+      sources: [bad],
+      fonts: {},
+    });
+    expect(table.tokens["p-4"]).toBeDefined();
+    expect(warnings).toEqual([
+      expect.stringContaining('"text-[length:var(--missing)]"'),
+    ]);
+  }, 60_000);
+});
+
 describe("tailwind selector variants", () => {
   const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-selectors-"));
   const unsupported = [

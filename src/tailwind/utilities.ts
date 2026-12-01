@@ -35,6 +35,7 @@ type Context = {
   fontSize: Expression;
   fonts: ReadonlyMap<string, string>;
   corners: Record<string, Expression>;
+  notes: Array<string>;
 };
 
 const VERTICAL = ["vstack", "lazyvstack"];
@@ -254,16 +255,16 @@ export function mapCandidate(
       locals.set(declaration.property, declaration.value);
   }
   const lookup: Lookup = (name) => locals.get(name) ?? globals(name);
-  const fontSize = fontSizeOf(declarations, lookup);
+  const mapping: Mapping = { patches: [], problems: [] };
   const context: Context = {
     candidate,
     lookup,
     isLocal: (name) => locals.has(name),
-    fontSize,
+    fontSize: fontSizeOf(declarations, lookup, mapping.problems),
     fonts,
     corners: {},
+    notes: mapping.problems,
   };
-  const mapping: Mapping = { patches: [], problems: [] };
   for (const declaration of latestDeclarations(declarations)) {
     try {
       const patches = mapDeclaration(declaration, context);
@@ -284,11 +285,19 @@ export function mapCandidate(
 function fontSizeOf(
   declarations: Array<Declaration>,
   lookup: Lookup,
+  problems: Array<string>,
 ): Expression {
   const size = declarations.find(
     (declaration) => declaration.property === "font-size",
   );
-  return size == null ? 16 : pixels(substitute(size.value, lookup), 16);
+  if (size == null) return 16;
+  try {
+    return pixels(substitute(size.value, lookup), 16);
+  } catch (error) {
+    if (!(error instanceof Unsupported)) throw error;
+    problems.push(error.message);
+    return 16;
+  }
 }
 
 function resolved(value: string, { lookup }: Context): string {
@@ -343,7 +352,13 @@ const HANDLERS = new Map<string, Handler>([
         return stack("horizontal", STACKS);
       if (["grid", "inline-grid"].includes(raw))
         return stack("vertical", STACKS);
-      return ["block", "inline", "inline-block", "contents"].includes(raw)
+      return [
+        "block",
+        "inline",
+        "inline-block",
+        "contents",
+        "-webkit-box",
+      ].includes(raw)
         ? [{ attrs: {} }]
         : null;
     },
@@ -407,8 +422,10 @@ const HANDLERS = new Map<string, Handler>([
   ],
   [
     "aspect-ratio",
-    (_value, _context, raw) => {
-      const [first = "1", second] = raw.split("/").map((part) => part.trim());
+    (value, context) => {
+      const [first = "1", second] = resolved(value, context)
+        .split("/")
+        .map((part) => part.trim());
       return [
         {
           attrs: {
@@ -663,10 +680,17 @@ const HANDLERS = new Map<string, Handler>([
       const numeric = resolved(value, context);
       const weight =
         numeric === "normal" ? "400" : numeric === "bold" ? "700" : numeric;
-      const name = WEIGHTS[weight];
-      if (name == null)
+      const amount = Number(weight);
+      if (!Number.isFinite(amount) || amount < 1 || amount > 1000)
         throw new Unsupported(`font-weight: ${raw} has no native equivalent`);
-      return [{ attrs: { weight: name } }];
+      const step =
+        amount < 400 ? Math.floor(amount / 100) : Math.ceil(amount / 100);
+      const nearest = String(Math.min(900, Math.max(100, step * 100)));
+      if (nearest !== weight)
+        context.notes.push(
+          `font-weight: ${raw} uses the ${nearest} weight, as a browser would`,
+        );
+      return [{ attrs: { weight: WEIGHTS[nearest] } }];
     },
   ],
   [
@@ -683,8 +707,9 @@ const HANDLERS = new Map<string, Handler>([
   ],
   [
     "font-variant-numeric",
-    (_value, _context, raw) => {
-      if (!raw.includes("tabular-nums")) return [{ attrs: {} }];
+    (value, context) => {
+      if (!resolved(value, context).includes("tabular-nums"))
+        return [{ attrs: {} }];
       return [{ attrs: { monospaceddigit: true }, only: ["txt"] }];
     },
   ],
@@ -760,7 +785,8 @@ const HANDLERS = new Map<string, Handler>([
   [
     "-webkit-line-clamp",
     (_value, _context, raw) => {
-      return [{ attrs: { lines: numberOf(raw) }, only: ["txt"] }];
+      const lines = ["none", "unset"].includes(raw) ? null : numberOf(raw);
+      return [{ attrs: { lines }, only: ["txt"] }];
     },
   ],
   [
@@ -916,7 +942,7 @@ function mapDeclaration(
     return customProperty(property, value, context);
   if (
     ignoredProperties.has(property) ||
-    property.startsWith("-webkit-") ||
+    (property !== "-webkit-line-clamp" && property.startsWith("-webkit-")) ||
     property.startsWith("-moz-")
   )
     return [{ attrs: {} }];

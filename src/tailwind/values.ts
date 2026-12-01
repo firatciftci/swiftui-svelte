@@ -297,7 +297,9 @@ function unitOf(value: number, unit: string, fontSize: Expression): Quantity {
 
 function add(left: Quantity, right: Quantity, sign: 1 | -1): Quantity {
   if (left.unit !== right.unit && left.unit !== "" && right.unit !== "")
-    throw new Unsupported(`can't add ${left.unit} and ${right.unit}`);
+    throw new Unsupported(
+      `a length can't combine ${left.unit} with ${right.unit}`,
+    );
   return {
     value: node(sign > 0 ? "+" : "-", [left.value, right.value]),
     unit: left.unit === "" ? right.unit : left.unit,
