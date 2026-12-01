@@ -9,7 +9,7 @@
 - [Navigation](navigation.md): navigation stacks and search.
 - [Layouts for every iPhone](layouts.md): layouts that adapt to the space the app has, on the folding iPhone Duo, in Split View, and on iPad, with asymmetric safe areas, vertical bars, two-part layouts, and the fold.
 - [Forms](forms.md): settings screens and sign-up forms, with text fields, keyboards, focus, and validation.
-- [Loading data](loading-data.md): requests with loading and error states, pull to refresh, paging, saved data, and WebSockets.
+- [Loading data](loading-data.md): `load` functions for routes and `invalidate`, requests with loading and error states, pull to refresh, paging, saved data, and WebSockets.
 - [Device environment, lifecycle, and localization](environment.md): the device's settings, app lifecycle events, deep links, restoring state, and translations.
 - [Libraries](libraries.md): TanStack Query, tRPC, oRPC, and Better Auth, and the setup each one needs in the app.
 - [Svelte packages](ecosystem.md): every package on svelte.dev's packages page, and whether it runs in a Svelte Native app.

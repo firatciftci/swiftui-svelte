@@ -1,8 +1,42 @@
 # Loading data
 
-`fetch` works as it does in a browser, backed by `URLSession`, so most of what you know about loading data on the web carries over. What's different is when to start a request and how to show its progress, and for that Svelte Native gives you SwiftUI's own tools: `ontask`, pull to refresh, and rows that tell you when they appear.
+Data for a screen comes from the `load` function in its route's `+page.ts`, as in SvelteKit. When data changes while the screen is open, such as the next page of a list, results as the user types, or a refresh, use SwiftUI's own tools: `ontask`, `onrefresh` for pull to refresh, and `onappear` on rows. `fetch` works as it does in a browser, backed by `URLSession`, so most of what you know about loading data on the web carries over.
 
-## A list from an API
+## Data for a screen
+
+A `load` function runs before its screen appears, and its return value becomes the screen's `data`. Use the `fetch` it receives, so the app knows which URLs the screen depends on:
+
+```ts
+import { error } from "@sveltenative/swiftui/kit";
+import type { PageLoadEvent } from "./$types";
+
+export const load = async ({ params, fetch, depends }: PageLoadEvent) => {
+  depends("app:repo");
+  const response = await fetch(
+    `https://api.github.com/repos/sveltejs/${params.name}`,
+  );
+  if (!response.ok) error(response.status, "Couldn't load the repository.");
+  return {
+    repo: (await response.json()) as { full_name: string; description: string },
+  };
+};
+```
+
+```svelte
+<script lang="ts">
+  import type { PageProps } from "./$types";
+
+  const { data }: PageProps = $props();
+</script>
+
+<screen title={data.repo.full_name}>
+  <txt>{data.repo.description}</txt>
+</screen>
+```
+
+To load it again after the data changes, call `invalidate` from `@sveltenative/swiftui/kit` with a URL the `load` function fetched or a key it passed to `depends`, such as `invalidate("app:repo")`. `invalidateAll()` runs every open screen's `load` again. Give custom keys a scheme such as `app:`. [Routing](routing.md#load-data) covers `load` in full, with `parent`, errors, redirects, and preloading.
+
+## Paging, search, and refresh
 
 This screen loads Svelte's repositories from GitHub 20 at a time. It shows a spinner while a page loads, an error with a button to try again, the next page when the user scrolls to the end, and fresh data when the user pulls down:
 
