@@ -1,6 +1,8 @@
 # Getting started
 
-The quickest start is a new app from the template:
+Start a new app from the template, unless you already have a project. To add a native app to a Svelte or SvelteKit project, use the `sv` add-on. To add Svelte Native to another kind of project, follow the manual setup at the end.
+
+## Create an app
 
 ```sh
 npx @sveltenative/cli@latest create my-app
@@ -38,8 +40,10 @@ To add Svelte Native to an app you already have, follow the steps below.
 Install the package alongside Svelte and Vite:
 
 ```sh
-npm install -D @sveltenative/swiftui @sveltenative/cli svelte vite @sveltejs/vite-plugin-svelte
+npm install -D @sveltenative/swiftui @sveltenative/cli "svelte@~5.59.0" vite @sveltejs/vite-plugin-svelte
 ```
+
+The range is the set of Svelte releases that this version of Svelte Native supports. [Svelte versions](svelte-versions.md) explains why it's pinned.
 
 Point the Svelte compiler at the renderer in `svelte.config.js`, and add the preprocess that makes `bind:` work on elements:
 

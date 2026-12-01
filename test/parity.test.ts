@@ -395,6 +395,9 @@ it("documents the Svelte range that the package accepts", () => {
       ? manifest.peerDependencies.svelte
       : undefined;
   expect(range).toBeTypeOf("string");
+  expect(readRepoFile("docs/getting-started.md")).toContain(
+    `npm install -D @sveltenative/swiftui @sveltenative/cli "svelte@${String(range)}"`,
+  );
   expect(readRepoFile("docs/svelte-versions.md")).toContain(
     `The current range is \`${String(range)}\`.`,
   );
