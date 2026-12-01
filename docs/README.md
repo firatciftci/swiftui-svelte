@@ -4,6 +4,7 @@
 - [Element reference](reference.md): every element and modifier, with the type of each attribute and an example.
 - [Elements](elements.md): how the elements behave, from rich text, colors, and shapes to bindable components, refs and focus, transitions, presentations, and accessibility.
 - [Svelte features](svelte-features.md): which Svelte features work, how transitions and `animate:flip` become native animations, and what to use instead of the features that need the DOM.
+- [Svelte versions](svelte-versions.md): which Svelte releases Svelte Native supports, how upcoming ones are tested, and what happens when the custom renderer API changes.
 - [Routing](routing.md): file-based routes, load functions, errors, redirects, and deep links.
 - [Navigation](navigation.md): navigation stacks and search.
 - [Layouts for every iPhone](layouts.md): layouts that adapt to the space the app has, on the folding iPhone Duo, in Split View, and on iPad, with asymmetric safe areas, vertical bars, two-part layouts, and the fold.

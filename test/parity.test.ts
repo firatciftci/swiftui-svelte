@@ -382,3 +382,21 @@ it("tags a release only after npm publishes every package of that version", asyn
   ])
     expect(verify).toContain(step);
 });
+
+it("documents the Svelte range that the package accepts", () => {
+  const manifest: unknown = JSON.parse(readRepoFile("package.json"));
+  const range =
+    typeof manifest === "object" &&
+    manifest != null &&
+    "peerDependencies" in manifest &&
+    typeof manifest.peerDependencies === "object" &&
+    manifest.peerDependencies != null &&
+    "svelte" in manifest.peerDependencies
+      ? manifest.peerDependencies.svelte
+      : undefined;
+  expect(range).toBeTypeOf("string");
+  expect(readRepoFile("docs/svelte-versions.md")).toContain(
+    `The current range is \`${String(range)}\`.`,
+  );
+  expect(readRepoFile("docs/README.md")).toContain("(svelte-versions.md)");
+});
