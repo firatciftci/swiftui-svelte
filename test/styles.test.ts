@@ -1,8 +1,9 @@
 import { flushSync } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import type { State } from "../src/tailwind/runtime.ts";
+import { normalize } from "../src/tailwind/css-normalize.ts";
 import { resolveClasses } from "../src/tailwind/runtime.ts";
-import { styleUsage } from "../src/tailwind/styles.ts";
+import { compileComponent, styleUsage } from "../src/tailwind/styles.ts";
 import { compileStylesheet } from "../src/tailwind/stylesheet.ts";
 import { byTestId, mountComponent, settle } from "./bridge.ts";
 import Inline from "./components/styles/Inline.svelte";
@@ -193,5 +194,189 @@ describe("style usage", () => {
       fixed: [],
       dynamic: false,
     });
+  });
+});
+
+function expand(property: string, value: string): Array<string> {
+  return normalize({ property, value, important: false }).map(
+    (declaration) => `${declaration.property}: ${declaration.value}`,
+  );
+}
+
+describe("shorthand expansion", () => {
+  it("expands padding and margin by side", () => {
+    expect(expand("padding", "1px 2px")).toEqual([
+      "padding-top: 1px",
+      "padding-right: 2px",
+      "padding-bottom: 1px",
+      "padding-left: 2px",
+    ]);
+    expect(expand("margin", "1px 2px 3px")).toEqual([
+      "margin-top: 1px",
+      "margin-right: 2px",
+      "margin-bottom: 3px",
+      "margin-left: 2px",
+    ]);
+    expect(expand("padding", "4px")).toEqual(["padding: 4px"]);
+    expect(expand("padding-block", "1px 2px")).toEqual([
+      "padding-top: 1px",
+      "padding-bottom: 2px",
+    ]);
+    expect(expand("margin-inline", "3px 4px")).toEqual([
+      "margin-left: 3px",
+      "margin-right: 4px",
+    ]);
+  });
+
+  it("expands corners, backgrounds, and text decorations", () => {
+    expect(expand("border-radius", "1px 2px 3px 4px")).toEqual([
+      "border-top-left-radius: 1px",
+      "border-top-right-radius: 2px",
+      "border-bottom-right-radius: 3px",
+      "border-bottom-left-radius: 4px",
+    ]);
+    expect(expand("border-radius", "1px 2px / 3px")).toEqual([
+      "border-radius: 1px 2px / 3px",
+    ]);
+    expect(expand("background", "rebeccapurple")).toEqual([
+      "background-color: rebeccapurple",
+    ]);
+    expect(expand("background", "url(a.png)")).toEqual([
+      "background: url(a.png)",
+    ]);
+    expect(expand("text-decoration", "underline wavy red")).toEqual([
+      "text-decoration-line: underline",
+    ]);
+    expect(expand("text-decoration", "red")).toEqual([]);
+  });
+
+  it("splits a transform into translate, rotate, and scale", () => {
+    expect(
+      expand(
+        "transform",
+        "translate(1px, 2px) translateX(3px) translateY(4px) rotate(5deg) scale(2) scale(2, 3) scaleX(4) scaleY(5) skew(6deg)",
+      ),
+    ).toEqual([
+      "translate: 1px 2px",
+      "translate: 3px 0",
+      "translate: 0 4px",
+      "rotate: 5deg",
+      "scale: 2",
+      "scale: 2 3",
+      "scale: 4 1",
+      "scale: 1 5",
+      "transform: skew(6deg)",
+    ]);
+    expect(expand("transform", "translate(1px)")).toEqual(["translate: 1px 0"]);
+    expect(expand("transform", "none")).toEqual(["transform: none"]);
+  });
+});
+
+describe("compileStylesheet", () => {
+  it("warns about each selector it can't match natively", () => {
+    const { warnings } = compileStylesheet(
+      `.a + .b { opacity: 0.5 } .a ~ .b { opacity: 0.5 } [data-x] { opacity: 0.5 }
+       #main { opacity: 0.5 } .a::before { opacity: 0.5 } .a:first-child { opacity: 0.5 }
+       .card:hover txt { opacity: 0.5 } .a:focus { opacity: 0.5 } .a:focus-visible { opacity: 0.5 }`,
+      "Card.svelte",
+    );
+    expect(warnings).toHaveLength(7);
+    for (const warning of warnings) expect(warning).toContain("Card.svelte");
+  });
+
+  it("warns about declarations without a native equivalent", () => {
+    const { tokens, warnings } = compileStylesheet(
+      ".a { transition: opacity 1s; opacity: 0.5 }",
+      "Card.svelte",
+    );
+    expect(Object.keys(tokens)).not.toHaveLength(0);
+    expect(warnings.join("\n")).toContain("transition");
+  });
+
+  it("compiles states, media queries, combinators, and important rules", () => {
+    const { tokens, warnings } = compileStylesheet(
+      `txt.title.svelte-x { font-weight: bold }
+       .list.svelte-x > .row:where(.svelte-x):active { opacity: 0.5 }
+       .card.svelte-x txt:where(.svelte-x) { color: red }
+       btn.svelte-x:disabled { opacity: 0.4 } btn.svelte-x:enabled { opacity: 1 }
+       .a.svelte-x { color: red !important }
+       @media (prefers-reduced-motion: reduce) { .a.svelte-x { opacity: 1 } }
+       @media (orientation: landscape) and (min-width: 600px) { .a.svelte-x { opacity: 0.9 } }
+       @media (prefers-color-scheme: light) { .a.svelte-x { color: blue } }
+       .shared { opacity: 0.8 }`,
+      "Card.svelte",
+    );
+    expect(warnings).toEqual([]);
+    expect(Object.keys(tokens)).toEqual(
+      expect.arrayContaining(["title", "row", "svelte-x", "a", "shared"]),
+    );
+  });
+});
+
+describe("styleUsage", () => {
+  it("separates fixed styles from ones that change", () => {
+    expect(
+      styleUsage(
+        [
+          `<script>const markup = '<txt style="color: red">';</script>`,
+          '<txt style="color: blue">A</txt>',
+          '<datetext style="relative" date="now" />',
+          '<svg><path style="fill: red" /></svg>',
+          "<style>.a { color: red }</style>",
+        ].join("\n"),
+      ),
+    ).toEqual({ fixed: ["color: blue"], dynamic: false });
+    for (const markup of [
+      '<vstack style="width: {width}px"></vstack>',
+      "<vstack style={css}></vstack>",
+      "<vstack style:opacity={0.5}></vstack>",
+      "<vstack {style}></vstack>",
+    ])
+      expect(styleUsage(markup).dynamic).toBe(true);
+  });
+});
+
+describe("compileComponent", () => {
+  const code = `import "./Card.svelte?svelte&type=style&lang.css";\nexport default 1;`;
+
+  it("registers the stylesheet and fixed styles, and warns about the rest", () => {
+    const warnings: Array<string> = [];
+    const result = compileComponent({
+      code,
+      id: "/app/src/Card.svelte",
+      usage: { fixed: ["padding: 4px; transition: none"], dynamic: true },
+      css: ".a { opacity: 0.5 } .a + .b { opacity: 1 }",
+      warn: (message) => {
+        warnings.push(message);
+      },
+    });
+    expect(result?.code).toContain("registerStyles(");
+    expect(result?.code).toContain("registerInlineStyles(");
+    expect(result?.code).toContain(`import "@sveltenative/swiftui/style";`);
+    expect(result?.code).not.toContain("type=style");
+    expect(warnings).toHaveLength(2);
+  });
+
+  it("stays quiet for dependencies and leaves plain components alone", () => {
+    const warnings: Array<string> = [];
+    compileComponent({
+      code,
+      id: "/app/node_modules/kit/Card.svelte",
+      usage: undefined,
+      css: ".a + .b { opacity: 1 }",
+      warn: (message) => {
+        warnings.push(message);
+      },
+    });
+    expect(warnings).toEqual([]);
+    expect(
+      compileComponent({
+        code: "export default 1;",
+        id: "/app/src/Plain.svelte",
+        usage: { fixed: [], dynamic: false },
+        css: "",
+        warn: () => {},
+      }),
+    ).toBeUndefined();
   });
 });

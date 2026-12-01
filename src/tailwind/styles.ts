@@ -1,3 +1,4 @@
+import type { SourceMap } from "magic-string";
 import type { Plugin } from "vite";
 import MagicString from "magic-string";
 import type { Rule } from "./runtime.ts";
@@ -72,6 +73,51 @@ function inlineRules(
   return compiled;
 }
 
+export function compileComponent({
+  code,
+  id,
+  usage,
+  css,
+  warn: report,
+}: {
+  code: string;
+  id: string;
+  usage: ReturnType<typeof styleUsage> | undefined;
+  css: string;
+  warn: (message: string) => void;
+}): { code: string; map: SourceMap } | undefined {
+  const warn = (message: string): void => {
+    if (!isDependency(id)) report(message);
+  };
+  const output = new MagicString(code);
+  const lines: Array<string> = [];
+  const imported = CSS_IMPORT.exec(code);
+  if (imported != null) {
+    output.remove(imported.index, imported.index + imported[0].length);
+    const { tokens, warnings } = compileStylesheet(css, id);
+    for (const warning of warnings) warn(warning);
+    lines.push(
+      `registerStyles(${JSON.stringify(id)}, ${JSON.stringify(tokens)});`,
+    );
+  }
+  if (usage != null && usage.fixed.length > 0)
+    lines.push(
+      `registerInlineStyles(${JSON.stringify(inlineRules(usage.fixed, (message) => warn(`${message} (${id})`)))});`,
+    );
+  if (lines.length > 0)
+    lines.unshift(
+      `import { registerInlineStyles, registerStyles } from "@sveltenative/swiftui/renderer";`,
+    );
+  if (usage?.dynamic === true)
+    lines.push(`import "@sveltenative/swiftui/style";`);
+  if (lines.length === 0) return;
+  output.prepend(`${lines.join("\n")}\n`);
+  return {
+    code: output.toString(),
+    map: output.generateMap({ hires: "boundary" }),
+  };
+}
+
 export function styles(): Array<Plugin> {
   const usages = new Map<string, ReturnType<typeof styleUsage>>();
   return [
@@ -87,40 +133,15 @@ export function styles(): Array<Plugin> {
       enforce: "post",
       transform(code, id) {
         if (!isComponent(id)) return;
-        const usage = usages.get(id);
-        const warn = (message: string): void => {
-          if (!isDependency(id)) this.warn(message);
-        };
-        const output = new MagicString(code);
-        const lines: Array<string> = [];
-        const css = CSS_IMPORT.exec(code);
-        if (css != null) {
-          output.remove(css.index, css.index + css[0].length);
-          const { tokens, warnings } = compileStylesheet(
-            cssOf(this.getModuleInfo(id)?.meta),
-            id,
-          );
-          for (const warning of warnings) warn(warning);
-          lines.push(
-            `registerStyles(${JSON.stringify(id)}, ${JSON.stringify(tokens)});`,
-          );
-        }
-        if (usage != null && usage.fixed.length > 0)
-          lines.push(
-            `registerInlineStyles(${JSON.stringify(inlineRules(usage.fixed, (message) => warn(`${message} (${id})`)))});`,
-          );
-        if (lines.length > 0)
-          lines.unshift(
-            `import { registerInlineStyles, registerStyles } from "@sveltenative/swiftui/renderer";`,
-          );
-        if (usage?.dynamic === true)
-          lines.push(`import "@sveltenative/swiftui/style";`);
-        if (lines.length === 0) return;
-        output.prepend(`${lines.join("\n")}\n`);
-        return {
-          code: output.toString(),
-          map: output.generateMap({ hires: "boundary" }),
-        };
+        return compileComponent({
+          code,
+          id,
+          usage: usages.get(id),
+          css: cssOf(this.getModuleInfo(id)?.meta),
+          warn: (message) => {
+            this.warn(message);
+          },
+        });
       },
     },
   ];
