@@ -72,7 +72,7 @@ struct NodeMemoryTests {
     @Test func keepsEachNativeNodeWithinBudget() {
         let json = batch(rows: rows)
         var samples: Array<Double> = []
-        for _ in 0..<3 {
+        for _ in 0..<10 {
             let store = NodeStore()
             let before = allocated()
             store.apply(json)
