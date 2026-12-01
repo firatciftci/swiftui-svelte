@@ -6,12 +6,14 @@ count=${2:-1}
 project="-project example/ios/SvelteHost.xcodeproj -scheme SvelteHost -destination id=$SIMULATOR_UDID -derivedDataPath build/derived"
 
 if [ "$shard" = duo ]; then
-  for test in OpensTheFirstHalfOfTheCatalog OpensTheSecondHalfOfTheCatalog ArrangesTwoPartsForTheSpaceItGets \
+  for test in OpensTheFirstQuarterOfTheCatalog OpensTheSecondQuarterOfTheCatalog OpensTheThirdQuarterOfTheCatalog \
+    OpensTheFourthQuarterOfTheCatalog ArrangesTwoPartsForTheSpaceItGets \
     ReportsTheCameraOutsideTheSafeArea ShowsTheHingeOnlyOnAFoldableIPhone KeepsTheSceneAccessoryOutOfTheAppWindow; do
     echo "SvelteHostUITests/SvelteHostUITests/test$test"
   done > build/shard.txt
 elif [ "$shard" = ipad ]; then
-  for test in OpensTheFirstHalfOfTheCatalog OpensTheSecondHalfOfTheCatalog ShowsTabSectionsInTheSidebar BrowsesASplitView \
+  for test in OpensTheFirstQuarterOfTheCatalog OpensTheSecondQuarterOfTheCatalog OpensTheThirdQuarterOfTheCatalog \
+    OpensTheFourthQuarterOfTheCatalog ShowsTabSectionsInTheSidebar BrowsesASplitView \
     RunsATabSectionActionFromTheSidebar SelectsAndSortsTheRowsOfATable ShowsEveryPresentation \
     RunsButtonsFromTheirKeyboardShortcuts SendsKeyPressesToTheFocusedElement; do
     echo "SvelteHostUITests/SvelteHostUITests/test$test"

@@ -28,7 +28,7 @@ extension SvelteHostUITests {
     func audit(_ page: String, atLargestSize: Bool = false) {
         let device = ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] ?? ""
         guard atLargestSize || (UIDevice.current.userInterfaceIdiom == .phone && !device.contains("Duo")) else { return }
-        let bars = [app.navigationBars, app.tabBars, app.toolbars].flatMap { $0.allElementsBoundByIndex.map(\.frame) }
+        let bars = barFrames()
         do {
             try app.performAccessibilityAudit { issue in
                 if Self.reason(excusing: issue, on: page, atLargestSize: atLargestSize, bars: bars) == nil {
@@ -41,6 +41,17 @@ extension SvelteHostUITests {
             auditFindings.append("\(page): \(error)")
         }
         RunLoop.current.run(until: Date().addingTimeInterval(1))
+    }
+
+    private func barFrames() -> Array<CGRect> {
+        guard let root = try? app.snapshot() else { return [] }
+        var frames: Array<CGRect> = []
+        var pending = [root]
+        while let node = pending.popLast() {
+            if [.navigationBar, .tabBar, .toolbar].contains(node.elementType) { frames.append(node.frame) }
+            pending.append(contentsOf: node.children)
+        }
+        return frames
     }
 
     private static func reason(

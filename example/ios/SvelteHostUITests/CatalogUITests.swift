@@ -1,12 +1,20 @@
 import XCTest
 
 extension SvelteHostUITests {
-    func testOpensTheFirstHalfOfTheCatalog() {
-        openCatalog(from: 0, to: 48)
+    func testOpensTheFirstQuarterOfTheCatalog() {
+        openCatalog(from: 0, to: 35)
     }
 
-    func testOpensTheSecondHalfOfTheCatalog() {
-        openCatalog(from: 48)
+    func testOpensTheSecondQuarterOfTheCatalog() {
+        openCatalog(from: 35, to: 70)
+    }
+
+    func testOpensTheThirdQuarterOfTheCatalog() {
+        openCatalog(from: 70, to: 105)
+    }
+
+    func testOpensTheFourthQuarterOfTheCatalog() {
+        openCatalog(from: 105)
     }
 
     private func openCatalog(from start: Int, to end: Int? = nil) {
