@@ -1324,11 +1324,11 @@ globalThis.__svelteMount = (mountId, name, json) => {
   update(entry, values);
   entry.target.state = State.Native;
   send(opcodes.root, entry.target.id, protocol, mountId);
-  const supported =
-    typeof __nativeProtocols === "undefined" ? [protocol] : __nativeProtocols;
-  if (!supported.includes(protocol)) {
+  const hosted =
+    typeof __nativeProtocol === "undefined" ? protocol : __nativeProtocol;
+  if (hosted !== protocol) {
     console.warn(
-      `This bundle uses bridge protocol ${protocol}, but the app's SvelteNative package supports protocol ${supported.join(" and ")}. Install the same release of @sveltenative/swiftui from npm and SvelteNative from Swift Package Manager, then rebuild the bundle.`,
+      `This bundle uses bridge protocol ${protocol}, but the app's SvelteNative package uses protocol ${hosted}. Install the same release of @sveltenative/swiftui from npm and SvelteNative from Swift Package Manager, then rebuild the bundle.`,
     );
     return;
   }

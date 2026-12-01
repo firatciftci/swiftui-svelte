@@ -8,6 +8,7 @@ import {
   colorNames,
   markupAttributes,
 } from "../scripts/elements.ts";
+import { opcodes, protocol } from "../src/protocol.ts";
 
 function captures(text: string, pattern: RegExp): Array<string> {
   const names: Array<string> = [];
@@ -305,4 +306,40 @@ it("groups every commit type that a pull request title may use in the release no
   expect(allowed.size).toBeGreaterThan(5);
   expect(new Set(listed.split(", "))).toEqual(allowed);
   expect(new Set(Object.keys(changelog.types))).toEqual(allowed);
+});
+
+function readRepoFile(file: string): string {
+  return readFileSync(path.resolve(import.meta.dirname, "..", file), "utf8");
+}
+
+it("keeps the bridge protocol frozen at the version that 1.0 ships", () => {
+  const swift = /static let protocolVersion = (\d+)/.exec(
+    readRepoFile("Sources/SvelteNative/NodeStore.swift"),
+  )?.[1];
+  const conformance: unknown = JSON.parse(
+    readRepoFile("conformance/batches.json"),
+  );
+  const spec = readRepoFile("docs/protocol.md");
+  expect({ protocol, opcodes }).toEqual({
+    protocol: 4,
+    opcodes: {
+      root: 0,
+      insert: 1,
+      move: 2,
+      remove: 3,
+      attr: 4,
+      unattr: 5,
+      text: 6,
+      name: 7,
+    },
+  });
+  expect(Number(swift)).toBe(protocol);
+  expect(conformance).toMatchObject({ protocol });
+  expect(new Set(spec.match(/protocol (?:version )?\d+/g))).toEqual(
+    new Set([
+      `protocol version ${String(protocol)}`,
+      `protocol ${String(protocol)}`,
+    ]),
+  );
+  expect(spec).not.toContain("__nativeProtocols");
 });

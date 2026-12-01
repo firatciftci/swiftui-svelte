@@ -299,7 +299,7 @@ struct WebAPITests {
         func thrown(_ call: String) -> String? {
             evaluate(runtime, "(() => { try { \(call); return 'none'; } catch (error) { return error.message; } })()")
         }
-        #expect(evaluate(runtime, "JSON.stringify(__nativeProtocols)") == "[\(NodeStore.protocolVersion)]")
+        #expect(evaluate(runtime, "JSON.stringify(__nativeProtocol)") == "\(NodeStore.protocolVersion)")
         #expect(thrown("__nativeRandomFill({ length: 4 })") == "The argument must be a TypedArray.")
         #expect(evaluate(runtime, "(() => { const a = new Uint8Array(4096); __nativeRandomFill(a); return a.some(Boolean); })()") == "true")
         #expect(evaluate(runtime, "(() => { const a = new Uint8Array(0); __nativeRandomFill(a); return a.length; })()") == "0")

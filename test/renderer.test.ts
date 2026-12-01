@@ -254,14 +254,14 @@ describe("props and actions", () => {
 
   it("doesn't mount when the host doesn't support the bundle's protocol", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    vi.stubGlobal("__nativeProtocols", [protocol + 1]);
+    vi.stubGlobal("__nativeProtocol", protocol + 1);
     try {
       unmount = mountComponent(Greeting, { name: "Ada" });
       await update(() => {});
       expect(native.root?.children).toEqual([]);
       expect(warn).toHaveBeenCalledWith(
         expect.stringContaining(
-          `This bundle uses bridge protocol ${protocol}, but the app's SvelteNative package supports protocol ${protocol + 1}.`,
+          `This bundle uses bridge protocol ${protocol}, but the app's SvelteNative package uses protocol ${protocol + 1}.`,
         ),
       );
     } finally {
@@ -270,8 +270,8 @@ describe("props and actions", () => {
     }
   });
 
-  it("mounts when the host lists the bundle's protocol", async () => {
-    vi.stubGlobal("__nativeProtocols", [protocol]);
+  it("mounts when the host uses the bundle's protocol", async () => {
+    vi.stubGlobal("__nativeProtocol", protocol);
     try {
       await render(Greeting, { name: "Ada" });
       expect(text()).toContain("Ada");

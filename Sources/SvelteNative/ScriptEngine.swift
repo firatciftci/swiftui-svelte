@@ -278,7 +278,7 @@ actor ScriptEngine {
             "__nativeStats": stats,
             "__nativeWatchFrames": watchFrames,
             "__nativeRecovered": recovered,
-            "__nativeProtocols": Array([NodeStore.protocolVersion]),
+            "__nativeProtocol": NodeStore.protocolVersion,
         ]
         for (name, value) in globals { context.globalObject.setValue(value, forProperty: name) }
         installTimers(into: context)

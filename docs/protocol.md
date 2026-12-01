@@ -809,17 +809,17 @@ When a change is additive and an older host would otherwise fail, the change is 
 
 The host checks `protocol` in the `root` record before it applies anything from that batch, as Section 3.4.1 describes. A host must refuse to render a mount whose protocol it does not implement, show the user an error that names both versions, and log the error. The iOS host detects this mismatch and shows that error.
 
-Before it mounts a component, the bundle reads `__nativeProtocols`, an array of the protocol versions the host implements. The host must install it before it loads the bundle. If the array doesn't include the bundle's `protocol`, the bundle sends the `root` record so the host can show its error, logs a warning that names both versions, and doesn't mount the component. The bundle treats a host without `__nativeProtocols` as one that implements protocol 3 only. A future bundle that implements more than one protocol uses the array to pick one that the host implements.
+Before it mounts a component, the bundle reads `__nativeProtocol`, the protocol version that the host implements. The host must install it before it loads the bundle. If it differs from the bundle's `protocol`, the bundle sends the `root` record so the host can show its error, logs a warning that names both versions, and doesn't mount the component. When a host doesn't install `__nativeProtocol`, the bundle mounts and leaves the check to the host's reading of the `root` record.
 
 When the bundle is evaluated, it sets the global `__svelteBundle` to `{ "version": string, "protocol": number }`, the npm release that built it and the protocol it uses. A host reads it after evaluation, so it can name both releases in its errors, including when no `root` record arrives. A bundle without `__svelteBundle` comes from Svelte Native 0.2.0 or earlier.
 
 ### 10.4 Compatibility
 
-A host implements exactly one protocol version. A release of the bundle is compatible with a release of the host only when both use the same `protocol`. The release notes for each version must list the host releases that support it.
+A host implements exactly one protocol version, and so does a bundle. A bundle runs only on a host with the same `protocol`. There are no version ranges and no support for the previous version, because the bundle always ships inside the app it was built with. Svelte Native 1.0 uses protocol 4, and a release that changes it is a major release of both the npm package and the Swift package.
 
 ## 11. Planned changes
 
-These are known gaps in protocol 4. They are not part of the normative behavior above, and a host must not depend on them.
+These are known gaps in protocol 4. Each one can be added later without a bump, as Section 10.2 describes, and a host must not depend on them until then.
 
 - A standard way for a host to report unsupported values to the bundle, in addition to logs.
 - Writing each storage key separately for `localStorage`, instead of saving the whole map at once.
@@ -842,7 +842,7 @@ A host conforms to protocol 4 when it does all of these:
 12. It delivers `openurl` for every URL, including ones that arrive before the bundle loads, and then sends `launch` once the bundle has loaded.
 13. It implements the `__native*` globals in Sections 6 to 8, and it fails the random and digest calls as Section 8.5 requires.
 14. It reports unsupported values through its log, once per name, and it never stops rendering because of one.
-15. It installs `__nativeProtocols` with the protocol versions it implements before it loads the bundle.
+15. It installs `__nativeProtocol` with the protocol version it implements before it loads the bundle.
 16. It ignores invocation methods that it doesn't implement, and it logs each unknown method once (Section 4).
 17. It passes uncaught exceptions from the engine to `reportError`, it logs the errors that reach `__nativeReportError`, and it keeps running (Sections 3.6.3 and 8.8).
 
