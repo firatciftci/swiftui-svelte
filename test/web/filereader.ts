@@ -74,6 +74,35 @@ export const fileReaderCases: Array<Case> = [
     },
   },
   {
+    name: "FileReader runs promise reactions between its events",
+    run: async (web) => {
+      const reader = new web.FileReader!();
+      const order = new Array<string>();
+      const done = new Promise<void>((resolve) => {
+        for (const type of ["loadstart", "progress", "load", "loadend"])
+          reader.addEventListener(type, () => {
+            order.push(type);
+            queueMicrotask(() => {
+              order.push(`after ${type}`);
+              if (type === "loadend") resolve();
+            });
+          });
+      });
+      reader.readAsText(new web.Blob(["a"]));
+      await done;
+      deep(order, [
+        "loadstart",
+        "after loadstart",
+        "progress",
+        "after progress",
+        "load",
+        "after load",
+        "loadend",
+        "after loadend",
+      ]);
+    },
+  },
+  {
     name: "FileReader reports its state, calls on handlers, and aborts",
     run: async (web) => {
       const Reader = web.FileReader!;

@@ -133,32 +133,41 @@ export class FileReaderShim extends EventTargetShim {
     this.error = null;
     const generation = ++this.#generation;
     const isCurrent = (): boolean => generation === this.#generation;
-    void (async () => {
+    const isCurrentAfterTask = async (): Promise<boolean> => {
       await new Promise((resolve) => setTimeout(resolve, 0));
-      if (!isCurrent()) return;
+      return isCurrent();
+    };
+    const finish = async (type: string, loaded = 0): Promise<void> => {
+      this.readyState = FileReaderShim.DONE;
+      this.#fire(type, loaded, blob.size);
+      if (
+        this.readyState !== FileReaderShim.LOADING &&
+        (await isCurrentAfterTask())
+      )
+        this.#fire("loadend", loaded, blob.size);
+    };
+    void (async () => {
+      if (!(await isCurrentAfterTask())) return;
       this.#fire("loadstart", 0, blob.size);
       let bytes: Uint8Array<ArrayBuffer>;
       try {
         bytes = new Uint8Array(await blob.arrayBuffer());
       } catch {
-        if (!isCurrent()) return;
-        this.readyState = FileReaderShim.DONE;
+        if (!(await isCurrentAfterTask())) return;
         this.error = new DOMExceptionShim(
           "The file couldn't be read.",
           "NotReadableError",
         );
-        this.#fire("error");
-        if (isCurrent()) this.#fire("loadend");
+        await finish("error");
         return;
       }
-      if (!isCurrent()) return;
-      if (bytes.length > 0) this.#fire("progress", bytes.length, blob.size);
-      if (!isCurrent()) return;
-      this.readyState = FileReaderShim.DONE;
+      if (bytes.length > 0) {
+        if (!(await isCurrentAfterTask())) return;
+        this.#fire("progress", bytes.length, blob.size);
+      }
+      if (!(await isCurrentAfterTask())) return;
       this.result = format(bytes, blob.type, as);
-      this.#fire("load", bytes.length, blob.size);
-      if (this.readyState !== FileReaderShim.LOADING)
-        this.#fire("loadend", bytes.length, blob.size);
+      await finish("load", bytes.length);
     })();
   }
 
