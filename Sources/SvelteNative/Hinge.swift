@@ -36,12 +36,14 @@ nonisolated struct Hinge: Equatable, Sendable {
             self.onChange = onChange
             super.init(frame: .zero)
             isUserInteractionEnabled = false
-            if #available(iOS 27.1, *) {
-                addInteraction(
-                    UIHingeInteraction { [weak self] _, update in
-                        self?.onChange(update.hinge.map { Hinge(status: $0.status.rawValue, radians: $0.angle) })
-                    })
-            }
+            #if !targetEnvironment(macCatalyst)
+                if #available(iOS 27.1, *) {
+                    addInteraction(
+                        UIHingeInteraction { [weak self] _, update in
+                            self?.onChange(update.hinge.map { Hinge(status: $0.status.rawValue, radians: $0.angle) })
+                        })
+                }
+            #endif
         }
 
         @available(*, unavailable)

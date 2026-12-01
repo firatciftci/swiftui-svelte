@@ -113,7 +113,7 @@ struct ArrangementElement: View {
         let isMeasured = (primary == nil || frames[true] != nil) && (secondary == nil || frames[false] != nil)
         let axis = primary != nil && secondary != nil ? Arrangement.axis(between: frames[true], and: frames[false]) : nil
         let placement = Placement(axis: axis, isMeasured: isMeasured)
-        #if os(iOS)
+        #if os(iOS) && !targetEnvironment(macCatalyst)
             if #available(iOS 27.1, *) {
                 let view = ArrangementView {
                     part(primary, isPrimary: true, placement: placement)
@@ -184,7 +184,7 @@ private struct PartLayout: ViewModifier {
     let fixed: (horizontal: Bool, vertical: Bool)?
 
     func body(content: Content) -> some View {
-        #if os(iOS)
+        #if os(iOS) && !targetEnvironment(macCatalyst)
             if #available(iOS 27.1, *) {
                 let edge = Arrangement.overlayEdge(attributes["overlayedge"])
                 content
