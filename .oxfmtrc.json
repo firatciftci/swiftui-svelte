@@ -16,6 +16,7 @@
     "Tests/SvelteNativeTests/Fixtures",
     "test/web/wpt/",
     "conformance/renderer.json",
-    "example/src/paraglide"
+    "example/src/paraglide",
+    "test/ecosystem/wuchale/locales"
   ]
 }

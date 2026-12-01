@@ -12,3 +12,4 @@ example/ios/Local.xcconfig
 /coverage
 .svelte-kit
 .sveltenative
+test/ecosystem/wuchale/locales/.wuchale

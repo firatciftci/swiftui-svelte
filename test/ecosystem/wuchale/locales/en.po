@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Source-Language: en\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2\n"
+"X-Plurals-Order: one, other\n"
+
+#. 0: name
+#: Greeting.svelte
+msgid "Hello, {0}!"
+msgstr "Hello, {0}!"
+
+#: Greeting.svelte
+msgid "Save changes"
+msgstr "Save changes"

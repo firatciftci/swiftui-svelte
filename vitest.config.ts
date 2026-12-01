@@ -3,6 +3,7 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { mdsvex } from "mdsvex";
 import path from "node:path";
 import { defineConfig } from "vitest/config";
+import { wuchale } from "wuchale/vite";
 import { annotate } from "./src/locations.ts";
 import {
   appAliases,
@@ -30,6 +31,7 @@ export default defineConfig({
           ? annotate(code, id, import.meta.dirname, { stamps: false })
           : undefined,
     },
+    wuchale({ configPath: "./test/ecosystem/wuchale/wuchale.config.ts" }),
     mdsvex({ extensions: [".md"] }),
     svelte({
       extensions: [".svelte", ".md"],

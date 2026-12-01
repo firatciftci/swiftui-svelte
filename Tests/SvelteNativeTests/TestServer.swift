@@ -265,8 +265,26 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
                 respond(200, validators.merging(["content-type": "text/javascript"]) { $1 }, body, sendsBody: method != "HEAD")
             }
         default:
-            respond(404, [:], Data("not found".utf8))
+            if !respondAsLibrary(path) { respond(404, [:], Data("not found".utf8)) }
         }
+    }
+
+    private func respondAsLibrary(_ path: String) -> Bool {
+        switch path {
+        case "/graphql":
+            respond(200, ["content-type": "application/json"], Data(#"{"data":{"books":[{"title":"Dune"},{"title":"Emma"}]}}"#.utf8))
+        case "/chat":
+            let events = [
+                #"{"type":"start","messageId":"reply"}"#, #"{"type":"text-start","id":"text"}"#,
+                #"{"type":"text-delta","id":"text","delta":"Hello"}"#, #"{"type":"text-delta","id":"text","delta":" there"}"#,
+                #"{"type":"text-end","id":"text"}"#, #"{"type":"finish"}"#, "[DONE]",
+            ]
+            let headers = ["content-type": "text/event-stream", "x-vercel-ai-ui-message-stream": "v1"]
+            stream(events.map { "data: \($0)\n\n" }, delay: 0.02, headers: headers)
+        default:
+            return false
+        }
+        return true
     }
 
     private func download(remaining: Int) {

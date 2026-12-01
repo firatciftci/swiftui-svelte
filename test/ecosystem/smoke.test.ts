@@ -1,14 +1,59 @@
-import { afterEach, describe, expect, it } from "vitest";
+import type { AddressInfo } from "node:net";
+import { createServer } from "node:http";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import type { NativeNode } from "@sveltenative/swiftui/testing";
 import { cleanup, render } from "@sveltenative/swiftui/testing";
+import Books from "./Books.svelte";
+import Chat from "./Chat.svelte";
+import { chunks } from "./chat.ts";
 import Form from "./Form.svelte";
 import Icons from "./Icons.svelte";
 import Markdown from "./Markdown.svelte";
 import Picture from "./Picture.svelte";
 import Table from "./Table.svelte";
+import Validation from "./Validation.svelte";
+import Greeting from "./wuchale/Greeting.svelte";
+
+let origin = "";
+let release = (): void => {};
+const server = createServer((request, response) => {
+  if (request.url?.startsWith("/graphql") === true) {
+    response.writeHead(200, { "content-type": "application/json" });
+    response.end(
+      JSON.stringify({
+        data: { books: [{ title: "Dune" }, { title: "Emma" }] },
+      }),
+    );
+    return;
+  }
+  response.writeHead(200, {
+    "content-type": "text/event-stream",
+    "x-vercel-ai-ui-message-stream": "v1",
+  });
+  const [first, ...rest] = chunks;
+  response.write(first);
+  release = () => response.end(rest.join(""));
+});
+
+beforeAll(async () => {
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  origin = `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`;
+});
 
 afterEach(() => {
   cleanup();
+});
+
+afterAll(() => {
+  server.close();
 });
 
 function tree(node: NativeNode): unknown {
@@ -83,5 +128,60 @@ describe("@unpic/svelte", () => {
       "https://images.unsplash.com/photo-1?w=400&h=300&fit=min&auto=format",
     );
     expect(image?.attributes.get("style")).toContain("aspect-ratio");
+  });
+});
+
+describe("@wuchale/svelte", () => {
+  it("renders the strings it extracted in the chosen locale", async () => {
+    const screen = await render(Greeting, { locale: "es", name: "Ada" });
+    const hello = await vi.waitFor(() => screen.getByTestId("hello"));
+    expect(hello.children.map((node) => node.text).join("")).toBe(
+      "¡Hola, Ada!",
+    );
+    expect(screen.getByTestId("save").children[0]?.text).toBe(
+      "Guardar cambios",
+    );
+  });
+});
+
+describe("valibot", () => {
+  it("validates a textfield's value with a schema", async () => {
+    const screen = await render(Validation);
+    expect(screen.getByTestId("issue").children[0]?.text).toBe(
+      "Enter an email address",
+    );
+    await screen.dispatch(
+      screen.getByTestId("email"),
+      "input",
+      "ada@example.com",
+    );
+    expect(screen.getByTestId("issue").children[0]?.text ?? "").toBe("");
+  });
+});
+
+describe("@urql/svelte", () => {
+  it("renders the result of a query over fetch", async () => {
+    const screen = await render(Books, { url: `${origin}/graphql` });
+    const books = await vi.waitFor(() => screen.getByTestId("books"));
+    expect(texts(books)).toEqual(["Dune", "Emma"]);
+  });
+});
+
+describe("@ai-sdk/svelte", () => {
+  it("streams a Chat reply from a server", async () => {
+    const screen = await render(Chat, { api: `${origin}/chat` });
+    await screen.tap(screen.getByTestId("send"));
+    await vi.waitFor(() => {
+      expect(screen.getByTestId("assistant").children[0]?.text).toBe("Hello");
+    });
+    expect(screen.getByTestId("status").children[0]?.text).toBe("streaming");
+    release();
+    await vi.waitFor(() => {
+      expect(screen.getByTestId("status").children[0]?.text).toBe("ready");
+    });
+    expect(screen.getByTestId("user").children[0]?.text).toBe("Hi");
+    expect(screen.getByTestId("assistant").children[0]?.text).toBe(
+      "Hello there",
+    );
   });
 });

@@ -13,6 +13,7 @@ export default antfu({
     "test/web/wpt/**",
     "test/web/wpt.json",
     "example/src/paraglide/**",
+    "test/ecosystem/wuchale/locales/**",
     "example/src/app.css",
     "test/jsc/app.css",
     "test/hmr/src/app.css",

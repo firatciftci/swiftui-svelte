@@ -37,7 +37,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Update the packages with render tests
-        run: pnpm update --latest $(grep -ohE '^describe\("[^"]+"' test/ecosystem/*.test.ts | cut -d'"' -f2)
+        run: pnpm update --latest ai @urql/core wuchale $(grep -ohE '^describe\("[^"]+"' test/ecosystem/*.test.ts | cut -d'"' -f2)
 
       - name: Check every package
         id: check
