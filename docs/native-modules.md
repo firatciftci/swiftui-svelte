@@ -213,6 +213,16 @@ declare module "@sveltenative/swiftui/elements" {
 }
 ```
 
+A component can mark one of its parts with `.svelteAnchor("name")`, so that Svelte can lay out against it. An `overlay` or `background` with `anchor="name"` lays out against that part instead of the whole element. You can put it on the component's own element or on any element that contains it:
+
+```swift
+Image(systemName: "info.circle").svelteAnchor("info")
+```
+
+```svelte
+<overlay anchor="info" alignment="bottom">…</overlay>
+```
+
 For a complete component built on MapKit, see `Sources/SvelteNativeMaps`, which draws the `mapview` and `mapmarker` elements of [Maps](maps.md).
 
 ## Names

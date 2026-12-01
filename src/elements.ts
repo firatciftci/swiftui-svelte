@@ -2470,11 +2470,15 @@ export interface NativeElements {
   background: {
     /** Where the background sits, such as `center` (the default) or a corner such as `bottomTrailing`. */
     alignment?: LayerAlignment;
+    /** The name of an anchor that a native component inside the parent publishes with `.svelteAnchor(name)`. The background then sits behind that part of the component, with `alignment` applied within it, and shows nothing until the anchor appears. */
+    anchor?: string;
   };
   /** The overlay of its parent element, drawn in front of the parent at its size. The parent's opacity and transforms apply to it too, but its clip shape, border, and shadow don't. */
   overlay: {
     /** Where the overlay sits, such as `center` (the default) or a corner such as `bottomTrailing`. */
     alignment?: LayerAlignment;
+    /** The name of an anchor that a native component inside the parent publishes with `.svelteAnchor(name)`. The overlay then sits against that part of the component, with `alignment` applied within it, and shows nothing until the anchor appears. */
+    anchor?: string;
   };
   /** The mask of its parent element: the parent is masked by this element's content. */
   maskview: {

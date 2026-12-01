@@ -162,10 +162,36 @@ struct Layers: ViewModifier {
         let overlay = node.attachment("overlay")
         content
             .background(alignment: Styles.alignment(background?.attributes["alignment"]?.string)) {
-                if let background { Children(node: background) }
+                if let background, background.attributes["anchor"] == nil { Children(node: background) }
+            }
+            .backgroundPreferenceValue(NativeAnchors.self) { anchors in
+                if let background, let name = background.attributes["anchor"]?.string {
+                    AnchoredLayer(node: background, anchor: anchors[name])
+                }
             }
             .overlay(alignment: Styles.alignment(overlay?.attributes["alignment"]?.string)) {
-                if let overlay { Children(node: overlay) }
+                if let overlay, overlay.attributes["anchor"] == nil { Children(node: overlay) }
             }
+            .overlayPreferenceValue(NativeAnchors.self) { anchors in
+                if let overlay, let name = overlay.attributes["anchor"]?.string {
+                    AnchoredLayer(node: overlay, anchor: anchors[name])
+                }
+            }
+    }
+}
+
+private struct AnchoredLayer: View {
+    let node: Node
+    let anchor: Anchor<CGRect>?
+
+    var body: some View {
+        GeometryReader { proxy in
+            if let anchor {
+                let rect = proxy[anchor]
+                Children(node: node)
+                    .frame(width: rect.width, height: rect.height, alignment: Styles.alignment(node.attributes["alignment"]?.string))
+                    .offset(x: rect.minX, y: rect.minY)
+            }
+        }
     }
 }

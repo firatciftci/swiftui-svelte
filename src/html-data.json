@@ -4485,6 +4485,13 @@
             { "name": "centerLastTextBaseline" },
             { "name": "trailingLastTextBaseline" }
           ]
+        },
+        {
+          "name": "anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "The name of an anchor that a native component inside the parent publishes with `.svelteAnchor(name)`. The background then sits behind that part of the component, with `alignment` applied within it, and shows nothing until the anchor appears."
+          }
         }
       ]
     },
@@ -4518,6 +4525,13 @@
             { "name": "centerLastTextBaseline" },
             { "name": "trailingLastTextBaseline" }
           ]
+        },
+        {
+          "name": "anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "The name of an anchor that a native component inside the parent publishes with `.svelteAnchor(name)`. The overlay then sits against that part of the component, with `alignment` applied within it, and shows nothing until the anchor appears."
+          }
         }
       ]
     },

@@ -1,5 +1,6 @@
 import { flushSync } from "svelte";
 import { mountApp } from "@sveltenative/swiftui";
+import Anchored from "./components/Anchored.svelte";
 import * as bench from "./components/bench.svelte.ts";
 import CoreModules from "./components/CoreModules.svelte";
 import Counter from "./components/Counter.svelte";
@@ -7,7 +8,7 @@ import Greeting from "./components/Greeting.svelte";
 import Table from "./components/Table.svelte";
 import Tally from "./components/Tally.svelte";
 
-mountApp({ CoreModules, Counter, Greeting, Table, Tally });
+mountApp({ Anchored, CoreModules, Counter, Greeting, Table, Tally });
 
 Object.assign(globalThis, {
   __bench: (name: keyof typeof bench, count: number) => {

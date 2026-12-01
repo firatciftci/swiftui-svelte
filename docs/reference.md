@@ -4036,9 +4036,10 @@ A `Canvas` that draws its SVG children, such as `path`, `rect`, `circle`, and `t
 
 The background of its parent element, drawn behind the parent at its size. The parent's opacity and transforms apply to it too, but its clip shape, border, and shadow don't.
 
-| Attribute   | Type             | Description                                                                                     |
-| ----------- | ---------------- | ----------------------------------------------------------------------------------------------- |
-| `alignment` | `LayerAlignment` | Where the background sits, such as `center` (the default) or a corner such as `bottomTrailing`. |
+| Attribute   | Type             | Description                                                                                                                                                                                                                                       |
+| ----------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `alignment` | `LayerAlignment` | Where the background sits, such as `center` (the default) or a corner such as `bottomTrailing`.                                                                                                                                                   |
+| `anchor`    | `string`         | The name of an anchor that a native component inside the parent publishes with `.svelteAnchor(name)`. The background then sits behind that part of the component, with `alignment` applied within it, and shows nothing until the anchor appears. |
 
 This element doesn't take modifiers.
 
@@ -4058,9 +4059,10 @@ This element doesn't take modifiers.
 
 The overlay of its parent element, drawn in front of the parent at its size. The parent's opacity and transforms apply to it too, but its clip shape, border, and shadow don't.
 
-| Attribute   | Type             | Description                                                                                  |
-| ----------- | ---------------- | -------------------------------------------------------------------------------------------- |
-| `alignment` | `LayerAlignment` | Where the overlay sits, such as `center` (the default) or a corner such as `bottomTrailing`. |
+| Attribute   | Type             | Description                                                                                                                                                                                                                                     |
+| ----------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `alignment` | `LayerAlignment` | Where the overlay sits, such as `center` (the default) or a corner such as `bottomTrailing`.                                                                                                                                                    |
+| `anchor`    | `string`         | The name of an anchor that a native component inside the parent publishes with `.svelteAnchor(name)`. The overlay then sits against that part of the component, with `alignment` applied within it, and shows nothing until the anchor appears. |
 
 This element doesn't take modifiers.
 

@@ -7,5 +7,6 @@ declare module "@sveltenative/swiftui/elements" {
       { regionchange: { latitude: number; longitude: number } }
     >;
     probe: NativeElement<{ color: string }, { hover: { phase: string } }>;
+    pinboard: NativeElement;
   }
 }
