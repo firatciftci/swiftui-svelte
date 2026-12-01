@@ -400,3 +400,16 @@ it("documents the Svelte range that the package accepts", () => {
   );
   expect(readRepoFile("docs/README.md")).toContain("(svelte-versions.md)");
 });
+
+it("states the bundle budget that the size test enforces", () => {
+  const limits =
+    /const budget = \{ minified: ([\d_]+), gzipped: ([\d_]+) \}/.exec(
+      readRepoFile("test/vite.test.ts"),
+    );
+  const [minified, gzipped] = [limits?.[1], limits?.[2]].map((value) =>
+    Math.floor(Number(value?.replaceAll("_", "")) / 1000),
+  );
+  expect(readRepoFile("CONTRIBUTING.md")).toContain(
+    `about ${minified} KB minified or ${gzipped} KB gzipped`,
+  );
+});

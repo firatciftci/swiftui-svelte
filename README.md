@@ -153,9 +153,9 @@ flowchart LR
 
 ## Known gaps
 
-- **`checked` arrives as a string.** Svelte sends `checked` as `""` or removes it, the way it handles HTML boolean attributes, instead of passing the boolean through ([sveltejs/svelte#19435](https://github.com/sveltejs/svelte/issues/19435)). The host accepts both that and a real boolean, in case [#19437](https://github.com/sveltejs/svelte/pull/19437) is merged.
+- **`checked` arrives as a string.** In Svelte 5.59, Svelte sends `checked` as `""` or removes it, the way it handles HTML boolean attributes, instead of passing the boolean through. The host accepts both. The fix, [sveltejs/svelte#19437](https://github.com/sveltejs/svelte/pull/19437), is merged but not yet in a Svelte release.
 - **Large lists take a few frames.** Svelte's work happens off the main thread, but SwiftUI still needs several frames to lay out 1,000 new rows.
-- **Slow keyed reverses.** In Svelte 5.59, reversing a keyed `{#each}` takes time proportional to the square of its length ([sveltejs/svelte#19439](https://github.com/sveltejs/svelte/issues/19439)). With the fix in [#19440](https://github.com/sveltejs/svelte/pull/19440), reversing 1,000 rows on the iPhone takes about 21ms in Svelte's part, down from 122ms, and the longest frame falls from about 140ms to about 70ms.
+- **Slow keyed reverses.** In Svelte 5.59, reversing a keyed `{#each}` takes time proportional to the square of its length ([sveltejs/svelte#19439](https://github.com/sveltejs/svelte/issues/19439)). On an iPhone 17 Pro with a Release build, reversing 1,000 rows takes 122ms in Svelte's part. [Performance](docs/performance.md#measurements) has the numbers, including those with the fix in [#19440](https://github.com/sveltejs/svelte/pull/19440).
 - **Removal transitions in lists.** Inside a `list` row, the row resizes on its own when an element leaves, so a removal transition there can look abrupt.
 
 ## Example app

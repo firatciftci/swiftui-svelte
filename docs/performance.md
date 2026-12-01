@@ -29,6 +29,8 @@ On an iPhone 17 Pro, with a Release build, over two runs of the benchmark on a l
 
 "Svelte" is the time Svelte spent updating its tree, "Swift" is the time Swift spent decoding and applying the ops, and "Longest frame" includes SwiftUI's own rendering. Updates to a few nodes, like a keystroke or a single label, fit within a frame. Creating or reversing 1,000 rows at once blocks a few frames, mostly in Svelte's part.
 
+Most of the reverse time comes from a bug in Svelte 5.59. Reversing a keyed `{#each}` takes time proportional to the square of its length ([sveltejs/svelte#19439](https://github.com/sveltejs/svelte/issues/19439)). On the same iPhone with the fix in [#19440](https://github.com/sveltejs/svelte/pull/19440), reversing 1,000 rows took about 21ms in Svelte's part, and the longest frame was about 70ms.
+
 The bridge sends only what's on screen, in the compact encoding described in [How it works](../README.md#how-it-works). In an iPhone 18 Pro simulator with the JIT off and a Debug build, creating 1,000 rows takes 4ms on the Swift side, with 1,004 ops and a 67 KB payload. Clearing them takes under 1ms on the Swift side.
 
 JavaScript runs off the main thread. In the same simulator with a Release build, the longest frame while creating 1,000 rows is 52–85ms, and while reversing them it is 46–94ms. Swift spends about 1ms on the main thread applying the ops; the rest of those frames is SwiftUI laying out the list.

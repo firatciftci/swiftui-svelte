@@ -874,7 +874,7 @@ export type TableSort = {
   order: "forward" | "reverse";
 };
 type FieldVariant = "automatic" | "plain" | "roundedBorder";
-/** How a number field shows its value: `number`, `integer`, `percent`, or `{ currency }` with an ISO currency code. */
+/** How a number field shows its value: `number`, `integer`, `percent`, or `{ currency }` with an ISO currency code. With `percent`, the value is a fraction, so `0.5` shows as 50%. */
 export type NumberFormat =
   | "number"
   | "integer"
@@ -2379,7 +2379,7 @@ export interface NativeElements {
             lines?: number | [number, number];
           })
       | {
-          /** How the number is formatted: `number`, `integer`, `percent`, or `{ currency }` with an ISO currency code, such as `EUR`. */
+          /** How the number is formatted: `number`, `integer`, `percent`, or `{ currency }` with an ISO currency code, such as `EUR`. With `percent`, the value is a fraction, so `0.5` shows as 50%. */
           format: NumberFormat;
           /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
           variant?: FieldVariant;
