@@ -414,7 +414,7 @@ These options aren't supported: `title` and `description` as components, `icon`,
 
 ### Color scheme with mode-watcher
 
-Mount `<ModeWatcher />` once, at the root. It sends the saved preference to the host, which applies it to the whole app with SwiftUI's `preferredColorScheme`. `dark:` classes and the SwiftUI environment follow the app's color scheme, so they match the choice.
+Mount `<ModeWatcher />` once, at the root. It sends the saved preference to the host, which applies it to the `SvelteView` and everything inside it, so a `SvelteView` embedded in a SwiftUI screen doesn't change the views around it. `dark:` classes and the SwiftUI environment follow the app's color scheme, so they match the choice. Presentations that UIKit draws over the window, such as alerts and the share sheet, follow the window's color scheme instead. When the `SvelteView` is the whole app, mark it `.colorSchemeScope(.window)`, and the host applies the choice to its window, including those presentations.
 
 - `userPrefersMode.current` is `"light"`, `"dark"`, or `"system"`, and assigning it saves the choice in `localStorage` under `mode-watcher-mode`.
 - `setMode`, `toggleMode`, and `resetMode` change the preference. `toggleMode` switches between light and dark from the mode the app shows.

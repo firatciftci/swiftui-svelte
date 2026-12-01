@@ -40,10 +40,7 @@ import SwiftUI
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
-            if window !== styledWindow {
-                styledWindow?.overrideUserInterfaceStyle = .unspecified
-                styledWindow = nil
-            }
+            if window !== styledWindow { release() }
             applyAppearance()
             guard registration == nil, let scene = window?.windowScene else { return }
             report()
@@ -57,13 +54,17 @@ import SwiftUI
 
         private func applyAppearance() {
             guard let window else { return }
+            guard let appearance else {
+                release()
+                return
+            }
             styledWindow = window
-            window.overrideUserInterfaceStyle =
-                switch appearance {
-                case .light: .light
-                case .dark: .dark
-                default: .unspecified
-                }
+            window.overrideUserInterfaceStyle = appearance == .dark ? .dark : .light
+        }
+
+        private func release() {
+            styledWindow?.overrideUserInterfaceStyle = .unspecified
+            styledWindow = nil
         }
 
         private func report() {

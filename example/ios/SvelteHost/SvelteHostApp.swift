@@ -58,6 +58,7 @@ struct SvelteHostApp: App {
                 NativeBench()
             } else {
                 SvelteView(runtime: runtime, props: Self.props)
+                    .colorSchemeScope(.window)
             }
         }
     }

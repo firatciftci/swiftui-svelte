@@ -27,6 +27,7 @@ struct MainApp: App {
     var body: some Scene {
         WindowGroup {
             SvelteView(source: Self.source, reloadsOnChange: Self.reloadsOnChange)
+                .colorSchemeScope(.window)
         }
     }
 }

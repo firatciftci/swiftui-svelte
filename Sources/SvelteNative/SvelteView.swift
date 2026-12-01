@@ -24,6 +24,7 @@ public struct SvelteView: View {
     private let props: Props
     private let actions: [String: ActionBody]
     var urlHandling = URLHandling.automatic
+    var colorSchemeScope = ColorSchemeScope.view
 
     public init(
         source: URL,
@@ -59,8 +60,22 @@ public struct SvelteView: View {
 
     public var body: some View {
         let runtime = owner.runtime(for: runtime)
-        MountedView(runtime: runtime, component: component, props: props, actions: actions, urlHandling: urlHandling)
-            .id(ObjectIdentifier(runtime))
+        MountedView(
+            runtime: runtime, component: component, props: props, actions: actions, urlHandling: urlHandling,
+            colorSchemeScope: colorSchemeScope
+        )
+        .id(ObjectIdentifier(runtime))
+    }
+
+    public enum ColorSchemeScope: Sendable {
+        case view
+        case window
+    }
+
+    public func colorSchemeScope(_ scope: ColorSchemeScope) -> Self {
+        var view = self
+        view.colorSchemeScope = scope
+        return view
     }
 
     static func table(_ actions: Array<SvelteAction>) -> [String: ActionBody] {
@@ -100,6 +115,7 @@ private struct MountedView: View {
     let props: Props
     let actions: [String: ActionBody]
     let urlHandling: SvelteView.URLHandling
+    let colorSchemeScope: SvelteView.ColorSchemeScope
     @State private var handle: MountHandle?
     @State private var appearance: Int?
     @State private var safeAreaInsets = EdgeInsets()
@@ -176,8 +192,9 @@ private struct MountedView: View {
                 LaunchView()
             }
         }
+        .environment(\.colorScheme, runtime.appearance ?? colorScheme)
         #if !canImport(UIKit)
-            .preferredColorScheme(runtime.appearance)
+            .preferredColorScheme(windowAppearance)
         #endif
         #if DEBUG
             .overlay(alignment: .bottom) {
@@ -205,7 +222,7 @@ private struct MountedView: View {
             Color.clear
                 .onGeometryChange(for: Array<ReservedArea>.self, of: ReservedArea.read) { reservedRegions = $0 }
                 .ignoresSafeArea()
-            SystemColorSchemeObserver(appearance: runtime.appearance) { systemScheme = $0 }
+            SystemColorSchemeObserver(appearance: windowAppearance) { systemScheme = $0 }
             #if os(iOS)
                 HingeObserver { hinge = $0 }
             #endif
@@ -257,6 +274,10 @@ private struct MountedView: View {
                 "The JavaScript bundle uses bridge protocol \(runtime.store.bundleProtocolVersion.map(String.init) ?? "none")."
             }
         return "\(bundle) \(hostDescription)"
+    }
+
+    private var windowAppearance: ColorScheme? {
+        colorSchemeScope == .window ? runtime.appearance : nil
     }
 
     private var unresponsiveDescription: String {
