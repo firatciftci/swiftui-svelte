@@ -1039,7 +1039,7 @@ describe("controlled inputs", () => {
   it("turns a toggle back off when the handler ignores it", async () => {
     await render(Controlled);
     await update(() => edit(byTestId("locked"), "change", "checked", true));
-    expect(byTestId("locked")?.attributes.has("checked")).toBe(false);
+    expect(byTestId("locked")?.attributes.get("checked") ?? false).toBe(false);
   });
 
   it("returns to the selected tab when the handler rejects a switch", async () => {

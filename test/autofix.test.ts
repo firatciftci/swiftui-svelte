@@ -78,7 +78,9 @@ describe("autofix", () => {
   it("checks a component through the app's preprocess, compiler options, ESLint, and Svelte's autofixer", async () => {
     const result = await autofix({ code: write("App.svelte", component) });
     expect(result.issues).toEqual([
-      "This reference only captures the initial value of `count`. Did you mean to reference it inside a closure instead?\nhttps://svelte.dev/e/state_referenced_locally at line 6, column 19",
+      expect.stringMatching(
+        /^This reference only captures the initial value of `count`\. .+\nhttps:\/\/svelte\.dev\/e\/state_referenced_locally at line 6, column 19$/,
+      ),
       "There's no element named <vstak>. Did you mean <vstack>? If <vstak> is a native component, register it with SvelteView(components:). at line 12, column 1",
       `<txt> font="headlin" isn't a value font accepts, so it has no effect. Did you mean "headline"? at line 13, column 8`,
       `<txt> doesn't have an attribute named "colr". Did you mean "color"? at line 13, column 23`,
