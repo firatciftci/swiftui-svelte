@@ -458,11 +458,12 @@ function wrapOf(wrap: AtRule): {
   problem?: string;
 } {
   const name = wrap.name.toLowerCase();
-  if (name === "supports")
-    return {
-      when: wrap.params.trim() === "selector(div > div)" ? ["web"] : [],
-      thresholds: [],
-    };
+  if (name === "supports") {
+    const params = wrap.params.trim();
+    const isWebOnly =
+      params === "selector(div > div)" || /^not[\s(]/.test(params);
+    return { when: isWebOnly ? ["web"] : [], thresholds: [] };
+  }
   if (name === "layer") return { when: [], thresholds: [] };
   if (name === "container") {
     const condition = containerConditionOf(wrap);
@@ -523,12 +524,13 @@ function stateOf(selector: string): {
   const when: Array<string> = [];
   const problems: Array<string> = [];
   let target: "hovered" | "pressed" | undefined;
-  let own = selector.replaceAll(/\\./g, "");
+  let own = selector
+    .replaceAll(/\\[0-9a-f]{1,6}\s?/gi, "_")
+    .replaceAll(/\\./g, "");
   const children = /^:where\((.+) > :not\(:last-child\)\)$/.exec(own);
   if (children != null) own = children[1] ?? "";
-  const group = /^:is\(:where\(\.group\):(hover|active) ([^ )]+)\)(.*)$/.exec(
-    own,
-  );
+  const group =
+    /^:is\(:where\(\.group[\w-]*\):(hover|active) ([^ )]+)\)(.*)$/.exec(own);
   if (group != null) {
     target = group[1] === "hover" ? "hovered" : "pressed";
     own = `${group[2] ?? ""}${group[3] ?? ""}`;
@@ -548,6 +550,19 @@ function stateOf(selector: string): {
     when.push("dark");
     return "";
   });
+  own = own.replaceAll(/:not\(:disabled\)|:enabled\b/g, () => {
+    when.push("enabled");
+    return "";
+  });
+  const negated = /:not\(:(hover|active)\)/.exec(own)?.[1];
+  if (negated != null)
+    return {
+      when,
+      problems: [
+        `:not(:${negated}) has no native equivalent, because the hovered and pressed states only add to an element`,
+      ],
+      ignored: false,
+    };
   if (target == null && /:hover\b/.test(own)) target = "hovered";
   else if (target == null && /:active\b/.test(own)) target = "pressed";
   if (/:disabled\b/.test(own)) when.push("disabled");

@@ -145,6 +145,7 @@ const NAMED: Record<string, (state: State) => boolean> = {
   rtl: (state) => state.rtl,
   ltr: (state) => !state.rtl,
   disabled: (state) => state.disabled,
+  enabled: (state) => !state.disabled,
   native: () => true,
   web: () => false,
   "contrast:more": (state) => state.increaseContrast,

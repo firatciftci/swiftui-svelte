@@ -762,6 +762,85 @@ describe("tailwind text and sizing utilities", () => {
   }, 60_000);
 });
 
+describe("tailwind negated state variants", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-negated-"));
+  writeFileSync(path.join(dir, "app.css"), '@import "tailwindcss";\n');
+  writeFileSync(
+    path.join(dir, "Negated.svelte"),
+    '<btn class="not-disabled:p-1 enabled:p-2 not-hover:p-3 not-active:p-4 supports-grid:m-1 not-supports-grid:m-2 2xl:m-3 group-hover/item:m-4">x</btn>\n',
+  );
+
+  it("applies enabled states and drops the negated hover and press states", async () => {
+    const { table, warnings } = await buildClassTable({
+      root: process.cwd(),
+      css: path.join(dir, "app.css"),
+      sources: [dir],
+      fonts: {},
+    });
+    expect(table.tokens["not-disabled:p-1"]?.[0]?.when).toEqual(["enabled"]);
+    expect(table.tokens["enabled:p-2"]?.[0]?.when).toEqual(["enabled"]);
+    expect(table.tokens["supports-grid:m-1"]?.[0]?.when).toBeUndefined();
+    expect(table.tokens["not-supports-grid:m-2"]?.[0]?.when).toEqual(["web"]);
+    expect(table.tokens["2xl:m-3"]?.[0]?.when).toEqual([">=1536"]);
+    expect(table.tokens["group-hover/item:m-4"]?.[0]?.attrs).toEqual({
+      hovered: { margin: { top: 16, leading: 16, bottom: 16, trailing: 16 } },
+    });
+    expect(table.tokens["not-hover:p-3"]).toBeUndefined();
+    expect(table.tokens["not-active:p-4"]).toBeUndefined();
+    expect([
+      ...new Set(warnings.map((warning) => /"([^"]+)"/.exec(warning)?.[1])),
+    ]).toEqual(["not-hover:p-3", "not-active:p-4"]);
+    const enabled = { ...base, disabled: false };
+    const disabled = { ...base, disabled: true };
+    expect(
+      resolveClasses(table, "btn", "not-disabled:p-1", enabled).attrs,
+    ).toEqual({ padding: { top: 4, leading: 4, bottom: 4, trailing: 4 } });
+    expect(
+      resolveClasses(table, "btn", "not-disabled:p-1", disabled).attrs,
+    ).toEqual({});
+  }, 60_000);
+});
+
+describe("tailwind class order", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-order-"));
+  writeFileSync(path.join(dir, "app.css"), '@import "tailwindcss";\n');
+  writeFileSync(
+    path.join(dir, "Order.svelte"),
+    '<vstack class="p-2 p-4 px-1 mt-2 m-4">x</vstack>\n',
+  );
+
+  it("resolves conflicts by the stylesheet, not by the order in the class string", async () => {
+    const { table } = await buildClassTable({
+      root: process.cwd(),
+      css: path.join(dir, "app.css"),
+      sources: [dir],
+      fonts: {},
+    });
+    const resolve = (classes: string) =>
+      resolveClasses(table, "vstack", classes, base).attrs;
+    for (const [first, second] of [
+      ["p-2", "p-4"],
+      ["px-1", "p-4"],
+      ["mt-2", "m-4"],
+    ] as const)
+      expect(resolve(`${first} ${second}`)).toEqual(
+        resolve(`${second} ${first}`),
+      );
+    expect(resolve("p-4 p-2").padding).toEqual({
+      top: 16,
+      leading: 16,
+      bottom: 16,
+      trailing: 16,
+    });
+    expect(resolve("p-4 px-1").padding).toEqual({
+      top: 16,
+      leading: 4,
+      bottom: 16,
+      trailing: 4,
+    });
+  }, 60_000);
+});
+
 describe("tailwind selector variants", () => {
   const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-selectors-"));
   const unsupported = [
