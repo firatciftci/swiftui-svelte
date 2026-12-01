@@ -61,7 +61,25 @@ targets:
         CODE_SIGN_STYLE: Automatic
     scheme:
       testTargets:
+        - SvelteHostTests
         - SvelteHostUITests
+  SvelteHostTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: SvelteHostTests
+    dependencies:
+      - target: SvelteHost
+      - package: SvelteNative
+        link: false
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.SvelteHostTests
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/SvelteHost.app/SvelteHost
+        BUNDLE_LOADER: $(TEST_HOST)
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
   SvelteHostUITests:
     type: bundle.ui-testing
     platform: iOS

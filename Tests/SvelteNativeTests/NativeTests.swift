@@ -1,4 +1,5 @@
 import Foundation
+import Security
 import Synchronization
 import Testing
 
@@ -133,6 +134,23 @@ struct NativeTests {
         #expect(runtime.store.node(2)?.attributes["geometry.moved"] == .string(#"{"x":1,"y":2}"#))
         #expect(runtime.store.node(2)?.attributes["geometry.reset"] == nil)
     }
+
+    #if os(macOS)
+        @Test func refusesKeychainValuesThatArentUTF8Text() async throws {
+            let key = "test-\(UUID().uuidString)"
+            defer { Task { try? await Keychain.delete(key) } }
+            var item = Keychain.query(key)
+            item[kSecValueData as String] = Data([0xff, 0xfe, 0x00])
+            #expect(SecItemAdd(item as CFDictionary, nil) == errSecSuccess)
+            await #expect(throws: NativeModuleError(code: "keychain", message: "The value stored for \(key) isn't UTF-8 text.")) {
+                try await Keychain.read(key)
+            }
+            try await Keychain.write("token", for: key)
+            #expect(try await Keychain.read(key) == "token")
+            try await Keychain.delete(key)
+            #expect(try await Keychain.read(key) == nil)
+        }
+    #endif
 
     @Test func keepsFilesInsideTheAppContainer() throws {
         #expect(throws: NativeModuleError.self) { try AppFiles.url(for: "../secrets") }

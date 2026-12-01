@@ -332,7 +332,15 @@ describe("@sveltenative/swiftui/native", () => {
     expect(last()).toMatchObject({
       module: "secureStorage",
       method: "set",
-      args: ["token", "abc"],
+      args: ["token", "abc", "standard"],
+    });
+    void secureStorage.set("token", "abc", { access: "biometry" });
+    expect(last()).toMatchObject({ args: ["token", "abc", "biometry"] });
+    void secureStorage.get("token");
+    expect(last()).toMatchObject({ method: "get", args: ["token", null] });
+    void secureStorage.get("token", { prompt: "Sign in to your account" });
+    expect(last()).toMatchObject({
+      args: ["token", "Sign in to your account"],
     });
     void files.list();
     expect(last()).toMatchObject({ module: "files", args: [""] });

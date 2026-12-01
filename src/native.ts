@@ -462,11 +462,29 @@ export const links = {
 };
 
 export const secureStorage = {
-  async get(key: string): Promise<string | null> {
-    return typed<string | null>("secureStorage", "get", key);
+  async get(
+    key: string,
+    options: { prompt?: string } = {},
+  ): Promise<string | null> {
+    return typed<string | null>(
+      "secureStorage",
+      "get",
+      key,
+      options.prompt ?? null,
+    );
   },
-  async set(key: string, value: string): Promise<void> {
-    await typed<void>("secureStorage", "set", key, value);
+  async set(
+    key: string,
+    value: string,
+    options: { access?: "standard" | "biometry" } = {},
+  ): Promise<void> {
+    await typed<void>(
+      "secureStorage",
+      "set",
+      key,
+      value,
+      options.access ?? "standard",
+    );
   },
   async delete(key: string): Promise<void> {
     await typed<void>("secureStorage", "delete", key);

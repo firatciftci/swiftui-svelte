@@ -1,4 +1,5 @@
 import Foundation
+import LocalAuthentication
 import Security
 
 #if canImport(UIKit)
@@ -177,8 +178,12 @@ enum BuiltInModules {
 
     static var secureStorage: NativeModule {
         NativeModule("secureStorage") {
-            Function("get") { (key: String) async throws -> String? in try await Keychain.read(key) }
-            Function("set") { (key: String, value: String) async throws in try await Keychain.write(value, for: key) }
+            Function("get") { (key: String, prompt: String?) async throws -> String? in
+                try await Keychain.read(key, prompt: prompt)
+            }
+            Function("set") { (key: String, value: String, access: Keychain.Access?) async throws in
+                try await Keychain.write(value, for: key, access: access ?? .standard)
+            }
             Function("delete") { (key: String) async throws in try await Keychain.delete(key) }
         }
     }
@@ -251,32 +256,61 @@ nonisolated enum Keychain {
         (Bundle.main.bundleIdentifier ?? "dev.sveltenative") + ".secureStorage"
     }
 
-    private static func query(_ key: String) -> [String: Any] {
+    static func query(_ key: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: key]
     }
 
-    @concurrent static func read(_ key: String) async throws -> String? {
+    enum Access: String, Codable, Sendable {
+        case standard
+        case biometry
+    }
+
+    private static let biometryMarker = Data("biometry".utf8)
+
+    @concurrent static func read(_ key: String, prompt: String? = nil, context: LAContext = LAContext()) async throws -> String? {
+        var lookup = query(key)
+        lookup[kSecReturnAttributes as String] = true
+        var found: CFTypeRef?
+        let status = SecItemCopyMatching(lookup as CFDictionary, &found)
+        if status == errSecItemNotFound { return nil }
+        try check(status)
         var query = query(key)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
+        if (found as? [String: Any])?[kSecAttrGeneric as String] as? Data == biometryMarker {
+            try await authenticate(context, reason: prompt ?? "Confirm it's you to unlock your saved information.")
+            query[kSecUseAuthenticationContext as String] = context
+        }
         var item: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &item)
-        if status == errSecItemNotFound { return nil }
-        try check(status)
-        return (item as? Data).flatMap { String(bytes: $0, encoding: .utf8) }
+        let read = SecItemCopyMatching(query as CFDictionary, &item)
+        if read == errSecItemNotFound { return nil }
+        try check(read)
+        guard let data = item as? Data, let value = String(bytes: data, encoding: .utf8) else {
+            throw NativeModuleError(code: "keychain", message: "The value stored for \(key) isn't UTF-8 text.")
+        }
+        return value
     }
 
-    @concurrent static func write(_ value: String, for key: String) async throws {
-        let data = Data(value.utf8)
-        let status = SecItemUpdate(query(key) as CFDictionary, [kSecValueData as String: data] as CFDictionary)
-        if status == errSecItemNotFound {
-            var item = query(key)
-            item[kSecValueData as String] = data
-            item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-            try check(SecItemAdd(item as CFDictionary, nil))
-        } else {
-            try check(status)
+    @concurrent static func write(_ value: String, for key: String, access: Access = .standard) async throws {
+        try await delete(key)
+        var item = query(key)
+        item[kSecValueData as String] = Data(value.utf8)
+        switch access {
+        case .standard:
+            item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        case .biometry:
+            var error: Unmanaged<CFError>?
+            guard
+                let control = SecAccessControlCreateWithFlags(
+                    nil, kSecAttrAccessibleWhenUnlockedThisDeviceOnly, .biometryCurrentSet, &error)
+            else {
+                let reason = error?.takeRetainedValue().localizedDescription ?? "unknown error"
+                throw NativeModuleError(code: "keychain", message: "The biometry access control couldn't be created: \(reason)")
+            }
+            item[kSecAttrAccessControl as String] = control
+            item[kSecAttrGeneric as String] = biometryMarker
         }
+        try check(SecItemAdd(item as CFDictionary, nil))
     }
 
     @concurrent static func delete(_ key: String) async throws {
@@ -284,8 +318,30 @@ nonisolated enum Keychain {
         if status != errSecItemNotFound { try check(status) }
     }
 
+    private static func authenticate(_ context: LAContext, reason: String) async throws {
+        context.localizedFallbackTitle = ""
+        do {
+            _ = try await context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason)
+        } catch let error as LAError {
+            switch error.code {
+            case .userCancel, .appCancel, .systemCancel:
+                throw NativeModuleError(code: "canceled", message: "The user canceled the authentication.")
+            case .biometryNotAvailable, .biometryNotEnrolled, .biometryLockout:
+                throw NativeModuleError(code: "biometryUnavailable", message: error.localizedDescription)
+            default:
+                throw NativeModuleError(code: "authenticationFailed", message: error.localizedDescription)
+            }
+        }
+    }
+
     private static func check(_ status: OSStatus) throws {
         guard status != errSecSuccess else { return }
+        if status == errSecUserCanceled {
+            throw NativeModuleError(code: "canceled", message: "The user canceled the authentication.")
+        }
+        if status == errSecAuthFailed {
+            throw NativeModuleError(code: "authenticationFailed", message: "The authentication failed.")
+        }
         let message = (SecCopyErrorMessageString(status, nil) as String?) ?? "Keychain error \(status)"
         throw NativeModuleError(code: "keychain", message: message)
     }

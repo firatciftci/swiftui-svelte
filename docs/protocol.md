@@ -419,8 +419,8 @@ The host must provide these modules and methods. Argument order matches the bund
 | `share`         | `share`        | `{ "text"?, "url"?, "subject"? }`                                                         | boolean (`completed`) |
 | `links`         | `open`         | URL string                                                                                | boolean               |
 | `links`         | `canOpen`      | URL string                                                                                | boolean               |
-| `secureStorage` | `get`          | key                                                                                       | string or `null`      |
-| `secureStorage` | `set`          | key, value                                                                                | `null`                |
+| `secureStorage` | `get`          | key, prompt or `null`                                                                     | string or `null`      |
+| `secureStorage` | `set`          | key, value, `"standard"` or `"biometry"`                                                  | `null`                |
 | `secureStorage` | `delete`       | key                                                                                       | `null`                |
 | `files`         | `readText`     | path                                                                                      | string or `null`      |
 | `files`         | `writeText`    | path, text                                                                                | `null`                |
