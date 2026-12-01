@@ -190,8 +190,9 @@ export default antfu({
     rules: { "unicorn/consistent-boolean-name": "off" },
   },
   {
-    files: ["test/web/indexeddb.ts"],
+    files: ["test/web/indexeddb.ts", "test/web/filereader.ts"],
     rules: {
+      "unicorn/prefer-blob-reading-methods": "off",
       "no-sparse-arrays": "off",
       "unicorn/prefer-add-event-listener": "off",
     },

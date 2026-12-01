@@ -8,6 +8,7 @@ import {
   rejects,
   throws,
 } from "./assert.ts";
+import { fileReaderCases } from "./filereader.ts";
 import { indexedDBCases } from "./indexeddb.ts";
 import { subtleCases } from "./subtle.ts";
 import encodingData from "./wpt/encodings.json" with { type: "json" };
@@ -57,6 +58,8 @@ export type Web = {
     | "clearMeasures"
   >;
   navigator: Pick<Navigator, "language" | "languages">;
+  FileReader?: typeof FileReader;
+  ProgressEvent?: typeof ProgressEvent;
   indexedDB?: IDBFactory;
   IDBKeyRange?: typeof IDBKeyRange;
   host?: {
@@ -2288,9 +2291,9 @@ hostTest(
 );
 
 cases.push(...subtleCases);
-for (const indexedDBCase of indexedDBCases) {
-  hostCases.add(indexedDBCase.name);
-  cases.push(indexedDBCase);
+for (const hostCase of [...fileReaderCases, ...indexedDBCases]) {
+  hostCases.add(hostCase.name);
+  cases.push(hostCase);
 }
 
 export async function runCases(

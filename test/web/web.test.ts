@@ -45,6 +45,10 @@ import {
   RequestShim,
   ResponseShim,
 } from "@sveltenative/swiftui/web/fetch";
+import {
+  FileReaderShim,
+  ProgressEventShim,
+} from "@sveltenative/swiftui/web/filereader";
 import { createIndexedDB } from "@sveltenative/swiftui/web/indexeddb";
 import { createPerformance } from "@sveltenative/swiftui/web/performance";
 import { createStorage } from "@sveltenative/swiftui/web/storage";
@@ -421,6 +425,8 @@ const shimValues: unknown = {
   }),
   performance: createPerformance(() => performance.now()),
   navigator: createNavigator(),
+  FileReader: FileReaderShim,
+  ProgressEvent: ProgressEventShim,
   indexedDB: indexedDBGlobals.indexedDB,
   IDBKeyRange: indexedDBGlobals.IDBKeyRange,
   host: {

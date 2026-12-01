@@ -40,6 +40,8 @@ const web: Web = {
   crypto,
   performance,
   navigator,
+  FileReader,
+  ProgressEvent,
   indexedDB,
   IDBKeyRange,
   host: {

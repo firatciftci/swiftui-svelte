@@ -28,6 +28,8 @@ struct NativeTests {
         globalThis.cancel = (id) => __nativeCancel(id);
         globalThis.release = (id) => __nativeRelease(id);
         globalThis.callNative = (id, module, method, json) => __nativeCall(id, module, method, json, []);
+        globalThis.callNativeWithBytes = (id, module, method, json, bytes) =>
+            __nativeCall(id, module, method, json, [new Uint8Array(bytes)]);
 
         """
 
@@ -157,6 +159,21 @@ struct NativeTests {
         _ = try await run("delete", #"["\#(folder)/a b.txt"]"#)
         #expect(try await run("readText", #"["\#(folder)/a b.txt"]"#) == "null")
         try FileManager.default.removeItem(at: try AppFiles.url(for: folder))
+    }
+
+    @Test func roundTripsEveryByteValueThroughFiles() async throws {
+        let runtime = try runtime(mount, modules: [])
+        let folder = "tests \(UUID().uuidString)"
+        defer { try? FileManager.default.removeItem(at: AppFiles.url(for: folder)) }
+        let bytes = (0...255).map { JSONValue(Double($0)) } + [0, 255, 0].map { JSONValue(Double($0)) }
+        let path = "\(folder)/bytes.bin"
+        runtime.call(
+            "callNativeWithBytes", [1, "files", "write", .string(#"["\#(path)", {"$bytes": 0}]"#), .array(bytes)])
+        #expect(try await reply(runtime, 1)?["error"] == .null)
+        runtime.call("callNative", [2, "files", "read", .string(#"["\#(path)"]"#)])
+        let read = try await reply(runtime, 2)
+        #expect(read?["bytes"] == .array([.array(bytes)]))
+        #expect(try Data(contentsOf: AppFiles.url(for: path)) == Data((0...255).map(UInt8.init) + [0, 255, 0]))
     }
 
     @Test func registersTheBuiltInModules() {

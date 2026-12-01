@@ -39,6 +39,7 @@ import {
   RequestShim,
   ResponseShim,
 } from "./fetch.ts";
+import { FileReaderShim, ProgressEventShim } from "./filereader.ts";
 import { createIndexedDB } from "./indexeddb.ts";
 import { createPerformance } from "./performance.ts";
 import { createStorage } from "./storage.ts";
@@ -119,6 +120,8 @@ export function installWebAPIs(): void {
   define("URLSearchParams", () => URLSearchParamsShim);
   define("Blob", () => BlobShim);
   define("File", () => FileShim);
+  define("FileReader", () => FileReaderShim);
+  define("ProgressEvent", () => ProgressEventShim);
   define("FormData", () => FormDataShim);
   define("Headers", () => HeadersShim);
   define("Request", () => RequestShim);
