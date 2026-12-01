@@ -158,6 +158,7 @@
     "wpt": "node scripts/wpt.ts && oxfmt test/web/wpt.json",
     "encodings": "node scripts/encodings.ts && oxfmt test/web/encodings.json && xcrun swift-format format --in-place Sources/SvelteNative/TextEncodingNames.swift",
     "template": "xcodegen generate --spec template/ios/project.yml",
+    "differential": "vitest run --config vitest.differential.config.ts",
     "docs": "node scripts/docs.ts && oxfmt docs/reference.md",
     "ecosystem": "node scripts/ecosystem.ts"
   },
@@ -232,6 +233,7 @@
     "mdsvex": "^1.1.0",
     "oxfmt": "0.79.0",
     "phosphor-svelte": "^3.1.1",
+    "playwright": "1.65.1",
     "postcss": "8.5.33",
     "postcss-nesting": "14.0.3",
     "prettier": "3.10.1",

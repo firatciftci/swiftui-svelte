@@ -150,6 +150,7 @@ export default antfu({
       "test/utility-table.test.ts",
       "test/vite.test.ts",
       "test/sv-addon.test.ts",
+      "test/differential/browser.spec.ts",
       "test/tokens.test.ts",
       "test/tooling.test.ts",
       "packages/sv/src/index.ts",
