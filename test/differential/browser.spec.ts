@@ -240,14 +240,6 @@ const KNOWN: Partial<
       "flex-direction: the browser has row, and the native table sets nothing",
     ],
   },
-  "rounded-full": {
-    reason:
-      "The table's Infinity radius becomes null in JSON, so Swift draws square corners.",
-    differences: ["top-left", "top-right", "bottom-right", "bottom-left"].map(
-      (corner) =>
-        `border-${corner}-radius: the browser has 3.35544e+07px, and the native table sets nothing`,
-    ),
-  },
   hidden: {
     reason:
       "The hidden attribute keeps the element's space, and display: none removes it.",

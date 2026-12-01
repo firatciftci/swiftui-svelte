@@ -209,6 +209,12 @@ const rows: Array<Row> = [
     attrs: {},
     warns: ["not-hover:p-2", "not-active:p-3"],
   },
+  {
+    finding: "M7.7",
+    tag: "vstack",
+    classes: "rounded-full",
+    attrs: { radius: 33_554_428 },
+  },
 ];
 
 function markup(row: Row): string {

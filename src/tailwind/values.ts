@@ -105,6 +105,8 @@ export function compact(text: string): string {
     .trim();
 }
 
+const LONGEST = 33_554_428;
+
 function round(value: number): number {
   return Number(value.toFixed(4));
 }
@@ -380,9 +382,10 @@ export function pixels(text: string, fontSize: Expression): Expression {
   const quantity = quantityOf(text, fontSize);
   if (quantity.unit !== "px" && quantity.unit !== "")
     throw new Unsupported(`"${text}" isn't a length`);
-  return typeof quantity.value === "number"
+  if (typeof quantity.value !== "number") return quantity.value;
+  return Number.isFinite(quantity.value)
     ? round(quantity.value)
-    : quantity.value;
+    : Math.sign(quantity.value) * LONGEST;
 }
 
 export function numberOf(text: string): number {
