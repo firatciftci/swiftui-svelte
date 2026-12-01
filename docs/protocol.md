@@ -344,6 +344,16 @@ If the bundle has no `onOpenURL` listener when the URL arrives, the bundle queue
 
 Once the bundle has loaded and the host has sent the URLs that arrived before it, the host sends `launch`, once for each load of the bundle. The router waits for `launch` to learn whether a link opened the app. If a URL came first, the router shows the root screen with the link on top, instead of restoring the screens it saved.
 
+### 5.2 Hardware keys
+
+The host sends presses on a hardware keyboard with:
+
+```text
+__svelteKey(json)
+```
+
+`json` is `{ "type", "key", "code", "shiftKey", "ctrlKey", "altKey", "metaKey" }`. `type` is `"keydown"` or `"keyup"`. `key` and `code` take the values of the web's `KeyboardEvent`: `code` names the physical key, such as `"KeyA"` or `"ArrowLeft"`, and `key` is the character or the name of the key, such as `"A"` while Shift is held. The bundle dispatches a `KeyboardEvent` on the global object, which is where `<svelte:window onkeydown>` listens. The host sends every press while the app is in the foreground, whichever element has focus.
+
 ## 6. Native modules and components
 
 ### 6.1 Calling a module method

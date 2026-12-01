@@ -1,4 +1,5 @@
 import Foundation
+import GameController
 import Network
 import Observation
 import QuartzCore
@@ -46,6 +47,7 @@ public final class SvelteRuntime {
     @ObservationIgnored let frames = FrameMonitor()
     @ObservationIgnored private var pathMonitor: NWPathMonitor?
     @ObservationIgnored private var memoryObserver: (any NSObjectProtocol)?
+    @ObservationIgnored private var hardwareKeys: HardwareKeys?
     @ObservationIgnored private var pendingURLs: Array<URL> = []
     @ObservationIgnored private var measureRequests: [Int: Array<Int>] = [:]
     @ObservationIgnored private var emptyFrames: [Int: Int] = [:]
@@ -133,6 +135,8 @@ public final class SvelteRuntime {
         pathMonitor = nil
         if let memoryObserver { NotificationCenter.default.removeObserver(memoryObserver) }
         memoryObserver = nil
+        hardwareKeys?.stop()
+        hardwareKeys = nil
         frames.stop()
         isFrameRequested = false
         for continuation in settlements.values { continuation.resume() }
@@ -155,6 +159,9 @@ public final class SvelteRuntime {
         }
         monitor.start(queue: .main)
         pathMonitor = monitor
+        hardwareKeys = HardwareKeys { [weak self] code, isPressed, modifiers in
+            self?.receiveKey(code, isPressed: isPressed, modifiers: modifiers)
+        }
         #if canImport(UIKit) && !os(watchOS)
             memoryObserver = NotificationCenter.default.addObserver(
                 forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
@@ -415,14 +422,6 @@ public final class SvelteRuntime {
         return true
     }
 
-    func receiveMemoryWarning() {
-        ImagePipeline.memory.removeAll()
-        guard isStarted else { return }
-        call("__svelteAppEvent", ["memorywarning", .null], waits: false)
-        let engine = engine
-        engine.async { $0.collectGarbage() }
-    }
-
     #if DEBUG
         static var launchRoute: URL? {
             guard let index = CommandLine.arguments.firstIndex(of: "-route"), CommandLine.arguments.indices.contains(index + 1) else {
@@ -438,6 +437,20 @@ public final class SvelteRuntime {
 }
 
 extension SvelteRuntime {
+    func receiveMemoryWarning() {
+        ImagePipeline.memory.removeAll()
+        guard isStarted else { return }
+        call("__svelteAppEvent", ["memorywarning", .null], waits: false)
+        let engine = engine
+        engine.async { $0.collectGarbage() }
+    }
+
+    func receiveKey(_ code: GCKeyCode, isPressed: Bool, modifiers: HardwareKeys.Modifiers) {
+        guard isStarted else { return }
+        let payload = HardwareKeys.payload(code, isPressed: isPressed, modifiers: modifiers)
+        call("__svelteKey", [.string(Self.json(payload))], waits: false)
+    }
+
     func dispatch(_ id: Int, _ type: String, _ payload: JSONValue = .null, waits: Bool = false) {
         dispatch(id, type, argument: .json(payload), waits: waits)
     }
