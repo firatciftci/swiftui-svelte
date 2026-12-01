@@ -364,13 +364,19 @@ function stylesheetLoader(
 
 function stylesheetPath(requireFrom: NodeJS.Require, id: string): string {
   if (id === "tailwindcss") return requireFrom.resolve("tailwindcss/index.css");
+  let found: string;
   try {
-    const found = requireFrom.resolve(id);
-    if (found.endsWith(".css")) return found;
-  } catch {
-    return requireFrom.resolve(`${id}/index.css`);
+    found = requireFrom.resolve(id);
+  } catch (error) {
+    try {
+      return requireFrom.resolve(`${id}/index.css`);
+    } catch {
+      throw error;
+    }
   }
-  return requireFrom.resolve(`${id}/index.css`);
+  return found.endsWith(".css")
+    ? found
+    : requireFrom.resolve(`${id}/index.css`);
 }
 
 function environmentOf(content: string): { when: string } | null {
