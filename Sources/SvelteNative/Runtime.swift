@@ -54,7 +54,7 @@ public final class SvelteRuntime {
     @ObservationIgnored private(set) var unknownMethods: Set<String> = []
     @ObservationIgnored private var requestSerial = 0
     @ObservationIgnored private var settlements: [Int: CheckedContinuation<Void, Never>] = [:]
-    @ObservationIgnored private var environment = HostEnvironment.current
+    @ObservationIgnored private(set) var environment = HostEnvironment.current
     @ObservationIgnored private let source: URL
     @ObservationIgnored private let devServer: URL?
     @ObservationIgnored private(set) var modules: [String: NativeModule] = [:]

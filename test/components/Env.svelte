@@ -25,6 +25,11 @@
       ? "none"
       : `${env.hinge.status} ${env.hinge.angle}`}</txt
   >
+  <txt testid="custom"
+    >{env.custom.theme == null
+      ? "none"
+      : `${env.custom.theme.accent} ${env.custom.region}`}</txt
+  >
   {#if env.horizontalSizeClass === "regular"}
     <txt testid="wide">wide</txt>
   {/if}

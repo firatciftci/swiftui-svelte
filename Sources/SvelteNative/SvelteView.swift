@@ -154,6 +154,7 @@ private struct MountedView: View {
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.svelteCustomEnvironment) private var custom
     @Namespace private var transitions
     #if os(iOS) || os(visionOS)
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -330,6 +331,7 @@ private struct MountedView: View {
         snapshot.viewportHeight = viewportSize.height
         snapshot.pixelRatio = displayScale
         snapshot.fontScale = EnvironmentSnapshot.currentFontScale
+        snapshot.custom = custom
         snapshot.accessibility = AccessibilitySettings(
             voiceOver: voiceOver,
             switchControl: switchControl,

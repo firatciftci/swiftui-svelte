@@ -3,6 +3,9 @@ import { platformObject } from "./platform.ts";
 
 type SizeClass = "compact" | "regular";
 
+/** The types of the values that the app sends from Swift with `svelteEnvironment(_:as:)`. Augment it with a property for each name, and `env.custom` reads them with those types. */
+export interface CustomEnvironment extends Record<string, unknown> {}
+
 /** An area of the screen that the device reserves: the fold of an iPhone Duo (`division`), or a camera, the Dynamic Island, or window controls that cover content (`occlusion`). */
 export type ReservedRegion = Readonly<{
   /** `division` where the screen folds, or `occlusion` where hardware or system controls cover content. */
@@ -93,6 +96,8 @@ export type HostEnvironment = {
   idiom: string;
   onLine: boolean;
   userAgent: string;
+  /** The values that the app sends from Swift with `svelteEnvironment(_:as:)`, by name. Declare their types in `CustomEnvironment`. */
+  custom: Partial<CustomEnvironment>;
 };
 
 export const environment: HostEnvironment = {
@@ -128,6 +133,7 @@ export const environment: HostEnvironment = {
   idiom: "phone",
   onLine: true,
   userAgent: "sveltenative",
+  custom: {},
 };
 
 const observers = new Set<(previous: HostEnvironment) => void>();

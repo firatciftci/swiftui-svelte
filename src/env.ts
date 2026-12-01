@@ -25,6 +25,7 @@ function read<K extends Key>(key: K): HostEnvironment[K] {
 }
 
 export type {
+  CustomEnvironment,
   HostEnvironment as Environment,
   Hinge,
   ReservedRegion,
@@ -126,5 +127,8 @@ export const env: Readonly<HostEnvironment> = {
   },
   get userAgent() {
     return read("userAgent");
+  },
+  get custom() {
+    return read("custom");
   },
 };

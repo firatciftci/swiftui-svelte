@@ -41,10 +41,35 @@
 | `platform`                                                                                            | `"ios"`, `"macos"`, or `"visionos"`                                                                                                                                                                                                                                                                                                                                                             |
 | `idiom`                                                                                               | The kind of device: `"phone"`, `"pad"`, `"tv"`, `"mac"`, or `"vision"`                                                                                                                                                                                                                                                                                                                          |
 | `userAgent`                                                                                           | A string such as `"sveltenative (iOS 26.1.0)"`. It isn't a browser user agent, so don't parse it for features                                                                                                                                                                                                                                                                                   |
+| `custom`                                                                                              | The app's own values from `svelteEnvironment(_:as:)`, by name. See [Your own environment values](#your-own-environment-values)                                                                                                                                                                                                                                                                  |
 
 `liquidGlass`, `buttonShapes`, `dynamicTypeSize`, `horizontalSizeClass`, `verticalSizeClass`, `scenePhase`, and `idiom` use iOS names and values. For layout that doesn't depend on them, use `fontScale` for the text size, and `viewportWidth` and `viewportHeight` for the space you have.
 
 Each property is tracked separately, so an effect that reads `colorScheme` doesn't run again when the keyboard opens. Outside components, `env` returns the current value without subscribing. `SvelteView` reads these values from its own SwiftUI environment, so `.environment(\.locale, …)` and similar overrides on the view reach JavaScript too.
+
+### Your own environment values
+
+To send one of your own SwiftUI environment values to the Svelte app, add `svelteEnvironment(_:as:)` to the `SvelteView`, or to any view above it, with the key path and a name. The value must be `Encodable`. It arrives as JSON in `env.custom` under that name, and `env.custom` updates whenever the value changes:
+
+```swift
+extension EnvironmentValues {
+    @Entry var accountTier = "free"
+}
+
+SvelteView(source: .bundle(bundleURL))
+    .svelteEnvironment(\.accountTier, as: "tier")
+    .environment(\.accountTier, account.tier)
+```
+
+`svelteEnvironment` reads the value where it sits, so put it inside the `.environment` call that sets the value, as above. `env.custom` values are `unknown` until you declare their types in `CustomEnvironment`:
+
+```ts
+declare module "@sveltenative/swiftui/env" {
+  interface CustomEnvironment {
+    tier: "free" | "pro";
+  }
+}
+```
 
 ## App lifecycle
 

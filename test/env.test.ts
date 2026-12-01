@@ -119,6 +119,15 @@ describe("@sveltenative/swiftui/env", () => {
     expect(text("hinge")).toBe("fullyOpen 180");
   });
 
+  it("reports the app's own environment values from Swift", async () => {
+    expect(text("custom")).toBe("none");
+    await host({ custom: { theme: { accent: "red" }, region: "eu" } });
+    expect(text("custom")).toBe("red eu");
+    await host({ custom: { theme: { accent: "green" }, region: "eu" } });
+    expect(text("custom")).toBe("green eu");
+    expect(env.custom).toEqual({ theme: { accent: "green" }, region: "eu" });
+  });
+
   it("reads the current value outside components", async () => {
     await host({ locale: "ar-EG", layoutDirection: "rightToLeft" });
     expect(env.locale).toBe("ar-EG");

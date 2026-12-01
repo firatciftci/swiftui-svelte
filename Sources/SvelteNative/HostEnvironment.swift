@@ -89,6 +89,7 @@ struct EnvironmentSnapshot: Equatable {
     var viewportHeight: CGFloat = 0
     var pixelRatio: CGFloat = 1
     var fontScale: CGFloat = 1
+    var custom: [String: JSONValue] = [:]
 
     static var supportsLiquidGlass: Bool {
         guard Bundle.main.object(forInfoDictionaryKey: "UIDesignRequiresCompatibility") as? Bool != true else { return false }
@@ -132,6 +133,7 @@ struct EnvironmentSnapshot: Equatable {
             "fontScale": JSONValue(fontScale),
             "platform": .string(Self.platformName),
             "idiom": .string(Self.idiomName),
+            "custom": .object(custom),
         ]
     }
 
