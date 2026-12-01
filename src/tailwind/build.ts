@@ -5,6 +5,7 @@ import path from "node:path";
 import postcss from "postcss";
 import { parse } from "svelte/compiler";
 import { compile } from "tailwindcss";
+import { parseSync } from "vite";
 import type {
   Attributes,
   ClassTable,
@@ -43,7 +44,8 @@ type Group = {
   problems: Set<string>;
 };
 
-const EXTENSIONS = new Set([".svelte", ".ts", ".js", ".tsx", ".jsx", ".html"]);
+const SCRIPTS = new Set([".ts", ".js", ".tsx", ".jsx"]);
+const EXTENSIONS = new Set([".svelte", ".html", ...SCRIPTS]);
 const STRING = /(["'`])((?:\\.|(?!\1)[^\\\n])*)\1/g;
 const STATIC_CLASS = /<([a-z][\w-]*)\b[^>]*?\sclass=(?:"([^"]*)"|'([^']*)')/g;
 const EXPRESSION_CLASS = /\bclass=\{([^{}]*)\}/g;
@@ -293,14 +295,37 @@ function svelteContextsOf(
   };
 }
 
+function scriptContextsOf(
+  file: string,
+  text: string,
+): { contexts: Array<Context>; words: Array<string> } | undefined {
+  const { program, errors } = parseSync(file, text);
+  if (errors.length > 0) return undefined;
+  const contexts: Array<Context> = [];
+  const words: Array<string> = [];
+  walk(program, (node) => {
+    const literal = literalOf(node);
+    if (literal != null) words.push(literal);
+    contexts.push(...helperContexts(node, file));
+  });
+  return {
+    contexts,
+    words: [...words, ...contexts.map((context) => context.text)]
+      .flatMap((value) => value.split(/\s+/))
+      .filter((word) => word !== ""),
+  };
+}
+
 function contextsOf(
   file: string,
   text: string,
 ): { contexts: Array<Context>; words: Array<string> } {
-  if (file.endsWith(".svelte")) {
-    const parsed = svelteContextsOf(file, text);
-    if (parsed != null) return parsed;
-  }
+  const parsed = file.endsWith(".svelte")
+    ? svelteContextsOf(file, text)
+    : SCRIPTS.has(path.extname(file))
+      ? scriptContextsOf(file, text)
+      : undefined;
+  if (parsed != null) return parsed;
   const contexts: Array<Context> = Array.from(
     text.matchAll(STATIC_CLASS),
     (match) => ({ tag: match[1], text: match[2] ?? match[3] ?? "", file }),

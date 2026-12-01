@@ -86,7 +86,7 @@ const BLEND_MODES = new Set([
   "plus-darker",
 ]);
 
-const IGNORED = new Set([
+export const ignoredProperties = new Set([
   "accent-color",
   "animation-timing-function",
   "appearance",
@@ -915,7 +915,7 @@ function mapDeclaration(
   if (property.startsWith("--"))
     return customProperty(property, value, context);
   if (
-    IGNORED.has(property) ||
+    ignoredProperties.has(property) ||
     property.startsWith("-webkit-") ||
     property.startsWith("-moz-")
   )

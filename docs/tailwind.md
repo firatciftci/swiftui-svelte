@@ -263,6 +263,8 @@ tailwind({
 
 Each entry is an exact class name, or a pattern with `*` standing for any run of characters. An ignored class does nothing at runtime, and it isn't reported as unknown.
 
+These CSS properties have no native equivalent, and the build accepts them, so class strings shared with a web build raise no warning: `accent-color`, `animation-timing-function`, `appearance`, `box-sizing`, `caret-color`, `color-scheme`, `contain`, `content-visibility`, `cursor`, `font-feature-settings`, `font-smoothing`, `font-variation-settings`, `forced-color-adjust`, `hyphens`, `isolation`, `outline`, `outline-color`, `outline-offset`, `outline-style`, `outline-width`, `overflow-wrap`, `overscroll-behavior`, `resize`, `scroll-behavior`, `scrollbar-width`, `tab-size`, `text-rendering`, `text-size-adjust`, `touch-action`, `transform-origin`, `transition-behavior`, `transition-property`, `will-change`, and `word-break`. Properties with a `-webkit-` or `-moz-` prefix are accepted the same way.
+
 ## Units and colors
 
 `rem` and `em` both equal 16 points. Colors can be hex, `rgb`, `oklch`, `oklab`, or `color-mix` values, so Tailwind's default palette works as written.

@@ -28,6 +28,7 @@ import {
   classKey,
   resolveClasses,
 } from "../src/tailwind/runtime.ts";
+import { ignoredProperties } from "../src/tailwind/utilities.ts";
 import { parseColor } from "../src/tailwind/values.ts";
 import { tailwind } from "../src/tailwind/vite.ts";
 
@@ -590,6 +591,65 @@ describe("tailwind class scanning", () => {
     expect(table.statics[classKey("vstack", "p-4 bg-white")]).toBeDefined();
     expect(warnings).toEqual([]);
   }, 60_000);
+});
+
+describe("tailwind class scanning in scripts", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-script-scan-"));
+  writeFileSync(path.join(dir, "app.css"), '@import "tailwindcss";\n');
+  writeFileSync(
+    path.join(dir, "variants.ts"),
+    [
+      'import { cn } from "./cn.ts";',
+      "export const button = (variant: string, size: string) =>",
+      "  cn(",
+      '    "px-4",',
+      '    variant === "x" && "bg-red-500",',
+      '    size === "lg" ? "text-lg" : "text-sm",',
+      '    { "font-bold": variant !== "plain" },',
+      '    "bg-blu-500",',
+      "  );",
+      "",
+    ].join("\n"),
+  );
+
+  it("warns only about class names in helper calls", async () => {
+    const { table, warnings } = await buildClassTable({
+      root: process.cwd(),
+      css: path.join(dir, "app.css"),
+      sources: [dir],
+      fonts: {},
+    });
+    for (const token of [
+      "px-4",
+      "bg-red-500",
+      "text-lg",
+      "text-sm",
+      "font-bold",
+    ])
+      expect(table.tokens[token], token).toBeDefined();
+    expect(warnings).toEqual([
+      `"bg-blu-500" in ${path.relative(process.cwd(), path.join(dir, "variants.ts"))} isn't a Tailwind utility.`,
+    ]);
+  }, 60_000);
+});
+
+describe("tailwind accepted no-ops", () => {
+  it("lists every CSS property it accepts without an effect in the docs", () => {
+    const docs = readFileSync(
+      path.resolve(import.meta.dirname, "../docs/tailwind.md"),
+      "utf8",
+    );
+    const line = docs
+      .split("\n")
+      .find((text) => text.startsWith("These CSS properties have no native"));
+    const listed = Array.from(
+      line?.matchAll(/`([a-z][a-z-]*)`/g) ?? [],
+      (match) => match[1],
+    );
+    expect(listed).toEqual(
+      [...ignoredProperties].toSorted((a, b) => a.localeCompare(b)),
+    );
+  });
 });
 
 describe("tailwind selector variants", () => {
