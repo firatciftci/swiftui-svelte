@@ -6,6 +6,7 @@ import { byTestId, dispatch, mountComponent, settle } from "./bridge.ts";
 import Action from "./components/features/Action.svelte";
 import Awaiting from "./components/features/Awaiting.svelte";
 import Boundary from "./components/features/Boundary.svelte";
+import BoundNodes from "./components/features/BoundNodes.svelte";
 import Dynamic from "./components/features/Dynamic.svelte";
 import Motion from "./components/features/Motion.svelte";
 import Runes from "./components/features/Runes.svelte";
@@ -142,6 +143,8 @@ describe("features that need the DOM", () => {
     expect(rejects("<svelte:body onclick={() => {}} />")).toContain(
       "<svelte:body> needs the DOM. Put ontap or another handler on an element instead.",
     );
+    expect(rejects("<svg bind:this={chart}></svg>")).toBe("");
+    expect(rejects("<p bind:this={paragraph}>Hi</p>")).toBe("");
     expect(rejects("<txt bind:this={label}>Hi</txt>")).toContain(
       'bind:this doesn\'t work on <txt>. Use ref() from "@sveltenative/swiftui" with {@attach} instead.',
     );
@@ -159,6 +162,20 @@ describe("features that work", () => {
   it("runs use: actions with the native element", async () => {
     await mount(Action);
     expect(text("action")).toBe("marked");
+  });
+
+  it("binds this to SVG and markup nodes, and clears it when they go away", async () => {
+    await mount(BoundNodes);
+    expect(text("bound")).toBe("svg p");
+    const first = byTestId("chart")?.id;
+    dispatch(byTestId("swap"), "click");
+    flushSync();
+    await settle();
+    expect(byTestId("chart")?.id).not.toBe(first);
+    expect(text("bound")).toBe("svg p");
+    unmount?.();
+    await mount(BoundNodes, { show: false });
+    expect(text("bound")).toBe("none none");
   });
 
   it("renders <svelte:element> as the native element it names", async () => {

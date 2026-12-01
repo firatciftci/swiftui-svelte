@@ -1,6 +1,6 @@
 import "./host.ts";
 import type { Component } from "svelte";
-import { flushSync, mount, unmount } from "svelte";
+import { flushSync, mount, unmount, untrack } from "svelte";
 import { SvelteMap } from "svelte/reactivity";
 import { createRenderer } from "svelte/renderer";
 import type { AnimationOptions } from "./elements.ts";
@@ -715,9 +715,18 @@ function unlisten(element: ElementNode, type: string, handler: Handler): void {
 export function bind(
   attribute: string,
   set: (value: unknown) => void,
+  get?: () => unknown,
 ): (node: unknown) => () => void {
   return (element) => {
     if (!isElement(element)) return () => {};
+    if (attribute === "this") {
+      untrack(() => set(element));
+      return () => {
+        untrack(() => {
+          if (get?.() === element) set(null);
+        });
+      };
+    }
     const events =
       bindings[element.name]?.[attribute] ??
       sharedBindings[attribute] ??

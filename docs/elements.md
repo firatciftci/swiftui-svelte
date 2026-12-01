@@ -313,7 +313,7 @@ A binding on any other attribute fails the build, with a message that lists what
 
 ## Element refs and focus
 
-`bind:this` doesn't work on native elements, so Svelte Native gives you `ref()` instead. A ref is an attachment: put it on an element with `{@attach}`, then call its methods to move focus, scroll, or measure:
+`bind:this` doesn't work on native elements, so Svelte Native gives you `ref()` instead. On the HTML and SVG tags that the host draws, such as `svg`, `g`, and `p`, `bind:this` works, so libraries that bind those tags compile. The variable holds the node while the tag is rendered and goes back to `null` after the tag is removed. A ref is an attachment: put it on an element with `{@attach}`, then call its methods to move focus, scroll, or measure:
 
 ```svelte
 <script lang="ts">

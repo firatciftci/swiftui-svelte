@@ -52,14 +52,14 @@ Any other transition or animation fails the build. That includes `draw` and `cro
 
 These features fail the build, and the error names the native alternative:
 
-| Feature                   | Use instead                                                                                                                     |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `{@html}`                 | `<txt markdown>` for formatted text.                                                                                            |
-| `<svelte:window>`         | `env.viewportWidth` and `env.viewportHeight` from `@sveltenative/swiftui/env` for the view's size, or `onresize` on an element. |
-| `<svelte:document>`       | `onActive`, `onInactive`, and `onBackground` from `@sveltenative/swiftui/app` for app lifecycle events.                         |
-| `<svelte:head>`           | `<screen title>`, or `useScreen()` from `@sveltenative/swiftui/kit`, to set a screen's title.                                   |
-| `<svelte:body>`           | `ontap` or another handler on an element.                                                                                       |
-| `bind:this` on an element | `ref()` from `@sveltenative/swiftui` with `{@attach}`.                                                                          |
+| Feature                         | Use instead                                                                                                                     |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `{@html}`                       | `<txt markdown>` for formatted text.                                                                                            |
+| `<svelte:window>`               | `env.viewportWidth` and `env.viewportHeight` from `@sveltenative/swiftui/env` for the view's size, or `onresize` on an element. |
+| `<svelte:document>`             | `onActive`, `onInactive`, and `onBackground` from `@sveltenative/swiftui/app` for app lifecycle events.                         |
+| `<svelte:head>`                 | `<screen title>`, or `useScreen()` from `@sveltenative/swiftui/kit`, to set a screen's title.                                   |
+| `<svelte:body>`                 | `ontap` or another handler on an element.                                                                                       |
+| `bind:this` on a native element | `ref()` from `@sveltenative/swiftui` with `{@attach}`. `bind:this` works on the HTML and SVG tags that the host draws.          |
 
 `$host()` fails the build too, with Svelte's own error, because it only works in custom elements, which need the DOM.
 
