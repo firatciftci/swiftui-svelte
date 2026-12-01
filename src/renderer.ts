@@ -1084,11 +1084,23 @@ const renderer = createRenderer<{
     discard(node);
   },
 
-  addEventListener(element, type, handler: Handler) {
-    listen(element, type, handler, false);
+  addEventListener(
+    target: ElementNode | EventTarget,
+    type,
+    handler: Handler,
+    options?: AddEventListenerOptions,
+  ) {
+    if (isElement(target)) listen(target, type, handler, false);
+    else target.addEventListener(type, handler, options);
   },
-  removeEventListener(element, type, handler: Handler) {
-    unlisten(element, type, handler);
+  removeEventListener(
+    target: ElementNode | EventTarget,
+    type,
+    handler: Handler,
+    options?: EventListenerOptions,
+  ) {
+    if (isElement(target)) unlisten(target, type, handler);
+    else target.removeEventListener(type, handler, options);
   },
 });
 
