@@ -223,6 +223,7 @@ private struct MountedView: View {
                 .onGeometryChange(for: Array<ReservedArea>.self, of: ReservedArea.read) { reservedRegions = $0 }
                 .ignoresSafeArea()
             SystemColorSchemeObserver(appearance: windowAppearance) { systemScheme = $0 }
+            WindowReporter(windows: runtime.windows)
             #if os(iOS)
                 HingeObserver { hinge = $0 }
             #endif

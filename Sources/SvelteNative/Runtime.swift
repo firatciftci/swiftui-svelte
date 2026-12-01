@@ -63,6 +63,7 @@ public final class SvelteRuntime {
     @ObservationIgnored var calls: [Int: Task<Void, Never>] = [:]
     @ObservationIgnored var credits: [Int: NativeStreamCredit] = [:]
     @ObservationIgnored let handles = NativeHandles()
+    let windows = HostWindows()
     private var ownedNames: [String: Set<String>] { components.mapValues(\.owned) }
     @ObservationIgnored private(set) var generation = 0
     @ObservationIgnored private var renderedGeneration = 0
@@ -86,7 +87,9 @@ public final class SvelteRuntime {
         devServer = reloadsOnChange ? Self.devServer(beside: source) : nil
         loaded = LoadedBundle(source: devServer ?? source)
         self.onError = onError
-        for module in BuiltInModules.all + [BuiltInModules.bundle(loaded)] { self.modules[module.name] = module }
+        for module in BuiltInModules.all + [BuiltInModules.bundle(loaded), BuiltInModules.share(windows)] {
+            self.modules[module.name] = module
+        }
         for module in modules {
             if self.modules[module.name] != nil {
                 configurationWarnings.append("The native module \(module.name) replaces another module with that name.")

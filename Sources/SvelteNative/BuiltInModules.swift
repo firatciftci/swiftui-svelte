@@ -11,7 +11,7 @@ import Security
 @MainActor
 enum BuiltInModules {
     static var all: Array<NativeModule> {
-        [haptics, clipboard, share, links, secureStorage, files]
+        [haptics, clipboard, links, secureStorage, files]
     }
 
     static func bundle(_ loaded: LoadedBundle) -> NativeModule {
@@ -88,24 +88,24 @@ enum BuiltInModules {
         var subject: String?
     }
 
-    static var share: NativeModule {
+    static func share(_ windows: HostWindows) -> NativeModule {
         NativeModule("share") {
             Function("share") { (options: ShareOptions) -> Bool in
                 let items: Array<Any> = [options.text as Any?, options.url.flatMap(URL.init(string:)) as Any?].compactMap(\.self)
                 guard !items.isEmpty else {
                     throw NativeModuleError(code: "invalidArguments", message: "Pass text, a URL, or both to share.")
                 }
-                return await present(items, subject: options.subject)
+                return await present(items, subject: options.subject, from: windows.presenting)
             }
         }
     }
 
-    private static func present(_ items: Array<Any>, subject: String?) async -> Bool {
+    private static func present(_ items: Array<Any>, subject: String?, from window: HostWindow?) async -> Bool {
         #if os(iOS) || os(visionOS)
-            guard let presenter = topViewController() else { return false }
+            guard let presenter = topViewController(in: window) else { return false }
             return await withCheckedContinuation { continuation in
-                let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
-                if let subject { controller.setValue(subject, forKey: "subject") }
+                let sources = items.map { ShareItemSource($0, subject: subject) }
+                let controller = UIActivityViewController(activityItems: sources, applicationActivities: nil)
                 controller.completionWithItemsHandler = { _, completed, _, _ in continuation.resume(returning: completed) }
                 controller.popoverPresentationController?.sourceView = presenter.view
                 controller.popoverPresentationController?.sourceRect = CGRect(
@@ -113,20 +113,23 @@ enum BuiltInModules {
                 presenter.present(controller, animated: true)
             }
         #elseif os(macOS)
-            guard let view = NSApp.keyWindow?.contentView else { return false }
+            guard let view = (window ?? NSApp.keyWindow)?.contentView else { return false }
             let picker = NSSharingServicePicker(items: items)
+            let outcome = ShareOutcome(subject: subject)
+            picker.delegate = outcome
+            async let completed = outcome.wait()
             picker.show(relativeTo: view.bounds, of: view, preferredEdge: .minY)
-            return true
+            return await completed
         #else
             return false
         #endif
     }
 
     #if os(iOS) || os(visionOS)
-        private static func topViewController() -> UIViewController? {
+        private static func topViewController(in window: UIWindow?) -> UIViewController? {
             let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-            let window = scenes.flatMap(\.windows).first(where: \.isKeyWindow) ?? scenes.first?.windows.first
-            var controller = window?.rootViewController
+            let fallback = scenes.flatMap(\.windows).first(where: \.isKeyWindow) ?? scenes.first?.windows.first
+            var controller = (window ?? fallback)?.rootViewController
             while let presented = controller?.presentedViewController { controller = presented }
             return controller
         }
