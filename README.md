@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src=".github/assets/logo.svg" width="96" height="115" alt="Svelte Native logo">
+<img src=".github/assets/logo.svg" width="96" height="118" alt="Svelte Native logo">
 
 <h1>Svelte Native</h1>
 
