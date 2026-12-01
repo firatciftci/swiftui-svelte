@@ -187,14 +187,17 @@ Social sign-in doesn't work yet. Better Auth's client sends the browser to the p
 // vite.config.ts
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { mdsvex } from "mdsvex";
-import { swiftui } from "@sveltenative/swiftui/vite";
+import { svelteNative } from "@sveltenative/swiftui/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [
     mdsvex({ extensions: [".md"] }),
     svelte({ extensions: [".svelte", ".md"] }),
-    swiftui({ entry: "src/main.ts", outFile: "ios/MyApp/JavaScript/app.js" }),
+    svelteNative({
+      entry: "src/main.ts",
+      outFile: "ios/MyApp/JavaScript/app.js",
+    }),
   ],
 });
 ```
@@ -331,7 +334,7 @@ The server is an ordinary AI SDK route that returns `toUIMessageStreamResponse()
 
 ```ts
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { swiftui } from "@sveltenative/swiftui/vite";
+import { svelteNative } from "@sveltenative/swiftui/vite";
 import { defineConfig } from "vite";
 import { wuchale } from "wuchale/vite";
 
@@ -339,7 +342,10 @@ export default defineConfig({
   plugins: [
     wuchale(),
     svelte(),
-    swiftui({ entry: "src/main.ts", outFile: "ios/App/JavaScript/app.js" }),
+    svelteNative({
+      entry: "src/main.ts",
+      outFile: "ios/App/JavaScript/app.js",
+    }),
   ],
 });
 ```

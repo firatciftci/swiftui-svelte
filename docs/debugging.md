@@ -64,14 +64,17 @@ Release builds don't mark the context as inspectable, so Safari doesn't list the
 ```ts
 import { svelteDevtools } from "@sveltejs/vite-devtools-svelte";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { swiftui } from "@sveltenative/swiftui/vite";
+import { svelteNative } from "@sveltenative/swiftui/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [
     svelteDevtools(),
     svelte(),
-    swiftui({ entry: "src/main.ts", outFile: "ios/MyApp/Resources/app.js" }),
+    svelteNative({
+      entry: "src/main.ts",
+      outFile: "ios/MyApp/Resources/app.js",
+    }),
   ],
 });
 ```
@@ -86,7 +89,7 @@ The Svelte Inspector, which picks an element on a web page, doesn't work in a na
 
 ## Errors
 
-When the JavaScript throws after your app has rendered, Debug builds show the error over your app, with the message, the file and line in your Svelte or TypeScript source, and the stack trace. **Reload** restarts the bundle, and **Dismiss** hides the error and leaves the app as it was. The `swiftui()` Vite plugin writes `app.js.map` next to `app.js`, and `SvelteView` uses it to turn bundle positions into source positions, so add both files to your app target. Release builds don't show the overlay: they print the error to the console and keep the last screen that rendered. To forward errors to a crash reporter, pass `onError` to `SvelteView`, as [Embedding in a Swift app](embedding.md#reporting-errors) shows.
+When the JavaScript throws after your app has rendered, Debug builds show the error over your app, with the message, the file and line in your Svelte or TypeScript source, and the stack trace. **Reload** restarts the bundle, and **Dismiss** hides the error and leaves the app as it was. The `svelteNative()` Vite plugin writes `app.js.map` next to `app.js`, and `SvelteView` uses it to turn bundle positions into source positions, so add both files to your app target. Release builds don't show the overlay: they print the error to the console and keep the last screen that rendered. To forward errors to a crash reporter, pass `onError` to `SvelteView`, as [Embedding in a Swift app](embedding.md#reporting-errors) shows.
 
 While the app runs from the dev server, the overlay shows source positions too: each module that the dev server sends carries its own source map, and `SvelteView` uses it to map positions in that module. When you log an error with `console.error(error)`, the stack trace in the console points at your source the same way.
 
@@ -99,7 +102,7 @@ If the bundle was built with a different version of Svelte Native than the app's
 
 Debug builds also collect the library's warnings in a tray. When the current bundle has reported a warning, a yellow handle appears on the leading edge of the screen with the number of warnings. Tap it to read them. **Hide** folds the list back into the handle, and **Dismiss** clears the warnings until a new one comes in. Each warning is listed once per load of the bundle, and a reload starts the list over. The same warnings go to the console, as [Logging](#logging) describes. Release builds don't show the tray.
 
-In a development build, a warning about an element also says where that element is in your source, such as `src/App.svelte:12:5`. To make that possible, the `swiftui()` plugin gives every element a `data-loc` attribute in development builds. Production builds leave it out.
+In a development build, a warning about an element also says where that element is in your source, such as `src/App.svelte:12:5`. To make that possible, the `svelteNative()` plugin gives every element a `data-loc` attribute in development builds. Production builds leave it out.
 
 The Swift host adds its own warnings in every build, for problems that only the device can see: a color it can't read, an SF Symbol name that doesn't exist on the OS version the app runs on, and a font that the app doesn't include.
 

@@ -57,7 +57,7 @@ function sibling(name: string): string {
   );
 }
 
-export function swiftui({
+export function svelteNative({
   entry = "src/main.ts",
   outFile,
   swift,
@@ -68,7 +68,7 @@ export function swiftui({
 }): Array<Plugin> {
   if (!outFile.endsWith(".js")) {
     throw new Error(
-      `swiftui(): outFile must be the path of a .js file, such as "ios/MyApp/Resources/app.js", not "${outFile}".`,
+      `svelteNative(): outFile must be the path of a .js file, such as "ios/MyApp/Resources/app.js", not "${outFile}".`,
     );
   }
   const slash = outFile.lastIndexOf("/");
@@ -92,7 +92,7 @@ export function swiftui({
     const warnings = folders.length === 0 ? [] : syncNativeTypes(root, folders);
     const text = warnings.join("\n");
     if (logger != null && text !== "" && text !== reported.warnings)
-      logger.warn(`swiftui(): ${text}`);
+      logger.warn(`svelteNative(): ${text}`);
     reported.warnings = text;
     return warnings;
   };
@@ -215,7 +215,7 @@ export function swiftui({
       }
       const code = routesModule(root, source());
       return this.environment.name === nativeEnvironment
-        ? `${code}const slot = (globalThis.__swiftuiRoutes ??= {});\nslot.table = { root, routes, matchers, hooks };\nslot.update?.();\n`
+        ? `${code}const slot = (globalThis.__sveltenativeRoutes ??= {});\nslot.table = { root, routes, matchers, hooks };\nslot.update?.();\n`
         : code;
     },
     configResolved(config) {
@@ -225,7 +225,7 @@ export function swiftui({
       syncTypes(logger);
       if (!existsSync(path.resolve(root, entry))) {
         throw new Error(
-          `swiftui(): there's no entry file at ${entry}. Pass the file that calls mountApp, such as swiftui({ entry: "src/main.ts", outFile }).`,
+          `svelteNative(): there's no entry file at ${entry}. Pass the file that calls mountApp, such as svelteNative({ entry: "src/main.ts", outFile }).`,
         );
       }
       entryId = realpathSync(path.resolve(root, entry));

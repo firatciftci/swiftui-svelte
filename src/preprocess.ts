@@ -20,8 +20,8 @@ type Element = Span & {
 };
 type Node = Span & { type: string };
 
-const bindHelper = "__swiftuiBind";
-const motionHelper = "__swiftuiMotion";
+const bindHelper = "__sveltenativeBind";
+const motionHelper = "__sveltenativeMotion";
 const windowHelper = "SvelteNativeWindow";
 const windowEvents = new Set(["onresize", "onkeydown", "onkeyup"]);
 const windowBindings = new Set([
@@ -30,7 +30,7 @@ const windowBindings = new Set([
   "online",
   "devicePixelRatio",
 ]);
-const parameter = "__swiftuiValue";
+const parameter = "__sveltenativeValue";
 const transitions = new Set(["fade", "fly", "scale", "slide", "blur"]);
 const triggers = [
   "bind:",

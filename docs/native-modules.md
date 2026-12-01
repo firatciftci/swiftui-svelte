@@ -45,7 +45,7 @@ A function takes any number of arguments. Trailing optional arguments can be lef
 
 You don't write TypeScript for your modules. The plugin reads the Swift files in your Xcode project and writes `.sveltenative/types/native.d.ts`, which types each module's functions, events, and errors, and the `Codable` structs and enums they use. It does this each time the app builds, when you save a Swift file while the dev server runs, and when `sveltenative sync` runs. The template's `npm run check` runs `sveltenative sync` first, so if you change a Swift function and forget to update the Svelte code that calls it, the check fails.
 
-The plugin looks for Swift files in the nearest folder above `outFile` that holds an `.xcodeproj` or a `project.yml`. To read other folders, pass them to the plugin as `swiftui({ outFile, swift: ["ios", "Packages/Camera"] })`.
+The plugin looks for Swift files in the nearest folder above `outFile` that holds an `.xcodeproj` or a `project.yml`. To read other folders, pass them to the plugin as `svelteNative({ outFile, swift: ["ios", "Packages/Camera"] })`.
 
 For the plugin to read a function's types, write them in the closure, as in `{ (city: String) -> Forecast in … }`. A closure without its types gets `() => Promise<unknown>`, and the plugin prints a warning that names the file and line. The `Codable` types it can read are in `NativeTypes`, so `import type { NativeTypes } from "@sveltenative/swiftui/native"` gives you `NativeTypes.Forecast`. The plugin follows `CodingKeys`, and it types `String` and `Int` raw-value enums as unions of their values. A property whose type it can't find, or one with a type that has no JSON form, such as a tuple, becomes `unknown` with a warning.
 

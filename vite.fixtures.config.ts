@@ -1,7 +1,7 @@
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig } from "vite";
 import { wuchale } from "wuchale/vite";
-import { swiftui } from "./src/vite.ts";
+import { svelteNative } from "./src/vite.ts";
 
 const fixtures = "Tests/SvelteNativeTests/Fixtures";
 const bundles = new Map([
@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => ({
       ? [wuchale({ configPath: "./test/ecosystem/wuchale/wuchale.config.ts" })]
       : []),
     svelte(),
-    swiftui(
+    svelteNative(
       bundles.get(mode) ?? {
         entry: "test/native.ts",
         outFile: `${fixtures}/app.js`,

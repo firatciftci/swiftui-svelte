@@ -4,7 +4,7 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { mdsvex } from "mdsvex";
 import { defineConfig } from "vite";
 import { tailwind } from "./src/tailwind/vite.ts";
-import { swiftui } from "./src/vite.ts";
+import { svelteNative } from "./src/vite.ts";
 
 export default defineConfig({
   plugins: [
@@ -17,7 +17,7 @@ export default defineConfig({
     mdsvex({ extensions: [".md"] }),
     svelte({ extensions: [".svelte", ".md"] }),
     tailwind({ css: "example/src/app.css", sources: ["example/src"] }),
-    swiftui({
+    svelteNative({
       entry: "example/src/main.ts",
       outFile: "example/ios/SvelteHost/Resources/app.js",
     }),

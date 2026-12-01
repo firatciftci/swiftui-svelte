@@ -59,12 +59,15 @@ Add the Vite plugin, which bundles the app into the single file that the iOS app
 ```ts
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig } from "vite";
-import { swiftui } from "@sveltenative/swiftui/vite";
+import { svelteNative } from "@sveltenative/swiftui/vite";
 
 export default defineConfig({
   plugins: [
     svelte(),
-    swiftui({ entry: "src/main.ts", outFile: "ios/MyApp/Resources/app.js" }),
+    svelteNative({
+      entry: "src/main.ts",
+      outFile: "ios/MyApp/Resources/app.js",
+    }),
   ],
 });
 ```
@@ -122,7 +125,7 @@ struct MyApp: App {
 ```
 
 > [!TIP]
-> For live reload, pass `reloadsOnChange: true` and, in the simulator, point `source` at the `app.js` in your source tree instead of the bundled copy. Then run `vite`. While the dev server runs, the `swiftui()` plugin writes a small development bundle to `outFile` that loads your app from the dev server, and the components you edit change in place and keep the state around them, as [Debugging](debugging.md#reloading-as-you-work) describes. [`SvelteHostApp.swift`](../example/ios/SvelteHost/SvelteHostApp.swift) in the example shows how.
+> For live reload, pass `reloadsOnChange: true` and, in the simulator, point `source` at the `app.js` in your source tree instead of the bundled copy. Then run `vite`. While the dev server runs, the `svelteNative()` plugin writes a small development bundle to `outFile` that loads your app from the dev server, and the components you edit change in place and keep the state around them, as [Debugging](debugging.md#reloading-as-you-work) describes. [`SvelteHostApp.swift`](../example/ios/SvelteHost/SvelteHostApp.swift) in the example shows how.
 
 To run the app on a device, start `vite --host` before you build, so the iPhone can reach the dev server. While it runs, the plugin serves the bundle under the file name of `outFile`, with its source map, and writes the server's network address to `dev-server.json` next to `outFile`. It deletes that file when the server stops, and `vite build` deletes it too, because the bundle that `vite build` writes no longer needs the server. If `SvelteView` has `reloadsOnChange: true` and its `source` is a file, it reads `dev-server.json` from the same folder and loads the app from the dev server. While the dev server runs, the file next to `dev-server.json` is a small loader that needs the server too, so the app doesn't run it. When the server doesn't answer, the app shows the error with a reminder to start `npm run serve` and to put the device on the same network as your Mac, and it loads the app as soon as the server answers. If you stop the server, the app on the device still holds the address and the loader from its last build, so run `npm run build` and build again in Xcode to run the app without the server. Keep `outFile` in a folder that the Debug build copies into the app, as the template does, and the app on the device finds the server with no code changes. The simulator reads the same file, so it loads from the dev server too while `vite --host` runs. To pick the address yourself, point `SvelteView` at the Network address that Vite prints:
 

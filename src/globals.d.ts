@@ -16,7 +16,7 @@ declare var __svelteFrame: (time: number) => void;
 declare var __svelteAnimationEnd: (completion: number) => void;
 declare function __nativeWatchFrames(milliseconds: number): void;
 declare var __nativeRecovered: (() => void) | undefined;
-declare var __swiftuiRoutes:
+declare var __sveltenativeRoutes:
   | { table?: import("./kit/types.ts").Definitions; update?: () => void }
   | undefined;
 declare function __nativeStats(): {

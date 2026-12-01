@@ -508,7 +508,7 @@ describe("sveltenative sync", () => {
       path.resolve(import.meta.dirname, "../src/vite.ts"),
     );
     const root = project(
-      `import { swiftui } from ${plugin};\nexport default { plugins: [swiftui({ outFile: "app.js" })] };\n`,
+      `import { svelteNative } from ${plugin};\nexport default { plugins: [svelteNative({ outFile: "app.js" })] };\n`,
     );
     const route = path.join(root, "src/routes/items/[id]");
     mkdirSync(route, { recursive: true });
@@ -525,7 +525,7 @@ describe("sveltenative sync", () => {
   it("explains a Vite config without the plugin", async () => {
     const root = project("export default {};\n");
     await expect(sync(root)).rejects.toThrow(
-      `sveltenative sync: the Vite config in ${root} doesn't use the swiftui() plugin`,
+      `sveltenative sync: the Vite config in ${root} doesn't use the svelteNative() plugin`,
     );
   }, 60_000);
 });

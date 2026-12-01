@@ -435,7 +435,7 @@ export function serveNative({
       });
     } catch (error) {
       config.logger.error(
-        `swiftui(): couldn't build the dev bundle. ${String(error)}`,
+        `svelteNative(): couldn't build the dev bundle. ${String(error)}`,
       );
     }
   };

@@ -67,7 +67,7 @@ function app({
   );
   writeFileSync(
     path.join(root, "vite.config.ts"),
-    `import { swiftui } from ${plugin};\nexport default { plugins: [swiftui({ outFile: "ios/HelloApp/JavaScript/app.js" })] };\n`,
+    `import { svelteNative } from ${plugin};\nexport default { plugins: [svelteNative({ outFile: "ios/HelloApp/JavaScript/app.js" })] };\n`,
   );
   mkdirSync(path.join(root, "src"));
   writeFileSync(

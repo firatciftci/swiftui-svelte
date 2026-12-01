@@ -20,7 +20,7 @@ import { describe, expect, it } from "vitest";
 import { annotate } from "@sveltenative/swiftui/locations";
 import { networkHost } from "@sveltenative/swiftui/native-environment";
 import { fixSvelte } from "@sveltenative/swiftui/svelte-fixes";
-import { swiftui } from "@sveltenative/swiftui/vite";
+import { svelteNative } from "@sveltenative/swiftui/vite";
 import type { State } from "../src/tailwind/runtime.ts";
 import { buildClassTable } from "../src/tailwind/build.ts";
 import {
@@ -59,7 +59,7 @@ async function bundle(
     mode: options.mode ?? "production",
     plugins: [
       svelte(),
-      swiftui({
+      svelteNative({
         entry: options.entry ?? "test/size/main.ts",
         outFile: "size/app.js",
       }),
@@ -279,7 +279,7 @@ describe("the Vite plugin", () => {
 
   it("stops the build when Svelte's each block no longer matches the fix", () => {
     const each = "/node_modules/svelte/src/internal/client/dom/blocks/each.js";
-    const message = `swiftui(): Svelte Native patches Svelte's keyed each block so that reversing a long list doesn't slow down, but Svelte ${VERSION} changed that code and the patch no longer applies. Install a Svelte version that this version of Svelte Native supports, or update sveltenative.`;
+    const message = `svelteNative(): Svelte Native patches Svelte's keyed each block so that reversing a long list doesn't slow down, but Svelte ${VERSION} changed that code and the patch no longer applies. Install a Svelte version that this version of Svelte Native supports, or update sveltenative.`;
     expect(() => fixSvelte("export {};", each)).toThrow(message);
     expect(() => fixSvelte("(seen ??= new Set()).add(current);", each)).toThrow(
       message,
@@ -288,10 +288,10 @@ describe("the Vite plugin", () => {
 
   it("explains a missing entry and an outFile that isn't JavaScript", async () => {
     await expect(bundle({ entry: "test/size/missing.ts" })).rejects.toThrow(
-      "swiftui(): there's no entry file at test/size/missing.ts.",
+      "svelteNative(): there's no entry file at test/size/missing.ts.",
     );
-    expect(() => swiftui({ outFile: "ios/MyApp/Resources" })).toThrow(
-      'swiftui(): outFile must be the path of a .js file, such as "ios/MyApp/Resources/app.js", not "ios/MyApp/Resources".',
+    expect(() => svelteNative({ outFile: "ios/MyApp/Resources" })).toThrow(
+      'svelteNative(): outFile must be the path of a .js file, such as "ios/MyApp/Resources/app.js", not "ios/MyApp/Resources".',
     );
   }, 60_000);
 
@@ -302,7 +302,10 @@ describe("the Vite plugin", () => {
       logLevel: "silent",
       plugins: [
         svelte(),
-        swiftui({ entry: "test/size/main.ts", outFile: `${outDir}/app.js` }),
+        svelteNative({
+          entry: "test/size/main.ts",
+          outFile: `${outDir}/app.js`,
+        }),
       ],
       resolve: {
         alias: {
@@ -368,7 +371,7 @@ describe("the Vite plugin", () => {
           },
         },
         tailwind({ css: "src/app.css" }),
-        swiftui({
+        svelteNative({
           entry: "src/main.ts",
           outFile: "out/app.js",
           swift: outside,
@@ -430,7 +433,7 @@ async function serveOn(outDir: string, host: string, isHot = false) {
     logLevel: "silent",
     plugins: [
       svelte(),
-      swiftui({ entry: "test/size/main.ts", outFile: `${outDir}/app.js` }),
+      svelteNative({ entry: "test/size/main.ts", outFile: `${outDir}/app.js` }),
     ],
     resolve: {
       alias: {
@@ -514,7 +517,10 @@ describe("a production build", () => {
       logLevel: "silent",
       plugins: [
         svelte(),
-        swiftui({ entry: "test/size/main.ts", outFile: `${outDir}/app.js` }),
+        svelteNative({
+          entry: "test/size/main.ts",
+          outFile: `${outDir}/app.js`,
+        }),
       ],
       build: { write: false },
       resolve: {

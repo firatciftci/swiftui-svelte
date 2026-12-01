@@ -1,6 +1,6 @@
 # Testing
 
-An app created with `--tests` has Vitest and two example tests: one for a plain function, and one that renders `App.svelte` and taps its button. To add Vitest to another app, install `vitest` and keep the `swiftui()` plugin in `vite.config.ts`. When Vitest runs, the plugin sets up the test environment, so the app needs no `vitest.config.ts`.
+An app created with `--tests` has Vitest and two example tests: one for a plain function, and one that renders `App.svelte` and taps its button. To add Vitest to another app, install `vitest` and keep the `svelteNative()` plugin in `vite.config.ts`. When Vitest runs, the plugin sets up the test environment, so the app needs no `vitest.config.ts`.
 
 The tests run your components' JavaScript in Node against a copy of the native view tree. They check what the app renders and how it responds to events. Layout, gestures in SwiftUI itself, and your Swift code need a UI test in Xcode.
 

@@ -140,7 +140,7 @@ export async function startApp(
     path.join(root, "vite.config.mjs"),
     `import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { tailwind } from ${JSON.stringify(path.join(repository, "src/tailwind/vite.ts"))};
-import { swiftui } from ${JSON.stringify(path.join(repository, "src/vite.ts"))};
+import { svelteNative } from ${JSON.stringify(path.join(repository, "src/vite.ts"))};
 
 export default {
   plugins: [
@@ -149,7 +149,7 @@ export default {
       compilerOptions: { experimental: { customRenderer: "@sveltenative/swiftui/renderer" } },
     }),
     tailwind({ css: "src/app.css", sources: ["src"] }),
-    swiftui({ entry: "src/main.ts", outFile: "out/app.js" }),
+    svelteNative({ entry: "src/main.ts", outFile: "out/app.js" }),
   ],
   resolve: { alias: { "@sveltenative/swiftui": ${JSON.stringify(path.join(repository, "src"))} } },
   server: { fs: { allow: [${JSON.stringify(root)}, ${JSON.stringify(repository)}] } },

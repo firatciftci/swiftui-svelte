@@ -7,7 +7,7 @@ import process from "node:process";
 import { build } from "vite";
 import type { Sample } from "./driver.ts";
 import { tailwind } from "../../src/tailwind/vite.ts";
-import { swiftui } from "../../src/vite.ts";
+import { svelteNative } from "../../src/vite.ts";
 
 export type { Sample } from "./driver.ts";
 
@@ -29,7 +29,7 @@ async function bundle(): Promise<string> {
       plugins: [
         svelte(),
         tailwind({ css: "test/jsc/app.css", sources: ["test/jsc"] }),
-        swiftui({ entry: "test/jsc/main.ts", outFile: "jsc/app.js" }),
+        svelteNative({ entry: "test/jsc/main.ts", outFile: "jsc/app.js" }),
       ],
       build: { write: false, sourcemap: false },
       resolve: { alias: { "@sveltenative/swiftui": path.join(root, "src") } },

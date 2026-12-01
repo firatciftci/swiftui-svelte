@@ -454,8 +454,8 @@ async function appChecks(
       ? {
           status: "fail",
           title:
-            "The Vite config doesn't use the swiftui() plugin, so doctor can't find the bundle.",
-          fix: "add swiftui({ outFile }) to the plugins in vite.config.ts.",
+            "The Vite config doesn't use the svelteNative() plugin, so doctor can't find the bundle.",
+          fix: "add svelteNative({ outFile }) to the plugins in vite.config.ts.",
         }
       : bundleCheck(root, outFile),
     outFile == null ? null : resourcesCheck(xcodeproj, outFile, root),

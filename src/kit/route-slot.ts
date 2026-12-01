@@ -5,7 +5,7 @@ export const routes: Definitions["routes"] = [];
 export const matchers: Definitions["matchers"] = {};
 export const hooks: Definitions["hooks"] = {};
 
-const slot = (globalThis.__swiftuiRoutes ??= {});
+const slot = (globalThis.__sveltenativeRoutes ??= {});
 
 slot.update = () => {
   const next = slot.table;

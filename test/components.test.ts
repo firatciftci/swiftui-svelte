@@ -263,7 +263,7 @@ describe("the bind: preprocess", () => {
       "A.svelte",
     );
     expect(rewritten?.code).toBe(
-      '<script lang="ts">import { bind as __swiftuiBind } from "@sveltenative/swiftui/renderer";\n  let name = $state("");\n</script>\n\n<textfield value={name} {@attach __swiftuiBind("value", (__swiftuiValue) => {name = __swiftuiValue;})}></textfield>\n',
+      '<script lang="ts">import { bind as __sveltenativeBind } from "@sveltenative/swiftui/renderer";\n  let name = $state("");\n</script>\n\n<textfield value={name} {@attach __sveltenativeBind("value", (__sveltenativeValue) => {name = __sveltenativeValue;})}></textfield>\n',
     );
   });
 
@@ -274,7 +274,7 @@ describe("the bind: preprocess", () => {
         "A.svelte",
       )?.code,
     ).toContain(
-      '<hstack focusable focused={active} {@attach __swiftuiBind("focused", (__swiftuiValue) => {active = __swiftuiValue;})}></hstack>',
+      '<hstack focusable focused={active} {@attach __sveltenativeBind("focused", (__sveltenativeValue) => {active = __sveltenativeValue;})}></hstack>',
     );
   });
 
@@ -285,13 +285,13 @@ describe("the bind: preprocess", () => {
         "A.svelte",
       )?.code ?? "";
     expect(code).toContain(
-      '<script>import { bind as __swiftuiBind } from "@sveltenative/swiftui/renderer";</script>',
+      '<script>import { bind as __sveltenativeBind } from "@sveltenative/swiftui/renderer";</script>',
     );
     expect(code).toContain(
-      '<textfield value={(() => text)()} {@attach __swiftuiBind("value", ((next) => (text = next.trim())))}></textfield>',
+      '<textfield value={(() => text)()} {@attach __sveltenativeBind("value", ((next) => (text = next.trim())))}></textfield>',
     );
     expect(code).toContain(
-      '{#if open}<sheet {@attach __swiftuiBind("presented", (__swiftuiValue) => {open = __swiftuiValue;})}><txt>Hi</txt></sheet>{/if}',
+      '{#if open}<sheet {@attach __sveltenativeBind("presented", (__sveltenativeValue) => {open = __sveltenativeValue;})}><txt>Hi</txt></sheet>{/if}',
     );
     expect(() => {
       compiles(code);
@@ -303,7 +303,7 @@ describe("the bind: preprocess", () => {
       rewriteMarkup("<chart bind:xselection={picked}></chart>", "A.svelte")
         ?.code,
     ).toContain(
-      '<chart xselection={picked} {@attach __swiftuiBind("xselection", (__swiftuiValue) => {picked = __swiftuiValue;})}></chart>',
+      '<chart xselection={picked} {@attach __sveltenativeBind("xselection", (__sveltenativeValue) => {picked = __sveltenativeValue;})}></chart>',
     );
     expect(() =>
       rewriteMarkup("<p bind:value={text}></p>", "A.svelte"),

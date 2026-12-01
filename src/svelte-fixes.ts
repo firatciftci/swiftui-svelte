@@ -66,7 +66,7 @@ export function fixSvelte(
     const index = fixed.indexOf(before);
     if (index === -1 || fixed.includes(before, index + 1)) {
       throw new Error(
-        `swiftui(): Svelte Native patches Svelte's keyed each block so that reversing a long list doesn't slow down, but Svelte ${VERSION} changed that code and the patch no longer applies. Install a Svelte version that this version of Svelte Native supports, or update sveltenative.`,
+        `svelteNative(): Svelte Native patches Svelte's keyed each block so that reversing a long list doesn't slow down, but Svelte ${VERSION} changed that code and the patch no longer applies. Install a Svelte version that this version of Svelte Native supports, or update sveltenative.`,
       );
     }
     fixed = fixed.slice(0, index) + after + fixed.slice(index + before.length);
