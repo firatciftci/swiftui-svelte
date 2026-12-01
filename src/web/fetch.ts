@@ -294,6 +294,7 @@ function serializeMultipart(
       parts.push(encodeUTF8(header), blobBytes(value), encodeUTF8("\r\n"));
     }
   }
+  if (parts.length === 0) return new Uint8Array();
   parts.push(encodeUTF8(`--${boundary}--\r\n`));
   return concat(parts);
 }
@@ -334,6 +335,7 @@ function indexOf(
 
 function parseMultipart(bytes: Uint8Array, boundary: string): FormDataShim {
   const form = new FormDataShim();
+  if (bytes.length === 0) return form;
   const delimiter = encodeUTF8(`--${boundary}`);
   const decoder = new TextDecoderShim();
   let position = indexOf(bytes, delimiter, 0);
@@ -455,7 +457,13 @@ function extractBody(init: BodyInitShim | undefined): {
       type: `multipart/form-data; boundary=${boundary}`,
     };
   }
-  if (isReadableStream(init)) return { source: init, type: null };
+  if (isReadableStream(init)) {
+    if (init.locked || isDisturbed(init))
+      throw new TypeError(
+        "The body stream is locked or has already been read.",
+      );
+    return { source: init, type: null };
+  }
   return { source: encodeUTF8(String(init)), type: "text/plain;charset=UTF-8" };
 }
 
@@ -475,7 +483,7 @@ function use(target: BodyShim): BodyState {
   const body = state(target);
   if (target.bodyUsed || streamOf(body)?.locked === true)
     throw new TypeError("Body is unusable: Body has already been read");
-  body.used = true;
+  if (body.source != null) body.used = true;
   return body;
 }
 
@@ -542,11 +550,13 @@ abstract class BodyShim {
 
   async formData(): Promise<FormDataShim> {
     const type = this.headers.get("content-type") ?? "";
+    const isNull = state(this).source == null;
     const bytes = await consume(this);
     if (/^multipart\/form-data/i.test(type)) {
       const boundary = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(type);
       const value = boundary?.[1] ?? boundary?.[2];
       if (value == null) throw new TypeError("Missing multipart boundary");
+      if (isNull) throw new TypeError("Failed to parse the body as FormData");
       return parseMultipart(bytes, value.trim());
     }
     if (/^application\/x-www-form-urlencoded/i.test(type)) {
@@ -593,6 +603,12 @@ export type RequestInitShim = {
 };
 
 const timeouts = new WeakMap<RequestShim, number>();
+const objectBlobs = new WeakMap<RequestShim, BlobShim>();
+
+function withoutFragment(url: URLShim): string {
+  const hash = url.href.indexOf("#");
+  return hash === -1 ? url.href : url.href.slice(0, hash);
+}
 
 export class RequestShim extends BodyShim {
   #credentials: RequestCredentials;
@@ -629,6 +645,13 @@ export class RequestShim extends BodyShim {
       );
     }
     this.url = url.href;
+    const blob =
+      source == null
+        ? url.protocol === "blob:"
+          ? objectURLBlob(withoutFragment(url))
+          : undefined
+        : objectBlobs.get(source);
+    if (blob != null) objectBlobs.set(this, blob);
     let method = init.method ?? source?.method ?? "GET";
     if (!token.test(method))
       throw new TypeError(`'${method}' is not a valid HTTP method.`);
@@ -711,6 +734,8 @@ export class RequestShim extends BodyShim {
       timeout: timeouts.get(this),
     });
     cloneBody(this, copy);
+    const blob = objectBlobs.get(this);
+    if (blob != null) objectBlobs.set(copy, blob);
     return copy;
   }
 
@@ -945,17 +970,16 @@ export type NativeFetchBridge = {
   pause: (id: number, isPaused: boolean) => void;
 };
 
-function fetchBlob(url: URLShim, method: string): ResponseShim {
-  const hash = url.href.indexOf("#");
-  const href = hash === -1 ? url.href : url.href.slice(0, hash);
-  const blob = objectURLBlob(href);
-  if (blob == null || method !== "GET") {
+function fetchBlob(request: RequestShim, url: URLShim): ResponseShim {
+  const blob = objectBlobs.get(request);
+  if (blob == null || request.method !== "GET") {
     throw new TypeError(
       blob == null
         ? "fetch failed: the blob URL was revoked or never created"
-        : `fetch failed: a blob URL can't take a ${method} request`,
+        : `fetch failed: a blob URL can't take a ${request.method} request`,
     );
   }
+  const href = withoutFragment(url);
   return ResponseShim.native(
     {
       status: 200,
@@ -1040,7 +1064,7 @@ export function createFetch(native: NativeFetchBridge) {
     signal.throwIfAborted();
     const url = new URLShim(request.url);
     if (url.protocol === "data:") return fetchData(url);
-    if (url.protocol === "blob:") return fetchBlob(url, request.method);
+    if (url.protocol === "blob:") return fetchBlob(request, url);
     if (
       url.protocol !== "http:" &&
       url.protocol !== "https:" &&

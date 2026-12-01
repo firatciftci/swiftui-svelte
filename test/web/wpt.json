@@ -577,29 +577,6 @@
       }
     },
     {
-      "issue": 9,
-      "reason": "fetch misses some checks on bodies and blob URLs.",
-      "tests": {
-        "FileAPI/url/url-with-fetch.any.js": [
-          "Revoke blob URL after creating Request, then clone Request, will fetch",
-          "Revoke blob URL after creating Request, will fetch"
-        ],
-        "fetch/api/response/response-consume-empty.any.js": [
-          "Consume empty FormData response body as text",
-          "Consume response's body as arrayBuffer",
-          "Consume response's body as blob",
-          "Consume response's body as formData with correct multipart type (error case)",
-          "Consume response's body as formData with correct urlencoded type",
-          "Consume response's body as formData without correct type (error case)",
-          "Consume response's body as json (error case)",
-          "Consume response's body as text"
-        ],
-        "fetch/api/response/response-from-stream.any.js": [
-          "Constructing a Response with a stream on which getReader() is called"
-        ]
-      }
-    },
-    {
       "issue": 11,
       "reason": "Blob and Body don't have textStream() yet.",
       "tests": {

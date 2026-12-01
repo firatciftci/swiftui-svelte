@@ -2206,6 +2206,45 @@ test("Response and Request bodies accept streams and report bodyUsed", async (we
   equal(new web.TextDecoder().decode(result.value), "byt");
 });
 
+test("bodies follow the Fetch rules for empty, locked, and disturbed sources", async (web) => {
+  const empty = new web.Response(undefined);
+  equal(await empty.text(), "");
+  equal(empty.bodyUsed, false, "a null body is never used");
+  const bytes = await new web.Response(undefined).arrayBuffer();
+  equal(bytes.byteLength, 0);
+  const form = await new web.Response(new web.FormData()).formData();
+  ok(form instanceof web.FormData);
+  const multipart = {
+    headers: { "content-type": 'multipart/form-data; boundary="b"' },
+  };
+  await rejects(new web.Response(undefined, multipart).formData(), "TypeError");
+  const locked = new web.ReadableStream();
+  locked.getReader();
+  throws(() => new web.Response(locked), "TypeError");
+  const disturbed = new web.ReadableStream({
+    pull: (controller) => controller.enqueue(new Uint8Array()),
+  });
+  const reader = disturbed.getReader();
+  await reader.read();
+  reader.releaseLock();
+  throws(() => new web.Response(disturbed), "TypeError");
+});
+
+hostTest("bodies serialize an empty FormData as no bytes", async (web) => {
+  equal(await new web.Response(new web.FormData()).text(), "");
+});
+
+hostTest("a Request keeps its blob after the URL is revoked", async (web) => {
+  const url = web.URL.createObjectURL(new web.Blob(["kept"]));
+  const request = new web.Request(url);
+  web.URL.revokeObjectURL(url);
+  const response = await web.fetch(request);
+  equal(await response.text(), "kept");
+  const cloned = await web.fetch(request.clone());
+  equal(await cloned.text(), "kept");
+  await rejects(web.fetch(url), "TypeError");
+});
+
 test("fetch bodies pipe through TextDecoderStream line by line", async (web, server) => {
   const response = await web.fetch(`${server.http}/stream`);
   ok(response.body, "the response has a body");
