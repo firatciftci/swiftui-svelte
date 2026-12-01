@@ -51,6 +51,7 @@ export default defineConfig({
           : loadLibrary(id),
     },
   ],
+  oxc: { exclude: [/\.js$/, /\/template\/.+\.ts$/] },
   define: {
     __SVELTENATIVE_DEV__: "true",
     __SVELTENATIVE_VERSION__: JSON.stringify("test"),

@@ -37,7 +37,7 @@ function manifest(): Manifest {
   ) as Manifest;
 }
 
-function range(version: string): string {
+export function range(version: string): string {
   return /^\d/.test(version) ? `^${version}` : version;
 }
 
@@ -184,7 +184,7 @@ export function packageManager(agent = ""): PackageManager {
   };
 }
 
-function commands({ name, version }: PackageManager): {
+export function commands({ name, version }: PackageManager): {
   install: string;
   frozen: string;
   run: string;
@@ -211,6 +211,39 @@ function commands({ name, version }: PackageManager): {
         : setup === ""
           ? ""
           : `      - uses: ${setup}\n`,
+  };
+}
+
+export function placeholders({
+  app,
+  displayName,
+  bundleID,
+  manager,
+  version,
+}: {
+  app: string;
+  displayName: string;
+  bundleID: string;
+  manager: PackageManager;
+  version: string;
+}): (text: string, file: string) => string {
+  const { install, frozen, run, setup } = commands(manager);
+  const replacements: Array<[string, string]> = [
+    ["      - __SETUP__\n", setup],
+    ["__APP_NAME__", app],
+    ["__URL_SCHEME__", app.toLowerCase()],
+    ["__BUNDLE_ID__", bundleID],
+    ["__INSTALL__", install],
+    ["__FROZEN_INSTALL__", frozen],
+    ["__RUN__", run],
+    ["99.99.99", version],
+  ];
+  return (text, file) => {
+    const escape = escapes[path.extname(file)] ?? ((value: string) => value);
+    let result = text.split("__DISPLAY_NAME__").join(escape(displayName));
+    for (const [placeholder, value] of replacements)
+      result = result.split(placeholder).join(value);
+    return result;
   };
 }
 
@@ -241,24 +274,13 @@ export function create(
   const names_ = names(directory, name);
   const { app, displayName, packageName } = names_;
   const bundleID = requestedBundleID ?? names_.bundleID;
-  const { install, frozen, run, setup } = commands(manager);
-  const replacements: Array<[string, string]> = [
-    ["      - __SETUP__\n", setup],
-    ["__APP_NAME__", app],
-    ["__URL_SCHEME__", app.toLowerCase()],
-    ["__BUNDLE_ID__", bundleID],
-    ["__INSTALL__", install],
-    ["__FROZEN_INSTALL__", frozen],
-    ["__RUN__", run],
-    ["99.99.99", version],
-  ];
-  const replace = (text: string, file: string): string => {
-    const escape = escapes[path.extname(file)] ?? ((value: string) => value);
-    let result = text.split("__DISPLAY_NAME__").join(escape(displayName));
-    for (const [placeholder, value] of replacements)
-      result = result.split(placeholder).join(value);
-    return result;
-  };
+  const replace = placeholders({
+    app,
+    displayName,
+    bundleID,
+    manager,
+    version,
+  });
   const template = path.join(root, "template");
   copy(template, target, replace);
   const override = (from: string, to: string): void => {

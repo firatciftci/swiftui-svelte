@@ -143,6 +143,8 @@ export default antfu({
       "test/shadcn.test.ts",
       "test/utility-table.test.ts",
       "test/vite.test.ts",
+      "test/sv-addon.test.ts",
+      "packages/sv/src/index.ts",
     ],
     rules: { "no-restricted-imports": "off" },
   },

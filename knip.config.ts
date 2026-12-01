@@ -22,12 +22,15 @@ const config: KnipConfig = {
         "test/mapped/**/*.{svelte,ts}",
         "test/markup/*.svelte",
       ],
-      ignore: ["example/src/paraglide/**", "test/ecosystem/wuchale/locales/**"],
+      ignore: [
+        "example/src/paraglide/**",
+        "test/ecosystem/wuchale/locales/**",
+        "template/**",
+      ],
       ignoreDependencies: ["typescript-eslint", "@sveltejs/mcp"],
       ignoreBinaries: ["sandbox-exec", "swiftlint", "xcodegen"],
       ignoreUnresolved: [/^\$app\//, /\$types$/],
       ignoreFiles: [
-        "template/**",
         "changelogithub.config.ts",
         "Tests/SvelteNativeTests/Fixtures/**",
         "test/web/wpt/**",
@@ -40,6 +43,7 @@ const config: KnipConfig = {
     },
     "packages/cli": {},
     "packages/charts": {},
+    "packages/sv": {},
   },
   ignoreIssues: {
     ".github/**/*.yml": ["binaries"],

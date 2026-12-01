@@ -1,0 +1,40 @@
+{
+  "name": "@sveltenative/sv",
+  "version": "0.0.0",
+  "description": "An sv add-on that adds a Svelte Native iOS app to a Svelte or SvelteKit project",
+  "keywords": [
+    "sv-add",
+    "svelte",
+    "sveltekit",
+    "swiftui",
+    "ios"
+  ],
+  "license": "MIT",
+  "author": "Firat Ciftci <2052855+firatciftci@users.noreply.github.com>",
+  "homepage": "https://github.com/sveltenative/swiftui#readme",
+  "bugs": "https://github.com/sveltenative/swiftui/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sveltenative/swiftui.git",
+    "directory": "packages/sv"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vite build",
+    "prepack": "vite build"
+  },
+  "peerDependencies": {
+    "sv": "^1.7.1"
+  }
+}
