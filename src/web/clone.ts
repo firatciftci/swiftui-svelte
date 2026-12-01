@@ -16,8 +16,39 @@ const errorTypes = new Map<string, ErrorConstructor>([
 type TypedArrayConstructor = new (
   buffer: ArrayBuffer,
   byteOffset: number,
-  length: number,
+  length?: number,
 ) => ArrayBufferView;
+
+function copyBuffer(buffer: ArrayBuffer): ArrayBuffer {
+  if (!buffer.resizable) return buffer.slice(0);
+  const copy = new ArrayBuffer(buffer.byteLength, {
+    maxByteLength: buffer.maxByteLength,
+  });
+  new Uint8Array(copy).set(new Uint8Array(buffer));
+  return copy;
+}
+
+function isOutOfBounds(view: ArrayBufferView): boolean {
+  try {
+    if (view instanceof DataView) void view.byteLength;
+    else void (view as Uint8Array).slice(0, 0);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+function isLengthTracking(view: ArrayBufferView, buffer: ArrayBuffer): boolean {
+  if (!buffer.resizable) return false;
+  const { byteLength } = buffer;
+  const before = view.byteLength;
+  if (byteLength + 8 > buffer.maxByteLength)
+    return byteLength - view.byteOffset - before < 8;
+  buffer.resize(byteLength + 8);
+  const isTracking = view.byteLength !== before;
+  buffer.resize(byteLength);
+  return isTracking;
+}
 
 function described(value: unknown): string {
   if (typeof value !== "object" || value == null) return String(value);
@@ -51,7 +82,7 @@ export function structuredCloneShim<T>(
         "An ArrayBuffer is detached and could not be cloned.",
         "DataCloneError",
       );
-    memory.set(item, item.slice(0, item.byteLength));
+    memory.set(item, copyBuffer(item));
   }
 
   const clone = (input: unknown): unknown => {
@@ -73,20 +104,26 @@ export function structuredCloneShim<T>(
       return remember(new RegExp(input.source, input.flags));
     if (input instanceof ArrayBuffer) {
       if (input.detached) uncloneable(input);
-      return remember(input.slice(0, input.byteLength));
+      return remember(copyBuffer(input));
     }
     if (ArrayBuffer.isView(input)) {
+      if (isOutOfBounds(input)) uncloneable(input);
+      const isTracking = isLengthTracking(input, input.buffer as ArrayBuffer);
       const buffer = clone(input.buffer) as ArrayBuffer;
       if (input instanceof DataView)
         return remember(
-          new DataView(buffer, input.byteOffset, input.byteLength),
+          new DataView(
+            buffer,
+            input.byteOffset,
+            isTracking ? undefined : input.byteLength,
+          ),
         );
       const TypedArray = input.constructor as TypedArrayConstructor;
       return remember(
         new TypedArray(
           buffer,
           input.byteOffset,
-          Number(Reflect.get(input, "length")),
+          isTracking ? undefined : Number(Reflect.get(input, "length")),
         ),
       );
     }
@@ -115,7 +152,11 @@ export function structuredCloneShim<T>(
       return remember(new DOMExceptionShim(input.message, input.name));
     if (input instanceof Error) {
       const ErrorType = errorTypes.get(input.name) ?? Error;
-      const output = remember(new ErrorType(input.message));
+      const output = remember(
+        Object.hasOwn(input, "message")
+          ? new ErrorType(input.message)
+          : new ErrorType(),
+      );
       if (input.stack != null)
         Object.defineProperty(output, "stack", {
           value: input.stack,

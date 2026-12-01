@@ -742,6 +742,43 @@ test("structuredClone handles errors, rejects functions, and transfers buffers",
   ok(!(point instanceof Point), "class instances become plain objects");
 });
 
+test("structuredClone keeps resizable buffers and rejects out-of-bounds views", (web) => {
+  equal(
+    Object.hasOwn(web.structuredClone(Reflect.construct(Error, [])), "message"),
+    false,
+    "an empty Error stays empty",
+  );
+  const buffer = new ArrayBuffer(16, { maxByteLength: 64 });
+  const copy = web.structuredClone(buffer);
+  equal(copy.resizable, true);
+  equal(copy.maxByteLength, 64);
+  const tracking = web.structuredClone(new Uint8Array(buffer));
+  tracking.buffer.resize(32);
+  equal(tracking.length, 32, "a length-tracking view keeps tracking");
+  const fixed = web.structuredClone(new Uint8Array(buffer, 0, 16));
+  fixed.buffer.resize(32);
+  equal(fixed.length, 16, "a fixed-length view stays fixed");
+  const data = web.structuredClone(new DataView(buffer, 4));
+  data.buffer.resize(32);
+  equal(data.byteLength, 28, "a length-tracking DataView keeps tracking");
+  equal(buffer.byteLength, 16, "cloning leaves the source buffer alone");
+  const moved = web.structuredClone(new Uint8Array(buffer), {
+    transfer: [buffer],
+  });
+  equal(buffer.byteLength, 0);
+  equal(moved.buffer.maxByteLength, 64);
+  const shrunk = new ArrayBuffer(16, { maxByteLength: 64 });
+  const typed = new Uint8Array(shrunk, 8);
+  const view = new DataView(shrunk, 8);
+  shrunk.resize(0);
+  throws(() => web.structuredClone(typed), "DataCloneError");
+  throws(() => web.structuredClone(view), "DataCloneError");
+  throws(
+    () => web.structuredClone(typed, { transfer: [shrunk] }),
+    "DataCloneError",
+  );
+});
+
 test("structuredClone rejects URLs, headers, requests, responses, forms, and streams", (web) => {
   for (const value of [
     new web.URL("https://example.com/"),

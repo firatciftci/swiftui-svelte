@@ -535,23 +535,6 @@
       }
     },
     {
-      "issue": 7,
-      "reason": "structuredClone doesn't keep resizable buffers or reject out-of-bounds views, and it gives empty Errors a message.",
-      "tests": {
-        "html/webappapis/structured-clone/structured-clone.any.js": [
-          "Empty Error object",
-          "Length-tracking DataView is transferable",
-          "Length-tracking TypedArray is transferable",
-          "Resizable ArrayBuffer",
-          "Resizable ArrayBuffer is transferable",
-          "Serializing OOB DataView throws",
-          "Serializing OOB TypedArray throws",
-          "Transferring OOB DataView throws",
-          "Transferring OOB TypedArray throws"
-        ]
-      }
-    },
-    {
       "issue": 8,
       "reason": "web-streams-polyfill misses some argument checks and ordering guarantees.",
       "tests": {
