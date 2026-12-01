@@ -19,6 +19,7 @@ nonisolated public struct SvelteAction: Sendable {
 
 public struct SvelteView: View {
     @State private var owner = RuntimeOwner()
+    @Environment(\.nativeRegistrations) private var registrations
     private let runtime: RuntimeSource
     private let component: String
     private let props: Props
@@ -59,7 +60,7 @@ public struct SvelteView: View {
     }
 
     public var body: some View {
-        let runtime = owner.runtime(for: runtime)
+        let runtime = owner.runtime(for: runtime, adding: registrations)
         MountedView(
             runtime: runtime, component: component, props: props, actions: actions, urlHandling: urlHandling,
             colorSchemeScope: colorSchemeScope, sizing: sizing
@@ -379,8 +380,8 @@ private struct RuntimeConfiguration {
     let source: SvelteSource
     let storage: String?
     let appGroup: String?
-    let modules: Array<NativeModule>
-    let components: Array<NativeComponent>
+    var modules: Array<NativeModule>
+    var components: Array<NativeComponent>
     let onError: (@MainActor (ScriptError) -> Void)?
 
     var key: RuntimeKey {
@@ -397,12 +398,19 @@ private enum RuntimeSource {
 private final class RuntimeOwner {
     private var owned: (key: RuntimeKey, runtime: SvelteRuntime)?
 
-    func runtime(for source: RuntimeSource) -> SvelteRuntime {
+    func runtime(for source: RuntimeSource, adding registrations: NativeRegistrations) -> SvelteRuntime {
         switch source {
         case let .shared(runtime):
             owned = nil
+            if !registrations.modules.isEmpty || !registrations.components.isEmpty {
+                runtime.store.diagnostics.report(
+                    "nativeModules and nativeComponents only reach a SvelteView that creates its own runtime. Pass them to SvelteRuntime instead."
+                )
+            }
             return runtime
-        case let .owned(configuration):
+        case var .owned(configuration):
+            configuration.modules = registrations.modules + configuration.modules
+            configuration.components = registrations.components + configuration.components
             let key = configuration.key
             if let owned, owned.key == key {
                 owned.runtime.onError = configuration.onError

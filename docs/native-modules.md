@@ -41,6 +41,16 @@ try {
 
 A function takes any number of arguments. Trailing optional arguments can be left out in JavaScript, and Swift receives `nil` for them. The `NativeModule` block accepts `if`, `if #available`, and `for` around its members, as other result builders do.
 
+A view above the `SvelteView` can register modules and components too, with `nativeModules(_:)` and `nativeComponents(_:)`, so a feature can add its own where it builds its views. They add to the ones that `SvelteView` takes in `modules` and `components`:
+
+```swift
+SvelteView(source: .bundle(bundleURL))
+    .nativeModules([weather])
+    .nativeComponents(SvelteCharts.components)
+```
+
+The modifiers reach only a `SvelteView` that creates its own runtime. For a `SvelteView(runtime:)`, pass them to `SvelteRuntime` instead. SvelteNative logs a warning when they're on that view.
+
 ### Types from your Swift code
 
 You don't write TypeScript for your modules. The plugin reads the Swift files in your Xcode project and writes `.sveltenative/types/native.d.ts`, which types each module's functions, events, and errors, and the `Codable` structs and enums they use. It does this each time the app builds, when you save a Swift file while the dev server runs, and when `sveltenative sync` runs. The template's `npm run check` runs `sveltenative sync` first, so if you change a Swift function and forget to update the Svelte code that calls it, the check fails.
