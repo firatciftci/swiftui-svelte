@@ -20,6 +20,7 @@
 
   const scrollsItself = new Set([
     "anylayout",
+    "arrangementview",
     "asyncimage",
     "charts",
     "color-and-style",
@@ -28,6 +29,8 @@
     "datepicker",
     "datetext",
     "disclosuregroup",
+    "drag-and-drop",
+    "dragpreview",
     "editbutton",
     "environment",
     "exmarkdown",
@@ -43,6 +46,7 @@
     "lazyhstack",
     "lazyvgrid",
     "lazyvstack",
+    "liquid-glass",
     "list",
     "list-rows",
     "mdsvex",
