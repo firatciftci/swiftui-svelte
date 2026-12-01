@@ -20,7 +20,7 @@ The [Svelte DevTools](debugging.md#svelte-devtools) have their own MCP endpoint.
 
 For a component, the check:
 
-- runs the preprocessors in `svelte.config.js`, including `swiftuiPreprocess()`, and compiles the result with the app's `compilerOptions`
+- runs the preprocessors in `svelte.config.js`, including `svelteNativePreprocess()`, and compiles the result with the app's `compilerOptions`
 - runs Svelte's own autofixer checks, such as passing a function to `$derived`, when `@sveltejs/mcp` is installed, as it is in new apps
 - runs the app's ESLint config
 - checks element names, attributes, and attribute values against the elements of Svelte Native, the same checks that print warnings while the app runs

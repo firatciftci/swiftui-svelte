@@ -43,9 +43,9 @@ function check(namespace: string | null): Array<string> {
   );
   writeFileSync(
     path.join(directory, "svelte.config.js"),
-    `import { swiftuiPreprocess } from ${JSON.stringify(path.join(root, "src", "preprocess.ts"))};
+    `import { svelteNativePreprocess } from ${JSON.stringify(path.join(root, "src", "preprocess.ts"))};
 export default {
-  preprocess: [swiftuiPreprocess()],
+  preprocess: [svelteNativePreprocess()],
   compilerOptions: { experimental: { customRenderer: "@sveltenative/swiftui/renderer" } },
 };
 `,

@@ -309,7 +309,7 @@ Every element can also bind `focus`, the field inside it that has focus, and `a1
 
 A binding on any other attribute fails the build, with a message that lists what the element can bind. The binding updates your state before the element's own handlers run, so an `oninput` next to `bind:value` already sees the new text. To change a value on its way in, use a function binding: `bind:value={() => name, (value) => (name = value.slice(0, 12))}` limits a field to 12 characters, and the field shows the shortened text. With `bind:presented`, a presentation, from `sheet` to `confirmationdialog`, is shown while the value is true, and the value becomes false when the user dismisses it.
 
-`bind:` needs `swiftuiPreprocess()` in `svelte.config.js`, as in [Getting started](getting-started.md). It covers the elements that come with Svelte Native and the native components you register. On a native component, `bind:name` sets the `name` attribute and updates your state when the component sends a `namechange` event, as [Native modules and components](native-modules.md#native-components) describes.
+`bind:` needs `svelteNativePreprocess()` in `svelte.config.js`, as in [Getting started](getting-started.md). It covers the elements that come with Svelte Native and the native components you register. On a native component, `bind:name` sets the `name` attribute and updates your state when the component sends a `namechange` event, as [Native modules and components](native-modules.md#native-components) describes.
 
 ## Element refs and focus
 
@@ -451,7 +451,7 @@ Dragged values travel as the `dev.sveltenative.value` type, which conforms to JS
 
 ## Transitions and animation
 
-Svelte's `transition:`, `in:`, and `out:` directives work with `fade`, `fly`, `scale`, `slide`, and `blur` from `svelte/transition`, and `animate:flip` works in a keyed `{#each}` block. `swiftuiPreprocess()` turns them into the attributes below, as [Svelte features](svelte-features.md#what-swiftuipreprocess-translates) explains. The `transition`, `in`, and `out` attributes give you all of SwiftUI's transitions, and they work on any element:
+Svelte's `transition:`, `in:`, and `out:` directives work with `fade`, `fly`, `scale`, `slide`, and `blur` from `svelte/transition`, and `animate:flip` works in a keyed `{#each}` block. `svelteNativePreprocess()` turns them into the attributes below, as [Svelte features](svelte-features.md#what-swiftuipreprocess-translates) explains. The `transition`, `in`, and `out` attributes give you all of SwiftUI's transitions, and they work on any element:
 
 ```svelte
 {#if saved}

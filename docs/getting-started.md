@@ -44,10 +44,10 @@ npm install -D @sveltenative/swiftui @sveltenative/cli svelte vite @sveltejs/vit
 Point the Svelte compiler at the renderer in `svelte.config.js`, and add the preprocess that makes `bind:` work on elements:
 
 ```js
-import { swiftuiPreprocess } from "@sveltenative/swiftui/preprocess";
+import { svelteNativePreprocess } from "@sveltenative/swiftui/preprocess";
 
 export default {
-  preprocess: [swiftuiPreprocess()],
+  preprocess: [svelteNativePreprocess()],
   compilerOptions: {
     experimental: { customRenderer: "@sveltenative/swiftui/renderer" },
   },

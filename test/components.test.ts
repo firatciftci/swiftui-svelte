@@ -3,7 +3,7 @@ import { compile } from "svelte/compiler";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   rewriteMarkup,
-  swiftuiPreprocess,
+  svelteNativePreprocess,
 } from "@sveltenative/swiftui/preprocess";
 import {
   byTestId,
@@ -313,7 +313,7 @@ describe("the bind: preprocess", () => {
   });
 
   it("returns a source map for files it leaves alone", async () => {
-    const result = await swiftuiPreprocess().markup?.({
+    const result = await svelteNativePreprocess().markup?.({
       content: "<vstack></vstack>",
       filename: "A.svelte",
     });

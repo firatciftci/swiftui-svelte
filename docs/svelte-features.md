@@ -1,6 +1,6 @@
 # Svelte features
 
-Svelte Native compiles components with Svelte's custom renderer, so most of Svelte works as it does on the web. This page lists what works, what `swiftuiPreprocess()` translates into native features, and what needs the DOM and fails the build with a message that names the native alternative.
+Svelte Native compiles components with Svelte's custom renderer, so most of Svelte works as it does on the web. This page lists what works, what `svelteNativePreprocess()` translates into native features, and what needs the DOM and fails the build with a message that names the native alternative.
 
 ## What works
 
@@ -17,9 +17,9 @@ Svelte Native compiles components with Svelte's custom renderer, so most of Svel
 | Component bindings and `bind:` on elements                                                   | `bind:` on an element covers the attributes that element can bind, as [Elements](elements.md) lists.                                               |
 | `class` and `class:`                                                                         | With the [Tailwind CSS](tailwind.md) plugin, utility classes become native attributes.                                                             |
 
-## What swiftuiPreprocess() translates
+## What svelteNativePreprocess() translates
 
-Svelte's own transition and animation directives need the DOM. `swiftuiPreprocess()` turns the ones with a native equivalent into attributes before Svelte compiles the component:
+Svelte's own transition and animation directives need the DOM. `svelteNativePreprocess()` turns the ones with a native equivalent into attributes before Svelte compiles the component:
 
 ```svelte
 <script lang="ts">

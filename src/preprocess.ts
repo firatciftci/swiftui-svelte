@@ -447,7 +447,7 @@ export function rewriteMarkup(
   };
 }
 
-export function swiftuiPreprocess(): PreprocessorGroup {
+export function svelteNativePreprocess(): PreprocessorGroup {
   return {
     name: "sveltenative",
     markup: ({ content, filename }) =>

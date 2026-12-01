@@ -15,10 +15,10 @@ beforeAll(() => {
   app = mkdtempSync(path.join(repository, "build", "autofix-"));
   writeFileSync(
     path.join(app, "svelte.config.js"),
-    `import { swiftuiPreprocess } from ${JSON.stringify(path.join(repository, "src", "preprocess.ts"))};
+    `import { svelteNativePreprocess } from ${JSON.stringify(path.join(repository, "src", "preprocess.ts"))};
 
 export default {
-  preprocess: [swiftuiPreprocess()],
+  preprocess: [svelteNativePreprocess()],
   compilerOptions: { experimental: { customRenderer: "@sveltenative/swiftui/renderer" } },
 };
 `,
@@ -150,7 +150,7 @@ describe("autofix", () => {
     });
   }, 60_000);
 
-  it("falls back to swiftuiPreprocess and the renderer outside an app", async () => {
+  it("falls back to svelteNativePreprocess and the renderer outside an app", async () => {
     const outside = mkdtempSync(path.join(tmpdir(), "autofix-"));
     try {
       const result = await autofix(

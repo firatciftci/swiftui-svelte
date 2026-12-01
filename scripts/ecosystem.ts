@@ -11,7 +11,7 @@ import {
 import path from "node:path";
 import process from "node:process";
 import { compile, preprocess } from "svelte/compiler";
-import { swiftuiPreprocess } from "../src/preprocess.ts";
+import { svelteNativePreprocess } from "../src/preprocess.ts";
 
 type Status = "works" | "setup" | "partial" | "server" | "none" | "unchecked";
 type Config = {
@@ -100,7 +100,7 @@ async function canCompile(file: string): Promise<boolean> {
   try {
     const { code } = await preprocess(
       readFileSync(file, "utf8"),
-      swiftuiPreprocess(),
+      svelteNativePreprocess(),
       { filename: file },
     );
     compile(code, {

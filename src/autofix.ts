@@ -14,7 +14,7 @@ import {
   valueProblems,
 } from "./dev.ts";
 import { elementNames } from "./known.ts";
-import { swiftuiPreprocess } from "./preprocess.ts";
+import { svelteNativePreprocess } from "./preprocess.ts";
 
 export type AutofixInput = {
   code: string;
@@ -141,7 +141,7 @@ async function loadProject(
 ): Promise<Project> {
   const file = findConfig(directory);
   let config: SvelteConfig = {
-    preprocess: [swiftuiPreprocess()],
+    preprocess: [svelteNativePreprocess()],
     compilerOptions: {
       experimental: { customRenderer: "@sveltenative/swiftui/renderer" },
     },
@@ -155,7 +155,7 @@ async function loadProject(
       config = isObject(loaded) ? loaded : {};
     } catch (error) {
       suggestions.push(
-        `${path.basename(file)} didn't load (${messageOf(error)}), so the check used swiftuiPreprocess() and the Svelte Native renderer instead.`,
+        `${path.basename(file)} didn't load (${messageOf(error)}), so the check used svelteNativePreprocess() and the Svelte Native renderer instead.`,
       );
     }
   }
