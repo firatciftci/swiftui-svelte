@@ -12,7 +12,8 @@ struct Pixels {
         var bytes: Array<UInt8> = []
         var width = 0
         var height = 0
-        for _ in 0..<3 where !bytes.contains(where: { $0 != 0 }) {
+        let deadline = ContinuousClock.now + .seconds(30)
+        while !bytes.contains(where: { $0 != 0 }), ContinuousClock.now < deadline {
             let image = try #require(renderer.cgImage)
             width = image.width
             height = image.height
