@@ -57,6 +57,8 @@ describe("the ESLint preset", () => {
       "addEventListener('online', update);",
       "const style = options.style;",
       "const language = navigator.language;",
+      "await navigator.share({ text: 'Hi' });",
+      "const request = indexedDB.open('app');",
       "",
     ].join("\n");
     const [result] = await eslint.lintText(source, { filePath: "app.js" });
@@ -102,11 +104,6 @@ describe("the ESLint preset", () => {
         line: 8,
         message:
           "There are no DOM events in a Svelte Native app. Use handlers on elements, or the listeners in @sveltenative/swiftui/app, instead.",
-      },
-      {
-        line: 9,
-        message:
-          "'navigator.clipboard' is restricted from being used. Use clipboard from @sveltenative/swiftui/native instead.",
       },
       {
         line: 10,

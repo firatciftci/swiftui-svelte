@@ -16,8 +16,6 @@ const unavailable = {
   ResizeObserver: "Use onresize on the element instead.",
   IntersectionObserver: "Use onappear and ondisappear instead.",
   XMLHttpRequest: "Use fetch instead.",
-  indexedDB:
-    "Use localStorage, or files from @sveltenative/swiftui/native, instead.",
   history: "Use a navstack and its onpop event instead.",
   location:
     "Use links.open from @sveltenative/swiftui/native to open a URL, and onOpenURL from @sveltenative/swiftui/app to handle one.",
@@ -41,8 +39,6 @@ const windowProperties: Record<string, string> = {
 const html = `${dom} Use <txt markdown> for formatted text.`;
 
 const navigatorProperties: Record<string, string> = {
-  clipboard: "Use clipboard from @sveltenative/swiftui/native instead.",
-  share: "Use share() from @sveltenative/swiftui/native instead.",
   vibrate: "Use haptics from @sveltenative/swiftui/native instead.",
   geolocation:
     "There's no location API built in. Call Core Location from a native module, made with nativeModule() from @sveltenative/swiftui/native.",
