@@ -86,7 +86,7 @@ export default defineAddon({
     const named = names(cwd, name === "" ? undefined : name);
     const replace = placeholders({
       ...named,
-      manager: packageManager(String(agent)),
+      manager: packageManager(agent),
       version: manifest.version,
     });
     const write = (file: string, text: string): void => {
@@ -193,7 +193,7 @@ export default defineAddon({
   },
 
   nextSteps: ({ packageManager: agent, directory }) => {
-    const { run } = commands(packageManager(String(agent)));
+    const { run } = commands(packageManager(agent));
     return [
       `Run \`${run} ios\` to build the app and open it in a simulator.`,
       `Run \`${run} native\` to start the dev server, and the app reloads when you save a file in \`native/src\`.`,
