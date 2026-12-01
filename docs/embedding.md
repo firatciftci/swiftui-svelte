@@ -105,3 +105,15 @@ Errors that a `<svelte:boundary>` catches don't reach `onError`.
 ## Reloading the bundle
 
 `reload()` on a `SvelteRuntime` loads the bundle again from its source and mounts every component that's showing again with its current props. Module state starts over, so use it when that state is stale as a whole, such as after the user signs in or out. The screen that's showing stays up until the reloaded bundle renders, and it ignores taps and typing in the meantime.
+
+## Sharing storage with an app extension
+
+An app and each of its extensions, such as a widget or a share extension, have their own containers, so they don't see each other's data. To share it, add the App Groups capability to each target with the same group, and pass the group to `SvelteView` or `SvelteRuntime`:
+
+```swift
+SvelteView(source: .bundle(bundleURL), storage: "app", appGroup: "group.com.example.notes")
+```
+
+With `appGroup`, `localStorage` and IndexedDB live in the group's shared container, the `files` module reads and writes the group's Application Support folder, and `secureStorage` uses the group as its Keychain access group. Targets that pass the same group and the same `storage` name read what the others wrote. Set `storage` in each target, because it defaults to the bundle's file name, which can differ between targets. `SvelteRuntime.clearStorage(_:appGroup:)` deletes a shared storage.
+
+If the group isn't in the target's entitlements, the runtime keeps everything in the target's own container and logs a warning with the library's [other warnings](debugging.md).

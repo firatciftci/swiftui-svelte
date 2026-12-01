@@ -156,7 +156,7 @@ struct NativeTests {
         #expect(throws: NativeModuleError.self) { try AppFiles.url(for: "../secrets") }
         #expect(throws: NativeModuleError.self) { try AppFiles.url(for: "/etc/hosts") }
         #expect(throws: NativeModuleError.self) { try AppFiles.url(for: "notes/./a.txt") }
-        #expect(try AppFiles.url(for: "notes/today.txt") == AppFiles.root.appending(path: "notes").appending(path: "today.txt"))
+        #expect(try AppFiles.url(for: "notes/today.txt") == AppFiles.root(nil).appending(path: "notes").appending(path: "today.txt"))
     }
 
     @Test func roundTripsFilesInADirectoryWhosePathHasSpaces() async throws {
@@ -168,7 +168,7 @@ struct NativeTests {
             runtime.call("callNative", [JSONValue(next), "files", .string(name), .string(arguments)])
             return try await reply(runtime, next)?["json"]
         }
-        #expect(AppFiles.root.path(percentEncoded: false).contains(" "))
+        #expect(AppFiles.root(nil).path(percentEncoded: false).contains(" "))
         #expect(try await run("exists", #"["\#(folder)/a b.txt"]"#) == "false")
         _ = try await run("writeText", #"["\#(folder)/a b.txt", "Hello"]"#)
         #expect(try await run("exists", #"["\#(folder)/a b.txt"]"#) == "true")

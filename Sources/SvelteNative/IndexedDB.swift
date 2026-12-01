@@ -7,8 +7,8 @@ nonisolated final class IndexedDBStore {
     private var database: OpaquePointer?
     private var statements: [String: OpaquePointer] = [:]
 
-    init(name: String) {
-        url = Self.url(for: name)
+    init(name: String, group: String? = nil) {
+        url = Self.url(for: name, group: group)
     }
 
     deinit {
@@ -16,14 +16,14 @@ nonisolated final class IndexedDBStore {
         sqlite3_close_v2(database)
     }
 
-    static func url(for name: String) -> URL {
+    static func url(for name: String, group: String? = nil) -> URL {
         let file = name.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-_."))) ?? name
-        return URL.libraryDirectory.appending(path: "SvelteNative/IndexedDB", directoryHint: .isDirectory)
+        return AppGroup.library(group).appending(path: "SvelteNative/IndexedDB", directoryHint: .isDirectory)
             .appending(path: "\(file).sqlite")
     }
 
-    static func remove(_ name: String) {
-        let url = url(for: name)
+    static func remove(_ name: String, group: String? = nil) {
+        let url = url(for: name, group: group)
         for suffix in ["", "-wal", "-shm"] {
             try? FileManager.default.removeItem(at: URL(filePath: url.path() + suffix))
         }

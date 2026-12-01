@@ -1,3 +1,4 @@
 PRODUCT_BUNDLE_IDENTIFIER = com.example.SvelteHost
+CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*] = SvelteHost/Simulator.entitlements
 
 #include? "Local.xcconfig"

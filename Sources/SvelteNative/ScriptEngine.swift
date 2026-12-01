@@ -87,7 +87,7 @@ actor ScriptEngine {
     nonisolated var unownedExecutor: UnownedSerialExecutor { thread.asUnownedSerialExecutor() }
 
     init(storage: sending LocalStorage, diagnostics: Diagnostics = Diagnostics(), modules: String = "{}") {
-        indexedDB = IndexedDBStore(name: storage.name)
+        indexedDB = IndexedDBStore(name: storage.name, group: storage.group)
         self.storage = storage
         self.diagnostics = diagnostics
         self.modules = modules

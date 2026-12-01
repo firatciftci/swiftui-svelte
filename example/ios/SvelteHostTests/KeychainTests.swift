@@ -30,6 +30,23 @@ final class KeychainTests: XCTestCase {
         XCTAssertEqual(value, "new")
     }
 
+    func testSharesValuesThroughTheAppGroup() async throws {
+        let group = "group.com.example.SvelteHost"
+        try await Keychain.write("shared", for: key, group: group)
+        var query = Keychain.query(key, group: group)
+        query[kSecReturnAttributes as String] = true
+        var found: CFTypeRef?
+        XCTAssertEqual(SecItemCopyMatching(query as CFDictionary, &found), errSecSuccess)
+        XCTAssertEqual((found as? [String: Any])?[kSecAttrAccessGroup as String] as? String, group)
+        let shared = try await Keychain.read(key, group: group)
+        XCTAssertEqual(shared, "shared")
+        let own = try await Keychain.read(key)
+        XCTAssertNil(own)
+        try await Keychain.delete(key, group: group)
+        let deleted = try await Keychain.read(key, group: group)
+        XCTAssertNil(deleted)
+    }
+
     func testRefusesValuesThatArentUTF8Text() async throws {
         var item = Keychain.query(key)
         item[kSecValueData as String] = Data([0xff, 0xfe, 0x00])

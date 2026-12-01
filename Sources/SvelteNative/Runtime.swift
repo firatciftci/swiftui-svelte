@@ -75,37 +75,27 @@ public final class SvelteRuntime {
     public init(
         source: SvelteSource,
         storage: String? = nil,
+        appGroup: String? = nil,
         modules: Array<NativeModule> = [],
         components: Array<NativeComponent> = [],
         onError: (@MainActor (ScriptError) -> Void)? = nil
     ) {
         Self.created += 1
+        let group = AppGroup.resolve(appGroup, warnings: &configurationWarnings)
         self.source = source.url
         isDevServer = source.isDevServer
         devServer = source.isDevServer ? Self.devServer(beside: source.url) : nil
         loaded = LoadedBundle(source: devServer ?? source.url)
         self.onError = onError
-        for module in BuiltInModules.all + [BuiltInModules.bundle(loaded), BuiltInModules.share(windows)] {
-            self.modules[module.name] = module
-        }
-        for module in modules {
-            if self.modules[module.name] != nil {
-                configurationWarnings.append("The native module \(module.name) replaces another module with that name.")
-            }
-            self.modules[module.name] = module
-        }
-        for component in components {
-            if NodeShape.isBuiltIn(component.name) {
-                configurationWarnings.append(
-                    "The native component \(component.name) never renders, because <\(component.name)> is a built-in element."
-                )
-            }
-            self.components[component.name] = component
-        }
+        let builtIn = BuiltInModules.all(group: group) + [BuiltInModules.bundle(loaded), BuiltInModules.share(windows)]
+        let registry = Registry(builtIn: builtIn, modules: modules, components: components)
+        self.modules = registry.modules
+        self.components = registry.components
+        configurationWarnings += registry.warnings
         let diagnostics = Diagnostics()
         store = NodeStore(diagnostics: diagnostics)
         engine = ScriptEngine(
-            storage: LocalStorage(name: storage ?? Self.storageName(for: source)), diagnostics: diagnostics,
+            storage: LocalStorage(name: storage ?? Self.storageName(for: source), group: group), diagnostics: diagnostics,
             modules: Self.manifest(of: self.modules))
         diagnostics.onReport { [weak self] diagnostic, generation in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.show(diagnostic, from: generation) } }

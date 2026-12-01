@@ -10,8 +10,8 @@ import Security
 
 @MainActor
 enum BuiltInModules {
-    static var all: Array<NativeModule> {
-        [haptics, clipboard, links, secureStorage, files]
+    static func all(group: String?) -> Array<NativeModule> {
+        [haptics, clipboard, links, secureStorage(group), files(group)]
     }
 
     static func bundle(_ loaded: LoadedBundle) -> NativeModule {
@@ -160,88 +160,92 @@ enum BuiltInModules {
         }
     }
 
-    static var secureStorage: NativeModule {
+    static func secureStorage(_ group: String?) -> NativeModule {
         NativeModule("secureStorage") {
             Function("get") { (key: String, prompt: String?) async throws -> String? in
-                try await Keychain.read(key, prompt: prompt)
+                try await Keychain.read(key, prompt: prompt, group: group)
             }
             Function("set") { (key: String, value: String, access: Keychain.Access?) async throws in
-                try await Keychain.write(value, for: key, access: access ?? .standard)
+                try await Keychain.write(value, for: key, access: access ?? .standard, group: group)
             }
-            Function("delete") { (key: String) async throws in try await Keychain.delete(key) }
+            Function("delete") { (key: String) async throws in try await Keychain.delete(key, group: group) }
         }
     }
 
-    static var files: NativeModule {
+    static func files(_ group: String?) -> NativeModule {
         NativeModule("files") {
             Function("readText") { (path: String) async throws -> String? in
-                guard let data = try await AppFiles.read(path) else { return nil }
+                guard let data = try await AppFiles.read(path, in: group) else { return nil }
                 guard let text = String(bytes: data, encoding: .utf8) else {
                     throw NativeModuleError(code: "notText", message: "\(path) isn't UTF-8 text. Read it with files.read instead.")
                 }
                 return text
             }
-            Function("writeText") { (path: String, text: String) async throws in try await AppFiles.write(Data(text.utf8), to: path) }
-            Function("read") { (path: String) async throws -> Data? in try await AppFiles.read(path) }
-            Function("write") { (path: String, bytes: Data) async throws in try await AppFiles.write(bytes, to: path) }
-            Function("delete") { (path: String) async throws in try await AppFiles.delete(path) }
-            Function("exists") { (path: String) async throws -> Bool in try await AppFiles.exists(path) }
-            Function("list") { (path: String?) async throws -> Array<String> in try await AppFiles.list(path) }
+            Function("writeText") { (path: String, text: String) async throws in
+                try await AppFiles.write(Data(text.utf8), to: path, in: group)
+            }
+            Function("read") { (path: String) async throws -> Data? in try await AppFiles.read(path, in: group) }
+            Function("write") { (path: String, bytes: Data) async throws in try await AppFiles.write(bytes, to: path, in: group) }
+            Function("delete") { (path: String) async throws in try await AppFiles.delete(path, in: group) }
+            Function("exists") { (path: String) async throws -> Bool in try await AppFiles.exists(path, in: group) }
+            Function("list") { (path: String?) async throws -> Array<String> in try await AppFiles.list(path, in: group) }
         }
     }
 }
 
 nonisolated enum AppFiles {
-    static var root: URL {
-        URL.applicationSupportDirectory.appending(path: "SvelteNative", directoryHint: .isDirectory)
+    static func root(_ group: String?) -> URL {
+        AppGroup.library(group).appending(path: "Application Support/SvelteNative", directoryHint: .isDirectory)
     }
 
-    static func url(for path: String) throws -> URL {
+    static func url(for path: String, in group: String? = nil) throws -> URL {
         let parts = path.split(separator: "/", omittingEmptySubsequences: true)
         guard !parts.isEmpty, !path.hasPrefix("/"), !parts.contains(where: { $0 == ".." || $0 == "." }) else {
             throw NativeModuleError(code: "invalidPath", message: "\(path) must be a relative path inside the app's files.")
         }
-        var url = root
+        var url = root(group)
         for part in parts { url.append(path: String(part)) }
         return url
     }
 
-    @concurrent static func read(_ path: String) async throws -> Data? {
-        let url = try url(for: path)
+    @concurrent static func read(_ path: String, in group: String? = nil) async throws -> Data? {
+        let url = try url(for: path, in: group)
         guard FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else { return nil }
         return try Data(contentsOf: url)
     }
 
-    @concurrent static func write(_ data: Data, to path: String) async throws {
-        let url = try url(for: path)
+    @concurrent static func write(_ data: Data, to path: String, in group: String? = nil) async throws {
+        let url = try url(for: path, in: group)
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try data.write(to: url, options: .atomic)
     }
 
-    @concurrent static func delete(_ path: String) async throws {
-        let url = try url(for: path)
+    @concurrent static func delete(_ path: String, in group: String? = nil) async throws {
+        let url = try url(for: path, in: group)
         if FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) { try FileManager.default.removeItem(at: url) }
     }
 
-    @concurrent static func exists(_ path: String) async throws -> Bool {
-        FileManager.default.fileExists(atPath: try url(for: path).path(percentEncoded: false))
+    @concurrent static func exists(_ path: String, in group: String? = nil) async throws -> Bool {
+        FileManager.default.fileExists(atPath: try url(for: path, in: group).path(percentEncoded: false))
     }
 
-    @concurrent static func list(_ path: String?) async throws -> Array<String> {
-        var url = root
-        if let path, !path.isEmpty { url = try self.url(for: path) }
+    @concurrent static func list(_ path: String?, in group: String? = nil) async throws -> Array<String> {
+        var url = root(group)
+        if let path, !path.isEmpty { url = try self.url(for: path, in: group) }
         let names = (try? FileManager.default.contentsOfDirectory(atPath: url.path(percentEncoded: false))) ?? []
         return names.sorted()
     }
 }
 
 nonisolated enum Keychain {
-    private static var service: String {
-        (Bundle.main.bundleIdentifier ?? "dev.sveltenative") + ".secureStorage"
-    }
-
-    static func query(_ key: String) -> [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: key]
+    static func query(_ key: String, group: String? = nil) -> [String: Any] {
+        var query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: (group ?? Bundle.main.bundleIdentifier ?? "dev.sveltenative") + ".secureStorage",
+            kSecAttrAccount as String: key,
+        ]
+        if let group { query[kSecAttrAccessGroup as String] = group }
+        return query
     }
 
     enum Access: String, Codable, Sendable {
@@ -251,14 +255,16 @@ nonisolated enum Keychain {
 
     private static let biometryMarker = Data("biometry".utf8)
 
-    @concurrent static func read(_ key: String, prompt: String? = nil, context: LAContext = LAContext()) async throws -> String? {
-        var lookup = query(key)
+    @concurrent static func read(
+        _ key: String, prompt: String? = nil, context: LAContext = LAContext(), group: String? = nil
+    ) async throws -> String? {
+        var lookup = query(key, group: group)
         lookup[kSecReturnAttributes as String] = true
         var found: CFTypeRef?
         let status = SecItemCopyMatching(lookup as CFDictionary, &found)
         if status == errSecItemNotFound { return nil }
         try check(status)
-        var query = query(key)
+        var query = query(key, group: group)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
         if (found as? [String: Any])?[kSecAttrGeneric as String] as? Data == biometryMarker {
@@ -275,9 +281,9 @@ nonisolated enum Keychain {
         return value
     }
 
-    @concurrent static func write(_ value: String, for key: String, access: Access = .standard) async throws {
-        try await delete(key)
-        var item = query(key)
+    @concurrent static func write(_ value: String, for key: String, access: Access = .standard, group: String? = nil) async throws {
+        try await delete(key, group: group)
+        var item = query(key, group: group)
         item[kSecValueData as String] = Data(value.utf8)
         switch access {
         case .standard:
@@ -297,8 +303,8 @@ nonisolated enum Keychain {
         try check(SecItemAdd(item as CFDictionary, nil))
     }
 
-    @concurrent static func delete(_ key: String) async throws {
-        let status = SecItemDelete(query(key) as CFDictionary)
+    @concurrent static func delete(_ key: String, group: String? = nil) async throws {
+        let status = SecItemDelete(query(key, group: group) as CFDictionary)
         if status != errSecItemNotFound { try check(status) }
     }
 

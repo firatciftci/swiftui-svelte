@@ -33,13 +33,14 @@ public struct SvelteView: View {
         props: some Encodable = JSONValue.object([:]),
         actions: Array<SvelteAction> = [],
         storage: String? = nil,
+        appGroup: String? = nil,
         modules: Array<NativeModule> = [],
         components: Array<NativeComponent> = [],
         onError: (@MainActor (ScriptError) -> Void)? = nil
     ) {
         runtime = .owned(
             RuntimeConfiguration(
-                source: source, storage: storage, modules: modules, components: components, onError: onError))
+                source: source, storage: storage, appGroup: appGroup, modules: modules, components: components, onError: onError))
         self.component = component
         self.props = Props(props)
         self.actions = Self.table(actions)
@@ -367,6 +368,7 @@ private struct SizingModifier: ViewModifier {
 private nonisolated struct RuntimeKey: Equatable {
     let source: SvelteSource
     let storage: String?
+    let appGroup: String?
     let modules: Array<String>
     let components: Array<String>
 }
@@ -374,13 +376,14 @@ private nonisolated struct RuntimeKey: Equatable {
 private struct RuntimeConfiguration {
     let source: SvelteSource
     let storage: String?
+    let appGroup: String?
     let modules: Array<NativeModule>
     let components: Array<NativeComponent>
     let onError: (@MainActor (ScriptError) -> Void)?
 
     var key: RuntimeKey {
         RuntimeKey(
-            source: source, storage: storage, modules: modules.map(\.name), components: components.map(\.name))
+            source: source, storage: storage, appGroup: appGroup, modules: modules.map(\.name), components: components.map(\.name))
     }
 }
 
@@ -404,7 +407,8 @@ private final class RuntimeOwner {
                 return owned.runtime
             }
             let runtime = SvelteRuntime(
-                source: configuration.source, storage: configuration.storage, modules: configuration.modules,
+                source: configuration.source, storage: configuration.storage, appGroup: configuration.appGroup,
+                modules: configuration.modules,
                 components: configuration.components, onError: configuration.onError)
             owned = (key, runtime)
             return runtime
