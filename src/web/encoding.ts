@@ -125,12 +125,15 @@ export class TextDecoderShim {
   readonly fatal: boolean;
   readonly ignoreBOM: boolean;
 
-  constructor(label = "utf-8", options: TextDecoderOptions = {}) {
+  constructor(label: unknown = "utf-8", options: TextDecoderOptions = {}) {
     this.fatal = Boolean(options.fatal);
     this.ignoreBOM = Boolean(options.ignoreBOM);
-    const decoder = native.open(label.trim().toLowerCase(), this.fatal);
+    const name = String(label)
+      .replaceAll(/^[\t\n\f\r ]+|[\t\n\f\r ]+$/g, "")
+      .replaceAll(/[A-Z]+/g, (letters) => letters.toLowerCase());
+    const decoder = native.open(name, this.fatal);
     if (decoder == null)
-      throw new RangeError(`The "${label}" encoding is not supported`);
+      throw new RangeError(`The "${name}" encoding is not supported`);
     this.#decoder = decoder;
     this.encoding = decoder.encoding;
   }

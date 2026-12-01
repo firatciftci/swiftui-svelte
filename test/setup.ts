@@ -15,6 +15,7 @@ function orNull<Result>(run: () => Result): Result | null {
 
 useNativeEncoding({
   open: (label, isFatal) => {
+    if (!/^[\d_a-z.:-]+$/.test(label)) return null;
     const decoder = orNull(
       () => new TextDecoder(label, { fatal: isFatal, ignoreBOM: true }),
     );

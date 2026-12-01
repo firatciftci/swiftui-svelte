@@ -386,8 +386,14 @@ test("TextDecoder supports UTF-16LE and Latin-1 labels", (web) => {
   const latin = new web.TextDecoder("latin1");
   equal(latin.encoding, "windows-1252");
   equal(latin.decode(new Uint8Array([0x63, 0x61, 0x66, 0xe9, 0x80])), "café€");
-  equal(new web.TextDecoder(" UTF8 ").encoding, "utf-8");
+  equal(new web.TextDecoder("\t\n\f\r UTF8 ").encoding, "utf-8");
   throws(() => new web.TextDecoder("klingon"), "RangeError");
+  for (const label of ["\vutf-8", "utf-8\u2028", "\u00A0utf-8"])
+    throws(() => new web.TextDecoder(label), "RangeError");
+});
+
+hostTest("TextDecoder lowercases labels as ASCII only", (web) => {
+  throws(() => new web.TextDecoder("\u212Aoi8-r"), "RangeError");
 });
 
 test("TextDecoder recognizes every WHATWG encoding label", (web) => {
