@@ -27,7 +27,7 @@ nonisolated struct ReservedArea: Equatable, Sendable {
     }
 
     static func read(_ proxy: GeometryProxy) -> Array<Self> {
-        #if os(iOS)
+        #if os(iOS) && !targetEnvironment(macCatalyst)
             guard #available(iOS 27.1, *) else { return [] }
             var areas: Array<Self> = []
             for (kind, name) in [(ReservedRegion.Kind.division, "division"), (.occlusion, "occlusion")] {
