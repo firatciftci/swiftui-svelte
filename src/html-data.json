@@ -566,7 +566,7 @@
       "name": "alert",
       "description": {
         "kind": "markdown",
-        "value": "An `.alert` presented for as long as it's rendered, with `txt` children as its message and `btn` children as its actions."
+        "value": "An `.alert` presented for as long as it's rendered, with `txt` children as its message, `textfield` and `securefield` children as fields to type in, and `btn` children as its actions."
       },
       "attributes": [
         {

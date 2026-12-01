@@ -217,6 +217,54 @@ function entrySection(name: string, entry: Entry): Array<string> {
   ];
 }
 
+function eventsSection(
+  entries: ReadonlyMap<string, Entry>,
+  shared: Array<Attribute>,
+): Array<string> {
+  const events = new Map<
+    string,
+    { elements: Array<string>; types: Set<string> }
+  >();
+  const note = (name: string, element: string, attribute: Attribute): void => {
+    const event = events.get(name) ?? { elements: [], types: new Set() };
+    event.elements.push(element);
+    event.types.add(union(attribute.types));
+    events.set(name, event);
+  };
+  for (const attribute of shared)
+    if (/^on[a-z]/.test(attribute.name))
+      note(
+        attribute.name,
+        "Every element (see [modifiers](#modifiers))",
+        attribute,
+      );
+  const elements = sections.flatMap((section) => section.elements);
+  for (const name of elements) {
+    const own = entries.get(name)?.own ?? [];
+    for (const attribute of own)
+      if (/^on[a-z]/.test(attribute.name))
+        note(attribute.name, `[\`${name}\`](#${name})`, attribute);
+  }
+  const sorted = [...events].toSorted(([a], [b]) => a.localeCompare(b));
+  return [
+    "",
+    "## Events",
+    "",
+    "Every event that an element fires, with the elements that fire it and the type of its handler. Each element's entry describes when its events run.",
+    "",
+    "| Event | Elements | Handler |",
+    "| --- | --- | --- |",
+    ...sorted.map(([name, event]) => {
+      const types = [...event.types];
+      const handler =
+        types.length === 1
+          ? `\`${cell(types[0] ?? "")}\``
+          : "Differs by element; see its entry";
+      return `| \`${name}\` | ${event.elements.join(", ")} | ${handler} |`;
+    }),
+  ];
+}
+
 function elementSection(name: string, entry: Entry): Array<string> {
   return [...entrySection(name, entry), "", example("elements", name, [name])];
 }
@@ -295,6 +343,7 @@ export function generate(): string {
     ...contents,
     "- [HTML and SVG](#html-and-svg)",
     `- [Modifiers](#modifiers): ${groups.join(", ")}`,
+    "- [Events](#events)",
     "- [Value types](#value-types)",
     ...sections.flatMap((section) => [
       "",
@@ -329,6 +378,7 @@ export function generate(): string {
           ]),
       example("modifiers", group.name, group.modifiers),
     ]),
+    ...eventsSection(entries, shared),
     "",
     "## Value types",
     "",

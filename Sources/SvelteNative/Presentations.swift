@@ -6,6 +6,7 @@ enum Presenting {
     static let anchored: Set<String> = ["confirmationdialog", "popover"]
     static let pickers: Set<String> = ["fileexporter", "fileimporter", "photospicker"]
     static let hosts: Set<String> = ["screen", "tab", "sheet", "fullscreencover", "popover", "inspector"]
+    static let alertActions: Set<String> = ["btn", "textfield", "securefield"]
 
     static func detents(_ attributes: [String: JSONValue]) -> Set<PresentationDetent> {
         guard case let .array(items) = attributes["detents"] else { return [.large] }
@@ -136,7 +137,9 @@ struct Presentations: ViewModifier {
             }
             .modifier(InspectorHost(node: node, isColumn: showsInspectorColumn, isPresented: isPresented("inspector")))
             .alert(alert?.attributes["title"]?.string ?? "", isPresented: isPresented("alert"), presenting: alert) { alert in
-                ForEach(alert.renderedChildren.filter { $0.name == "btn" }) { ActionButton(node: $0) }
+                ForEach(alert.renderedChildren.filter { Presenting.alertActions.contains($0.name) }) { child in
+                    if child.name == "btn" { ActionButton(node: child) } else { AlertField(node: child) }
+                }
             } message: { alert in
                 Text(Presenting.message(alert))
             }
@@ -390,5 +393,24 @@ private struct GlassBackdrop: View {
                 Rectangle().fill(.regularMaterial)
             }
         #endif
+    }
+}
+
+private struct AlertField: View {
+    let node: Node
+    @Environment(SvelteRuntime.self) private var runtime
+
+    var body: some View {
+        let placeholder = node.attributes["placeholder"]?.string ?? ""
+        let text = Binding {
+            node.attributes["value"]?.string ?? ""
+        } set: {
+            runtime.edit(node, "value", to: .string($0), event: "input")
+        }
+        if node.name == "securefield" {
+            SecureField(placeholder, text: text)
+        } else {
+            TextField(placeholder, text: text)
+        }
     }
 }

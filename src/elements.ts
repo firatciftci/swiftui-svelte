@@ -1706,7 +1706,7 @@ export interface NativeElements {
       /** The width of the inspector column on iPad, in points, or `{ min, ideal, max }`. */
       columnwidth?: ColumnWidth;
     };
-  /** An `.alert` presented for as long as it's rendered, with `txt` children as its message and `btn` children as its actions. */
+  /** An `.alert` presented for as long as it's rendered, with `txt` children as its message, `textfield` and `securefield` children as fields to type in, and `btn` children as its actions. */
   alert: {
     /** The title of the alert. */
     title: string;

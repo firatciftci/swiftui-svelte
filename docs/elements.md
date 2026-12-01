@@ -595,7 +595,7 @@ A `label` element has no attributes of its own. Its children become the label, a
 
 These elements aren't drawn where they appear. Instead, they attach to the element around them, the way their SwiftUI modifiers do:
 
-- A `sheet`, `fullscreencover`, `alert`, or `inspector` is presented for as long as it's rendered, so you show and hide it with `{#if}` or with `bind:presented`. It can go anywhere in your markup, even inside a list row or a component: Svelte Native presents it from the nearest `screen`, `tab`, or presentation around it, or from the root of the app. When the user dismisses it, `onpresentedchange` runs with `false` so you can update your state. An `alert` uses its `txt` children as the message and its `btn` children as the actions. SwiftUI shows one of each kind at a time from the same place, so if two sheets are rendered under one `screen`, the second waits until the first closes, and debug builds print a warning about it. To show a sheet on top of another, put it inside the first one.
+- A `sheet`, `fullscreencover`, `alert`, or `inspector` is presented for as long as it's rendered, so you show and hide it with `{#if}` or with `bind:presented`. It can go anywhere in your markup, even inside a list row or a component: Svelte Native presents it from the nearest `screen`, `tab`, or presentation around it, or from the root of the app. When the user dismisses it, `onpresentedchange` runs with `false` so you can update your state. An `alert` uses its `txt` children as the message, its `textfield` and `securefield` children as fields the user types in, and its `btn` children as the actions. `bind:value` works on those fields as it does anywhere else, so an alert can ask for a name or a password. [Presentation rules](#presentation-rules) covers where each kind opens from and what happens when two are rendered at once.
 - A `popover` or a `confirmationdialog` points at the element it's in, so put it inside the `btn` that opens it. Both support `bind:presented`. A `confirmationdialog` works like an `alert`, and `titlevisibility="visible"` shows its `title`. On iPhone, a popover opens as a sheet unless you set `adaptation="popover"`. A popover is as wide as its content, so give long text a `width`.
 - Sheets, popovers, and inspectors take `detents`, the heights the user can drag them to: `medium`, `large`, `{ fraction }` for a fraction of the screen, such as `{ fraction: 0.25 }`, or `{ points }` for a height in points, such as `{ points: 300 }`. `dragindicator="visible"` shows the handle, `dismissible={false}` keeps the user from swiping it away, `backgroundinteraction` lets the user keep using the screen behind it (`true`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height), and `cornerradius` rounds its corners. A `fullscreencover` covers the whole screen and never closes with a swipe.
 - A `sheet` also takes `sizing`, its size on iPad and Mac: `page`, `form` for a smaller size that fits a form, or `fitted` for the size of its content. Sheets, popovers, and inspectors take `contentinteraction`: with `scrolls`, a swipe on scrolling content scrolls it, and with `resizes`, the same swipe first moves the sheet between its detents.
@@ -663,6 +663,15 @@ These elements aren't drawn where they appear. Instead, they attach to the eleme
 ```
 
 A sheet or full-screen cover can set its background with `presentationbackground`. It takes a color, material, or gradient. It also takes `clear` for no background, or `{ glass: "regular" }` for a Liquid Glass background. The glass variant `clear` is also available. Before iOS 26, the glass background falls back to a material. A sheet's detents can be a height in points, such as `detents={[320]}`, so a drawer can fit its content.
+
+### Presentation rules
+
+- A `sheet`, `fullscreencover`, `alert`, or `inspector` opens from its host: the nearest `screen`, `tab`, `sheet`, `fullscreencover`, `popover`, or `inspector` around it, or the root of the app. A `popover`, `confirmationdialog`, `fileimporter`, `fileexporter`, or `photospicker` opens from the element it's directly inside.
+- A host shows one presentation of each kind. If two sheets are rendered under one host, the one rendered first shows, and the second waits until the first closes. Debug builds print a warning about it. An element uses only its first `popover`, its first `confirmationdialog`, and its first picker of each kind.
+- In a compact width, such as on iPhone, an `inspector` opens as a sheet, so it takes turns with a `sheet` under the same host.
+- A host opens nothing until it's on screen, so a sheet in a screen's first render opens once the screen has appeared.
+- A sheet inside another sheet opens on top of it, because the first sheet is its host.
+- When the user dismisses a presentation, `onpresentedchange` runs with `false`. With `bind:presented`, your state updates on its own.
 
 ### Dialogs you draw yourself
 
