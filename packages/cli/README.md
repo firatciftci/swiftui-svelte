@@ -1,6 +1,6 @@
 # @sveltenative/cli
 
-The `sveltenative` command for [Svelte Native](https://github.com/sveltenative/swiftui) apps, whose Svelte 5 components render as native SwiftUI views. Apps made with `npx @sveltenative/cli create` already have it as a dev dependency, and their `check`, `verify`, and `ios` scripts call it.
+The `sveltenative` command for [Svelte Native](https://github.com/sveltenative/sveltenative) apps, whose Svelte 5 components render as native SwiftUI views. Apps made with `npx @sveltenative/cli create` already have it as a dev dependency, and their `check`, `verify`, and `ios` scripts call it.
 
 ```sh
 npx @sveltenative/cli@latest create my-app

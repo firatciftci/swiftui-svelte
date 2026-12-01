@@ -10,11 +10,11 @@
   ],
   "license": "MIT",
   "author": "Firat Ciftci <2052855+firatciftci@users.noreply.github.com>",
-  "homepage": "https://github.com/sveltenative/swiftui/blob/main/docs/charts.md",
-  "bugs": "https://github.com/sveltenative/swiftui/issues",
+  "homepage": "https://github.com/sveltenative/sveltenative/blob/main/docs/charts.md",
+  "bugs": "https://github.com/sveltenative/sveltenative/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sveltenative/swiftui.git",
+    "url": "git+https://github.com/sveltenative/sveltenative.git",
     "directory": "packages/charts"
   },
   "type": "module",

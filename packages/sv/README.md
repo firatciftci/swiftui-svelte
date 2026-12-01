@@ -1,6 +1,6 @@
 # @sveltenative/sv
 
-An [sv](https://svelte.dev/docs/cli/overview) add-on that adds a [Svelte Native](https://github.com/sveltenative/swiftui) iOS app, whose Svelte 5 components render as native SwiftUI views, to a Svelte or SvelteKit project.
+An [sv](https://svelte.dev/docs/cli/overview) add-on that adds a [Svelte Native](https://github.com/sveltenative/sveltenative) iOS app, whose Svelte 5 components render as native SwiftUI views, to a Svelte or SvelteKit project.
 
 ```sh
 npx sv add @sveltenative/sv
@@ -18,4 +18,4 @@ The app's name on the home screen. It defaults to a name made from the project f
 npx sv add @sveltenative/sv="name:My App"
 ```
 
-[Getting started](https://github.com/sveltenative/swiftui/blob/main/docs/getting-started.md#add-an-app-beside-a-svelte-or-sveltekit-app) has the rest.
+[Getting started](https://github.com/sveltenative/sveltenative/blob/main/docs/getting-started.md#add-an-app-beside-a-svelte-or-sveltekit-app) has the rest.

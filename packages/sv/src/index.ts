@@ -65,7 +65,7 @@ const options = defineAddonOptions()
 export default defineAddon({
   id: "@sveltenative/sv",
   shortDescription: "Adds a native iOS app beside your Svelte app",
-  homepage: "https://github.com/sveltenative/swiftui",
+  homepage: "https://github.com/sveltenative/sveltenative",
   options,
 
   run: ({

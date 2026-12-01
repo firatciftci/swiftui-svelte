@@ -13,11 +13,11 @@
   ],
   "license": "MIT",
   "author": "Firat Ciftci <2052855+firatciftci@users.noreply.github.com>",
-  "homepage": "https://github.com/sveltenative/swiftui#readme",
-  "bugs": "https://github.com/sveltenative/swiftui/issues",
+  "homepage": "https://github.com/sveltenative/sveltenative#readme",
+  "bugs": "https://github.com/sveltenative/sveltenative/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sveltenative/swiftui.git"
+    "url": "git+https://github.com/sveltenative/sveltenative.git"
   },
   "type": "module",
   "publishConfig": {

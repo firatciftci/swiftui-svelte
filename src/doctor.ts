@@ -252,7 +252,7 @@ function swiftPackage(
   const pin = pins.find(
     ({ identity, location }) =>
       identity === "sveltenative" ||
-      location?.includes("github.com/sveltenative/swiftui") === true,
+      location?.includes("github.com/sveltenative/sveltenative") === true,
   );
   if (pin == null) return null;
   const sources = checkouts(
@@ -273,7 +273,7 @@ function swiftCheck(swift: SwiftPackage | null): Check {
       status: "fail",
       title:
         "The Xcode project doesn't depend on the SvelteNative package, or Xcode hasn't resolved it yet.",
-      fix: "add https://github.com/sveltenative/SvelteNative as a package dependency, or build the app once so Xcode resolves it.",
+      fix: "add https://github.com/sveltenative/sveltenative as a package dependency, or build the app once so Xcode resolves it.",
     };
   if (swift.kind === "pinned")
     return {

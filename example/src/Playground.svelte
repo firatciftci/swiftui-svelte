@@ -573,7 +573,7 @@
         <labelview title="Inbox" symbol="tray.fill" />
         <linkview href="https://svelte.dev">Svelte docs</linkview>
         <sharelink
-          item="https://github.com/sveltenative/swiftui"
+          item="https://github.com/sveltenative/sveltenative"
           subject="Svelte Native"
           title="Share this project"
         />

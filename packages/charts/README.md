@@ -1,6 +1,6 @@
 # @sveltenative/swiftui-charts
 
-Swift Charts elements for [Svelte Native](https://github.com/sveltenative/swiftui): `chart`, with `barmark`, `linemark`, `pointmark`, `areamark`, and `rulemark` inside it.
+Swift Charts elements for [Svelte Native](https://github.com/sveltenative/sveltenative): `chart`, with `barmark`, `linemark`, `pointmark`, `areamark`, and `rulemark` inside it.
 
 ```svelte
 <chart height={200}>
@@ -10,4 +10,4 @@ Swift Charts elements for [Svelte Native](https://github.com/sveltenative/swiftu
 </chart>
 ```
 
-This package provides types for the elements, and the `SvelteNativeCharts` product of the SvelteNative Swift package draws them. Install both at the same version as `@sveltenative/swiftui`. [Charts](https://github.com/sveltenative/swiftui/blob/main/docs/charts.md) covers the setup and every option.
+This package provides types for the elements, and the `SvelteNativeCharts` product of the SvelteNative Swift package draws them. Install both at the same version as `@sveltenative/swiftui`. [Charts](https://github.com/sveltenative/sveltenative/blob/main/docs/charts.md) covers the setup and every option.

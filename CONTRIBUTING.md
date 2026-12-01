@@ -7,7 +7,7 @@ Thanks for helping out. Bug reports, fixes, docs improvements, and new elements 
 You need a Mac with Xcode 26 or later, [Homebrew](https://brew.sh), Node.js 24, and pnpm, at the version pinned in `packageManager` in `package.json`.
 
 ```sh
-git clone https://github.com/sveltenative/swiftui.git
+git clone https://github.com/sveltenative/sveltenative.git
 cd swiftui
 brew bundle
 xcodebuild -downloadComponent MetalToolchain

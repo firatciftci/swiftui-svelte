@@ -344,7 +344,7 @@ jobs:
         run: |
           sed -i '' \
             -e 's/XCRemoteSwiftPackageReference/XCLocalSwiftPackageReference/g' \
-            -e 's#repositoryURL = "https://github.com/sveltenative/SvelteNative";#relativePath = "../../../..";#' \
+            -e 's#repositoryURL = "https://github.com/sveltenative/sveltenative";#relativePath = "../../../..";#' \
             -e '/requirement = {/,/};/d' \
             HelloApp.xcodeproj/project.pbxproj
 

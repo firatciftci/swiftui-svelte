@@ -109,7 +109,7 @@
 			mainGroup = 3767A57A4D1C16821E0B404B;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				1663F3EE40855F167ED9BA01 /* XCRemoteSwiftPackageReference "SvelteNative" */,
+				47CCF4A30476FD0231FDACEF /* XCRemoteSwiftPackageReference "sveltenative" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 199CC9F88D2DA9801B007E3A /* Products */;
@@ -383,9 +383,9 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		1663F3EE40855F167ED9BA01 /* XCRemoteSwiftPackageReference "SvelteNative" */ = {
+		47CCF4A30476FD0231FDACEF /* XCRemoteSwiftPackageReference "sveltenative" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/sveltenative/SvelteNative";
+			repositoryURL = "https://github.com/sveltenative/sveltenative";
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 99.99.99;
@@ -396,7 +396,7 @@
 /* Begin XCSwiftPackageProductDependency section */
 		E7E57409F9FAED0EEA03C145 /* SvelteNative */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 1663F3EE40855F167ED9BA01 /* XCRemoteSwiftPackageReference "SvelteNative" */;
+			package = 47CCF4A30476FD0231FDACEF /* XCRemoteSwiftPackageReference "sveltenative" */;
 			productName = SvelteNative;
 		};
 /* End XCSwiftPackageProductDependency section */

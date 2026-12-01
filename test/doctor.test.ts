@@ -21,7 +21,7 @@ const devices: DeviceList = {
 const pbxproj = `
 		10 /* JavaScript in Resources */ = {isa = PBXBuildFile; fileRef = 11 /* JavaScript */; };
 		11 /* JavaScript */ = {isa = PBXFileReference; lastKnownFileType = folder; name = JavaScript; path = HelloApp/JavaScript; sourceTree = SOURCE_ROOT; };
-		22 /* SvelteNative */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/sveltenative/swiftui"; };
+		22 /* SvelteNative */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/sveltenative/sveltenative"; };
 `;
 
 function resolved(pin: Record<string, string>): string {
@@ -34,7 +34,7 @@ function resolved(pin: Record<string, string>): string {
       },
       {
         identity: "sveltenative",
-        location: "https://github.com/sveltenative/SvelteNative",
+        location: "https://github.com/sveltenative/sveltenative",
         state: pin,
       },
     ],
