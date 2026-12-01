@@ -54,6 +54,7 @@ export type State = {
 export type Resolution = {
   attrs: Attributes;
   reactive: boolean;
+  signature: string;
   unmatched: Array<string>;
   misplaced: Array<string>;
 };
@@ -178,40 +179,31 @@ function isSatisfied(condition: string, state: State): boolean {
   return NAMED[condition]?.(state) ?? false;
 }
 
+const INPUTS: Partial<Record<Operator, (state: State) => number>> & {
+  pixelRatio: (state: State) => number;
+} = {
+  fontScale: (state) => state.fontScale,
+  pixelRatio: (state) => state.pixelRatio,
+  viewportWidth: (state) => state.width,
+  viewportHeight: (state) => state.height,
+  insetTop: (state) => state.insets.top,
+  insetRight: (state) => state.insets.right,
+  insetBottom: (state) => state.insets.bottom,
+  insetLeft: (state) => state.insets.left,
+};
+
 function evaluate(expression: Expression, state: State): number {
   if (typeof expression === "number") return expression;
   const values = expression.args.map((arg) => evaluate(arg, state));
   const [first = 0] = values;
+  const input = INPUTS[expression.op];
+  if (input != null) return input(state);
   switch (expression.op) {
-    case "fontScale": {
-      return state.fontScale;
-    }
     case "fontSize": {
       return 16;
     }
-    case "pixelRatio": {
-      return state.pixelRatio;
-    }
     case "hairlineWidth": {
       return 1 / state.pixelRatio;
-    }
-    case "viewportWidth": {
-      return state.width;
-    }
-    case "viewportHeight": {
-      return state.height;
-    }
-    case "insetTop": {
-      return state.insets.top;
-    }
-    case "insetRight": {
-      return state.insets.right;
-    }
-    case "insetBottom": {
-      return state.insets.bottom;
-    }
-    case "insetLeft": {
-      return state.insets.left;
     }
     case "roundToNearestPixel": {
       return Math.round(first * state.pixelRatio) / state.pixelRatio;
@@ -452,7 +444,7 @@ function compose(output: Attributes): Attributes {
   return result;
 }
 
-type Parsed = Omit<Resolution, "attrs"> & {
+type Parsed = Omit<Resolution, "attrs" | "signature"> & {
   rules: Array<Rule>;
   outputs: Map<string, Attributes>;
 };
@@ -513,21 +505,19 @@ export function resolveClasses(
 ): Resolution {
   const statics = next.statics[classKey(tag, value)];
   if (statics != null)
-    return { attrs: statics, reactive: false, unmatched: [], misplaced: [] };
+    return {
+      attrs: statics,
+      reactive: false,
+      signature: "",
+      unmatched: [],
+      misplaced: [],
+    };
   const parsed = parse(next, tag, value);
   const { reactive, unmatched, misplaced, outputs } = parsed;
-  const active: Array<Rule> = [];
-  let signature = "";
-  for (const rule of parsed.rules) {
-    const isActive =
-      rule.when == null ||
-      rule.when.every((condition) => isSatisfied(condition, state));
-    signature += isActive ? "1" : "0";
-    if (isActive) active.push(rule);
-  }
-  const isDynamic = active.some((rule) => rule.dynamic === true);
+  const { active, signature, isDynamic } = activeRules(parsed, state);
   const known = isDynamic ? undefined : outputs.get(signature);
-  if (known != null) return { attrs: known, reactive, unmatched, misplaced };
+  if (known != null)
+    return { attrs: known, reactive, signature, unmatched, misplaced };
   active.sort(
     (a, b) =>
       Number(a.important ?? false) - Number(b.important ?? false) ||
@@ -543,9 +533,69 @@ export function resolveClasses(
       : 16,
   ) as Attributes;
   if (isDynamic)
-    return { attrs: settleAll(attrs, state), reactive, unmatched, misplaced };
+    return {
+      attrs: settleAll(attrs, state),
+      reactive,
+      signature,
+      unmatched,
+      misplaced,
+    };
   outputs.set(signature, attrs);
-  return { attrs, reactive, unmatched, misplaced };
+  return { attrs, reactive, signature, unmatched, misplaced };
+}
+
+function activeRules(
+  parsed: Parsed,
+  state: State,
+): { active: Array<Rule>; signature: string; isDynamic: boolean } {
+  const active: Array<Rule> = [];
+  let signature = "";
+  for (const rule of parsed.rules) {
+    const isActive =
+      rule.when == null ||
+      rule.when.every((condition) => isSatisfied(condition, state));
+    signature += isActive ? "1" : "0";
+    if (isActive) active.push(rule);
+  }
+  let isDynamic = false;
+  for (const rule of active) {
+    if (rule.dynamic !== true) continue;
+    isDynamic = true;
+    for (const operator of operatorsOf(rule))
+      signature += ` ${(INPUTS[operator] ?? INPUTS.pixelRatio)(state)}`;
+  }
+  return { active, signature, isDynamic };
+}
+
+const ruleOperators = new WeakMap<Rule, Set<Operator>>();
+
+function operatorsOf(rule: Rule): Set<Operator> {
+  let operators = ruleOperators.get(rule);
+  if (operators == null) {
+    operators = new Set();
+    collectOperators(rule.attrs, operators);
+    ruleOperators.set(rule, operators);
+  }
+  return operators;
+}
+
+function collectOperators(value: unknown, operators: Set<Operator>): void {
+  if (isExpression(value)) {
+    if (RUNTIME_OPERATORS.has(value.op)) operators.add(value.op);
+    for (const arg of value.args) collectOperators(arg, operators);
+  } else if (Array.isArray(value)) {
+    for (const item of value) collectOperators(item, operators);
+  } else if (isPlain(value)) {
+    for (const item of Object.values(value)) collectOperators(item, operators);
+  }
+}
+
+export function classSignature(
+  tag: string,
+  value: string,
+  state: State,
+): string {
+  return activeRules(parse(registry.table, tag, value), state).signature;
 }
 
 export function attributesOf(tag: string, value: string): Set<string> {

@@ -22,7 +22,11 @@ import {
 import { bindings, sharedBindings } from "./known.ts";
 import { textContainers } from "./markup.ts";
 import { opcodes, protocol, version } from "./protocol.ts";
-import { attributesOf, resolveWith } from "./tailwind/runtime.ts";
+import {
+  attributesOf,
+  classSignature,
+  resolveWith,
+} from "./tailwind/runtime.ts";
 import { environment, observeEnvironment } from "./web/environment.ts";
 import { reportRejection } from "./web/errors.ts";
 
@@ -42,7 +46,12 @@ type FragmentNode = Container & {
   id: number;
   state: NodeState;
 };
-type Classes = { value: string; derived: Attributes; reactive: boolean };
+type Classes = {
+  value: string;
+  derived: Attributes;
+  reactive: boolean;
+  signature: string;
+};
 type TextNode = Linked & { kind: "text" | "comment"; id: number; data: string };
 type ParentNode = FragmentNode | ElementNode;
 type Rect = { x: number; y: number; width: number; height: number };
@@ -112,6 +121,7 @@ export const stats = {
   serializeMs: 0,
   nativeMs: 0,
   lastCommitEnd: 0,
+  classResolves: 0,
 };
 
 const batch: Array<unknown> = [];
@@ -785,6 +795,7 @@ const containerWidths = new WeakMap<ElementNode, number>();
 const noClasses: Resolution = {
   attrs: {},
   reactive: false,
+  signature: "",
   unmatched: [],
   misplaced: [],
 };
@@ -883,6 +894,7 @@ function declare(element: ElementNode, names: Iterable<string>): void {
 function applyClass(element: ElementNode, value: string | null): void {
   if (value != null && element.state !== State.Native)
     declare(element, attributesOf(element.name, value));
+  if (value != null && value !== "") stats.classResolves++;
   const resolution =
     value == null || value === ""
       ? noClasses
@@ -897,7 +909,12 @@ function applyClass(element: ElementNode, value: string | null): void {
   element.classes =
     value == null
       ? null
-      : { value, derived: resolution.attrs, reactive: resolution.reactive };
+      : {
+          value,
+          derived: resolution.attrs,
+          reactive: resolution.reactive,
+          signature: resolution.signature,
+        };
   updateDerived(element, previous, resolution.attrs);
 }
 
@@ -937,7 +954,14 @@ function reapplyReactive(container?: ElementNode): void {
   for (const [id, reference] of reactiveElements) {
     const element = reference.deref();
     if (element?.classes?.reactive !== true) reactiveElements.delete(id);
-    else if (container == null || isDescendant(element, container))
+    else if (
+      (container == null || isDescendant(element, container)) &&
+      classSignature(
+        element.name,
+        element.classes.value,
+        classState(element),
+      ) !== element.classes.signature
+    )
       applyClass(element, element.classes.value);
   }
 }
