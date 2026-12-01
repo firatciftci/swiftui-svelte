@@ -14,7 +14,7 @@ import {
 import { fixSvelte } from "./src/svelte-fixes.ts";
 
 const source = path.resolve("test/router/src");
-const src = new URL("src", import.meta.url).pathname;
+const src = path.join(import.meta.dirname, "src");
 
 export default defineConfig({
   plugins: [

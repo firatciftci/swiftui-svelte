@@ -2,6 +2,7 @@ import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { svelteDevtools } from "@sveltejs/vite-devtools-svelte";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { mdsvex } from "mdsvex";
+import path from "node:path";
 import { defineConfig } from "vite";
 import { tailwind } from "./src/tailwind/vite.ts";
 import { svelteNative } from "./src/vite.ts";
@@ -30,8 +31,6 @@ export default defineConfig({
     }),
   ],
   resolve: {
-    alias: {
-      "@sveltenative/swiftui": new URL("src", import.meta.url).pathname,
-    },
+    alias: { "@sveltenative/swiftui": path.join(import.meta.dirname, "src") },
   },
 });

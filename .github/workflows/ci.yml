@@ -72,7 +72,7 @@ jobs:
           cache: pnpm
 
       - name: Install tools
-        run: brew bundle
+        run: scripts/install-tools.sh "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
 
       - name: Install the Metal toolchain
         run: scripts/ci-metal.sh
@@ -290,7 +290,7 @@ jobs:
           cache: pnpm
 
       - name: Install tools
-        run: brew bundle
+        run: scripts/install-tools.sh "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -451,7 +451,7 @@ jobs:
           cache: pnpm
 
       - name: Install tools
-        run: brew bundle
+        run: scripts/install-tools.sh "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -540,7 +540,7 @@ jobs:
           cache: pnpm
 
       - name: Install tools
-        run: brew bundle
+        run: scripts/install-tools.sh "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

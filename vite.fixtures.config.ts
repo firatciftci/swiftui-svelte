@@ -1,4 +1,5 @@
 import { svelte } from "@sveltejs/vite-plugin-svelte";
+import path from "node:path";
 import { defineConfig } from "vite";
 import { wuchale } from "wuchale/vite";
 import { svelteNative } from "./src/vite.ts";
@@ -28,8 +29,6 @@ export default defineConfig(({ mode }) => ({
   ],
   build: { minify: true, sourcemap: false },
   resolve: {
-    alias: {
-      "@sveltenative/swiftui": new URL("src", import.meta.url).pathname,
-    },
+    alias: { "@sveltenative/swiftui": path.join(import.meta.dirname, "src") },
   },
 }));

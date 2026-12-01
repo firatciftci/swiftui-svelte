@@ -8,13 +8,13 @@ You need a Mac with Xcode 26 or later, [Homebrew](https://brew.sh), Node.js 24, 
 
 ```sh
 git clone https://github.com/sveltenative/sveltenative.git
-cd swiftui
+cd sveltenative
 brew bundle
 xcodebuild -downloadComponent MetalToolchain
 pnpm install
 ```
 
-`brew bundle` installs XcodeGen and SwiftLint. swift-format comes with Xcode. The Metal toolchain compiles the shaders in the Swift tests and the example app; Xcode doesn't include it unless you download it.
+`brew bundle` installs XcodeGen and SwiftLint. CI installs the versions in `.tool-versions` instead and checks them against the checksums there, so a new release can't change CI until someone updates that file. If Homebrew's versions differ, `scripts/install-tools.sh` installs the pinned ones into `.build/tools` and prints the folders to add to your `PATH`. swift-format comes with Xcode. The Metal toolchain compiles the shaders in the Swift tests and the example app; Xcode doesn't include it unless you download it.
 
 ## Running the example
 
@@ -68,6 +68,7 @@ SIMCTL_CHILD_JSC_useJIT=false xcrun simctl launch --terminate-running-process bo
 | `pnpm coverage:swift` | Checks the coverage of the last `swift test --enable-code-coverage` run and fails when the bridge, node store, or runtime files, or the Swift sources as a whole, fall below their thresholds, as CI does                                                                                                                           |
 | `pnpm test:swift`     | Runs the Swift package's tests with JavaScriptCore's JIT off, as it is in apps on iPhone and iPad, and fails on any compiler warning                                                                                                                                                                                                |
 | `pnpm elements`       | Regenerates `src/known.ts`, the element and attribute names that development builds check, from `src/elements.ts`                                                                                                                                                                                                                   |
+| `pnpm fixtures`       | Rebuilds the JavaScript bundles in `Tests/SvelteNativeTests/Fixtures` that the Swift tests load, from `test/native.ts`, `test/web/native.ts`, and `test/ecosystem/native.ts`. They're committed so `swift test` runs without a JavaScript build, and CI fails when they're out of date                                              |
 | `pnpm differential`   | Compares about 200 Tailwind utilities with Chrome's computed styles, as the weekly CI run does                                                                                                                                                                                                                                      |
 | `pnpm timings`        | Times row operations in Node, JavaScriptCore, and Swift, and runtime startup, and compares each timing with the median of the last 10 runs in `timings/history.json`, as the daily CI run does. It warns about a timing that got more than 50% slower instead of failing, since `pnpm test` checks only operation counts and memory |
 | `pnpm docs`           | Regenerates `docs/reference.md` from the TSDoc in `src/elements.ts` and the examples in `example/src/catalog`                                                                                                                                                                                                                       |

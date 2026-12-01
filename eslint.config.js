@@ -96,10 +96,7 @@ export default antfu({
       "perfectionist/sort-imports": [
         "error",
         {
-          tsconfig: {
-            rootDir: new URL(".", import.meta.url).pathname.slice(0, -1),
-            filename: "tsconfig.json",
-          },
+          tsconfig: { rootDir: import.meta.dirname, filename: "tsconfig.json" },
           newlinesBetween: 0,
           order: "asc",
           type: "natural",
