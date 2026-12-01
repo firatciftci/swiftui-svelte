@@ -132,7 +132,8 @@
     "./elements": {
       "types": "./dist/elements.d.ts"
     },
-    "./tsconfig": "./dist/tsconfig.app.json"
+    "./tsconfig": "./dist/tsconfig.app.json",
+    "./html-data.json": "./dist/html-data.json"
   },
   "scripts": {
     "build": "vite build",
@@ -153,7 +154,7 @@
     "format:fix": "oxfmt && xcrun swift-format format --in-place --recursive Package.swift Sources Tests example/ios/SvelteHost example/ios/SvelteHostTests example/ios/SvelteHostUITests template/ios/__APP_NAME__",
     "release": "bumpp",
     "fixtures": "vite build --config vite.fixtures.config.ts && vite build --config vite.fixtures.config.ts --mode web && vite build --config vite.fixtures.config.ts --mode ecosystem",
-    "elements": "node scripts/elements.ts && oxfmt src/known.ts",
+    "elements": "node scripts/elements.ts && oxfmt src/known.ts src/html-data.json",
     "wpt": "node scripts/wpt.ts && oxfmt test/web/wpt.json",
     "encodings": "node scripts/encodings.ts && oxfmt test/web/encodings.json && xcrun swift-format format --in-place Sources/SvelteNative/TextEncodingNames.swift",
     "template": "xcodegen generate --spec template/ios/project.yml",
@@ -232,6 +233,9 @@
     "oxfmt": "0.79.0",
     "phosphor-svelte": "^3.1.1",
     "postcss": "8.5.33",
+    "postcss-nesting": "14.0.3",
+    "prettier": "3.10.1",
+    "prettier-plugin-svelte": "4.2.0",
     "publint": "^0.3.25",
     "superjson": "^2.2.7",
     "sv": "1.7.1",
@@ -239,6 +243,8 @@
     "svelte-check": "4.7.8",
     "svelte-eslint-parser": "^1.12.0",
     "svelte-exmarkdown": "^5.0.2",
+    "svelte-language-server": "0.18.6",
+    "svelte-preprocess": "6.0.5",
     "sveltekit-superforms": "^3.1.0",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",

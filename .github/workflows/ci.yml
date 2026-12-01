@@ -111,7 +111,7 @@ jobs:
         run: git diff --exit-code -- Tests/SvelteNativeTests/Fixtures conformance
 
       - name: Check that the known element names are up to date
-        run: pnpm run elements && git diff --exit-code -- src/known.ts
+        run: pnpm run elements && git diff --exit-code -- src/known.ts src/html-data.json
 
       - name: Check that the element reference is up to date
         run: pnpm run docs && git diff --exit-code -- docs/reference.md

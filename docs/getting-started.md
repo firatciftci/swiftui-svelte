@@ -54,6 +54,12 @@ export default {
 };
 ```
 
+To compile TypeScript that Svelte can't strip on its own, such as an `enum`, or to run PostCSS on `<style>` blocks, put `vitePreprocess()` or `svelte-preprocess` before `svelteNativePreprocess()`:
+
+```js
+preprocess: [vitePreprocess({ script: true }), svelteNativePreprocess()],
+```
+
 Add the Vite plugin, which bundles the app into the single file that the iOS app loads:
 
 ```ts
@@ -104,6 +110,16 @@ The ESLint preset reports browser APIs that the iOS app doesn't have, such as `d
 import { svelteNative } from "@sveltenative/swiftui/eslint";
 
 export default [...svelteNative];
+```
+
+Projects from the template and from the `sv` add-on include a `.vscode/settings.json` that points VS Code at Svelte Native's element data, so the Svelte extension completes native element names, their attributes, and the values an attribute takes. To set it up yourself, add the setting to `.vscode/settings.json`:
+
+```json
+{
+  "html.customData": [
+    "./node_modules/@sveltenative/swiftui/dist/html-data.json"
+  ]
+}
 ```
 
 ## 2. Show it in the iOS app

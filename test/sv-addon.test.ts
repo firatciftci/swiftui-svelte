@@ -98,6 +98,11 @@ describe("the sv add-on", () => {
       "native/ios/WeatherApp/JavaScript/app.js",
     );
     expect(read("src/routes/+page.svelte")).not.toContain("<txt");
+    expect(JSON.parse(read(".vscode/settings.json"))).toMatchObject({
+      "html.customData": [
+        "./node_modules/@sveltenative/swiftui/dist/html-data.json",
+      ],
+    });
   }, 60_000);
 
   it("points $lib at the shared folder when the project has no #lib import", async () => {

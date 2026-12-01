@@ -32,6 +32,7 @@ const config: KnipConfig = {
         "@sveltejs/mcp",
         "daisyui",
         "@skeletonlabs/skeleton",
+        "svelte-language-server",
       ],
       ignoreBinaries: ["sandbox-exec", "swiftlint", "xcodegen"],
       ignoreUnresolved: [/^\$app\//, /\$types$/],

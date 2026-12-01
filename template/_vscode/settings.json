@@ -1,0 +1,5 @@
+{
+  "html.customData": [
+    "./node_modules/@sveltenative/swiftui/dist/html-data.json"
+  ]
+}

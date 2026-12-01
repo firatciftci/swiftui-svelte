@@ -23,6 +23,7 @@ const template = import.meta.glob<string>(
     "../../../template/tsconfig.json",
     "../../../template/vite.config.ts",
     "../../../template/_gitignore",
+    "../../../template/_vscode/settings.json",
   ],
   { query: "?raw", import: "default", eager: true },
 );
@@ -41,6 +42,7 @@ function edit(text: string, from: string, to: string): string {
 const edited = new Set([
   "src/App.svelte",
   "_gitignore",
+  "_vscode/settings.json",
   "vite.config.ts",
   "tsconfig.json",
   "ios/bundle-javascript.sh",
@@ -163,6 +165,26 @@ export default defineAddon({
       if (added === "") return content;
       const separator = content === "" || content.endsWith("\n") ? "" : "\n";
       return `${content}${separator}\n${added}`;
+    });
+
+    sv.file(".vscode/settings.json", (content) => {
+      let settings: Record<string, unknown>;
+      try {
+        settings = JSON.parse(content === "" ? "{}" : content) as Record<
+          string,
+          unknown
+        >;
+      } catch {
+        return content;
+      }
+      const { "html.customData": added } = JSON.parse(
+        source("_vscode/settings.json"),
+      ) as { "html.customData": Array<string> };
+      const existing = settings["html.customData"];
+      const paths = Array.isArray(existing) ? (existing as Array<unknown>) : [];
+      for (const entry of added) if (!paths.includes(entry)) paths.push(entry);
+      settings["html.customData"] = paths;
+      return `${JSON.stringify(settings, null, 2)}\n`;
     });
 
     sv.file("package.json", (content) => {

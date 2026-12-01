@@ -139,6 +139,7 @@ const renamed: Readonly<Record<string, string>> = {
   _gitignore: ".gitignore",
   _github: ".github",
   "_mcp.json": ".mcp.json",
+  _vscode: ".vscode",
 };
 
 function copy(

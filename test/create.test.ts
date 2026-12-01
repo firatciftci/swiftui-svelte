@@ -166,6 +166,8 @@ describe("the app template", () => {
       ".github/workflows/ci.yml",
       ".gitignore",
       ".mcp.json",
+      ".vscode/extensions.json",
+      ".vscode/settings.json",
       "AGENTS.md",
       "eslint.config.js",
       "ios/bundle-javascript.sh",
@@ -243,6 +245,11 @@ describe("the app template", () => {
     );
     expect(manifest.devDependencies["@sveltenative/cli"]).toBe(`^${version}`);
     expect(read(directory, "AGENTS.md")).toContain("npx sveltenative fix");
+    expect(JSON.parse(read(directory, ".vscode/settings.json"))).toEqual({
+      "html.customData": [
+        "./node_modules/@sveltenative/swiftui/dist/html-data.json",
+      ],
+    });
     expect(JSON.parse(read(directory, ".mcp.json"))).toEqual({
       mcpServers: {
         sveltenative: { command: "npx", args: ["sveltenative", "mcp"] },

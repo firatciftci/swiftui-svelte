@@ -240,6 +240,76 @@ export function generate(): string {
   return lines.join("\n");
 }
 
+type HtmlAttribute = {
+  name: string;
+  description?: { kind: "markdown"; value: string };
+  values?: Array<{ name: string }>;
+};
+
+export function htmlData(): string {
+  const { checker, elements, modifiers } = load();
+  const described = (
+    symbol: ts.Symbol | undefined,
+  ): Pick<HtmlAttribute, "description"> => {
+    const text = ts.displayPartsToString(
+      symbol?.getDocumentationComment(checker),
+    );
+    return text === ""
+      ? {}
+      : { description: { kind: "markdown", value: text } };
+  };
+  const attributes = (
+    type: ts.Type,
+    node: ts.Node,
+    skipped: ReadonlySet<string>,
+  ): Array<HtmlAttribute> => {
+    const seen = new Set(skipped);
+    const found: Array<HtmlAttribute> = [];
+    for (const member of variants(type)) {
+      for (const property of checker.getPropertiesOfType(member)) {
+        const name = property.getName();
+        if (isBinding(name) || seen.has(name)) continue;
+        seen.add(name);
+        const allowed = literals(
+          checker,
+          checker.getNonNullableType(
+            checker.getTypeOfSymbolAtLocation(property, node),
+          ),
+        )?.filter((value) => value !== "--*");
+        found.push({
+          name,
+          ...described(property),
+          ...(allowed != null &&
+            allowed.length > 0 && {
+              values: allowed.map((value) => ({ name: value })),
+            }),
+        });
+      }
+    }
+    return found.toSorted((a, b) => a.name.localeCompare(b.name));
+  };
+  const globalAttributes = attributes(
+    checker.getTypeAtLocation(modifiers),
+    modifiers,
+    new Set(),
+  );
+  const shared = new Set(globalAttributes.map((attribute) => attribute.name));
+  const tags = [];
+  for (const member of elements.members) {
+    if (!ts.isPropertySignature(member) || member.type == null) continue;
+    tags.push({
+      name: member.name.getText().replaceAll('"', ""),
+      ...described(checker.getSymbolAtLocation(member.name)),
+      attributes: attributes(
+        checker.getTypeFromTypeNode(member.type),
+        member,
+        shared,
+      ),
+    });
+  }
+  return `${JSON.stringify({ version: 1.1, tags, globalAttributes }, null, 2)}\n`;
+}
+
 function hasColorForm(type: ts.Type): boolean {
   return variants(type).some(
     (member) =>
@@ -300,4 +370,5 @@ export function colorNames(): Record<
 if (import.meta.main) {
   const { writeFileSync } = await import("node:fs");
   writeFileSync(path.join(root, "src/known.ts"), generate());
+  writeFileSync(path.join(root, "src/html-data.json"), htmlData());
 }
