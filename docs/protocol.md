@@ -647,7 +647,7 @@ App state restoration uses `localStorage`. Each restorable value is stored under
 
 ### 8.7 Timers and clocks
 
-The host provides `setTimeout`, `setInterval`, `clearTimeout`, and `clearInterval`. Each timer ID is an integer. Delays are milliseconds. A host must clamp a delay larger than the maximum signed 32-bit integer to that maximum, and it must run intervals no more often than once per millisecond. Clearing an unknown ID is a no-op.
+The host provides `setTimeout`, `setInterval`, `clearTimeout`, and `clearInterval`. Each timer ID is an integer. Delays are milliseconds, converted the way WebIDL converts a `long`: the value wraps to a signed 32-bit integer, and a negative result counts as 0, so `Infinity` and `2 ** 32` run right away, as they do in browsers. After its first run, an interval runs no more often than once every 4 milliseconds. A callback that isn't a function throws a `TypeError`. Clearing an unknown ID is a no-op.
 
 The host provides `__nativeNow()`, a monotonic clock in milliseconds. The bundle calls it on the engine queue, and it must be monotonic. `performance.now()` is that clock minus its origin. `performance.timeOrigin` is the wall-clock time at engine start.
 

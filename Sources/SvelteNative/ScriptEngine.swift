@@ -418,13 +418,19 @@ actor ScriptEngine {
     }
 
     private func schedule(_ callback: JSValue, after delay: JSValue, repeats: Bool) -> Int {
+        let context = callback.context.jsGlobalContextRef
+        guard callback.isObject, JSObjectIsFunction(context, JSValueToObject(context, callback.jsValueRef, nil)) else {
+            callback.context.exception = callback.context.objectForKeyedSubscript("TypeError")
+                .construct(withArguments: ["The timer callback must be a function."])
+            return 0
+        }
         let id = nextTimerID
         nextTimerID += 1
-        let milliseconds = delay.toDouble()
-        let requested = milliseconds > 0 ? Int(min(milliseconds, Double(Int32.max))) : 0
-        let interval = Double(max(requested, repeats ? 1 : 0)) / 1000
+        let interval = Double(max(delay.toInt32(), 0)) / 1000
         let extra = Array((JSContext.currentArguments() as? Array<JSValue> ?? []).dropFirst(2))
-        let timer = Foundation.Timer(timeInterval: interval, repeats: repeats) { [weak self] _ in
+        let timer = Foundation.Timer(
+            fire: Date(timeIntervalSinceNow: interval), interval: max(interval, 0.004), repeats: repeats
+        ) { [weak self] _ in
             autoreleasepool { self?.assumeIsolated { $0.fire(id) } }
         }
         timer.tolerance = 0.001

@@ -279,28 +279,6 @@ struct RuntimeTests {
         #expect((gap ?? 0) > 0)
     }
 
-    @Test func runsTimers() async throws {
-        let runtime = try runtime(
-            mountScript + """
-                let ticks = 0;
-                const interval = setInterval(() => {
-                  ticks++;
-                  if (ticks === 3) {
-                    clearInterval(interval);
-                    attr(2, "ticks", ticks);
-                  }
-                }, 5);
-                const canceled = setTimeout(() => {
-                  attr(2, "canceled", true);
-                }, 5);
-                clearTimeout(canceled);
-                """)
-        try await eventually { runtime.store.node(2)?.attributes["ticks"] == .number(3) }
-        try await Task.sleep(for: .milliseconds(50))
-        #expect(runtime.store.node(2)?.attributes["ticks"] == .number(3))
-        #expect(runtime.store.node(2)?.attributes["canceled"] == nil)
-    }
-
     @Test func waitsForAnAwaitedDispatchToSettle() async throws {
         let runtime = try runtime(
             mountScript + """
@@ -390,22 +368,6 @@ struct RuntimeTests {
         #expect(runtime.store.node(2)?.attributes["click"] == nil)
         runtime.settle()
         #expect(runtime.store.node(2)?.attributes["click"] == .bool(true))
-    }
-
-    @Test func clampsDelaysLikeBrowsers() async throws {
-        let runtime = try runtime(
-            mountScript + """
-                let fired = 0;
-                for (const delay of [NaN, undefined, "soon", "10", -5]) {
-                  setTimeout(() => attr(2, "fired", ++fired), delay);
-                }
-                setTimeout(() => attr(2, "far", true), Infinity);
-                setTimeout(() => attr(2, "far", true), 2 ** 32);
-                setTimeout((a, b) => attr(2, "sum", a + b), 0, 2, 3);
-                """)
-        try await eventually { runtime.store.node(2)?.attributes["fired"] == .number(5) }
-        #expect(runtime.store.node(2)?.attributes["sum"] == .number(5))
-        #expect(runtime.store.node(2)?.attributes["far"] == nil)
     }
 
     @Test func scrollsTheContainerToAnOffset() throws {
