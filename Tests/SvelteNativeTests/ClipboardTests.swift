@@ -8,7 +8,7 @@ struct ClipboardTests {
     #if os(iOS)
         @Test func rejectsAClipboardReadThatTheSystemDenies() async throws {
             let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
-            let runtime = SvelteRuntime(source: url)
+            let runtime = SvelteRuntime(source: .bundle(url))
             runtime.start()
             _ = runtime.evaluate {
                 $0.evaluateScript(

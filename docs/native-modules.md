@@ -22,7 +22,7 @@ let weather = NativeModule("weather") {
     }
 }
 
-SvelteView(source: bundle, modules: [weather])
+SvelteView(source: .bundle(bundleURL), modules: [weather])
 ```
 
 In JavaScript, each function becomes an async function:
@@ -170,7 +170,7 @@ let map = NativeComponent("mapview", of: MapAttributes.self, events: [Event("reg
     MapElement(element: element, attributes: attributes)
 }
 
-SvelteView(source: bundle, components: [map])
+SvelteView(source: .bundle(bundleURL), components: [map])
 ```
 
 Each time an attribute changes, the library decodes the element's attributes into the struct and renders your view with it. When an attribute is missing or has the wrong type, Debug builds show the problem in red where the view would be, such as "<mapview> needs the latitude attribute.", and report it as a development warning. Release builds render nothing in its place. Optional properties can be left out in Svelte.

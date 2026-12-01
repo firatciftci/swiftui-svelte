@@ -103,7 +103,7 @@ struct OpenURLTests {
                   attr(2, "events", events.join(", "));
                 };
                 """).write(to: url, atomically: true, encoding: .utf8)
-        let runtime = SvelteRuntime(source: url)
+        let runtime = SvelteRuntime(source: .bundle(url))
         runtime.open(link)
         runtime.start()
         runtime.settle()

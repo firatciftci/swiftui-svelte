@@ -4,25 +4,32 @@ import Testing
 
 @testable import SvelteNative
 
-nonisolated private func values() -> (Array<NativeModule>, Array<NativeComponent>, Array<SvelteAction>) {
-    let module = NativeModule("probe") {
-        Function("echo") { (text: String) in text }
-        Event("tick", of: Int.self)
-    }
-    let component = NativeComponent("probe", attributes: ["tint"], events: [Event("press")]) { _ in EmptyView() }
-    let action = SvelteAction("save") { (_: String) in }
-    return ([module], [component], [action])
+nonisolated private struct Values: Sendable {
+    let module: NativeModule
+    let component: NativeComponent
+    let action: SvelteAction
+}
+
+nonisolated private func values() -> Values {
+    Values(
+        module: NativeModule("probe") {
+            Function("echo") { (text: String) in text }
+            Event("tick", of: Int.self)
+        },
+        component: NativeComponent("probe", attributes: ["tint"], events: [Event("press")]) { _ in EmptyView() },
+        action: SvelteAction("save") { (_: String) in }
+    )
 }
 
 nonisolated struct IsolationTests {
     @Test func usesTheValueTypesOffTheMainActor() async {
-        let (modules, components, actions) = values()
+        let values = values()
         let names = await Task.detached {
-            modules.map(\.name) + components.map(\.name) + actions.map(\.name)
+            [values.module.name, values.component.name, values.action.name]
         }.value
         #expect(names == ["probe", "probe", "save"])
         let options: Array<any Sendable> = [
-            SvelteView.URLHandling.never, SvelteView.ColorSchemeScope.window, SvelteView.PreviewSource.devServer(),
+            SvelteView.URLHandling.never, SvelteView.ColorSchemeScope.window, SvelteSource.devServer(),
             ScriptError.Kind.load, NativeModuleError(code: "busy", message: "Try again"), JSONValue.null,
         ]
         #expect(options.count == 6)

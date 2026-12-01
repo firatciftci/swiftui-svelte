@@ -195,7 +195,7 @@ struct NativeTests {
     }
 
     @Test func registersTheBuiltInModules() {
-        let runtime = SvelteRuntime(source: URL(filePath: "/dev/null"))
+        let runtime = SvelteRuntime(source: .bundle(URL(filePath: "/dev/null")))
         for name in ["haptics", "clipboard", "share", "links", "secureStorage", "files"] {
             #expect(runtime.modules[name] != nil, "\(name)")
         }

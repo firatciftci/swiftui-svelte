@@ -12,7 +12,7 @@ struct ErrorReportingTests {
 
     private func start(_ reports: Reports) throws -> SvelteRuntime {
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
-        let runtime = SvelteRuntime(source: url) { reports.messages.append($0.message) }
+        let runtime = SvelteRuntime(source: .bundle(url)) { reports.messages.append($0.message) }
         runtime.start()
         runtime.settle()
         return runtime

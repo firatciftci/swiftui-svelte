@@ -148,7 +148,7 @@
             let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
             try probeScript.write(to: url, atomically: true, encoding: .utf8)
             let probe = NativeComponent("probe") { _ in Probe(identities: identities) }
-            let runtime = SvelteRuntime(source: url, components: [probe])
+            let runtime = SvelteRuntime(source: .bundle(url), components: [probe])
             let host = NSHostingView(rootView: SvelteView(runtime: runtime))
             host.sizingOptions = []
             host.frame = CGRect(x: 0, y: 0, width: 320, height: 480)
@@ -176,7 +176,7 @@
         private func snapshot(declaring: Array<String>) async throws -> Data {
             let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
             try sceneScript(declaring: declaring).write(to: url, atomically: true, encoding: .utf8)
-            let runtime = SvelteRuntime(source: url)
+            let runtime = SvelteRuntime(source: .bundle(url))
             let host = NSHostingView(rootView: SvelteView(runtime: runtime))
             host.sizingOptions = []
             host.frame = CGRect(x: 0, y: 0, width: 320, height: 480)

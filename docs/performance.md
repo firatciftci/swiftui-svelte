@@ -53,7 +53,7 @@ struct MyApp: App {
     private let runtime: SvelteRuntime
 
     init() {
-        runtime = SvelteRuntime(source: Bundle.main.bundleURL.appending(path: "app.js"))
+        runtime = SvelteRuntime(source: .bundle(Bundle.main.bundleURL.appending(path: "app.js")))
         runtime.start()
     }
 

@@ -10,7 +10,7 @@ In Xcode, select the app target, and under **Frameworks, Libraries, and Embedded
 import SvelteNative
 import SvelteNativeCharts
 
-SvelteView(source: bundle, components: SvelteCharts.components)
+SvelteView(source: .bundle(bundleURL), components: SvelteCharts.components)
 ```
 
 Install the npm package, and import it once, such as in `src/main.ts`, so that TypeScript and `svelte-check` know the chart elements:

@@ -40,7 +40,7 @@ struct ColorSchemeScopeTests {
         let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
         try script.write(to: url, atomically: true, encoding: .utf8)
         let probe = NativeComponent("probe") { _ in SchemeProbe { schemes.inside = $0 } }
-        let runtime = SvelteRuntime(source: url, components: [probe])
+        let runtime = SvelteRuntime(source: .bundle(url), components: [probe])
         let svelte = scope.map { SvelteView(runtime: runtime).colorSchemeScope($0) } ?? SvelteView(runtime: runtime)
         let root = HStack {
             svelte

@@ -38,7 +38,7 @@ let mountScript = """
 func runtime(_ script: String, modules: Array<NativeModule> = []) throws -> SvelteRuntime {
     let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
     try script.write(to: url, atomically: true, encoding: .utf8)
-    let runtime = SvelteRuntime(source: url, modules: modules)
+    let runtime = SvelteRuntime(source: .bundle(url), modules: modules)
     runtime.start()
     runtime.settle()
     return runtime

@@ -69,23 +69,22 @@ public final class SvelteRuntime {
     @ObservationIgnored private var renderedGeneration = 0
     var isCurrent: Bool { renderedGeneration == generation }
     @ObservationIgnored private var configurationWarnings: Array<String> = []
-    @ObservationIgnored private let reloadsOnChange: Bool
+    @ObservationIgnored private let isDevServer: Bool
     @ObservationIgnored public var onError: (@MainActor (ScriptError) -> Void)?
     @ObservationIgnored static private(set) var created = 0
 
     public init(
-        source: URL,
-        reloadsOnChange: Bool = false,
+        source: SvelteSource,
         storage: String? = nil,
         modules: Array<NativeModule> = [],
         components: Array<NativeComponent> = [],
         onError: (@MainActor (ScriptError) -> Void)? = nil
     ) {
         Self.created += 1
-        self.source = source
-        self.reloadsOnChange = reloadsOnChange
-        devServer = reloadsOnChange ? Self.devServer(beside: source) : nil
-        loaded = LoadedBundle(source: devServer ?? source)
+        self.source = source.url
+        isDevServer = source.isDevServer
+        devServer = source.isDevServer ? Self.devServer(beside: source.url) : nil
+        loaded = LoadedBundle(source: devServer ?? source.url)
         self.onError = onError
         for module in BuiltInModules.all + [BuiltInModules.bundle(loaded), BuiltInModules.share(windows)] {
             self.modules[module.name] = module
@@ -176,7 +175,7 @@ public final class SvelteRuntime {
             if let route = Self.launchRoute { pendingURLs.insert(route, at: 0) }
         #endif
         loadSource()
-        guard reloadsOnChange else { return }
+        guard isDevServer else { return }
         let source = devServer ?? source
         let initial = loaded.version
         watcher = Task.detached { [weak self] in
@@ -539,7 +538,7 @@ extension SvelteRuntime {
     private func loadSource() {
         download?.cancel()
         download = nil
-        guard let remote = devServer ?? (source.isFileURL ? nil : source) else {
+        guard isDevServer, let remote = devServer ?? (source.isFileURL ? nil : source) else {
             load(nil, from: source)
             return
         }

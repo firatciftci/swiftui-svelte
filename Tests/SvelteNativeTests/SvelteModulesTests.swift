@@ -12,7 +12,7 @@ struct SvelteModulesTests {
 
     private func mounted() throws -> (SvelteRuntime, Int) {
         let url = try #require(Bundle.module.url(forResource: "app", withExtension: "js", subdirectory: "Fixtures"))
-        let runtime = SvelteRuntime(source: url)
+        let runtime = SvelteRuntime(source: .bundle(url))
         let id = runtime.mount("CoreModules", props: "{}", actions: [:])
         runtime.settle()
         #expect(runtime.error == nil)

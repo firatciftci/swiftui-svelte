@@ -12,7 +12,7 @@ The template ships a placeholder icon, `AppIcon.png` in `Assets.xcassets/AppIcon
 
 ## Load the bundle from the app
 
-Release builds should load `app.js` from the app bundle. The template's `MainApp.swift` reads the `SVELTE_SOURCE` environment variable and the bundle in your source tree only in Debug builds, and turns off `reloadsOnChange` in Release builds. If you load the bundle from the Vite dev server while you develop, put that code behind `#if DEBUG` the same way, so a Release build never points at your Mac.
+Release builds load `app.js` from the app bundle. `.devServer` sources exist only in Debug builds, so a Release build that uses one doesn't compile, and a `.bundle` source must be a file. If you give it a web address, it shows an error instead of downloading. The template's `MainApp.swift` uses `.devServer` with the `SVELTE_SOURCE` environment variable or the bundle in your source tree in Debug builds, and `.bundle` with the bundled `app.js` in Release builds.
 
 Ship the JavaScript inside the app, and change it with app updates. App Review Guideline 2.5.2 says that apps "should be self-contained in their bundles, and may not read or write data outside the designated container area, nor may they download, install, or execute code which introduces or changes features or functionality of the app".
 

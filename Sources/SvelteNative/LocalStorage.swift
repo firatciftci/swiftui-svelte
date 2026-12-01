@@ -31,8 +31,8 @@ nonisolated final class LocalStorage {
 }
 
 extension SvelteRuntime {
-    public nonisolated static func storageName(for source: URL) -> String {
-        let name = source.deletingPathExtension().lastPathComponent
+    public nonisolated static func storageName(for source: SvelteSource) -> String {
+        let name = source.url.deletingPathExtension().lastPathComponent
         return name.isEmpty || name == "/" ? "app" : name
     }
 

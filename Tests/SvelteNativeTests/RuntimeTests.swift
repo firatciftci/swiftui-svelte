@@ -59,7 +59,7 @@ struct RuntimeTests {
                 let opened = 0;
                 globalThis.__svelteAppEvent = (type, payload) => attr(2, type, [++opened, payload]);
                 """).write(to: url, atomically: true, encoding: .utf8)
-        let runtime = SvelteRuntime(source: url, reloadsOnChange: false)
+        let runtime = SvelteRuntime(source: .bundle(url))
         let link = try #require(URL(string: "sveltehost://todos/2"))
         runtime.open(link)
         runtime.open(link)

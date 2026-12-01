@@ -9,7 +9,7 @@ struct ChartsTests {
     private func runtime() throws -> SvelteRuntime {
         let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
         try "".write(to: url, atomically: true, encoding: .utf8)
-        return SvelteRuntime(source: url)
+        return SvelteRuntime(source: .bundle(url))
     }
 
     private func marks(_ children: Array<(String, [String: JSONValue])>) throws -> Marks {

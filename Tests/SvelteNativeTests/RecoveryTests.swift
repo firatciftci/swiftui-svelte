@@ -84,7 +84,7 @@ struct RecoveryTests {
     }
 
     @Test func showsABundleThatFailsToLoadAsFailed() {
-        let runtime = SvelteRuntime(source: URL(filePath: "/nonexistent/app.js"))
+        let runtime = SvelteRuntime(source: .bundle(URL(filePath: "/nonexistent/app.js")))
         let id = runtime.mount("default", props: "{}", actions: [:])
         runtime.settle()
         guard case .failed = runtime.phase(of: id, isOverdue: false) else {
@@ -130,7 +130,7 @@ struct RecoveryTests {
         let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
         try (mountScript + "__nativeCommit('[42]');")
             .write(to: url, atomically: true, encoding: .utf8)
-        let runtime = SvelteRuntime(source: url) { reports.errors.append($0) }
+        let runtime = SvelteRuntime(source: .bundle(url)) { reports.errors.append($0) }
         runtime.start()
         runtime.settle()
         #expect(reports.errors.contains { $0.kind == .bridge && $0.message.contains("42") })
@@ -166,7 +166,7 @@ struct RecoveryTests {
     }
 
     @Test func reportsAMissingBundle() {
-        let runtime = SvelteRuntime(source: URL(filePath: "/nonexistent/app.js"), reloadsOnChange: false)
+        let runtime = SvelteRuntime(source: .bundle(URL(filePath: "/nonexistent/app.js")))
         runtime.start()
         runtime.settle()
         #expect(runtime.error?.message.contains("Couldn't load") == true)

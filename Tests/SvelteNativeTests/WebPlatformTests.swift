@@ -69,7 +69,7 @@
         }
 
         private func run(_ file: String, variant: String, web: URL, origin: String) async throws -> Report? {
-            let runtime = SvelteRuntime(source: web)
+            let runtime = SvelteRuntime(source: .bundle(web))
             runtime.start()
             let source = try String(contentsOf: Self.tree.appending(path: file), encoding: .utf8)
             var scripts = [(try prelude(file: file, variant: variant, origin: origin), "prelude.js")]

@@ -27,7 +27,7 @@ struct TimingTests {
         let url = try #require(Bundle.module.url(forResource: "app", withExtension: "js", subdirectory: "Fixtures"))
         var timings: [String: Double] = [:]
         for count in [1000, 10_000] {
-            let runtime = SvelteRuntime(source: url)
+            let runtime = SvelteRuntime(source: .bundle(url))
             let id = runtime.mount("Table", props: "{}", actions: [:])
             let rows = { runtime.store.root(for: id)?.children.first?.children.count ?? 0 }
             for _ in 0..<2 {
@@ -55,7 +55,7 @@ struct TimingTests {
         for _ in 0..<6 {
             started.append(
                 milliseconds {
-                    let runtime = SvelteRuntime(source: exampleBundle)
+                    let runtime = SvelteRuntime(source: .bundle(exampleBundle))
                     _ = runtime.mount("default", props: "{}", actions: [:])
                     runtime.settle()
                     runtimes.append(runtime)

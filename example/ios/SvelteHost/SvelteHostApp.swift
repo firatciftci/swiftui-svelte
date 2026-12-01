@@ -12,8 +12,7 @@ struct SvelteHostApp: App {
             SvelteRuntime.clearStorage(SvelteRuntime.storageName(for: Self.source))
             try? Tips.resetDatastore()
         }
-        runtime = SvelteRuntime(
-            source: Self.source, reloadsOnChange: Self.reloadsOnChange, modules: Self.modules, components: Self.components)
+        runtime = SvelteRuntime(source: Self.source, modules: Self.modules, components: Self.components)
         if !Self.isNativeBench { runtime.start() }
     }
 
@@ -21,16 +20,18 @@ struct SvelteHostApp: App {
     private static let modules = [CameraModule.module, DiagnosticsModule.module]
     private static let components = [MapElement.component] + SvelteCharts.components
 
-    private static var source: URL {
+    private static var source: SvelteSource {
         #if DEBUG
             if let address = ProcessInfo.processInfo.environment["SVELTE_SOURCE"], let url = URL(string: address) {
-                return url
+                return .devServer(url)
             }
-        #endif
-        #if targetEnvironment(simulator)
-            return URL(filePath: #filePath).deletingLastPathComponent().appending(path: "Resources/app.js")
+            #if targetEnvironment(simulator)
+                return .devServer(URL(filePath: #filePath).deletingLastPathComponent().appending(path: "Resources/app.js"))
+            #else
+                return .devServer(Bundle.main.bundleURL.appending(path: "app.js"))
+            #endif
         #else
-            return Bundle.main.bundleURL.appending(path: "app.js")
+            return .bundle(Bundle.main.bundleURL.appending(path: "app.js"))
         #endif
     }
 
@@ -42,14 +43,6 @@ struct SvelteHostApp: App {
             }
         #endif
         return [:]
-    }
-
-    private static var reloadsOnChange: Bool {
-        #if DEBUG
-            true
-        #else
-            false
-        #endif
     }
 
     var body: some Scene {

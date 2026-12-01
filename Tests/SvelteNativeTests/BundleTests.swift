@@ -6,7 +6,7 @@ import Testing
 struct BundleTests {
     private func runtime() throws -> SvelteRuntime {
         let url = try #require(Bundle.module.url(forResource: "app", withExtension: "js", subdirectory: "Fixtures"))
-        return SvelteRuntime(source: url)
+        return SvelteRuntime(source: .bundle(url))
     }
 
     private func greeting(_ text: String) -> String {

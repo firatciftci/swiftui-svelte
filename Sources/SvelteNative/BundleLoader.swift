@@ -32,6 +32,13 @@ nonisolated enum BundleLoader {
     ]
 
     static func load(_ source: URL) -> Result<Bundle, Failure> {
+        guard source.isFileURL else {
+            return .failure(
+                Failure(
+                    message:
+                        "Couldn't load \(source.absoluteString): a bundle source must be a file in the app. Load a bundle from a server with .devServer, which only debug builds have."
+                ))
+        }
         guard let script = try? String(contentsOf: source, encoding: .utf8) else {
             return .failure(Failure(message: "Couldn't load \(source.path(percentEncoded: false))."))
         }
@@ -70,6 +77,8 @@ nonisolated enum BundleLoader {
     }
 
     static func fileVersion(of source: URL) -> String? {
+        var source = source
+        source.removeAllCachedResourceValues()
         let date = try? source.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
         return date.map { String($0.timeIntervalSince1970) }
     }

@@ -16,7 +16,7 @@ struct MainThreadTests {
     @Test func startsWithoutWaitingForTheBundleToEvaluate() async throws {
         let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
         try (busy + "busy(300);\n" + mountScript).write(to: url, atomically: true, encoding: .utf8)
-        let runtime = SvelteRuntime(source: url)
+        let runtime = SvelteRuntime(source: .bundle(url))
         let blocked = milliseconds { _ = runtime.mount("default", props: "{}", actions: [:]) }
         #expect(blocked < 100, "start blocked the main thread for \(blocked)ms")
         #expect(runtime.store.node(2) == nil)
@@ -41,7 +41,7 @@ struct MainThreadTests {
         let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
         try (busy + mountScript + "globalThis.__svelteDispatch = (id, type) => attr(id, type, true);\nbusy(1000);\n")
             .write(to: url, atomically: true, encoding: .utf8)
-        let runtime = SvelteRuntime(source: url)
+        let runtime = SvelteRuntime(source: .bundle(url))
         runtime.start()
         for _ in 0..<100 where runtime.store.node(2) == nil {
             usleep(5000)
@@ -106,7 +106,7 @@ struct MainThreadTests {
 struct MainThreadBenchmarks {
     @Test func recordsMainThreadTimeToStartTheFixtureApp() async throws {
         let url = try #require(Bundle.module.url(forResource: "app", withExtension: "js", subdirectory: "Fixtures"))
-        let runtime = SvelteRuntime(source: url)
+        let runtime = SvelteRuntime(source: .bundle(url))
         var id = 0
         let blocked = milliseconds { id = runtime.mount("Table", props: "{}", actions: [:]) }
         try await eventually { runtime.store.root(for: id) != nil }
@@ -116,7 +116,7 @@ struct MainThreadBenchmarks {
 
     @Test func recordsMainThreadTimeForAThousandAppearEvents() throws {
         let url = try #require(Bundle.module.url(forResource: "app", withExtension: "js", subdirectory: "Fixtures"))
-        let runtime = SvelteRuntime(source: url)
+        let runtime = SvelteRuntime(source: .bundle(url))
         let id = runtime.mount("Table", props: "{}", actions: [:])
         runtime.settle()
         let root = try #require(runtime.store.root(for: id))

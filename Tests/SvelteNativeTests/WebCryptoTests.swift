@@ -7,7 +7,7 @@ import Testing
 struct WebCryptoTests {
     @Test func answersEachSubtleCallOnceAndNeverReadsKeyBytesAsData() async throws {
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
-        let runtime = SvelteRuntime(source: url)
+        let runtime = SvelteRuntime(source: .bundle(url))
         runtime.start()
         runtime.settle()
         _ = runtime.evaluate {

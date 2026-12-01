@@ -2,7 +2,7 @@
 
 ## Reloading as you work
 
-While you work, run Vite's dev server with `vite` (the template's `npm run dev`) and point a Debug build at the bundle it writes, so you don't rebuild in Xcode after each change. In the simulator, point `SvelteView` at the `app.js` in your source tree and pass `reloadsOnChange: true`. On a device, start `vite --host` before you build, and a Debug build loads from the dev server. [Getting started](getting-started.md#2-show-it-in-the-ios-app) shows both setups.
+While you work, run Vite's dev server with `vite` (the template's `npm run dev`) and point a Debug build at the bundle it writes, so you don't rebuild in Xcode after each change. In the simulator, pass `SvelteView` a `.devServer` source with the `app.js` in your source tree. On a device, start `vite --host` before you build, and a Debug build loads from the dev server. [Getting started](getting-started.md#2-show-it-in-the-ios-app) shows both setups.
 
 When you save a component, the dev server swaps it in place. The component renders again with the new code, and the components around it keep their state, so a `$state` counter on the parent screen keeps its value and the navigation stack stays where it was. The component you edited starts its own state over, because Svelte mounts it again. A change that can't be swapped reloads the whole bundle instead, and state that isn't saved starts from its initial value. That happens for an edit to the entry file, to a TypeScript module that no component accepts, or to the Tailwind CSS file. Keep state that should survive a reload in `restorable`, which [Device environment](environment.md) describes.
 
@@ -23,16 +23,18 @@ Every other path goes to Vite as usual. `vite --host` makes all of them reachabl
 
 ## Xcode Previews
 
-`SvelteView(preview:)` shows a Svelte component in an Xcode Preview. By default it loads the bundle from the dev server at `http://localhost:5173/app.js`, so run `npm run dev` while the preview canvas is open:
+To show a Svelte component in an Xcode Preview, pass `SvelteView` a `.devServer()` source. It loads the bundle from the dev server at `http://localhost:5173/app.js`, so run `npm run dev` while the preview canvas is open. `.devServer` exists only in Debug builds, so put each preview behind `#if DEBUG`:
 
 ```swift
-#Preview {
-    SvelteView(preview: .devServer())
-}
+#if DEBUG
+    #Preview {
+        SvelteView(source: .devServer())
+    }
 
-#Preview("Profile") {
-    SvelteView(preview: .devServer(port: 5174), component: "Profile", props: ["name": "Ada"])
-}
+    #Preview("Profile") {
+        SvelteView(source: .devServer(port: 5174), component: "Profile", props: ["name": "Ada"])
+    }
+#endif
 ```
 
 Pass the same `component`, `props`, `actions`, `modules`, and `components` that the app passes to `SvelteView`. The preview reloads when you save a component, the same way the app does. Previews run in a simulator on your Mac, so `localhost` reaches the dev server there without the Info.plist keys a device needs.

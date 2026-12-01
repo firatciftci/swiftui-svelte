@@ -7,7 +7,7 @@ import Testing
 struct EcosystemTests {
     private func mounted(_ component: String, props: String = "{}") throws -> (SvelteRuntime, Node) {
         let url = try #require(Bundle.module.url(forResource: "ecosystem", withExtension: "js", subdirectory: "Fixtures"))
-        let runtime = SvelteRuntime(source: url)
+        let runtime = SvelteRuntime(source: .bundle(url))
         runtime.start()
         let id = runtime.mount(component, props: props, actions: [:])
         runtime.settle()

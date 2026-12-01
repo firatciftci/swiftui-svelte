@@ -17,7 +17,7 @@ struct Badge: Encodable {
 }
 
 SvelteView(
-    source: bundleURL,
+    source: .bundle(bundleURL),
     component: "Badge",
     props: Badge(count: count, since: startDate),
     actions: [
@@ -44,7 +44,7 @@ SvelteView(
 Each `SvelteView(source:)` starts its own runtime, with its own JavaScript context, its own copy of the bundle, and its own module state. To have several views share one context, and with it the same module state and stores, create a `SvelteRuntime` once and pass it to each view:
 
 ```swift
-@State private var runtime = SvelteRuntime(source: bundleURL)
+@State private var runtime = SvelteRuntime(source: .bundle(bundleURL))
 
 var body: some View {
     TabView {
@@ -60,7 +60,7 @@ Each runtime's JavaScript work starts when the first view that uses it appears. 
 
 A component stays mounted as long as its `SvelteView` exists, including while it's in a tab that isn't selected, and unmounts when the view goes away.
 
-A `SvelteView(source:)` creates its runtime the first time it appears and keeps it while the parent view re-renders, so the component's state survives. It starts a new runtime, and mounts the component again from scratch, only when you change `source`, `storage`, or `reloadsOnChange`, or the names of the modules or components you pass in. Passing a different `SvelteRuntime` to `SvelteView(runtime:)` also mounts the component again, this time on the new runtime.
+A `SvelteView(source:)` creates its runtime the first time it appears and keeps it while the parent view re-renders, so the component's state survives. It starts a new runtime, and mounts the component again from scratch, only when you change `source` or `storage`, or the names of the modules or components you pass in. Passing a different `SvelteRuntime` to `SvelteView(runtime:)` also mounts the component again, this time on the new runtime.
 
 A runtime shuts down when nothing references it anymore: its timers stop, its requests and WebSockets close, and its JavaScript context is released. To shut one down earlier, for example when the user signs out and you're about to show a screen that doesn't use it, call `stop()`. If a view mounts a component on a stopped runtime, the runtime loads the bundle again and starts from scratch.
 
@@ -69,7 +69,7 @@ A runtime shuts down when nothing references it anymore: its timers stop, its re
 Debug builds show JavaScript errors over your app, and Release builds only print them. To send them somewhere else in every build, such as a crash reporter, pass `onError` to `SvelteView` or to `SvelteRuntime`:
 
 ```swift
-SvelteView(source: bundleURL) { error in
+SvelteView(source: .bundle(bundleURL)) { error in
     CrashReporter.record(error.description, kind: "\(error.kind)")
 }
 ```

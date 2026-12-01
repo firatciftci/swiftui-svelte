@@ -48,7 +48,7 @@ struct EngineCostTests {
         var shared = Cost()
         for round in 0..<6 {
             measure(&started) {
-                let runtime = SvelteRuntime(source: exampleBundle)
+                let runtime = SvelteRuntime(source: .bundle(exampleBundle))
                 _ = runtime.mount("default", props: "{}", actions: [:])
                 runtime.settle()
                 runtimes.append(runtime)
@@ -57,7 +57,7 @@ struct EngineCostTests {
         }
         for _ in 0..<5 {
             measure(&loaded) {
-                let runtime = SvelteRuntime(source: exampleBundle)
+                let runtime = SvelteRuntime(source: .bundle(exampleBundle))
                 runtime.start()
                 runtime.settle()
                 runtimes.append(runtime)

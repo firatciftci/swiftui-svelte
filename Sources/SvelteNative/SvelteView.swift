@@ -27,11 +27,10 @@ public struct SvelteView: View {
     var colorSchemeScope = ColorSchemeScope.view
 
     public init(
-        source: URL,
+        source: SvelteSource,
         component: String = "default",
         props: some Encodable = JSONValue.object([:]),
         actions: Array<SvelteAction> = [],
-        reloadsOnChange: Bool = false,
         storage: String? = nil,
         modules: Array<NativeModule> = [],
         components: Array<NativeComponent> = [],
@@ -39,8 +38,7 @@ public struct SvelteView: View {
     ) {
         runtime = .owned(
             RuntimeConfiguration(
-                source: source, reloadsOnChange: reloadsOnChange, storage: storage, modules: modules,
-                components: components, onError: onError))
+                source: source, storage: storage, modules: modules, components: components, onError: onError))
         self.component = component
         self.props = Props(props)
         self.actions = Self.table(actions)
@@ -338,16 +336,14 @@ private struct MountedView: View {
 }
 
 private nonisolated struct RuntimeKey: Equatable {
-    let source: URL
-    let reloadsOnChange: Bool
+    let source: SvelteSource
     let storage: String?
     let modules: Array<String>
     let components: Array<String>
 }
 
 private struct RuntimeConfiguration {
-    let source: URL
-    let reloadsOnChange: Bool
+    let source: SvelteSource
     let storage: String?
     let modules: Array<NativeModule>
     let components: Array<NativeComponent>
@@ -355,8 +351,7 @@ private struct RuntimeConfiguration {
 
     var key: RuntimeKey {
         RuntimeKey(
-            source: source, reloadsOnChange: reloadsOnChange, storage: storage, modules: modules.map(\.name),
-            components: components.map(\.name))
+            source: source, storage: storage, modules: modules.map(\.name), components: components.map(\.name))
     }
 }
 
@@ -380,8 +375,8 @@ private final class RuntimeOwner {
                 return owned.runtime
             }
             let runtime = SvelteRuntime(
-                source: configuration.source, reloadsOnChange: configuration.reloadsOnChange, storage: configuration.storage,
-                modules: configuration.modules, components: configuration.components, onError: configuration.onError)
+                source: configuration.source, storage: configuration.storage, modules: configuration.modules,
+                components: configuration.components, onError: configuration.onError)
             owned = (key, runtime)
             return runtime
         }

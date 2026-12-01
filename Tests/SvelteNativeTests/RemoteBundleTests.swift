@@ -26,7 +26,7 @@ struct RemoteBundleTests {
         defer { server.stop() }
         server.serve(script("first"), at: "/app.js")
         let source = try #require(URL(string: "http://127.0.0.1:\(port)/app.js"))
-        let runtime = SvelteRuntime(source: source, reloadsOnChange: true)
+        let runtime = SvelteRuntime(source: .devServer(source))
         runtime.start()
         try await eventually { text(runtime) == "first" }
         server.serve(script("second"), at: "/app.js")
@@ -41,7 +41,7 @@ struct RemoteBundleTests {
         defer { server.stop() }
         server.serve(script("first"), at: path)
         let source = try #require(URL(string: "http://127.0.0.1:\(port)\(path)"))
-        let runtime = SvelteRuntime(source: source, reloadsOnChange: true)
+        let runtime = SvelteRuntime(source: .devServer(source))
         runtime.start()
         try await eventually { text(runtime) == "first" }
         let generation = runtime.generation
@@ -79,28 +79,40 @@ struct RemoteBundleTests {
         return runtime.store.node(2)?.attributes["check\(id)"]
     }
 
-    @Test(arguments: ["/etag/app.js", "/dated/app.js", "/plain/app.js"])
-    func tellsTheBundleWhenItsSourceServesANewerBundle(path: String) async throws {
-        let server = try TestServer()
-        let port = try await server.start()
-        defer { server.stop() }
-        server.serve(checkScript("first"), at: path)
-        let source = try #require(URL(string: "http://127.0.0.1:\(port)\(path)"))
-        let runtime = SvelteRuntime(source: source)
+    @Test func tellsTheBundleWhenItsFileChangesWithoutReloadingIt() async throws {
+        let source = try bundle("first", server: nil)
+        try checkScript("first").write(to: source, atomically: true, encoding: .utf8)
+        let runtime = SvelteRuntime(source: .bundle(source))
         runtime.start()
         try await eventually { text(runtime) == "first" }
         let generation = runtime.generation
         #expect(try await check(runtime, 1) == "false")
-        server.serve(checkScript("second"), at: path)
+        try checkScript("second").write(to: source, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.modificationDate: Date.now.addingTimeInterval(60)], ofItemAtPath: source.path)
         #expect(try await check(runtime, 2) == "true")
         #expect(runtime.generation == generation)
         #expect(text(runtime) == "first")
     }
 
+    @Test func refusesToDownloadABundleSource() async throws {
+        let server = try TestServer()
+        let port = try await server.start()
+        defer { server.stop() }
+        server.serve(script("first"), at: "/app.js")
+        let source = try #require(URL(string: "http://127.0.0.1:\(port)/app.js"))
+        let runtime = SvelteRuntime(source: .bundle(source))
+        runtime.start()
+        try await eventually { runtime.error != nil }
+        #expect(runtime.error?.kind == .load)
+        #expect(runtime.error?.message.contains(".devServer") == true)
+        #expect(server.requests.isEmpty)
+        #expect(text(runtime) == nil)
+    }
+
     @Test func reportsNoUpdateForABundleInTheApp() async throws {
         let source = try bundle("bundled", server: nil)
         try checkScript("bundled").write(to: source, atomically: true, encoding: .utf8)
-        let runtime = SvelteRuntime(source: source)
+        let runtime = SvelteRuntime(source: .bundle(source))
         runtime.start()
         try await eventually { text(runtime) == "bundled" }
         #expect(try await check(runtime, 1) == "false")
@@ -111,7 +123,7 @@ struct RemoteBundleTests {
         let port = try await server.start()
         defer { server.stop() }
         let source = try #require(URL(string: "http://127.0.0.1:\(port)/missing.js"))
-        let runtime = SvelteRuntime(source: source)
+        let runtime = SvelteRuntime(source: .devServer(source))
         runtime.start()
         try await eventually { runtime.error != nil }
         #expect(runtime.error?.message == "Couldn't load \(source.absoluteString): the server answered 404.")
@@ -122,7 +134,7 @@ struct RemoteBundleTests {
         let port = try await server.start()
         server.stop()
         let source = try #require(URL(string: "http://127.0.0.1:\(port)/app.js"))
-        let runtime = SvelteRuntime(source: source)
+        let runtime = SvelteRuntime(source: .devServer(source))
         runtime.start()
         try await eventually { runtime.error != nil }
         let message = try #require(runtime.error?.message)
@@ -146,7 +158,7 @@ struct RemoteBundleTests {
         let port = try await server.start()
         defer { server.stop() }
         server.serve(script("served"), at: "/app.js")
-        let runtime = SvelteRuntime(source: try bundle("bundled", server: "http://127.0.0.1:\(port)/app.js"), reloadsOnChange: true)
+        let runtime = SvelteRuntime(source: .devServer(try bundle("bundled", server: "http://127.0.0.1:\(port)/app.js")))
         runtime.start()
         try await eventually { text(runtime) == "served" }
         server.serve(script("changed"), at: "/app.js")
@@ -159,7 +171,7 @@ struct RemoteBundleTests {
         let port = try await server.start()
         defer { server.stop() }
         let address = "http://127.0.0.1:\(port)/app.js"
-        let runtime = SvelteRuntime(source: try bundle("stub", server: address), reloadsOnChange: true)
+        let runtime = SvelteRuntime(source: .devServer(try bundle("stub", server: address)))
         runtime.start()
         try await eventually { runtime.error != nil }
         let message = try #require(runtime.error?.message)
@@ -176,7 +188,7 @@ struct RemoteBundleTests {
         let port = try await server.start()
         server.stop()
         let address = "http://127.0.0.1:\(port)/app.js"
-        let runtime = SvelteRuntime(source: try bundle("stub", server: address), reloadsOnChange: true)
+        let runtime = SvelteRuntime(source: .devServer(try bundle("stub", server: address)))
         runtime.start()
         try await eventually { runtime.error != nil }
         let message = try #require(runtime.error?.message)
@@ -187,17 +199,17 @@ struct RemoteBundleTests {
             ))
     }
 
-    @Test func ignoresTheListedDevServerWithoutReloadsOnChange() async throws {
-        let runtime = SvelteRuntime(source: try bundle("bundled", server: "http://127.0.0.1:9/app.js"))
+    @Test func ignoresTheListedDevServerForABundle() async throws {
+        let runtime = SvelteRuntime(source: .bundle(try bundle("bundled", server: "http://127.0.0.1:9/app.js")))
         runtime.start()
         try await eventually { text(runtime) == "bundled" }
         #expect(runtime.diagnostics.isEmpty)
     }
 
-    @Test func previewsLoadFromTheDevServerOrABundle() {
-        #expect(SvelteView.PreviewSource.devServer().url.absoluteString == "http://localhost:5173/app.js")
-        #expect(SvelteView.PreviewSource.devServer(port: 5180, file: "main.js").url.absoluteString == "http://localhost:5180/main.js")
-        let bundle = URL(filePath: "/tmp/app.js")
-        #expect(SvelteView.PreviewSource.bundle(bundle).url == bundle)
+    @Test func pointsTheDevServerAtViteByDefault() throws {
+        #expect(SvelteSource.devServer() == .devServer(try #require(URL(string: "http://localhost:5173/app.js"))))
+        #expect(SvelteSource.devServer(port: 5180, file: "main.js").url.absoluteString == "http://localhost:5180/main.js")
+        #expect(SvelteSource.devServer().isDevServer)
+        #expect(!SvelteSource.bundle(URL(filePath: "/tmp/app.js")).isDevServer)
     }
 }

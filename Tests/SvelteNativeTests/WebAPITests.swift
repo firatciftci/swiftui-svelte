@@ -27,7 +27,7 @@ struct WebAPITests {
         let port = try await server.start()
         defer { server.stop() }
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
-        let runtime = SvelteRuntime(source: url)
+        let runtime = SvelteRuntime(source: .bundle(url))
         runtime.start()
         let report = Mutex<String?>(nil)
         let callback: @convention(block) @Sendable (String) -> Void = { json in report.withLock { $0 = json } }
@@ -50,7 +50,7 @@ struct WebAPITests {
 
     private func webRuntime() throws -> SvelteRuntime {
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
-        let runtime = SvelteRuntime(source: url)
+        let runtime = SvelteRuntime(source: .bundle(url))
         runtime.start()
         return runtime
     }
@@ -257,7 +257,7 @@ struct WebAPITests {
             let isSame: Bool
         }
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
-        let runtime = SvelteRuntime(source: url)
+        let runtime = SvelteRuntime(source: .bundle(url))
         runtime.start()
         let json = evaluate(
             runtime,
@@ -294,7 +294,7 @@ struct WebAPITests {
 
     @Test func exposesTheNativeCryptoAndProtocolGlobalsWithTheirErrors() throws {
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
-        let runtime = SvelteRuntime(source: url)
+        let runtime = SvelteRuntime(source: .bundle(url))
         runtime.start()
         func thrown(_ call: String) -> String? {
             evaluate(runtime, "(() => { try { \(call); return 'none'; } catch (error) { return error.message; } })()")
@@ -307,7 +307,7 @@ struct WebAPITests {
 
     @Test func sendsEachEnvironmentFieldWhenItsJSONValueChanges() throws {
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
-        let runtime = SvelteRuntime(source: url)
+        let runtime = SvelteRuntime(source: .bundle(url))
         runtime.start()
         _ = evaluate(runtime, "globalThis.sent = []; globalThis.__svelteEnvironment = (json) => sent.push(json); ''")
         runtime.updateEnvironment(["probe": 1, "insets": ["top": 1]])
@@ -322,7 +322,7 @@ struct WebAPITests {
 
     @Test func forwardsHostEnvironmentChangesToJavaScript() throws {
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
-        let runtime = SvelteRuntime(source: url)
+        let runtime = SvelteRuntime(source: .bundle(url))
         runtime.start()
         let query = "matchMedia('(prefers-color-scheme: dark)').matches"
         runtime.updateEnvironment(["colorScheme": "light", "systemColorScheme": "light", "reduceMotion": false])
@@ -338,7 +338,7 @@ struct WebAPITests {
 
     private func storageRuntime(_ name: String) throws -> SvelteRuntime {
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
-        let runtime = SvelteRuntime(source: url, storage: name)
+        let runtime = SvelteRuntime(source: .bundle(url), storage: name)
         runtime.start()
         return runtime
     }
@@ -430,8 +430,8 @@ struct WebAPITests {
     }
 
     @Test func namesLocalStorageAfterTheBundleByDefault() throws {
-        #expect(SvelteRuntime.storageName(for: URL(filePath: "/app/Resources/app.js")) == "app")
-        #expect(SvelteRuntime.storageName(for: try #require(URL(string: "http://localhost:5173/app.js?t=1"))) == "app")
-        #expect(SvelteRuntime.storageName(for: URL(filePath: "/app/Resources/settings.js")) == "settings")
+        #expect(SvelteRuntime.storageName(for: .bundle(URL(filePath: "/app/Resources/app.js"))) == "app")
+        #expect(SvelteRuntime.storageName(for: .devServer(try #require(URL(string: "http://localhost:5173/app.js?t=1")))) == "app")
+        #expect(SvelteRuntime.storageName(for: .bundle(URL(filePath: "/app/Resources/settings.js"))) == "settings")
     }
 }

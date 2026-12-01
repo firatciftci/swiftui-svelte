@@ -264,6 +264,17 @@ it("keeps public value types off the main actor, and views and the runtime on it
   expect(misplaced).toEqual([]);
 });
 
+it("declares dev server sources only in debug builds", () => {
+  const source =
+    files.find(({ file }) => file === "SvelteSource.swift")?.text ?? "";
+  const debug = source.slice(
+    source.indexOf("#if DEBUG"),
+    source.indexOf("#endif"),
+  );
+  expect(captures(source, /(static func devServer)/g)).toHaveLength(2);
+  expect(captures(debug, /(static func devServer)/g)).toHaveLength(2);
+});
+
 it("runs the Swift tests without a JIT, as JavaScriptCore runs on iPhone and iPad", () => {
   const root = path.resolve(import.meta.dirname, "..");
   const { scripts } = JSON.parse(

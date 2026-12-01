@@ -25,7 +25,7 @@
                 if let runtime = parent.runtime {
                     SvelteView(runtime: runtime, props: ["count": JSONValue(parent.count)])
                 } else {
-                    SvelteView(source: parent.source, props: ["count": JSONValue(parent.count)])
+                    SvelteView(source: .bundle(parent.source), props: ["count": JSONValue(parent.count)])
                 }
             }
         }
@@ -86,12 +86,12 @@
         }
 
         @Test func mountsOnARuntimeThatReplacesTheOneItWasGiven() async throws {
-            let first = SvelteRuntime(source: try script())
+            let first = SvelteRuntime(source: .bundle(try script()))
             let parent = Parent(source: try script())
             parent.runtime = first
             let host = render(parent)
             try await eventually { first.store.node(2) != nil }
-            let second = SvelteRuntime(source: try script())
+            let second = SvelteRuntime(source: .bundle(try script()))
             parent.runtime = second
             update(host)
             try await eventually { second.store.node(2) != nil && first.store.node(2)?.attributes["unmounted"] == .bool(true) }

@@ -44,7 +44,7 @@
                     .onAppear { seen.gauges.append("\(gauge.label) \(gauge.value) \(gauge.color ?? "none")") }
                     .onChange(of: gauge.label) { seen.gauges.append("\(gauge.label) \(gauge.value) \(gauge.color ?? "none")") }
             }
-            let runtime = SvelteRuntime(source: url, components: [gauge])
+            let runtime = SvelteRuntime(source: .bundle(url), components: [gauge])
             let host = NSHostingView(rootView: SvelteView(runtime: runtime))
             let window = NSWindow(
                 contentRect: CGRect(x: 0, y: 0, width: 320, height: 480), styleMask: [.borderless], backing: .buffered, defer: false)
@@ -89,7 +89,7 @@
         @Test func reportsAnActionPayloadThatDoesNotDecode() async throws {
             let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
             try mountScript.write(to: url, atomically: true, encoding: .utf8)
-            let runtime = SvelteRuntime(source: url)
+            let runtime = SvelteRuntime(source: .bundle(url))
             var saved: Array<Int> = []
             let id = runtime.mount(
                 "default", props: "{}",
