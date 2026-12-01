@@ -360,7 +360,9 @@ extension SvelteHostUITests {
         let start =
             element?.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0))
             ?? app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12))
-        start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)))
+        start.press(
+            forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)),
+            withVelocity: .fast, thenHoldForDuration: 0)
     }
 
     func scroll(to element: XCUIElement, attempts: Int = 8) {
