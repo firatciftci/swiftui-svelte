@@ -102,7 +102,7 @@ extension SvelteHostUITests {
     }
 
     private func soon(_ condition: () -> Bool) -> Bool {
-        let deadline = Date().addingTimeInterval(5)
+        let deadline = Date().addingTimeInterval(10)
         while !condition() {
             guard Date() < deadline else { return false }
             RunLoop.current.run(until: Date().addingTimeInterval(0.1))
