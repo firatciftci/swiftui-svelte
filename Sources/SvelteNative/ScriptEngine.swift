@@ -58,6 +58,7 @@ actor ScriptEngine {
         let callback: JSValue
         let arguments: Array<JSValue>
         let repeats: Bool
+        let nesting: Int
     }
 
     nonisolated let thread = JavaScriptThread(name: "SvelteNative.JavaScript")
@@ -72,6 +73,7 @@ actor ScriptEngine {
     private nonisolated let deliver = Mutex<(@Sendable () -> Void)?>(nil)
     private(set) var context: JSContext?
     private(set) var timers: [Int: ScheduledTimer] = [:]
+    private var timerNesting = 0
     private nonisolated let modulesByURL = Mutex<[String: String]>([:])
     private var nextTimerID = 1
     private var environment = "{}"
@@ -425,7 +427,9 @@ actor ScriptEngine {
         }
         let id = nextTimerID
         nextTimerID += 1
-        let interval = Double(max(delay.toInt32(), 0)) / 1000
+        let nesting = timerNesting + 1
+        let requested = Double(max(delay.toInt32(), 0)) / 1000
+        let interval = nesting > 5 ? max(requested, 0.004) : requested
         let extra = Array((JSContext.currentArguments() as? Array<JSValue> ?? []).dropFirst(2))
         let timer = Foundation.Timer(
             fire: Date(timeIntervalSinceNow: interval), interval: max(interval, 0.004), repeats: repeats
@@ -434,13 +438,17 @@ actor ScriptEngine {
         }
         timer.tolerance = 0.001
         RunLoop.current.add(timer, forMode: .common)
-        timers[id] = ScheduledTimer(timer: timer, callback: callback, arguments: extra, repeats: repeats)
+        timers[id] = ScheduledTimer(
+            timer: timer, callback: callback, arguments: extra, repeats: repeats, nesting: nesting)
         return id
     }
 
     private func fire(_ id: Int) {
         guard let timer = timers[id] else { return }
         if !timer.repeats { timers[id] = nil }
+        let outer = timerNesting
+        timerNesting = timer.nesting
+        defer { timerNesting = outer }
         timer.callback.call(withArguments: timer.arguments)
     }
 }

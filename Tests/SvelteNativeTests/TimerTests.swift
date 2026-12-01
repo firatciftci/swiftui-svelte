@@ -27,6 +27,24 @@ struct TimerTests {
         #expect(runtime.store.node(2)?.attributes["canceled"] == nil)
     }
 
+    @Test func clampsNestedZeroDelayTimersToFourMillisecondsAfterFiveLevels() async throws {
+        let runtime = try runtime(
+            mountScript + """
+                let level = 0;
+                let started = 0;
+                const step = () => {
+                  level++;
+                  if (level === 6) started = Date.now();
+                  if (level === 30) attr(2, "elapsed", Date.now() - started);
+                  else setTimeout(step, 0);
+                };
+                setTimeout(step, 0);
+                """)
+        try await eventually { runtime.store.node(2)?.attributes["elapsed"] != nil }
+        let elapsed = try #require(runtime.store.node(2)?.attributes["elapsed"]?.number)
+        #expect(elapsed >= 24 * 4 * 0.8, "24 nested timers took \(elapsed) ms")
+    }
+
     @Test func clampsDelaysLikeBrowsers() async throws {
         let runtime = try runtime(
             mountScript + """
