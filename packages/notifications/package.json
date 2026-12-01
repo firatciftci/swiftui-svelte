@@ -1,0 +1,41 @@
+{
+  "name": "@sveltenative/swiftui-notifications",
+  "version": "0.0.0",
+  "description": "Local and remote notifications for Svelte Native",
+  "keywords": [
+    "svelte",
+    "swiftui",
+    "ios",
+    "notifications",
+    "push"
+  ],
+  "license": "MIT",
+  "author": "Firat Ciftci <2052855+firatciftci@users.noreply.github.com>",
+  "homepage": "https://github.com/sveltenative/sveltenative/blob/main/docs/notifications.md",
+  "bugs": "https://github.com/sveltenative/sveltenative/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sveltenative/sveltenative.git",
+    "directory": "packages/notifications"
+  },
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.d.ts",
+    "index.js"
+  ],
+  "peerDependencies": {
+    "@sveltenative/swiftui": "workspace:^"
+  },
+  "devDependencies": {
+    "@sveltenative/swiftui": "workspace:^"
+  }
+}

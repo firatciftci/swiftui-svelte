@@ -1,6 +1,7 @@
 import SvelteNative
 import SvelteNativeCharts
 import SvelteNativeMaps
+import SvelteNativeNotifications
 import SwiftUI
 import TipKit
 
@@ -9,6 +10,7 @@ struct SvelteHostApp: App {
     private let runtimes: SceneRuntimes
 
     init() {
+        SvelteNotifications.install()
         if ProcessInfo.processInfo.arguments.contains("-resetStorage") {
             SvelteRuntime.clearStorage(SvelteRuntime.storageName(for: Self.source))
             try? Tips.resetDatastore()
@@ -20,7 +22,7 @@ struct SvelteHostApp: App {
     }
 
     private static let isNativeBench = ProcessInfo.processInfo.arguments.contains("-NativeBench")
-    private static let modules = [CameraModule.module, DiagnosticsModule.module]
+    private static let modules = [CameraModule.module, DiagnosticsModule.module, SvelteNotifications.module]
     private static let components = SvelteCharts.components + SvelteMaps.components
 
     private static var source: SvelteSource {

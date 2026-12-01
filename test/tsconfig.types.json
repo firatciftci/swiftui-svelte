@@ -5,7 +5,8 @@
       "vite",
       "vite/client",
       "@sveltenative/swiftui-charts",
-      "@sveltenative/swiftui-maps"
+      "@sveltenative/swiftui-maps",
+      "@sveltenative/swiftui-notifications"
     ]
   },
   "include": ["./**/*.test-d.ts", "../src/globals.d.ts"]

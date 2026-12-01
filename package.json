@@ -204,6 +204,7 @@
     "@sveltejs/vite-plugin-svelte": "7.3.1",
     "@sveltenative/swiftui-charts": "workspace:^",
     "@sveltenative/swiftui-maps": "workspace:^",
+    "@sveltenative/swiftui-notifications": "workspace:^",
     "@tanstack/svelte-form": "^1.33.6",
     "@tanstack/svelte-query": "^6.4.7",
     "@tanstack/svelte-table": "^9.3.2",

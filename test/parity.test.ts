@@ -232,12 +232,17 @@ it("keeps public value types off the main actor, and views and the runtime on it
   const mainActor = new Set([
     "NativeElement",
     "NativeHandle",
+    "SvelteNotificationsDelegate",
     "SvelteRuntime",
     "SvelteView",
   ]);
   const sources = [
     ...files.map(({ text }) => text),
-    ...["SvelteNativeCharts", "SvelteNativeMaps"].flatMap((product) => {
+    ...[
+      "SvelteNativeCharts",
+      "SvelteNativeMaps",
+      "SvelteNativeNotifications",
+    ].flatMap((product) => {
       const folder = path.resolve(import.meta.dirname, "../Sources", product);
       return readdirSync(folder)
         .filter((file) => file.endsWith(".swift"))

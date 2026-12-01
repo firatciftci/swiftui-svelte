@@ -452,6 +452,7 @@ export const libraries: Array<string> = [
   "superforms",
   "charts",
   "maps",
+  "notifications",
   "icons",
   "exmarkdown",
 ];

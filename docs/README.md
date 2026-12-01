@@ -16,6 +16,7 @@
 - [Native modules and components](native-modules.md): calling Swift from JavaScript, the built-in modules, and SwiftUI views as new elements.
 - [Charts](charts.md): bar, line, point, area, rule, and pie charts drawn by Swift Charts, with selection, from the `@sveltenative/swiftui-charts` add-on.
 - [Maps](maps.md): MapKit maps with markers, satellite imagery, and the region a user moves to, from the `@sveltenative/swiftui-maps` add-on.
+- [Notifications](notifications.md): permission, local and push notifications, and taps that open deep links, from the `@sveltenative/swiftui-notifications` add-on.
 - [Host protocol](protocol.md): what a native host must implement to run a Svelte Native app, including the render opcodes, value encoding, host globals, events, environment fields, and versioning.
 - [Embedding in a Swift app](embedding.md): props, actions, several components in one bundle, and views that share one runtime.
 - [Tailwind CSS](tailwind.md): applying Tailwind utility classes to elements, the variants for dark mode and window width, and which utilities have a native equivalent.
