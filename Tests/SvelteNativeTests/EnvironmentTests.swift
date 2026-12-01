@@ -85,4 +85,11 @@ struct EnvironmentTests {
         snapshot.keyboardHeight = 300
         #expect(snapshot != EnvironmentSnapshot())
     }
+
+    @Test func namesEachPlatformInTheUserAgent() {
+        #expect(HostEnvironment.userAgent(platform: "ios", isPad: false, system: "27.1.0") == "sveltenative (iOS 27.1.0)")
+        #expect(HostEnvironment.userAgent(platform: "ios", isPad: true, system: "27.1.0") == "sveltenative (iPadOS 27.1.0)")
+        #expect(HostEnvironment.userAgent(platform: "visionos", isPad: true, system: "27.0.0") == "sveltenative (visionOS 27.0.0)")
+        #expect(HostEnvironment.userAgent(platform: "macos", isPad: false, system: "27.2.0") == "sveltenative (macOS 27.2.0)")
+    }
 }

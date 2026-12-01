@@ -11,19 +11,19 @@ enum HostEnvironment {
         let version = ProcessInfo.processInfo.operatingSystemVersion
         let system = "\(version.majorVersion).\(version.minorVersion).\(version.patchVersion)"
         #if os(iOS) || os(visionOS)
-            let platform = UIDevice.current.userInterfaceIdiom == .pad ? "iPadOS" : "iOS"
+            let isPad = UIDevice.current.userInterfaceIdiom == .pad
             let isDark = UITraitCollection.current.userInterfaceStyle == .dark
             let reduceMotion = UIAccessibility.isReduceMotionEnabled
             let reduceTransparency = UIAccessibility.isReduceTransparencyEnabled
             let increaseContrast = UIAccessibility.isDarkerSystemColorsEnabled
         #elseif os(macOS)
-            let platform = "macOS"
+            let isPad = false
             let isDark = NSApp?.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
             let reduceTransparency = NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
             let increaseContrast = NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
         #else
-            let platform = "Apple"
+            let isPad = false
             let isDark = false
             let reduceMotion = false
             let reduceTransparency = false
@@ -43,8 +43,18 @@ enum HostEnvironment {
         return snapshot.dictionary.merging([
             "languages": .array(languages.map(JSONValue.string)),
             "onLine": true,
-            "userAgent": .string("sveltenative (\(platform) \(system))"),
+            "userAgent": .string(userAgent(platform: EnvironmentSnapshot.platformName, isPad: isPad, system: system)),
         ]) { _, host in host }
+    }
+
+    static func userAgent(platform: String, isPad: Bool, system: String) -> String {
+        let name =
+            switch platform {
+            case "macos": "macOS"
+            case "visionos": "visionOS"
+            default: isPad ? "iPadOS" : "iOS"
+            }
+        return "sveltenative (\(name) \(system))"
     }
 }
 
