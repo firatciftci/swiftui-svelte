@@ -1,0 +1,7 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite", "vite/client", "@sveltenative/swiftui-charts"]
+  },
+  "include": ["./**/*.test-d.ts", "../src/globals.d.ts"]
+}

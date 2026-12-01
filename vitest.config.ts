@@ -62,6 +62,11 @@ export default defineConfig({
   },
   test: {
     include: ["test/**/*.test.ts"],
+    typecheck: {
+      enabled: true,
+      include: ["test/**/*.test-d.ts"],
+      tsconfig: "test/tsconfig.types.json",
+    },
     environment: "./src/test-environment.ts",
     setupFiles: ["test/setup.ts"],
     unstubEnvs: true,

@@ -13,7 +13,7 @@ const config: KnipConfig = {
         "test/ecosystem/wuchale/wuchale.config.ts",
         "test/size/main.ts",
         "test/jsc/main.ts",
-        "test/element-types.ts",
+        "test/types.test-d.ts",
         "test/form-types.ts",
         "test/route-types.ts",
         "example/src/routes/**/*.{svelte,ts}",

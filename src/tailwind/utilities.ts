@@ -1,3 +1,7 @@
+import type {
+  ElementModifiers,
+  NativeElements,
+} from "@sveltenative/swiftui/elements";
 import type { Attributes, Expression } from "./runtime.ts";
 import type { Lookup, Rgba } from "./values.ts";
 import { SYSTEM_COLORS } from "./system-colors.ts";
@@ -42,7 +46,11 @@ const VERTICAL = ["vstack", "lazyvstack"];
 const HORIZONTAL = ["hstack", "lazyhstack"];
 const STACKS = [...VERTICAL, ...HORIZONTAL];
 
-export const WEIGHTS: Record<string, string> = {
+type Modifier<Name extends keyof ElementModifiers> = NonNullable<
+  ElementModifiers[Name]
+>;
+
+export const WEIGHTS: Readonly<Record<string, Modifier<"weight">>> = {
   "100": "ultraLight",
   "200": "thin",
   "300": "light",
@@ -54,7 +62,7 @@ export const WEIGHTS: Record<string, string> = {
   "900": "black",
 };
 
-const DESIGNS: Record<string, string> = {
+const DESIGNS: Readonly<Record<string, Modifier<"design">>> = {
   serif: "serif",
   "ui-serif": "serif",
   monospace: "monospaced",
@@ -186,7 +194,15 @@ const BORDER_EDGES: Record<string, Array<string>> = {
   "border-block-end-width": ["bottom"],
 };
 
-const ALIGNMENTS: Record<string, { horizontal: string; vertical: string }> = {
+const ALIGNMENTS: Readonly<
+  Record<
+    string,
+    {
+      horizontal: NonNullable<NativeElements["vstack"]["alignment"]>;
+      vertical: NonNullable<NativeElements["hstack"]["alignment"]>;
+    }
+  >
+> = {
   start: { horizontal: "leading", vertical: "top" },
   "flex-start": { horizontal: "leading", vertical: "top" },
   center: { horizontal: "center", vertical: "center" },
@@ -201,6 +217,13 @@ function stack(
   return [{ attrs: { css: true, direction }, only }];
 }
 
+const TEXT_CASES: Readonly<Record<string, Modifier<"textcase">>> = {
+  uppercase: "uppercase",
+  lowercase: "lowercase",
+  capitalize: "capitalize",
+  none: "none",
+};
+
 const ALIGN_CONTENT = new Set([
   "start",
   "end",
@@ -210,7 +233,7 @@ const ALIGN_CONTENT = new Set([
   "flex-end",
 ]);
 
-const ALIGN_SELF: Record<string, string> = {
+const ALIGN_SELF: Readonly<Record<string, Modifier<"selfalign">>> = {
   start: "start",
   "flex-start": "start",
   center: "center",
@@ -791,9 +814,8 @@ const HANDLERS = new Map<string, Handler>([
   [
     "text-transform",
     (_value, _context, raw) => {
-      return ["uppercase", "lowercase", "capitalize", "none"].includes(raw)
-        ? [{ attrs: { textcase: raw } }]
-        : null;
+      const textcase = TEXT_CASES[raw];
+      return textcase == null ? null : [{ attrs: { textcase } }];
     },
   ],
   [
@@ -1117,7 +1139,9 @@ function alignItems(raw: string): Array<Patch> | null {
 }
 
 function textAlign(raw: string): Array<Patch> {
-  const alignments: Record<string, string> = {
+  const alignments: Readonly<
+    Record<string, NonNullable<NativeElements["txt"]["alignment"]>>
+  > = {
     left: "leading",
     start: "leading",
     center: "center",
@@ -1131,11 +1155,9 @@ function textAlign(raw: string): Array<Patch> {
 }
 
 function objectFit(raw: string): Array<Patch> | null {
-  const fits: Record<string, string> = {
-    cover: "fill",
-    contain: "fit",
-    fill: "stretch",
-  };
+  const fits: Readonly<
+    Record<string, NonNullable<NativeElements["asyncimage"]["fit"]>>
+  > = { cover: "fill", contain: "fit", fill: "stretch" };
   const fit = fits[raw];
   return fit == null
     ? null
