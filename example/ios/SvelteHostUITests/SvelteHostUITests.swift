@@ -2,6 +2,7 @@ import XCTest
 
 final class SvelteHostUITests: XCTestCase {
     var app = XCUIApplication()
+    var auditFindings: Array<String> = []
 
     override func setUp() {
         continueAfterFailure = false

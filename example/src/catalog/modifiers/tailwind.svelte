@@ -51,13 +51,18 @@
 </vstack>
 <hstack class="mt-2 items-start gap-3">
   <vstack class="items-center gap-1">
-    <vstack class="h-12 w-12 rounded-lg bg-red-500" testid="original-tile" />
+    <vstack
+      class="h-12 w-12 rounded-lg bg-red-500"
+      testid="original-tile"
+      a11ylabel="Red tile"
+    />
     <txt class="text-xs">Original</txt>
   </vstack>
   <vstack class="items-center gap-1">
     <vstack
       class="h-12 w-12 rounded-lg bg-red-500 grayscale"
       testid="grayscale-tile"
+      a11ylabel="Red tile in grayscale"
     />
     <txt class="text-xs">grayscale</txt>
   </vstack>

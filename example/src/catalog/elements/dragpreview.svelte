@@ -5,6 +5,7 @@
 <vstack spacing={16} padding alignment="leading">
   <hstack
     testid="ticket"
+    a11ychildren="combine"
     spacing={8}
     padding
     background="orange"

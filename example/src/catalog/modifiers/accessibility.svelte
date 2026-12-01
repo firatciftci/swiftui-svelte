@@ -21,6 +21,7 @@
     bind:a11yfocused={isTitleFocused}>Accessibility</txt
   >
   <hstack
+    font="title"
     a11ychildren="ignore"
     a11ylabel="Rating"
     a11yvalue="{rating} of 5 stars"

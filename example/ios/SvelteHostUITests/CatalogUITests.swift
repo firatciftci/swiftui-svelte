@@ -12,36 +12,43 @@ extension SvelteHostUITests {
     private func openCatalog(from start: Int, to end: Int? = nil) {
         tab("Catalog")
         waitFor(app.navigationBars["Catalog"])
-        var seen: Array<String> = []
-        var opened = 0
+        let rows = catalogRows()
+        if end == nil { XCTAssertEqual(rows.count, 136, "Found \(rows)") }
+        for identifier in rows[start..<min(end ?? rows.count, rows.count)] {
+            reach(identifier, in: rows)
+            app.buttons[identifier].tap()
+            open(identifier)
+        }
+        XCTAssertTrue(auditFindings.isEmpty, auditFindings.joined(separator: "\n"))
+    }
+
+    private func catalogRows() -> Array<String> {
+        var rows: Array<String> = []
         var stalled = 0
-        while stalled < 2, end.map({ seen.count < $0 }) ?? true {
+        while stalled < 2 {
             let visible = visibleCatalogRows()
-            let fresh = visible.filter { !seen.contains($0) }
-            guard !fresh.isEmpty else {
-                let window = app.windows.firstMatch
-                window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-                    .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)))
-                stalled = visibleCatalogRows() == visible ? stalled + 1 : 0
-                continue
-            }
-            stalled = 0
-            for identifier in fresh {
-                let row = app.buttons[identifier]
-                guard row.exists, row.isHittable else { break }
-                seen.append(identifier)
-                guard seen.count > start, end.map({ seen.count <= $0 }) ?? true else { continue }
-                row.tap()
-                open(identifier)
-                opened += 1
-            }
+            rows.append(contentsOf: visible.filter { !rows.contains($0) })
+            drag(by: 0.3)
+            stalled = visibleCatalogRows() == visible ? stalled + 1 : 0
         }
-        if let end {
-            XCTAssertEqual(opened, end - start, "Opened \(seen[start...])")
-        } else {
-            XCTAssertEqual(seen.count, 136, "Found \(seen)")
-            XCTAssertEqual(opened, seen.count - start)
+        return rows
+    }
+
+    private func reach(_ identifier: String, in rows: Array<String>) {
+        guard let target = rows.firstIndex(of: identifier) else { return }
+        for _ in 0..<60 {
+            let visible = visibleCatalogRows()
+            if visible.contains(identifier) { return }
+            let last = visible.last.flatMap(rows.firstIndex(of:)) ?? 0
+            drag(by: target > last ? 0.3 : -0.3)
         }
+        XCTFail("Couldn't scroll to \(identifier)")
+    }
+
+    private func drag(by fraction: CGFloat) {
+        let window = app.windows.firstMatch
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55 + fraction / 2))
+            .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55 - fraction / 2)))
     }
 
     private func visibleCatalogRows() -> Array<String> {
@@ -71,11 +78,15 @@ extension SvelteHostUITests {
         let close = app.buttons["catalog-close"]
         let titled = app.navigationBars.buttons["Catalog"]
         let vertical = app.buttons["BackButton"].firstMatch
-        XCTAssertTrue(soon { close.exists || titled.exists || vertical.exists }, "\(identifier) didn't open")
+        if !soon({ close.exists || titled.exists || vertical.exists }) {
+            attachScreenshot("\(identifier) didn't open")
+            XCTFail("\(identifier) didn't open")
+        }
         let back = titled.exists ? titled : vertical
         XCTAssertFalse(
             app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Unknown element'")).firstMatch.exists,
             "\(identifier) has an unknown element")
+        audit(String(identifier.dropFirst("catalog-".count)))
         let leave = { close.exists ? close.tap() : back.tap() }
         leave()
         if !app.navigationBars["Catalog"].appears(timeout: 2), close.exists || back.exists { leave() }

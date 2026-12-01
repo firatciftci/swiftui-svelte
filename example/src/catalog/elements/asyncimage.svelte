@@ -20,6 +20,7 @@
     <vstack spacing={8}>
       <asyncimage
         src="https://github.com/sveltejs.png"
+        label="Svelte logo"
         cache="memory"
         downsample={120}
         fit="fill"

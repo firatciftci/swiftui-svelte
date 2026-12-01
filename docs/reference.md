@@ -1084,6 +1084,7 @@ This element doesn't take modifiers.
 <vstack spacing={16} padding alignment="leading">
   <hstack
     testid="ticket"
+    a11ychildren="combine"
     spacing={8}
     padding
     background="orange"
@@ -2825,6 +2826,7 @@ An `AsyncImage`: loads an image from `src` and shows it in the element's frame.
     <vstack spacing={8}>
       <asyncimage
         src="https://github.com/sveltejs.png"
+        label="Svelte logo"
         cache="memory"
         downsample={120}
         fit="fill"
@@ -2934,6 +2936,7 @@ This element doesn't take modifiers.
 ```svelte
 <asyncimage
   src="https://github.com/sveltejs.png?size=480"
+  label="Svelte logo"
   width={120}
   height={120}
   radius={24}
@@ -3572,7 +3575,13 @@ A `TextEditor`: an editable area for many lines of text that scrolls. Give it a 
 
 <formview>
   <sectionview header="Notes" footer="{notes.length} characters">
-    <texteditor testid="notes" bind:value={notes} bind:selection height={160} />
+    <texteditor
+      testid="notes"
+      a11ylabel="Notes"
+      bind:value={notes}
+      bind:selection
+      height={160}
+    />
     <txt testid="notes-selection" color="secondary">
       {selection.start === selection.end
         ? `Cursor at ${selection.start}`
@@ -3816,6 +3825,7 @@ A `RoundedRectangle` shape.
   />
   <roundedrectangle
     testid="mesh-rectangle"
+    a11ylabel="Mesh gradient"
     cornerradius={16}
     fill={{
       mesh: [
@@ -5480,6 +5490,7 @@ Every element takes these attributes, except the few whose entries say they don'
           height={60}
           background="quaternarySystemFill"
           testid="unclipped-box"
+          a11ylabel="Circle that overflows its box"
         >
           <circleshape fill="orange" width={50} height={50} scale={2} />
         </zstack>
@@ -5492,6 +5503,7 @@ Every element takes these attributes, except the few whose entries say they don'
           background="quaternarySystemFill"
           clipped
           testid="clipped-box"
+          a11ylabel="Circle clipped to its box"
         >
           <circleshape fill="orange" width={50} height={50} scale={2} />
         </zstack>
@@ -6417,6 +6429,7 @@ Every element takes these attributes, except the few whose entries say they don'
     bind:a11yfocused={isTitleFocused}>Accessibility</txt
   >
   <hstack
+    font="title"
     a11ychildren="ignore"
     a11ylabel="Rating"
     a11yvalue="{rating} of 5 stars"
@@ -7023,13 +7036,18 @@ Every element takes these attributes, except the few whose entries say they don'
 </vstack>
 <hstack class="mt-2 items-start gap-3">
   <vstack class="items-center gap-1">
-    <vstack class="h-12 w-12 rounded-lg bg-red-500" testid="original-tile" />
+    <vstack
+      class="h-12 w-12 rounded-lg bg-red-500"
+      testid="original-tile"
+      a11ylabel="Red tile"
+    />
     <txt class="text-xs">Original</txt>
   </vstack>
   <vstack class="items-center gap-1">
     <vstack
       class="h-12 w-12 rounded-lg bg-red-500 grayscale"
       testid="grayscale-tile"
+      a11ylabel="Red tile in grayscale"
     />
     <txt class="text-xs">grayscale</txt>
   </vstack>

@@ -50,6 +50,12 @@ An `arrangementview` puts a `primary` and a `secondary` part side by side when t
 
 `onreservedregionschange` on any element reports the parts of the screen that the device reserves and that overlap the element: `division` for the open Duo's fold, and `occlusion` for the camera and the status area. `env.reservedRegions` reports the same regions for the whole view. Each region has its frame in points and the margins that the system asks you to keep clear around it. `env.hinge` says whether the Duo is `closed`, `partiallyOpen`, or `fullyOpen`, with the hinge's angle in degrees, and it's `null` on a device without a hinge. Both need iOS 27.1 or later.
 
+## Leave room for larger text
+
+Text grows with Dynamic Type, and at the accessibility sizes a screen that fit at the default size can be several times taller than the display. A `screen` doesn't scroll by itself, so SwiftUI squeezes content that doesn't fit, and text that should wrap ends after one line with an ellipsis. Put a screen's content in a `scrollview`, or use a `list` or a `formview`, which already scroll.
+
+To check, run the app at the largest text size. Add `-UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL` to the arguments in your Xcode scheme, or change the text size from Environment Overrides in Xcode's debug bar while the app runs.
+
 ## Try it in the simulator
 
 Xcode's iPhone Duo simulator starts closed. Run your app on it with `sveltenative ios --simulator "iPhone Duo"`, then fold and unfold it from Xcode's Device Hub to check both displays.

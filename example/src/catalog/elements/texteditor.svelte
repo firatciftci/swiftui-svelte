@@ -15,7 +15,13 @@
 
 <formview>
   <sectionview header="Notes" footer="{notes.length} characters">
-    <texteditor testid="notes" bind:value={notes} bind:selection height={160} />
+    <texteditor
+      testid="notes"
+      a11ylabel="Notes"
+      bind:value={notes}
+      bind:selection
+      height={160}
+    />
     <txt testid="notes-selection" color="secondary">
       {selection.start === selection.end
         ? `Cursor at ${selection.start}`

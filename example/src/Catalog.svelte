@@ -18,6 +18,59 @@
     { eager: true, import: "default" },
   );
 
+  const scrollsItself = new Set([
+    "anylayout",
+    "asyncimage",
+    "charts",
+    "color-and-style",
+    "colorpicker",
+    "d3",
+    "datepicker",
+    "datetext",
+    "disclosuregroup",
+    "editbutton",
+    "environment",
+    "exmarkdown",
+    "focus",
+    "formview",
+    "frame-and-layout",
+    "gesture-composition",
+    "gestures",
+    "icons",
+    "keyboard",
+    "labeledcontent",
+    "lazyhgrid",
+    "lazyhstack",
+    "lazyvgrid",
+    "lazyvstack",
+    "list",
+    "list-rows",
+    "mdsvex",
+    "multidatepicker",
+    "picker",
+    "safeareabar",
+    "safeareainset",
+    "scrollview",
+    "search-suggestions",
+    "searchable",
+    "sectionactions",
+    "sectionview",
+    "securefield",
+    "shaders",
+    "slider",
+    "stepper",
+    "superforms",
+    "swipeactions",
+    "tablecolumn",
+    "tablerow",
+    "tableview",
+    "texteditor",
+    "textfield",
+    "toggle",
+    "transforms",
+    "webpage",
+  ]);
+
   function entry(key: string, title: string, component?: Component): Entry {
     if (component == null)
       throw new Error(`The catalog has no ${key} example.`);
@@ -108,7 +161,13 @@
   </screen>
   {#each stack as item, index (index)}
     <screen title={item.title} titledisplaymode="inline">
-      <item.component />
+      {#if scrollsItself.has(item.key)}
+        <item.component />
+      {:else}
+        <scrollview>
+          <item.component />
+        </scrollview>
+      {/if}
     </screen>
   {/each}
 </navstack>
