@@ -259,7 +259,7 @@ function swiftPackage(
     root,
     home,
     path.basename(xcodeproj, ".xcodeproj"),
-    path.basename(pin.location ?? "SvelteNative", ".git"),
+    path.basename(pin.location ?? "sveltenative", ".git"),
   );
   if (pin.state?.version != null)
     return { kind: "version", version: pin.state.version, sources };

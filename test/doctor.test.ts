@@ -255,7 +255,7 @@ describe("sveltenative doctor", () => {
       "ios",
       "SourcePackages",
       "checkouts",
-      "SvelteNative",
+      "sveltenative",
       "Sources",
       "SvelteNative",
     );
@@ -278,7 +278,7 @@ describe("sveltenative doctor", () => {
       "ios",
       "SourcePackages",
       "checkouts",
-      "SvelteNative",
+      "sveltenative",
       "Sources",
       "SvelteNative",
     );
