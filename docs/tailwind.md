@@ -297,6 +297,8 @@ These CSS properties have no native equivalent, and the build accepts them, so c
 
 `rem` equals 16 points. `em` follows the text size that a `text-*` class on the same element sets, so `text-4xl tracking-tight` tightens by 0.9 points, and it equals 16 points when the element has no such class. Colors can be hex, `rgb`, `oklch`, `oklab`, or `color-mix` values, so Tailwind's default palette works as written.
 
+Theme variables resolve at build time. A variable set on `:root` applies in light mode; one set on `.dark`, `:root.dark`, or `html.dark`, or on `:root` inside `@media (prefers-color-scheme: dark)`, applies in Dark Mode. So when a theme overrides `--primary` under `.dark`, as shadcn/ui themes do, `bg-primary` switches with the color scheme.
+
 ## Performance
 
 Class names are compiled at build time, so the device doesn't parse CSS. Elements with conditional classes are recomputed when the environment changes. Those classes include `dark:`, width variants, container variants, orientation variants, safe-area utilities, or device lengths. Other elements don't re-resolve their classes.

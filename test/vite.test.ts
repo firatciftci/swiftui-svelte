@@ -841,6 +841,53 @@ describe("tailwind class order", () => {
   }, 60_000);
 });
 
+describe("tailwind dark theme variables", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-dark-vars-"));
+  writeFileSync(
+    path.join(dir, "app.css"),
+    `@import "tailwindcss";
+@custom-variant dark (&:is(.dark *));
+@theme inline {
+  --color-primary: var(--primary);
+  --color-card: var(--card);
+}
+:root {
+  --primary: #111111;
+  --card: #ffffff;
+}
+.dark {
+  --primary: #eeeeee;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --card: #222222;
+  }
+}
+`,
+  );
+  writeFileSync(
+    path.join(dir, "Theme.svelte"),
+    '<vstack class="bg-primary text-card dark:text-primary p-4"></vstack>\n',
+  );
+
+  it("switches theme variables that a dark selector or media query overrides", async () => {
+    const { table } = await buildClassTable({
+      root: process.cwd(),
+      css: path.join(dir, "app.css"),
+      sources: [dir],
+      fonts: {},
+    });
+    const resolve = (classes: string, isDark: boolean) =>
+      resolveClasses(table, "vstack", classes, { ...base, dark: isDark }).attrs;
+    expect(resolve("bg-primary", false)).toEqual({ background: "#111111" });
+    expect(resolve("bg-primary", true)).toEqual({ background: "#eeeeee" });
+    expect(resolve("text-card", false)).toEqual({ color: "#ffffff" });
+    expect(resolve("text-card", true)).toEqual({ color: "#222222" });
+    expect(resolve("dark:text-primary", true)).toEqual({ color: "#eeeeee" });
+    expect(table.tokens["p-4"]).toHaveLength(1);
+  }, 60_000);
+});
+
 describe("tailwind selector variants", () => {
   const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-selectors-"));
   const unsupported = [

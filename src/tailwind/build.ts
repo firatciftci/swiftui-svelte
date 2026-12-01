@@ -12,7 +12,7 @@ import type {
   State,
   Rule as TableRule,
 } from "./runtime.ts";
-import type { Declaration, Patch } from "./utilities.ts";
+import type { Declaration, Mapping, Patch } from "./utilities.ts";
 import type { Lookup } from "./values.ts";
 import { classKey, hasDynamic, resolveClasses } from "./runtime.ts";
 import { mapCandidate } from "./utilities.ts";
@@ -61,6 +61,7 @@ const CLASS_HELPERS = new Set([
 ]);
 const CLASS_NAME = /\.((?:\\[0-9a-f]{1,6}\s?|\\[^0-9a-f\n]|[\w-])+)/gi;
 const ROOT_SELECTOR = /^:(?:root|host)(?:\s*,\s*:(?:root|host))*$/;
+const DARK_ROOT_SELECTOR = /^(?::root|html)?\.dark$/;
 const DEFAULTS: Record<string, string> = {
   "--tw-ring-offset-width": "0px",
   "--tw-ring-offset-shadow": "0 0 #0000",
@@ -646,30 +647,50 @@ function addRootVariables(rule: Rule, globals: Map<string, string>): void {
   }
 }
 
-function collectGlobals(root: Container): Map<string, string> {
-  const globals = new Map<string, string>();
-  const walkRoot = (container: Container): void => {
-    const children = container.nodes ?? [];
-    for (const child of children) {
-      if (child.type === "rule" && ROOT_SELECTOR.test(child.selector.trim()))
-        addRootVariables(child, globals);
-      else if (child.type === "atrule") {
-        if (child.name === "property") {
-          const initial = initialValueOf(child);
-          if (initial != null) globals.set(child.params.trim(), initial);
-        }
-        walkRoot(child);
-      }
+function isDarkMedia(rule: AtRule): boolean {
+  return (
+    rule.name === "media" &&
+    /^\(\s*prefers-color-scheme:\s*dark\s*\)$/.test(rule.params.trim())
+  );
+}
+
+type Variables = { light: Map<string, string>; dark: Map<string, string> };
+
+function addVariables(rule: Rule, isDark: boolean, variables: Variables): void {
+  const selector = rule.selector.trim();
+  if (DARK_ROOT_SELECTOR.test(selector)) addRootVariables(rule, variables.dark);
+  else if (ROOT_SELECTOR.test(selector))
+    addRootVariables(rule, isDark ? variables.dark : variables.light);
+}
+
+function walkVariables(
+  container: Container,
+  isDark: boolean,
+  variables: Variables,
+): void {
+  const children = container.nodes ?? [];
+  for (const child of children) {
+    if (child.type === "rule") addVariables(child, isDark, variables);
+    else if (child.type === "atrule") {
+      const initial =
+        child.name === "property" ? initialValueOf(child) : undefined;
+      if (initial != null) variables.light.set(child.params.trim(), initial);
+      walkVariables(child, isDark || isDarkMedia(child), variables);
     }
-  };
-  walkRoot(root);
-  return globals;
+  }
+}
+
+function collectGlobals(root: Container): Variables {
+  const variables: Variables = { light: new Map(), dark: new Map() };
+  walkVariables(root, false, variables);
+  return variables;
 }
 
 function lookupFor(
   globals: ReadonlyMap<string, string>,
+  overrides: ReadonlyMap<string, string> = new Map(),
 ): (name: string) => string | undefined {
-  return (name) => globals.get(name) ?? DEFAULTS[name];
+  return (name) => overrides.get(name) ?? globals.get(name) ?? DEFAULTS[name];
 }
 
 function tableRules(group: Group, patch: Patch, sink: Array<TableRule>): void {
@@ -778,27 +799,44 @@ function groupRules(
   return { groups, seen, silent };
 }
 
+type Themes = { light: Lookup; dark: Lookup | null };
+
+function addGroup(
+  group: Group,
+  themes: Themes,
+  fonts: ReadonlyMap<string, string>,
+  tokens: Record<string, Array<TableRule>>,
+  problems: Map<string, Set<string>>,
+): void {
+  const isDarkOnly = group.when.includes("dark");
+  const map = (theme: Lookup): Mapping =>
+    mapCandidate(group.candidate, group.declarations, theme, fonts);
+  const mapping = map(
+    isDarkOnly ? (themes.dark ?? themes.light) : themes.light,
+  );
+  for (const problem of mapping.problems)
+    addProblem(problems, group.candidate, problem);
+  for (const patch of mapping.patches)
+    tableRules(group, patch, (tokens[group.candidate] ??= []));
+  if (isDarkOnly || themes.dark == null) return;
+  const dark = map(themes.dark).patches;
+  if (JSON.stringify(dark) === JSON.stringify(mapping.patches)) return;
+  const darkGroup = { ...group, when: [...group.when, "dark"] };
+  for (const patch of dark)
+    tableRules(darkGroup, patch, (tokens[group.candidate] ??= []));
+}
+
 function tokensFor(
   groups: Map<string, Group>,
-  globals: Lookup,
+  themes: Themes,
   fonts: Record<string, string>,
   problems: Map<string, Set<string>>,
 ): { tokens: Record<string, Array<TableRule>>; breakpoints: Set<number> } {
   const tokens: Record<string, Array<TableRule>> = {};
   const breakpoints = new Set<number>();
+  const fontMap = new Map(Object.entries(fonts));
   for (const group of groups.values()) {
-    const mapping = mapCandidate(
-      group.candidate,
-      group.declarations,
-      globals,
-      new Map(Object.entries(fonts)),
-    );
-    for (const problem of mapping.problems)
-      addProblem(problems, group.candidate, problem);
-    for (const patch of mapping.patches) {
-      const rules = (tokens[group.candidate] ??= []);
-      tableRules(group, patch, rules);
-    }
+    addGroup(group, themes, fontMap, tokens, problems);
     for (const condition of group.when) {
       const threshold = /^[<>=]+(\d+)$/.exec(condition)?.[1];
       if (threshold != null) breakpoints.add(Number(threshold));
@@ -873,12 +911,19 @@ export async function buildClassTable(
   const sourceList = sourceFiles(directories);
   const { contexts, universe } = scanSources(sourceList, options.root);
   const root = await compileStyles(cssPath, options.root, universe);
-  const globals = lookupFor(collectGlobals(root));
+  const variables = collectGlobals(root);
+  const themes = {
+    light: lookupFor(variables.light),
+    dark:
+      variables.dark.size > 0
+        ? lookupFor(variables.light, variables.dark)
+        : null,
+  };
   const problems = new Map<string, Set<string>>();
   const { groups, seen, silent } = groupRules(root, universe, problems);
   const { tokens, breakpoints } = tokensFor(
     groups,
-    globals,
+    themes,
     options.fonts,
     problems,
   );
