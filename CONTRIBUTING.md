@@ -125,7 +125,7 @@ The npm package and the Swift package always ship together with the same version
 Maintainers release from `main`:
 
 1. Run `pnpm release` and choose the version. It updates `package.json`, commits, tags, and pushes.
-2. The tag starts the Release workflow, which builds the package and stages it on npm through trusted publishing, so no npm token is stored in the repository. It also writes the GitHub release notes from the commit history.
+2. The tag starts the Release workflow, which builds the package and stages it on npm through trusted publishing, so no npm token is stored in the repository. It also writes the GitHub release notes from the commit history. The first release is the exception: the workflow publishes the notes in `.github/release-notes/<tag>.md`, so commit that file to `main` before you run `pnpm release`.
 3. Approve the staged version on npmjs.com to publish it.
 
 Swift Package Manager reads versions from the same tags, so the npm package and the Swift package always release together.

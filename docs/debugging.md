@@ -65,8 +65,7 @@ While the app runs from the dev server, the overlay shows source positions too: 
 
 To keep an error in one part of the screen from taking down the rest, wrap that part in `<svelte:boundary>` with a `failed` snippet. Errors that a boundary catches don't show the overlay. [Elements](elements.md) explains how boundaries work. Errors print their stack trace to the console too.
 
-If the view never renders, `SvelteView` says why in every build, Release included. When the bundle doesn't load, or throws before it mounts the component, the view shows the error message and a **Reload** button. When the bundle loads but sends nothing for two seconds, the view says that the app didn't start, and it names the Svelte Native release and the bridge protocol of the bundle and of the app's SvelteNative package. A bundle from Svelte Native 0.2.0 or earlier doesn't report its release, and the view says so.
-
+If the view never renders, `SvelteView` says why in every build, Release included. When the bundle doesn't load, or throws before it mounts the component, the view shows the error message and a **Reload** button. When the bundle loads but sends nothing for two seconds, the view says that the app didn't start, and it names the Svelte Native release and the bridge protocol of the bundle and of the app's SvelteNative package.
 If the bundle was built with a different version of Svelte Native than the app's SvelteNative package, `SvelteView` shows a version mismatch screen that names both versions instead of rendering. Update the npm package and the Swift package to the same version, then rebuild the bundle. The bundle also checks the app's protocol version before it mounts anything, and it logs a warning that names both versions.
 
 ## Development warnings

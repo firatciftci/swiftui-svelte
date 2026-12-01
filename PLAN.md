@@ -202,4 +202,4 @@ Every element is typed in `elements.ts`, rendered in Swift, shown in the example
 - [x] A supported Svelte range, decided and tested in CI (the custom renderer API is experimental upstream)
 - [x] A semver and deprecation policy in CONTRIBUTING.md
 - [x] A privacy manifest in the Swift package, declaring the `UserDefaults` and file timestamp APIs it uses
-- [ ] 0.x releases along the way, then 1.0.0 through the release workflow _(maintainer)_
+- [ ] 1.0.0 through the release workflow _(maintainer)_
