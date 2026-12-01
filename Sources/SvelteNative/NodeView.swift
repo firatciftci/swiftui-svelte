@@ -477,7 +477,7 @@ struct ActionButton: View {
 
     var body: some View {
         Button(role: Inputs.role(node.attributes["role"]?.string)) {
-            runtime.dispatch(node.id, "click")
+            runtime.dispatch(node.id, "click", waits: node.attributes["role"]?.string == "destructive")
         } label: {
             PlainLabel(node: node)
         }

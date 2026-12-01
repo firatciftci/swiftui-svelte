@@ -33,7 +33,10 @@ extension SvelteHostUITests {
         attachScreenshot("reordered")
 
         app.images.matching(identifier: "minus.circle.fill").firstMatch.tap()
-        app.buttons["Delete"].firstMatch.tap()
+        let delete = app.buttons["Delete"].firstMatch
+        waitFor(delete)
+        settle(delete)
+        delete.tap()
         XCTAssertTrue(second.disappears(timeout: 5))
         XCTAssertTrue(app.staticTexts["All done"].exists)
         app.buttons["Done"].tap()

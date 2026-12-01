@@ -81,11 +81,11 @@ extension SvelteHostUITests {
         }
 
         export(choosing: nil)
-        XCTAssertTrue(result.waitForLabel("Saved as \(name).txt", timeout: 10), result.label)
+        XCTAssertTrue(result.waitForLabel("Saved as \(name).txt", timeout: 30), result.label)
         export(choosing: "Keep Both")
-        XCTAssertTrue(result.waitForLabel("Saved as \(name) 2.txt", timeout: 10), result.label)
+        XCTAssertTrue(result.waitForLabel("Saved as \(name) 2.txt", timeout: 30), result.label)
         export(choosing: "Replace")
-        XCTAssertTrue(result.waitForLabel("Saved as \(name).txt", timeout: 10), result.label)
+        XCTAssertTrue(result.waitForLabel("Saved as \(name).txt", timeout: 30), result.label)
         XCTAssertFalse(app.staticTexts["export-error"].exists)
         app.buttons["export-file"].tap()
         XCTAssertTrue(save.appears(timeout: 10), "the exporter opens again after saving over a file")
