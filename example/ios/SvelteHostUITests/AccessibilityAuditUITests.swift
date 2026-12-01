@@ -64,6 +64,8 @@ extension SvelteHostUITests {
             return "At the default size the audit guesses at clipping. The audit at the largest size checks the real layout."
         case .hitRegion where page == "maps" && label == "Legal":
             return "MapKit draws the Legal link in the corner of the map."
+        case .elementDetection where page == "maps" && issue.element == nil:
+            return "MapKit draws the place names on the map as part of the map's own image."
         case _ where systemDrawn.contains(page):
             return "The system draws this control, chart, or tip."
         case .dynamicType where bars.contains { $0.intersects(frame) }:
