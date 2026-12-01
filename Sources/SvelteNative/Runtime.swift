@@ -2,7 +2,6 @@ import Foundation
 import GameController
 import Network
 import Observation
-import QuartzCore
 import SwiftUI
 
 #if canImport(UIKit)
@@ -36,7 +35,7 @@ public final class SvelteRuntime {
     @ObservationIgnored private(set) var queuedCalls: Array<(function: String, arguments: Array<ScriptArgument>)> = []
     @ObservationIgnored private var isFlushScheduled = false
     @ObservationIgnored var inputs = PendingInputs()
-    @ObservationIgnored private var watchesFramesUntil: CFTimeInterval = 0
+    @ObservationIgnored private var watchesFramesUntil = ContinuousClock.now
     @ObservationIgnored private var mounts: [Int: Mount] = [:]
     @ObservationIgnored private var nextMountID = 1
     @ObservationIgnored private let loaded: LoadedBundle
@@ -153,7 +152,7 @@ public final class SvelteRuntime {
     public func start() {
         guard !isStarted else { return }
         isStarted = true
-        frames.onFrame = { [weak self] timestamp, gap in self?.frame(timestamp, gap: gap) ?? false }
+        frames.onFrame = { [weak self] gap in self?.frame(gap: gap) ?? false }
         let monitor = NWPathMonitor()
         monitor.pathUpdateHandler = { [weak self] path in
             let isOnline = path.status == .satisfied
@@ -228,7 +227,7 @@ public final class SvelteRuntime {
         guard !isDraining, !inbox.isEmpty else { return }
         isDraining = true
         defer { isDraining = false }
-        let start = CACurrentMediaTime()
+        let start = ContinuousClock.now
         var isStopped = false
         var index = 0
         while index < inbox.count {
@@ -263,7 +262,7 @@ public final class SvelteRuntime {
                 isFrameRequested = true
                 frames.resume()
             case let .watchFrames(milliseconds):
-                watchesFramesUntil = max(watchesFramesUntil, CACurrentMediaTime() + min(max(milliseconds, 0), 60_000) / 1000)
+                watchesFramesUntil = max(watchesFramesUntil, .now + .milliseconds(min(max(milliseconds, 0), 60_000)))
                 frames.resume()
             case let .error(error): report(error)
             case .recovered where error?.kind == .script: dismissError()
@@ -286,7 +285,7 @@ public final class SvelteRuntime {
             answerMeasurements(of: id, with: nil)
         }
         let nodes = store.nodeCount
-        let elapsed = (CACurrentMediaTime() - start) * 1000
+        let elapsed = (ContinuousClock.now - start).milliseconds
         engine.stats.withLock { stats in
             stats.nodes = nodes
             stats.applyTime += elapsed
@@ -416,11 +415,11 @@ public final class SvelteRuntime {
         }
     }
 
-    private func frame(_ timestamp: CFTimeInterval, gap: Double) -> Bool {
+    private func frame(gap: Double) -> Bool {
         engine.stats.withLock { $0.maxFrameGap = max($0.maxFrameGap, gap) }
-        guard isFrameRequested else { return timestamp < watchesFramesUntil }
+        guard isFrameRequested else { return ContinuousClock.now < watchesFramesUntil }
         isFrameRequested = false
-        call("__svelteFrame", [JSONValue(timestamp * 1000)], waits: false)
+        call("__svelteFrame", [JSONValue((ContinuousClock.now - engine.origin).milliseconds)], waits: false)
         return true
     }
 

@@ -54,9 +54,11 @@ type HostPerformance = {
   toJSON: () => { timeOrigin: number };
 };
 
-export function createPerformance(clock: () => number): HostPerformance {
-  const origin = clock();
-  const timeOrigin = Date.now();
+export function createPerformance(
+  clock: () => number,
+  origin = clock(),
+): HostPerformance {
+  const timeOrigin = Date.now() - (clock() - origin);
   let entries: Array<Entry> = [];
   const now = (): number => clock() - origin;
   const resolve = (mark: string | number): number => {

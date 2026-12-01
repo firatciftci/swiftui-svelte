@@ -9,7 +9,7 @@ final class FrameMonitor {
     private(set) var link: CADisplayLink?
     private var lastTimestamp: CFTimeInterval = 0
     private var idleTicks = 0
-    var onFrame: ((CFTimeInterval, Double) -> Bool)?
+    var onFrame: ((Double) -> Bool)?
 
     isolated deinit {
         link?.invalidate()
@@ -42,7 +42,7 @@ final class FrameMonitor {
     func tick(_ link: CADisplayLink) {
         let gap = lastTimestamp > 0 ? (link.timestamp - lastTimestamp) * 1000 : 0
         lastTimestamp = link.timestamp
-        if onFrame?(link.timestamp, gap) == true {
+        if onFrame?(gap) == true {
             idleTicks = 0
             return
         }

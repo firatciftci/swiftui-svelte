@@ -1,6 +1,5 @@
 import Foundation
 import JavaScriptCore
-import QuartzCore
 import Synchronization
 
 nonisolated enum ScriptArgument: Sendable {
@@ -31,6 +30,7 @@ nonisolated struct NativeRequest: Sendable {
 }
 
 actor ScriptEngine {
+    nonisolated let origin = ContinuousClock.now
     enum Message: Sendable {
         case commit(String, String?, Int?)
         case action(Int, String, String)
@@ -222,9 +222,8 @@ actor ScriptEngine {
         }
         let diagnostics = diagnostics
         let diagnostic: @convention(block) (String) -> Void = { diagnostics.report(json: $0) }
-        let now: @convention(block) () -> Double = {
-            CACurrentMediaTime() * 1000
-        }
+        let origin = origin
+        let now: @convention(block) () -> Double = { (ContinuousClock.now - origin).milliseconds }
         let action: @convention(block) (Int, String, String) -> Void = { [weak self] mount, name, json in
             self?.post(.action(mount, name, json))
         }
@@ -461,5 +460,11 @@ struct BundleIdentity: Equatable, Sendable {
             let protocolVersion = value.objectForKeyedSubscript("protocol"), protocolVersion.isNumber
         else { return nil }
         self.init(version: version.toString(), protocolVersion: Int(protocolVersion.toInt32()))
+    }
+}
+
+nonisolated extension Duration {
+    var milliseconds: Double {
+        Double(components.seconds) * 1000 + Double(components.attoseconds) / 1e15
     }
 }

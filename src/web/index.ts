@@ -150,9 +150,9 @@ export function installWebAPIs(): void {
   for (const [name, value] of Object.entries(streams))
     define(name, () => value);
   define("performance", () =>
-    createPerformance(
-      typeof __nativeNow === "function" ? __nativeNow : Date.now,
-    ),
+    typeof __nativeNow === "function"
+      ? createPerformance(__nativeNow, 0)
+      : createPerformance(Date.now),
   );
   define("sessionStorage", () => createStorage([]));
   define("navigator", () => createNavigator({ clipboard, share }));
