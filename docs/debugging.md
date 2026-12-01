@@ -57,6 +57,33 @@ If Safari doesn't show a **Develop** menu, turn on **Show features for web devel
 
 Release builds don't mark the context as inspectable, so Safari doesn't list them.
 
+## Svelte DevTools
+
+[Svelte DevTools](https://github.com/sveltejs/vite-devtools-svelte) show the components, reactivity, renders, state changes, and frame rate of an app that runs from the dev server. Install `@sveltejs/vite-devtools-svelte` and add its plugin before the others:
+
+```ts
+import { svelteDevtools } from "@sveltejs/vite-devtools-svelte";
+import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { swiftui } from "@sveltenative/swiftui/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [
+    svelteDevtools(),
+    svelte(),
+    swiftui({ entry: "src/main.ts", outFile: "ios/MyApp/Resources/app.js" }),
+  ],
+});
+```
+
+Run `vite`, open the `/.svelte-devtools/` address it prints in a browser on your Mac, and enter the one-time code from the terminal. The panels show the app that's running in the simulator. Components shows the live tree, Reactivity shows each component's `$state`, `$derived`, and `$effect` nodes, Render shows how long each component takes to set up and to update, and Frame rate samples the app's frames. The plugin also serves an MCP endpoint with the same data, so a coding agent can measure the app before and after a change:
+
+```sh
+claude mcp add svelte-devtools -- npx @sveltejs/vite-devtools-svelte mcp
+```
+
+The Svelte Inspector, which picks an element on a web page, doesn't work in a native app. The routes, `load`, and build panels are for SvelteKit apps, so the devtools hide them. The plugin only runs in the dev server, and `vite build` leaves it out.
+
 ## Errors
 
 When the JavaScript throws after your app has rendered, Debug builds show the error over your app, with the message, the file and line in your Svelte or TypeScript source, and the stack trace. **Reload** restarts the bundle, and **Dismiss** hides the error and leaves the app as it was. The `swiftui()` Vite plugin writes `app.js.map` next to `app.js`, and `SvelteView` uses it to turn bundle positions into source positions, so add both files to your app target. Release builds don't show the overlay: they print the error to the console and keep the last screen that rendered. To forward errors to a crash reporter, pass `onError` to `SvelteView`, as [Embedding in a Swift app](embedding.md#reporting-errors) shows.

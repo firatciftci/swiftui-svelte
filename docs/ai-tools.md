@@ -14,6 +14,8 @@ The server has one tool, `sveltenative-autofixer`. It takes the same input as th
 
 Use it instead of `svelte-autofixer` in a Svelte Native app. `svelte-autofixer` compiles each file on its own, without the app's `svelte.config.js`, so it reports every `bind:` on an element as an error. That error also stops its other checks, so it says nothing else about those files.
 
+The [Svelte DevTools](debugging.md#svelte-devtools) have their own MCP endpoint. It answers with data from the running app, such as the component tree, render times, and state changes.
+
 ## What it checks
 
 For a component, the check:
