@@ -16,6 +16,8 @@ Release builds load `app.js` from the app bundle. `.devServer` sources exist onl
 
 Ship the JavaScript inside the app, and change it with app updates. App Review Guideline 2.5.2 says that apps "should be self-contained in their bundles, and may not read or write data outside the designated container area, nor may they download, install, or execute code which introduces or changes features or functionality of the app".
 
+Svelte Native has no over-the-air updates, and a Release build won't download a bundle. A downloaded bundle that changes what the app does would break Guideline 2.5.2, so ship every change to your JavaScript as an app update.
+
 ## Keep the versions in step
 
 The bundle carries the version of the bridge protocol it was built for, and `SvelteView` shows a version mismatch screen instead of your app when the Swift package doesn't match. Release the npm package and the Swift package at the same version: pin `@sveltenative/swiftui` to an exact version in `package.json`, and choose **Exact Version** for the SvelteNative package in Xcode, or update both at once.
@@ -33,6 +35,10 @@ The template's Info.plist sets `NSAllowsLocalNetworking` and `NSLocalNetworkUsag
 - The checks for misspelled elements and attributes are left out of the bundle.
 
 The template's **Leave the source map and the dev server address out of Release builds** phase removes `app.js.map` and `dev-server.json` from the app, so Release builds don't carry them, and Debug builds keep the map for the error overlay. If you set up the Xcode project yourself, add the same phase or leave both files out of the Release target. Keep the `app.js.map` from each build you release, so you can look up where its errors point in your source later.
+
+## Smoke-test a Release build on a simulator
+
+Before you test on a device, run the Release build on a simulator with `npx sveltenative ios --release`. Check three things: the first screen shows, which means the bundle loaded; the app has no `app.js.map`, which the template's build phase removes; and errors print to the console instead of showing the overlay. Simulators run JavaScriptCore with its JIT compiler, so this doesn't replace the device test below.
 
 ## Test on a device before you submit
 

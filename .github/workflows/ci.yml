@@ -350,21 +350,21 @@ jobs:
             -e '/requirement = {/,/};/d' \
             HelloApp.xcodeproj/project.pbxproj
 
-      - name: Build the app's Xcode project for Release
+      - name: Launch a Release build with sveltenative ios --release
         if: matrix.device == 'iPhone'
-        working-directory: build/template/hello-app/ios
+        working-directory: build/template/hello-app
         run: |
-          xcodebuild build \
-            -project HelloApp.xcodeproj \
-            -scheme HelloApp \
-            -configuration Release \
-            -destination "generic/platform=iOS Simulator" \
-            -derivedDataPath ../../derived \
-            CODE_SIGNING_ALLOWED=NO
-          app=../../derived/Build/Products/Release-iphonesimulator/HelloApp.app
+          npm run ios -- --release
+          app=.sveltenative/ios/Build/Products/Release-iphonesimulator/HelloApp.app
           test -f "$app/JavaScript/app.js"
           if ls "$app/JavaScript/"*.map 2>/dev/null; then
             echo "::error::The Release app contains a source map."
+            exit 1
+          fi
+          bundle="$(plutil -extract CFBundleIdentifier raw -o - "$app/Info.plist")"
+          sleep 5
+          if ! xcrun simctl spawn booted launchctl list | awk -v id="UIKitApplication:$bundle" 'index($3, id) == 1 { found = 1 } END { exit !found }'; then
+            echo "::error::The Release build quit within 5 seconds of launching."
             exit 1
           fi
 

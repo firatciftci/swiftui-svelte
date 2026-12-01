@@ -91,12 +91,12 @@ function packageManager(env: Options["env"]): string {
   return agent == null || agent === "" ? "npm" : agent;
 }
 
-function product(derived: string, name: string): string {
+function product(derived: string, name: string, configuration: string): string {
   const folder = path.join(
     derived,
     "Build",
     "Products",
-    "Debug-iphonesimulator",
+    `${configuration}-iphonesimulator`,
   );
   const apps = existsSync(folder)
     ? readdirSync(folder).filter((entry) => entry.endsWith(".app"))
@@ -122,9 +122,10 @@ function didOpenSimulator(run: Run, udid: string): boolean {
   }
 }
 
-const usage = `Usage: sveltenative ios [--simulator <name or UDID>] [--route <path>]
+const usage = `Usage: sveltenative ios [--simulator <name or UDID>] [--route <path>] [--release]
 
 Builds the bundle and the app, then installs and launches it on a simulator.
+With --release, it builds the Release configuration, as the App Store build is.
 Without --simulator, it uses SVELTENATIVE_SIM, then a booted iPhone, then the first iPhone on the newest iOS runtime.`;
 
 function system(): Options {
@@ -149,6 +150,7 @@ export async function ios(
     options: {
       simulator: { type: "string" },
       route: { type: "string" },
+      release: { type: "boolean" },
       help: { type: "boolean", short: "h" },
     },
     strict: true,
@@ -172,6 +174,7 @@ export async function ios(
   run(packageManager(env), ["run", "build"], true);
   const name = scheme(run, xcodeproj);
   const derived = path.join(cwd, ".sveltenative", "ios");
+  const configuration = values.release === true ? "Release" : "Debug";
   print(`Building ${name} for ${device.name}…`);
   run(
     "xcodebuild",
@@ -182,7 +185,7 @@ export async function ios(
       "-scheme",
       name,
       "-configuration",
-      "Debug",
+      configuration,
       "-destination",
       `id=${device.udid}`,
       "-derivedDataPath",
@@ -193,7 +196,7 @@ export async function ios(
   );
   run("xcrun", ["simctl", "bootstatus", device.udid, "-b"]);
   const isShown = didOpenSimulator(run, device.udid);
-  const app = product(derived, name);
+  const app = product(derived, name, configuration);
   const bundle = run("plutil", [
     "-extract",
     "CFBundleIdentifier",

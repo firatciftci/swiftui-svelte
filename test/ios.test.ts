@@ -60,6 +60,7 @@ function recorder(root: string): {
     if (line.startsWith("xcodebuild -list"))
       return JSON.stringify({ project: { schemes: ["HelloApp"] } });
     if (line.startsWith("xcodebuild build")) {
+      const configuration = args[args.indexOf("-configuration") + 1] ?? "";
       mkdirSync(
         path.join(
           root,
@@ -67,7 +68,7 @@ function recorder(root: string): {
           "ios",
           "Build",
           "Products",
-          "Debug-iphonesimulator",
+          `${configuration}-iphonesimulator`,
           "HelloApp.app",
         ),
         { recursive: true },
@@ -108,6 +109,18 @@ describe("sveltenative ios", () => {
     expect(pickSimulator(duo, "DUO")?.udid).toBe("DUO");
     expect(pickSimulator(duo, "iPhone Duo")?.udid).toBe("DUO");
     expect(pickSimulator(duo, undefined)?.udid).toBe("DUO");
+  });
+
+  it("builds and launches a Release build with --release", async () => {
+    const root = app();
+    const { commands, run } = recorder(root);
+    await ios(["--release"], { cwd: root, env: {}, run, print: () => {} });
+    expect(commands).toContain(
+      "xcodebuild build -project <root>/ios/HelloApp.xcodeproj -scheme HelloApp -configuration Release -destination id=PRO -derivedDataPath <root>/.sveltenative/ios -quiet",
+    );
+    expect(commands.at(-2)).toBe(
+      "xcrun simctl install PRO <root>/.sveltenative/ios/Build/Products/Release-iphonesimulator/HelloApp.app",
+    );
   });
 
   it("builds the bundle and the app, then boots, installs, and launches it on the route", async () => {

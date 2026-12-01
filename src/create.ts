@@ -351,7 +351,7 @@ Options:
 
 const usage = `Usage: sveltenative create [folder] [options]
        sveltenative sync
-       sveltenative ios [--simulator <name or UDID>] [--route <path>]
+       sveltenative ios [--simulator <name or UDID>] [--route <path>] [--release]
        sveltenative doctor
        sveltenative fix <file>...
        sveltenative mcp
