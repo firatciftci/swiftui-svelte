@@ -74,7 +74,7 @@ The `style` attribute takes CSS declarations:
 </vstack>
 ```
 
-A fixed string compiles at build time, like a `<style>` block. A value that changes, such as `style="width: {w}px"`, `style={css}`, or a `style:` directive, has to be mapped while the app runs; so does a `style` that a component passes on with `{...rest}`. The Vite plugin adds that mapper, about 15 KB gzipped, only to apps with a component that uses one of these or spreads props onto a native element.
+A fixed string compiles at build time, like a `<style>` block, and so does one that you pass to a component, even when the component spreads it onto an element with `{...rest}`. A value that changes, such as `style="width: {w}px"`, `style={css}`, or a `style:` directive, has to be mapped while the app runs. The Vite plugin adds that mapper, about 15 KB gzipped, only to apps with a component that uses one. The build can't see a style that a package builds in its own script and spreads onto an element; development builds warn about it, and importing `@sveltenative/swiftui/style` in the app's entry file adds the mapper.
 
 SVG elements inside an `svg` and `datetext` keep their own `style` attribute. See the [element reference](reference.md).
 

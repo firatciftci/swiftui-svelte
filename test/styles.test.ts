@@ -184,8 +184,11 @@ describe("style usage", () => {
     expect(styleUsage("<vstack style={css} />").dynamic).toBe(true);
     expect(styleUsage("<vstack style:width={w} />").dynamic).toBe(true);
     expect(styleUsage("<vstack {style} />").dynamic).toBe(true);
-    expect(styleUsage("<vstack {...rest} />").dynamic).toBe(true);
-    expect(styleUsage("<Card {...rest} />").dynamic).toBe(false);
+    expect(styleUsage("<vstack {...rest} />").dynamic).toBe(false);
+    expect(styleUsage('<Card style="padding: 4px" />').fixed).toEqual([
+      "padding: 4px",
+    ]);
+    expect(styleUsage("<Card style={css} />").dynamic).toBe(true);
     expect(styleUsage('<path style="fill: red" />')).toEqual({
       fixed: [],
       dynamic: false,

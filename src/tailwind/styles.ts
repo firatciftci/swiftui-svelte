@@ -24,7 +24,6 @@ export function styleUsage(source: string): {
   let isDynamic = false;
   for (const [, tag = "", attributes = ""] of markup.matchAll(TAG)) {
     if (hasNativeStyle(tag)) continue;
-    if (/^[a-z]/.test(tag) && /\{\s*\.\.\./.test(attributes)) isDynamic = true;
     for (const [, double, single] of attributes.matchAll(ATTRIBUTE)) {
       const value = double ?? single;
       if (value != null && !value.includes("{")) fixed.push(value);

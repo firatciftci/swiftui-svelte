@@ -182,7 +182,7 @@ export function inlineToken(text: string): {
     return {
       token: null,
       problems: [
-        `the style "${text}" wasn't compiled into the app. Add svelteNative() to the Vite config`,
+        `"${text}" wasn't compiled at build time, and the app doesn't include the style mapper. Import "@sveltenative/swiftui/style" in the app's entry file.`,
       ],
     };
   return {

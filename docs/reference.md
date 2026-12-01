@@ -7006,22 +7006,19 @@ Every element takes these attributes, except the few whose entries say they don'
   let width = $state(120);
 </script>
 
-<vstack class="card" testid="css-card">
+<vstack class="card">
   <txt class="title">Styled by a style block</txt>
-  <txt testid="css-descendant">A descendant selector colors this text</txt>
+  <txt>A descendant selector colors this text</txt>
   <btn class="action" onclick={() => {}}>Hover or press</btn>
 </vstack>
-<txt
-  testid="css-attribute"
-  style="padding: 8px; background-color: lavender; border-radius: 8px"
->
+<txt style="padding: 8px; background-color: lavender; border-radius: 8px">
   Styled by a style attribute
 </txt>
 <slider min={60} max={240} value={width} oninput={(value) => (width = value)}>
   <txt>Bar width</txt>
 </slider>
 <vstack
-  testid="css-bar"
+  a11yhidden
   style="height: 8px; background-color: #0284c7; border-radius: 4px"
   style:width="{width}px"
 ></vstack>
