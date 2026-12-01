@@ -88,6 +88,8 @@ SIMCTL_CHILD_JSC_useJIT=false xcrun simctl launch --terminate-running-process bo
 | `example/ios`          | The iOS host app for the example, generated with XcodeGen                                        |
 | `docs`                 | The guides, and the element reference that `pnpm docs` generates                                 |
 
+[Architecture](docs/architecture.md) covers the change from Svelte to SwiftUI and back, lists where to edit for each kind of change, and walks through adding a modifier.
+
 ## Adding an element
 
 An element touches both sides of the bridge:
