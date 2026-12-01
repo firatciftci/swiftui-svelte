@@ -3,12 +3,6 @@ import Testing
 
 @testable import SvelteNative
 
-#if canImport(UIKit)
-    import UIKit
-#else
-    import AppKit
-#endif
-
 @MainActor private final class Calls {
     var names: Array<String> = []
 }
@@ -35,25 +29,10 @@ struct RegistrationModifierTests {
                 .nativeModules([module("inner")])
         }
         .nativeModules([module("outer")])
-        let frame = CGRect(x: 0, y: 0, width: 320, height: 480)
-        #if canImport(UIKit)
-            let window = UIWindow(frame: frame)
-            window.rootViewController = UIHostingController(rootView: root)
-            window.isHidden = false
-            let layout = { window.layoutIfNeeded() }
-            defer { window.isHidden = true }
-        #else
-            let host = NSHostingView(rootView: root)
-            host.frame = frame
-            let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false
-            window.contentView = host
-            window.orderBack(nil)
-            let layout = { host.layoutSubtreeIfNeeded() }
-            defer { window.close() }
-        #endif
+        let host = HostedView(root)
+        defer { host.close() }
         try await eventually {
-            layout()
+            host.layout()
             return calls.names.count == 3
         }
         #expect(Set(calls.names) == ["outer", "inner", "own"])
@@ -69,25 +48,10 @@ struct RegistrationModifierTests {
         let calls = Calls()
         let probe = NativeComponent("probe") { _ in Color.clear.frame(width: 10, height: 10).onAppear { calls.names.append("probe") } }
         let root = SvelteView(source: .bundle(url)).nativeComponents([probe])
-        let frame = CGRect(x: 0, y: 0, width: 320, height: 480)
-        #if canImport(UIKit)
-            let window = UIWindow(frame: frame)
-            window.rootViewController = UIHostingController(rootView: root)
-            window.isHidden = false
-            let layout = { window.layoutIfNeeded() }
-            defer { window.isHidden = true }
-        #else
-            let host = NSHostingView(rootView: root)
-            host.frame = frame
-            let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false
-            window.contentView = host
-            window.orderBack(nil)
-            let layout = { host.layoutSubtreeIfNeeded() }
-            defer { window.close() }
-        #endif
+        let host = HostedView(root)
+        defer { host.close() }
         try await eventually {
-            layout()
+            host.layout()
             return calls.names == ["probe"]
         }
     }

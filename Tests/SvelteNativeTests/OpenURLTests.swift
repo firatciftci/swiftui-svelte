@@ -109,4 +109,42 @@ struct OpenURLTests {
         runtime.settle()
         #expect(runtime.store.node(2)?.attributes["events"] == .string("openurl sveltehost://todos/2, launch"))
     }
+
+    @Test func holdsALinkFromTheAppUntilAViewListens() throws {
+        let router = URLRouter()
+        let later = try #require(URL(string: "sveltehost://todos/3"))
+        var posted: Array<URL> = []
+        let observer = NotificationCenter.default.addObserver(forName: URLRouter.opened, object: router, queue: nil) {
+            if let url = $0.userInfo?["url"] as? URL { MainActor.assumeIsolated { posted.append(url) } }
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        router.open(link)
+        #expect(posted.isEmpty)
+        #expect(router.listen() == [link])
+        router.open(later)
+        #expect(posted == [later])
+        #expect(router.listen().isEmpty)
+    }
+
+    @Test func opensALinkFromTheAppInAVisibleSvelteView() async throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
+        try
+            (mountScript
+                + """
+                globalThis.__svelteMount = () => {};
+                globalThis.__svelteAppEvent = (type, payload) => { if (type === "openurl") attr(2, "opened", payload); };
+                """).write(to: url, atomically: true, encoding: .utf8)
+        let runtime = SvelteRuntime(source: .bundle(url))
+        let host = HostedView(SvelteView(runtime: runtime).handlesURLs(.preferred))
+        defer { host.close() }
+        try await eventually {
+            host.layout()
+            return runtime.store.node(2) != nil
+        }
+        SvelteView.open(link)
+        try await eventually {
+            host.layout()
+            return runtime.store.node(2)?.attributes["opened"] == .string("sveltehost://todos/2")
+        }
+    }
 }

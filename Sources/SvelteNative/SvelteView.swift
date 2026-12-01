@@ -256,13 +256,13 @@ private struct MountedView: View {
             }
         #endif
         .environment(runtime)
-        .onOpenURL { url in
-            let order = appearance ?? URLRouter.shared.nextAppearance()
-            appearance = order
-            URLRouter.shared.offer(url, to: runtime, appearance: order, handling: urlHandling)
+        .onOpenURL { offer($0, to: runtime) }
+        .onReceive(NotificationCenter.default.publisher(for: URLRouter.opened, object: URLRouter.shared)) {
+            if let url = $0.userInfo?["url"] as? URL { offer(url, to: runtime) }
         }
         .onAppear {
             if appearance == nil { appearance = URLRouter.shared.nextAppearance() }
+            for url in URLRouter.shared.listen() { offer(url, to: runtime) }
             runtime.updateEnvironment(environment.dictionary)
             if handle == nil {
                 reportProps(props)
@@ -280,6 +280,12 @@ private struct MountedView: View {
         .onChange(of: environment) { _, environment in
             runtime.updateEnvironment(environment.dictionary)
         }
+    }
+
+    private func offer(_ url: URL, to runtime: SvelteRuntime) {
+        let order = appearance ?? URLRouter.shared.nextAppearance()
+        appearance = order
+        URLRouter.shared.offer(url, to: runtime, appearance: order, handling: urlHandling)
     }
 
     private var hostDescription: String {

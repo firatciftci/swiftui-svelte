@@ -4,12 +4,6 @@ import Testing
 
 @testable import SvelteNative
 
-#if canImport(UIKit)
-    import UIKit
-#else
-    import AppKit
-#endif
-
 struct CustomEnvironmentTheme: Encodable, Equatable {
     var accent: String
     var compact: Bool
@@ -44,32 +38,17 @@ struct CustomEnvironmentTests {
         try "globalThis.__svelteMount = () => {};".write(to: url, atomically: true, encoding: .utf8)
         let runtime = SvelteRuntime(source: .bundle(url))
         let model = Model()
-        let frame = CGRect(x: 0, y: 0, width: 320, height: 480)
-        #if canImport(UIKit)
-            let window = UIWindow(frame: frame)
-            window.rootViewController = UIHostingController(rootView: Root(model: model, runtime: runtime))
-            window.isHidden = false
-            let layout = { window.layoutIfNeeded() }
-            defer { window.isHidden = true }
-        #else
-            let host = NSHostingView(rootView: Root(model: model, runtime: runtime))
-            host.frame = frame
-            let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false
-            window.contentView = host
-            window.orderBack(nil)
-            let layout = { host.layoutSubtreeIfNeeded() }
-            defer { window.close() }
-        #endif
+        let host = HostedView(Root(model: model, runtime: runtime))
+        defer { host.close() }
         let first: JSONValue = ["theme": ["accent": "red", "compact": true], "region": "us"]
         try await eventually {
-            layout()
+            host.layout()
             return runtime.environment["custom"] == first
         }
         model.theme = CustomEnvironmentTheme(accent: "green", compact: false)
         let second: JSONValue = ["theme": ["accent": "green", "compact": false], "region": "us"]
         try await eventually {
-            layout()
+            host.layout()
             return runtime.environment["custom"] == second
         }
     }

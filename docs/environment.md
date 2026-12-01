@@ -109,6 +109,8 @@ matchURL("todos/:id", "https://example.com/todos/2"); // { id: "2" }
 matchURL("notes/*", "sveltehost://notes/a/b"); // { "*": "a/b" }
 ```
 
+To open a link from Swift, such as from a widget or a notification, call `SvelteView.open(url)`. It reaches `onOpenURL` the way a link from another app does, and if no `SvelteView` has appeared yet, it waits for the first one.
+
 `restorable(key, initial)` returns state whose `value` is saved to `localStorage` whenever it changes and read back on the next launch, so the app can reopen where the user left it. Use it for the navigation path or the selected tab. The saved value must be JSON. If the saved value doesn't have the same shape as `initial`, for example an array where `initial` is a string, the state starts from `initial` instead. Pass a type guard as the third argument for a stricter check, such as making sure every saved ID still exists:
 
 ```svelte
