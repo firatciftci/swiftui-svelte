@@ -1,0 +1,56 @@
+<script lang="ts">
+  import Bell from "@lucide/svelte/icons/bell";
+  import Camera from "@lucide/svelte/icons/camera";
+  import Heart from "@lucide/svelte/icons/heart";
+  import House from "@lucide/svelte/icons/house";
+  import MapPin from "@lucide/svelte/icons/map-pin";
+  import Search from "@lucide/svelte/icons/search";
+  import Settings from "@lucide/svelte/icons/settings";
+  import Star from "@lucide/svelte/icons/star";
+  import PhosphorBell from "phosphor-svelte/lib/Bell";
+  import PhosphorCamera from "phosphor-svelte/lib/Camera";
+  import PhosphorHeart from "phosphor-svelte/lib/Heart";
+  import PhosphorHorse from "phosphor-svelte/lib/Horse";
+
+  const lucide = [Bell, Camera, Heart, House, MapPin, Search, Settings, Star];
+  const phosphor = [PhosphorBell, PhosphorCamera, PhosphorHeart, PhosphorHorse];
+  const weights = [
+    "thin",
+    "light",
+    "regular",
+    "bold",
+    "fill",
+    "duotone",
+  ] as const;
+  let strokeWidth = $state(2);
+</script>
+
+<formview>
+  <sectionview header="Lucide">
+    <hstack testid="lucide-icons" spacing={16}>
+      {#each lucide as Icon, index (index)}
+        <Icon size={28} {strokeWidth} />
+      {/each}
+    </hstack>
+    <slider
+      value={strokeWidth}
+      min={0.5}
+      max={3}
+      step={0.5}
+      oninput={(value) => (strokeWidth = value)}
+    >
+      <txt>Stroke width</txt>
+    </slider>
+  </sectionview>
+  <sectionview header="Phosphor">
+    {#each weights as weight (weight)}
+      <hstack testid="phosphor-{weight}" spacing={16}>
+        {#each phosphor as Icon, index (index)}
+          <Icon size={28} {weight} />
+        {/each}
+        <spacer />
+        <txt color="secondary">{weight}</txt>
+      </hstack>
+    {/each}
+  </sectionview>
+</formview>

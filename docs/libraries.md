@@ -1,6 +1,6 @@
 # Libraries
 
-Four libraries work in a Svelte Native app without changes to the app's code: TanStack Query, tRPC, oRPC, and Better Auth. Each of the four talks to a server through `fetch` or `EventSource`, which the host provides, and this page covers the setup each one needs. svelte-sonner and mode-watcher also run unchanged, through native versions described at the end of this page. Markdown files compiled by mdsvex render too, because the host draws the HTML tags that mdsvex writes. Charts built with d3's scale and shape modules render as well, because the host draws SVG.
+Many Svelte libraries run in a Svelte Native app without changes, and the table below lists the ones that tests cover. The setup that other libraries need is here too: TanStack Query, tRPC, oRPC, Better Auth, Superforms, the AI SDK, and wuchale. svelte-sonner and mode-watcher run through native versions, described at the end of this page. Markdown files compiled by mdsvex render too, because the host draws the HTML tags that mdsvex writes. Charts built with d3's scale and shape modules render as well, because the host draws SVG.
 
 ## Which libraries work
 
@@ -13,6 +13,22 @@ Svelte Native runs real npm packages. It doesn't ship its own versions of them. 
 A library also can't run if it uses `bind:` on HTML elements, `on:` directives, or other syntax that Svelte's custom renderer doesn't compile. LayerChart is one example. Before you depend on a library, import it in a small screen and build the app. Svelte reports these errors when it compiles the library.
 
 [Svelte packages](ecosystem.md) lists every package on svelte.dev's packages page, with whether it runs in the app and what to use instead when it doesn't.
+
+## Libraries that need no setup
+
+These packages run unchanged. A test renders each one in JavaScriptCore, the engine that runs the app's JavaScript. [Svelte packages](ecosystem.md) has the full list.
+
+| Package                                | What runs                                                                                                                                                                                                                                                                                                                          |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@lucide/svelte` and `phosphor-svelte` | Icons, which render as `svg` with `path` and `rect` elements. Lucide's round caps and joins and its `strokeWidth`, and Phosphor's six weights, draw as they do on the web. Import each icon from its own path, such as `@lucide/svelte/icons/heart` or `phosphor-svelte/lib/Heart`, so the bundle includes only the icons you use. |
+| `@tanstack/svelte-form`                | `createForm`, fields, validators, and `form.Subscribe`. Connect a field to a `textfield` with `value` and `oninput`.                                                                                                                                                                                                               |
+| `@tanstack/svelte-table`               | Row models, sorting, and the rest of the headless API. Render the rows in a `list`.                                                                                                                                                                                                                                                |
+| `svelte-exmarkdown`                    | Markdown strings, rendered as the HTML tags the host draws, the same tags that mdsvex writes.                                                                                                                                                                                                                                      |
+| `@unpic/svelte`                        | `Image` with a CDN URL, which renders an `img` with a sized `src`.                                                                                                                                                                                                                                                                 |
+| `valibot`                              | Schemas and validation.                                                                                                                                                                                                                                                                                                            |
+| `@urql/svelte`                         | `queryStore` and the other stores, over `fetch`. urql sends short queries as GET requests by default, so the server needs to accept them.                                                                                                                                                                                          |
+
+The catalog in the example app has a page for the icons and one for `svelte-exmarkdown`.
 
 ## TanStack Query
 
@@ -273,6 +289,89 @@ zod runs unchanged, and the client side of [Superforms](https://superforms.rocks
 Errors update as the fields change, the way they do on the web. The app has no `<form>` element, so `use:enhance`, `submit()`, and `onUpdate` don't run. Call `validateForm()` and send the valid data yourself, for example with a tRPC or oRPC client. Import the adapter from its own path, such as `sveltekit-superforms/adapters/zod4`. Importing from `sveltekit-superforms/adapters` bundles the other adapters too. That adds about 15 KB.
 
 The Vite plugin swaps Superforms' `SuperDebug` for a native view that shows the data as JSON. `$app/forms` is available too: `deserialize` reads a form action's response, and `applyAction` sets `page.form`, follows a redirect, or shows the error page. It has no `enhance`, because the app has no `<form>` element, and calling it is a type error that points you to `superForm`.
+
+## AI SDK
+
+`Chat` from `@ai-sdk/svelte` streams replies over `fetch`. The app has no page origin, so a relative path such as the default `/api/chat` doesn't resolve. Give the transport the full URL of your server's chat route:
+
+```svelte
+<script lang="ts">
+  import { Chat } from "@ai-sdk/svelte";
+  import { DefaultChatTransport } from "ai";
+
+  const chat = new Chat({
+    transport: new DefaultChatTransport({
+      api: "https://example.com/api/chat",
+    }),
+  });
+  let text = $state("");
+</script>
+
+{#each chat.messages as message (message.id)}
+  <txt>
+    {#each message.parts as part, index (index)}
+      {#if part.type === "text"}{part.text}{/if}
+    {/each}
+  </txt>
+{/each}
+<textfield bind:value={text} />
+<btn
+  onclick={() => {
+    chat.sendMessage({ text });
+    text = "";
+  }}>Send</btn
+>
+```
+
+The server is an ordinary AI SDK route that returns `toUIMessageStreamResponse()`. `chat.status` changes from `"submitted"` to `"streaming"` to `"ready"`, and the reply's text grows as each chunk arrives.
+
+## wuchale
+
+[wuchale](https://wuchale.dev) finds the text in your components when the app builds and replaces it with lookups in a catalog for each locale. It finds the text inside native elements such as `txt` and `btn`. Install `wuchale` and `@wuchale/svelte`, and add its Vite plugin before `svelte()`:
+
+```ts
+import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { swiftui } from "@sveltenative/swiftui/vite";
+import { defineConfig } from "vite";
+import { wuchale } from "wuchale/vite";
+
+export default defineConfig({
+  plugins: [
+    wuchale(),
+    svelte(),
+    swiftui({ entry: "src/main.ts", outFile: "ios/App/JavaScript/app.js" }),
+  ],
+});
+```
+
+Then add `wuchale.config.js` next to it:
+
+```js
+import { adapter as svelte } from "@wuchale/svelte";
+import { defineConfig } from "wuchale";
+
+export default defineConfig({
+  locales: ["en", "es"],
+  adapters: { main: svelte() },
+});
+```
+
+The dev server writes a `.po` file for each locale to `src/locales`, along with a loader. Load a locale before you render the text:
+
+```svelte
+<script lang="ts">
+  import { loadLocale } from "wuchale/load-utils";
+  import "./locales/main.loader.svelte.js";
+
+  let locale = $state("es");
+</script>
+
+{#await loadLocale(locale) then}
+  <txt>Hello!</txt>
+{/await}
+```
+
+The build puts every locale's catalog in `app.js`, so switching locales doesn't need the network.
 
 ## svelte-sonner and mode-watcher
 

@@ -2,8 +2,8 @@
   "commit": "1e84ecd7397039e45f106eb293d1ee4e5a53f226",
   "packages": {
     "@ai-sdk/svelte": {
-      "status": "unchecked",
-      "note": "It compiles and only needs `fetch` streams, but its `Chat` hasn't streamed in the app yet."
+      "status": "setup",
+      "note": "Its `Chat` streams replies over `fetch`. Give its transport a full URL, as [AI SDK](libraries.md#ai-sdk) shows."
     },
     "@animotion/core": {
       "status": "none",
@@ -190,12 +190,12 @@
       "note": "Uppy's dashboard mounts its own DOM interface into `div` elements. Use `photospicker` and `fileimporter` instead."
     },
     "@urql/svelte": {
-      "status": "unchecked",
-      "note": "It's a GraphQL client over `fetch`, but it hasn't been run yet."
+      "status": "works",
+      "note": "Its stores run queries over `fetch`."
     },
     "@wuchale/svelte": {
-      "status": "unchecked",
-      "note": "It compiles, and its runtime doesn't touch the DOM, but it hasn't been run yet."
+      "status": "setup",
+      "note": "It finds the text in native elements too. Add its Vite plugin and config, as [wuchale](libraries.md#wuchale) shows."
     },
     "@xyflow/svelte": {
       "status": "none",

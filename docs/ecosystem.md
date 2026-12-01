@@ -115,10 +115,10 @@ The **Components** column says how many of the package's `.svelte` files compile
 
 ## Internationalization (i18n)
 
-| Package                                                            | Status          | Components | Render test | Notes                                                                           |
-| ------------------------------------------------------------------ | --------------- | ---------- | ----------- | ------------------------------------------------------------------------------- |
-| [`@wuchale/svelte`](https://www.npmjs.com/package/@wuchale/svelte) | Not checked yet | All        |             | It compiles, and its runtime doesn't touch the DOM, but it hasn't been run yet. |
-| [`i18n-js`](https://www.npmjs.com/package/i18n-js)                 | Works           |            |             | Its translations and formatting are plain JavaScript.                           |
+| Package                                                            | Status           | Components | Render test | Notes                                                                                                               |
+| ------------------------------------------------------------------ | ---------------- | ---------- | ----------- | ------------------------------------------------------------------------------------------------------------------- |
+| [`@wuchale/svelte`](https://www.npmjs.com/package/@wuchale/svelte) | Works with setup | All        | Passes      | It finds the text in native elements too. Add its Vite plugin and config, as [wuchale](libraries.md#wuchale) shows. |
+| [`i18n-js`](https://www.npmjs.com/package/i18n-js)                 | Works            |            |             | Its translations and formatting are plain JavaScript.                                                               |
 
 ## Media
 
@@ -132,14 +132,14 @@ The **Components** column says how many of the package's `.svelte` files compile
 
 ## Individual components
 
-| Package                                                                              | Status          | Components | Render test | Notes                                                                                                      |
-| ------------------------------------------------------------------------------------ | --------------- | ---------- | ----------- | ---------------------------------------------------------------------------------------------------------- |
-| [`@tanstack/svelte-table`](https://www.npmjs.com/package/@tanstack/svelte-table)     | Works           | All        | Passes      | Rows render in your own markup, such as a `list`, and sort when the column's sorting changes.              |
-| [`@ai-sdk/svelte`](https://www.npmjs.com/package/@ai-sdk/svelte)                     | Not checked yet | All        |             | It compiles and only needs `fetch` streams, but its `Chat` hasn't streamed in the app yet.                 |
-| [`@tanstack/svelte-virtual`](https://www.npmjs.com/package/@tanstack/svelte-virtual) | Doesn't run     |            |             | It measures scroll containers in the DOM. Use `list` or `lazyvstack`, which only build the rows on screen. |
-| [`virtua`](https://www.npmjs.com/package/virtua)                                     | Doesn't run     | Some       |             | It measures scroll containers in the DOM. Use `list` or `lazyvstack`, which only build the rows on screen. |
-| [`@event-calendar/core`](https://www.npmjs.com/package/@event-calendar/core)         | Doesn't run     | Some       |             | Its calendar is built on HTML elements and DOM measurements.                                               |
-| [`@c15t/svelte`](https://www.npmjs.com/package/@c15t/svelte)                         | Doesn't run     | Some       |             | Its consent banners are built on HTML elements and manage browser cookies.                                 |
+| Package                                                                              | Status           | Components | Render test | Notes                                                                                                           |
+| ------------------------------------------------------------------------------------ | ---------------- | ---------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
+| [`@tanstack/svelte-table`](https://www.npmjs.com/package/@tanstack/svelte-table)     | Works            | All        | Passes      | Rows render in your own markup, such as a `list`, and sort when the column's sorting changes.                   |
+| [`@ai-sdk/svelte`](https://www.npmjs.com/package/@ai-sdk/svelte)                     | Works with setup | All        | Passes      | Its `Chat` streams replies over `fetch`. Give its transport a full URL, as [AI SDK](libraries.md#ai-sdk) shows. |
+| [`@tanstack/svelte-virtual`](https://www.npmjs.com/package/@tanstack/svelte-virtual) | Doesn't run      |            |             | It measures scroll containers in the DOM. Use `list` or `lazyvstack`, which only build the rows on screen.      |
+| [`virtua`](https://www.npmjs.com/package/virtua)                                     | Doesn't run      | Some       |             | It measures scroll containers in the DOM. Use `list` or `lazyvstack`, which only build the rows on screen.      |
+| [`@event-calendar/core`](https://www.npmjs.com/package/@event-calendar/core)         | Doesn't run      | Some       |             | Its calendar is built on HTML elements and DOM measurements.                                                    |
+| [`@c15t/svelte`](https://www.npmjs.com/package/@c15t/svelte)                         | Doesn't run      | Some       |             | Its consent banners are built on HTML elements and manage browser cookies.                                      |
 
 ## Animations
 
@@ -209,7 +209,7 @@ The **Components** column says how many of the package's `.svelte` files compile
 | Package                                                                          | Status               | Components | Render test | Notes                                                                                                                                                        |
 | -------------------------------------------------------------------------------- | -------------------- | ---------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [`@tanstack/svelte-query`](https://www.npmjs.com/package/@tanstack/svelte-query) | Works with setup     | All        |             | Queries run over `fetch`, and `connectQueryManagers` refetches them when the app comes to the foreground. See [TanStack Query](libraries.md#tanstack-query). |
-| [`@urql/svelte`](https://www.npmjs.com/package/@urql/svelte)                     | Not checked yet      |            |             | It's a GraphQL client over `fetch`, but it hasn't been run yet.                                                                                              |
+| [`@urql/svelte`](https://www.npmjs.com/package/@urql/svelte)                     | Works                |            | Passes      | Its stores run queries over `fetch`.                                                                                                                         |
 | [`houdini`](https://www.npmjs.com/package/houdini)                               | Not checked yet      |            |             | Its GraphQL code generation needs a SvelteKit project. It hasn't been tried in an app yet.                                                                   |
 | [`trpc-sveltekit`](https://www.npmjs.com/package/trpc-sveltekit)                 | Build or server only |            |             | It serves tRPC from SvelteKit hooks. Call it from the app with the tRPC client, as [tRPC](libraries.md#trpc) shows.                                          |
 | [`@orpc/svelte-query`](https://www.npmjs.com/package/@orpc/svelte-query)         | Works with setup     |            |             | It connects oRPC to TanStack Query. See [oRPC](libraries.md#orpc).                                                                                           |
@@ -223,7 +223,7 @@ The **Components** column says how many of the package's `.svelte` files compile
 | [`formsnap`](https://www.npmjs.com/package/formsnap)                           | Doesn't run  | All        |             | Its components render HTML elements such as `label` and `div`. Use Superforms with native fields instead.                                                   |
 | [`felte`](https://www.npmjs.com/package/felte)                                 | Doesn't run  |            |             | It binds forms through an action on a `form` element.                                                                                                       |
 | [`@tanstack/svelte-form`](https://www.npmjs.com/package/@tanstack/svelte-form) | Works        | All        | Passes      | Fields update from a `textfield`, and validation runs as they change.                                                                                       |
-| [`valibot`](https://www.npmjs.com/package/valibot)                             | Works        |            |             | Its schemas and validation are plain JavaScript.                                                                                                            |
+| [`valibot`](https://www.npmjs.com/package/valibot)                             | Works        |            | Passes      | Its schemas and validation are plain JavaScript.                                                                                                            |
 
 ## Browser extensions
 

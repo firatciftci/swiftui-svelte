@@ -448,4 +448,6 @@ export const libraries: Array<string> = [
   "d3",
   "superforms",
   "charts",
+  "icons",
+  "exmarkdown",
 ];
