@@ -20,6 +20,7 @@ nonisolated final class NetworkClient {
         let onEnd: JSValue
         let redirect: String
         let credentials: String
+        let isStored: Bool
         let timeout: Double?
         var redirected = false
         var isOpaqueRedirect = false
@@ -99,7 +100,7 @@ nonisolated final class NetworkClient {
             .dataTask(with: urlRequest)
         fetches[task.taskIdentifier] = Fetch(
             id: id, onResponse: callbacks.onResponse, onData: callbacks.onData, onEnd: onEnd, redirect: request.redirect,
-            credentials: request.credentials, timeout: Self.idleTimeout(request))
+            credentials: request.credentials, isStored: request.cache != "no-store", timeout: Self.idleTimeout(request))
         fetchTasks[id] = task
         flow.start(task)
         task.resume()
@@ -161,7 +162,8 @@ nonisolated final class NetworkClient {
         urlRequest.httpShouldHandleCookies = Self.sendsCookies(request.credentials, to: url, from: origin)
         urlRequest.cachePolicy =
             switch request.cache {
-            case "no-store", "reload", "no-cache": .reloadIgnoringLocalCacheData
+            case "no-store", "reload": .reloadIgnoringLocalCacheData
+            case "no-cache": .reloadRevalidatingCacheData
             case "force-cache": .returnCacheDataElseLoad
             case "only-if-cached": .returnCacheDataDontLoad
             default: .useProtocolCachePolicy
@@ -326,6 +328,10 @@ nonisolated final class NetworkClient {
         fetch.onData.call(withArguments: [context.bytes(data)])
     }
 
+    func cachedResponse(_ response: CachedURLResponse, for task: URLSessionTask) -> CachedURLResponse? {
+        fetches[task.taskIdentifier]?.isStored == false ? nil : response
+    }
+
     func redirect(task: URLSessionTask, to request: URLRequest) -> URLRequest? {
         armTimeout(task)
         guard var fetch = fetches[task.taskIdentifier] else { return request }
@@ -405,6 +411,17 @@ nonisolated private final class SessionEvents: NSObject, URLSessionDataDelegate,
     ) {
         engine?.async { $0.network.didReceive(response, task: dataTask) }
         completionHandler(.allow)
+    }
+
+    func urlSession(
+        _: URLSession, dataTask: URLSessionDataTask, willCacheResponse proposedResponse: CachedURLResponse,
+        completionHandler: @escaping @Sendable (CachedURLResponse?) -> Void
+    ) {
+        guard let engine else {
+            completionHandler(proposedResponse)
+            return
+        }
+        engine.async { completionHandler($0.network.cachedResponse(proposedResponse, for: dataTask)) }
     }
 
     func urlSession(_: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {

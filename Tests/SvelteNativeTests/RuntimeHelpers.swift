@@ -1,5 +1,6 @@
 import Foundation
 import JavaScriptCore
+import Synchronization
 import Testing
 
 @testable import SvelteNative
@@ -55,4 +56,36 @@ func eventually(_ condition: () -> Bool) async throws {
         try await Task.sleep(for: .milliseconds(5))
     }
     #expect(condition())
+}
+
+func webRuntime() throws -> SvelteRuntime {
+    let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
+    let runtime = SvelteRuntime(source: .bundle(url))
+    runtime.start()
+    return runtime
+}
+
+func runWebScript(
+    _ script: String, on server: TestServer, in given: SvelteRuntime? = nil, lead: @escaping @Sendable (Int, Int) -> Int
+) async throws -> (
+    report: String?, lead: Int
+) {
+    let runtime = try given ?? webRuntime()
+    let report = Mutex<String?>(nil)
+    let maximum = Mutex(0)
+    let done: @convention(block) @Sendable (String) -> Void = { json in report.withLock { $0 = json } }
+    let progress: @convention(block) @Sendable (Int) -> Void = { bytes in
+        let ahead = lead(bytes, server.transferredBodyBytes)
+        maximum.withLock { $0 = max($0, ahead) }
+    }
+    runtime.evaluate { context in
+        context.globalObject.setValue(done, forProperty: "__nativeReport")
+        context.globalObject.setValue(progress, forProperty: "__nativeProgress")
+        context.evaluateScript(script)
+    }
+    let deadline = ContinuousClock.now + .seconds(60)
+    while report.withLock({ $0 }) == nil, ContinuousClock.now < deadline {
+        try await Task.sleep(for: .milliseconds(10))
+    }
+    return (report.withLock { $0 }, maximum.withLock { $0 })
 }

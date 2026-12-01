@@ -48,38 +48,6 @@ struct WebAPITests {
         #expect(failures.isEmpty, "\(failures.joined(separator: "\n"))")
     }
 
-    private func webRuntime() throws -> SvelteRuntime {
-        let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
-        let runtime = SvelteRuntime(source: .bundle(url))
-        runtime.start()
-        return runtime
-    }
-
-    private func run(
-        _ script: String, on server: TestServer, in given: SvelteRuntime? = nil, lead: @escaping @Sendable (Int, Int) -> Int
-    ) async throws -> (
-        report: String?, lead: Int
-    ) {
-        let runtime = try given ?? webRuntime()
-        let report = Mutex<String?>(nil)
-        let maximum = Mutex(0)
-        let done: @convention(block) @Sendable (String) -> Void = { json in report.withLock { $0 = json } }
-        let progress: @convention(block) @Sendable (Int) -> Void = { bytes in
-            let ahead = lead(bytes, server.transferredBodyBytes)
-            maximum.withLock { $0 = max($0, ahead) }
-        }
-        runtime.evaluate { context in
-            context.globalObject.setValue(done, forProperty: "__nativeReport")
-            context.globalObject.setValue(progress, forProperty: "__nativeProgress")
-            context.evaluateScript(script)
-        }
-        let deadline = ContinuousClock.now + .seconds(60)
-        while report.withLock({ $0 }) == nil, ContinuousClock.now < deadline {
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        return (report.withLock { $0 }, maximum.withLock { $0 })
-    }
-
     @Test func streamsLargeRequestBodiesAsTheServerTakesThem() async throws {
         let server = try TestServer()
         let port = try await server.start()
@@ -100,7 +68,7 @@ struct WebAPITests {
                 .then(__nativeReport, (error) => __nativeReport(String(error)));
             })()
             """
-        let result = try await run(script, on: server) { produced, received in produced - received }
+        let result = try await runWebScript(script, on: server) { produced, received in produced - received }
         var hash = SHA256()
         for index in 0..<chunks { hash.update(data: Data(repeating: UInt8(index % 256), count: 65536)) }
         let digest = hash.finalize().map { String(format: "%02x", $0) }.joined()
@@ -133,7 +101,7 @@ struct WebAPITests {
               return String(received);
             })().then(__nativeReport, (error) => __nativeReport(String(error)));
             """
-        let result = try await run(script, on: server) { read, sent in sent - read }
+        let result = try await runWebScript(script, on: server) { read, sent in sent - read }
         #expect(result.report == String(total))
         #expect(result.lead < 64 << 20, "The server got \(result.lead >> 20) MB ahead of the app")
     }
@@ -155,7 +123,7 @@ struct WebAPITests {
               return String(size);
             })().then(__nativeReport, (error) => __nativeReport(String(error)));
             """
-        let result = try await run(script, on: server) { _, sent in sent }
+        let result = try await runWebScript(script, on: server) { _, sent in sent }
         #expect(result.report == "4096")
         #expect(result.lead < 64 << 20, "The server sent \(result.lead >> 20) MB that the app never read")
     }
@@ -183,7 +151,7 @@ struct WebAPITests {
               return "done";
             })().then(__nativeReport, (error) => __nativeReport(String(error)));
             """
-        let result = try await run(script, on: server) { read, sent in sent - read }
+        let result = try await runWebScript(script, on: server) { read, sent in sent - read }
         #expect(result.report == "done")
         #expect(result.lead < 64 << 20, "The server got \(result.lead >> 20) MB ahead of an app that stopped reading")
     }
@@ -212,7 +180,7 @@ struct WebAPITests {
         let runtime = try webRuntime()
         let flow = runtime.engine.fetchFlow
         let samples = Mutex<Array<Int>>([])
-        let result = try await run(script, on: server, in: runtime) { _, _ in
+        let result = try await runWebScript(script, on: server, in: runtime) { _, _ in
             samples.withLock { $0.append(flow.parked.load(ordering: .relaxed)) }
             return 0
         }
@@ -242,7 +210,7 @@ struct WebAPITests {
               return String(received);
             })().then(__nativeReport, (error) => __nativeReport(String(error)));
             """
-        let result = try await run(script, on: server) { _, _ in 0 }
+        let result = try await runWebScript(script, on: server) { _, _ in 0 }
         #expect(result.report == String(total))
     }
 
