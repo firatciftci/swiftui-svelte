@@ -389,6 +389,41 @@ describe("the Vite plugin", () => {
   }, 60_000);
 });
 
+async function loadTable(isStrict: boolean): Promise<unknown> {
+  const root = realpathSync(
+    mkdtempSync(path.join(tmpdir(), "sveltenative-strict-")),
+  );
+  mkdirSync(path.join(root, "src"));
+  writeFileSync(path.join(root, "src", "app.css"), "");
+  writeFileSync(
+    path.join(root, "src", "Page.svelte"),
+    '<txt class="p-2 bg-[nope]">Home</txt>\n',
+  );
+  const server = await createServer({
+    root,
+    configFile: false,
+    logLevel: "silent",
+    plugins: [tailwind({ css: "src/app.css", strict: isStrict })],
+    server: { port: 0, hmr: false, ws: false },
+  });
+  try {
+    return await server.environments.client.pluginContainer.load(
+      "\0virtual:sveltenative/tailwind",
+    );
+  } finally {
+    await server.close();
+  }
+}
+
+describe("tailwind strict mode", () => {
+  it("fails to load the class table with every unsupported class named", async () => {
+    await expect(loadTable(true)).rejects.toThrow(
+      /"p-2" in src\/Page\.svelte[\s\S]*"bg-\[nope\]" in src\/Page\.svelte/,
+    );
+    await expect(loadTable(false)).resolves.toBeDefined();
+  }, 60_000);
+});
+
 async function serveOn(outDir: string, host: string, isHot = false) {
   const server = await createServer({
     configFile: false,

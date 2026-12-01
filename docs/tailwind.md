@@ -27,6 +27,7 @@ The plugin takes these options:
 - `sources` lists the folders to scan for class names. The default is `["src"]`.
 - `fonts` maps a font family name to a PostScript font name. See [Fonts](#fonts).
 - `ignore` is a list of class names, or `*` patterns such as `underline-offset-*`, that you accept losing. The plugin doesn't warn about them. See [Unsupported utilities](#unsupported-utilities).
+- `strict` turns every unsupported or unknown class into a build error instead of a warning. The error lists each class and the file it's in. Classes in `ignore` are still allowed. The default is `false`.
 
 ## How classes apply
 

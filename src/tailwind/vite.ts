@@ -7,6 +7,7 @@ export type TailwindOptions = {
   sources?: Array<string>;
   fonts?: Record<string, string>;
   ignore?: Array<string>;
+  strict?: boolean;
 };
 
 const ID = "virtual:sveltenative/tailwind";
@@ -17,6 +18,7 @@ export function tailwind({
   sources = ["src"],
   fonts = {},
   ignore = [],
+  strict = false,
 }: TailwindOptions): Plugin {
   let root = "";
   let watched: Array<string> = [];
@@ -46,6 +48,10 @@ export function tailwind({
       if (this.environment.mode !== "dev")
         for (const file of files) this.addWatchFile(file);
       else if (watcher != null) watchOutside(watcher, root, files);
+      if (strict && warnings.length > 0)
+        this.error(
+          `Strict mode doesn't allow these classes:\n${warnings.join("\n")}`,
+        );
       for (const warning of warnings) this.warn(warning);
       watched = files;
       return `import { registerClasses } from "@sveltenative/swiftui/renderer";\nregisterClasses(${JSON.stringify(table)});\nimport.meta.hot?.accept();\n`;
