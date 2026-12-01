@@ -39,6 +39,7 @@ type Operation = "create" | "update" | "swap" | "clear";
 Object.assign(globalThis, {
   __nativeCommit: () => {},
   __nativeNow: () => preciseTime() * 1000,
+  __nativeTimeOrigin: Date.now() - preciseTime() * 1000,
   __nativeInvoke: () => {},
   __nativeRequestFrame: () => {},
   __nativeAction: () => {},

@@ -149,11 +149,11 @@ export function installWebAPIs(): void {
   };
   for (const [name, value] of Object.entries(streams))
     define(name, () => value);
-  define("performance", () =>
+  const timing =
     typeof __nativeNow === "function"
-      ? createPerformance(__nativeNow, 0)
-      : createPerformance(Date.now),
-  );
+      ? createPerformance(__nativeNow, 0, __nativeTimeOrigin)
+      : createPerformance(Date.now);
+  for (const [name, value] of Object.entries(timing)) define(name, () => value);
   define("sessionStorage", () => createStorage([]));
   define("navigator", () => createNavigator({ clipboard, share }));
   define("matchMedia", () => matchMediaShim);

@@ -434,7 +434,7 @@ const shimValues: unknown = {
     fill: (bytes) => void webcrypto.getRandomValues(bytes),
     subtle: fakeSubtle,
   }),
-  performance: createPerformance(() => performance.now()),
+  ...createPerformance(() => performance.now()),
   navigator: createNavigator({
     clipboard: {
       readText: async () => clipboardText.value,
@@ -521,6 +521,10 @@ const natives: Web = {
   WebSocket,
   crypto: webcrypto as Crypto,
   performance,
+  PerformanceEntry,
+  PerformanceMark,
+  PerformanceMeasure,
+  PerformanceObserver,
   navigator,
 };
 

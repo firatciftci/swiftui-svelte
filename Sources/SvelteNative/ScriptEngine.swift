@@ -274,6 +274,7 @@ actor ScriptEngine {
             "__nativeEvaluate": evaluate,
             "__nativeDiagnostic": diagnostic,
             "__nativeNow": now,
+            "__nativeTimeOrigin": Date().timeIntervalSince1970 * 1000 - (ContinuousClock.now - origin).milliseconds,
             "__nativeGC": collectGarbage,
             "__nativeRequestFrame": requestFrame,
             "__nativeAction": action,

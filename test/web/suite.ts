@@ -58,6 +58,10 @@ export type Web = {
     | "clearMarks"
     | "clearMeasures"
   >;
+  PerformanceEntry: typeof PerformanceEntry;
+  PerformanceMark: typeof PerformanceMark;
+  PerformanceMeasure: typeof PerformanceMeasure;
+  PerformanceObserver: typeof PerformanceObserver;
   navigator: Pick<Navigator, "language" | "languages"> &
     Partial<Pick<Navigator, "clipboard" | "share" | "canShare">>;
   FileReader?: typeof FileReader;
@@ -1707,6 +1711,38 @@ test("crypto.subtle.digest hashes with SHA-1 and SHA-2", async (web) => {
     "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f",
   );
   await rejects(web.crypto.subtle.digest("MD5", data), "NotSupportedError");
+});
+
+test("performance entries are real classes that observers receive", async (web) => {
+  const seen: Array<string> = [];
+  const observer = new web.PerformanceObserver((list, self) => {
+    for (const entry of list.getEntries())
+      seen.push(`${entry.entryType} ${entry.name}`);
+    equal(self, observer);
+  });
+  observer.observe({ entryTypes: ["mark", "measure"] });
+  const mark = web.performance.mark("observed-start");
+  ok(mark instanceof web.PerformanceMark, "a mark is a PerformanceMark");
+  ok(mark instanceof web.PerformanceEntry, "a mark is a PerformanceEntry");
+  const measure = web.performance.measure("observed", "observed-start");
+  ok(
+    measure instanceof web.PerformanceMeasure,
+    "a measure is a PerformanceMeasure",
+  );
+  const made = new web.PerformanceMark("made", { startTime: 1, detail: 2 });
+  deep([made.name, made.startTime, made.detail], ["made", 1, 2]);
+  throws(() => Reflect.construct(web.PerformanceEntry, []), "TypeError");
+  await delay(10);
+  observer.disconnect();
+  web.performance.mark("unobserved");
+  await delay(10);
+  deep(seen, ["mark observed-start", "measure observed"]);
+  ok(
+    web.PerformanceObserver.supportedEntryTypes.includes("mark"),
+    "marks are supported",
+  );
+  web.performance.clearMarks();
+  web.performance.clearMeasures();
 });
 
 test("performance measures time with marks and measures", async (web) => {

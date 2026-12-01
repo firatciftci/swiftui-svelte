@@ -438,6 +438,7 @@ export function installBridge(): void {
       });
     },
     __nativeNow: (): number => performance.now(),
+    __nativeTimeOrigin: performance.timeOrigin,
     __nativeAction(mountId: number, name: string, json: string): void {
       native.actions.push({ mountId, name, payload: JSON.parse(json) });
     },

@@ -302,6 +302,8 @@ struct WebAPITests {
         #expect(evaluate(runtime, "navigator.userAgent")?.hasPrefix("sveltenative (") == true)
         #expect(evaluate(runtime, "navigator.hardwareConcurrency") == String(ProcessInfo.processInfo.activeProcessorCount))
         #expect(evaluate(runtime, "navigator.cookieEnabled") == "true")
+        #expect(evaluate(runtime, "performance.timeOrigin % 1 !== 0") == "true")
+        #expect(evaluate(runtime, "Math.abs(performance.timeOrigin + performance.now() - Date.now()) < 5") == "true")
         runtime.reload()
         #expect(evaluate(runtime, query) == "true")
     }

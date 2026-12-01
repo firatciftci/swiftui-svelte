@@ -4,6 +4,7 @@ declare function __nativeCommit(
   completion?: number,
 ): void;
 declare function __nativeNow(): number;
+declare var __nativeTimeOrigin: number;
 declare var __nativeProtocol: number | undefined;
 declare function __nativeInvoke(id: number, method: string, json: string): void;
 declare var __svelteReply: (
