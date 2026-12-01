@@ -10,19 +10,30 @@ struct Photo: Encodable {
 enum CameraError: NativeError {
     case noCamera
     case unreadable
+    case busy
 }
 
 @MainActor
 enum CameraModule {
+    private static var isTaking = false
+
     static var module: NativeModule {
         NativeModule("camera") {
             Function("takePhoto") { (maxSize: Double?) async throws(CameraError) -> Photo? in
-                guard UIImagePickerController.isSourceTypeAvailable(.camera) else { throw .noCamera }
-                guard let image = await PhotoPicker.take() else { return nil }
-                guard let photo = await encode(image, fitting: maxSize ?? 1024) else { throw .unreadable }
-                return photo
+                try await takePhoto(
+                    fitting: maxSize ?? 1024, available: UIImagePickerController.isSourceTypeAvailable(.camera), take: PhotoPicker.take)
             }
         }
+    }
+
+    static func takePhoto(fitting side: Double, available: Bool, take: () async -> UIImage?) async throws(CameraError) -> Photo? {
+        guard available else { throw .noCamera }
+        guard !isTaking else { throw .busy }
+        isTaking = true
+        defer { isTaking = false }
+        guard let image = await take() else { return nil }
+        guard let photo = await encode(image, fitting: side) else { throw .unreadable }
+        return photo
     }
 
     @concurrent
