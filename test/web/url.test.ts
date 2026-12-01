@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { URLSearchParamsShim, URLShim } from "@sveltenative/swiftui/web/url";
-import setters from "./wpt/setters_tests.json" with { type: "json" };
-import cases from "./wpt/urltestdata.json" with { type: "json" };
+import setters from "./wpt/url/resources/setters_tests.json" with { type: "json" };
+import cases from "./wpt/url/resources/urltestdata.json" with { type: "json" };
 
 type Case = {
   input: string;

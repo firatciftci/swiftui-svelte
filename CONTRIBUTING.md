@@ -67,6 +67,9 @@ SIMCTL_CHILD_JSC_useJIT=false xcrun simctl launch --terminate-running-process bo
 | `pnpm test:swift`  | Runs the Swift package's tests with JavaScriptCore's JIT off, as it is in apps on iPhone and iPad, and fails on any compiler warning |
 | `pnpm elements`    | Regenerates `src/known.ts`, the element and attribute names that development builds check, from `src/elements.ts`                    |
 | `pnpm docs`        | Regenerates `docs/reference.md` from the TSDoc in `src/elements.ts` and the examples in `example/src/catalog`                        |
+| `pnpm wpt`         | Copies the Web Platform Tests that `test/web/wpt.json` selects, at the commit it pins, into `test/web/wpt`                           |
+
+`WebPlatformTests` in `pnpm test:swift` runs every vendored test and fails when a test outside the allow-list in `test/web/wpt.json` fails, or when an allowed failure starts passing. Set `WPT_FILTER` to a path fragment to run only matching files, and `WPT_RESULTS` to a file path to write every failure as JSON.
 
 ## Project layout
 

@@ -112,4 +112,4 @@ writeFileSync(
   path.join(root, "Sources/SvelteNative/TextEncodingNames.swift"),
   swift.join("\n"),
 );
-writeFileSync(path.join(root, "test/web/wpt/encodings.json"), source);
+writeFileSync(path.join(root, "test/web/encodings.json"), source);

@@ -33,5 +33,5 @@
     "*.ts",
     "*.js"
   ],
-  "exclude": ["test/async", "test/markup"]
+  "exclude": ["test/async", "test/markup", "test/web/wpt"]
 }

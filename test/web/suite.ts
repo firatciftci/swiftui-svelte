@@ -8,13 +8,13 @@ import {
   rejects,
   throws,
 } from "./assert.ts";
+import encodingData from "./encodings.json" with { type: "json" };
 import { fileReaderCases } from "./filereader.ts";
 import { indexedDBCases } from "./indexeddb.ts";
 import { navigatorCases } from "./navigator.ts";
 import { subtleCases } from "./subtle.ts";
-import encodingData from "./wpt/encodings.json" with { type: "json" };
-import setterData from "./wpt/setters_tests.json" with { type: "json" };
-import urlData from "./wpt/urltestdata.json" with { type: "json" };
+import setterData from "./wpt/url/resources/setters_tests.json" with { type: "json" };
+import urlData from "./wpt/url/resources/urltestdata.json" with { type: "json" };
 
 export type Web = {
   DOMException: typeof DOMException;

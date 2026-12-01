@@ -11,6 +11,7 @@ export default antfu({
     "example/ios/**",
     "Tests/SvelteNativeTests/Fixtures/**",
     "test/web/wpt/**",
+    "test/web/wpt.json",
     "example/src/paraglide/**",
     "example/src/app.css",
     "test/jsc/app.css",

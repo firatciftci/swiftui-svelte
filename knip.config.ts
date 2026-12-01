@@ -28,6 +28,7 @@ const config: KnipConfig = {
         "template/**",
         "changelogithub.config.ts",
         "Tests/SvelteNativeTests/Fixtures/**",
+        "test/web/wpt/**",
         "example/src/app.css",
         "test/jsc/app.css",
         "test/hmr/src/app.css",

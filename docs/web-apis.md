@@ -45,6 +45,8 @@ On a request whose method isn't `GET` or `HEAD`, the host sends `Origin: svelten
 
 The same test suite runs against Node's built-in versions of these APIs and inside JavaScriptCore on macOS and in the iOS simulator, so the two behave the same way.
 
+JavaScriptCore also runs a subset of the [Web Platform Tests](https://web-platform-tests.org/) for fetch, streams, encoding, events, abort, timers, URLs, files, and `structuredClone`. `test/web/wpt.json` lists every test that's skipped or expected to fail, with the reason and a linked issue.
+
 A few differences from a browser:
 
 - A `ReadableStream` request body streams to the server as `fetch` reads it, with chunked transfer encoding, so a large upload doesn't sit in memory. As in browsers, pass `duplex: "half"` with it. A server redirect that would resend the body (a `307` or `308`) fails the request, because the stream can't be read twice.

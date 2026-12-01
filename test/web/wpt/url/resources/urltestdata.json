@@ -1148,10 +1148,26 @@
     "search": "",
     "hash": ""
   },
-  { "input": "file://example:1/", "base": null, "failure": true },
-  { "input": "file://example:test/", "base": null, "failure": true },
-  { "input": "file://example%/", "base": null, "failure": true },
-  { "input": "file://[example]/", "base": null, "failure": true },
+  {
+    "input": "file://example:1/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "file://example:test/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "file://example%/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "file://[example]/",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "ftps:/example.com/",
     "base": "http://example.org/foo/bar",
@@ -2527,7 +2543,11 @@
     "search": "",
     "hash": ""
   },
-  { "input": "http://user:pass@/", "base": null, "failure": true },
+  {
+    "input": "http://user:pass@/",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "http://%25DOMAIN:foobar@foodomain.com/",
     "base": null,
@@ -2603,7 +2623,11 @@
     "search": "",
     "hash": ""
   },
-  { "input": "http://foo:-80/", "base": null, "failure": true },
+  {
+    "input": "http://foo:-80/",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "https://foo:443/",
     "base": null,
@@ -3330,7 +3354,11 @@
     "failure": true,
     "relativeTo": "non-opaque-path-base"
   },
-  { "input": "http://user@/www.example.com", "base": null, "failure": true },
+  {
+    "input": "http://user@/www.example.com",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "http:@/www.example.com",
     "base": null,
@@ -3343,7 +3371,11 @@
     "failure": true,
     "relativeTo": "non-opaque-path-base"
   },
-  { "input": "http://@/www.example.com", "base": null, "failure": true },
+  {
+    "input": "http://@/www.example.com",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "https:@/www.example.com",
     "base": null,
@@ -3362,7 +3394,11 @@
     "failure": true,
     "relativeTo": "non-opaque-path-base"
   },
-  { "input": "http://a:b@/www.example.com", "base": null, "failure": true },
+  {
+    "input": "http://a:b@/www.example.com",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "http::@/www.example.com",
     "base": null,
@@ -3441,7 +3477,11 @@
     "failure": true,
     "relativeTo": "non-opaque-path-base"
   },
-  { "input": "http://@:www.example.com", "base": null, "failure": true },
+  {
+    "input": "http://@:www.example.com",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "http://:@www.example.com",
     "base": null,
@@ -3708,6 +3748,96 @@
     "search": "",
     "hash": ""
   },
+  {
+    "input": "HTTP://example.com/",
+    "base": null,
+    "href": "http://example.com/",
+    "origin": "http://example.com",
+    "protocol": "http:",
+    "username": "",
+    "password": "",
+    "host": "example.com",
+    "hostname": "example.com",
+    "port": "",
+    "pathname": "/",
+    "search": "",
+    "hash": ""
+  },
+  {
+    "input": "javascript:",
+    "base": null,
+    "href": "javascript:",
+    "origin": "null",
+    "protocol": "javascript:",
+    "username": "",
+    "password": "",
+    "host": "",
+    "hostname": "",
+    "port": "",
+    "pathname": "",
+    "search": "",
+    "hash": ""
+  },
+  {
+    "input": "JavaScript:Foo",
+    "base": null,
+    "href": "javascript:Foo",
+    "origin": "null",
+    "protocol": "javascript:",
+    "username": "",
+    "password": "",
+    "host": "",
+    "hostname": "",
+    "port": "",
+    "pathname": "Foo",
+    "search": "",
+    "hash": ""
+  },
+  {
+    "input": "javascript:alert(\t 1 \n\r)",
+    "base": null,
+    "href": "javascript:alert( 1 )",
+    "origin": "null",
+    "protocol": "javascript:",
+    "username": "",
+    "password": "",
+    "host": "",
+    "hostname": "",
+    "port": "",
+    "pathname": "alert( 1 )",
+    "search": "",
+    "hash": ""
+  },
+  {
+    "input": "javascript:alert(\" \u0001 \u03B2 \")",
+    "base": null,
+    "href": "javascript:alert(\" %01 %CE%B2 \")",
+    "origin": "null",
+    "protocol": "javascript:",
+    "username": "",
+    "password": "",
+    "host": "",
+    "hostname": "",
+    "port": "",
+    "pathname": "alert(\" %01 %CE%B2 \")",
+    "search": "",
+    "hash": ""
+  },
+  {
+    "input": "http:////////user:@google.com:99?foo",
+    "base": null,
+    "href": "http://user@google.com:99/?foo",
+    "origin": "http://google.com:99",
+    "protocol": "http:",
+    "username": "user",
+    "password": "",
+    "host": "google.com:99",
+    "hostname": "google.com",
+    "port": "99",
+    "pathname": "/",
+    "search": "?foo",
+    "hash": ""
+  },
   "# Based on http://trac.webkit.org/browser/trunk/LayoutTests/fast/url/host.html",
   "Basic canonicalization, uppercase should be converted to lowercase",
   {
@@ -3735,8 +3865,16 @@
     "base": "http://other.com/",
     "failure": true
   },
-  { "input": "http://[]", "base": "http://other.com/", "failure": true },
-  { "input": "http://[:]", "base": "http://other.com/", "failure": true },
+  {
+    "input": "http://[]",
+    "base": "http://other.com/",
+    "failure": true
+  },
+  {
+    "input": "http://[:]",
+    "base": "http://other.com/",
+    "failure": true
+  },
   "U+3000 is mapped to U+0020 (space) which is disallowed",
   {
     "input": "http://GOO\u00a0\u3000goo.com",
@@ -3961,8 +4099,16 @@
     "failure": true
   },
   "U+FFFD",
-  { "input": "https://\ufffd", "base": null, "failure": true },
-  { "input": "https://%EF%BF%BD", "base": null, "failure": true },
+  {
+    "input": "https://\ufffd",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "https://%EF%BF%BD",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "https://x/\ufffd?\ufffd#\ufffd",
     "base": null,
@@ -4108,6 +4254,17 @@
     "base": "http://other.com/",
     "failure": true
   },
+  "Fullwidth solidus and colon are mapped to forbidden domain code points",
+  {
+    "input": "http://example.com／foo/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://www.lookout.net：80/",
+    "base": null,
+    "failure": true
+  },
   "Basic IDN support, UTF-8 and UTF-16 input should be converted to IDN",
   {
     "input": "http://你好你好",
@@ -4161,8 +4318,16 @@
     "failure": true
   },
   "If we get an invalid character that has been escaped.",
-  { "input": "http://%25", "base": "http://other.com/", "failure": true },
-  { "input": "http://hello%00", "base": "http://other.com/", "failure": true },
+  {
+    "input": "http://%25",
+    "base": "http://other.com/",
+    "failure": true
+  },
+  {
+    "input": "http://hello%00",
+    "base": "http://other.com/",
+    "failure": true
+  },
   "Escaped numbers should be treated like IP addresses if they are.",
   {
     "input": "http://%30%78%63%30%2e%30%32%35%30.01",
@@ -4211,7 +4376,11 @@
     "base": "http://other.com/",
     "failure": true
   },
-  { "input": "https://x x:12", "base": null, "failure": true },
+  {
+    "input": "https://x x:12",
+    "base": null,
+    "failure": true
+  },
   "Fullwidth and escaped UTF-8 fullwidth should still be treated as IP",
   {
     "input": "http://０Ｘｃ０．０２５０．０１",
@@ -4276,7 +4445,11 @@
     "hash": ""
   },
   "Broken IPv6",
-  { "input": "http://[www.google.com]/", "base": null, "failure": true },
+  {
+    "input": "http://[www.google.com]/",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "http://[google.com]",
     "base": "http://other.com/",
@@ -4292,12 +4465,51 @@
     "base": "http://other.com/",
     "failure": true
   },
-  { "input": "http://[::1.2.]", "base": "http://other.com/", "failure": true },
-  { "input": "http://[::.1.2]", "base": "http://other.com/", "failure": true },
-  { "input": "http://[::1.]", "base": "http://other.com/", "failure": true },
-  { "input": "http://[::.1]", "base": "http://other.com/", "failure": true },
-  { "input": "http://[::%31]", "base": "http://other.com/", "failure": true },
-  { "input": "http://%5B::1]", "base": "http://other.com/", "failure": true },
+  {
+    "input": "http://[::1.2.]",
+    "base": "http://other.com/",
+    "failure": true
+  },
+  {
+    "input": "http://[::.1.2]",
+    "base": "http://other.com/",
+    "failure": true
+  },
+  {
+    "input": "http://[::1.]",
+    "base": "http://other.com/",
+    "failure": true
+  },
+  {
+    "input": "http://[::.1]",
+    "base": "http://other.com/",
+    "failure": true
+  },
+  {
+    "input": "http://[::%31]",
+    "base": "http://other.com/",
+    "failure": true
+  },
+  {
+    "input": "http://%5B::1]",
+    "base": "http://other.com/",
+    "failure": true
+  },
+  {
+    "input": "http://[2001::1",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://[[::]]",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://[61:27]:98",
+    "base": null,
+    "failure": true
+  },
   "Misc Unicode",
   {
     "input": "http://foo:💩@example.com/bar",
@@ -4606,8 +4818,16 @@
     "hash": ""
   },
   "# a set of tests designed by zcorpan for relative URLs with unknown schemes",
-  { "input": "i", "base": "sc:sd", "failure": true },
-  { "input": "i", "base": "sc:sd/sd", "failure": true },
+  {
+    "input": "i",
+    "base": "sc:sd",
+    "failure": true
+  },
+  {
+    "input": "i",
+    "base": "sc:sd/sd",
+    "failure": true
+  },
   {
     "input": "i",
     "base": "sc:/pa/pa",
@@ -4653,8 +4873,16 @@
     "search": "",
     "hash": ""
   },
-  { "input": "../i", "base": "sc:sd", "failure": true },
-  { "input": "../i", "base": "sc:sd/sd", "failure": true },
+  {
+    "input": "../i",
+    "base": "sc:sd",
+    "failure": true
+  },
+  {
+    "input": "../i",
+    "base": "sc:sd/sd",
+    "failure": true
+  },
   {
     "input": "../i",
     "base": "sc:/pa/pa",
@@ -4700,8 +4928,16 @@
     "search": "",
     "hash": ""
   },
-  { "input": "/i", "base": "sc:sd", "failure": true },
-  { "input": "/i", "base": "sc:sd/sd", "failure": true },
+  {
+    "input": "/i",
+    "base": "sc:sd",
+    "failure": true
+  },
+  {
+    "input": "/i",
+    "base": "sc:sd/sd",
+    "failure": true
+  },
   {
     "input": "/i",
     "base": "sc:/pa/pa",
@@ -4747,8 +4983,16 @@
     "search": "",
     "hash": ""
   },
-  { "input": "?i", "base": "sc:sd", "failure": true },
-  { "input": "?i", "base": "sc:sd/sd", "failure": true },
+  {
+    "input": "?i",
+    "base": "sc:sd",
+    "failure": true
+  },
+  {
+    "input": "?i",
+    "base": "sc:sd/sd",
+    "failure": true
+  },
   {
     "input": "?i",
     "base": "sc:/pa/pa",
@@ -4960,10 +5204,26 @@
     "search": "",
     "hash": ""
   },
-  { "input": "sc://@/", "base": null, "failure": true },
-  { "input": "sc://te@s:t@/", "base": null, "failure": true },
-  { "input": "sc://:/", "base": null, "failure": true },
-  { "input": "sc://:12/", "base": null, "failure": true },
+  {
+    "input": "sc://@/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "sc://te@s:t@/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "sc://:/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "sc://:12/",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "x",
     "base": "sc://ñ",
@@ -5059,15 +5319,51 @@
     "hash": ""
   },
   "Forbidden host code points",
-  { "input": "sc://a\u0000b/", "base": null, "failure": true },
-  { "input": "sc://a b/", "base": null, "failure": true },
-  { "input": "sc://a<b", "base": null, "failure": true },
-  { "input": "sc://a>b", "base": null, "failure": true },
-  { "input": "sc://a[b/", "base": null, "failure": true },
-  { "input": "sc://a\\b/", "base": null, "failure": true },
-  { "input": "sc://a]b/", "base": null, "failure": true },
-  { "input": "sc://a^b", "base": null, "failure": true },
-  { "input": "sc://a|b/", "base": null, "failure": true },
+  {
+    "input": "sc://a\u0000b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "sc://a b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "sc://a<b",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "sc://a>b",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "sc://a[b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "sc://a\\b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "sc://a]b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "sc://a^b",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "sc://a|b/",
+    "base": null,
+    "failure": true
+  },
   "Forbidden host codepoints: tabs and newlines are removed during preprocessing",
   {
     "input": "foo://ho\u0009st/",
@@ -5075,10 +5371,10 @@
     "hash": "",
     "host": "host",
     "hostname": "host",
-    "href": "foo://host/",
+    "href":"foo://host/",
     "password": "",
     "pathname": "/",
-    "port": "",
+    "port":"",
     "protocol": "foo:",
     "search": "",
     "username": ""
@@ -5089,10 +5385,10 @@
     "hash": "",
     "host": "host",
     "hostname": "host",
-    "href": "foo://host/",
+    "href":"foo://host/",
     "password": "",
     "pathname": "/",
-    "port": "",
+    "port":"",
     "protocol": "foo:",
     "search": "",
     "username": ""
@@ -5103,53 +5399,205 @@
     "hash": "",
     "host": "host",
     "hostname": "host",
-    "href": "foo://host/",
+    "href":"foo://host/",
     "password": "",
     "pathname": "/",
-    "port": "",
+    "port":"",
     "protocol": "foo:",
     "search": "",
     "username": ""
   },
   "Forbidden domain code-points",
-  { "input": "http://a\u0000b/", "base": null, "failure": true },
-  { "input": "http://a\u0001b/", "base": null, "failure": true },
-  { "input": "http://a\u0002b/", "base": null, "failure": true },
-  { "input": "http://a\u0003b/", "base": null, "failure": true },
-  { "input": "http://a\u0004b/", "base": null, "failure": true },
-  { "input": "http://a\u0005b/", "base": null, "failure": true },
-  { "input": "http://a\u0006b/", "base": null, "failure": true },
-  { "input": "http://a\u0007b/", "base": null, "failure": true },
-  { "input": "http://a\u0008b/", "base": null, "failure": true },
-  { "input": "http://a\u000Bb/", "base": null, "failure": true },
-  { "input": "http://a\u000Cb/", "base": null, "failure": true },
-  { "input": "http://a\u000Eb/", "base": null, "failure": true },
-  { "input": "http://a\u000Fb/", "base": null, "failure": true },
-  { "input": "http://a\u0010b/", "base": null, "failure": true },
-  { "input": "http://a\u0011b/", "base": null, "failure": true },
-  { "input": "http://a\u0012b/", "base": null, "failure": true },
-  { "input": "http://a\u0013b/", "base": null, "failure": true },
-  { "input": "http://a\u0014b/", "base": null, "failure": true },
-  { "input": "http://a\u0015b/", "base": null, "failure": true },
-  { "input": "http://a\u0016b/", "base": null, "failure": true },
-  { "input": "http://a\u0017b/", "base": null, "failure": true },
-  { "input": "http://a\u0018b/", "base": null, "failure": true },
-  { "input": "http://a\u0019b/", "base": null, "failure": true },
-  { "input": "http://a\u001Ab/", "base": null, "failure": true },
-  { "input": "http://a\u001Bb/", "base": null, "failure": true },
-  { "input": "http://a\u001Cb/", "base": null, "failure": true },
-  { "input": "http://a\u001Db/", "base": null, "failure": true },
-  { "input": "http://a\u001Eb/", "base": null, "failure": true },
-  { "input": "http://a\u001Fb/", "base": null, "failure": true },
-  { "input": "http://a b/", "base": null, "failure": true },
-  { "input": "http://a%b/", "base": null, "failure": true },
-  { "input": "http://a<b", "base": null, "failure": true },
-  { "input": "http://a>b", "base": null, "failure": true },
-  { "input": "http://a[b/", "base": null, "failure": true },
-  { "input": "http://a]b/", "base": null, "failure": true },
-  { "input": "http://a^b", "base": null, "failure": true },
-  { "input": "http://a|b/", "base": null, "failure": true },
-  { "input": "http://a\u007Fb/", "base": null, "failure": true },
+  {
+    "input": "http://a\u0000b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u0001b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u0002b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u0003b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u0004b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u0005b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u0006b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u0007b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u0008b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u000Bb/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u000Cb/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u000Eb/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u000Fb/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u0010b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u0011b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u0012b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u0013b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u0014b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u0015b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u0016b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u0017b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u0018b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u0019b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u001Ab/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u001Bb/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u001Cb/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u001Db/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u001Eb/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u001Fb/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a%b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a<b",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a>b",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a[b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a]b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a^b",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a|b/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://a\u007Fb/",
+    "base": null,
+    "failure": true
+  },
   "Forbidden domain codepoints: tabs and newlines are removed during preprocessing",
   {
     "input": "http://ho\u0009st/",
@@ -5157,10 +5605,10 @@
     "hash": "",
     "host": "host",
     "hostname": "host",
-    "href": "http://host/",
+    "href":"http://host/",
     "password": "",
     "pathname": "/",
-    "port": "",
+    "port":"",
     "protocol": "http:",
     "search": "",
     "username": ""
@@ -5171,10 +5619,10 @@
     "hash": "",
     "host": "host",
     "hostname": "host",
-    "href": "http://host/",
+    "href":"http://host/",
     "password": "",
     "pathname": "/",
-    "port": "",
+    "port":"",
     "protocol": "http:",
     "search": "",
     "username": ""
@@ -5185,61 +5633,245 @@
     "hash": "",
     "host": "host",
     "hostname": "host",
-    "href": "http://host/",
+    "href":"http://host/",
     "password": "",
     "pathname": "/",
-    "port": "",
+    "port":"",
     "protocol": "http:",
     "search": "",
     "username": ""
   },
   "Encoded forbidden domain codepoints in special URLs",
-  { "input": "http://ho%00st/", "base": null, "failure": true },
-  { "input": "http://ho%01st/", "base": null, "failure": true },
-  { "input": "http://ho%02st/", "base": null, "failure": true },
-  { "input": "http://ho%03st/", "base": null, "failure": true },
-  { "input": "http://ho%04st/", "base": null, "failure": true },
-  { "input": "http://ho%05st/", "base": null, "failure": true },
-  { "input": "http://ho%06st/", "base": null, "failure": true },
-  { "input": "http://ho%07st/", "base": null, "failure": true },
-  { "input": "http://ho%08st/", "base": null, "failure": true },
-  { "input": "http://ho%09st/", "base": null, "failure": true },
-  { "input": "http://ho%0Ast/", "base": null, "failure": true },
-  { "input": "http://ho%0Bst/", "base": null, "failure": true },
-  { "input": "http://ho%0Cst/", "base": null, "failure": true },
-  { "input": "http://ho%0Dst/", "base": null, "failure": true },
-  { "input": "http://ho%0Est/", "base": null, "failure": true },
-  { "input": "http://ho%0Fst/", "base": null, "failure": true },
-  { "input": "http://ho%10st/", "base": null, "failure": true },
-  { "input": "http://ho%11st/", "base": null, "failure": true },
-  { "input": "http://ho%12st/", "base": null, "failure": true },
-  { "input": "http://ho%13st/", "base": null, "failure": true },
-  { "input": "http://ho%14st/", "base": null, "failure": true },
-  { "input": "http://ho%15st/", "base": null, "failure": true },
-  { "input": "http://ho%16st/", "base": null, "failure": true },
-  { "input": "http://ho%17st/", "base": null, "failure": true },
-  { "input": "http://ho%18st/", "base": null, "failure": true },
-  { "input": "http://ho%19st/", "base": null, "failure": true },
-  { "input": "http://ho%1Ast/", "base": null, "failure": true },
-  { "input": "http://ho%1Bst/", "base": null, "failure": true },
-  { "input": "http://ho%1Cst/", "base": null, "failure": true },
-  { "input": "http://ho%1Dst/", "base": null, "failure": true },
-  { "input": "http://ho%1Est/", "base": null, "failure": true },
-  { "input": "http://ho%1Fst/", "base": null, "failure": true },
-  { "input": "http://ho%20st/", "base": null, "failure": true },
-  { "input": "http://ho%23st/", "base": null, "failure": true },
-  { "input": "http://ho%25st/", "base": null, "failure": true },
-  { "input": "http://ho%2Fst/", "base": null, "failure": true },
-  { "input": "http://ho%3Ast/", "base": null, "failure": true },
-  { "input": "http://ho%3Cst/", "base": null, "failure": true },
-  { "input": "http://ho%3Est/", "base": null, "failure": true },
-  { "input": "http://ho%3Fst/", "base": null, "failure": true },
-  { "input": "http://ho%40st/", "base": null, "failure": true },
-  { "input": "http://ho%5Bst/", "base": null, "failure": true },
-  { "input": "http://ho%5Cst/", "base": null, "failure": true },
-  { "input": "http://ho%5Dst/", "base": null, "failure": true },
-  { "input": "http://ho%7Cst/", "base": null, "failure": true },
-  { "input": "http://ho%7Fst/", "base": null, "failure": true },
+  {
+    "input": "http://ho%00st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%01st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%02st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%03st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%04st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%05st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%06st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%07st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%08st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%09st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%0Ast/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%0Bst/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%0Cst/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%0Dst/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%0Est/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%0Fst/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%10st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%11st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%12st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%13st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%14st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%15st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%16st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%17st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%18st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%19st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%1Ast/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%1Bst/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%1Cst/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%1Dst/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%1Est/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%1Fst/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%20st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%23st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%25st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%2Fst/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%3Ast/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%3Cst/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%3Est/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%3Fst/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%40st/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%5Bst/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%5Cst/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%5Dst/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%7Cst/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://ho%7Fst/",
+    "base": null,
+    "failure": true
+  },
   "Allowed host/domain code points",
   {
     "input": "http://!\"$&'()*+,-.;=_`{}~/",
@@ -5272,10 +5904,26 @@
     "hash": ""
   },
   "# Hosts and percent-encoding",
-  { "input": "ftp://example.com%80/", "base": null, "failure": true },
-  { "input": "ftp://example.com%A0/", "base": null, "failure": true },
-  { "input": "https://example.com%80/", "base": null, "failure": true },
-  { "input": "https://example.com%A0/", "base": null, "failure": true },
+  {
+    "input": "ftp://example.com%80/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "ftp://example.com%A0/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "https://example.com%80/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "https://example.com%A0/",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "ftp://%e2%98%83",
     "base": null,
@@ -5418,7 +6066,11 @@
     "searchParams": "",
     "hash": ""
   },
-  { "input": "http:", "base": "https://example.org/foo/bar", "failure": true },
+  {
+    "input": "http:",
+    "base": "https://example.org/foo/bar",
+    "failure": true
+  },
   {
     "input": "sc:",
     "base": "https://example.org/foo/bar",
@@ -5803,8 +6455,16 @@
     "hash": ""
   },
   "More IPv4 parsing (via https://github.com/jsdom/whatwg-url/issues/92)",
-  { "input": "https://0x100000000/test", "base": null, "failure": true },
-  { "input": "https://256.0.0.1/test", "base": null, "failure": true },
+  {
+    "input": "https://0x100000000/test",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "https://256.0.0.1/test",
+    "base": null,
+    "failure": true
+  },
   "# file URLs containing percent-encoded Windows drive letters (shouldn't work)",
   {
     "input": "file:///C%3A/",
@@ -5834,13 +6494,41 @@
     "search": "",
     "hash": ""
   },
-  { "input": "file://%43%3A", "base": null, "failure": true },
-  { "input": "file://%43%7C", "base": null, "failure": true },
-  { "input": "file://%43|", "base": null, "failure": true },
-  { "input": "file://C%7C", "base": null, "failure": true },
-  { "input": "file://%43%7C/", "base": null, "failure": true },
-  { "input": "https://%43%7C/", "base": null, "failure": true },
-  { "input": "asdf://%43|/", "base": null, "failure": true },
+  {
+    "input": "file://%43%3A",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "file://%43%7C",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "file://%43|",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "file://C%7C",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "file://%43%7C/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "https://%43%7C/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "asdf://%43|/",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "asdf://%43%7C/",
     "base": null,
@@ -7053,7 +7741,11 @@
     "failure": true
   },
   "An embedded IPv4 address must end the IPv6 address",
-  { "input": "https://[192.0.2.1::]/", "base": null, "failure": true },
+  {
+    "input": "https://[192.0.2.1::]/",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "http://[1:0::]",
     "base": "http://example.net/",
@@ -7074,20 +7766,52 @@
     "base": "http://example.net/",
     "failure": true
   },
-  { "input": "https://[0::0::0]", "base": null, "failure": true },
-  { "input": "https://[0:.0]", "base": null, "failure": true },
-  { "input": "https://[0:0:]", "base": null, "failure": true },
+  {
+    "input": "https://[0::0::0]",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "https://[0:.0]",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "https://[0:0:]",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "https://[0:1:2:3:4:5:6:7.0.0.0.1]",
     "base": null,
     "failure": true
   },
-  { "input": "https://[0:1.00.0.0.0]", "base": null, "failure": true },
-  { "input": "https://[0:1.290.0.0.0]", "base": null, "failure": true },
-  { "input": "https://[0:1.23.23]", "base": null, "failure": true },
+  {
+    "input": "https://[0:1.00.0.0.0]",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "https://[0:1.290.0.0.0]",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "https://[0:1.23.23]",
+    "base": null,
+    "failure": true
+  },
   "# Empty host",
-  { "input": "http://?", "base": null, "failure": true },
-  { "input": "http://#", "base": null, "failure": true },
+  {
+    "input": "http://?",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://#",
+    "base": null,
+    "failure": true
+  },
   "Port overflow (2^32 + 81)",
   {
     "input": "http://f:4294967377/c",
@@ -7688,7 +8412,11 @@
     "search": "",
     "hash": ""
   },
-  { "input": "non-special://[:80/", "base": null, "failure": true },
+  {
+    "input": "non-special://[:80/",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "blob:https://example.com:443/",
     "base": null,
@@ -7901,7 +8629,11 @@
     "hash": ""
   },
   "Invalid IPv4 portion of IPv6 address",
-  { "input": "http://[::127.0.0.0.1]", "base": null, "failure": true },
+  {
+    "input": "http://[::127.0.0.0.1]",
+    "base": null,
+    "failure": true
+  },
   "Uncompressed IPv6 addresses with 0",
   {
     "input": "http://[0:1:0:1:0:1:0:1]",
@@ -8078,8 +8810,16 @@
     "relativeTo": "non-opaque-path-base"
   },
   "Bases that don't fail to parse but fail to be bases",
-  { "input": "test-a-colon.html", "base": "a:", "failure": true },
-  { "input": "test-a-colon-b.html", "base": "a:b", "failure": true },
+  {
+    "input": "test-a-colon.html",
+    "base": "a:",
+    "failure": true
+  },
+  {
+    "input": "test-a-colon-b.html",
+    "base": "a:b",
+    "failure": true
+  },
   "Other base URL tests, that must succeed",
   {
     "input": "test-a-colon-slash.html",
@@ -8270,8 +9010,16 @@
     "hash": ""
   },
   "Empty host after the domain to ASCII",
-  { "input": "file://\u00ad/p", "base": null, "failure": true },
-  { "input": "file://%C2%AD/p", "base": null, "failure": true },
+  {
+    "input": "file://\u00ad/p",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "file://%C2%AD/p",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "file://xn--/p",
     "base": null,
@@ -8373,7 +9121,7 @@
     "origin": "null",
     "password": "",
     "pathname": "/",
-    "port": "",
+    "port":"",
     "protocol": "foo:",
     "search": "",
     "username": "%20!%22$%&'()*+,-.%3B%3C%3D%3E%40%5B%5C%5D%5E_%60%7B%7C%7D~"
@@ -8388,7 +9136,7 @@
     "origin": "wss://host",
     "password": "",
     "pathname": "/",
-    "port": "",
+    "port":"",
     "protocol": "wss:",
     "search": "",
     "username": "%20!%22$%&'()*+,-.%3B%3C%3D%3E%40%5B%5D%5E_%60%7B%7C%7D~"
@@ -8403,7 +9151,7 @@
     "origin": "null",
     "password": "%20!%22$%&'()*+,-.%3A%3B%3C%3D%3E%40%5B%5C%5D%5E_%60%7B%7C%7D~",
     "pathname": "/",
-    "port": "",
+    "port":"",
     "protocol": "foo:",
     "search": "",
     "username": "joe"
@@ -8418,7 +9166,7 @@
     "origin": "wss://host",
     "password": "%20!%22$%&'()*+,-.%3A%3B%3C%3D%3E%40%5B%5D%5E_%60%7B%7C%7D~",
     "pathname": "/",
-    "port": "",
+    "port":"",
     "protocol": "wss:",
     "search": "",
     "username": "joe"
@@ -8429,11 +9177,11 @@
     "hash": "",
     "host": "!\"$%&'()*+,-.;=_`{}~",
     "hostname": "!\"$%&'()*+,-.;=_`{}~",
-    "href": "foo://!\"$%&'()*+,-.;=_`{}~/",
+    "href":"foo://!\"$%&'()*+,-.;=_`{}~/",
     "origin": "null",
     "password": "",
     "pathname": "/",
-    "port": "",
+    "port":"",
     "protocol": "foo:",
     "search": "",
     "username": ""
@@ -8444,11 +9192,11 @@
     "hash": "",
     "host": "!\"$&'()*+,-.;=_`{}~",
     "hostname": "!\"$&'()*+,-.;=_`{}~",
-    "href": "wss://!\"$&'()*+,-.;=_`{}~/",
+    "href":"wss://!\"$&'()*+,-.;=_`{}~/",
     "origin": "wss://!\"$&'()*+,-.;=_`{}~",
     "password": "",
     "pathname": "/",
-    "port": "",
+    "port":"",
     "protocol": "wss:",
     "search": "",
     "username": ""
@@ -8463,7 +9211,7 @@
     "origin": "null",
     "password": "",
     "pathname": "/%20!%22$%&'()*+,-./:;%3C=%3E@[\\]%5E_%60%7B|%7D~",
-    "port": "",
+    "port":"",
     "protocol": "foo:",
     "search": "",
     "username": ""
@@ -8478,7 +9226,7 @@
     "origin": "wss://host",
     "password": "",
     "pathname": "/%20!%22$%&'()*+,-./:;%3C=%3E@[/]%5E_%60%7B|%7D~",
-    "port": "",
+    "port":"",
     "protocol": "wss:",
     "search": "",
     "username": ""
@@ -8493,7 +9241,7 @@
     "origin": "null",
     "password": "",
     "pathname": "/dir/",
-    "port": "",
+    "port":"",
     "protocol": "foo:",
     "search": "?%20!%22$%&'()*+,-./:;%3C=%3E?@[\\]^_`{|}~",
     "username": ""
@@ -8508,7 +9256,7 @@
     "origin": "wss://host",
     "password": "",
     "pathname": "/dir/",
-    "port": "",
+    "port":"",
     "protocol": "wss:",
     "search": "?%20!%22$%&%27()*+,-./:;%3C=%3E?@[\\]^_`{|}~",
     "username": ""
@@ -8523,7 +9271,7 @@
     "origin": "null",
     "password": "",
     "pathname": "/dir/",
-    "port": "",
+    "port":"",
     "protocol": "foo:",
     "search": "",
     "username": ""
@@ -8538,7 +9286,7 @@
     "origin": "wss://host",
     "password": "",
     "pathname": "/dir/",
-    "port": "",
+    "port":"",
     "protocol": "wss:",
     "search": "",
     "username": ""
@@ -8550,10 +9298,10 @@
     "hash": "",
     "host": "",
     "hostname": "",
-    "href": "abc:rootless",
+    "href":"abc:rootless",
     "password": "",
     "pathname": "rootless",
-    "port": "",
+    "port":"",
     "protocol": "abc:",
     "search": "",
     "username": ""
@@ -8564,10 +9312,10 @@
     "hash": "",
     "host": "",
     "hostname": "",
-    "href": "abc:rootless",
+    "href":"abc:rootless",
     "password": "",
     "pathname": "rootless",
-    "port": "",
+    "port":"",
     "protocol": "abc:",
     "search": "",
     "username": ""
@@ -8578,10 +9326,10 @@
     "hash": "",
     "host": "",
     "hostname": "",
-    "href": "abc:rootless",
+    "href":"abc:rootless",
     "password": "",
     "pathname": "rootless",
-    "port": "",
+    "port":"",
     "protocol": "abc:",
     "search": "",
     "username": ""
@@ -8592,16 +9340,21 @@
     "hash": "",
     "host": "",
     "hostname": "",
-    "href": "abc:/rooted",
+    "href":"abc:/rooted",
     "password": "",
     "pathname": "/rooted",
-    "port": "",
+    "port":"",
     "protocol": "abc:",
     "search": "",
     "username": ""
   },
   "Empty query and fragment with blank should throw an error",
-  { "input": "#", "base": null, "failure": true, "relativeTo": "any-base" },
+  {
+    "input": "#",
+    "base": null,
+    "failure": true,
+    "relativeTo": "any-base"
+  },
   {
     "input": "?",
     "base": null,
@@ -8609,14 +9362,26 @@
     "relativeTo": "non-opaque-path-base"
   },
   "Last component looks like a number, but not valid IPv4",
-  { "input": "http://1.2.3.4.5", "base": "http://other.com/", "failure": true },
+  {
+    "input": "http://1.2.3.4.5",
+    "base": "http://other.com/",
+    "failure": true
+  },
   {
     "input": "http://1.2.3.4.5.",
     "base": "http://other.com/",
     "failure": true
   },
-  { "input": "http://0..0x300/", "base": null, "failure": true },
-  { "input": "http://0..0x300./", "base": null, "failure": true },
+  {
+    "input": "http://0..0x300/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://0..0x300./",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "http://256.256.256.256.256",
     "base": "http://other.com/",
@@ -8627,49 +9392,141 @@
     "base": "http://other.com/",
     "failure": true
   },
-  { "input": "http://1.2.3.08", "base": null, "failure": true },
-  { "input": "http://1.2.3.08.", "base": null, "failure": true },
-  { "input": "http://1.2.3.09", "base": null, "failure": true },
-  { "input": "http://09.2.3.4", "base": null, "failure": true },
-  { "input": "http://09.2.3.4.", "base": null, "failure": true },
-  { "input": "http://01.2.3.4.5", "base": null, "failure": true },
-  { "input": "http://01.2.3.4.5.", "base": null, "failure": true },
-  { "input": "http://0x100.2.3.4", "base": null, "failure": true },
-  { "input": "http://0x100.2.3.4.", "base": null, "failure": true },
-  { "input": "http://0x1.2.3.4.5", "base": null, "failure": true },
-  { "input": "http://0x1.2.3.4.5.", "base": null, "failure": true },
-  { "input": "http://foo.1.2.3.4", "base": null, "failure": true },
-  { "input": "http://foo.1.2.3.4.", "base": null, "failure": true },
-  { "input": "http://foo.2.3.4", "base": null, "failure": true },
-  { "input": "http://foo.2.3.4.", "base": null, "failure": true },
-  { "input": "http://foo.09", "base": null, "failure": true },
-  { "input": "http://foo.09.", "base": null, "failure": true },
-  { "input": "http://foo.0x4", "base": null, "failure": true },
-  { "input": "http://foo.0x4.", "base": null, "failure": true },
+  {
+    "input": "http://1.2.3.08",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://1.2.3.08.",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://1.2.3.09",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://09.2.3.4",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://09.2.3.4.",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://01.2.3.4.5",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://01.2.3.4.5.",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://0x100.2.3.4",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://0x100.2.3.4.",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://0x1.2.3.4.5",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://0x1.2.3.4.5.",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://foo.1.2.3.4",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://foo.1.2.3.4.",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://foo.2.3.4",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://foo.2.3.4.",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://foo.09",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://foo.09.",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://foo.0x4",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://foo.0x4.",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "http://foo.09..",
     "base": null,
     "hash": "",
     "host": "foo.09..",
     "hostname": "foo.09..",
-    "href": "http://foo.09../",
+    "href":"http://foo.09../",
     "password": "",
     "pathname": "/",
-    "port": "",
+    "port":"",
     "protocol": "http:",
     "search": "",
     "username": ""
   },
-  { "input": "http://0999999999999999999/", "base": null, "failure": true },
-  { "input": "http://foo.0x", "base": null, "failure": true },
+  {
+    "input": "http://0999999999999999999/",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "http://foo.0x",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "http://foo.0XFfFfFfFfFfFfFfFfFfAcE123",
     "base": null,
     "failure": true
   },
-  { "input": "http://💩.123/", "base": null, "failure": true },
+  {
+    "input": "http://💩.123/",
+    "base": null,
+    "failure": true
+  },
   "U+0000 and U+FFFF in various places",
-  { "input": "https://\u0000y", "base": null, "failure": true },
+  {
+    "input": "https://\u0000y",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "https://x/\u0000y",
     "base": null,
@@ -8712,7 +9569,11 @@
     "search": "",
     "username": ""
   },
-  { "input": "https://\uFFFFy", "base": null, "failure": true },
+  {
+    "input": "https://\uFFFFy",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "https://x/\uFFFFy",
     "base": null,
@@ -8909,7 +9770,11 @@
     "base": null,
     "failure": true
   },
-  { "input": "https://%C2%AD/", "base": null, "failure": true },
+  {
+    "input": "https://%C2%AD/",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "https://xn--/",
     "base": null,
@@ -9016,9 +9881,21 @@
     "search": "",
     "hash": ""
   },
-  { "input": "data://:443", "base": null, "failure": true },
-  { "input": "data://test:test", "base": null, "failure": true },
-  { "input": "data://[:1]", "base": null, "failure": true },
+  {
+    "input": "data://:443",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "data://test:test",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "data://[:1]",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "javascript://example.com:8080/pathname?search#hash",
     "base": null,
@@ -9064,9 +9941,21 @@
     "search": "",
     "hash": ""
   },
-  { "input": "javascript://:443", "base": null, "failure": true },
-  { "input": "javascript://test:test", "base": null, "failure": true },
-  { "input": "javascript://[:1]", "base": null, "failure": true },
+  {
+    "input": "javascript://:443",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "javascript://test:test",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "javascript://[:1]",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "mailto://example.com:8080/pathname?search#hash",
     "base": null,
@@ -9112,9 +10001,21 @@
     "search": "",
     "hash": ""
   },
-  { "input": "mailto://:443", "base": null, "failure": true },
-  { "input": "mailto://test:test", "base": null, "failure": true },
-  { "input": "mailto://[:1]", "base": null, "failure": true },
+  {
+    "input": "mailto://:443",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "mailto://test:test",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "mailto://[:1]",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "intent://example.com:8080/pathname?search#hash",
     "base": null,
@@ -9160,9 +10061,21 @@
     "search": "",
     "hash": ""
   },
-  { "input": "intent://:443", "base": null, "failure": true },
-  { "input": "intent://test:test", "base": null, "failure": true },
-  { "input": "intent://[:1]", "base": null, "failure": true },
+  {
+    "input": "intent://:443",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "intent://test:test",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "intent://[:1]",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "urn://example.com:8080/pathname?search#hash",
     "base": null,
@@ -9208,9 +10121,21 @@
     "search": "",
     "hash": ""
   },
-  { "input": "urn://:443", "base": null, "failure": true },
-  { "input": "urn://test:test", "base": null, "failure": true },
-  { "input": "urn://[:1]", "base": null, "failure": true },
+  {
+    "input": "urn://:443",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "urn://test:test",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "urn://[:1]",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "turn://example.com:8080/pathname?search#hash",
     "base": null,
@@ -9256,9 +10181,21 @@
     "search": "",
     "hash": ""
   },
-  { "input": "turn://:443", "base": null, "failure": true },
-  { "input": "turn://test:test", "base": null, "failure": true },
-  { "input": "turn://[:1]", "base": null, "failure": true },
+  {
+    "input": "turn://:443",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "turn://test:test",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "turn://[:1]",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "stun://example.com:8080/pathname?search#hash",
     "base": null,
@@ -9304,9 +10241,21 @@
     "search": "",
     "hash": ""
   },
-  { "input": "stun://:443", "base": null, "failure": true },
-  { "input": "stun://test:test", "base": null, "failure": true },
-  { "input": "stun://[:1]", "base": null, "failure": true },
+  {
+    "input": "stun://:443",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "stun://test:test",
+    "base": null,
+    "failure": true
+  },
+  {
+    "input": "stun://[:1]",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "w://x:0",
     "base": null,
@@ -9763,7 +10712,11 @@
     "search": "",
     "hash": ""
   },
-  { "input": "non-special://host\\a", "base": null, "failure": true },
+  {
+    "input": "non-special://host\\a",
+    "base": null,
+    "failure": true
+  },
   {
     "input": "non-special://host/a\\b",
     "base": null,
@@ -9857,7 +10810,7 @@
   },
   {
     "comment": "Fragment percent-encode set on data: URI; tabs and newlines are removed",
-    "input": "data:text/plain,test#\u0000\u0001\t\n\r\u001f !\"#$%&'()*+,-./09:;<=>?@AZ[\\]^_`az{|}~\u007f\u0080\u0081Éé",
+    "input":"data:text/plain,test#\u0000\u0001\t\n\r\u001f !\"#$%&'()*+,-./09:;<=>?@AZ[\\]^_`az{|}~\u007f\u0080\u0081Éé",
     "base": null,
     "href": "data:text/plain,test#%00%01%1F%20!%22#$%&'()*+,-./09:;%3C=%3E?@AZ[\\]^_%60az{|}~%7F%C2%80%C2%81%C3%89%C3%A9",
     "protocol": "data:",

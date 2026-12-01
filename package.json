@@ -149,7 +149,8 @@
     "release": "bumpp",
     "fixtures": "vite build --config vite.fixtures.config.ts && vite build --config vite.fixtures.config.ts --mode web",
     "elements": "node scripts/elements.ts && oxfmt src/known.ts",
-    "encodings": "node scripts/encodings.ts && oxfmt test/web/wpt/encodings.json && xcrun swift-format format --in-place Sources/SvelteNative/TextEncodingNames.swift",
+    "wpt": "node scripts/wpt.ts && oxfmt test/web/wpt.json",
+    "encodings": "node scripts/encodings.ts && oxfmt test/web/encodings.json && xcrun swift-format format --in-place Sources/SvelteNative/TextEncodingNames.swift",
     "template": "xcodegen generate --spec template/ios/project.yml",
     "docs": "node scripts/docs.ts && oxfmt docs/reference.md"
   },
