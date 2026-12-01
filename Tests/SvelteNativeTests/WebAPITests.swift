@@ -300,6 +300,8 @@ struct WebAPITests {
         #expect(evaluate(runtime, "matchMedia('(prefers-reduced-motion: reduce)').matches") == "true")
         #expect(evaluate(runtime, "navigator.languages.length > 0") == "true")
         #expect(evaluate(runtime, "navigator.userAgent")?.hasPrefix("sveltenative (") == true)
+        #expect(evaluate(runtime, "navigator.hardwareConcurrency") == String(ProcessInfo.processInfo.activeProcessorCount))
+        #expect(evaluate(runtime, "navigator.cookieEnabled") == "true")
         runtime.reload()
         #expect(evaluate(runtime, query) == "true")
     }

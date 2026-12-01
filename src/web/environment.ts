@@ -100,7 +100,7 @@ export type HostEnvironment = {
   custom: Partial<CustomEnvironment>;
 };
 
-export const environment: HostEnvironment = {
+export const environment: HostEnvironment & { processors: number } = {
   colorScheme: "light",
   systemColorScheme: "light",
   liquidGlass: false,
@@ -133,6 +133,7 @@ export const environment: HostEnvironment = {
   idiom: "phone",
   onLine: true,
   userAgent: "sveltenative",
+  processors: 1,
   custom: {},
 };
 
@@ -568,10 +569,10 @@ export function createNavigator(native?: NativeSharing): HostNavigator {
       return environment.userAgent;
     },
     get hardwareConcurrency(): number {
-      return 1;
+      return environment.processors;
     },
     get cookieEnabled(): boolean {
-      return false;
+      return true;
     },
   });
 }

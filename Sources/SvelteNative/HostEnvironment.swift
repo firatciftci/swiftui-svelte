@@ -43,6 +43,7 @@ enum HostEnvironment {
         return snapshot.dictionary.merging([
             "languages": .array(languages.map(JSONValue.string)),
             "onLine": true,
+            "processors": .number(Double(ProcessInfo.processInfo.activeProcessorCount)),
             "userAgent": .string(userAgent(platform: EnvironmentSnapshot.platformName, isPad: isPad, system: system)),
         ]) { _, host in host }
     }
