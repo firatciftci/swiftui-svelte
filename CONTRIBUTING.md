@@ -137,8 +137,9 @@ The npm package and the Swift package always ship together with the same version
 
 Maintainers release from `main`:
 
-1. Run `pnpm release` and choose the version. It updates `package.json`, commits, tags, and pushes.
-2. The tag starts the Release workflow, which builds the package and stages it on npm through trusted publishing, so no npm token is stored in the repository. It also writes the GitHub release notes from the commit history. The first release is the exception: the workflow publishes the notes in `.github/release-notes/<tag>.md`, so commit that file to `main` before you run `pnpm release`.
-3. Approve the staged version on npmjs.com to publish it.
+1. Run `pnpm release` and choose the version. It updates the version of every package and of the Swift package, then commits and pushes. It doesn't tag.
+2. When CI passes on that commit, start the Release workflow from the Actions tab, or run `gh workflow run release.yml`. The workflow refuses a version that's already tagged and a commit without a successful CI run. It then type checks, tests, builds, and stages each package on npm with provenance through trusted publishing, so no npm token is stored in the repository.
+3. Approve the staged packages on npmjs.com. The workflow waits up to an hour for npm to publish them. If you approve later, run the workflow again, and it skips the packages that are already published.
+4. The workflow checks each package's provenance, creates the tag, and writes the GitHub release notes from the commit history. The first release is the exception: the workflow publishes the notes in `.github/release-notes/<tag>.md`, so commit that file to `main` before you run `pnpm release`. The workflow checks for it before it stages anything.
 
-Swift Package Manager reads versions from the same tags, so the npm package and the Swift package always release together.
+Swift Package Manager reads versions from tags, and the tag exists only after npm has published every package, so the npm packages and the Swift package always release together.

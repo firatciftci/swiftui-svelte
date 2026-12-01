@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { elements, modifiers } from "@sveltenative/swiftui/known";
@@ -342,4 +342,33 @@ it("keeps the bridge protocol frozen at the version that 1.0 ships", () => {
     ]),
   );
   expect(spec).not.toContain("__nativeProtocols");
+});
+
+it("tags a release only after npm publishes every package of that version", async () => {
+  const { default: bump } = await import("../bump.config.ts");
+  const packages = readdirSync(path.resolve(import.meta.dirname, "../packages"))
+    .map((name) => `packages/${name}/package.json`)
+    .filter((file) =>
+      existsSync(path.resolve(import.meta.dirname, "..", file)),
+    );
+  expect(bump.tag).toBe(false);
+  expect(
+    new Set(bump.files?.filter((file) => file.startsWith("packages/"))),
+  ).toEqual(new Set(packages));
+  const workflow = readRepoFile(".github/workflows/release.yml");
+  expect(workflow).toContain("workflow_dispatch:");
+  expect(workflow).not.toMatch(/^\s+tags:/m);
+  const order = [
+    "Refuse a version that's already tagged",
+    "Require green CI for this commit",
+    "pnpm run check",
+    "pnpm test",
+    "pnpm run package",
+    "pnpm stage publish --access public --provenance",
+    "Wait for npm to publish every package",
+    "Check each package's provenance",
+    "Create the tag",
+  ].map((step) => workflow.indexOf(step));
+  expect(order).not.toContain(-1);
+  expect(order.toSorted((a, b) => a - b)).toEqual(order);
 });
