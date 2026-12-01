@@ -7171,7 +7171,33 @@ type AlignmentGuide = {
 An animation: a curve name, or an object that sets the curve and its timing. `true` uses the default curve, and `false` turns the animation off.
 
 ```ts
-type AnimationOptions = AnimationOptions;
+type AnimationOptions =
+  | boolean
+  | Curve
+  | {
+      /** The animation curve. */
+      type?: Curve;
+      /** The length of the animation in milliseconds. */
+      duration?: number;
+      /** The bounce of a spring curve, from -1 to 1. */
+      bounce?: number;
+      /** The stiffness of a spring, in SwiftUI's units, such as `170`. Give it with `damping` to set a spring by its physical properties instead of `duration` and `bounce`. */
+      stiffness?: number;
+      /** The damping of a spring, in SwiftUI's units, such as `15`. A higher value settles the spring sooner. Give it with `stiffness`. */
+      damping?: number;
+      /** The mass of a spring set with `stiffness` and `damping`. Defaults to 1. */
+      mass?: number;
+      /** The delay before the animation starts, in milliseconds. */
+      delay?: number;
+      /** The speed multiplier of the animation. */
+      speed?: number;
+      /** A number of times to repeat the animation, or `true` to repeat it forever. */
+      repeat?: boolean | number;
+      /** Whether the animation reverses on each repeat. */
+      autoreverses?: boolean;
+      /** The control points of a `timingCurve`, given as `[x1, y1, x2, y2]`, the same as a CSS `cubic-bezier`. Required with `type: "timingCurve"`. */
+      curve?: [number, number, number, number];
+    };
 ```
 
 ### `BarVisibility`
@@ -7699,7 +7725,13 @@ type Insets =
 A value that survives a trip through JSON: `null`, a boolean, a number, a string, or an array or object of these.
 
 ```ts
-type JSONValue = JSONValue;
+type JSONValue =
+  | null
+  | boolean
+  | number
+  | string
+  | Array<JSONValue>
+  | { [key: string]: JSONValue };
 ```
 
 ### `Keyframe`
@@ -8063,7 +8095,7 @@ type ScrollPhaseValue = {
 ### `ScrollRange`
 
 ```ts
-type ScrollRange = ScrollRange;
+type ScrollRange = [number, number] | [number, number, number];
 ```
 
 ### `SearchScope`
@@ -8149,7 +8181,15 @@ type SequenceEffects = {
 ### `ShaderArgument`
 
 ```ts
-type ShaderArgument = ShaderArgument;
+type ShaderArgument =
+  | number
+  | [number, number]
+  | [number, number, number]
+  | [number, number, number, number]
+  | "time"
+  | "bounds"
+  | { color: Color }
+  | { floats: Array<number> };
 ```
 
 ### `ShapeStyle`
@@ -8157,7 +8197,60 @@ type ShaderArgument = ShaderArgument;
 A fill or foreground style: a color, a hierarchical style, a material, a color's gradient, or a gradient object.
 
 ```ts
-type ShapeStyle = ShapeStyle;
+type ShapeStyle =
+  | Color
+  | `${Color}.gradient`
+  | "tertiary"
+  | "quaternary"
+  | "quinary"
+  | "ultraThinMaterial"
+  | "thinMaterial"
+  | "regularMaterial"
+  | "thickMaterial"
+  | "ultraThickMaterial"
+  | "bar"
+  | {
+      /** The stops of a linear gradient, from `start` to `end`. */
+      linear: Array<GradientStop>;
+      /** The point where the gradient starts, such as `topLeading`. */
+      start?: UnitPointName;
+      /** The point where the gradient ends, such as `bottomTrailing`. */
+      end?: UnitPointName;
+    }
+  | {
+      /** The stops of a radial gradient, which grows outward from `center`. */
+      radial: Array<GradientStop>;
+      /** The point the gradient is centered on, such as `center`. */
+      center?: UnitPointName;
+      /** The radius in points where the gradient starts. */
+      startRadius?: number;
+      /** The radius in points where the gradient ends. Required, because SwiftUI's radial gradients don't scale to the frame. */
+      endRadius: number;
+    }
+  | {
+      /** The stops of an angular gradient, which sweeps around `center`. */
+      angular: Array<GradientStop>;
+      /** The point the gradient sweeps around, such as `center`. */
+      center?: UnitPointName;
+      /** The angle in degrees where the sweep starts. */
+      startAngle?: number;
+      /** The angle in degrees where the sweep ends. */
+      endAngle?: number;
+    }
+  | {
+      /** The colors of a mesh gradient's points, row by row from the top-leading corner. SwiftUI blends the colors between neighboring points across the shape. */
+      mesh: Array<Color>;
+      /** The number of points in each row. At least 2. */
+      width: number;
+      /** The number of rows. Defaults to the number of colors divided by `width`. */
+      height?: number;
+      /** The position of each point as `[x, y]`, where `[0, 0]` is the top-leading corner and `[1, 1]` is the bottom-trailing corner, row by row. Defaults to an even grid. Move the inner points to bend the colors. */
+      points?: Array<[number, number]>;
+      /** The color outside the mesh. Moved edge points leave gaps, and this color shows through them. Defaults to `clear`. */
+      background?: Color;
+      /** Whether colors blend between the points with cubic interpolation, which hides the seams between the grid's cells. Defaults to `true`. With `false`, they blend linearly. */
+      smooth?: boolean;
+    };
 ```
 
 ### `Size`

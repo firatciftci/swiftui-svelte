@@ -27,6 +27,8 @@ SvelteView(source: .bundle(bundleURL), modules: [weather])
 
 In JavaScript, each function becomes an async function:
 
+<!-- fragment -->
+
 ```ts
 import { isNativeError, nativeModule } from "@sveltenative/swiftui/native";
 

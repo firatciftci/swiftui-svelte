@@ -60,6 +60,8 @@ export default {
 
 To compile TypeScript that Svelte can't strip on its own, such as an `enum`, or to run PostCSS on `<style>` blocks, put `vitePreprocess()` or `svelte-preprocess` before `svelteNativePreprocess()`:
 
+<!-- fragment -->
+
 ```js
 preprocess: [vitePreprocess({ script: true }), svelteNativePreprocess()],
 ```

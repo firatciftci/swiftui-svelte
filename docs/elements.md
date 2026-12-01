@@ -458,7 +458,7 @@ Svelte's `transition:`, `in:`, and `out:` directives work with `fade`, `fly`, `s
   <txt transition={["scale", "opacity"]} animation="bouncy">Saved!</txt>
 {/if}
 
-{#if open}
+{#if expanded}
   <vstack
     in={{ move: "top" }}
     out="opacity"
@@ -491,10 +491,10 @@ Shared-element transitions take two steps. Put `namespace` on a container, such 
 A pushed `screen`, a `sheet`, or a `fullscreencover` can zoom out of the element that opened it, the way Photos opens a photo. Mark the source with `matchedtransitionsource` and an ID, and set `navigationtransition={{ zoom: id }}` on the screen with the same ID. When the screen goes away, it zooms back into the source, and the swipe back follows the user's finger. The zoom rounds its corners to the source's `radius`. You don't need a `namespace`, and each source on screen needs its own ID. On iOS 18 and later only; other platforms use the standard transition.
 
 ```svelte
-<navstack onpop={() => (open = null)}>
+<navstack onpop={() => (selected = null)}>
   <screen title="Trips">
     {#each trips as trip (trip.id)}
-      <btn onclick={() => (open = trip)}>
+      <btn onclick={() => (selected = trip)}>
         <imageview
           name={trip.photo}
           radius={16}
@@ -503,8 +503,9 @@ A pushed `screen`, a `sheet`, or a `fullscreencover` can zoom out of the element
       </btn>
     {/each}
   </screen>
-  {#if open}
-    <screen title={open.name} navigationtransition={{ zoom: open.id }}>…</screen
+  {#if selected}
+    <screen title={selected.name} navigationtransition={{ zoom: selected.id }}
+      >…</screen
     >
   {/if}
 </navstack>

@@ -25,6 +25,7 @@
       "@sveltenative/swiftui/present": ["./src/present/index.ts"],
       "@sveltenative/swiftui/sonner": ["./src/sonner/index.ts"],
       "@sveltenative/swiftui/mode-watcher": ["./src/mode-watcher/index.ts"],
+      "@sveltenative/swiftui/tailwind": ["./src/tailwind/vite.ts"],
       "@sveltenative/swiftui/*": ["./src/*.ts"]
     }
   },

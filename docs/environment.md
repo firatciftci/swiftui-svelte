@@ -148,6 +148,8 @@ JavaScript starts with the device's language settings, so locale-aware code work
 
 [Paraglide](https://paraglidejs.com/) works with its usual Vite plugin. Pick the device's language with the `preferredLanguage` strategy:
 
+<!-- fragment -->
+
 ```ts
 // vite.config.ts
 paraglideVitePlugin({

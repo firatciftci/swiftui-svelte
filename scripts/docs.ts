@@ -73,6 +73,14 @@ function checkListed(
   );
 }
 
+function hasIndexedAccess(node: ts.Node): boolean {
+  return (
+    ts.isIndexedAccessTypeNode(node) ||
+    (ts.forEachChild(node, (child) => hasIndexedAccess(child) || undefined) ??
+      false)
+  );
+}
+
 class Reader {
   private readonly aliases = new Map<string, ts.TypeAliasDeclaration>();
   private readonly checker: ts.TypeChecker;
@@ -93,7 +101,7 @@ class Reader {
   }
 
   private body(name: string, alias: ts.TypeAliasDeclaration): string {
-    if (!alias.type.getText(this.file).includes("["))
+    if (!hasIndexedAccess(alias.type))
       return alias.getText(this.file).replace(/^export /, "");
     const type = this.checker.getTypeFromTypeNode(alias.type);
     const text = this.checker.typeToString(

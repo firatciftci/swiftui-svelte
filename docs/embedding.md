@@ -3,6 +3,11 @@
 `mountApp` can register several components by name, so one bundle can provide any number of screens:
 
 ```ts
+import { mountApp } from "@sveltenative/swiftui";
+import App from "./App.svelte";
+import Badge from "./Badge.svelte";
+import Profile from "./Profile.svelte";
+
 mountApp({ App, Profile, Badge });
 ```
 
