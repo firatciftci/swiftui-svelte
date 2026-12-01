@@ -35,8 +35,13 @@ final class Node: Identifiable {
         }
     }
     private(set) var ownAttributes: [String: JSONValue] = [:] {
-        didSet { invalidate() }
+        didSet {
+            invalidate()
+            let removed = ownAttributes["removed"]?.isTrue == true
+            if removed != isRemoved { isRemoved = removed }
+        }
     }
+    private(set) var isRemoved = false
     var children: Array<Node> = [] {
         didSet {
             var attached: ModifierSet = []
@@ -252,7 +257,7 @@ final class Node: Identifiable {
         return children.filter { child in
             switch child.kind {
             case .element:
-                !Self.attachments.contains(child.name) && !slots.contains(child.name) && child.attributes["removed"]?.isTrue != true
+                !Self.attachments.contains(child.name) && !slots.contains(child.name) && !child.isRemoved
             case .text: !child.isBlank
             case .fragment: false
             }

@@ -1,4 +1,5 @@
 import SwiftUI
+import Synchronization
 import Testing
 
 @testable import SvelteNative
@@ -36,5 +37,27 @@ final class RemovedTests {
         #expect(try firstGreenRow(["hidden": .bool(true)]) == 36)
         #expect(try firstGreenRow(["removed": .bool(true)]) == 18)
         #expect(try firstGreenRow(["removed": .bool(false)]) == 36)
+    }
+
+    @Test func rendersAgainOnlyWhenAChildIsRemovedOrShown() {
+        let row = element("hstack", ["rowbackground": .string("red")])
+        let rows = element("sectionview", [:], [row, element("hstack")])
+        func changes(_ change: () -> Void) -> Bool {
+            let changed = Mutex(false)
+            withObservationTracking {
+                _ = rows.renderedChildren
+            } onChange: {
+                changed.withLock { $0 = true }
+            }
+            change()
+            return changed.withLock { $0 }
+        }
+        #expect(!changes { row.setOwnAttribute("rowbackground", .string("green")) })
+        #expect(!changes { row.feedback = Node.Feedback(state: ["pressed": .bool(true)]) })
+        #expect(changes { row.setOwnAttribute("removed", .bool(true)) })
+        #expect(rows.renderedChildren.count == 1)
+        #expect(!changes { row.setOwnAttribute("removed", .bool(true)) })
+        #expect(changes { row.setOwnAttribute("removed", nil) })
+        #expect(rows.renderedChildren.count == 2)
     }
 }
