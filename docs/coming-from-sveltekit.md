@@ -1,0 +1,41 @@
+# Coming from SvelteKit
+
+A Svelte Native app is a Svelte 5 app, and its routing works like SvelteKit's, but it runs on the device. Components, runes, snippets, `load` functions, and `$app/navigation` work as you know them. What changes is the markup, which draws native views instead of HTML, the styling, and the server, which the app doesn't have.
+
+## What carries over
+
+- **Svelte.** Components, runes, snippets, `{#each}` and `{#await}`, and transitions, which play as native animations. [Svelte features](svelte-features.md) lists the few features that need the DOM.
+- **Routes.** `src/routes` with `+page.svelte`, `+layout.svelte`, `+error.svelte`, and `load` functions in `+page.ts` and `+layout.ts`, plus params, matchers, and `hooks.client.ts`. Each page is a screen on a native navigation stack, so the back button, swipe to go back, and deep links work without any code. See [Routing](routing.md).
+- **`$app` modules.** `$app/navigation`, `$app/state`, `$app/paths`, `$app/environment`, and `$app/forms` resolve to Svelte Native's versions. There are no `$env` modules. Vite's `import.meta.env` works as in any Vite build.
+- **Web APIs.** `fetch`, `WebSocket`, `localStorage`, IndexedDB, and `crypto` work. See [Web APIs](web-apis.md).
+- **Packages.** TanStack Query, tRPC, oRPC, and Better Auth run with the setup in [Libraries](libraries.md), and [Svelte packages](ecosystem.md) lists which packages from svelte.dev run.
+
+## Markup
+
+The app draws SwiftUI views, so there's no `<div>`, `<button>`, or `<input>`. Use these elements instead:
+
+| On the web                          | In Svelte Native                                          |
+| ----------------------------------- | --------------------------------------------------------- |
+| `<div>` for layout                  | `<vstack>`, `<hstack>`, or `<zstack>`                     |
+| `<p>`, `<h1>`, `<span>`, `<strong>` | The same tags, which draw text, or `<txt>`                |
+| `<button onclick>`                  | `<btn onclick>`                                           |
+| `<a href="/todos/2">`               | `<Link href="/todos/2">` from `@sveltenative/swiftui/kit` |
+| `<input>`                           | `<textfield>`, `<securefield>`, `<toggle>`, or `<slider>` |
+| `<textarea>`                        | `<texteditor>`                                            |
+| `<select>` and `<option>`           | `<picker>` and `<choice>`                                 |
+| `<form>`                            | `<formview>`, a settings-style form                       |
+| A long `<ul>`                       | `<list>`                                                  |
+| `<img src>`                         | `<img src>`, which loads the image like an `asyncimage`   |
+| `{@html}`                           | `<txt markdown>`                                          |
+
+`bind:value`, `bind:checked`, and `bind:focused` work on the native controls. The [element reference](reference.md) lists every element, including the HTML and SVG tags that Svelte Native draws.
+
+## Styling
+
+There's no CSS engine. A `<style>` block and the `style` attribute have no effect, and development builds warn about them. Style an element with modifier attributes, such as `padding`, `background`, and `radius`, or with [Tailwind](tailwind.md) classes. The Vite plugin turns classes into the same attributes at build time, and `dark:` and the width variants follow the device.
+
+## No server
+
+Everything runs on the device. There are no `+page.server.ts` or `+server.ts` files, server hooks, form actions, or remote functions, and the build stops with an error if `src/routes` has a server file. Call your own API with `fetch` from a `load` function. To build a native app beside a SvelteKit app, `npx sv add @sveltenative/sv` adds one in a `native` folder, and the two apps share `src/lib`. See [Getting started](getting-started.md#add-an-app-beside-a-svelte-or-sveltekit-app).
+
+[Differences from SvelteKit](routing.md#differences-from-sveltekit) lists the rest, such as layouts that remount on each screen and a separate stack for each tab.

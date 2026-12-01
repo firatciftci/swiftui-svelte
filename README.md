@@ -116,6 +116,8 @@ To add Svelte Native to an app you already have, follow [Getting started](docs/g
 
 - [Getting started](docs/getting-started.md): create an app from the template, or add Svelte Native to an app you already have.
 - [Coming from SwiftUI](docs/coming-from-swiftui.md): a screen written both ways, SwiftUI views, modifiers, and property wrappers with their Svelte Native equivalents, and what works differently, such as modifier order.
+- [Coming from SvelteKit](docs/coming-from-sveltekit.md): what carries over from SvelteKit, the native elements that replace HTML, styling without CSS, and apps without a server.
+- [Coming from React Native and Expo](docs/coming-from-react-native.md): components, hooks, Expo Router, and Expo modules with their Svelte Native equivalents, and layout without flexbox.
 - [Element reference](docs/reference.md): every element and modifier, with the type of each attribute and an example.
 - [Elements](docs/elements.md): how the elements behave, from rich text, colors, and shapes to bindings, refs and focus, transitions, presentations, and accessibility.
 - [Navigation](docs/navigation.md): navigation stacks and search.
