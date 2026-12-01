@@ -16,3 +16,16 @@ overrides:
 
 allowBuilds:
   esbuild: true
+  svelte-preprocess: false
+
+permissions:
+  '@sveltejs/vite-devtools-svelte':
+    skills: false
+  '@tanstack/svelte-table':
+    skills: false
+  '@trpc/client':
+    skills: false
+  '@trpc/server':
+    skills: false
+  ai:
+    skills: false
