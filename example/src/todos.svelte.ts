@@ -3,12 +3,15 @@ export type Todo = { id: number; title: string; done: boolean };
 const storageKey = "todos";
 
 function isTodo(value: unknown): value is Todo {
-  if (typeof value !== "object" || value == null) return false;
-  const todo = value as Record<string, unknown>;
   return (
-    typeof todo.id === "number" &&
-    typeof todo.title === "string" &&
-    typeof todo.done === "boolean"
+    typeof value === "object" &&
+    value != null &&
+    "id" in value &&
+    typeof value.id === "number" &&
+    "title" in value &&
+    typeof value.title === "string" &&
+    "done" in value &&
+    typeof value.done === "boolean"
   );
 }
 
