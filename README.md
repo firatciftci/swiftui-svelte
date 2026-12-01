@@ -115,6 +115,7 @@ To add Svelte Native to an app you already have, follow [Getting started](docs/g
 ## Documentation
 
 - [Getting started](docs/getting-started.md): create an app from the template, or add Svelte Native to an app you already have.
+- [Coming from SwiftUI](docs/coming-from-swiftui.md): a screen written both ways, SwiftUI views, modifiers, and property wrappers with their Svelte Native equivalents, and what works differently, such as modifier order.
 - [Element reference](docs/reference.md): every element and modifier, with the type of each attribute and an example.
 - [Elements](docs/elements.md): how the elements behave, from rich text, colors, and shapes to bindings, refs and focus, transitions, presentations, and accessibility.
 - [Navigation](docs/navigation.md): navigation stacks and search.

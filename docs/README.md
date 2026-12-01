@@ -1,6 +1,7 @@
 # Svelte Native documentation
 
 - [Getting started](getting-started.md): create an app from the template, or add Svelte Native to an app you already have.
+- [Coming from SwiftUI](coming-from-swiftui.md): a screen written both ways, SwiftUI views, modifiers, and property wrappers with their Svelte Native equivalents, and what works differently, such as modifier order.
 - [Element reference](reference.md): every element and modifier, with the type of each attribute and an example.
 - [Elements](elements.md): how the elements behave, from rich text, colors, and shapes to bindable components, refs and focus, transitions, presentations, and accessibility.
 - [Svelte features](svelte-features.md): which Svelte features work, how transitions and `animate:flip` become native animations, and what to use instead of the features that need the DOM.

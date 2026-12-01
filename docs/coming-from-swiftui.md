@@ -1,0 +1,114 @@
+# Coming from SwiftUI
+
+Svelte Native draws real SwiftUI views, so most of what you know carries over. You write the views as Svelte markup: each SwiftUI view is a lowercase element, each modifier is an attribute on it, and your state lives in Svelte runes instead of property wrappers.
+
+## A screen in both
+
+This SwiftUI screen lists to-dos, has an Add button in the toolbar, and opens a sheet:
+
+```swift
+struct TodosView: View {
+    @State private var todos = [Todo(id: 1, title: "Buy milk", done: false)]
+    @State private var isAdding = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach($todos) { $todo in
+                    Toggle(todo.title, isOn: $todo.done)
+                }
+            }
+            .navigationTitle("To-dos")
+            .toolbar {
+                Button { isAdding = true } label: { Label("Add", systemImage: "plus") }
+            }
+            .sheet(isPresented: $isAdding) { AddTodoView() }
+        }
+    }
+}
+```
+
+The same screen in Svelte Native:
+
+```svelte
+<script lang="ts">
+  import AddTodo from "./AddTodo.svelte";
+
+  let todos = $state([{ id: 1, title: "Buy milk", done: false }]);
+  let adding = $state(false);
+</script>
+
+<navstack>
+  <screen title="To-dos">
+    <list>
+      {#each todos as todo (todo.id)}
+        <toggle bind:checked={todo.done}>{todo.title}</toggle>
+      {/each}
+    </list>
+    <toolbar>
+      <btn onclick={() => (adding = true)}>
+        <labelview title="Add" symbol="plus" />
+      </btn>
+    </toolbar>
+    {#if adding}
+      <sheet onpresentedchange={() => (adding = false)}>
+        <AddTodo />
+      </sheet>
+    {/if}
+  </screen>
+</navstack>
+```
+
+Modifiers that attach something to a view, such as `.toolbar` and `.sheet`, become child elements of the view they attach to. A sheet is presented for as long as it's rendered, so you show it with `{#if}`, and `onpresentedchange` tells you when the user swipes it away.
+
+## Views and modifiers
+
+| SwiftUI                                                         | Svelte Native                                           |
+| --------------------------------------------------------------- | ------------------------------------------------------- |
+| `VStack(alignment: .leading, spacing: 8)`                       | `<vstack alignment="leading" spacing={8}>`              |
+| `HStack`, `ZStack`, `Spacer()`                                  | `<hstack>`, `<zstack>`, `<spacer />`                    |
+| `Text("Hi").font(.headline)`                                    | `<txt font="headline">Hi</txt>`                         |
+| `.font(.system(size: 17, weight: .semibold, design: .rounded))` | `size={17} weight="semibold" design="rounded"`          |
+| `.foregroundStyle(.secondary)`                                  | `color="secondary"`                                     |
+| `.padding()`, `.padding(.horizontal, 20)`                       | `padding`, `padding={{ horizontal: 20 }}`               |
+| `.frame(width: 120, height: 44)`                                | `width={120} height={44}`                               |
+| `.frame(maxWidth: .infinity)`                                   | `maxwidth="infinity"`                                   |
+| `.background(.yellow).clipShape(.rect(cornerRadius: 8))`        | `background="yellow" radius={8}`                        |
+| `Image(systemName: "star")`                                     | `<sfsymbol name="star" />`                              |
+| `Label("Inbox", systemImage: "tray")`                           | `<labelview title="Inbox" symbol="tray" />`             |
+| `Button("Save") { save() }`                                     | `<btn onclick={save}>Save</btn>`                        |
+| `TextField("Name", text: $name)`                                | `<textfield placeholder="Name" bind:value={name} />`    |
+| `Toggle("Wi-Fi", isOn: $isOn)`                                  | `<toggle bind:checked={isOn}>Wi-Fi</toggle>`            |
+| `List`, `ScrollView`, `Form`, `Section`                         | `<list>`, `<scrollview>`, `<formview>`, `<sectionview>` |
+| `NavigationStack` and `.navigationTitle("Inbox")`               | `<navstack>` and `<screen title="Inbox">`               |
+| `NavigationLink(value: id)`                                     | `<navlink value={id}>`                                  |
+| `.onTapGesture`, `.onAppear`, `.task`                           | `ontap`, `onappear`, `ontask`                           |
+| `GeometryReader`, `.onGeometryChange`                           | `onresize`, which receives `{ width, height }`          |
+| `withAnimation(.spring) { expanded = true }`                    | `withAnimation(() => (expanded = true), "spring")`      |
+
+The [element reference](reference.md) lists every element with the SwiftUI view it draws, and [Elements](elements.md) covers the modifiers in depth.
+
+## State and data
+
+| SwiftUI                        | Svelte                                              |
+| ------------------------------ | --------------------------------------------------- |
+| `@State`                       | `$state`                                            |
+| A computed property            | `$derived`                                          |
+| `@Binding`                     | A `$bindable` prop, passed with `bind:`             |
+| An `@Observable` class         | `$state` in a `.svelte.ts` module                   |
+| `.onChange(of:)`               | `$effect`                                           |
+| `ForEach(items) { item in … }` | `{#each items as item (item.id)}`                   |
+| `if` and `else` in `body`      | `{#if}` and `{:else}`                               |
+| A custom `View`                | A `.svelte` component                               |
+| `@Environment(\.colorScheme)`  | `env.colorScheme`, from `@sveltenative/swiftui/env` |
+| `@FocusState`                  | `bind:focused`                                      |
+| `@AppStorage`                  | `localStorage`, which is saved in `UserDefaults`    |
+
+## What's different
+
+- **Modifier order is fixed.** In SwiftUI, each modifier wraps the view, so the order you write them in changes the result. In Svelte Native, attributes apply in the same order no matter how you write them: the frame from `width` and `height`, then `padding` and `border`, then `background` and the `radius` clip, then effects such as shadows, transforms, and `opacity` last. So `<txt padding background="yellow" radius={8}>` is `.padding().background(.yellow).clipShape(...)`, and `width={160} padding={16}` is 192 points wide, as `.frame(width: 160).padding(16)` would be. For a different order, wrap the element in another one, such as a `group` or a `vstack`, and put the outer modifiers on the wrapper. To draw a view behind or in front of an element, use a `<background>` or `<overlay>` child.
+- **Controls are controlled.** A control shows the value from your state. When the user changes it, the element reports the change through `oninput` or `onchange`, and `bind:` updates your state for you. If your state ends up different from what the user entered, the control changes back to match. See [Forms](forms.md).
+- **No styles.** There's no CSS engine, so a `<style>` block and the `style` attribute have no effect. Use modifier attributes, or [Tailwind](tailwind.md) classes, which compile to the same attributes at build time.
+- **Layout without `GeometryReader`.** Read an element's size with `onresize`, size it relative to its container with `containerrelativeframe`, and see [Layouts](layouts.md) for the rest.
+- **Your code runs in JavaScript.** Your Svelte code runs in JavaScriptCore on a thread of its own, not on the main actor. Svelte collects the changes from each handler and sends them to SwiftUI together, and SwiftUI then updates only the views that read the elements that changed.
+- **You can still write native code.** When an app needs a SwiftUI view or an Apple API that Svelte Native doesn't cover, write it in Swift and call it from Svelte. See [Native modules](native-modules.md) and [Embedding](embedding.md).
