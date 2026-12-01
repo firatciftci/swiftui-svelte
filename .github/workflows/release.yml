@@ -22,6 +22,8 @@ jobs:
       actions: read
       contents: write
       id-token: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -166,3 +168,53 @@ jobs:
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  verify:
+    name: Run an app made from the release
+    needs: release
+    runs-on: xcode-27
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .node-version
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: Create an app from the published packages
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          npx --yes "@sveltenative/cli@$VERSION" create hello-app
+          cd hello-app
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Check that the app resolves the Swift package at the same version
+        working-directory: hello-app/ios
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          xcodebuild -resolvePackageDependencies -project HelloApp.xcodeproj -scheme HelloApp
+          resolved="$(jq -r '.pins[] | select(.identity == "sveltenative") | .state.version' HelloApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved)"
+          if [ "$resolved" != "$VERSION" ]; then
+            echo "::error::The app resolved the Swift package at $resolved, but npm has $VERSION."
+            exit 1
+          fi
+
+      - name: Build, install, and launch the app with sveltenative ios
+        working-directory: hello-app
+        run: npm run ios
+
+      - name: Check the app with sveltenative doctor
+        working-directory: hello-app
+        run: npx sveltenative doctor

@@ -371,4 +371,14 @@ it("tags a release only after npm publishes every package of that version", asyn
   ].map((step) => workflow.indexOf(step));
   expect(order).not.toContain(-1);
   expect(order.toSorted((a, b) => a - b)).toEqual(order);
+  const verify = workflow.slice(workflow.indexOf("\n  verify:\n"));
+  for (const step of [
+    "needs: release",
+    'npx --yes "@sveltenative/cli@$VERSION" create hello-app',
+    "-resolvePackageDependencies",
+    "Package.resolved",
+    "npm run ios",
+    "npx sveltenative doctor",
+  ])
+    expect(verify).toContain(step);
 });
