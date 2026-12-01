@@ -16,4 +16,14 @@ extension SvelteHostUITests {
         XCTAssertLessThan(abs(pixel[1] - pixel[2]), 12, "The grayscale tile is still red: \(pixel).")
         XCTAssertTrue(app.staticTexts["Frosted with backdrop-blur-md"].exists)
     }
+
+    func testCountsAButtonsPaddingAsPartOfTheButton() {
+        app.terminate()
+        app.launchArguments = ["-catalog", "tailwind-native"]
+        app.launch()
+        let star = app.buttons["favorite"]
+        waitFor(star)
+        XCTAssertGreaterThanOrEqual(star.frame.width, 32, "The p-2 padding isn't part of the button: \(star.frame).")
+        XCTAssertGreaterThanOrEqual(star.frame.height, 32, "The p-2 padding isn't part of the button: \(star.frame).")
+    }
 }

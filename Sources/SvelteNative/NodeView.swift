@@ -47,15 +47,23 @@ enum NodeShape {
 
     private static func modified(_ element: any View, _ node: Node, _ placement: CSSPlacement?, _ flow: Axis?) -> any View {
         let modifiers = node.modifiers.subtracting(.traits)
-        return hosted(behaved(shaped(element, node, modifiers, placement, flow), node, modifiers), node, modifiers)
+        let shapedElement =
+            ButtonElement.shapesLabel(node)
+            ? stretched(ButtonElement(node: node, labelFlow: flow), placement)
+            : shaped(element, node, modifiers, placement, flow)
+        return hosted(behaved(shapedElement, node, modifiers), node, modifiers)
     }
 
-    private static func shaped(
+    private static func stretched(_ element: any View, _ placement: CSSPlacement?) -> any View {
+        guard let placement, case let .stretch(axis) = placement else { return element }
+        return element.applying(StretchFrame(axis: axis))
+    }
+
+    static func shaped(
         _ element: any View, _ node: Node, _ modifiers: ModifierSet, _ placement: CSSPlacement?, _ flow: Axis?
     ) -> any View {
         let attributes = node.attributes
-        var view = element
-        if let placement, case let .stretch(axis) = placement { view = view.applying(StretchFrame(axis: axis)) }
+        var view = stretched(element, placement)
         if modifiers.contains(.safeArea) { view = view.applying(SafeAreaInsets(node: node)) }
         if modifiers.contains(.framing) {
             let sized = FlexItem.resolved(attributes, along: flow)

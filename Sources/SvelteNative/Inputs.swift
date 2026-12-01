@@ -123,7 +123,12 @@ enum Inputs {
 
 struct ButtonElement: View {
     let node: Node
+    var labelFlow: Axis?
     @Environment(SvelteRuntime.self) private var runtime
+
+    static func shapesLabel(_ node: Node) -> Bool {
+        node.name == "btn" && (node.hasButtonFeedback || [nil, "borderless", "plain"].contains(node.attributes["variant"]?.string))
+    }
 
     var body: some View {
         let attributes = node.attributes
@@ -131,7 +136,7 @@ struct ButtonElement: View {
             Button(role: Inputs.role(attributes["role"]?.string)) {
                 runtime.dispatch(node.id, "click")
             } label: {
-                Children(node: node)
+                label
             },
             pressed: ButtonFeedback(attributes["pressed"]),
             hovered: ButtonFeedback(attributes["hovered"])
@@ -139,6 +144,15 @@ struct ButtonElement: View {
         .ifLet(Inputs.borderShape(attributes["bordershape"])) { $0.buttonBorderShape($1) }
         .buttonRepeatBehavior(attributes["repeat"]?.isTrue == true ? .enabled : .automatic)
         .ifLet(Keys.shortcut(attributes["shortcut"])) { $0.keyboardShortcut($1) }
+    }
+
+    @ViewBuilder private var label: some View {
+        if Self.shapesLabel(node) {
+            AnyView(NodeShape.shaped(Children(node: node), node, node.modifiers.subtracting(.traits), nil, labelFlow))
+                .ifLet(node.attributes["contentshape"] == nil ? Rectangle() : nil) { $0.contentShape($1) }
+        } else {
+            Children(node: node)
+        }
     }
 
     @ViewBuilder private func styled(_ button: some View, pressed: ButtonFeedback?, hovered: ButtonFeedback?) -> some View {
