@@ -164,7 +164,7 @@ struct WebAPITests {
             (async () => {
               const readers = [];
               for (let index = 0; index < 80; index++) {
-                const response = await fetch("http://127.0.0.1:\(port)/download?n=\(8 << 20)&i=" + index);
+                const response = await fetch("http://127.0.0.1:\(port)/download?n=\(1 << 30)&i=" + index);
                 readers.push(response.body.getReader());
               }
               await new Promise((resolve) => setTimeout(resolve, 200));
