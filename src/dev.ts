@@ -132,10 +132,10 @@ export function attributeProblems(
     ];
   if (
     markupElements[element] != null &&
-    (name.startsWith("data-") ||
-      name.startsWith("aria-") ||
-      name === "role" ||
-      name === "xmlns")
+    (name === "role" ||
+      name === "xmlns" ||
+      name.startsWith("data-") ||
+      name.startsWith("aria-"))
   )
     return [];
   const own = elements[element] ?? markupElements[element];

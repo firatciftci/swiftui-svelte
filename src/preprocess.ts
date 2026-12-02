@@ -2,16 +2,24 @@ import type { AST, PreprocessorGroup } from "svelte/compiler";
 import MagicString from "magic-string";
 import { parse } from "svelte/compiler";
 import { isMarkup, isNative, warnOnce } from "./dev.ts";
-import { bindings, elements, modifiers, sharedBindings } from "./known.ts";
+import {
+  bindings,
+  elements,
+  modifiers,
+  sharedBindings,
+  typedBindings,
+} from "./known.ts";
 
 type Span = { start: number; end: number };
 type Expression = Span & { type: string; expressions?: Array<Span> };
+type Part = Span & { type: string; data?: string };
 type Directive = Span & {
   type: string;
   name: string;
   expression: Expression | null;
   intro?: boolean;
   outro?: boolean;
+  value?: true | Part | Array<Part>;
 };
 type Element = Span & {
   type: string;
@@ -46,7 +54,7 @@ const triggers = [
 ];
 
 const unsupported: Readonly<Record<string, string>> = {
-  HtmlTag: "{@html} needs the DOM. To show formatted text, use <txt markdown>.",
+  HtmlTag: "{@html} needs the DOM. To show formatted text, use <p markdown>.",
   SvelteDocument:
     "<svelte:document> needs the DOM. For app lifecycle events, such as the app going to the background, use onActive, onInactive, and onBackground from @sveltenative/swiftui/app.",
   SvelteBody:
@@ -180,7 +188,9 @@ function rewriteBinding(
         },
       }
     : {
-        ...bindings[element.name],
+        ...(typedBindings[element.name]?.[
+          staticValue(element, "type") ?? "text"
+        ] ?? bindings[element.name]),
         ...(elements[element.name] != null && sharedBindings),
       };
   const events = table[directive.name];
@@ -264,6 +274,18 @@ function removeHead(
     `svelte:head ${filename}`,
     `${filename}:${position(content, head.start)}: <svelte:head> renders nothing in a native app. To set a screen's title, use <sn-screen title> or useScreen() from @sveltenative/swiftui/kit.`,
   );
+}
+
+function staticValue(element: Element, name: string): string | undefined {
+  for (const attribute of element.attributes) {
+    if (attribute.type !== "Attribute" || attribute.name !== name) continue;
+    if (attribute.value === true) return "";
+    if (!Array.isArray(attribute.value) || attribute.value.length !== 1)
+      return undefined;
+    const [part] = attribute.value;
+    return part?.type === "Text" ? part.data : undefined;
+  }
+  return undefined;
 }
 
 function hasAttribute(element: Element, name: string): boolean {
