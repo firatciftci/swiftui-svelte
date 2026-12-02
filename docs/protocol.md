@@ -691,6 +691,12 @@ In development builds, every element also has a `data-loc` attribute that holds 
 - `__nativeUTF8Encode(text)` returns the UTF-8 bytes of `text` as a `Uint8Array`, with each lone surrogate encoded as U+FFFD.
 - `__nativeAtob(data)` and `__nativeBtoa(data)` implement `atob` and `btoa`, following the HTML standard's forgiving-base64 rules. Each returns `null` where the standard throws, and the bundle throws an `InvalidCharacterError`.
 
+### 8.10 URL hosts
+
+`URL` lowercases a domain that is all ASCII in the bundle and passes any other domain to `__nativeDomainToASCII(domain)`. The host runs [UTS #46](https://www.unicode.org/reports/tr46/) ToASCII on it with nontransitional processing and the options that the URL Standard's domain to ASCII sets, with CheckBidi and CheckJoiners on and CheckHyphens, UseSTD3ASCIIRules, VerifyDnsLength, and IgnoreInvalidPunycode off. The host returns the ASCII domain, or `null` when ToASCII fails, which makes the bundle treat the URL as invalid. Without this call, no URL with a domain that isn't ASCII parses.
+
+The Apple host keeps the cost out of the bundle and startup by shipping [tr46](https://github.com/jsdom/tr46) as a compressed resource and running it in a separate JavaScriptCore context the first time an app calls `__nativeDomainToASCII`. A host on another platform can use that platform's UTS #46 implementation, such as `android.icu.text.IDNA`.
+
 ## 9. Element vocabulary
 
 ### 9.1 Where the vocabulary is defined

@@ -123,4 +123,18 @@ struct WebHostTests {
         #expect(first != second)
         #expect(try SecureRandom.bytes(0).isEmpty)
     }
+
+    @Test func loadsTheIDNATablesOnlyForAHostThatNeedsThem() throws {
+        let idna = IDNA()
+        #expect(idna.loads.load(ordering: .relaxed) == 0)
+        #expect(idna.toASCII("B\u{FC}cher.example") == "xn--bcher-kva.example")
+        #expect(idna.toASCII("a\u{200D}b.example") == nil)
+        #expect(idna.loads.load(ordering: .relaxed) == 1)
+        let runtime = try webRuntime()
+        let hosts = value(
+            runtime,
+            #"["https://Example.COM/", "https://faß.ExAmPlE/", "https://a\u{200D}b.example/"].map((url) => URL.canParse(url) ? new URL(url).host : "-").join()"#
+        )
+        #expect(hosts == "example.com,xn--fa-hia.example,-")
+    }
 }

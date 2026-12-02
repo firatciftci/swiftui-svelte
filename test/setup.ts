@@ -1,5 +1,7 @@
+import { domainToASCII } from "node:url";
 import { useNativeEncoding } from "@sveltenative/swiftui/web/encoding";
 import { createStorage } from "@sveltenative/swiftui/web/storage";
+import { useNativeDomainToASCII } from "@sveltenative/swiftui/web/url";
 import { installBridge } from "./bridge.ts";
 
 installBridge();
@@ -30,3 +32,5 @@ useNativeEncoding({
   atob: (data) => orNull(() => atob(data)),
   btoa: (data) => orNull(() => btoa(data)),
 });
+
+useNativeDomainToASCII((domain) => domainToASCII(domain));

@@ -62,7 +62,7 @@ import {
   WritableStreamDefaultController,
   WritableStreamDefaultWriter,
 } from "./streams.ts";
-import { URLSearchParamsShim, URLShim } from "./url.ts";
+import { URLSearchParamsShim, URLShim, useNativeDomainToASCII } from "./url.ts";
 import {
   CloseEventShim,
   createWebSocket,
@@ -119,6 +119,8 @@ export function installWebAPIs(): void {
   define("TextDecoder", () => TextDecoderShim);
   define("atob", () => atobShim);
   define("btoa", () => btoaShim);
+  if (typeof __nativeDomainToASCII === "function")
+    useNativeDomainToASCII(__nativeDomainToASCII);
   define("URL", () => URLShim);
   define("URLSearchParams", () => URLSearchParamsShim);
   define("Blob", () => BlobShim);

@@ -13,7 +13,7 @@ let package = Package(
     targets: [
         .target(
             name: "SvelteNative",
-            resources: [.copy("PrivacyInfo.xcprivacy"), .copy("TextEncodings.bin")],
+            resources: [.copy("PrivacyInfo.xcprivacy"), .copy("TextEncodings.bin"), .copy("IDNA.bin")],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
         .target(

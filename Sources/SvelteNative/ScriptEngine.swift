@@ -415,6 +415,7 @@ actor ScriptEngine {
         for (name, value) in globals { context.globalObject.setValue(value, forProperty: name) }
         crypto.install(into: context)
         TextCodec.install(into: context)
+        IDNA.install(into: context)
     }
 
     private func schedule(_ callback: JSValue, after delay: JSValue, repeats: Bool) -> Int {
