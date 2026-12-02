@@ -45,6 +45,7 @@ export const sections: Array<{
   {
     title: "Stacks and grids",
     elements: [
+      "div",
       "vstack",
       "hstack",
       "zstack",
@@ -435,7 +436,7 @@ export const modifierGroups: Array<{
   {
     name: "tailwind",
     title: "Tailwind CSS",
-    modifiers: ["class", "margin", "container", "boxsizing", "layout"],
+    modifiers: ["class", "margin", "container", "boxsizing"],
   },
   {
     name: "tailwind-native",

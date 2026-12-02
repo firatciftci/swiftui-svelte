@@ -922,7 +922,8 @@ function reportClass(element: ElementNode, resolution: Resolution): void {
 function reportResolution(element: ElementNode, resolution: Resolution): void {
   reportClass(element, resolution);
   for (const key of Object.keys(resolution.attrs))
-    checkAttribute(element.name, key, locationOf(element));
+    if (key !== "boxstyle")
+      checkAttribute(element.name, key, locationOf(element));
 }
 
 function declare(element: ElementNode, names: Iterable<string>): void {

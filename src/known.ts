@@ -89,7 +89,6 @@ export const modifiers: ReadonlySet<string> = new Set([
   "keys",
   "labelshidden",
   "lang",
-  "layout",
   "layoutpriority",
   "lighten",
   "linebox",
@@ -332,7 +331,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   vstack: ["alignment", "spacing"],
   hstack: ["alignment", "spacing"],
   flowstack: ["alignment", "linespacing", "spacing"],
-  anylayout: ["alignment", "linespacing", "spacing"],
+  anylayout: ["alignment", "layout", "linespacing", "spacing"],
   arrangementview: ["axes", "variant"],
   primary: ["onarrangementchange", "overlayedge", "ratio", "splitsize"],
   secondary: ["onarrangementchange", "overlayedge", "ratio", "splitsize"],
@@ -1119,6 +1118,7 @@ export const elementValues: Readonly<
   },
   flowstack: { alignment: ["center", "leading", "trailing"] },
   anylayout: {
+    layout: ["vstack", "hstack", "zstack", "flowstack"],
     alignment: [
       "center",
       "top",

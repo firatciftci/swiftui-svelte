@@ -7,10 +7,13 @@ import type { State } from "../src/tailwind/runtime.ts";
 import { buildClassTable } from "../src/tailwind/build.ts";
 import { resolveClasses } from "../src/tailwind/runtime.ts";
 
-function withoutLayout(attrs: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== "layout"));
+function withoutLayout(
+  attrs: Record<string, unknown>,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(attrs).filter(([key]) => key !== "boxstyle"),
+  );
 }
-
 
 const base: State = {
   dark: false,
@@ -285,9 +288,7 @@ describe("tailwind utilities from the QA probes", async () => {
     const state = { ...base, ...row.state };
     expect(
       withoutLayout(resolveClasses(table, row.tag, row.classes, state).attrs),
-    ).toEqual(
-      row.attrs,
-    );
+    ).toEqual(row.attrs);
     expect(warnedClasses(warnings, row)).toEqual(row.warns ?? []);
   });
 });

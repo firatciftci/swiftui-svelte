@@ -2,9 +2,9 @@ import type {
   ElementModifiers,
   NativeElements,
 } from "@sveltenative/swiftui/elements";
+import type { LayoutStyle } from "./layout-encoding.ts";
 import type { Attributes, Expression } from "./runtime.ts";
 import type { Lookup, Rgba } from "./values.ts";
-import type { LayoutStyle } from "./layout-encoding.ts";
 import { encodeLayout } from "./layout-encoding.ts";
 import { layoutStyle } from "./layout.ts";
 import { SYSTEM_COLORS } from "./system-colors.ts";
@@ -293,8 +293,7 @@ function addDeclaration(
       const shared = patches.find((patch) => patch.only == null);
       if (segments != null && shared != null)
         shared.attrs = { ...shared.attrs, $layout: segments };
-      else if (segments != null)
-        patches.push({ attrs: { $layout: segments } });
+      else if (segments != null) patches.push({ attrs: { $layout: segments } });
       mapping.patches.push(...patches);
       return;
     }

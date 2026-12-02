@@ -32,11 +32,37 @@ enum BoxStyle {
 
     static func of(_ node: Node) -> Array<Double> {
         guard node.kind == .element else { return [] }
-        return inline.contains(node.name) ? fitContent + declared(node) : declared(node)
+        let style = declared(node) + attributed(node.attributes)
+        return inline.contains(node.name) ? fitContent + style : style
+    }
+
+    static func attributed(_ attributes: [String: JSONValue]) -> Array<Double> {
+        var style: Array<Double> = []
+        switch attributes["boxsizing"]?.string {
+        case "border-box": style += [3, 0]
+        case "content-box": style += [3, 1]
+        default: break
+        }
+        for (name, tag) in [("width", 19.0), ("height", 20), ("minwidth", 21), ("minheight", 22), ("maxwidth", 23), ("maxheight", 24)] {
+            switch attributes[name] {
+            case let .number(points): style += [tag, 1, points]
+            case .string("infinity") where tag < 21: style += [tag, 2, 1]
+            default: break
+            }
+        }
+        guard let margin = Edges(attributes["margin"]) else { return style }
+        for (edge, tag) in [(margin.top, 25.0), (margin.leading, 26), (margin.bottom, 27), (margin.trailing, 28)] {
+            switch edge {
+            case let .number(points): style += [tag, 1, points]
+            case .string("auto"): style += [tag, 0, 0]
+            default: break
+            }
+        }
+        return style
     }
 
     static func declared(_ node: Node) -> Array<Double> {
-        guard case let .array(values) = node.attributes["layout"] else { return [] }
+        guard case let .array(values) = node.attributes["boxstyle"] else { return [] }
         return values.compactMap(\.number)
     }
 }
@@ -213,7 +239,7 @@ nonisolated private struct Probing {
 
     static let probe: SNProbe = { context, tag, width, height, wantsBaseline in
         guard let context else { return SNSize(width: 0, height: 0, baseline: .nan) }
-        let subviews = context.assumingMemoryBound(to: Probing.self).pointee.subviews
+        let subviews = context.assumingMemoryBound(to: Self.self).pointee.subviews
         return MainActor.assumeIsolated {
             let subview = subviews[Int(tag)]
             let proposal = ProposedViewSize(width: dimension(width), height: dimension(height))
@@ -250,7 +276,8 @@ struct BoxFill: Layout {
         let proposal = ProposedViewSize(bounds.size)
         let width = alignment == .leading ? bounds.width : content.sizeThatFits(proposal).width
         let factor: CGFloat = alignment == .center ? 0.5 : alignment == .trailing ? 1 : 0
-        content.place(at: CGPoint(x: bounds.minX + (bounds.width - width) * factor, y: bounds.minY), anchor: .topLeading, proposal: proposal)
+        content.place(
+            at: CGPoint(x: bounds.minX + (bounds.width - width) * factor, y: bounds.minY), anchor: .topLeading, proposal: proposal)
     }
 }
 
@@ -262,7 +289,7 @@ struct MinContent: Layout {
         return CGSize(width: width, height: content.sizeThatFits(ProposedViewSize(width: width, height: proposal.height)).height)
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache _: inout Void) {
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout Void) {
         for subview in subviews {
             subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
         }

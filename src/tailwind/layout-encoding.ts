@@ -142,7 +142,10 @@ function isExpression(value: unknown): value is Expression {
   );
 }
 
-function length(value: unknown, units: Readonly<Record<string, number>>): Encoded {
+function length(
+  value: unknown,
+  units: Readonly<Record<string, number>>,
+): Encoded {
   if (isExpression(value)) return [1, value];
   if (typeof value !== "string") return [0, 0];
   if (value.endsWith("%")) return [2, Number(value.slice(0, -1)) / 100];
@@ -158,7 +161,8 @@ function length(value: unknown, units: Readonly<Record<string, number>>): Encode
 }
 
 function track(value: unknown): Encoded {
-  const [min, max] = Array.isArray(value) ? value : ["auto", "auto"];
+  const pair: Array<unknown> = Array.isArray(value) ? value : [];
+  const [min = "auto", max = "auto"] = pair;
   return [...length(min, TRACK_UNITS), ...length(max, TRACK_UNITS)];
 }
 
@@ -225,7 +229,8 @@ export function encodeLayout(style: LayoutStyle): Record<string, Encoded> {
   const segments: Record<string, Encoded> = {};
   for (const [name, value] of Object.entries(style)) {
     const entry = TAG_OF.get(name);
-    if (entry != null) segments[name] = [entry.tag, ...encoded(entry.kind, name, value)];
+    if (entry != null)
+      segments[name] = [entry.tag, ...encoded(entry.kind, name, value)];
   }
   return segments;
 }

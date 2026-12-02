@@ -6,10 +6,13 @@ import type { ClassTable, State } from "../src/tailwind/runtime.ts";
 import { buildClassTable } from "../src/tailwind/build.ts";
 import { resolveClasses } from "../src/tailwind/runtime.ts";
 
-function withoutLayout(attrs: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== "layout"));
+function withoutLayout(
+  attrs: Record<string, unknown>,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(attrs).filter(([key]) => key !== "boxstyle"),
+  );
 }
-
 
 const light: State = {
   dark: false,

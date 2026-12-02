@@ -1457,6 +1457,19 @@
           ]
         },
         {
+          "name": "layout",
+          "description": {
+            "kind": "markdown",
+            "value": "The layout to use: `vstack`, `hstack`, `zstack`, or `flowstack`. Defaults to `vstack`."
+          },
+          "values": [
+            { "name": "vstack" },
+            { "name": "hstack" },
+            { "name": "zstack" },
+            { "name": "flowstack" }
+          ]
+        },
+        {
           "name": "linespacing",
           "description": {
             "kind": "markdown",
@@ -1631,7 +1644,7 @@
       "name": "div",
       "description": {
         "kind": "markdown",
-        "value": "A CSS box. It lays out its children with block, flexbox, or grid layout from its classes and `style`, as a browser does."
+        "value": "A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does."
       },
       "attributes": []
     },
@@ -6084,13 +6097,6 @@
       "description": {
         "kind": "markdown",
         "value": "The locale of the element and everything inside it, such as `ar` or `en-US`. SwiftUI uses it to format dates and numbers, and text inside the element is shaped for that language, so that Turkish `f` and dotted `i` stay apart. Without `lang`, text is shaped for the app's preferred localization, as SwiftUI shapes a string literal. An empty `lang=\"\"` shapes text without a language, as SwiftUI shapes `Text(verbatim:)` and text from a `String` variable, so the font can join `f` and `i` into a ligature."
-      }
-    },
-    {
-      "name": "layout",
-      "description": {
-        "kind": "markdown",
-        "value": "The element's CSS layout style in the engine's encoding. Classes and `style` set it, so leave it out."
       }
     },
     {

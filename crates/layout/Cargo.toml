@@ -10,7 +10,12 @@ publish = false
 crate-type = ["staticlib"]
 
 [dependencies]
-taffy = { version = "=0.16.1", default-features = false, features = ["alloc", "flexbox", "grid", "block_layout"] }
+taffy = { version = "=0.16.1", default-features = false, features = [
+  "alloc",
+  "flexbox",
+  "grid",
+  "block_layout",
+] }
 
 [profile.release]
 opt-level = "s"

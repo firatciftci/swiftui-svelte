@@ -24,10 +24,23 @@ function files(entry: string): Array<string> {
 
 export function layoutSourceHash(): string {
   const hash = createHash("sha256");
-  const names = SOURCES.flatMap(files).toSorted((a, b) => a.localeCompare(b));
+  const names = SOURCES.flatMap((entry) => files(entry)).toSorted((a, b) =>
+    a.localeCompare(b),
+  );
   for (const name of names) {
     hash.update(name);
     hash.update(readFileSync(path.join(LAYOUT_CRATE, name)));
   }
   return hash.digest("hex");
+}
+
+if (import.meta.main) {
+  const built = readFileSync(
+    path.join(LAYOUT_CRATE, "framework.sha256"),
+    "utf8",
+  ).trim();
+  if (built !== layoutSourceHash())
+    throw new Error(
+      "The layout engine's sources changed since Frameworks/SvelteNativeLayout.xcframework was built. Run `pnpm run layout` and commit the framework.",
+    );
 }

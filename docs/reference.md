@@ -9,7 +9,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Navigation](#navigation): [`navstack`](#navstack), [`navlink`](#navlink), [`screen`](#screen), [`navsplitview`](#navsplitview), [`tabview`](#tabview), [`tab`](#tab), [`tabsection`](#tabsection), [`bottomaccessory`](#bottomaccessory), [`sidebarbottombar`](#sidebarbottombar)
 - [Toolbars and search](#toolbars-and-search): [`toolbar`](#toolbar), [`toolbarspacer`](#toolbarspacer), [`searchable`](#searchable)
 - [Presentations](#presentations): [`sheet`](#sheet), [`dismissalconfirmation`](#dismissalconfirmation), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`a11yrepresentation`](#a11yrepresentation), [`preview`](#preview), [`dragpreview`](#dragpreview), [`sceneaccessory`](#sceneaccessory)
-- [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout), [`arrangementview`](#arrangementview), [`primary`](#primary), [`secondary`](#secondary)
+- [Stacks and grids](#stacks-and-grids): [`div`](#div), [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout), [`arrangementview`](#arrangementview), [`primary`](#primary), [`secondary`](#secondary)
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
 - [Lists and forms](#lists-and-forms): [`list`](#list), [`tableview`](#tableview), [`tablecolumn`](#tablecolumn), [`tablerow`](#tablerow), [`editbutton`](#editbutton), [`sectionview`](#sectionview), [`swipeactions`](#swipeactions), [`sectionactions`](#sectionactions), [`formview`](#formview), [`labeledcontent`](#labeledcontent), [`disclosuregroup`](#disclosuregroup), [`groupbox`](#groupbox), [`controlgroup`](#controlgroup)
 - [Text and images](#text-and-images): [`txt`](#txt), [`datetext`](#datetext), [`timelineview`](#timelineview), [`sfsymbol`](#sfsymbol), [`labelview`](#labelview), [`icon`](#icon), [`imageview`](#imageview), [`asyncimage`](#asyncimage), [`webpage`](#webpage), [`placeholder`](#placeholder), [`failure`](#failure), [`contentunavailableview`](#contentunavailableview)
@@ -1184,16 +1184,39 @@ This element doesn't take modifiers.
 
 ## Stacks and grids
 
+### `div`
+
+A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does.
+
+This element has no attributes of its own.
+
+```svelte
+<div class="flex flex-col gap-3">
+  <div class="flex items-center gap-2">
+    <div class="size-8 shrink-0 rounded-full bg-blue-500"></div>
+    <txt class="grow font-semibold">Ada Lovelace</txt>
+    <txt class="text-gray-500">1815</txt>
+  </div>
+  <div class="grid grid-cols-3 gap-2">
+    <div class="col-span-full rounded-md bg-gray-200 p-2">
+      <txt>Analyst</txt>
+    </div>
+    <div class="rounded-md bg-gray-200 p-2"><txt>Poet</txt></div>
+    <div class="col-span-2 rounded-md bg-gray-200 p-2">
+      <txt>Mathematician</txt>
+    </div>
+  </div>
+</div>
+```
+
 ### `vstack`
 
 A `VStack`: lays out its children in a vertical column.
 
-| Attribute   | Type                         | Description                                                                                                                                 |
-| ----------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `css`       | `boolean`                    | Marks a stack as a CSS grid or flex container, so its children stretch across it as they do in CSS. The grid and flex classes set this.     |
-| `direction` | `"horizontal" \| "vertical"` | The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this. |
-| `spacing`   | `number`                     | The space between children, in points. Leave it out for SwiftUI's default spacing.                                                          |
-| `alignment` | `HorizontalAlignment`        | The horizontal alignment of the children, such as `leading`, `center`, or `trailing`.                                                       |
+| Attribute   | Type                  | Description                                                                           |
+| ----------- | --------------------- | ------------------------------------------------------------------------------------- |
+| `spacing`   | `number`              | The space between children, in points. Leave it out for SwiftUI's default spacing.    |
+| `alignment` | `HorizontalAlignment` | The horizontal alignment of the children, such as `leading`, `center`, or `trailing`. |
 
 ```svelte
 <vstack alignment="leading" spacing={4}>
@@ -1206,12 +1229,10 @@ A `VStack`: lays out its children in a vertical column.
 
 An `HStack`: lays out its children in a horizontal row.
 
-| Attribute   | Type                         | Description                                                                                                                                 |
-| ----------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `css`       | `boolean`                    | Marks a stack as a CSS grid or flex container, so its children stretch across it as they do in CSS. The grid and flex classes set this.     |
-| `direction` | `"horizontal" \| "vertical"` | The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this. |
-| `spacing`   | `number`                     | The space between children, in points. Leave it out for SwiftUI's default spacing.                                                          |
-| `alignment` | `VerticalAlignment`          | The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`.                              |
+| Attribute   | Type                | Description                                                                                                    |
+| ----------- | ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `spacing`   | `number`            | The space between children, in points. Leave it out for SwiftUI's default spacing.                             |
+| `alignment` | `VerticalAlignment` | The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`. |
 
 ```svelte
 <hstack alignment="firstTextBaseline" spacing={8}>
@@ -1846,13 +1867,11 @@ A `ScrollView`: scrolls its children, vertically by default.
 
 A `LazyVStack`: a vertical stack that creates its children as they scroll into view.
 
-| Attribute   | Type                         | Description                                                                                                                                 |
-| ----------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `css`       | `boolean`                    | Marks a stack as a CSS grid or flex container, so its children stretch across it as they do in CSS. The grid and flex classes set this.     |
-| `direction` | `"horizontal" \| "vertical"` | The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this. |
-| `spacing`   | `number`                     | The space between children, in points. Leave it out for SwiftUI's default spacing.                                                          |
-| `alignment` | `HorizontalAlignment`        | The horizontal alignment of the children, such as `leading`, `center`, or `trailing`.                                                       |
-| `pinned`    | `Pinned`                     | Keeps the headers, the footers, or both on screen while their rows scroll: `headers`, `footers`, or `both`.                                 |
+| Attribute   | Type                  | Description                                                                                                 |
+| ----------- | --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `spacing`   | `number`              | The space between children, in points. Leave it out for SwiftUI's default spacing.                          |
+| `alignment` | `HorizontalAlignment` | The horizontal alignment of the children, such as `leading`, `center`, or `trailing`.                       |
+| `pinned`    | `Pinned`              | Keeps the headers, the footers, or both on screen while their rows scroll: `headers`, `footers`, or `both`. |
 
 ```svelte
 <script lang="ts">
@@ -1886,13 +1905,11 @@ A `LazyVStack`: a vertical stack that creates its children as they scroll into v
 
 A `LazyHStack`: a horizontal stack that creates its children as they scroll into view.
 
-| Attribute   | Type                         | Description                                                                                                                                 |
-| ----------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `css`       | `boolean`                    | Marks a stack as a CSS grid or flex container, so its children stretch across it as they do in CSS. The grid and flex classes set this.     |
-| `direction` | `"horizontal" \| "vertical"` | The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this. |
-| `spacing`   | `number`                     | The space between children, in points. Leave it out for SwiftUI's default spacing.                                                          |
-| `alignment` | `VerticalAlignment`          | The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`.                              |
-| `pinned`    | `Pinned`                     | Keeps the headers, the footers, or both on screen while their items scroll: `headers`, `footers`, or `both`.                                |
+| Attribute   | Type                | Description                                                                                                    |
+| ----------- | ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `spacing`   | `number`            | The space between children, in points. Leave it out for SwiftUI's default spacing.                             |
+| `alignment` | `VerticalAlignment` | The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`. |
+| `pinned`    | `Pinned`            | Keeps the headers, the footers, or both on screen while their items scroll: `headers`, `footers`, or `both`.   |
 
 ```svelte
 <script lang="ts">
@@ -7062,13 +7079,12 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ### Tailwind CSS
 
-| Attribute   | Type                                        | Description                                                                                                                                                                                                                                                                                                                                                              |
-| ----------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `class`     | `string`                                    | Tailwind CSS utility classes, such as `p-4 bg-white dark:bg-neutral-800`, that set this element's attributes. They're resolved at build time, and explicit attributes on the element take precedence. Utilities without a native equivalent produce a build warning. See [Tailwind CSS](tailwind.md).                                                                    |
-| `margin`    | `Margin`                                    | The space outside the element, in points. A number sets every edge, and an object such as `{ horizontal: 16, top: 4 }` sets each edge separately. An edge can also be `"auto"`, which shares the free space and centers the element along that axis, so `margin="auto"` centers it on both axes. Margin sits outside the background, border, and shadow, unlike padding. |
-| `container` | `string`                                    | Makes the element a query container for                                                                                                                                                                                                                                                                                                                                  |
-| `boxsizing` | `"content-box" \| "border-box"`             | How a width or height is measured. `border-box` counts the padding and border inside the size, as CSS does, and `content-box` adds them outside it. The sizing classes set `border-box`, and the default is `content-box`.                                                                                                                                               |
-| `selfalign` | `"start" \| "center" \| "end" \| "stretch"` | How this element aligns across its stack: start, center, end, or stretch. The self-* and justify-self-* classes set this.                                                                                                                                                                                                                                                |
+| Attribute   | Type                            | Description                                                                                                                                                                                                                                                                                                                                                              |
+| ----------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `class`     | `string`                        | Tailwind CSS utility classes, such as `p-4 bg-white dark:bg-neutral-800`, that set this element's attributes. They're resolved at build time, and explicit attributes on the element take precedence. Utilities without a native equivalent produce a build warning. See [Tailwind CSS](tailwind.md).                                                                    |
+| `margin`    | `Margin`                        | The space outside the element, in points. A number sets every edge, and an object such as `{ horizontal: 16, top: 4 }` sets each edge separately. An edge can also be `"auto"`, which shares the free space and centers the element along that axis, so `margin="auto"` centers it on both axes. Margin sits outside the background, border, and shadow, unlike padding. |
+| `container` | `string`                        | Makes the element a query container for                                                                                                                                                                                                                                                                                                                                  |
+| `boxsizing` | `"content-box" \| "border-box"` | How a width or height is measured. `border-box` counts the padding and border inside the size, as CSS does, and `content-box` adds them outside it. The sizing classes set `border-box`, and the default is `content-box`.                                                                                                                                               |
 
 ```svelte
 <hstack class="items-center gap-2">
@@ -7096,9 +7112,7 @@ Every element takes these attributes, except the few whose entries say they don'
   </btn>
 </hstack>
 <vstack
-  class="mt-2 gap-2 rounded-lg border-t border-neutral-300 pt-2 dark:border-neutral-700"
-  css
-  direction="vertical"
+  class="mt-2 flex flex-col gap-2 rounded-lg border-t border-neutral-300 pt-2 dark:border-neutral-700"
   container=""
 >
   <txt
@@ -7115,7 +7129,7 @@ Every element takes these attributes, except the few whose entries say they don'
   >
     Centered with margin, and balanced across its lines
   </txt>
-  <txt selfalign="end" class="text-sm text-neutral-600 dark:text-neutral-300">
+  <txt class="self-end text-sm text-neutral-600 dark:text-neutral-300">
     Aligned to the end of the stack
   </txt>
   <txt class="text-sm text-neutral-600 dark:text-neutral-300">

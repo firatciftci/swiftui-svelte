@@ -513,7 +513,7 @@ const composed: Readonly<Record<string, string>> = {
   $stop: "background",
   $direction: "background",
   $backdrop: "background",
-  $layout: "layout",
+  $layout: "boxstyle",
 };
 
 const UNSET_WHEN_FALSE = new Set(["hidden", "removed"]);
@@ -609,14 +609,16 @@ function compose(output: Attributes): Attributes {
     if (gradient != null) result.background = gradient;
   }
   if (typeof $backdrop === "string") result.background = $backdrop;
-  if (isPlain($layout)) result.layout = layoutOf($layout);
+  if (isPlain($layout)) result.boxstyle = layoutOf($layout);
   return result;
 }
 
 function layoutOf(segments: Attributes): Array<unknown> {
   const sorted = Object.values(segments)
     .filter((segment) => Array.isArray(segment))
-    .toSorted((a: Array<number>, b: Array<number>) => (a[0] ?? 0) - (b[0] ?? 0));
+    .toSorted(
+      (a: Array<number>, b: Array<number>) => (a[0] ?? 0) - (b[0] ?? 0),
+    );
   return sorted.flat();
 }
 
