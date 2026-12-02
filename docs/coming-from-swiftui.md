@@ -83,7 +83,7 @@ Modifiers that attach something to a view, such as `.toolbar` and `.sheet`, beco
 | `Toggle("Wi-Fi", isOn: $isOn)`                                  | `<label><input type="checkbox" bind:checked={isOn} />Wi-Fi</label>` |
 | `List`, `ScrollView`, `Form`, `Section`                         | `<sn-list>`, `<scrollview>`, `<form>`, `<sn-section>`               |
 | `NavigationStack` and `.navigationTitle("Inbox")`               | `<sn-stack>` and `<sn-screen title="Inbox">`                        |
-| `NavigationLink(value: id)`                                     | `<navlink value={id}>`                                              |
+| `NavigationLink(value: id)`                                     | `<sn-link value={id}>`                                              |
 | `.onTapGesture`, `.onAppear`, `.task`                           | `ontap`, `onappear`, `ontask`                                       |
 | `GeometryReader`, `.onGeometryChange`                           | `onresize`, which receives `{ width, height }`                      |
 | `withAnimation(.spring) { expanded = true }`                    | `withAnimation(() => (expanded = true), "spring")`                  |
