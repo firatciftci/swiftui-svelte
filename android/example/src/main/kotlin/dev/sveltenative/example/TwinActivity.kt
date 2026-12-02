@@ -68,6 +68,8 @@ private fun TwinScreen() {
                 rows = rows.map { it.copy(done = !it.done) }
                 status = "toggle"
             }) { Text("Toggle") }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = {
                 rows = rows.reversed()
                 status = "reverse"

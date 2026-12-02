@@ -1,6 +1,7 @@
 package dev.sveltenative.example
 
 import android.util.Log
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -55,7 +56,7 @@ class BenchmarkTest {
                 rule.waitForIdle()
                 val mainBefore = mainInstructions()
                 val before = read()
-                rule.onNodeWithText(name.replaceFirstChar { it.uppercase() }).performClick()
+                rule.onNodeWithText(name.replaceFirstChar { it.uppercase() }).assertIsDisplayed().performClick()
                 awaitText("$name, ${if (name == "clear") 0 else ROWS} rows")
                 rule.waitForIdle()
                 val after = read()

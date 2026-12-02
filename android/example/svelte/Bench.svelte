@@ -42,6 +42,8 @@
           rows.map((row) => ({ ...row, isDone: !row.isDone })),
         )}>Toggle</btn
     >
+  </hstack>
+  <hstack class="gap-2">
     <btn
       variant="bordered"
       onclick={() => run("reverse", () => [...rows].reverse())}>Reverse</btn
