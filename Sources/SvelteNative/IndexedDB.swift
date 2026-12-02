@@ -12,12 +12,19 @@ nonisolated final class IndexedDBStore {
     }
 
     deinit {
+        close()
+    }
+
+    func close() {
         for statement in statements.values { sqlite3_finalize(statement) }
+        statements = [:]
         sqlite3_close_v2(database)
+        database = nil
     }
 
     static func url(for name: String, group: String? = nil) -> URL {
-        let file = name.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-_."))) ?? name
+        let file =
+            name.addingPercentEncoding(withAllowedCharacters: CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789-_.")) ?? name
         return AppGroup.library(group).appending(path: "SvelteNative/IndexedDB", directoryHint: .isDirectory)
             .appending(path: "\(file).sqlite")
     }
@@ -25,7 +32,7 @@ nonisolated final class IndexedDBStore {
     static func remove(_ name: String, group: String? = nil) {
         let url = url(for: name, group: group)
         for suffix in ["", "-wal", "-shm"] {
-            try? FileManager.default.removeItem(at: URL(filePath: url.path() + suffix))
+            try? FileManager.default.removeItem(at: URL(filePath: url.path(percentEncoded: false) + suffix))
         }
     }
 

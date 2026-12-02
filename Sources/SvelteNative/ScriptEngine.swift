@@ -81,8 +81,8 @@ actor ScriptEngine {
     let network: NetworkClient
     let crypto: WebCrypto
     nonisolated let fetchFlow = FetchFlow()
-    private let storage: LocalStorage
-    private let indexedDB: IndexedDBStore
+    let storage: LocalStorage
+    let indexedDB: IndexedDBStore
     private nonisolated let diagnostics: Diagnostics
     private nonisolated let isReportingException = Atomic(false)
 
@@ -98,9 +98,11 @@ actor ScriptEngine {
         self.crypto = crypto
         network.engine = self
         crypto.engine = self
+        Self.live.withLock { $0[ObjectIdentifier(self)] = LiveEngine(engine: self, name: storage.name, group: storage.group) }
     }
 
     deinit {
+        Self.live.withLock { _ = $0.removeValue(forKey: ObjectIdentifier(self)) }
         thread.stop()
     }
 
@@ -396,11 +398,7 @@ actor ScriptEngine {
                 context.exception = JSValue(newErrorFromMessage: "The argument must be a TypedArray.", in: context)
                 return
             }
-            let status =
-                bytes.withBytes { buffer -> OSStatus in
-                    guard let base = buffer.baseAddress else { return errSecSuccess }
-                    return SecRandomCopyBytes(kSecRandomDefault, buffer.count, base)
-                } ?? errSecSuccess
+            let status = bytes.withBytes(SecureRandom.fill) ?? errSecSuccess
             if status != errSecSuccess {
                 context.exception = JSValue(newErrorFromMessage: "The platform's random source failed (\(status)).", in: context)
             }

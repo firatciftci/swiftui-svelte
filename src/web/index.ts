@@ -42,9 +42,9 @@ import {
   ResponseShim,
 } from "./fetch.ts";
 import { FileReaderShim, ProgressEventShim } from "./filereader.ts";
-import { createIndexedDB } from "./indexeddb.ts";
+import { closeDatabases, createIndexedDB } from "./indexeddb.ts";
 import { createPerformance } from "./performance.ts";
-import { createStorage } from "./storage.ts";
+import { createStorage, forgetItems } from "./storage.ts";
 import {
   ByteLengthQueuingStrategy,
   CountQueuingStrategy,
@@ -198,8 +198,10 @@ export function installWebAPIs(): void {
     });
     globalThis.__svelteNativeFile = nativeFile;
   }
+  const stored: { local?: Storage; databases?: unknown } = {};
   if (typeof __nativeIndexedDB === "function") {
     const globals = createIndexedDB(__nativeIndexedDB);
+    stored.databases = globals.indexedDB;
     for (const [name, value] of Object.entries(globals))
       define(name, () => value);
   }
@@ -212,7 +214,7 @@ export function installWebAPIs(): void {
           if (typeof value === "string") entries.push([key, value]);
       }
       let isSaving = false;
-      return createStorage(entries, (items) => {
+      stored.local = createStorage(entries, (items) => {
         if (isSaving) return;
         isSaving = true;
         queueMicrotask(() => {
@@ -224,8 +226,13 @@ export function installWebAPIs(): void {
           }
         });
       });
+      return stored.local;
     });
   }
+  globalThis.__svelteStorageCleared = () => {
+    if (stored.local != null) forgetItems(stored.local);
+    if (stored.databases != null) closeDatabases(stored.databases);
+  };
 
   if (!("addEventListener" in globalThis)) {
     const target = globalThis;

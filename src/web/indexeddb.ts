@@ -136,6 +136,10 @@ class Backend {
     this.native = native;
   }
 
+  forget(): void {
+    this.isReady = false;
+  }
+
   run(sql: string, parameters: Array<SQLValue> = []): Array<Array<SQLValue>> {
     if (!this.isReady) {
       this.isReady = true;
@@ -1695,6 +1699,16 @@ class Connection {
     this.settle();
   }
 
+  forceClose(): void {
+    if (this.isClosed) return;
+    this.closePending = true;
+    for (const transaction of this.transactions)
+      transaction.abort(fail("AbortError", "The storage was cleared."));
+    this.isClosed = true;
+    this.factory.closed(this);
+    later(() => this.shim.dispatchEvent(new EventShim("close")));
+  }
+
   settle(): void {
     if (!this.closePending || this.isClosed || this.transactions.size > 0)
       return;
@@ -1984,6 +1998,12 @@ class Factory {
     this.queues.set(name, next);
   }
 
+  closeAll(): void {
+    for (const connections of this.open.values())
+      for (const connection of connections) connection.forceClose();
+    this.backend.forget();
+  }
+
   closed(state: Connection): void {
     this.open.get(state.name)?.delete(state);
     this.waiters = this.waiters.filter((waiter) => {
@@ -2153,6 +2173,11 @@ class IDBFactoryShim {
   get [Symbol.toStringTag](): string {
     return "IDBFactory";
   }
+}
+
+export function closeDatabases(indexedDB: unknown): void {
+  if (typeof indexedDB === "object" && indexedDB != null)
+    factories.get(indexedDB)?.closeAll();
 }
 
 export function createIndexedDB(

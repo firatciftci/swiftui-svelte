@@ -652,6 +652,8 @@ The bundle limits each storage to 5 MB, counted as the length of every key and v
 
 `sessionStorage` is in memory only, and it starts empty at each engine start.
 
+When the host deletes a storage, for example after the user signs out, it must first call `__svelteStorageCleared()` in every running engine that uses that storage. The bundle then empties `localStorage` in memory without saving and closes every open IndexedDB connection, each of which fires `close` and aborts its transactions with an `AbortError`. After the call returns, the host closes its own handle to the IndexedDB file and deletes the stored entries, with the engine still running and later writes going to a new, empty storage.
+
 A value that is not valid JSON, or that is not a JSON object of strings, is treated as empty.
 
 App state restoration uses `localStorage`. Each restorable value is stored under the key prefix `sveltenative.restorable.`, as JSON. A host gets no separate restoration call.
