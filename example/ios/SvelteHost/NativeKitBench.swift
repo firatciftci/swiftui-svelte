@@ -31,6 +31,7 @@ final class KitBenchController: UIViewController {
     private var order: Array<Int> = []
     private var titles: Array<UILabel> = []
     private var nextID = 1
+    private var pass = "cold"
     private var maxGap = 0.0
     private var lastTick: CFTimeInterval = 0
     private let status = UILabel()
@@ -133,38 +134,44 @@ final class KitBenchController: UIViewController {
     private func run() async {
         try? await Task.sleep(for: .seconds(1))
         await measure("idle") {}
-        await measure("create") { order = makeRows(1000) }
-        await measureRows("update-all") {
-            for id in order { rows[id]?.label += "!" }
-            return order
-        }
-        await measureRows("update-one") {
-            let id = order[order.count / 2]
-            rows[id]?.label = "Changed"
-            return [id]
-        }
-        await measureRows("toggle-all") {
-            for id in order { rows[id]?.done.toggle() }
-            return order
-        }
-        await measure("reverse") { order.reverse() }
-        await measure("append-one") { order += makeRows(1) }
-        await measure("clear") {
-            order = []
-            rows = [:]
+        for pass in ["cold", "warm"] {
+            self.pass = pass
+            await measure("create") { order = makeRows(1000) }
+            await measureRows("update-all") {
+                for id in order { rows[id]?.label += "!" }
+                return order
+            }
+            await measureRows("update-one") {
+                let id = order[order.count / 2]
+                rows[id]?.label = "Changed"
+                return [id]
+            }
+            await measureRows("toggle-all") {
+                for id in order { rows[id]?.done.toggle() }
+                return order
+            }
+            await measure("reverse") { order.reverse() }
+            await measure("append-one") { order += makeRows(1) }
+            await measure("clear") {
+                order = []
+                rows = [:]
+            }
         }
         list.isHidden = true
         page.isHidden = false
         try? await Task.sleep(for: .milliseconds(500))
-        await measure("page-create") {
-            for index in 0..<300 { entries.addArrangedSubview(entry(index)) }
-        }
-        await measure("page-update") {
-            for title in titles { title.text = (title.text ?? "") + "!" }
-        }
-        await measure("page-clear") {
-            for child in entries.arrangedSubviews.dropFirst() { child.removeFromSuperview() }
-            titles = []
+        for pass in ["cold", "warm"] {
+            self.pass = pass
+            await measure("page-create") {
+                for index in 0..<300 { entries.addArrangedSubview(entry(index)) }
+            }
+            await measure("page-update") {
+                for title in titles { title.text = (title.text ?? "") + "!" }
+            }
+            await measure("page-clear") {
+                for child in entries.arrangedSubviews.dropFirst() { child.removeFromSuperview() }
+                titles = []
+            }
         }
         status.text = "Done"
         print("KIT done")
@@ -189,7 +196,7 @@ final class KitBenchController: UIViewController {
         let elapsed = (CACurrentMediaTime() - start) * 1000
         try? await Task.sleep(for: .milliseconds(600))
         print(
-            "KIT    \(name.padding(toLength: 12, withPad: " ", startingAt: 0)) change=\(String(format: "%.1f", elapsed))ms minstr=\(Counters.megainstructions(since: counted)) maxFrame=\(String(format: "%.1f", maxGap))ms"
+            "KIT    \(name.padding(toLength: 12, withPad: " ", startingAt: 0)) pass=\(pass) change=\(String(format: "%.1f", elapsed))ms minstr=\(Counters.megainstructions(since: counted)) maxFrame=\(String(format: "%.1f", maxGap))ms"
         )
     }
 
