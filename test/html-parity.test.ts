@@ -128,7 +128,15 @@ const svgPresentation = [
 ];
 
 const extensions: Readonly<Record<Stage2, ReadonlyArray<string>>> = {
-  input: ["debounce", "switch", "variant", "autocorrect"],
+  input: [
+    "debounce",
+    "switch",
+    "variant",
+    "autocorrect",
+    "selection",
+    "onselectionchange",
+    "format",
+  ],
   select: ["variant"],
   option: ["symbol"],
   optgroup: [],

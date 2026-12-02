@@ -230,6 +230,43 @@ function transitionProblems(
   return problems;
 }
 
+const numberFormatKeys = new Set([
+  "style",
+  "currency",
+  "minimumFractionDigits",
+  "maximumFractionDigits",
+]);
+const numberFormatStyles = new Set(["decimal", "percent", "currency"]);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value != null && !Array.isArray(value);
+}
+
+function numberFormatProblems(
+  element: string,
+  format: Record<string, unknown>,
+): Array<Problem> {
+  const problems: Array<Problem> = [];
+  for (const [key, entry] of Object.entries(format)) {
+    if (!numberFormatKeys.has(key)) {
+      problems.push({
+        key: `<${element}> format.${key}`,
+        message: `<${element}> format.${key} isn't supported, so it has no effect. Use style, currency, minimumFractionDigits, or maximumFractionDigits.`,
+        attribute: "format",
+      });
+      continue;
+    }
+    if (key === "style" && !numberFormatStyles.has(String(entry)))
+      problems.push({
+        key: `<${element}> format.style=${String(entry)}`,
+        message: `<${element}> format.style="${String(entry)}" isn't supported, so it has no effect. Use "decimal", "percent", or "currency".`,
+        attribute: "format",
+        value: String(entry),
+      });
+  }
+  return problems;
+}
+
 export function valueProblems(
   element: string,
   name: string,
@@ -237,6 +274,8 @@ export function valueProblems(
 ): Array<Problem> {
   if (value != null && transitionAttributes.has(name))
     return transitionProblems(element, name, value);
+  if (name === "format" && isRecord(value))
+    return numberFormatProblems(element, value);
   if (Array.isArray(value)) {
     const problems: Array<Problem> = [];
     for (const item of value)

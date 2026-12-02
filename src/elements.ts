@@ -734,6 +734,10 @@ type TextValue = {
   /** Runs with the new text on each keystroke, or after the `debounce` delay. */
   oninput?: (value: string) => void;
 };
+type NumberFormat = Pick<
+  Intl.NumberFormatOptions,
+  "currency" | "minimumFractionDigits" | "maximumFractionDigits"
+> & { style?: "decimal" | "percent" | "currency" };
 type TextSelectable = {
   /** The selected text, or the insertion point when `start` and `end` are equal. Set it to move the cursor or select part of the text, such as `{ start: 0, end: value.length }` to select everything. */
   selection?: TextRange;
@@ -1584,7 +1588,8 @@ export interface NativeElements {
   /** A `TextField` or `SecureField` is a form control for one line of text. Its `type` picks the keyboard, the autofill, and whether the text is hidden. */
   input:
     | (FormControl &
-        TextValue & {
+        TextValue &
+        TextSelectable & {
           /** The kind of text: `text`, `email`, `password`, `search`, `tel`, or `url` (a `password` hides what the user types). */
           type?: "text" | "email" | "password" | "search" | "tel" | "url";
           /** The text shown in the field while it's empty. */
@@ -1644,6 +1649,8 @@ export interface NativeElements {
         max?: number;
         /** The amount that each stepper press adds or subtracts, which defaults to 1. Set it to `any` to allow any number. */
         step?: number | "any";
+        /** How the number is shown and parsed, with the `Intl.NumberFormatOptions` names: `style` as `decimal`, `percent`, or `currency`, with `currency` such as `USD`, and the fraction digit bounds. Text that doesn't parse under it makes the field invalid at submit. */
+        format?: NumberFormat;
         /** Runs on each change, with the number, or `null` when the field is empty or doesn't hold a number. */
         oninput?: (value: number | null) => void;
         /** Runs when the user presses Return or leaves the field, with the number or `null`. */

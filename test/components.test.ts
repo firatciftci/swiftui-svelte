@@ -328,7 +328,7 @@ describe("the bind: preprocess", () => {
     expect(() =>
       rewriteMarkup("<input bind:checked={on} />", "A.svelte"),
     ).toThrow(
-      "A.svelte:1:8: <input> supports bind:a11yfocused, bind:focused, bind:focus, or bind:value, not bind:checked.",
+      "A.svelte:1:8: <input> supports bind:a11yfocused, bind:focused, bind:focus, bind:value, or bind:selection, not bind:checked.",
     );
     expect(() =>
       rewriteMarkup("<vstack bind:spacing={gap}></vstack>", "A.svelte"),

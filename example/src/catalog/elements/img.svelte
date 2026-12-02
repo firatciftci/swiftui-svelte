@@ -3,6 +3,7 @@
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR42mP4b8eAFTEMLQkAN1lPQb7z0+8AAAAASUVORK5CYII=";
   let status = $state("Loading");
   let errors = $state(0);
+  let remoteFailed = $state(false);
 </script>
 
 <form>
@@ -43,6 +44,24 @@
     }}
     alt="Missing"
   />
+  <img
+    src={swatch}
+    width={64}
+    height={64}
+    class="bg-gray-300"
+    alt="Placeholder color until the image loads"
+  />
+  <img
+    src="https://invalid.example/logo.png"
+    width={64}
+    height={64}
+    class="bg-gray-300"
+    onerror={() => (remoteFailed = true)}
+    alt="Remote logo"
+  />
+  {#if remoteFailed}
+    <p>The remote logo failed to load.</p>
+  {/if}
   <p>{status}</p>
   <p>errors: {errors}</p>
 </form>
