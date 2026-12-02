@@ -45,7 +45,6 @@ const config: KnipConfig = {
       ],
       ignoreUnresolved: [/^\$app\//, /\$types$/],
       ignoreFiles: [
-        "changelogithub.config.ts",
         "Tests/SvelteNativeTests/Fixtures/**",
         "test/web/wpt/**",
         "example/src/app.css",

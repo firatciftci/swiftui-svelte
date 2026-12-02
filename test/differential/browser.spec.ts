@@ -397,12 +397,29 @@ const ALIGNMENT: Record<string, string> = {
   center: "center",
   trailing: "end",
   bottom: "end",
+  stretch: "stretch",
 };
 
 const TEXT_ALIGNMENT: Record<string, string> = {
   leading: "left",
   center: "center",
   trailing: "right",
+};
+
+function sized(value: unknown, full: number): string {
+  if (value === "infinity") return px(full);
+  if (typeof value === "string" && value.endsWith("%"))
+    return px((Number(value.slice(0, -1)) / 100) * full);
+  return px(value);
+}
+
+const JUSTIFY: Record<string, string> = {
+  start: "start",
+  end: "end",
+  center: "center",
+  between: "space-between",
+  around: "space-around",
+  evenly: "space-evenly",
 };
 
 const SIZES: Array<[string, string, number]> = [
@@ -471,13 +488,17 @@ function stack(attrs: Attrs, tag: string): Entries {
   const entries: Entries = [];
   if (typeof attrs.spacing === "number")
     entries.push(["row-gap", px(attrs.spacing)]);
-  if (typeof attrs.direction === "string")
+  if (typeof attrs.direction === "string") {
+    const axis = attrs.direction === "vertical" ? "column" : "row";
     entries.push([
       "flex-direction",
-      attrs.direction === "vertical" ? "column" : "row",
+      attrs.reverse === true ? `${axis}-reverse` : axis,
     ]);
+  }
   if (tag !== "txt" && typeof attrs.alignment === "string")
     entries.push(["align-items", ALIGNMENT[attrs.alignment] ?? ""]);
+  if (typeof attrs.justify === "string")
+    entries.push(["justify-content", JUSTIFY[attrs.justify] ?? ""]);
   if (typeof attrs.framealignment === "string")
     entries.push(["justify-content", ALIGNMENT[attrs.framealignment] ?? ""]);
   return entries;
@@ -533,8 +554,7 @@ function box(attrs: Attrs): Entries {
   ];
   for (const [attribute, property, full] of SIZES) {
     const value = attrs[attribute];
-    if (value != null)
-      entries.push([property, px(value === "infinity" ? full : value)]);
+    if (value != null) entries.push([property, sized(value, full)]);
   }
   const add = (property: string, isSet: boolean, value: () => string): void => {
     if (isSet) entries.push([property, value()]);

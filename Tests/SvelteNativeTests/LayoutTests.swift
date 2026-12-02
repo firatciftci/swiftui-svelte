@@ -83,33 +83,23 @@ struct LayoutTests {
         #expect(CSSStack.isColumn(column))
         column.setOwnAttributes(["direction": .string("horizontal")])
         #expect(!CSSStack.isColumn(column))
-        let child = Node(id: 3, kind: .element, name: "txt", text: "")
-        row.setOwnAttribute("css", .bool(true))
-        #expect(CSSPlacement.of(child, in: row) == .stretch(.horizontal))
     }
 
-    @Test func sharesLeftoverSpaceAmongGrowingTracks() {
-        let spaced = CSSTrack.sizes(300, ideal: [50, 40, 30], minimum: [10, 10, 10], grows: [false, true, true], spacing: 10)
-        #expect(spaced == [50, 115, 115])
-        #expect(CSSTrack.sizes(nil, ideal: [50, 40], minimum: [10, 10], grows: [false, true], spacing: 0) == [50, 40])
-        #expect(CSSTrack.sizes(60, ideal: [50, 40], minimum: [10, 10], grows: [false, true], spacing: 0) == [50, 10])
-        #expect(CSSTrack.sizes(100, ideal: [20, 20], minimum: [20, 20], grows: [false, true], spacing: 0) == [20, 80])
-        #expect(CSSTrack.sizes(50, ideal: [40, 40], minimum: [0, 0], grows: [false, false], spacing: 0) == [25, 25])
-    }
-
-    @Test func placesCSSChildrenByTheirFlowAlignment() {
+    @Test func stretchesCSSChildrenThatAlignToTheStretchDefault() {
         let parent = Node(id: 1, kind: .element, name: "vstack", text: "")
         parent.setOwnAttributes(["css": .bool(true)])
         let child = Node(id: 2, kind: .element, name: "txt", text: "")
         #expect(CSSPlacement.of(child, in: parent) == .stretch(.horizontal))
         child.setOwnAttributes(["selfalign": .string("end")])
-        #expect(CSSPlacement.of(child, in: parent) == .align(UnitPoint(x: 1, y: 0)))
+        #expect(CSSPlacement.of(child, in: parent) == nil)
         child.setOwnAttributes(["selfalign": .string("stretch")])
         #expect(CSSPlacement.of(child, in: parent) == .stretch(.horizontal))
         parent.setOwnAttribute("alignment", .string("center"))
         #expect(CSSPlacement.of(child, in: parent) == .stretch(.horizontal))
+        child.setOwnAttributes(["width": .number(40)])
+        #expect(CSSPlacement.of(child, in: parent) == nil)
         child.setOwnAttributes([:])
-        #expect(CSSPlacement.of(child, in: parent) == .align(UnitPoint(x: 0.5, y: 0)))
+        #expect(CSSPlacement.of(child, in: parent) == nil)
         let row = Node(id: 3, kind: .element, name: "hstack", text: "")
         row.setOwnAttributes(["css": .bool(true)])
         #expect(CSSPlacement.of(child, in: row) == .stretch(.vertical))

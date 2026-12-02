@@ -206,7 +206,7 @@ struct Margin {
     }
 }
 
-struct Edges {
+nonisolated struct Edges {
     let top: JSONValue?
     let leading: JSONValue?
     let bottom: JSONValue?

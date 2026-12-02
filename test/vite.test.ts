@@ -217,19 +217,19 @@ describe("the Vite plugin", () => {
     expect(development.code).toMatch(/["'`]development["'`]/);
   });
 
-  it("injects the class table only into modules that import mountApp", () => {
+  it("injects the class table only into modules that import mountApp", async () => {
     const { transform } = tailwind({ css: "app.css" });
     if (typeof transform !== "function")
       throw new TypeError("Expected a transform hook");
-    const inject = (code: string): unknown =>
+    const inject = async (code: string): Promise<unknown> =>
       Reflect.apply(transform, {}, [code, "/app/src/main.ts"]);
     expect(
-      inject(
+      await inject(
         'import { mountApp } from "@sveltenative/swiftui";\nmountApp(App);\n',
       ),
     ).not.toBeNull();
     expect(
-      inject(
+      await inject(
         "export function mountApp(root) {}\nthrow new Error(`Pass it to mountApp().`);\n",
       ),
     ).toBeNull();
@@ -579,11 +579,7 @@ describe("tailwind class table", () => {
     expect(table.tokens["md:p-2"]?.[0]).toMatchObject({ when: [">=768"] });
     expect(table.breakpoints).toContain(768);
     expect(files).toContain(dir);
-    expect(warnings).toEqual([
-      expect.stringMatching(
-        /^Tailwind class "grid-cols-2" in .*App\.svelte isn't supported by Svelte Native: .+\.$/,
-      ),
-    ]);
+    expect(warnings).toEqual([]);
   }, 60_000);
 });
 
@@ -1360,18 +1356,20 @@ describe("tailwind layout, lengths, and containers", () => {
       attrs: { css: true },
       only: ["vstack", "lazyvstack", "hstack", "lazyhstack"],
     });
-    expect(table.tokens["grid-flow-col"]?.[0]?.only).toEqual([
-      "hstack",
-      "lazyhstack",
-    ]);
+    expect(table.tokens["grid-flow-col"]?.[0]?.attrs).toEqual({
+      gridflow: "column",
+    });
     expect(table.tokens["justify-items-center"]?.[0]).toMatchObject({
-      attrs: { alignment: "center" },
-      only: ["vstack", "lazyvstack"],
+      attrs: { justifyitems: "center" },
     });
-    expect(table.tokens["justify-center"]?.[0]).toMatchObject({
-      attrs: { framealignment: "center" },
-      only: ["vstack", "lazyvstack"],
-    });
+    expect(table.tokens["justify-center"]).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          attrs: { framealignment: "center" },
+          only: ["vstack", "lazyvstack"],
+        }),
+      ]),
+    );
     expect(table.tokens["border-t"]?.[1]?.attrs).toEqual({
       $borderWidth: { top: 1 },
     });
@@ -1384,13 +1382,12 @@ describe("tailwind layout, lengths, and containers", () => {
     expect(
       table.tokens["focus-visible:ring-2"]?.map((rule) => rule.attrs),
     ).toEqual([{}]);
-    expect(table.tokens["content-start"]?.[0]?.attrs).toEqual({});
+    expect(table.tokens["content-start"]?.[0]?.attrs).toEqual({
+      aligncontent: "start",
+    });
     expect(table.tokens["table-fixed"]?.[0]?.attrs).toEqual({});
     expect(table.tokens["border-collapse"]?.[0]?.attrs).toEqual({});
     expect(warnings).toEqual([
-      expect.stringMatching(
-        /^Tailwind class "justify-between" .+ distribution/,
-      ),
       expect.stringMatching(/^Tailwind class "decoration-2" .+/),
     ]);
   }, 60_000);
@@ -1428,7 +1425,10 @@ describe("tailwind layout, lengths, and containers", () => {
     expect(resolveClasses(table, "hstack", "grid gap-1", base).attrs).toEqual({
       css: true,
       direction: "vertical",
+      grid: true,
       spacing: 4,
+      columngap: 4,
+      rowgap: 4,
     });
     expect(resolveClasses(table, "vstack", "flex", base).attrs).toEqual({
       css: true,
@@ -1436,7 +1436,13 @@ describe("tailwind layout, lengths, and containers", () => {
     });
     expect(
       resolveClasses(table, "vstack", "flex flex-col gap-2", base).attrs,
-    ).toEqual({ css: true, direction: "vertical", spacing: 8 });
+    ).toEqual({
+      css: true,
+      direction: "vertical",
+      spacing: 8,
+      columngap: 8,
+      rowgap: 8,
+    });
     expect(
       resolveClasses(table, "hstack", "flex flex-col", base).attrs,
     ).toEqual({ css: true, direction: "horizontal" });
@@ -1451,27 +1457,34 @@ describe("tailwind layout, lengths, and containers", () => {
     });
     for (const element of ["txt", "hstack", "vstack", "img"]) {
       expect(resolveClasses(table, element, "flex-1", base).attrs).toEqual({
-        grow: true,
+        grow: 1,
+        shrink: 1,
+        basis: "0%",
       });
       expect(resolveClasses(table, element, "grow", base).attrs).toEqual({
-        grow: true,
+        grow: 1,
       });
       expect(resolveClasses(table, element, "shrink-0", base).attrs).toEqual({
-        shrink: false,
+        shrink: 0,
       });
     }
     expect(resolveClasses(table, "txt", "flex-1 grow-0", base).attrs).toEqual({
-      grow: false,
+      grow: 0,
+      shrink: 1,
+      basis: "0%",
     });
     expect(resolveClasses(table, "txt", "flex-auto", base).attrs).toEqual({
-      grow: true,
+      grow: 1,
+      shrink: 1,
+      basis: "auto",
     });
     expect(resolveClasses(table, "txt", "flex-none", base).attrs).toEqual({
-      grow: false,
-      shrink: false,
+      grow: 0,
+      shrink: 0,
+      basis: "auto",
     });
     expect(resolveClasses(table, "txt", "shrink", base).attrs).toEqual({
-      shrink: true,
+      shrink: 1,
     });
     expect(
       resolveClasses(table, "txt", "rounded-ss-lg rounded-ee-sm", base).attrs,
@@ -1555,9 +1568,6 @@ describe("tailwind layout, lengths, and containers", () => {
       { color: "#000000", y: 1, blur: 2 },
     ]);
     expect(warnings).toEqual([
-      expect.stringMatching(
-        /^Tailwind class "justify-between" .+ distribution/,
-      ),
       expect.stringMatching(/^Tailwind class "decoration-2" .+/),
     ]);
   }, 60_000);

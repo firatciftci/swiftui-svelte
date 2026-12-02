@@ -22,8 +22,7 @@ struct Children: View {
         ForEach(node.renderedChildren) { child in
             let placement = CSSPlacement.of(child, in: node)
             NodeView(node: child, placement: placement, flow: flow)
-                .layoutValue(key: CSSPlacementKey.self, value: placement)
-                .layoutValue(key: CSSGrowthKey.self, value: CSSGrowth.of(FlexItem.resolved(child.attributes, along: flow)))
+                .layoutValue(key: CSSItemKey.self, value: CSSItem(child.attributes))
         }
     }
 }

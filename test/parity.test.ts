@@ -18,7 +18,7 @@ function captures(text: string, pattern: RegExp): Array<string> {
 }
 
 const directory = path.resolve(import.meta.dirname, "../Sources/SvelteNative");
-const files = readdirSync(directory)
+const files = readdirSync(directory, { encoding: "utf8", recursive: true })
   .filter((file) => file.endsWith(".swift"))
   .map((file) => ({
     file,
@@ -30,6 +30,17 @@ const typed = new Set([...modifiers, ...Object.values(elements).flat()]);
 const resolvedInJavaScript = new Set(["class", "style"]);
 const readByTheParent = new Set(["selfalign", "completion", "id"]);
 const readByStateFeedback = new Set(["pressed", "hovered"]);
+const cssLayoutDirectory = path.join(directory, "CSSLayout");
+const readByTheCSSLayout = new Set(
+  readdirSync(cssLayoutDirectory, { encoding: "utf8" })
+    .filter((file) => file.endsWith(".swift"))
+    .flatMap((file) =>
+      captures(
+        readFileSync(path.join(cssLayoutDirectory, file), "utf8"),
+        /"([a-z][\w-]*)"/gi,
+      ),
+    ),
+);
 const dispatchedPerAction = new Set(["ona11yaction"]);
 const dispatchedByTheStore = new Set(["onintroend", "onoutroend"]);
 const htmlAndSvgReaders = new Set(["Markup.swift", "Vector.swift"]);
@@ -85,7 +96,8 @@ describe("the element schema and the Swift host", () => {
         : !groupedAttributes.has(name) &&
           !resolvedInJavaScript.has(name) &&
           !readByTheParent.has(name) &&
-          !readByStateFeedback.has(name),
+          !readByStateFeedback.has(name) &&
+          !readByTheCSSLayout.has(name),
     );
     expect(ungrouped).toEqual([]);
   });

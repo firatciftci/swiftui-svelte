@@ -164,6 +164,7 @@
     "encodings": "node scripts/encodings.ts && oxfmt test/web/encodings.json && xcrun swift-format format --in-place Sources/SvelteNative/TextEncodingNames.swift",
     "template": "xcodegen generate --spec template/ios/project.yml",
     "differential": "vitest run --config vitest.differential.config.ts",
+    "layout:fixtures": "node scripts/layout-fixtures.ts",
     "timings": "node scripts/timings.ts",
     "docs": "node scripts/docs.ts && oxfmt docs/reference.md",
     "ecosystem": "node scripts/ecosystem.ts",

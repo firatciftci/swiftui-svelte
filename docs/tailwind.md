@@ -138,25 +138,29 @@ Auto margins become flexible frames. In a horizontal stack, several flexible chi
 
 ## Stacks as CSS containers
 
-A stack can take the layout classes of CSS grid and flex when they describe the layout it already has:
+A stack accepts the layout classes of CSS flex and grid, so a layout written for the web works in a native stack without a separate element.
 
-- `flex` and `inline-flex` lay out a stack's children in a row. `grid` and `inline-grid` lay them out in a column. Both work on either stack, and they set its direction, so `<hstack class="grid gap-1">` stacks its children in a column, as CSS does.
-- `grid-cols-1` and `flex-col` on a `vstack` match its column layout. `flex-row` and `grid-flow-col` on an `hstack` match its row layout.
-- Any other combination has no effect. A development build logs a warning for it, such as `grid-flow-col` on a `vstack`. Use a `grid`, `lazyvgrid`, or `lazyhgrid` element for multi-column grids.
+- `flex` and `inline-flex` lay out children in a row, `flex-col` lays them out in a column, and `flex-row-reverse` and `flex-col-reverse` reverse the order.
+- `grid` and `inline-grid` make the stack a grid, which stacks its children in a column until you set the tracks.
+- `flex-wrap` and `flex-wrap-reverse` wrap children onto new lines.
+- `gap`, `gap-x`, and `gap-y` set the space between children, `gap-x` sets the space between columns, and `gap-y` sets the space between rows.
+- `justify-start`, `justify-center`, `justify-end`, `justify-between`, `justify-around`, and `justify-evenly` place children along the main axis.
+- `items-start`, `items-center`, `items-end`, and `items-stretch` align children on the cross axis.
+- `content-start`, `content-center`, `content-end`, `content-between`, `content-around`, `content-evenly`, and `content-stretch` place wrapped lines along the cross axis.
+- `grid-cols-*`, `grid-rows-*`, `auto-cols-*`, `auto-rows-*`, and `grid-flow-*` set the grid tracks and how children are placed, `justify-items-*` aligns the items inside their cells, and arbitrary values such as `grid-cols-[200px_1fr]` and `grid-cols-[repeat(auto-fill,minmax(120px,1fr))]` work too.
 
-Once a stack carries one of these classes, it follows the CSS defaults for children. Its children stretch across the cross axis, so a `vstack` child takes the stack's full content width and its background, border, and shadow fill that width. An `hstack` child stretches to the height of the tallest child. The stack's own width follows its parent: if the parent stretches it, it fills the width, and if the parent centers or aligns it, it is only as wide as its content.
+The classes on a child of a stack that uses these layouts control the child's place in the layout:
 
-Turn stretching off with `items-*` on the stack, or with `self-*` and `justify-self-*` on one child. A stack without these classes keeps the SwiftUI behavior.
+- `flex-1`, `grow`, `grow-*`, `shrink`, `shrink-*`, and `basis-*` set how the child takes or gives up space along the stack's direction, and `flex-1` is the same as `grow`, `shrink`, and a basis of zero.
+- `order-*`, `order-first`, and `order-last` set the child's position.
+- `self-*` and `justify-self-*` align one child on the cross axis and along the row, respectively.
+- `mx-auto`, `ml-auto`, and the other auto margins push the child to the free space.
+- `col-span-*`, `row-span-*`, `col-start-*`, `col-end-*`, `row-start-*`, `row-end-*`, `col-[…]`, and `row-[…]` place the child on the grid.
+- Percentages, such as `w-1/2` and `basis-1/4`, size the child against the stack.
 
-`flex-1` and `grow` make any child of a stack take the space left over along the stack's direction, as in CSS: a `txt` with `flex-1` in an `hstack` grows wider, and one in a `vstack` grows taller, with its content at the start. `shrink-0` keeps a child at its ideal size along that direction, so a long label doesn't wrap or truncate to make room for its siblings. Outside a stack, these classes have no effect. A child can also set the `grow` and `shrink` attributes directly.
+Children stretch across the cross axis by default, as in CSS, and you can turn that off with `items-*` on the stack or with `self-*` on one child. The stack's own width follows its parent, so a stack that its parent centers is only as wide as its content.
 
-The keywords `content-*`, `table-fixed`, `table-auto`, and `border-collapse` are accepted and have no effect, since SwiftUI stacks have no equivalent.
-
-Alignment follows these rules:
-
-- `items-*` and `justify-items-{start,center,end}` set the horizontal alignment of children in a `vstack`.
-- `justify-{start,center,end}` aligns a stack's content along its main axis, inside the space the stack is given. It has no effect in a stack that takes no more space than its content.
-- `justify-between`, `justify-around`, and `justify-evenly` produce a warning. Use a `spacer` instead.
+`table-fixed`, `table-auto`, and `border-collapse` are accepted and have no effect, since SwiftUI stacks have no table layout.
 
 ## Borders
 

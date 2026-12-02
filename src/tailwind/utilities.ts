@@ -45,6 +45,7 @@ type Context = {
 const VERTICAL = ["vstack", "lazyvstack"];
 const HORIZONTAL = ["hstack", "lazyhstack"];
 const STACKS = [...VERTICAL, ...HORIZONTAL];
+const WRAPPING = [...STACKS, "flowstack"];
 
 type Modifier<Name extends keyof ElementModifiers> = NonNullable<
   ElementModifiers[Name]
@@ -198,8 +199,10 @@ const ALIGNMENTS: Readonly<
   Record<
     string,
     {
-      horizontal: NonNullable<NativeElements["vstack"]["alignment"]>;
-      vertical: NonNullable<NativeElements["hstack"]["alignment"]>;
+      horizontal:
+        | NonNullable<NativeElements["vstack"]["alignment"]>
+        | "stretch";
+      vertical: NonNullable<NativeElements["hstack"]["alignment"]> | "stretch";
     }
   >
 > = {
@@ -208,14 +211,55 @@ const ALIGNMENTS: Readonly<
   center: { horizontal: "center", vertical: "center" },
   end: { horizontal: "trailing", vertical: "bottom" },
   "flex-end": { horizontal: "trailing", vertical: "bottom" },
+  stretch: { horizontal: "stretch", vertical: "stretch" },
 };
 
 function stack(
   direction: "horizontal" | "vertical",
   only?: Array<string>,
+  isReverse = false,
 ): Array<Patch> {
-  return [{ attrs: { css: true, direction }, only }];
+  return [
+    {
+      attrs: isReverse
+        ? { css: true, direction, reverse: true }
+        : { css: true, direction },
+      only,
+    },
+  ];
 }
+
+const DISTRIBUTION: Readonly<Record<string, string>> = {
+  start: "start",
+  "flex-start": "start",
+  normal: "start",
+  end: "end",
+  "flex-end": "end",
+  center: "center",
+  "space-between": "between",
+  "space-around": "around",
+  "space-evenly": "evenly",
+};
+
+const ALIGN_CONTENT: Readonly<Record<string, string>> = {
+  ...DISTRIBUTION,
+  normal: "stretch",
+  stretch: "stretch",
+};
+
+const JUSTIFY_ITEMS: Readonly<Record<string, string>> = {
+  start: "start",
+  "flex-start": "start",
+  "self-start": "start",
+  center: "center",
+  end: "end",
+  "flex-end": "end",
+  "self-end": "end",
+  stretch: "stretch",
+  normal: "stretch",
+};
+
+const NUMERIC = /^(?:\d+(?:\.\d+)?|\.\d+)$/;
 
 const TEXT_CASES: Readonly<Record<string, Modifier<"textcase">>> = {
   uppercase: "uppercase",
@@ -223,15 +267,6 @@ const TEXT_CASES: Readonly<Record<string, Modifier<"textcase">>> = {
   capitalize: "capitalize",
   none: "none",
 };
-
-const ALIGN_CONTENT = new Set([
-  "start",
-  "end",
-  "center",
-  "stretch",
-  "flex-start",
-  "flex-end",
-]);
 
 const ALIGN_SELF: Readonly<Record<string, Modifier<"selfalign">>> = {
   start: "start",
@@ -392,6 +427,61 @@ function spread(value: string): Array<string> {
   return splitTopLevel(value.trim(), /\s/);
 }
 
+function percentOf(text: string, context: Context): string | null {
+  const quantity = quantityOf(text, context.fontSize);
+  if (quantity.unit !== "%" || typeof quantity.value !== "number") return null;
+  return `${String(quantity.value)}%`;
+}
+
+function basisOf(value: string, context: Context): string | Expression {
+  const text = compact(resolved(value, context));
+  if (text === "auto") return "auto";
+  return percentOf(text, context) ?? points(text, context);
+}
+
+function flexOf(value: string, context: Context): Attributes | null {
+  const parts = compact(resolved(value, context)).split(" ");
+  const [first = "", second, third] = parts;
+  if (parts.length === 1) {
+    if (first === "none") return { grow: 0, shrink: 0, basis: "auto" };
+    if (first === "auto") return { grow: 1, shrink: 1, basis: "auto" };
+    if (first === "initial") return { grow: 0, shrink: 1, basis: "auto" };
+    if (NUMERIC.test(first))
+      return { grow: numberOf(first), shrink: 1, basis: "0%" };
+    return { grow: 1, shrink: 1, basis: basisOf(first, context) };
+  }
+  if (second == null || !NUMERIC.test(first)) return null;
+  if (third == null)
+    return {
+      grow: numberOf(first),
+      shrink: 1,
+      basis: basisOf(second, context),
+    };
+  if (!NUMERIC.test(second)) return null;
+  return {
+    grow: numberOf(first),
+    shrink: numberOf(second),
+    basis: basisOf(third, context),
+  };
+}
+
+function placement(
+  start: string,
+  end: string,
+  value: string,
+  context: Context,
+): Array<Patch> {
+  const [first = "", second] = compact(resolved(value, context)).split("/", 2);
+  return [
+    {
+      attrs:
+        second == null
+          ? { [start]: first.trim() }
+          : { [start]: first.trim(), [end]: second.trim() },
+    },
+  ];
+}
+
 type Handler = (
   value: string,
   context: Context,
@@ -413,7 +503,13 @@ const HANDLERS = new Map<string, Handler>([
       if (["flex", "inline-flex"].includes(raw))
         return [...stack("horizontal", STACKS), shown];
       if (["grid", "inline-grid"].includes(raw))
-        return [...stack("vertical", STACKS), shown];
+        return [
+          {
+            attrs: { css: true, direction: "vertical", grid: true },
+            only: STACKS,
+          },
+          shown,
+        ];
       return [
         "block",
         "inline",
@@ -503,40 +599,108 @@ const HANDLERS = new Map<string, Handler>([
   [
     "flex",
     (value, context) => {
-      const flex = resolved(value, context).replaceAll(/\s+/g, " ");
-      if (["none", "0 0 auto"].includes(flex))
-        return [{ attrs: { grow: false, shrink: false } }];
-      if (!["1 1 0%", "1 1 0px", "1", "auto", "1 1 auto"].includes(flex))
-        return null;
-      return [{ attrs: { grow: true } }];
+      const attrs = flexOf(value, context);
+      return attrs == null ? null : [{ attrs }];
+    },
+  ],
+  [
+    "flex-basis",
+    (value, context) => {
+      return [{ attrs: { basis: basisOf(value, context) } }];
     },
   ],
   [
     "flex-direction",
     (_value, _context, raw) => {
       if (raw === "column") return stack("vertical", VERTICAL);
-      return raw === "row" ? stack("horizontal", HORIZONTAL) : null;
-    },
-  ],
-  [
-    "grid-template-columns",
-    (_value, _context, raw) => {
-      return compact(raw).replaceAll(" ", "") === "repeat(1,minmax(0,1fr))"
-        ? stack("vertical", VERTICAL)
+      if (raw === "column-reverse") return stack("vertical", VERTICAL, true);
+      if (raw === "row") return stack("horizontal", HORIZONTAL);
+      return raw === "row-reverse"
+        ? stack("horizontal", HORIZONTAL, true)
         : null;
     },
   ],
   [
+    "grid-template-columns",
+    (value, context) => {
+      return [{ attrs: { gridcolumns: compact(resolved(value, context)) } }];
+    },
+  ],
+  [
+    "grid-template-rows",
+    (value, context) => {
+      return [{ attrs: { gridrows: compact(resolved(value, context)) } }];
+    },
+  ],
+  [
+    "grid-auto-columns",
+    (value, context) => {
+      return [
+        { attrs: { gridautocolumns: compact(resolved(value, context)) } },
+      ];
+    },
+  ],
+  [
+    "grid-auto-rows",
+    (value, context) => {
+      return [{ attrs: { gridautorows: compact(resolved(value, context)) } }];
+    },
+  ],
+  [
     "grid-auto-flow",
-    (_value, _context, raw) => {
-      if (raw === "column") return stack("horizontal", HORIZONTAL);
-      return raw === "row" ? stack("vertical", VERTICAL) : null;
+    (value, context) => {
+      return [{ attrs: { gridflow: compact(resolved(value, context)) } }];
+    },
+  ],
+  [
+    "grid-column",
+    (value, context) => {
+      return placement("gridcolumnstart", "gridcolumnend", value, context);
+    },
+  ],
+  [
+    "grid-row",
+    (value, context) => {
+      return placement("gridrowstart", "gridrowend", value, context);
+    },
+  ],
+  [
+    "grid-column-start",
+    (value, context) => {
+      return [
+        { attrs: { gridcolumnstart: compact(resolved(value, context)) } },
+      ];
+    },
+  ],
+  [
+    "grid-column-end",
+    (value, context) => {
+      return [{ attrs: { gridcolumnend: compact(resolved(value, context)) } }];
+    },
+  ],
+  [
+    "grid-row-start",
+    (value, context) => {
+      return [{ attrs: { gridrowstart: compact(resolved(value, context)) } }];
+    },
+  ],
+  [
+    "grid-row-end",
+    (value, context) => {
+      return [{ attrs: { gridrowend: compact(resolved(value, context)) } }];
+    },
+  ],
+  [
+    "order",
+    (value, context) => {
+      return [{ attrs: { order: numberOf(resolved(value, context)) } }];
     },
   ],
   [
     "align-content",
     (_value, _context, raw) => {
-      return ALIGN_CONTENT.has(raw) ? [{ attrs: {} }] : null;
+      const side = ALIGN_CONTENT[raw];
+      return side == null ? null : [{ attrs: { aligncontent: side } }];
     },
   ],
   [
@@ -554,32 +718,27 @@ const HANDLERS = new Map<string, Handler>([
   [
     "justify-content",
     (_value, _context, raw) => {
-      const sides: Record<string, string> = {
-        start: "start",
-        "flex-start": "start",
-        center: "center",
-        end: "end",
-        "flex-end": "end",
-      };
-      const side = sides[raw];
+      const side = DISTRIBUTION[raw];
       if (side == null) return null;
-      const vertical =
-        side === "start" ? "top" : side === "end" ? "bottom" : "center";
-      const horizontal =
-        side === "start" ? "leading" : side === "end" ? "trailing" : "center";
-      return [
-        { attrs: { framealignment: vertical }, only: VERTICAL },
-        { attrs: { framealignment: horizontal }, only: HORIZONTAL },
-      ];
+      const patches: Array<Patch> = [{ attrs: { justify: side } }];
+      if (["start", "center", "end"].includes(side)) {
+        const vertical =
+          side === "start" ? "top" : side === "end" ? "bottom" : "center";
+        const horizontal =
+          side === "start" ? "leading" : side === "end" ? "trailing" : "center";
+        patches.push(
+          { attrs: { framealignment: vertical }, only: VERTICAL },
+          { attrs: { framealignment: horizontal }, only: HORIZONTAL },
+        );
+      }
+      return patches;
     },
   ],
   [
     "justify-items",
     (_value, _context, raw) => {
-      const entry = ALIGNMENTS[raw];
-      return entry == null
-        ? null
-        : [{ attrs: { alignment: entry.horizontal }, only: VERTICAL }];
+      const side = JUSTIFY_ITEMS[raw];
+      return side == null ? null : [{ attrs: { justifyitems: side } }];
     },
   ],
   [
@@ -593,7 +752,7 @@ const HANDLERS = new Map<string, Handler>([
     "justify-self",
     (_value, _context, raw) => {
       const side = ALIGN_SELF[raw];
-      return side == null ? null : [{ attrs: { selfalign: side } }];
+      return side == null ? null : [{ attrs: { justifyself: side } }];
     },
   ],
   [
@@ -622,22 +781,22 @@ const HANDLERS = new Map<string, Handler>([
   [
     "flex-wrap",
     (_value, _context, raw) => {
-      if (raw === "wrap") return [{ attrs: {}, only: ["flowstack"] }];
+      if (raw === "wrap") return [{ attrs: { wrap: "wrap" }, only: WRAPPING }];
+      if (raw === "wrap-reverse")
+        return [{ attrs: { wrap: "reverse" }, only: WRAPPING }];
       return raw === "nowrap" ? [{ attrs: {} }] : null;
     },
   ],
   [
     "flex-shrink",
-    (_value, _context, raw) => {
-      if (raw === "1") return [{ attrs: { shrink: true } }];
-      return raw === "0" ? [{ attrs: { shrink: false } }] : null;
+    (value, context) => {
+      return [{ attrs: { shrink: numberOf(resolved(value, context)) } }];
     },
   ],
   [
     "flex-grow",
-    (_value, _context, raw) => {
-      if (raw === "1") return [{ attrs: { grow: true } }];
-      return raw === "0" ? [{ attrs: { grow: false } }] : null;
+    (value, context) => {
+      return [{ attrs: { grow: numberOf(resolved(value, context)) } }];
     },
   ],
   [
@@ -649,19 +808,33 @@ const HANDLERS = new Map<string, Handler>([
   [
     "gap",
     (value, context) => {
-      return [{ attrs: { spacing: points(value, context) }, only: STACKS }];
+      const amount = points(value, context);
+      return [
+        {
+          attrs: { spacing: amount, columngap: amount, rowgap: amount },
+          only: STACKS,
+        },
+      ];
     },
   ],
   [
     "row-gap",
     (value, context) => {
-      return [{ attrs: { spacing: points(value, context) }, only: VERTICAL }];
+      const amount = points(value, context);
+      return [
+        { attrs: { rowgap: amount } },
+        { attrs: { spacing: amount }, only: VERTICAL },
+      ];
     },
   ],
   [
     "column-gap",
     (value, context) => {
-      return [{ attrs: { spacing: points(value, context) }, only: HORIZONTAL }];
+      const amount = points(value, context);
+      return [
+        { attrs: { columngap: amount } },
+        { attrs: { spacing: amount }, only: HORIZONTAL },
+      ];
     },
   ],
   [
@@ -1185,9 +1358,10 @@ function sizing(property: string, raw: string, context: Context): Array<Patch> {
     SCREEN_SAFE.test(value)
   )
     return [{ attrs: { [key]: "infinity", boxsizing: "border-box" } }];
+  const percent = percentOf(resolved(raw, context), context);
+  if (percent != null)
+    return [{ attrs: { [key]: percent, boxsizing: "border-box" } }];
   const quantity = quantityOf(resolved(raw, context), context.fontSize);
-  if (quantity.unit === "%")
-    throw new Unsupported(`${property}: ${raw} isn't a fixed size`);
   const length = quantity.value;
   return [
     {
