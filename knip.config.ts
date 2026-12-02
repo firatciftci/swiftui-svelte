@@ -35,6 +35,7 @@ const config: KnipConfig = {
         "daisyui",
         "@skeletonlabs/skeleton",
         "svelte-language-server",
+        "hermes-compiler",
       ],
       ignoreBinaries: [
         "sandbox-exec",

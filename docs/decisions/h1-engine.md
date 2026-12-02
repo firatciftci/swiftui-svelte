@@ -20,15 +20,15 @@ The benchmark mounts the `Table` fixture and runs each row operation on 1,000 ro
 
 Millions of instructions, median of four runs.
 
-| Operation | Before (JSC) | After (JSC) | Hermes bytecode |
-| --- | ---: | ---: | ---: |
-| Start a runtime and mount | 139.2 | 138.7 | 70.9 |
-| Create 1,000 rows, cold | 998.9 | 998.4 | 915.2 |
-| Create 1,000 rows, warm | 991.8 | 993.6 | 909.6 |
-| Update every tenth row, warm | 23.8 | 23.7 | 19.1 |
-| Swap two rows, warm | 54.0 | 54.0 | 383.2 |
-| Reverse the rows, warm | 115.7 | 115.8 | 435.9 |
-| Clear the rows, warm | 91.5 | 91.4 | 70.3 |
+| Operation                    | Before (JSC) | After (JSC) | Hermes bytecode |
+| ---------------------------- | -----------: | ----------: | --------------: |
+| Start a runtime and mount    |        139.2 |       138.7 |            70.9 |
+| Create 1,000 rows, cold      |        998.9 |       998.4 |           915.2 |
+| Create 1,000 rows, warm      |        991.8 |       993.6 |           909.6 |
+| Update every tenth row, warm |         23.8 |        23.7 |            19.1 |
+| Swap two rows, warm          |         54.0 |        54.0 |           383.2 |
+| Reverse the rows, warm       |        115.7 |       115.8 |           435.9 |
+| Clear the rows, warm         |         91.5 |        91.4 |            70.3 |
 
 Boxing JavaScriptCore values behind the engine protocols costs nothing that shows up here, because every difference between before and after falls within the run-to-run spread.
 
