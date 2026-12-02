@@ -33,7 +33,7 @@ struct WebPageElement: View {
 
     var body: some View {
         if #available(iOS 26, macOS 26, visionOS 26, *) {
-            LoadedWebPage(node: node)
+            LoadTiming(lazy: node.attributes["loading"]?.string == "lazy") { LoadedWebPage(node: node) }
         } else {
             Color.clear.onAppear { runtime.dispatch(node.id, "error", .string(Self.unsupported)) }
         }

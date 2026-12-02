@@ -311,23 +311,25 @@ struct RemoteImage: View {
         if let url = Self.url(attributes["src"]) {
             let pixels = ImagePipeline.pixels(attributes["downsample"], scale: displayScale)
             let request = ImageRequest(url: url, cache: ImageRequest.Cache(attributes["cache"]) ?? .default, pixels: pixels)
-            Group {
-                switch phase(of: request) {
-                case let .loaded(image):
-                    ImageElement.described(
-                        ImageElement.sized(
-                            ImageElement.image(image, scale: pixels == nil ? 1 : displayScale, attributes),
-                            fit: attributes["fit"]?.string ?? "fit"),
-                        attributes
-                    )
-                    .onAppear { report(request, "load") }
-                case let .failed(message):
-                    failure(message, for: request)
-                case .loading:
-                    ProgressView()
+            LoadTiming(lazy: attributes["loading"]?.string == "lazy") {
+                Group {
+                    switch phase(of: request) {
+                    case let .loaded(image):
+                        ImageElement.described(
+                            ImageElement.sized(
+                                ImageElement.image(image, scale: pixels == nil ? 1 : displayScale, attributes),
+                                fit: attributes["fit"]?.string ?? "fit"),
+                            attributes
+                        )
+                        .onAppear { report(request, "load") }
+                    case let .failed(message):
+                        failure(message, for: request)
+                    case .loading:
+                        ProgressView()
+                    }
                 }
+                .task(id: request) { await load(request, animation: MotionCurve(attributes["animation"]).map(\.animation)) }
             }
-            .task(id: request) { await load(request, animation: MotionCurve(attributes["animation"]).map(\.animation)) }
         } else {
             failure(Self.invalidSource, for: AnyHashable(attributes["src"])).id(attributes["src"])
         }

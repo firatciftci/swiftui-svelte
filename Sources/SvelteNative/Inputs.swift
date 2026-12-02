@@ -74,28 +74,28 @@ enum Inputs {
         static func contentType(_ name: String?) -> UITextContentType? {
             switch name {
             case "name": .name
-            case "given-name": .givenName
-            case "additional-name": .middleName
-            case "family-name": .familyName
+            case "givenName": .givenName
+            case "middleName": .middleName
+            case "familyName": .familyName
             case "nickname": .nickname
-            case "organization-title": .jobTitle
+            case "jobTitle": .jobTitle
             case "organization": .organizationName
             case "email": .emailAddress
-            case "tel": .telephoneNumber
+            case "phone": .telephoneNumber
             case "url": .URL
             case "username": .username
-            case "current-password": .password
-            case "new-password": .newPassword
-            case "one-time-code": .oneTimeCode
-            case "street-address": .fullStreetAddress
-            case "address-line1": .streetAddressLine1
-            case "address-line2": .streetAddressLine2
-            case "address-level2": .addressCity
-            case "address-level1": .addressState
-            case "postal-code": .postalCode
-            case "country-name": .countryName
-            case "cc-number": .creditCardNumber
-            case "bday": .birthdate
+            case "password": .password
+            case "newPassword": .newPassword
+            case "oneTimeCode": .oneTimeCode
+            case "streetAddress": .fullStreetAddress
+            case "addressLine1": .streetAddressLine1
+            case "addressLine2": .streetAddressLine2
+            case "city": .addressCity
+            case "state": .addressState
+            case "postalCode": .postalCode
+            case "country": .countryName
+            case "creditCardNumber": .creditCardNumber
+            case "birthdate": .birthdate
             default: nil
             }
         }
@@ -345,7 +345,7 @@ private struct TextInputTraits: ViewModifier {
         content
             #if os(iOS) || os(visionOS)
                 .keyboardType(Inputs.keyboardType(attributes["inputmode"]?.string ?? attributes["type"]?.string) ?? .default)
-                .textContentType(Inputs.contentType(attributes["autocomplete"]?.string))
+                .textContentType(Inputs.contentType(attributes["contenttype"]?.string))
                 .textInputAutocapitalization(Inputs.autocapitalization(attributes["autocapitalize"]?.string))
             #endif
             .ifLet(attributes["autocorrect"]?.string) { $0.autocorrectionDisabled($1 == "off") }
