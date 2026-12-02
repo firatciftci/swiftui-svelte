@@ -29,7 +29,7 @@ jobs:
       full: ${{ steps.diff.outputs.full }}
       ui: ${{ steps.diff.outputs.ui }}
       template-devices: ${{ steps.diff.outputs.template-devices }}
-      ui-shards: ${{ steps.diff.outputs.ui-shards }}
+      ui-devices: ${{ steps.diff.outputs.ui-devices }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -75,11 +75,11 @@ jobs:
           case "$EVENT" in
             schedule | workflow_dispatch)
               echo 'template-devices=["iPhone", "iPad", "iPhone Duo"]' >> "$GITHUB_OUTPUT"
-              echo 'ui-shards=["1", "2", "3", "duo", "ipad"]' >> "$GITHUB_OUTPUT"
+              echo 'ui-devices=["iPhone", "duo", "ipad"]' >> "$GITHUB_OUTPUT"
               ;;
             *)
               echo 'template-devices=["iPhone"]' >> "$GITHUB_OUTPUT"
-              echo 'ui-shards=["1", "2", "3"]' >> "$GITHUB_OUTPUT"
+              echo 'ui-devices=["iPhone"]' >> "$GITHUB_OUTPUT"
               ;;
           esac
 
@@ -546,15 +546,15 @@ jobs:
             -parallel-testing-enabled NO
 
   ui-tests:
-    name: ${{ matrix.shard == 'duo' && 'UI tests on iPhone Duo' || matrix.shard == 'ipad' && 'UI tests on iPad' || format('UI tests {0} of 3', matrix.shard) }}
+    name: ${{ matrix.device == 'duo' && 'UI tests on iPhone Duo' || matrix.device == 'ipad' && 'UI tests on iPad' || 'UI tests' }}
     needs: changes
     if: needs.changes.outputs.ui == 'true'
     runs-on: xcode-27
-    timeout-minutes: 100
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(needs.changes.outputs.ui-shards) }}
+        device: ${{ fromJSON(needs.changes.outputs.ui-devices) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -584,7 +584,7 @@ jobs:
 
       - name: Start booting a simulator
         env:
-          DEVICE: ${{ matrix.shard == 'duo' && 'iPhone Duo' || matrix.shard == 'ipad' && 'iPad Pro 11-inch (M5)' || 'iPhone' }}
+          DEVICE: ${{ matrix.device == 'duo' && 'iPhone Duo' || matrix.device == 'ipad' && 'iPad Pro 11-inch (M5)' || 'iPhone' }}
         run: scripts/ci-simulator.sh start "$DEVICE"
 
       - name: Install the Metal toolchain
@@ -604,16 +604,16 @@ jobs:
       - name: Wait for the simulator
         run: scripts/ci-simulator.sh wait
 
-      - name: Run this shard of the UI tests
+      - name: Run the UI tests in parallel
         env:
-          SHARD: ${{ matrix.shard }}
-        run: scripts/ci-ui-tests.sh "$SHARD" 3
+          DEVICE: ${{ matrix.device }}
+        run: scripts/ci-ui-tests.sh "$DEVICE"
 
       - name: Upload the test results
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ui-test-results-${{ matrix.shard }}
+          name: ui-test-results-${{ matrix.device }}
           path: build/UITests.xcresult
 
   ci:
