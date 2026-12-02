@@ -1,5 +1,5 @@
 <script lang="ts">
-  const { tag = "txt" }: { tag?: string } = $props();
+  const { tag = "p" }: { tag?: string } = $props();
 
   const attributes = { testid: "dynamic" };
 </script>

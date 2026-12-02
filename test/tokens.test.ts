@@ -95,7 +95,7 @@ function project(config = ""): string {
   writeFileSync(path.join(root, "src/app.css"), css);
   writeFileSync(
     path.join(root, "src/App.svelte"),
-    '<txt class="text-brand">Hi</txt>\n',
+    '<p class="text-brand">Hi</p>\n',
   );
   if (config !== "") writeFileSync(path.join(root, "vite.config.ts"), config);
   return root;

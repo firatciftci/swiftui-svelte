@@ -8,7 +8,7 @@
 <vstack>
   {#if state.show}
     {#each rows as row (row)}
-      <txt>{row}</txt>
+      <p>{row}</p>
     {/each}
   {/if}
 </vstack>

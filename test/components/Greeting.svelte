@@ -10,5 +10,5 @@
   } = $props();
 </script>
 
-<txt>{name}: {count}</txt>
+<p>{name}: {count}</p>
 <button onclick={() => onsave?.({ name, count, at: new Date(0) })}>Save</button>

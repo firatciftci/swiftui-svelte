@@ -5,9 +5,9 @@
 
 <sn-list testid="list" {@attach list}>
   {#each state.items as item (item)}
-    <txt>{item}</txt>
+    <p>{item}</p>
   {/each}
 </sn-list>
 {#if state.show}
-  <textfield testid="field" {@attach field} />
+  <input testid="field" {@attach field} />
 {/if}

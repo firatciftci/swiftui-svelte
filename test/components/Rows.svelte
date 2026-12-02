@@ -6,9 +6,9 @@
 <sn-list>
   {#each { length: count }, index (index)}
     <hstack>
-      <txt>Row {index}</txt>
+      <p>Row {index}</p>
       <button onclick={() => taps++}>Tap</button>
     </hstack>
   {/each}
 </sn-list>
-<txt>{taps}</txt>
+<p>{taps}</p>

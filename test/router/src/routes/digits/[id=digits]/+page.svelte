@@ -5,4 +5,4 @@
   const id: `${number}` = $derived(params.id);
 </script>
 
-<txt testid="digits">Digits {id}</txt>
+<p testid="digits">Digits {id}</p>

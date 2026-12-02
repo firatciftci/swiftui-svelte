@@ -15,7 +15,7 @@
   style:opacity={styled.faded ? 0.5 : undefined}
 ></vstack>
 <vstack testid="explicit" style="padding: 4px" {padding}></vstack>
-<txt>Plain <span testid="span" style="color: red">red</span></txt>
+<p>Plain <span testid="span" style="color: red">red</span></p>
 
 <style>
   .card {

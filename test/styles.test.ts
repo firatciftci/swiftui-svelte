@@ -133,7 +133,7 @@ describe("compiling CSS", () => {
     };
     const { attrs } = resolveClasses(
       { tokens, statics: {}, breakpoints: [] },
-      "txt",
+      "p",
       "a svelte-x",
       state,
     );
@@ -178,7 +178,7 @@ describe("style usage", () => {
   it("finds fixed style strings and dynamic styles in a component", () => {
     expect(
       styleUsage(
-        '<vstack style="padding: 4px" /><txt style="color: red">a</txt>',
+        '<vstack style="padding: 4px" /><p style="color: red">a</p>',
       ),
     ).toEqual({ fixed: ["padding: 4px", "color: red"], dynamic: false });
     expect(styleUsage('<vstack style="width: {w}px" />').dynamic).toBe(true);
@@ -277,7 +277,7 @@ describe("compileStylesheet", () => {
     const { warnings } = compileStylesheet(
       `.a + .b { opacity: 0.5 } .a ~ .b { opacity: 0.5 } [data-x] { opacity: 0.5 }
        #main { opacity: 0.5 } .a::before { opacity: 0.5 } .a:first-child { opacity: 0.5 }
-       .card:hover txt { opacity: 0.5 } .a:focus { opacity: 0.5 } .a:focus-visible { opacity: 0.5 }`,
+       .card:hover p { opacity: 0.5 } .a:focus { opacity: 0.5 } .a:focus-visible { opacity: 0.5 }`,
       "Card.svelte",
     );
     expect(warnings).toHaveLength(7);
@@ -295,9 +295,9 @@ describe("compileStylesheet", () => {
 
   it("compiles states, media queries, combinators, and important rules", () => {
     const { tokens, warnings } = compileStylesheet(
-      `txt.title.svelte-x { font-weight: bold }
+      `p.title.svelte-x { font-weight: bold }
        .list.svelte-x > .row:where(.svelte-x):active { opacity: 0.5 }
-       .card.svelte-x txt:where(.svelte-x) { color: red }
+       .card.svelte-x p:where(.svelte-x) { color: red }
        button.svelte-x:disabled { opacity: 0.4 } button.svelte-x:enabled { opacity: 1 }
        .a.svelte-x { color: red !important }
        @media (prefers-reduced-motion: reduce) { .a.svelte-x { opacity: 1 } }
@@ -318,9 +318,9 @@ describe("styleUsage", () => {
     expect(
       styleUsage(
         [
-          `<script>const markup = '<txt style="color: red">';</script>`,
-          '<txt style="color: blue">A</txt>',
-          '<datetext style="relative" date="now" />',
+          `<script>const markup = '<p style="color: red">';</script>`,
+          '<p style="color: blue">A</p>',
+          '<time style="relative" date="now" />',
           '<svg><path style="fill: red" /></svg>',
           "<style>.a { color: red }</style>",
         ].join("\n"),

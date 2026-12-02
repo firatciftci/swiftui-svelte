@@ -8,4 +8,4 @@
   longitude={-87.63}
   onregionchange={(change) => (region = `${change.latitude}`)}
 />
-<txt>{region}</txt>
+<p>{region}</p>

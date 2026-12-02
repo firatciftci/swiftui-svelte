@@ -12,25 +12,25 @@
 </script>
 
 <vstack>
-  <txt testid="scheme">{env.colorScheme}</txt>
-  <txt testid="size">{env.dynamicTypeSize}</txt>
-  <txt testid="insets">{env.safeAreaInsets.top},{env.safeAreaInsets.bottom}</txt
+  <p testid="scheme">{env.colorScheme}</p>
+  <p testid="size">{env.dynamicTypeSize}</p>
+  <p testid="insets">{env.safeAreaInsets.top},{env.safeAreaInsets.bottom}</p
   >
-  <txt testid="keyboard">{env.keyboardHeight}</txt>
-  <txt testid="regions"
-    >{env.reservedRegions.map((region) => region.kind).join(",")}</txt
+  <p testid="keyboard">{env.keyboardHeight}</p>
+  <p testid="regions"
+    >{env.reservedRegions.map((region) => region.kind).join(",")}</p
   >
-  <txt testid="hinge"
+  <p testid="hinge"
     >{env.hinge == null
       ? "none"
-      : `${env.hinge.status} ${env.hinge.angle}`}</txt
+      : `${env.hinge.status} ${env.hinge.angle}`}</p
   >
-  <txt testid="custom"
+  <p testid="custom"
     >{env.custom.theme == null
       ? "none"
-      : `${env.custom.theme.accent} ${env.custom.region}`}</txt
+      : `${env.custom.theme.accent} ${env.custom.region}`}</p
   >
   {#if env.horizontalSizeClass === "regular"}
-    <txt testid="wide">wide</txt>
+    <p testid="wide">wide</p>
   {/if}
 </vstack>

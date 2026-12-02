@@ -2,4 +2,4 @@
   import { page } from "$app/state";
 </script>
 
-<txt testid="nested-error">Nested error {page.status}</txt>
+<p testid="nested-error">Nested error {page.status}</p>

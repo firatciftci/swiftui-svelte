@@ -55,10 +55,10 @@ it("records op logs that the Swift tests replay", async () => {
     dispatch(find("button"), "click");
   });
   await step("Counter: type a name", () =>
-    dispatch(find("textfield"), "input", 'Ada "Lovelace" ✨'),
+    dispatch(find("input"), "input", 'Ada "Lovelace" ✨'),
   );
   await step("Counter: clear the name", () =>
-    dispatch(find("textfield"), "input", ""),
+    dispatch(find("input"), "input", ""),
   );
   await step("Counter: unmount", () => unmount());
 
@@ -88,7 +88,7 @@ it("records op logs that the Swift tests replay", async () => {
       } else items.reverse();
     });
     expect(
-      findAll("txt").map((node) => Number(node.children[0]?.text)),
+      findAll("p").map((node) => Number(node.children[0]?.text)),
     ).toEqual(state.items);
   }
   await step("Items: unmount", () => unmount());

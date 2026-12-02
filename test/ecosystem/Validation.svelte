@@ -6,5 +6,5 @@
   const result = $derived(v.safeParse(Email, value));
 </script>
 
-<textfield testid="email" {value} oninput={(next) => (value = next)} />
-<txt testid="issue">{result.success ? "" : result.issues[0].message}</txt>
+<input testid="email" {value} oninput={(next) => (value = next)} />
+<p testid="issue">{result.success ? "" : result.issues[0].message}</p>

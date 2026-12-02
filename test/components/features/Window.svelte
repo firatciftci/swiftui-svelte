@@ -20,5 +20,5 @@
   bind:online
   bind:devicePixelRatio={ratio}
 />
-<txt testid="window">{width}x{height} {ratio} {online} {resizes}</txt>
-<txt testid="keys">{keys.join(", ")}</txt>
+<p testid="window">{width}x{height} {ratio} {online} {resizes}</p>
+<p testid="keys">{keys.join(", ")}</p>

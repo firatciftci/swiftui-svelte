@@ -4,5 +4,5 @@
   const { children }: LayoutProps = $props();
 </script>
 
-<txt testid="static-layout">Static layout</txt>
+<p testid="static-layout">Static layout</p>
 {@render children()}

@@ -3,11 +3,11 @@
 </script>
 
 <vstack class={styled.inCard ? "card" : "plain"} testid="wrapper">
-  <txt testid="label">Label</txt>
+  <p testid="label">Label</p>
 </vstack>
 
 <style>
-  .card txt {
+  .card p {
     color: #0000ff;
   }
 </style>

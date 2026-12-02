@@ -17,7 +17,7 @@
       present(dialog, {
         dismissible,
         onclose: () => effects.push("first closed"),
-      })}><txt>Open</txt></button
+      })}><p>Open</p></button
   >
   <Presenter />
 </zstack>

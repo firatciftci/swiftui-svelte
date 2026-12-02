@@ -89,9 +89,9 @@ describe("transitions and animations", () => {
       animation: { type: "easeOut", duration: 200 },
     });
     expect(byTestId("list")?.children.map((child) => child.name)).toEqual([
-      "txt",
-      "txt",
-      "txt",
+      "vstack",
+      "vstack",
+      "vstack",
     ]);
   });
 
@@ -105,19 +105,19 @@ describe("transitions and animations", () => {
     );
     expect(
       rejects(
-        "<script>function wipe() { return {}; }</script><txt in:wipe>x</txt>",
+        "<script>function wipe() { return {}; }</script><vstack in:wipe><p>x</p></vstack>",
       ),
     ).toContain("in:wipe has no native equivalent.");
     expect(
       rejects(
-        '<script>import { flip } from "svelte/animate";</script>{#each items as item (item)}<txt animate:spin>{item}</txt>{/each}',
+        '<script>import { flip } from "svelte/animate";</script>{#each items as item (item)}<vstack animate:spin>{item}</vstack>{/each}',
       ),
     ).toContain(
       "animate:spin has no native equivalent. Use flip from svelte/animate, or set animated on the element around the {#each} block.",
     );
     expect(
       rejects(
-        '<script>import { flip } from "svelte/animate";</script>{#each items as item (item)}<txt animate:flip>{item}</txt>{/each}',
+        '<script>import { flip } from "svelte/animate";</script>{#each items as item (item)}<vstack animate:flip>{item}</vstack>{/each}',
       ),
     ).toContain(
       "animate:flip needs an element around its {#each} block, such as a vstack or a list.",
@@ -127,8 +127,8 @@ describe("transitions and animations", () => {
 
 describe("features that need the DOM", () => {
   it("fail at compile time with the native alternative", () => {
-    expect(rejects('<txt>{@html "<b>Hi</b>"}</txt>')).toBe(
-      "A.svelte:1:6: {@html} needs the DOM. To show formatted text, use <txt markdown>.",
+    expect(rejects('<p>{@html "<b>Hi</b>"}</p>')).toBe(
+      "A.svelte:1:4: {@html} needs the DOM. To show formatted text, use <p markdown>.",
     );
     expect(rejects("<svelte:window onscroll={() => {}} />")).toBe(
       "A.svelte:1:16: <svelte:window> supports onresize, onkeydown, onkeyup, bind:innerWidth, bind:innerHeight, bind:online, and bind:devicePixelRatio, not onscroll. For scrolling, use onscrollphase or bind:scrollid on a scrollview or list.",
@@ -147,8 +147,8 @@ describe("features that need the DOM", () => {
     );
     expect(rejects("<svg bind:this={chart}></svg>")).toBe("");
     expect(rejects("<p bind:this={paragraph}>Hi</p>")).toBe("");
-    expect(rejects("<txt bind:this={label}>Hi</txt>")).toContain(
-      'bind:this doesn\'t work on <txt>. Use ref() from "@sveltenative/swiftui" with {@attach} instead.',
+    expect(rejects("<vstack bind:this={label}>Hi</vstack>")).toContain(
+      'bind:this doesn\'t work on <vstack>. Use ref() from "@sveltenative/swiftui" with {@attach} instead.',
     );
     expect(() =>
       compile("<script>$host();</script>", {
@@ -224,13 +224,13 @@ describe("features that work", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
       const head =
-        "<svelte:head><title>Inbox</title>{@html tags}</svelte:head><txt>Hi</txt>";
+        "<svelte:head><title>Inbox</title>{@html tags}</svelte:head><p>Hi</p>";
       expect(rewriteMarkup(head, "src/Inbox.svelte")?.code).toBe(
-        "<txt>Hi</txt>",
+        "<p>Hi</p>",
       );
       expect(
         rewriteMarkup(head, "node_modules/svelte-seo/Seo.svelte")?.code,
-      ).toBe("<txt>Hi</txt>");
+      ).toBe("<p>Hi</p>");
       expect(warn.mock.calls).toEqual([
         [
           "src/Inbox.svelte:1:1: <svelte:head> renders nothing in a native app. To set a screen's title, use <sn-screen title> or useScreen() from @sveltenative/swiftui/kit.",

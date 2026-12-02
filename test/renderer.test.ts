@@ -101,11 +101,11 @@ describe("mounting", () => {
     expect(serialize()).toMatchInlineSnapshot(`
       "#fragment
         <vstack spacing=8>
-          <txt font="headline">
+          <p font="headline">
             #text "Count: 0"
           <button>
             #text "Increment"
-          <textfield value="">"
+          <input value="">"
     `);
   });
 
@@ -149,7 +149,7 @@ describe("mounting", () => {
 });
 
 function text(): string | undefined {
-  return find("txt")?.children[0]?.text;
+  return find("p")?.children[0]?.text;
 }
 
 describe("props and actions", () => {
@@ -286,20 +286,20 @@ describe("events", () => {
     await render(Counter);
     await update(() => dispatch(find("button"), "click"));
     await update(() => dispatch(find("button"), "click"));
-    expect(findAll("txt")[0]?.children[0]?.text).toBe("Count: 2");
+    expect(findAll("p")[0]?.children[0]?.text).toBe("Count: 2");
   });
 
   it("passes the payload to the handler", async () => {
     await render(Counter);
-    await update(() => dispatch(find("textfield"), "input", "Ada"));
-    expect(find("textfield")?.attributes.get("value")).toBe("Ada");
-    expect(findAll("txt")[1]?.children[0]?.text).toBe("Hello, Ada!");
+    await update(() => dispatch(find("input"), "input", "Ada"));
+    expect(find("input")?.attributes.get("value")).toBe("Ada");
+    expect(findAll("p")[1]?.children[0]?.text).toBe("Hello, Ada!");
   });
 
   it("never sends handlers as attributes", async () => {
     await render(Counter);
     expect([...(find("button")?.attributes.keys() ?? [])]).toEqual([]);
-    expect(find("textfield")?.attributes.has("oninput")).toBe(false);
+    expect(find("input")?.attributes.has("oninput")).toBe(false);
   });
 
   it("ignores events for unknown nodes", () => {
@@ -311,7 +311,7 @@ describe("events", () => {
     const before = commits.length;
     await update(() => {
       dispatch(find("button"), "click");
-      dispatch(find("textfield"), "input", "x");
+      dispatch(find("input"), "input", "x");
     });
     expect(commits.length - before).toBe(1);
   });
@@ -323,13 +323,13 @@ describe("observed events", () => {
     expect(byTestId("scroller")?.attributes.get("listens")).toEqual(["scroll"]);
     expect(byTestId("box")?.attributes.has("listens")).toBe(false);
     await update(() => dispatch(byTestId("scroller"), "scroll", { y: 42 }));
-    expect(findAll("txt")[0]?.children[0]?.text).toBe("Offset 42");
+    expect(findAll("p")[0]?.children[0]?.text).toBe("Offset 42");
     await update(() => dispatch(byTestId("toggle-size"), "click"));
     expect(byTestId("box")?.attributes.get("listens")).toEqual(["resize"]);
     await update(() =>
       dispatch(byTestId("box"), "resize", { width: 320, height: 40 }),
     );
-    expect(findAll("txt")[1]?.children[0]?.text).toBe("Width 320");
+    expect(findAll("p")[1]?.children[0]?.text).toBe("Width 320");
     await update(() => dispatch(byTestId("toggle-scroll"), "click"));
     expect(byTestId("scroller")?.attributes.has("listens")).toBe(false);
   });
@@ -361,7 +361,7 @@ describe("observed events", () => {
     ]);
     expect(byTestId("plain-menu")?.attributes.has("listens")).toBe(false);
     await update(() => dispatch(byTestId("menu"), "primaryaction"));
-    expect(findAll("txt")[2]?.children[0]?.text).toBe("Primary 1");
+    expect(findAll("p")[2]?.children[0]?.text).toBe("Primary 1");
   });
 });
 
@@ -432,7 +432,7 @@ describe("lifecycle", () => {
 });
 
 function labels(): Array<string | undefined> {
-  return findAll("txt").map((node) => node.children[0]?.text);
+  return findAll("p").map((node) => node.children[0]?.text);
 }
 
 describe("gestures", () => {
@@ -478,7 +478,7 @@ describe("native elements", () => {
     await update(() =>
       dispatch(map, "regionchange", { latitude: 40.71, longitude: -74 }),
     );
-    expect(find("txt")?.children[0]?.text).toBe("40.71");
+    expect(find("p")?.children[0]?.text).toBe("40.71");
   });
 });
 
@@ -565,7 +565,7 @@ describe("refresh", () => {
     const invocation = invocations.find((item) => item.method === "settled");
     expect(invocation?.id).toBe(byTestId("feed")?.id);
     expect(invocation?.afterCommit).toBeGreaterThan(before);
-    expect(find("txt", byTestId("feed"))?.children[0]?.text).toBe(
+    expect(find("p", byTestId("feed"))?.children[0]?.text).toBe(
       "Refreshes 1",
     );
   });
@@ -675,7 +675,7 @@ describe("refresh", () => {
 });
 
 function texts(): Array<string | undefined> {
-  return findAll("txt", byTestId("section")).map(
+  return findAll("p", byTestId("section")).map(
     (node) => node.children[0]?.text,
   );
 }
@@ -744,7 +744,7 @@ describe("lists", () => {
 
   it("sends row tags and options as attributes", async () => {
     await render(Lists);
-    const row = findAll("txt", byTestId("section"))[1];
+    const row = findAll("p", byTestId("section"))[1];
     expect(row?.attributes.get("tag")).toBe("B");
     expect(row?.attributes.get("rowseparator")).toBe("hidden");
     expect(byTestId("section")?.attributes.get("indexlabel")).toBe("R");
@@ -770,14 +770,14 @@ describe("move", () => {
 describe("blocks", () => {
   it("reorders keyed rows by moving the same nodes", async () => {
     await render(Items);
-    const ids = findAll("txt").map((node) => node.id);
+    const ids = findAll("p").map((node) => node.id);
     await update(() => state.items.reverse());
-    expect(findAll("txt").map((node) => node.children[0]?.text)).toEqual([
+    expect(findAll("p").map((node) => node.children[0]?.text)).toEqual([
       "3",
       "2",
       "1",
     ]);
-    expect(findAll("txt").map((node) => node.id)).toEqual(ids.toReversed());
+    expect(findAll("p").map((node) => node.id)).toEqual(ids.toReversed());
   });
 
   it("adds and removes keyed rows", async () => {
@@ -787,7 +787,7 @@ describe("blocks", () => {
       state.items.push(4, 5);
       state.items.unshift(0);
     });
-    expect(findAll("txt").map((node) => node.children[0]?.text)).toEqual([
+    expect(findAll("p").map((node) => node.children[0]?.text)).toEqual([
       "0",
       "1",
       "3",
@@ -814,22 +814,22 @@ describe("slots", () => {
           <header>
             <hstack>
               <sn-icon name="leaf">
-              <txt>
+              <p>
                 #text "Fruit"
-          <txt>
+          <p>
             #text "Apple"
           <footer>
-            <txt>
+            <p>
               #text "Seasonal"
-        <picker value="a">
+        <select value="a">
           <label>
             <hstack>
               <sn-icon name="leaf">
-              <txt>
+              <p>
                 #text "Pick one"
-          <choice value="a">
+          <option value="a">
             #text "A"
-        <txt>
+        <p>
           #text "Badge "
           <overlay alignment="topTrailing">
             <sn-icon name="circle.fill">
@@ -870,7 +870,7 @@ describe("withAnimation", () => {
     });
     expect(result).toBe("pushed");
     expect(animations).toEqual(["true"]);
-    expect(findAll("txt")).toHaveLength(4);
+    expect(findAll("p")).toHaveLength(4);
   });
 
   it("sends nothing when the callback changes nothing", async () => {
@@ -893,7 +893,7 @@ describe("withAnimation", () => {
     const result = withAnimation(() => (state.show = false), "spring");
     expect(result).toBe(false);
     expect(animations).toEqual(['"spring"', '"snappy"']);
-    expect(find("txt")).toBeUndefined();
+    expect(find("p")).toBeUndefined();
     expect(find("circle")?.attributes.get("opacity")).toBe(0);
   });
 
@@ -907,11 +907,11 @@ describe("withAnimation", () => {
       }, "spring"),
     ).toThrow("boom");
     expect(animations).toEqual(['"spring"', '"snappy"']);
-    expect(find("txt")).toBeUndefined();
+    expect(find("p")).toBeUndefined();
     expect(find("circle")?.attributes.get("opacity")).toBe(0);
     withAnimation(() => (state.show = true), "bouncy");
     expect(animations.slice(2)).toEqual(['"bouncy"', '"snappy"']);
-    expect(find("txt")).toBeDefined();
+    expect(find("p")).toBeDefined();
   });
 
   it("runs oncomplete after the host reports that the animation ended", async () => {
@@ -988,7 +988,7 @@ describe("boundaries", () => {
     expect(byTestId("failed")?.children[0]?.text).toBe("bad label");
     await update(() => dispatch(byTestId("retry"), "click"));
     expect(byTestId("failed")).toBeUndefined();
-    expect(findAll("txt").map((node) => node.children[0]?.text)).toEqual([
+    expect(findAll("p").map((node) => node.children[0]?.text)).toEqual([
       "fine",
     ]);
   });
@@ -1129,7 +1129,7 @@ describe("coalescing", () => {
       dispatch(find("button"), "click");
     });
     expect(ops).toEqual([
-      { op: "text", id: findAll("txt")[0]?.children[0]?.id, text: "Count: 2" },
+      { op: "text", id: findAll("p")[0]?.children[0]?.id, text: "Count: 2" },
     ]);
   });
 
@@ -1143,7 +1143,7 @@ describe("coalescing", () => {
       state.items.push(5);
     });
     expect(ops.map((op) => op.op)).toEqual(["attr", "insert", "insert"]);
-    expect(findAll("txt").map((node) => node.children[0]?.text)).toEqual([
+    expect(findAll("p").map((node) => node.children[0]?.text)).toEqual([
       "1",
       "2",
       "3",
@@ -1156,9 +1156,9 @@ describe("coalescing", () => {
     await render(Counter);
     reset();
     await update(() => {
-      dispatch(find("textfield"), "input", "x");
+      dispatch(find("input"), "input", "x");
       flushSync();
-      dispatch(find("textfield"), "input", "");
+      dispatch(find("input"), "input", "");
     });
     expect(ops.filter((op) => op.op === "insert")).toEqual([]);
     expect(serialize()).not.toContain("Hello");
@@ -1168,11 +1168,11 @@ describe("coalescing", () => {
 describe("text", () => {
   it("sends a text node once it has content", async () => {
     await render(Texts);
-    expect(find("txt")?.children).toEqual([]);
+    expect(find("p")?.children).toEqual([]);
     await update(() => (state.label = "Hi"));
-    expect(find("txt")?.children.map((child) => child.text)).toEqual(["Hi"]);
+    expect(find("p")?.children.map((child) => child.text)).toEqual(["Hi"]);
     await update(() => (state.label = ""));
-    expect(find("txt")?.children.map((child) => child.text)).toEqual([""]);
+    expect(find("p")?.children.map((child) => child.text)).toEqual([""]);
   });
 });
 
@@ -1187,7 +1187,7 @@ async function insertTime(
     const start = performance.now();
     await update(() => (state.show = true));
     fastest = Math.min(fastest, performance.now() - start);
-    expect(findAll("txt")).toHaveLength(count);
+    expect(findAll("p")).toHaveLength(count);
     unmount?.();
     unmount = undefined;
     reset();

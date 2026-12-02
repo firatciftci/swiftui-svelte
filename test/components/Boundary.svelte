@@ -9,10 +9,10 @@
 
 <vstack>
   <svelte:boundary>
-    <txt>{check(state.label)}</txt>
+    <p>{check(state.label)}</p>
     {#snippet failed(error, reset)}
-      <txt testid="failed"
-        >{error instanceof Error ? error.message : "error"}</txt
+      <p testid="failed"
+        >{error instanceof Error ? error.message : "error"}</p
       >
       <button
         testid="retry"

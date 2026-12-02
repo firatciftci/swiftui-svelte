@@ -28,19 +28,19 @@ describe("development checks", () => {
       String(message),
     );
     expect(messages.toSorted((a, b) => a.localeCompare(b))).toEqual([
-      `<txt> doesn't have an attribute named "paddng". Did you mean "padding"?`,
-      "There's no element named <txtt>. Did you mean <txt>? If <txtt> is a native component, register it with SvelteView(components:).",
+      `<p> doesn't have an attribute named "paddng". Did you mean "padding"?`,
+      "There's no element named <pp>. Did you mean <p>? If <pp> is a native component, register it with SvelteView(components:).",
     ]);
     stop();
-    checkAttribute("txt", "paddng");
+    checkAttribute("p", "paddng");
     expect(warn).toHaveBeenCalledTimes(2);
   });
 
   it("leaves known attributes, native components, and distant names alone", () => {
-    checkAttribute("txt", "weight");
+    checkAttribute("p", "weight");
     checkAttribute("button", "onclick");
-    checkAttribute("textfield", "debounce");
-    checkAttribute("textfield", "axis");
+    checkAttribute("input", "debounce");
+    checkAttribute("input", "autocomplete");
     checkAttribute("mapview", "latitude");
     checkElement("mapview");
     checkElement("vstack");
@@ -71,7 +71,7 @@ describe("development checks", () => {
     }
     expect(warn.mock.calls).toEqual([
       [fontSizeMessage("vstack")],
-      [fontSizeMessage("txt")],
+      [fontSizeMessage("p")],
     ]);
   });
 
@@ -81,7 +81,7 @@ describe("development checks", () => {
     try {
       checkAttribute("hstack", "qqqqqqqqqq");
       checkAttribute("hstack", "qqqqqqqqqq");
-      checkElement("txtx");
+      checkElement("ph");
     } finally {
       vi.unstubAllGlobals();
     }
@@ -95,9 +95,9 @@ describe("development checks", () => {
         message: `<hstack> doesn't have an attribute named "qqqqqqqqqq".`,
       },
       {
-        element: "txtx",
+        element: "ph",
         message:
-          "There's no element named <txtx>. Did you mean <txt>? If <txtx> is a native component, register it with SvelteView(components:).",
+          "There's no element named <ph>. Did you mean <p>? If <ph> is a native component, register it with SvelteView(components:).",
       },
     ]);
   });
@@ -119,16 +119,16 @@ describe("development checks", () => {
         .toSorted((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
     ).toEqual([
       {
-        element: "tx",
-        location: "src/Located.svelte:7:3",
-        message:
-          "There's no element named <tx>. Did you mean <txt>? If <tx> is a native component, register it with SvelteView(components:).",
-      },
-      {
-        element: "txt",
+        element: "p",
         attribute: "colr",
         location: "src/Located.svelte:6:3",
-        message: `<txt> doesn't have an attribute named "colr". Did you mean "color"?`,
+        message: `<p> doesn't have an attribute named "colr". Did you mean "color"?`,
+      },
+      {
+        element: "pq",
+        location: "src/Located.svelte:7:3",
+        message:
+          "There's no element named <pq>. Did you mean <p>? If <pq> is a native component, register it with SvelteView(components:).",
       },
     ]);
   });
@@ -138,13 +138,13 @@ describe("development checks", () => {
     flushSync();
     await settle();
     stop();
-    checkValue("txt", "font", "headlin");
+    checkValue("p", "font", "headlin");
     checkValue("vstack", "dir", "sideways");
-    checkValue("txt", "font", "headline");
-    checkValue("txt", "font", 17);
-    checkValue("txt", "fixedsize", "");
+    checkValue("p", "font", "headline");
+    checkValue("p", "font", 17);
+    checkValue("p", "fixedsize", "");
     checkValue("vstack", "a11ytraits", ["header", "headr"]);
-    checkValue("txt", "color", "chartreuse-ish");
+    checkValue("p", "color", "chartreuse-ish");
     checkValue("vstack", "blendmode", "zzzz");
     checkValue("vstack", "alignment", "--value");
     checkValue("hstack", "alignment", "--");
@@ -154,7 +154,7 @@ describe("development checks", () => {
         .map(([message]: Array<unknown>) => String(message))
         .filter((message) => message.includes("isn't a value")),
     ).toEqual([
-      `<txt> font="headlin" isn't a value font accepts, so it has no effect. Did you mean "headline"?`,
+      `<p> font="headlin" isn't a value font accepts, so it has no effect. Did you mean "headline"?`,
       `<vstack> dir="sideways" isn't a value dir accepts, so it has no effect. Use "ltr" or "rtl".`,
       `<vstack> a11ytraits="headr" isn't a value a11ytraits accepts, so it has no effect. Did you mean "header"?`,
       `<vstack> blendmode="zzzz" isn't a value blendmode accepts, so it has no effect. docs/reference.md lists the values it takes.`,
@@ -164,16 +164,16 @@ describe("development checks", () => {
   });
 
   it("warns once about each part of a transition that isn't one", () => {
-    checkValue("txt", "transition", "scale foo");
-    checkValue("txt", "in", ["scale", "move-top"]);
-    checkValue("txt", "out", [{ move: "sideways" }, "opacity"]);
-    checkValue("txt", "transition", { fly: "top" });
-    checkValue("txt", "transition", [{ move: "top", push: "top" }]);
-    checkValue("txt", "transition", [{ move: "top" }, { push: "leading" }]);
-    checkValue("txt", "transition", [{ scale: 0.95 }, "opacity"]);
-    checkValue("txt", "transition", { scale: "small" });
-    checkValue("txt", "transition", "opacity");
-    checkValue("txt", "transition", "scale foo");
+    checkValue("p", "transition", "scale foo");
+    checkValue("p", "in", ["scale", "move-top"]);
+    checkValue("p", "out", [{ move: "sideways" }, "opacity"]);
+    checkValue("p", "transition", { fly: "top" });
+    checkValue("p", "transition", [{ move: "top", push: "top" }]);
+    checkValue("p", "transition", [{ move: "top" }, { push: "leading" }]);
+    checkValue("p", "transition", [{ scale: 0.95 }, "opacity"]);
+    checkValue("p", "transition", { scale: "small" });
+    checkValue("p", "transition", "opacity");
+    checkValue("p", "transition", "scale foo");
     const advice = `Use "opacity", "scale", "slide", "blur", "move", "push", { move: edge }, { push: edge }, or { scale: size }, where edge is "top", "bottom", "leading", or "trailing", and size is a number such as 0.95. To play parts together, pass an array such as ["scale", "opacity"].`;
     expect(
       warn.mock.calls
@@ -181,12 +181,12 @@ describe("development checks", () => {
         .filter((message) => message.includes("isn't a transition")),
     ).toEqual(
       [
-        `<txt> transition has a part, "scale foo", that isn't a transition, so that part doesn't play.`,
-        `<txt> in has a part, "move-top", that isn't a transition, so that part doesn't play.`,
-        `<txt> out has a part, {"move":"sideways"}, that isn't a transition, so that part doesn't play.`,
-        `<txt> transition has a part, {"fly":"top"}, that isn't a transition, so that part doesn't play.`,
-        `<txt> transition has a part, {"move":"top","push":"top"}, that isn't a transition, so that part doesn't play.`,
-        `<txt> transition has a part, {"scale":"small"}, that isn't a transition, so that part doesn't play.`,
+        `<p> transition has a part, "scale foo", that isn't a transition, so that part doesn't play.`,
+        `<p> in has a part, "move-top", that isn't a transition, so that part doesn't play.`,
+        `<p> out has a part, {"move":"sideways"}, that isn't a transition, so that part doesn't play.`,
+        `<p> transition has a part, {"fly":"top"}, that isn't a transition, so that part doesn't play.`,
+        `<p> transition has a part, {"move":"top","push":"top"}, that isn't a transition, so that part doesn't play.`,
+        `<p> transition has a part, {"scale":"small"}, that isn't a transition, so that part doesn't play.`,
       ].map((problem) => `${problem} ${advice}`),
     );
   });

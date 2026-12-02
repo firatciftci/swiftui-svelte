@@ -7,4 +7,4 @@
   }
 </script>
 
-<txt testid="action" use:mark={"marked"}>{label}</txt>
+<p testid="action" use:mark={"marked"}>{label}</p>

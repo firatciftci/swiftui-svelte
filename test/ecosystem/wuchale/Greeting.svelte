@@ -6,6 +6,6 @@
 </script>
 
 {#await loadLocale(locale) then}
-  <txt testid="hello">Hello, {name}!</txt>
+  <p testid="hello">Hello, {name}!</p>
   <button testid="save">Save changes</button>
 {/await}

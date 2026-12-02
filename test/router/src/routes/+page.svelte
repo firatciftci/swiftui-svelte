@@ -6,5 +6,5 @@
   screen.title = "Home";
 </script>
 
-<txt testid="home">Home</txt>
+<p testid="home">Home</p>
 <button testid="open-item" onclick={() => void goto("/items/2")}>Open</button>

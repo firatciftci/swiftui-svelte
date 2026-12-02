@@ -6,12 +6,12 @@
 </script>
 
 <vstack>
-  <txt testid="title">{label}: {count}</txt>
-  <button onclick={() => count++}><txt>Add</txt></button>
+  <p testid="title">{label}: {count}</p>
+  <button onclick={() => count++}><p>Add</p></button>
   <vstack testid="area" ontap={() => taps++} />
-  <txt>Tapped {taps}</txt>
-  <txt>Same</txt>
-  <txt>Same</txt>
-  <textfield testid="name" value={name} oninput={(value) => (name = value)} />
-  <txt>Hello, {name}</txt>
+  <p>Tapped {taps}</p>
+  <p>Same</p>
+  <p>Same</p>
+  <input testid="name" value={name} oninput={(value) => (name = value)} />
+  <p>Hello, {name}</p>
 </vstack>

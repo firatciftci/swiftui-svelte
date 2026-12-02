@@ -10,12 +10,14 @@
     onintroend={() => effects.push("card in")}
     onoutroend={() => effects.push("card out")}
   >
-    <txt>card</txt>
+    <p>card</p>
   </vstack>
-  <txt
+  <vstack
     testid="faded"
     transition:fade
-    onoutroend={() => effects.push("faded out")}>faded</txt
+    onoutroend={() => effects.push("faded out")}
   >
-  <txt testid="plain" onoutroend={() => effects.push("plain out")}>plain</txt>
+    <p>faded</p>
+  </vstack>
+  <p testid="plain" onoutroend={() => effects.push("plain out")}>plain</p>
 {/if}

@@ -47,15 +47,15 @@ describe("bind: on elements", () => {
     await update(() => edit(byTestId("on"), "change", "checked", true));
     await update(() => edit(byTestId("flavor"), "change", "value", "mint"));
     await update(() => edit(byTestId("volume"), "input", "value", 0.8));
-    await update(() => edit(byTestId("count"), "change", "value", 2));
+    await update(() => edit(byTestId("count"), "input", "value", 2));
     await update(() =>
-      edit(byTestId("date"), "change", "value", new Date(86_400_000)),
+      edit(byTestId("date"), "input", "value", "1970-01-02"),
     );
     await update(() =>
       edit(byTestId("tabs"), "selectionchange", "selection", "settings"),
     );
     await update(() =>
-      edit(byTestId("more"), "expandedchange", "expanded", true),
+      edit(byTestId("more"), "toggle", "open", true),
     );
     await update(() => edit(byTestId("password"), "input", "value", "hunter2"));
     await update(() => edit(byTestId("notes"), "input", "value", "Line\nTwo"));
@@ -66,7 +66,7 @@ describe("bind: on elements", () => {
     await update(() =>
       edit(byTestId("days"), "change", "value", ["2026-11-25", "2026-12-01"]),
     );
-    await update(() => edit(byTestId("color"), "change", "value", "#00FF0080"));
+    await update(() => edit(byTestId("color"), "input", "value", "#00FF0080"));
     await update(() =>
       edit(byTestId("split"), "visibilitychange", "visibility", "detailOnly"),
     );
@@ -141,13 +141,8 @@ describe("bind: on elements", () => {
       "all",
       { value: "recent", title: "Recent" },
     ]);
-    expect(find("txt", search)?.attributes.get("completion")).toBe("Apple");
-    expect(byTestId("price")?.attributes.get("format")).toEqual({
-      currency: "USD",
-    });
-    expect(byTestId("password")?.attributes.get("contenttype")).toBe(
-      "password",
-    );
+    expect(find("p", search)?.attributes.get("completion")).toBe("Apple");
+    expect(byTestId("password")?.attributes.get("type")).toBe("password");
   });
 
   it("let a function binding change the value the control shows", async () => {
@@ -259,11 +254,11 @@ function compiles(source: string): void {
 describe("the bind: preprocess", () => {
   it("rewrites bindings into a value and an attachment", () => {
     const rewritten = rewriteMarkup(
-      '<script lang="ts">\n  let name = $state("");\n</script>\n\n<textfield bind:value={name}></textfield>\n',
+      '<script lang="ts">\n  let name = $state("");\n</script>\n\n<input bind:value={name} />\n',
       "A.svelte",
     );
     expect(rewritten?.code).toBe(
-      '<script lang="ts">import { bind as __sveltenativeBind } from "@sveltenative/swiftui/renderer";\n  let name = $state("");\n</script>\n\n<textfield value={name} {@attach __sveltenativeBind("value", (__sveltenativeValue) => {name = __sveltenativeValue;})}></textfield>\n',
+      '<script lang="ts">import { bind as __sveltenativeBind } from "@sveltenative/swiftui/renderer";\n  let name = $state("");\n</script>\n\n<input value={name} {@attach __sveltenativeBind("value", (__sveltenativeValue) => {name = __sveltenativeValue;})} />\n',
     );
   });
 
@@ -281,17 +276,17 @@ describe("the bind: preprocess", () => {
   it("adds a script, supports getter and setter pairs, and gates presentations", () => {
     const code =
       rewriteMarkup(
-        "<textfield bind:value={() => text, (next) => (text = next.trim())}></textfield>\n<sheet bind:presented={open}><txt>Hi</txt></sheet>",
+        "<input bind:value={() => text, (next) => (text = next.trim())} />\n<sheet bind:presented={open}><p>Hi</p></sheet>",
         "A.svelte",
       )?.code ?? "";
     expect(code).toContain(
       '<script>import { bind as __sveltenativeBind } from "@sveltenative/swiftui/renderer";</script>',
     );
     expect(code).toContain(
-      '<textfield value={(() => text)()} {@attach __sveltenativeBind("value", ((next) => (text = next.trim())))}></textfield>',
+      '<input value={(() => text)()} {@attach __sveltenativeBind("value", ((next) => (text = next.trim())))} />',
     );
     expect(code).toContain(
-      '{#if open}<sheet {@attach __sveltenativeBind("presented", (__sveltenativeValue) => {open = __sveltenativeValue;})}><txt>Hi</txt></sheet>{/if}',
+      '{#if open}<sheet {@attach __sveltenativeBind("presented", (__sveltenativeValue) => {open = __sveltenativeValue;})}><p>Hi</p></sheet>{/if}',
     );
     expect(() => {
       compiles(code);
@@ -325,19 +320,19 @@ describe("the bind: preprocess", () => {
 
   it("leaves components and files without element bindings alone", () => {
     expect(rewriteMarkup("<Field bind:value={name} />", "A.svelte")).toBeNull();
-    expect(rewriteMarkup("<txt>bind:value</txt>", "A.svelte")).toBeNull();
+    expect(rewriteMarkup("<p>bind:value</p>", "A.svelte")).toBeNull();
   });
 
   it("rejects bindings that the element doesn't support", () => {
     expect(() =>
-      rewriteMarkup("<toggle bind:value={on}></toggle>", "A.svelte"),
+      rewriteMarkup('<input type="checkbox" bind:value={on} />', "A.svelte"),
     ).toThrow(
-      "A.svelte:1:9: <toggle> supports bind:checked, bind:a11yfocused, bind:focused, or bind:focus, not bind:value.",
+      "A.svelte:1:24: <input> supports bind:a11yfocused, bind:focused, bind:focus, or bind:checked, not bind:value.",
     );
     expect(() =>
-      rewriteMarkup("<textfield bind:checked={on}></textfield>", "A.svelte"),
+      rewriteMarkup("<input bind:checked={on} />", "A.svelte"),
     ).toThrow(
-      "<textfield> supports bind:value, bind:selection, bind:a11yfocused, bind:focused, or bind:focus, not bind:checked.",
+      "A.svelte:1:8: <input> supports bind:a11yfocused, bind:focused, bind:focus, or bind:value, not bind:checked.",
     );
     expect(() =>
       rewriteMarkup("<vstack bind:spacing={gap}></vstack>", "A.svelte"),
@@ -349,7 +344,7 @@ describe("the bind: preprocess", () => {
     ).toThrow("Use ref()");
     expect(() =>
       rewriteMarkup(
-        "<textfield bind:value={name + 1}></textfield>",
+        "<input bind:value={name + 1} />",
         "A.svelte",
       ),
     ).toThrow(

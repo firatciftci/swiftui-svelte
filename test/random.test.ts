@@ -55,7 +55,7 @@ it.each([1, 2, 3, 4, 5, 6, 7, 8])(
       }
       await settle();
       expect(
-        findAll("txt").map((node) => Number(node.children[0]?.text)),
+        findAll("p").map((node) => Number(node.children[0]?.text)),
       ).toEqual(state.items);
     }
   },

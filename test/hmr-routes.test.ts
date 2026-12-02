@@ -31,7 +31,7 @@ beforeAll(async () => {
     mkdirSync(path.join(root, "src", "routes"));
     writeFileSync(
       path.join(root, "src", "routes", "+page.svelte"),
-      '<txt testid="page">Home page</txt>\n',
+      '<p testid="page">Home page</p>\n',
     );
   });
   await until(() => (existsSync(app.outFile) ? true : null));
@@ -58,7 +58,7 @@ it("reloads the app when a route is added", async () => {
   mkdirSync(path.join(app.root, "src", "routes", "about"));
   writeFileSync(
     path.join(app.root, "src", "routes", "about", "+page.svelte"),
-    "<txt>About</txt>\n",
+    "<p>About</p>\n",
   );
   writeFileSync(
     path.join(app.root, "src", "routes", "about", "+page.ts"),

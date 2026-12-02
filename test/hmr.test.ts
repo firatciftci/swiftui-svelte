@@ -76,11 +76,11 @@ describe("hot module replacement", () => {
 
   it("reports a syntax error and recovers when it's fixed", async () => {
     const fixed = await edit(labelFile, (source) =>
-      source.replace("</txt>", "</txt"),
+      source.replace("</p>", "</p"),
     );
     const error = await until(() => app.errors[0]);
     expect(error.message).toMatch(/^Expected token >/);
-    expect(error.stack).toBe(`@${labelFile}:5:39`);
+    expect(error.stack).toBe(`@${labelFile}:5:35`);
     expect(label()).toBe("Total: 2");
     await edit(labelFile, () => fixed.replace("Total:", "Sum:"));
     await until(() => (label() === "Sum: 2" ? true : null));

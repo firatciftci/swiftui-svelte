@@ -11,7 +11,7 @@
 </script>
 
 {#if shared.show}
-  <txt>shown</txt>
+  <p>shown</p>
 {:else}
   <spacer />
 {/if}

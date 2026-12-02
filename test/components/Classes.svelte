@@ -4,5 +4,5 @@
 </script>
 
 <vstack class={className} {padding}>
-  <txt>Classes</txt>
+  <p>Classes</p>
 </vstack>

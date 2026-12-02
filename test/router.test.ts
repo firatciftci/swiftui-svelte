@@ -79,7 +79,7 @@ function spinning(): Array<unknown> {
 }
 
 function items(): Array<string | undefined> {
-  return findAll("txt")
+  return findAll("p")
     .filter((node) => node.attributes.get("testid") === "item")
     .map((node) => node.children[0]?.text);
 }
@@ -166,7 +166,7 @@ describe("route generation", () => {
     mkdirSync(path.join(root, "src", "routes"), { recursive: true });
     writeFileSync(
       path.join(root, "src", "routes", "+page.svelte"),
-      "<txt>x</txt>\n",
+      "<p>x</p>\n",
     );
     const source = path.join(root, "src");
     expect(routesModule(root, source)).toContain("export const hooks = {};");
@@ -182,18 +182,18 @@ describe("route generation", () => {
   it("reads load and presentation from the modules' exports", () => {
     const root = mkdtempSync(path.join(tmpdir(), "sveltenative-routes-"));
     const files: Record<string, string> = {
-      "aliased/+page.svelte": "<txt>x</txt>\n",
+      "aliased/+page.svelte": "<p>x</p>\n",
       "aliased/+page.ts":
         "// export const load = () => ({});\nconst read = (): { a: number } => ({ a: 1 });\nexport { read as load };\n",
-      "commented/+page.svelte": "<txt>x</txt>\n",
+      "commented/+page.svelte": "<p>x</p>\n",
       "commented/+page.ts":
         "/* export const load = () => ({}); */\nexport const loaded = true;\n",
       "cover/+page.svelte":
-        '<script module lang="ts">\n  const presentation = "fullScreen" as const;\n  export { presentation };\n</script>\n\n<txt>x</txt>\n',
+        '<script module lang="ts">\n  const presentation = "fullScreen" as const;\n  export { presentation };\n</script>\n\n<p>x</p>\n',
       "sheet/+page.svelte":
-        '<script module lang="ts">\n  export const presentation = `sheet` satisfies string;\n</script>\n\n<txt>x</txt>\n',
+        '<script module lang="ts">\n  export const presentation = `sheet` satisfies string;\n</script>\n\n<p>x</p>\n',
       "plain/+page.svelte":
-        '<!-- export const presentation = "sheet"; -->\n<script lang="ts">\n  const text = \'export const presentation = "sheet"\';\n</script>\n\n<txt>{text}</txt>\n',
+        '<!-- export const presentation = "sheet"; -->\n<script lang="ts">\n  const text = \'export const presentation = "sheet"\';\n</script>\n\n<p>{text}</p>\n',
     };
     for (const [file, code] of Object.entries(files)) {
       const target = path.join(root, "src", "routes", file);
@@ -215,7 +215,7 @@ describe("route generation", () => {
       const root = mkdtempSync(path.join(tmpdir(), "sveltenative-routes-"));
       const directory = path.join(root, "src", "routes", "items");
       mkdirSync(directory, { recursive: true });
-      writeFileSync(path.join(directory, "+page.svelte"), "<txt>x</txt>\n");
+      writeFileSync(path.join(directory, "+page.svelte"), "<p>x</p>\n");
       writeFileSync(path.join(directory, name), "export {};\n");
       const generate = (): string => routesModule(root, path.join(root, "src"));
       expect(generate).toThrow(name);
@@ -229,7 +229,7 @@ describe("route generation", () => {
     mkdirSync(directory, { recursive: true });
     writeFileSync(
       path.join(directory, "+page.svelte"),
-      '<script module lang="ts">\n  export const presentation = "modal";\n</script>\n\n<txt>x</txt>\n',
+      '<script module lang="ts">\n  export const presentation = "modal";\n</script>\n\n<p>x</p>\n',
     );
     expect(() => routesModule(root, path.join(root, "src"))).toThrow(
       /presentation/,
@@ -241,7 +241,7 @@ describe("route generation", () => {
     for (const group of ["(a)", "(b)"]) {
       const directory = path.join(root, "src", "routes", group, "x");
       mkdirSync(directory, { recursive: true });
-      writeFileSync(path.join(directory, "+page.svelte"), "<txt>x</txt>\n");
+      writeFileSync(path.join(directory, "+page.svelte"), "<p>x</p>\n");
     }
     expect(() => routesModule(root, path.join(root, "src"))).toThrow(
       /conflict/,
@@ -252,7 +252,7 @@ describe("route generation", () => {
     const root = mkdtempSync(path.join(tmpdir(), "sveltenative-routes-"));
     const directory = path.join(root, "src", "routes", "[id=missing]");
     mkdirSync(directory, { recursive: true });
-    writeFileSync(path.join(directory, "+page.svelte"), "<txt>x</txt>\n");
+    writeFileSync(path.join(directory, "+page.svelte"), "<p>x</p>\n");
     expect(() => routesModule(root, path.join(root, "src"))).toThrow(
       /matcher missing/,
     );

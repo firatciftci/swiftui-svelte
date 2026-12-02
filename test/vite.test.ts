@@ -152,13 +152,13 @@ describe("the Vite plugin", () => {
 
   it("stamps elements in blocks and components, skips markup, and escapes the path", () => {
     const source =
-      '<script lang="ts">\n  const shown: boolean = true;\n</script>\n\n{#if shown}\n  <vstack><txt>Hi <b>there</b></txt></vstack>\n{/if}\n<Card><hstack /></Card>\n';
+      '<script lang="ts">\n  const shown: boolean = true;\n</script>\n\n{#if shown}\n  <vstack><p>Hi <b>there</b></p></vstack>\n{/if}\n<Card><hstack /></Card>\n';
     const stamped = annotate(source, "/app/src/{id}/A&B.svelte", "/app", {
       stamps: true,
     });
     const file = "src/&#123;id&#125;/A&#38;B.svelte";
     expect(stamped?.code).toBe(
-      `<script lang="ts">\n  const shown: boolean = true;\n</script>\n\n{#if shown}\n  <vstack data-loc="${file}:6:3"><txt data-loc="${file}:6:11">Hi <b>there</b></txt></vstack>\n{/if}\n<Card><hstack data-loc="${file}:8:7" /></Card>\n`,
+      `<script lang="ts">\n  const shown: boolean = true;\n</script>\n\n{#if shown}\n  <vstack data-loc="${file}:6:3"><p>Hi <b>there</b></p></vstack>\n{/if}\n<Card><hstack data-loc="${file}:8:7" /></Card>\n`,
     );
     expect(() =>
       compile(stamped?.code ?? "", { filename: "A.svelte" }),
@@ -173,11 +173,11 @@ describe("the Vite plugin", () => {
 
   it("declares the modifier attributes that an element sets from expressions", () => {
     const source =
-      '<vstack spacing={4} opacity={faded ? 0.5 : undefined} padding="8" {background} label="a {b}" onclick={go}><txt>Hi</txt></vstack>';
+      '<vstack spacing={4} opacity={faded ? 0.5 : undefined} padding="8" {background} label="a {b}" onclick={go}><p>Hi</p></vstack>';
     expect(
       annotate(source, "/app/src/A.svelte", "/app", { stamps: false })?.code,
     ).toBe(
-      '<vstack data-declare="opacity background" spacing={4} opacity={faded ? 0.5 : undefined} padding="8" {background} label="a {b}" onclick={go}><txt>Hi</txt></vstack>',
+      '<vstack data-declare="opacity background" spacing={4} opacity={faded ? 0.5 : undefined} padding="8" {background} label="a {b}" onclick={go}><p>Hi</p></vstack>',
     );
     expect(
       annotate("<vstack padding={8} />", "/app/src/A.svelte", "/app", {
@@ -353,7 +353,7 @@ describe("the Vite plugin", () => {
     writeFileSync(path.join(root, "src", "main.ts"), "");
     writeFileSync(
       path.join(root, "src", "routes", "+page.svelte"),
-      '<txt class="p-2">Home</txt>\n',
+      '<p class="p-2">Home</p>\n',
     );
     const added = new Array<string>();
     const server = await createServer({
@@ -401,7 +401,7 @@ async function loadTable(isStrict: boolean): Promise<unknown> {
   writeFileSync(path.join(root, "src", "app.css"), "");
   writeFileSync(
     path.join(root, "src", "Page.svelte"),
-    '<txt class="p-2 bg-[nope]">Home</txt>\n',
+    '<p class="p-2 bg-[nope]">Home</p>\n',
   );
   const server = await createServer({
     root,
@@ -598,9 +598,9 @@ describe("tailwind class scanning", () => {
       '  let { checked = false, color = "red", wide = false } = $props();',
       '  const extra = cn("p-2", wide && "m-1");',
       "</script>",
-      "<txt class=\"text-emerald-500 {checked ? 'font-bold' : ''}\">Don't</txt>",
-      "<txt class=\"{color === 'red' ? 'text-orange-500' : 'text-teal-500'}\">It's</txt>",
-      '<txt class:underline={checked} labelclass="italic">Plain</txt>',
+      "<p class=\"text-emerald-500 {checked ? 'font-bold' : ''}\">Don't</p>",
+      "<p class=\"{color === 'red' ? 'text-orange-500' : 'text-teal-500'}\">It's</p>",
+      '<p class:underline={checked} labelclass="italic">Plain</p>',
       '<vstack class="p-4 bg-white"></vstack>',
       "<vstack class={extra}></vstack>",
       '<vstack class={{ "gap-3": wide, truncate: checked }}></vstack>',
@@ -699,13 +699,13 @@ describe("tailwind text and sizing utilities", () => {
   writeFileSync(path.join(dir, "app.css"), '@import "tailwindcss";\n');
   writeFileSync(
     path.join(dir, "Text.svelte"),
-    '<txt class="text-4xl text-xs tracking-tight leading-tight p-[1em]">x</txt>\n<txt class="aspect-video line-clamp-2 line-clamp-none tabular-nums font-[450] font-[350] font-[600] w-[calc(100%-2rem)]">x</txt>\n',
+    '<p class="text-4xl text-xs tracking-tight leading-tight p-[1em]">x</p>\n<p class="aspect-video line-clamp-2 line-clamp-none tabular-nums font-[450] font-[350] font-[600] w-[calc(100%-2rem)]">x</p>\n',
   );
   const bad = mkdtempSync(path.join(tmpdir(), "sveltenative-bad-size-"));
   writeFileSync(path.join(bad, "app.css"), '@import "tailwindcss";\n');
   writeFileSync(
     path.join(bad, "Bad.svelte"),
-    '<txt class="text-[length:var(--missing)] p-4">x</txt>\n',
+    '<p class="text-[length:var(--missing)] p-4">x</p>\n',
   );
 
   it("maps aspect ratios, line clamps, numerals, and rounded weights", async () => {
@@ -739,7 +739,7 @@ describe("tailwind text and sizing utilities", () => {
       fonts: {},
     });
     const resolve = (classes: string) =>
-      resolveClasses(table, "txt", classes, base).attrs;
+      resolveClasses(table, "p", classes, base).attrs;
     expect(resolve("text-4xl tracking-tight")).toMatchObject({
       size: 36,
       tracking: -0.9,
@@ -1030,7 +1030,7 @@ describe("press and hover utilities from an app's own CSS", () => {
   );
   writeFileSync(
     path.join(dir, "Press.svelte"),
-    '<button class="shadow-xs hover-xs active-md"><txt>Save</txt></button>\n<button class="ring-2 hover:ring-4 active:bg-linear-to-b active:from-white active:to-black ease-[cubic-bezier(0.4,0,0.2,1)] duration-150"><txt>Ring</txt></button>\n<button class="hover:scale-110 ease-linear duration-300"><txt>Linear</txt></button>\n<button class="hover:opacity-50 transition"><txt>Default</txt></button>\n<button class="duration-100 hover:duration-300 hover:scale-105 active:scale-95"><txt>Own</txt></button>\n',
+    '<button class="shadow-xs hover-xs active-md"><p>Save</p></button>\n<button class="ring-2 hover:ring-4 active:bg-linear-to-b active:from-white active:to-black ease-[cubic-bezier(0.4,0,0.2,1)] duration-150"><p>Ring</p></button>\n<button class="hover:scale-110 ease-linear duration-300"><p>Linear</p></button>\n<button class="hover:opacity-50 transition"><p>Default</p></button>\n<button class="duration-100 hover:duration-300 hover:scale-105 active:scale-95"><p>Own</p></button>\n',
   );
   const built = buildClassTable({
     root: process.cwd(),
@@ -1344,7 +1344,7 @@ describe("tailwind layout, lengths, and containers", () => {
   );
   writeFileSync(
     path.join(dir, "Layout.svelte"),
-    '<vstack class="@container mx-auto -mt-2 mb-[env(safe-area-inset-bottom)] grid grid-cols-1 justify-items-center justify-center border-t border-x-red-500 border-b-0 focus:outline-none focus-visible:ring-2 md:p-2 @sm:p-4 @max-xs:min-w-88 justify-between decoration-2 text-balance text-pretty text-sm w-[50vw] w-[calc(10px*2)] gap-[min(4px,1vw)] rounded-[roundToNearestPixel(10px)] content-start table-fixed border-collapse ring-2 ring-red-500 drop-shadow-md"></vstack>\n<hstack class="@container/side flex-row grid-flow-col"></hstack>\n<vstack class="flex flex-col gap-2"></vstack>\n<hstack class="grid gap-1"></hstack>\n<vstack class="w-40 border-2 h-full"></vstack>\n<vstack class="overflow-hidden overflow-visible overflow-clip rounded-lg"></vstack>\n<txt class="uppercase lowercase capitalize normal-case"></txt>\n<txt class="flex-1 grow grow-0 shrink-0 shrink flex-auto flex-none rounded-ss-lg rounded-ee-sm [border:2px_solid_#ff0000] [border-top:3px_solid_#000] [color:inherit]"></txt>\n<txt class="max-w-3xl max-w-full max-w-none text-sm leading-[normal]"></txt>\n<vstack class="shadow-md shadow-lg/20 shadow-red-500/50 inset-shadow-sm inset-ring-2 inset-ring-red-500 shadow-none [box-shadow:inset_0_0_0_1px_#fff,0_1px_2px_#000]"></vstack>\n',
+    '<vstack class="@container mx-auto -mt-2 mb-[env(safe-area-inset-bottom)] grid grid-cols-1 justify-items-center justify-center border-t border-x-red-500 border-b-0 focus:outline-none focus-visible:ring-2 md:p-2 @sm:p-4 @max-xs:min-w-88 justify-between decoration-2 text-balance text-pretty text-sm w-[50vw] w-[calc(10px*2)] gap-[min(4px,1vw)] rounded-[roundToNearestPixel(10px)] content-start table-fixed border-collapse ring-2 ring-red-500 drop-shadow-md"></vstack>\n<hstack class="@container/side flex-row grid-flow-col"></hstack>\n<vstack class="flex flex-col gap-2"></vstack>\n<hstack class="grid gap-1"></hstack>\n<vstack class="w-40 border-2 h-full"></vstack>\n<vstack class="overflow-hidden overflow-visible overflow-clip rounded-lg"></vstack>\n<p class="uppercase lowercase capitalize normal-case"></p>\n<p class="flex-1 grow grow-0 shrink-0 shrink flex-auto flex-none rounded-ss-lg rounded-ee-sm [border:2px_solid_#ff0000] [border-top:3px_solid_#000] [color:inherit]"></p>\n<p class="max-w-3xl max-w-full max-w-none text-sm leading-[normal]"></p>\n<vstack class="shadow-md shadow-lg/20 shadow-red-500/50 inset-shadow-sm inset-ring-2 inset-ring-red-500 shadow-none [box-shadow:inset_0_0_0_1px_#fff,0_1px_2px_#000]"></vstack>\n',
   );
   it("maps margins, stack layout, borders, and focus states", async () => {
     const { table, warnings } = await buildClassTable({
@@ -1450,7 +1450,7 @@ describe("tailwind layout, lengths, and containers", () => {
       sources: [dir],
       fonts: {},
     });
-    for (const element of ["txt", "hstack", "vstack", "img"]) {
+    for (const element of ["p", "hstack", "vstack", "img"]) {
       expect(resolveClasses(table, element, "flex-1", base).attrs).toEqual({
         grow: true,
       });
@@ -1461,24 +1461,24 @@ describe("tailwind layout, lengths, and containers", () => {
         shrink: false,
       });
     }
-    expect(resolveClasses(table, "txt", "flex-1 grow-0", base).attrs).toEqual({
+    expect(resolveClasses(table, "p", "flex-1 grow-0", base).attrs).toEqual({
       grow: false,
     });
-    expect(resolveClasses(table, "txt", "flex-auto", base).attrs).toEqual({
+    expect(resolveClasses(table, "p", "flex-auto", base).attrs).toEqual({
       grow: true,
     });
-    expect(resolveClasses(table, "txt", "flex-none", base).attrs).toEqual({
+    expect(resolveClasses(table, "p", "flex-none", base).attrs).toEqual({
       grow: false,
       shrink: false,
     });
-    expect(resolveClasses(table, "txt", "shrink", base).attrs).toEqual({
+    expect(resolveClasses(table, "p", "shrink", base).attrs).toEqual({
       shrink: true,
     });
     expect(
-      resolveClasses(table, "txt", "rounded-ss-lg rounded-ee-sm", base).attrs,
+      resolveClasses(table, "p", "rounded-ss-lg rounded-ee-sm", base).attrs,
     ).toEqual({ clipshape: { topLeading: 8, bottomTrailing: 4 } });
     expect(
-      resolveClasses(table, "txt", "[border:2px_solid_#ff0000]", base).attrs,
+      resolveClasses(table, "p", "[border:2px_solid_#ff0000]", base).attrs,
     ).toEqual({
       border: {
         width: { top: 2, leading: 2, bottom: 2, trailing: 2 },
@@ -1486,7 +1486,7 @@ describe("tailwind layout, lengths, and containers", () => {
       },
     });
     expect(
-      resolveClasses(table, "txt", "[border-top:3px_solid_#000]", base).attrs,
+      resolveClasses(table, "p", "[border-top:3px_solid_#000]", base).attrs,
     ).toEqual({ border: { width: { top: 3 }, color: "#000000" } });
     expect(table.tokens["[color:inherit]"]).toMatchObject([{ attrs: {} }]);
   }, 60_000);
@@ -1513,11 +1513,11 @@ describe("tailwind layout, lengths, and containers", () => {
       resolveClasses(table, "vstack", "ring-2 ring-red-500", base).attrs,
     ).toEqual({ ring: { width: 2, color: "#fb2c36" } });
     expect(
-      resolveClasses(table, "txt", "max-w-3xl max-w-full", base).attrs,
+      resolveClasses(table, "p", "max-w-3xl max-w-full", base).attrs,
     ).toEqual({ boxsizing: "border-box" });
-    expect(resolveClasses(table, "txt", "max-w-none", base).attrs).toEqual({});
+    expect(resolveClasses(table, "p", "max-w-none", base).attrs).toEqual({});
     expect(
-      resolveClasses(table, "txt", "text-sm leading-[normal]", base).attrs,
+      resolveClasses(table, "p", "text-sm leading-[normal]", base).attrs,
     ).toEqual({ size: 14 });
     expect(resolveClasses(table, "vstack", "ring-2", base).attrs).toEqual({
       ring: { width: 2 },
@@ -1591,7 +1591,7 @@ describe("tailwind layout, lengths, and containers", () => {
       fonts: {},
     });
     const attrs = (classes: string): Record<string, unknown> =>
-      resolveClasses(table, "txt", classes, base).attrs;
+      resolveClasses(table, "p", classes, base).attrs;
     expect(attrs("uppercase")).toEqual({ textcase: "uppercase" });
     expect(attrs("lowercase")).toEqual({ textcase: "lowercase" });
     expect(attrs("capitalize")).toEqual({ textcase: "capitalize" });
@@ -1632,13 +1632,13 @@ describe("tailwind layout, lengths, and containers", () => {
       fonts: {},
       ignore: [],
     });
-    const scaled = resolveClasses(table, "txt", "text-sm", {
+    const scaled = resolveClasses(table, "p", "text-sm", {
       ...base,
       fontScale: 2,
     });
     expect(scaled.attrs.size).toBe(28);
     expect(scaled.attrs.linebox as number).toBeCloseTo(40);
-    const fixed = resolveClasses(table, "txt", "text-sm", base);
+    const fixed = resolveClasses(table, "p", "text-sm", base);
     expect(fixed.attrs.size).toBe(14);
     expect(fixed.attrs.linebox as number).toBeCloseTo(20);
     expect(
@@ -1653,10 +1653,10 @@ describe("tailwind layout, lengths, and containers", () => {
         containers: { "": 300 },
       }).attrs,
     ).toEqual({});
-    expect(resolveClasses(table, "txt", "text-balance", base).attrs).toEqual({
+    expect(resolveClasses(table, "p", "text-balance", base).attrs).toEqual({
       balanced: true,
     });
-    expect(resolveClasses(table, "txt", "text-pretty", base).attrs).toEqual({});
+    expect(resolveClasses(table, "p", "text-pretty", base).attrs).toEqual({});
   }, 60_000);
 
   it("turns an ignored class into a no-op at runtime, even when it has a mapping", async () => {
@@ -1690,7 +1690,7 @@ describe("tailwind font families", () => {
   );
   writeFileSync(
     path.join(dir, "Fonts.svelte"),
-    '<txt class="font-brand"></txt>\n',
+    '<p class="font-brand"></p>\n',
   );
 
   it("maps a theme font by its first family name", async () => {

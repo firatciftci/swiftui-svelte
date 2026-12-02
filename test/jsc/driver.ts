@@ -20,9 +20,9 @@ export type Sample = {
 
 const shapes = [
   "each-empty",
-  "txt-static",
-  "txt",
-  "vstack-txt",
+  "p-static",
+  "p",
+  "vstack-p",
   "attrs",
   "class",
   "snippet",

@@ -5,8 +5,8 @@
 <svelte:boundary>
   <Throws />
   {#snippet failed(error)}
-    <txt testid="failed"
-      >{error instanceof Error ? error.message : "Failed"}</txt
+    <p testid="failed"
+      >{error instanceof Error ? error.message : "Failed"}</p
     >
   {/snippet}
 </svelte:boundary>

@@ -22,11 +22,11 @@
     }}
   >
     {#each rows as row (row)}
-      <txt tag={row} rowseparator="hidden">{row}</txt>
+      <p tag={row} rowseparator="hidden">{row}</p>
     {/each}
   </sn-section>
-  <txt testid="picked"
-    >{picked ?? "none"} {editing ? "editing" : "done"} {moves}</txt
+  <p testid="picked"
+    >{picked ?? "none"} {editing ? "editing" : "done"} {moves}</p
   >
 </sn-list>
 <sn-list

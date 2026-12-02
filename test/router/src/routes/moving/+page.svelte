@@ -7,4 +7,4 @@
   screen.title = "Moving";
 </script>
 
-<txt testid="moving">Moving run {data.run}</txt>
+<p testid="moving">Moving run {data.run}</p>

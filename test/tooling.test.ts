@@ -88,12 +88,12 @@ describe("preprocessors before svelteNativePreprocess()", () => {
     "</script>",
     "",
     "<vstack spacing={8}>",
-    "  <txt>{level}</txt>",
-    '  <textfield bind:value={name} placeholder="Name" />',
+    "  <p>{level}</p>",
+    '  <input bind:value={name} placeholder="Name" />',
     "</vstack>",
     "",
     '<style lang="postcss">',
-    "  vstack { txt { color: red; } }",
+    "  vstack { p { color: red; } }",
     "</style>",
     "",
   ].join("\n");
@@ -120,8 +120,8 @@ describe("preprocessors before svelteNativePreprocess()", () => {
     it(`compiles TypeScript and PostCSS through ${label}`, async () => {
       const { markup, js } = await build(source, "Form.svelte", [group]);
       expect(markup).not.toContain("enum Level");
-      expect(markup).toMatch(/vstack txt\s*\{/);
-      expect(js).toContain("['textfield', { placeholder: 'Name' }]");
+      expect(markup).toMatch(/vstack p\s*\{/);
+      expect(js).toContain("['input', { placeholder: 'Name' }]");
       expect(js).toContain('__sveltenativeBind("value"');
     });
   }
@@ -141,7 +141,7 @@ describe("svelte-check", () => {
     );
     writeFileSync(
       path.join(project, "App.svelte"),
-      '<vstack spacing={8}>\n  <txt fnt="headline">Hi</txt>\n  <txt font="headline">Hi</txt>\n</vstack>\n',
+      '<vstack spacing={8}>\n  <vstack fnt="headline"></vstack>\n  <vstack font="headline"></vstack>\n</vstack>\n',
     );
     let output: string;
     try {
@@ -165,7 +165,7 @@ describe("svelte-check", () => {
       .split("\n")
       .filter((line) => line.includes(" ERROR "));
     expect(errors).toEqual([
-      expect.stringMatching(/"App\.svelte" 2:8 .+'\\"fnt\\"' does not exist/),
+      expect.stringMatching(/"App\.svelte" 2:11 .+'\\"fnt\\"' does not exist/),
     ]);
   }, 60_000);
 });
@@ -271,7 +271,7 @@ describe("the Svelte language server", () => {
             uri,
             languageId: "svelte",
             version: 1,
-            text: '<vstack>\n  <txt >Hi</txt>\n  <txt font="">Hi</txt>\n  <vs\n</vstack>\n',
+            text: '<vstack>\n  <p >Hi</p>\n  <p font="">Hi</p>\n  <vs\n</vstack>\n',
           },
         },
       });
@@ -284,10 +284,10 @@ describe("the Svelte language server", () => {
       expect(
         JSON.stringify(tags.find((item) => item.label === "vstack")),
       ).toContain("VStack");
-      expect(labels(await complete(1, 7))).toEqual(
+      expect(labels(await complete(1, 5))).toEqual(
         expect.arrayContaining(["font", "markdown", "whitespace"]),
       );
-      expect(labels(await complete(2, 13))).toEqual(
+      expect(labels(await complete(2, 11))).toEqual(
         expect.arrayContaining(["headline", "caption"]),
       );
     } finally {

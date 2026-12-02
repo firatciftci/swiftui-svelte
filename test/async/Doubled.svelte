@@ -4,4 +4,4 @@
   const doubled = $derived(await Promise.resolve(count * 2));
 </script>
 
-<txt testid="doubled">{doubled}</txt>
+<p testid="doubled">{doubled}</p>

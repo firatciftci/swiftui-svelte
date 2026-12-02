@@ -5,21 +5,21 @@
   const rejected = "";
 </script>
 
-<textfield
+<input
   testid="limited"
   value={text}
   oninput={(value) => (text = value.slice(0, 5))}
 />
-<textfield testid="uncontrolled" oninput={() => {}} />
-<textfield
+<input testid="uncontrolled" oninput={() => {}} />
+<input
   testid="throwing"
   value={rejected}
   oninput={() => {
     throw new Error("rejected input");
   }}
 />
-<toggle testid="locked" checked={locked} onchange={() => {}} />
-<toggle testid="free" checked={free} onchange={(value) => (free = value)} />
+<label><input type="checkbox" testid="locked" checked={locked} onchange={() => {}} /></label>
+<label><input type="checkbox" testid="free" checked={free} onchange={(value) => (free = value)} /></label>
 <sn-tabs testid="pinned" selection="first" onselectionchange={() => {}}>
   <sn-tab title="First" value="first" />
   <sn-tab title="Second" value="second" />

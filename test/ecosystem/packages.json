@@ -131,7 +131,7 @@
     },
     "@sveltejs/enhanced-img": {
       "status": "server",
-      "note": "It writes `picture` elements for browsers at build time. Use `imageview` with images in the app's asset catalog instead."
+      "note": "It writes `picture` elements for browsers at build time, but for images in the app's asset catalog, use `img` with `asset`."
     },
     "@sveltejs/mcp": {
       "status": "works",
@@ -151,7 +151,7 @@
     },
     "@tanstack/svelte-form": {
       "status": "works",
-      "note": "Fields update from a `textfield`, and validation runs as they change."
+      "note": "Fields get their values from an `input`, and validation runs as they change."
     },
     "@tanstack/svelte-query": {
       "status": "setup",

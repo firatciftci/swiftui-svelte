@@ -11,7 +11,7 @@ describe("hot module replacement after a failed start", () => {
   beforeAll(async () => {
     app = await startApp(async (root) => {
       restore = await edit(path.join(root, "src", "Label.svelte"), (source) =>
-        source.replace("</txt>", "</txt"),
+        source.replace("</p>", "</p"),
       );
     });
   }, 60_000);

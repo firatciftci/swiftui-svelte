@@ -7,7 +7,7 @@
   let flavor = $state("vanilla");
   let volume = $state(0.5);
   let count = $state(1);
-  let date = $state(new Date(0));
+  let date = $state("1970-01-01");
   let tab = $state("home");
   let isSheetPresented = $state(false);
   let isAlertPresented = $state(false);
@@ -19,7 +19,7 @@
   let price = $state<number | null>(4.5);
   let toppings = $state<Array<string | number>>(["cheese"]);
   let days = $state<Array<string>>([]);
-  let color = $state("#FF0000");
+  let color = $state<`#${string}`>("#FF0000");
   let isCoverPresented = $state(false);
   let isPopoverPresented = $state(false);
   let isInspectorPresented = $state(false);
@@ -42,43 +42,50 @@
   let notesSelection = $state({ start: 0, end: 0 });
 </script>
 
-<textfield
+<input
   testid="name"
   bind:value={name}
   bind:focused={isNameFocused}
   oninput={() => (echoed = name)}
   onsubmit={() => submitted++}
-></textfield>
+/>
 <button testid="blur" onclick={() => (isNameFocused = false)}>Done</button>
-<textfield
+<input
   testid="short"
   bind:value={() => short, (next) => (short = next.slice(0, 3))}
-></textfield>
-<securefield testid="password" bind:value={password} contenttype="password"
-></securefield>
+/>
+<input type="password" testid="password" bind:value={password}
+/>
 <textarea testid="notes" bind:value={notes} bind:selection={notesSelection}
 ></textarea>
 <button
   testid="select-notes"
   onclick={() => (notesSelection = { start: 0, end: 2 })}>Select</button
 >
-<textfield testid="price" bind:value={price} format={{ currency: "USD" }}
-></textfield>
-<picker multiple testid="toppings" label="Toppings" bind:value={toppings}>
-  <choice value="cheese">Cheese</choice>
-  <choice value="olives">Olives</choice>
-</picker>
+<input type="number" testid="price" bind:value={price} />
+<label>
+  Toppings
+  <select multiple testid="toppings" bind:value={toppings}>
+    <option value="cheese">Cheese</option>
+    <option value="olives">Olives</option>
+  </select>
+</label>
 <sn-date-picker testid="days" bind:value={days}>Days</sn-date-picker>
-<colorpicker testid="color" bind:value={color}>Color</colorpicker>
-<toggle testid="on" bind:checked={isOn} onchange={() => changes++}>Wi-Fi</toggle
->
-<picker testid="flavor" bind:value={flavor}>
-  <choice value="vanilla">Vanilla</choice>
-  <choice value="mint">Mint</choice>
-</picker>
-<slider testid="volume" bind:value={volume}></slider>
-<stepper testid="count" bind:value={count} min={0} max={3}>Count</stepper>
-<datepicker testid="date" bind:value={date}></datepicker>
+<label>
+  Color
+  <input type="color" testid="color" bind:value={color} />
+</label>
+<label><input type="checkbox" testid="on" bind:checked={isOn} onchange={() => changes++}/>Wi-Fi</label>
+<select testid="flavor" bind:value={flavor}>
+  <option value="vanilla">Vanilla</option>
+  <option value="mint">Mint</option>
+</select>
+<input type="range" testid="volume" bind:value={volume}/>
+<label>
+  Count
+  <input type="number" testid="count" bind:value={count} min={0} max={3} />
+</label>
+<input type="date" testid="date" bind:value={date} />
 <sn-split testid="split" bind:visibility bind:compactcolumn={column}>
   <sn-screen title="Sidebar" />
   <sn-screen title="Content" />
@@ -93,12 +100,12 @@
     scopes={["all", { value: "recent", title: "Recent" }]}
     onsubmit={() => searches++}
   >
-    <txt completion="Apple">Apple</txt>
+    <p completion="Apple">Apple</p>
   </sn-search>
 </vstack>
 <sn-tabs testid="tabs" bind:selection={tab}>
-  <sn-tab title="Home" value="home"><txt>Home</txt></sn-tab>
-  <sn-tab title="Settings" value="settings"><txt>Settings</txt></sn-tab>
+  <sn-tab title="Home" value="home"><p>Home</p></sn-tab>
+  <sn-tab title="Settings" value="settings"><p>Settings</p></sn-tab>
 </sn-tabs>
 <button
   testid="open"
@@ -111,28 +118,29 @@
     isDialogPresented = true;
   }}>Open</button
 >
-<disclosuregroup testid="more" title="More" bind:expanded={isExpanded}>
-  <txt>Details</txt>
-</disclosuregroup>
-<sheet bind:presented={isSheetPresented}><txt>In a sheet</txt></sheet>
+<details testid="more" bind:open={isExpanded}>
+  <summary>More</summary>
+  <p>Details</p>
+</details>
+<sheet bind:presented={isSheetPresented}><p>In a sheet</p></sheet>
 <alert bind:presented={isAlertPresented} title="Saved"
   ><button>OK</button></alert
 >
 <fullscreencover bind:presented={isCoverPresented}
-  ><txt>Cover</txt></fullscreencover
+  ><p>Cover</p></fullscreencover
 >
 <popover
   bind:presented={isPopoverPresented}
   adaptation="popover"
   detents={[{ fraction: 0.3 }, { points: 200 }]}
 >
-  <txt>Popover</txt>
+  <p>Popover</p>
 </popover>
 <sn-inspector
   bind:presented={isInspectorPresented}
   columnwidth={{ ideal: 300 }}
 >
-  <txt>Inspector</txt>
+  <p>Inspector</p>
 </sn-inspector>
 <confirmationdialog bind:presented={isDialogPresented} title="Delete?">
   <button role="destructive">Delete</button>
@@ -144,13 +152,15 @@
     bind:enabled={isAccessoryEnabled}
     onavailabilitychange={(available) => (isAccessoryAvailable = available)}
   >
-    <txt>On the big screen</txt>
+    <p>On the big screen</p>
   </ios:scene-accessory>
 </vstack>
-<txt testid="total" bind:a11yfocused={isTotalFocused}>Total</txt>
+<vstack testid="total" bind:a11yfocused={isTotalFocused}>
+  <p>Total</p>
+</vstack>
 <button testid="read-total" onclick={() => (isTotalFocused = true)}>Read</button
 >
-<txt testid="state"
+<p testid="state"
   >{JSON.stringify({
     isTotalFocused,
     notesSelection,
@@ -160,7 +170,7 @@
     flavor,
     volume,
     count,
-    date: date.getTime(),
+    date: new Date(date).getTime(),
     tab,
     isSheetPresented,
     isAlertPresented,
@@ -189,5 +199,5 @@
     isNameFocused,
     echoed,
     picked,
-  })}</txt
+  })}</p
 >

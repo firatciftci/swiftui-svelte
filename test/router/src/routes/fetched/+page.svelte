@@ -4,4 +4,4 @@
   const { data }: PageProps = $props();
 </script>
 
-<txt testid="fetched">Fetched run {data.run}</txt>
+<p testid="fetched">Fetched run {data.run}</p>

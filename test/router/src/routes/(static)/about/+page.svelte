@@ -9,4 +9,4 @@
   screen.title = "About";
 </script>
 
-<txt testid="about">About this app</txt>
+<p testid="about">About this app</p>

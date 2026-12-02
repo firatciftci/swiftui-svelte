@@ -60,12 +60,13 @@ describe("catalog", () => {
       const stop = mountComponent(component);
       flushSync();
       await settle();
-      if (find(name) == null) {
+      const tag = name.startsWith("input-") ? "input" : name;
+      if (find(tag) == null) {
         dispatch(find("button"), "click");
         flushSync();
         await settle();
       }
-      expect(find(name)).toBeDefined();
+      expect(find(tag)).toBeDefined();
       expect(warn).not.toHaveBeenCalled();
       expect(error).not.toHaveBeenCalled();
       stop();

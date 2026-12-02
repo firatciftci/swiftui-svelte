@@ -519,7 +519,7 @@ describe("sveltenative sync", () => {
     );
     const route = path.join(root, "src/routes/items/[id]");
     mkdirSync(route, { recursive: true });
-    writeFileSync(path.join(route, "+page.svelte"), "<txt>Item</txt>\n");
+    writeFileSync(path.join(route, "+page.svelte"), "<p>Item</p>\n");
     await sync(root);
     const types = readFileSync(
       path.join(root, ".sveltenative/types/src/routes/items/[id]/$types.d.ts"),
