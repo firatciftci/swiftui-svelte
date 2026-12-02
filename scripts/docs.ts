@@ -322,20 +322,17 @@ function read(): {
   ]);
   const entries = collect(elements);
   const markup = collect(markupElements);
-  checkListed(
-    "element",
-    new Set(
-      [...entries.keys()].filter((name) => !coveredElsewhere.has(name)),
+  const knownElements = new Set<string>();
+  for (const name of entries.keys())
+    if (!coveredElsewhere.has(name)) knownElements.add(name);
+  checkListed("element", knownElements, [
+    ...new Set(
+      sections
+        .flatMap((section) => section.elements)
+        .filter((name) => !markup.has(name))
+        .map((name) => (name.startsWith("input-") ? "input" : name)),
     ),
-    [
-      ...new Set(
-        sections
-          .flatMap((section) => section.elements)
-          .filter((name) => !markup.has(name))
-          .map((name) => (name.startsWith("input-") ? "input" : name)),
-      ),
-    ],
-  );
+  ]);
   checkListed(
     "modifier",
     new Set(modifierNames),
