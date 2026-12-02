@@ -5,9 +5,11 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -16,6 +18,7 @@ class ConformanceTest {
     @Test
     fun replaysTheSharedFixtures() {
         val fixture = Json.parseToJsonElement(File(FIXTURE).readText()).jsonObject
+        assertEquals(PROTOCOL, fixture["protocol"]!!.jsonPrimitive.int)
         val failures = ArrayList<String>()
         for (case in fixture["cases"]!!.jsonArray) {
             val caseObject = case.jsonObject
