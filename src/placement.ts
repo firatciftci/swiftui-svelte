@@ -463,6 +463,11 @@ type TemplateWalker = {
   shadow: ReadonlySet<string>;
   fragment: (child: Node | null, scope?: ReadonlySet<string>) => void;
   expression: (key: string, site: Site, scope?: ReadonlySet<string>) => void;
+  defaults: (
+    pattern: Node | null,
+    site: Site,
+    scope: ReadonlySet<string>,
+  ) => void;
 };
 
 const textSite: Site = { kind: "text" };
@@ -486,17 +491,58 @@ function templateTag(key: string): (walker: TemplateWalker) => void {
   };
 }
 
+function patternDefaults(
+  pattern: Node | null,
+  found: Array<Node>,
+): Array<Node> {
+  if (pattern == null) return found;
+  switch (pattern.type) {
+    case "AssignmentPattern": {
+      const right = field(pattern, "right");
+      if (right != null) found.push(right);
+      patternDefaults(field(pattern, "left"), found);
+      break;
+    }
+    case "ObjectPattern": {
+      for (const property of fields(pattern, "properties")) {
+        const key = field(property, "key");
+        if (key != null && property.computed === true) found.push(key);
+        patternDefaults(
+          field(
+            property,
+            property.type === "RestElement" ? "argument" : "value",
+          ),
+          found,
+        );
+      }
+      break;
+    }
+    case "ArrayPattern": {
+      for (const element of fields(pattern, "elements"))
+        patternDefaults(element, found);
+      break;
+    }
+    case "RestElement": {
+      patternDefaults(field(pattern, "argument"), found);
+    }
+  }
+  return found;
+}
+
 function walkEach({
   node,
   shadow,
   fragment,
   expression,
+  defaults,
 }: TemplateWalker): void {
   const site: Site = { kind: "block", block: "{#each}" };
   expression("expression", site);
-  const names = patternNames(field(node, "context"), new Set());
+  const context = field(node, "context");
+  const names = patternNames(context, new Set());
   if (typeof node.index === "string") names.add(node.index);
   const scope = extend(shadow, names);
+  defaults(context, site, scope);
   expression("key", site, scope);
   fragment(part(node, "body"), scope);
   fragment(part(node, "fallback"));
@@ -507,10 +553,14 @@ function walkAwait({
   shadow,
   fragment,
   expression,
+  defaults,
 }: TemplateWalker): void {
   const scoped = (key: string): ReadonlySet<string> =>
     extend(shadow, patternNames(field(node, key), new Set()));
-  expression("expression", { kind: "block", block: "{#await}" });
+  const site: Site = { kind: "block", block: "{#await}" };
+  expression("expression", site);
+  defaults(field(node, "value"), site, scoped("value"));
+  defaults(field(node, "error"), site, scoped("error"));
   fragment(part(node, "pending"));
   fragment(part(node, "then"), scoped("value"));
   fragment(part(node, "catch"), scoped("error"));
@@ -547,11 +597,14 @@ const templateWalkers = new Map<string, (walker: TemplateWalker) => void>([
   ["AwaitBlock", walkAwait],
   [
     "SnippetBlock",
-    ({ node, shadow, fragment }) => {
+    ({ node, shadow, fragment, defaults }) => {
       const names = new Set<string>();
-      for (const parameter of fields(node, "parameters"))
-        patternNames(parameter, names);
-      fragment(part(node, "body"), extend(shadow, names));
+      const parameters = fields(node, "parameters");
+      for (const parameter of parameters) patternNames(parameter, names);
+      const scope = extend(shadow, names);
+      const site: Site = { kind: "block", block: "{#snippet}" };
+      for (const parameter of parameters) defaults(parameter, site, scope);
+      fragment(part(node, "body"), scope);
     },
   ],
 ]);
@@ -619,9 +672,17 @@ function walkTemplate(
     const value = field(node, key);
     if (value != null) each(value, site, inside, scope);
   };
+  const defaults = (
+    pattern: Node | null,
+    site: Site,
+    scope: ReadonlySet<string>,
+  ): void => {
+    for (const value of patternDefaults(pattern, []))
+      each(value, site, inside, scope);
+  };
   const walker = templateWalkers.get(node.type);
   if (walker != null) {
-    walker({ node, shadow, fragment, expression });
+    walker({ node, shadow, fragment, expression, defaults });
     return;
   }
   if (!Array.isArray(node.attributes)) return;

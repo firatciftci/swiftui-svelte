@@ -368,6 +368,24 @@ describe("the placement pass", () => {
       "uses it in {#await}, which runs in JavaScript",
     ],
     [
+      "an {#each} default",
+      "  const items = [{}];\n",
+      "{#each items as { o = card.translation.x }}<txt>{o}</txt>{/each}",
+      "uses it in {#each}, which runs in JavaScript",
+    ],
+    [
+      "a snippet parameter's default",
+      "",
+      "{#snippet row(o = card.translation.x)}<txt>{o}</txt>{/snippet}{@render row()}",
+      "uses it in {#snippet}, which runs in JavaScript",
+    ],
+    [
+      "an {:then} default",
+      "  const p = Promise.resolve({});\n",
+      "{#await p then { o = card.translation.x }}<txt>{o}</txt>{/await}",
+      "uses it in {#await}, which runs in JavaScript",
+    ],
+    [
       "an attachment",
       "  const watch = (value: unknown) => () => value;\n",
       "<zstack {@attach card} {@attach watch(card.translation.x)}></zstack>",
