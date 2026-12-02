@@ -5,7 +5,7 @@ import { parseArgs } from "node:util";
 import { claudeAgent, fakeAgent } from "./agents.ts";
 import { frameworks, pendingFrameworks } from "./frameworks.ts";
 import { report, runAll } from "./run.ts";
-import { benchRoot, loadTasks } from "./tasks.ts";
+import { benchRoot, chooseTasks, loadTasks, pilotTask } from "./tasks.ts";
 
 const { values } = parseArgs({
   options: {
@@ -16,46 +16,37 @@ const { values } = parseArgs({
     repeats: { type: "string", default: "1" },
     "max-rounds": { type: "string", default: "3" },
     "max-turns": { type: "string", default: "80" },
-    "max-budget-usd": { type: "string", default: "5" },
     "timeout-minutes": { type: "string", default: "30" },
     device: { type: "string", default: "iPhone 17 Pro" },
     out: { type: "string" },
   },
 });
 
-function list(value: string | undefined, all: Array<string>): Array<string> {
-  if (value == null) return all;
-  const names = value.split(",").map((name) => name.trim());
-  for (const name of names)
-    if (!all.includes(name))
-      throw new Error(`Unknown name ${name}; choose from ${all.join(", ")}.`);
-  return names;
-}
+if (values.agent !== "fake" && values.agent !== "claude")
+  throw new Error("--agent must be fake or claude.");
+const isReal = values.agent === "claude";
 
 function positive(
-  name:
-    | "repeats"
-    | "max-rounds"
-    | "max-turns"
-    | "max-budget-usd"
-    | "timeout-minutes",
+  name: "repeats" | "max-rounds" | "max-turns" | "timeout-minutes",
 ): number {
   const value = Number(values[name]);
-  if (Number.isNaN(value) || value <= 0)
-    throw new Error(`--${name} must be a positive number.`);
+  if (!Number.isSafeInteger(value) || value <= 0)
+    throw new Error(`--${name} must be a positive whole number.`);
   return value;
 }
 
-const allTasks = loadTasks();
-const taskNames = list(
-  values.tasks,
-  allTasks.map((task) => task.name),
+const allFrameworks = [...frameworks, ...pendingFrameworks].map(
+  (framework) => framework.name,
 );
-const frameworkNames = list(values.frameworks, [
-  ...frameworks.map((framework) => framework.name),
-  ...pendingFrameworks.map((framework) => framework.name),
-]);
-const tasks = allTasks.filter((task) => taskNames.includes(task.name));
+const frameworkNames =
+  values.frameworks?.split(",").map((name) => name.trim()) ?? allFrameworks;
+for (const name of frameworkNames)
+  if (!allFrameworks.includes(name))
+    throw new Error(
+      `Unknown framework ${name}; choose from ${allFrameworks.join(", ")}.`,
+    );
+const allTasks = loadTasks();
+const tasks = chooseTasks(values.tasks, isReal, allTasks);
 const ready = frameworks.filter((framework) =>
   frameworkNames.includes(framework.name),
 );
@@ -69,22 +60,23 @@ const repeats = positive("repeats");
 const maxRounds = positive("max-rounds");
 
 let agent = fakeAgent;
-if (values.agent === "claude") {
+if (isReal) {
   if (values.model == null)
     throw new Error("Pass --model with --agent claude, such as --model opus.");
-  const maxBudgetUsd = positive("max-budget-usd");
-  agent = claudeAgent({
-    model: values.model,
-    maxTurns: positive("max-turns"),
-    maxBudgetUsd,
-    timeoutMinutes: positive("timeout-minutes"),
-  });
-  const rounds = tasks.length * ready.length * repeats * maxRounds;
-  process.stdout.write(
-    `Calling the Claude API with ${values.model}: up to ${rounds} agent rounds at up to $${maxBudgetUsd} each, $${(rounds * maxBudgetUsd).toFixed(2)} at most.\n`,
+  const maxTurns = positive("max-turns");
+  const timeoutMinutes = positive("timeout-minutes");
+  agent = claudeAgent(
+    { model: values.model, maxTurns, timeoutMinutes },
+    process.env,
   );
-} else if (values.agent !== "fake") {
-  throw new Error("--agent must be fake or claude.");
+  const rounds = tasks.length * ready.length * repeats * maxRounds;
+  const scope =
+    values.tasks == null
+      ? `a pilot on the ${pilotTask} task (pass --tasks all for all ${allTasks.length})`
+      : `${tasks.length} of ${allTasks.length} tasks`;
+  process.stdout.write(
+    `Running Claude Code on your Claude subscription with ${values.model}, ${scope}: up to ${rounds} agent rounds of up to ${maxTurns} turns and ${timeoutMinutes} minutes each, ${rounds * maxTurns} turns at most.\n`,
+  );
 }
 
 const out = path.resolve(

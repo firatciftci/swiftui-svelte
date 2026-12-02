@@ -166,6 +166,7 @@ export default antfu({
       "bench/vite.config.ts",
       "bench/agents/cli.ts",
       "bench/agents/frameworks.ts",
+      "test/bench-agents.test.ts",
       "src/create.ts",
       "src/ios.ts",
     ],

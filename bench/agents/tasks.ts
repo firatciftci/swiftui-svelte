@@ -39,6 +39,23 @@ export function loadTasks(): Array<Task> {
   return tasks;
 }
 
+export const pilotTask = "feed";
+
+export function chooseTasks(
+  value: string | undefined,
+  isPilot: boolean,
+  all: Array<Task>,
+): Array<Task> {
+  if (value === "all" || (value == null && !isPilot)) return all;
+  const names = (value ?? pilotTask).split(",").map((name) => name.trim());
+  for (const name of names)
+    if (all.every((task) => task.name !== name))
+      throw new Error(
+        `Unknown task ${name}; choose all or from ${all.map((task) => task.name).join(", ")}.`,
+      );
+  return all.filter((task) => names.includes(task.name));
+}
+
 function sections(markdown: string): Map<string, string> {
   const found = new Map<string, string>();
   for (const part of markdown.split(/^## /m).slice(1)) {

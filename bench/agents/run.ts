@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import type { Agent, Tokens } from "./agents.ts";
 import type { Framework } from "./frameworks.ts";
@@ -18,7 +19,6 @@ type Attempt = {
   fixRounds: number;
   turns: number;
   tokens: Tokens;
-  costUsd: number;
   agentMs: number;
   gradeMs: number;
   wallMs: number;
@@ -63,15 +63,11 @@ async function runAttempt(
   task: Task,
   framework: Framework,
   repeat: number,
+  folder: string,
   options: RunOptions,
 ): Promise<Attempt> {
   const now = options.now ?? Date.now;
-  const folder = path.join(
-    options.out,
-    `${task.name}-${framework.name}-${repeat}`,
-  );
   const workspace = path.join(folder, "workspace");
-  rmSync(folder, { recursive: true, force: true });
   mkdirSync(workspace, { recursive: true });
   framework.scaffold(task, workspace, folder);
   spawnSync("git", ["init", "--quiet"], { cwd: workspace });
@@ -89,7 +85,6 @@ async function runAttempt(
     fixRounds: 0,
     turns: 0,
     tokens: noTokens(),
-    costUsd: 0,
     agentMs: 0,
     gradeMs: 0,
     wallMs: 0,
@@ -107,13 +102,13 @@ async function runAttempt(
       const turn = await options.agent.run({
         task,
         framework,
+        folder,
         workspace,
         prompt: grade == null ? prompt : fixPrompt(grade, framework.check),
         sessionId,
       });
       sessionId = turn.sessionId ?? sessionId;
       attempt.turns += turn.turns;
-      attempt.costUsd += turn.costUsd;
       addTokens(attempt.tokens, turn.tokens);
       if (turn.output !== "")
         writeFileSync(
@@ -171,18 +166,34 @@ export async function runAll(options: RunOptions): Promise<Results> {
     { length: options.repeats },
     (_, index) => index + 1,
   );
-  for (const repeat of repeats) {
-    for (const task of options.tasks) {
-      for (const framework of options.frameworks) {
-        options.log?.(`${task.name} with ${framework.label}, run ${repeat}`);
-        const attempt = await runAttempt(task, framework, repeat, options);
-        results.attempts.push(attempt);
-        writeResults(options.out, results);
-        options.log?.(
-          `  ${attempt.isPassed ? "passed" : "failed"}: ${attempt.passed} of ${attempt.total} tests in ${attempt.rounds} rounds${attempt.error == null ? "" : ` (${attempt.error})`}`,
-        );
+  const scratch = mkdtempSync(path.join(os.tmpdir(), "sn-agents-"));
+  try {
+    for (const repeat of repeats) {
+      for (const task of options.tasks) {
+        for (const framework of options.frameworks) {
+          options.log?.(`${task.name} with ${framework.label}, run ${repeat}`);
+          const name = `${task.name}-${framework.name}-${repeat}`;
+          const folder = path.join(scratch, name);
+          const attempt = await runAttempt(
+            task,
+            framework,
+            repeat,
+            folder,
+            options,
+          );
+          const kept = path.join(options.out, name);
+          rmSync(kept, { recursive: true, force: true });
+          cpSync(folder, kept, { recursive: true });
+          results.attempts.push(attempt);
+          writeResults(options.out, results);
+          options.log?.(
+            `  ${attempt.isPassed ? "passed" : "failed"}: ${attempt.passed} of ${attempt.total} tests in ${attempt.rounds} rounds and ${attempt.turns} turns${attempt.error == null ? "" : ` (${attempt.error})`}`,
+          );
+        }
       }
     }
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
   }
   writeResults(options.out, results);
   return results;
@@ -200,7 +211,7 @@ export function report(results: Results): string {
     "",
     `Started ${results.startedAt}, with up to ${results.maxRounds} rounds per task.`,
     "",
-    "| Framework | Passed | Pass rate | Tokens per task | Fix rounds per task | Minutes per task | Cost |",
+    "| Framework | Passed | Pass rate | Tokens per task | Turns per task | Fix rounds per task | Minutes per task |",
     "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
   ];
   const names = new Set(results.attempts.map((attempt) => attempt.framework));
@@ -209,10 +220,8 @@ export function report(results: Results): string {
       (attempt) => attempt.framework === name,
     );
     const passed = attempts.filter((attempt) => attempt.isPassed).length;
-    let cost = 0;
-    for (const attempt of attempts) cost += attempt.costUsd;
     lines.push(
-      `| ${name} | ${passed} of ${attempts.length} | ${Math.round((passed / attempts.length) * 100)}% | ${Math.round(mean(attempts.map((attempt) => totalTokens(attempt.tokens))))} | ${mean(attempts.map((attempt) => attempt.fixRounds)).toFixed(1)} | ${(mean(attempts.map((attempt) => attempt.wallMs)) / 60_000).toFixed(1)} | $${cost.toFixed(2)} |`,
+      `| ${name} | ${passed} of ${attempts.length} | ${Math.round((passed / attempts.length) * 100)}% | ${Math.round(mean(attempts.map((attempt) => totalTokens(attempt.tokens))))} | ${mean(attempts.map((attempt) => attempt.turns)).toFixed(1)} | ${mean(attempts.map((attempt) => attempt.fixRounds)).toFixed(1)} | ${(mean(attempts.map((attempt) => attempt.wallMs)) / 60_000).toFixed(1)} |`,
     );
   }
   for (const skipped of results.skipped)
@@ -221,12 +230,12 @@ export function report(results: Results): string {
     );
   lines.push(
     "",
-    "| Task | Framework | Run | Tests | Rounds | Tokens | Minutes |",
-    "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
+    "| Task | Framework | Run | Tests | Rounds | Turns | Tokens | Minutes |",
+    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
   );
   for (const attempt of results.attempts)
     lines.push(
-      `| ${attempt.task} | ${attempt.framework} | ${attempt.repeat} | ${attempt.passed} of ${attempt.total} | ${attempt.rounds} | ${totalTokens(attempt.tokens)} | ${(attempt.wallMs / 60_000).toFixed(1)} |`,
+      `| ${attempt.task} | ${attempt.framework} | ${attempt.repeat} | ${attempt.passed} of ${attempt.total} | ${attempt.rounds} | ${attempt.turns} | ${totalTokens(attempt.tokens)} | ${(attempt.wallMs / 60_000).toFixed(1)} |`,
     );
   return `${lines.join("\n")}\n`;
 }
