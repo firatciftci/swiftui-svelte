@@ -29,6 +29,7 @@
 - [Testing](testing.md): rendering components in Vitest, finding elements, and tapping them.
 - [Debugging](debugging.md): live reload, logging, Safari's Web Inspector, errors, and common problems.
 - [AI coding tools](ai-tools.md): the MCP server and `sveltenative fix`, which check Svelte files the way the app compiles them.
+- [The web](web.md): running the same app in a browser through SvelteKit, with server rendering, navigation, icons, and what works differently.
 - [Releasing to the App Store](app-store.md): release builds, versions, privacy, and testing before you submit.
 
 The example app shows every element in its Catalog tab. [CONTRIBUTING.md](../CONTRIBUTING.md) explains how to run it.
