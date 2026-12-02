@@ -24,6 +24,7 @@ import { svelteNative } from "@sveltenative/swiftui/vite";
 import type { State } from "../src/tailwind/runtime.ts";
 import type { Rgba } from "../src/tailwind/values.ts";
 import { buildClassTable } from "../src/tailwind/build.ts";
+import { containerTag, lowerMarkup } from "../src/tailwind/lower.ts";
 import {
   arithmetic,
   classKey,
@@ -1748,4 +1749,284 @@ describe("tailwind value functions", () => {
     );
     expect(() => toHex({ r: NaN, g: 0, b: 0, a: 1 })).toThrow(Unsupported);
   });
+});
+
+describe("tailwind layout lowering", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-lower-"));
+  const classes = [
+    "flex",
+    "flex-col",
+    "flex-wrap",
+    "gap-2",
+    "gap-x-4",
+    "items-center",
+    "items-start",
+    "p-4",
+    "p-2",
+    "w-16",
+    "w-1/2",
+    "h-full",
+    "flex-1",
+    "flex-none",
+    "shrink",
+    "absolute",
+    "mx-auto",
+    "justify-center",
+    "grid",
+    "grid-cols-2",
+    "visible",
+    "dark:p-2",
+    "landscape:gap-2",
+  ];
+  writeFileSync(path.join(dir, "app.css"), '@import "tailwindcss";\n');
+  writeFileSync(
+    path.join(dir, "Classes.svelte"),
+    `${classes.map((name) => `<txt class="${name}"></txt>`).join("\n")}\n`,
+  );
+  const built = buildClassTable({
+    root: process.cwd(),
+    css: path.join(dir, "app.css"),
+    sources: [dir],
+    fonts: {},
+  });
+
+  const sectionDir = mkdtempSync(path.join(tmpdir(), "sveltenative-section-"));
+  writeFileSync(
+    path.join(sectionDir, "app.css"),
+    '@import "tailwindcss";\n.section .p-2 { padding: 8px; }\n',
+  );
+  writeFileSync(
+    path.join(sectionDir, "Classes.svelte"),
+    '<txt class="p-2"></txt>\n',
+  );
+  const sectioned = buildClassTable({
+    root: process.cwd(),
+    css: path.join(sectionDir, "app.css"),
+    sources: [sectionDir],
+    fonts: {},
+  });
+
+  async function lower(source: string): Promise<string> {
+    const { table } = await built;
+    return lowerMarkup(source, table);
+  }
+
+  it("leaves a container unchanged when an ancestor rule restyles its padding class or its child's", async () => {
+    const { table } = await sectioned;
+    const container = '<vstack class="flex flex-col p-2 items-start"></vstack>';
+    const child =
+      '<vstack class="flex flex-col gap-2 items-start"><txt class="p-2"></txt></vstack>';
+    expect(lowerMarkup(container, table)).toBe(container);
+    expect(lowerMarkup(child, table)).toBe(child);
+  }, 60_000);
+
+  it("lowers a row's gap and alignment into native attributes", async () => {
+    expect(
+      await lower(
+        '<hstack class="flex gap-2 items-center"><txt>a</txt></hstack>',
+      ),
+    ).toBe('<hstack spacing={8} alignment="center"><txt>a</txt></hstack>');
+  }, 60_000);
+
+  it("picks the stack tag that matches a container's direction", async () => {
+    const { table } = await built;
+    expect(containerTag(table, "flex")).toBe("hstack");
+    expect(containerTag(table, "flex flex-col")).toBe("vstack");
+    expect(containerTag(table, "grid grid-cols-2")).toBe("hstack");
+    expect(containerTag(table, "gap-2")).toBe("vstack");
+  }, 60_000);
+
+  it("lowers a column's padding and leading alignment", async () => {
+    expect(
+      await lower('<vstack class="flex flex-col p-4 items-start"></vstack>'),
+    ).toBe(
+      '<vstack alignment="leading" padding={{"top":16,"leading":16,"bottom":16,"trailing":16}}></vstack>',
+    );
+  }, 60_000);
+
+  it("keeps the other attributes on a lowered container in place", async () => {
+    expect(
+      await lower(
+        '<vstack class="flex flex-col gap-2 items-start" id={id} data-x="y"></vstack>',
+      ),
+    ).toBe(
+      '<vstack id={id} data-x="y" spacing={8} alignment="leading"></vstack>',
+    );
+  }, 60_000);
+
+  it("lowers a self-closing container", async () => {
+    expect(await lower('<hstack class="flex gap-2 items-center" />')).toBe(
+      '<hstack spacing={8} alignment="center" />',
+    );
+  }, 60_000);
+
+  it("lowers a container when a class sets an attribute to false", async () => {
+    expect(
+      await lower('<hstack class="flex visible gap-2 items-center"></hstack>'),
+    ).toBe('<hstack spacing={8} alignment="center"></hstack>');
+  }, 60_000);
+
+  it.each([
+    [
+      "a wrapping container",
+      '<vstack class="flex flex-col flex-wrap items-start"></vstack>',
+    ],
+    [
+      "a grid container",
+      '<vstack class="grid grid-cols-2 items-start"></vstack>',
+    ],
+    [
+      "a reactive container",
+      '<hstack class="flex dark:p-2 gap-2 items-center"></hstack>',
+    ],
+    [
+      "a contextual container",
+      '<hstack class="flex landscape:gap-2 items-center"></hstack>',
+    ],
+    [
+      "a container whose column gap differs from its spacing",
+      '<hstack class="flex gap-2 gap-x-4 items-center"></hstack>',
+    ],
+    [
+      "a container with a non-start justification",
+      '<vstack class="flex flex-col justify-center items-start"></vstack>',
+    ],
+    [
+      "a container that sets an emitted attribute itself",
+      '<hstack class="flex gap-2 items-center" spacing={4}></hstack>',
+    ],
+    [
+      "a container with a spread",
+      '<hstack class="flex gap-2 items-center" {...rest}></hstack>',
+    ],
+    [
+      "a container with a class directive",
+      '<hstack class="flex gap-2 items-center" class:active={on}></hstack>',
+    ],
+    [
+      "a container with a style attribute",
+      '<hstack class="flex gap-2 items-center" style="color: red"></hstack>',
+    ],
+    ["a container with a dynamic class", "<hstack class={cls}></hstack>"],
+    ["a container with a bare class attribute", "<hstack class></hstack>"],
+    ["a container without a class attribute", "<hstack></hstack>"],
+    ["an element that is not a stack", '<txt class="flex gap-2"></txt>'],
+  ])(
+    "leaves %s unchanged",
+    async (_, source) => {
+      expect(await lower(source)).toBe(source);
+    },
+    60_000,
+  );
+
+  it("lowers a container whose expression holds an escaped quote", async () => {
+    expect(
+      await lower(
+        String.raw`<hstack class="flex gap-2 items-center" title={"a\"b"}></hstack>`,
+      ),
+    ).toBe(
+      String.raw`<hstack title={"a\"b"} spacing={8} alignment="center"></hstack>`,
+    );
+  }, 60_000);
+
+  it("parses unquoted, dynamic, and empty attribute values without lowering a container that sets no alignment", async () => {
+    const source =
+      '<hstack class=flex title={"}"} aria-label="{x}" data-empty= ></hstack>';
+    expect(await lower(source)).toBe(source);
+  }, 60_000);
+
+  it.each([
+    ["a flexible child", '<txt class="flex-1"></txt>'],
+    ["a child that does not shrink", '<txt class="flex-none"></txt>'],
+    ["a child sized in percent", '<txt class="w-1/2"></txt>'],
+    ["a child that fills its container", '<txt class="h-full"></txt>'],
+    ["an absolutely positioned child", '<txt class="absolute"></txt>'],
+    ["a child with an auto margin", '<txt class="mx-auto"></txt>'],
+    ["a reactive child", '<txt class="dark:p-2"></txt>'],
+    ["a child with a dynamic class", "<txt class={cls}></txt>"],
+    ["a child with a spread", "<txt {...props}></txt>"],
+    ["a child with a class directive", "<txt class:bold={on}></txt>"],
+    ["a component child", '<Label class="p-2"></Label>'],
+    [
+      "a blocked child inside an if block",
+      '{#if show}<txt class="flex-1"></txt>{/if}',
+    ],
+    ["an html child", "{@html body}"],
+    ["a render child", "{@render item()}"],
+    ["an await child", "{#await promise}<txt/>{/await}"],
+  ])(
+    "leaves a container with %s unchanged",
+    async (_, child) => {
+      const source = `<vstack class="flex flex-col gap-2 items-start">${child}</vstack>`;
+      expect(await lower(source)).toBe(source);
+    },
+    60_000,
+  );
+
+  it.each([
+    ["a padded child", '<txt class="p-2"></txt>'],
+    ["a sized child", '<txt class="w-16"></txt>'],
+    ["a shrinking child", '<txt class="shrink"></txt>'],
+  ])(
+    "lowers a container with %s",
+    async (_, child) => {
+      expect(
+        await lower(
+          `<vstack class="flex flex-col gap-2 items-start">${child}</vstack>`,
+        ),
+      ).toBe(`<vstack spacing={8} alignment="leading">${child}</vstack>`);
+    },
+    60_000,
+  );
+
+  it("lowers containers inside if and each blocks beside else and text", async () => {
+    expect(
+      await lower(
+        '{#if show}<hstack class="flex gap-2 items-center"><txt/></hstack>{:else}{x}{/if}{#each items as item}<vstack class="flex flex-col gap-2 items-start"><txt class="p-2"/></vstack>{/each}',
+      ),
+    ).toBe(
+      '{#if show}<hstack spacing={8} alignment="center"><txt/></hstack>{:else}{x}{/if}{#each items as item}<vstack spacing={8} alignment="leading"><txt class="p-2"/></vstack>{/each}',
+    );
+  }, 60_000);
+
+  it("skips comments, scripts, and styles and lowers the markup around them", async () => {
+    expect(
+      await lower(
+        '<!-- <hstack class="flex gap-2"></hstack> --><script>const s = "<hstack class=\'gap-2\'>";</script><style>.a {}</style><hstack class="flex gap-2 items-center"></hstack>',
+      ),
+    ).toBe(
+      '<!-- <hstack class="flex gap-2"></hstack> --><script>const s = "<hstack class=\'gap-2\'>";</script><style>.a {}</style><hstack spacing={8} alignment="center"></hstack>',
+    );
+  }, 60_000);
+
+  it.each([
+    ["an unclosed container", '<hstack class="flex gap-2"><txt></txt>'],
+    ["a mismatched closing tag", '<hstack class="flex gap-2"></vstack>'],
+    ["a closing tag at the root", "</hstack>"],
+    ["an unterminated quoted attribute", '<hstack class="flex gap-2></hstack>'],
+    [
+      "an attribute name that starts with a quote",
+      '<hstack "x" class="flex gap-2"></hstack>',
+    ],
+    ["a tag that opens with no name", "a < b"],
+    ["an unclosed block", "{#if show}<txt/>"],
+    ["a block closed with another name", "{#if show}<txt/>{/each}"],
+    [
+      "an unterminated brace expression",
+      '<hstack class="flex gap-2 items-center" title={"></hstack>',
+    ],
+    ["an unterminated comment", "<!-- <hstack></hstack>"],
+    ["an unclosed brace expression", '<hstack class="flex gap-2" title={a'],
+    ["an unterminated script", "<script>const s = 1;"],
+    [
+      "an attribute with no value at the end",
+      '<hstack class="flex gap-2" title=',
+    ],
+  ])(
+    "returns markup unchanged when it has %s",
+    async (_, source) => {
+      expect(await lower(source)).toBe(source);
+    },
+    60_000,
+  );
 });

@@ -78,6 +78,7 @@ const VOID_TAGS: ReadonlySet<string> = new Set([
   "wbr",
 ]);
 const TRANSPARENT_BLOCKS: ReadonlySet<string> = new Set(["if", "each"]);
+const QUOTES: ReadonlySet<string> = new Set(["'", '"', "`"]);
 
 export function containerTag(
   table: ClassTable,
@@ -221,27 +222,14 @@ function indexOrThrow(source: string, search: string, from: number): number {
 function matchBrace(source: string, start: number): number {
   let depth = 0;
   for (let index = start; index < source.length; index++) {
-    const char = source[index];
-    switch (char) {
-      case "'":
-      case '"':
-      case "`": {
-        index = skipString(source, index);
-
-        break;
-      }
-      case "{": {
-        depth++;
-
-        break;
-      }
-      case "}": {
-        depth--;
-        if (depth === 0) return index + 1;
-
-        break;
-      }
-      // No default
+    const char = source.charAt(index);
+    if (QUOTES.has(char)) {
+      index = skipString(source, index);
+    } else if (char === "{") {
+      depth++;
+    } else if (char === "}") {
+      depth--;
+      if (depth === 0) return index + 1;
     }
   }
   throw new Unparsable();
@@ -539,9 +527,8 @@ export function lowerMarkup(source: string, table: ClassTable): string {
   let root: Array<Node>;
   try {
     root = parseNodes(source, 0, null).nodes;
-  } catch (error) {
-    if (error instanceof Unparsable) return source;
-    throw error;
+  } catch {
+    return source;
   }
   const edits: Array<{ start: number; end: number; text: string }> = [];
   collectEdits(source, root, table, edits);
