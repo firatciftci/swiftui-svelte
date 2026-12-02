@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping out. Bug reports, fixes, docs improvements, and new elements are all welcome. For a new element or an API change, please open an issue first so we can agree on the shape before you write the code.
+Thanks for helping out; bug reports, fixes, docs improvements, and new elements are all welcome. For a new element or an API change, open an issue first so we can agree on the shape before you write the code.
 
 ## Setup
 
@@ -14,7 +14,7 @@ xcodebuild -downloadComponent MetalToolchain
 pnpm install
 ```
 
-`brew bundle` installs XcodeGen and SwiftLint. CI installs the versions in `.tool-versions` instead and checks them against the checksums there, so a new release can't change CI until someone updates that file. If Homebrew's versions differ, `scripts/install-tools.sh` installs the pinned ones into `.build/tools` and prints the folders to add to your `PATH`. swift-format comes with Xcode. The Metal toolchain compiles the shaders in the Swift tests and the example app; Xcode doesn't include it unless you download it.
+`brew bundle` installs XcodeGen and SwiftLint, but CI installs the versions in `.tool-versions` instead and checks them against the checksums there, so a new release can't change CI until someone updates that file. If Homebrew's versions differ, `scripts/install-tools.sh` installs the pinned ones into `.build/tools` and prints the folders to add to your `PATH`. swift-format comes with Xcode, but the Metal toolchain, which compiles the shaders in the Swift tests and the example app, isn't part of Xcode unless you download it.
 
 ## Running the example
 
@@ -24,9 +24,9 @@ pnpm ios:project
 open example/ios/SvelteHost.xcodeproj
 ```
 
-`pnpm dev` starts Vite's dev server for the example. Run the SvelteHost scheme on a simulator, and the components you edit on the Svelte side change in place as you save, without rebuilding in Xcode. Changes to the Swift package need a rebuild.
+Run the SvelteHost scheme on a simulator while `pnpm dev` is running, which starts Vite's dev server for the example. The components you edit on the Svelte side change in place as you save, without rebuilding in Xcode, but changes to the Swift package need a rebuild.
 
-To open one catalog page right away, pass its name after `-catalog` when you launch a Debug build. The name is the page's key in `example/src/catalog/sections.ts`, such as `sonner` or `mode-watcher`. The argument is ignored in Release builds.
+If you want to open one catalog page right away, pass its name after `-catalog` when you launch a Debug build. The name is the page's key in `example/src/catalog/sections.ts`, such as `sonner` or `mode-watcher`, and the argument is ignored in Release builds.
 
 ```sh
 xcrun simctl launch --terminate-running-process booted com.example.SvelteHost -catalog sonner
@@ -40,9 +40,9 @@ To load the bundle over the network, run `pnpm vite --host` and set `SVELTE_SOUR
 SIMCTL_CHILD_SVELTE_SOURCE=http://localhost:5173/app.js xcrun simctl launch --terminate-running-process booted com.example.SvelteHost
 ```
 
-On a device, add `SVELTE_SOURCE` to the scheme's environment variables in Xcode, with your Mac's Network address from Vite's output.
+On a device, add `SVELTE_SOURCE` to the scheme's environment variables in Xcode, using your Mac's Network address from Vite's output.
 
-On a device, JavaScriptCore runs without its JIT compiler, so the simulator is faster than a phone. To get closer to device speed in the simulator, launch the app with the JIT turned off:
+On a device, JavaScriptCore runs without its JIT compiler, which is why the simulator is faster than a phone. To get closer to device speed in the simulator, launch the app with the JIT turned off:
 
 ```sh
 SIMCTL_CHILD_JSC_useJIT=false xcrun simctl launch --terminate-running-process booted com.example.SvelteHost
@@ -74,9 +74,9 @@ SIMCTL_CHILD_JSC_useJIT=false xcrun simctl launch --terminate-running-process bo
 | `pnpm docs`           | Regenerates `docs/reference.md` from the TSDoc in `src/elements.ts` and the examples in `example/src/catalog`                                                                                                                                                                                                                       |
 | `pnpm wpt`            | Copies the Web Platform Tests that `test/web/wpt.json` selects, at the commit it pins, into `test/web/wpt`                                                                                                                                                                                                                          |
 
-`WebPlatformTests` in `pnpm test:swift` runs every vendored test and fails when a test outside the allow-list in `test/web/wpt.json` fails, or when an allowed failure starts passing. Set `WPT_FILTER` to a path fragment to run only matching files, and `WPT_RESULTS` to a file path to write every failure as JSON.
+`WebPlatformTests` in `pnpm test:swift` runs every vendored test, and it fails when a test outside the allow-list in `test/web/wpt.json` fails, or when an allowed failure starts passing. Set `WPT_FILTER` to a path fragment to run only matching files, and set `WPT_RESULTS` to a file path to write every failure as JSON.
 
-`pnpm differential` needs Chromium, which `pnpm exec playwright install chromium-headless-shell` downloads. Each utility's native attributes are turned back into CSS and compared with what Chrome computes for the properties the utility sets. A property that Chrome changes and the class table leaves alone fails, unless the build warns about the class. `KNOWN` in `test/differential/browser.spec.ts` lists the expected differences with their reasons, and a listed difference that goes away fails too.
+`pnpm differential` needs Chromium, which `pnpm exec playwright install chromium-headless-shell` downloads, and it compares each utility's native attributes, turned back into CSS, with what Chrome computes for the properties the utility sets. A property that Chrome changes and the class table leaves alone fails unless the build warns about the class. `KNOWN` in `test/differential/browser.spec.ts` lists the expected differences with their reasons; a listed difference that goes away also fails.
 
 ## Project layout
 
@@ -94,44 +94,44 @@ SIMCTL_CHILD_JSC_useJIT=false xcrun simctl launch --terminate-running-process bo
 
 An element touches both sides of the bridge:
 
-1. Add its attributes and events to `src/elements.ts`, so that `svelte-check` includes them. Then run `pnpm elements`, so development builds don't warn about them.
-2. Render it in `Sources/SvelteNative/NodeView.swift`. Read attributes from `node.attributes`, and send events back to Svelte with `runtime.dispatch`. A modifier that every element shares also goes in a group in `ModifierSet.swift`, because a modifier only applies when one of its groups is on. `test/parity.test.ts` fails when an attribute or event in `src/elements.ts` has no reader in Swift, when Swift reads an attribute that no type declares, when a shared modifier has no group, and when the bridge globals that `ScriptEngine.swift` installs differ from the ones that `src/globals.d.ts` declares.
-3. Add an example to `example/src/catalog/elements`, named after the element, and list the element in `example/src/catalog/sections.ts`. The example app shows it in the Catalog tab, `test/catalog.test.ts` renders it, and `pnpm docs` generates the element reference from it. The generator fails if an element or modifier has no example. A new modifier goes in a group in `sections.ts`, and that group's example has to use it.
+1. Add its attributes and events to `src/elements.ts` so that `svelte-check` includes them, then run `pnpm elements` so development builds don't warn about them.
+2. Render it in `Sources/SvelteNative/NodeView.swift`, read attributes from `node.attributes`, and send events back to Svelte with `runtime.dispatch`. A modifier that every element shares also goes in a group in `ModifierSet.swift`, because a modifier only applies when one of its groups is on. `test/parity.test.ts` fails when an attribute or event in `src/elements.ts` has no reader in Swift, when Swift reads an attribute that no type declares, when a shared modifier has no group, and when the bridge globals that `ScriptEngine.swift` installs differ from the ones that `src/globals.d.ts` declares.
+3. Add an example named after the element to `example/src/catalog/elements` and list the element in `example/src/catalog/sections.ts`, because the example app shows it in the Catalog tab, `test/catalog.test.ts` renders it, and `pnpm docs` generates the element reference from it. The generator fails if an element or modifier has no example, and a new modifier goes in a group in `sections.ts` whose example has to use it.
 
 ## Naming attributes
 
 New attributes, object keys, and events follow these rules, and `test/naming.test.ts` checks them against `src/elements.ts`:
 
-- Attribute names are lowercase with no separators, as in HTML: `cornerradius`. A name taken from SVG keeps SVG's spelling, such as `viewBox`.
-- Object keys with more than one word are camelCase, in attribute values and event payloads alike: `startRadius`, `contentWidth`. The test flags an all-lowercase key that splits into words the schema already uses, such as `topleading`.
-- A bindable state attribute `x` reports its changes with `onxchange`, and its `@bind` tag names that event. Form controls keep the web's events: `value` with `oninput` or `onchange`, `checked` with `onchange`, and `focused` with `onfocus` and `onblur`.
-- `axis` takes one direction, `horizontal` or `vertical`, and `axes` takes `horizontal`, `vertical`, or `both`. A stack's layout direction is `direction`, not `axis`.
-- Each concept has one name on every element: `name` for an asset image, `fit` for how an image scales, `tracking` for letter spacing, and `viewBox` for an SVG view box. The test lists the names these replace, so they can't come back.
+- Attribute names are lowercase with no separators, as in HTML: `cornerradius`, while a name taken from SVG keeps SVG's spelling, such as `viewBox`.
+- Object keys with more than one word are camelCase in attribute values and event payloads alike, such as `startRadius` and `contentWidth`, and the test flags an all-lowercase key that splits into words the schema already uses, such as `topleading`.
+- A bindable state attribute `x` reports its changes with `onxchange`, and its `@bind` tag names that event, while form controls keep the web's events: `value` with `oninput` or `onchange`, `checked` with `onchange`, and `focused` with `onfocus` and `onblur`.
+- `axis` takes one direction, `horizontal` or `vertical`, while `axes` takes `horizontal`, `vertical`, or `both`, and a stack's layout direction is `direction`, not `axis`.
+- Each concept has one name on every element: `name` for an asset image, `fit` for how an image scales, `tracking` for letter spacing, and `viewBox` for an SVG view box, and the test lists the names these replace so they can't come back.
 
-Until a name that breaks a rule is renamed, it's listed in the test's `pending` set. The test also fails when an entry there no longer matches anything, so remove the entry in the same change as the rename.
+Until a name that breaks a rule is renamed, it stays listed in the test's `pending` set, and the test also fails when an entry there no longer matches anything, so remove the entry in the same change as the rename.
 
 ## Pull requests
 
 - Keep each pull request to one change.
-- Run `pnpm check`, `pnpm lint`, and `pnpm format` before you push. CI runs these, builds the npm package and the example's bundle, and runs SwiftLint's analyzer on the Swift build. With Xcode, it builds the Swift package for iOS, macOS, and visionOS, and the example app for iOS and Mac Catalyst. It also runs the Swift tests and the example app's UI tests on simulators, with the UI tests split across three iPhone jobs, and runs a set of them on an iPhone Duo and on an iPad. CI skips the simulator jobs and the build of the app template when a change only touches `docs/` or top-level Markdown files.
+- Run `pnpm check`, `pnpm lint`, and `pnpm format` before you push, since CI runs them along with building the npm package and the example's bundle and running SwiftLint's analyzer on the Swift build. With Xcode, it builds the Swift package for iOS, macOS, and visionOS, and the example app for iOS and Mac Catalyst. It also runs the Swift tests and the example app's UI tests on simulators, with the UI tests split across three iPhone jobs, and runs a set of them on an iPhone Duo and on an iPad. CI skips the simulator jobs and the build of the app template when a change only touches `docs/` or top-level Markdown files.
 - `test/vite.test.ts` builds a one-line app in production mode and fails when the bundle grows past its budget of about 266 KB minified or 81 KB gzipped. If a change needs the extra bytes, raise the budget in the same pull request and say why in its description.
-- `test/bench.test.ts` creates, updates, swaps, reverses, and clears 1,000 and 10,000 rows, and fails when an operation sends more ops across the bridge than its budget. Op counts don't depend on the machine, so a higher count means the renderer is doing more work. Raise a budget only when a change needs it, and say why in the pull request. The tests don't check how long anything takes, because that depends on the machine. `pnpm timings` and the daily Timings workflow record the times and compare them with recent runs.
-- `test/bench.test.ts` also runs the benchmark in `test/jsc` on macOS. It builds a production bundle of a dozen row shapes, such as a plain `txt`, a component that passes its children through, and a `zstack` with a hover listener. Then it runs that bundle in the `jsc` shell that ships with macOS, with the JIT off as it is on a device. For each shape, it measures the bytes per row on the JavaScript heap after a full garbage collection and the bytes still held after unmounting. Memory per row is nearly the same from run to run, so its budgets leave about 10% headroom. Run `pnpm bench:jsc` to print the numbers. It also prints the time to mount 1,000 rows, update their labels, swap two of them, and unmount them. The test is skipped where there's no `jsc` shell, such as on Linux.
-- `pnpm check` type-checks every Svelte, TypeScript, and JavaScript snippet in the README, the guides, the reference, and the package READMEs, and `test/docs.test.ts` compiles every Svelte snippet. A snippet can leave out its own variables and imports of the app's files, and it can import packages that this repo doesn't install. To skip a snippet that isn't valid code on its own, such as one entry of a config object, put `<!-- fragment -->` on the line before its fence. Run `pnpm docs` after you change `src/elements.ts` or a catalog example; CI fails when `docs/reference.md` is out of date.
-- The Swift package builds in Swift 6 language mode with complete concurrency checking, and `pnpm test:swift` and CI treat every warning as an error. `test/parity.test.ts` fails when `Sources` uses `@unchecked Sendable`, `nonisolated(unsafe)`, or `dispatchPrecondition`. JavaScript runs on the `ScriptEngine` actor, whose executor is a thread with a run loop, so JavaScriptCore's timers run there too: call into it with `engine.sync` or `engine.async`, and reach its state from a callback on that thread with `engine.assumeIsolated`.
-- Public Swift types that only hold values, such as `NativeModule`, `NativeComponent`, `SvelteAction`, `JSONValue`, `ScriptError`, and the option enums, are `nonisolated` and `Sendable`, so an app can build them on any thread. `SvelteView`, `SvelteRuntime`, `NativeElement`, and `NativeHandle` reach live views or runtime state, so they stay on the main actor, which is the package's default isolation. Mark a new public type the same way. `test/parity.test.ts` fails if a type doesn't follow the rule.
-- Try the change in the example app on a simulator. If it changes how something looks, add a screenshot to the pull request.
-- Write the pull request title as a [Conventional Commit](https://www.conventionalcommits.org), such as `feat: add a picker element`. Pull requests are squash-merged, and the title becomes the commit message and the changelog entry. Maintainers push to `main` directly, and every commit subject there uses the same Conventional Commit prefix.
+- `test/bench.test.ts` creates, updates, swaps, reverses, and clears 1,000 and 10,000 rows, and fails when an operation sends more ops across the bridge than its budget. Op counts don't depend on the machine, so a higher count means the renderer is doing more work; raise a budget only when a change needs it, and say why in the pull request. The tests don't check how long anything takes, since that depends on the machine, and `pnpm timings` and the daily Timings workflow record the times and compare them with recent runs.
+- `test/bench.test.ts` also runs the benchmark in `test/jsc` on macOS by building a production bundle of a dozen row shapes, such as a plain `p`, a component that passes its children through, and a `zstack` with a hover listener. Then it runs that bundle in the `jsc` shell that ships with macOS, with the JIT off as it is on a device. For each shape, it measures the bytes per row on the JavaScript heap after a full garbage collection and the bytes still held after unmounting. Memory per row is nearly the same from run to run, so its budgets leave about 10% headroom. Run `pnpm bench:jsc` to print the numbers, along with the time to mount 1,000 rows, update their labels, swap two of them, and unmount them. The test is skipped where there's no `jsc` shell, such as on Linux.
+- `pnpm check` type-checks every Svelte, TypeScript, and JavaScript snippet in the README, the guides, the reference, and the package READMEs, and `test/docs.test.ts` compiles every Svelte snippet. A snippet can leave out its own variables and imports of the app's files and can import packages that this repo doesn't install. To skip a snippet that isn't valid code on its own, such as one entry of a config object, put `<!-- fragment -->` on the line before its fence. Run `pnpm docs` after you change `src/elements.ts` or a catalog example, since CI fails when `docs/reference.md` is out of date.
+- The Swift package builds in Swift 6 language mode with complete concurrency checking, and `pnpm test:swift` and CI treat every warning as an error, and `test/parity.test.ts` fails when `Sources` uses `@unchecked Sendable`, `nonisolated(unsafe)`, or `dispatchPrecondition`. JavaScript runs on the `ScriptEngine` actor, whose executor is a thread with a run loop, so JavaScriptCore's timers run there too; call into it with `engine.sync` or `engine.async`, and reach its state from a callback on that thread with `engine.assumeIsolated`.
+- Public Swift types that only hold values, such as `NativeModule`, `NativeComponent`, `SvelteAction`, `JSONValue`, `ScriptError`, and the option enums, are `nonisolated` and `Sendable`, so an app can build them on any thread. `SvelteView`, `SvelteRuntime`, `NativeElement`, and `NativeHandle` reach live views or runtime state, so they stay on the main actor, which is the package's default isolation. Mark a new public type the same way, because `test/parity.test.ts` fails if a type doesn't follow the rule.
+- Try the change in the example app on a simulator, and if it changes how something looks, add a screenshot to the pull request.
+- Write the pull request title as a [Conventional Commit](https://www.conventionalcommits.org), such as `feat: add a select element`, since pull requests are squash-merged and the title becomes the commit message and the changelog entry. Maintainers push to `main` directly, and every commit subject there uses the same Conventional Commit prefix.
 
 ## Versioning
 
-Svelte Native follows [semantic versioning](https://semver.org). The public API is what the package exports and the Swift package's public types, such as `SvelteView`, `SvelteRuntime`, `NativeModule`, and `NativeComponent`. The package exports `@sveltenative/swiftui`, `/app`, `/elements` (the element types), `/env`, `/eslint`, `/kit` with its `/kit/environment`, `/kit/forms`, `/kit/navigation`, `/kit/paths`, and `/kit/state` subpaths, `/mode-watcher`, `/native`, `/present`, `/preprocess`, `/query`, `/renderer`, `/sonner`, `/tailwind`, `/tailwind/theme.css`, `/tsconfig`, and `/vite`. Anything else in `dist` is internal and can change in any release.
+Svelte Native follows [semantic versioning](https://semver.org), and the public API is what the package exports and the Swift package's public types, such as `SvelteView`, `SvelteRuntime`, `NativeModule`, and `NativeComponent`. The package exports `@sveltenative/swiftui`, `/app`, `/elements` (the element types), `/env`, `/eslint`, `/kit` with its `/kit/environment`, `/kit/forms`, `/kit/navigation`, `/kit/paths`, and `/kit/state` subpaths, `/mode-watcher`, `/native`, `/present`, `/preprocess`, `/query`, `/renderer`, `/sonner`, `/tailwind`, `/tailwind/theme.css`, `/tsconfig`, and `/vite`. Anything else in `dist` is internal and can change in any release.
 
-- **Patch releases** fix bugs and don't change the public API.
-- **Minor releases** add elements, attributes, components, and Swift API. They can widen the supported Svelte range.
-- **Major releases** remove or rename API, change how an element renders on purpose, narrow the supported Svelte range, or raise the minimum iOS version.
+- Patch releases fix bugs and don't change the public API.
+- Minor releases add elements, attributes, components, and Swift API, and can widen the supported Svelte range.
+- Major releases remove or rename API, change how an element renders on purpose, narrow the supported Svelte range, or raise the minimum iOS version.
 
-The package supports a pinned Svelte range, `~5.59.0` today. The Svelte canary workflow runs `check` and the tests every day against Svelte's main branch, `svelte@latest`, and `svelte@next` when that tag is newer than `latest`. When one fails, it opens an issue labeled `svelte-main`, `svelte-latest`, or `svelte-next`. A minor release widens the range to a new Svelte version only once the canary passes against that version.
+The package supports a pinned Svelte range, `~5.59.0` today, and the Svelte canary workflow runs `check` and the tests every day against Svelte's main branch, `svelte@latest`, and `svelte@next` when that tag is newer than `latest`. When one fails, it opens an issue labeled `svelte-main`, `svelte-latest`, or `svelte-next`, and a minor release widens the range to a new Svelte version only once the canary passes against that version.
 
 The npm package and the Swift package always ship together with the same version number, and `SvelteView` rejects a bundle built for a different bridge protocol.
 
@@ -139,9 +139,9 @@ The npm package and the Swift package always ship together with the same version
 
 Maintainers release from `main`:
 
-1. Run `pnpm release` and choose the version. It updates the version of every package and of the Swift package, then commits and pushes. It doesn't tag.
+1. Run `pnpm release` and choose the version. It updates the version of every package and of the Swift package, then commits and pushes but doesn't tag.
 2. When CI passes on that commit, start the Release workflow from the Actions tab, or run `gh workflow run release.yml`. The workflow refuses a version that's already tagged and a commit without a successful CI run. It then type checks, tests, builds, and stages each package on npm with provenance through trusted publishing, so no npm token is stored in the repository.
-3. Approve the staged packages on npmjs.com. The workflow waits up to an hour for npm to publish them. If you approve later, run the workflow again, and it skips the packages that are already published.
-4. The workflow checks each package's provenance, creates the tag, and writes the GitHub release notes from the commit history. The first release is the exception: the workflow publishes the notes in `.github/release-notes/<tag>.md`, so commit that file to `main` before you run `pnpm release`. The workflow checks for it before it stages anything. A second job then creates an app from the published packages on a Mac, checks that Xcode resolves the Swift package at the same version, launches the app on a simulator, and runs `sveltenative doctor`.
+3. Approve the staged packages on npmjs.com, and the workflow waits up to an hour for npm to publish them. If you approve later, run the workflow again, which skips the packages that are already published.
+4. The workflow checks each package's provenance, creates the tag, and writes the GitHub release notes from the commit history. The first release is the exception: the workflow publishes the notes in `.github/release-notes/<tag>.md`, so commit that file to `main` before you run `pnpm release`, since the workflow checks for it before it stages anything. A second job then creates an app from the published packages on a Mac, checks that Xcode resolves the Swift package at the same version, launches the app on a simulator, and runs `sveltenative doctor`.
 
 Swift Package Manager reads versions from tags, and the tag exists only after npm has published every package, so the npm packages and the Swift package always release together.
