@@ -68,8 +68,7 @@ else
 fi
 
 logs=$root/build/local-ci/$sha
-temp=${TMPDIR:-/tmp}
-work=${temp%/}/sn-localci-$sha
+work=$HOME/Library/Caches/sn-localci/$sha
 SIMULATOR_PREFIX=sn-localci-$(printf '%.8s' "$sha")-
 export SIMULATOR_PREFIX
 
