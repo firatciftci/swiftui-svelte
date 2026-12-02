@@ -619,7 +619,7 @@ jobs:
   agent-ops:
     name: Agent operations on the simulator
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.full == 'true'
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
