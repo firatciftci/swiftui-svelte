@@ -82,7 +82,7 @@ function bindingOf(code: string, name: string): Binding {
   return {
     $derive: JSON.parse(ir) as Binding["$derive"],
     sources: sources
-      .replace("]", "")
+      .replaceAll("]", "")
       .split(", ")
       .filter((item) => item !== "")
       .map((item) => (item === "card" ? 1 : 2)),
