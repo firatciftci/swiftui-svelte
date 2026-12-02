@@ -243,7 +243,8 @@ export function valueProblems(
     names,
     Math.max(2, Math.floor(value.length / 3)),
   );
-  let advice = "docs/reference.md lists the values it takes.";
+  let advice =
+    "https://sveltenative.dev/docs/reference lists the values it takes.";
   if (suggestion != null) advice = `Did you mean "${suggestion}"?`;
   else if (names.length <= 12) {
     const quoted = names.map((entry) => `"${entry}"`);

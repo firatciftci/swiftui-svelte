@@ -15,7 +15,7 @@
 <p>
 <a href="https://sveltenative.dev">Website</a>
 ·
-<a href="docs/README.md">Documentation</a>
+<a href="https://sveltenative.dev/docs">Documentation</a>
 ·
 <a href="CONTRIBUTING.md">Contributing</a>
 </p>
@@ -37,11 +37,11 @@ Svelte Native is a platform for building native apps with Svelte: You write Svel
 npx @sveltenative/cli@latest create my-app
 ```
 
-The command creates a new app and prints the steps to run it. For the other ways to begin, such as adding a native app beside a SvelteKit project, see [Getting started](docs/getting-started.md).
+The command creates a new app and prints the steps to run it. For the other ways to begin, such as adding a native app beside a SvelteKit project, see [Getting started](https://sveltenative.dev/docs/getting-started).
 
 ## Documentation
 
-The guides and the reference are in [`docs`](docs/README.md), starting with [Getting started](docs/getting-started.md).
+The guides and the reference are at [sveltenative.dev/docs](https://sveltenative.dev/docs), starting with [Getting started](https://sveltenative.dev/docs/getting-started); the site is built from the Markdown in [`docs`](docs/README.md), so edit a page there.
 
 ## Contributing
 

@@ -25,7 +25,7 @@ __RUN__ ios
 
 ## Opening the app from a link
 
-The app registers the `__URL_SCHEME__` URL scheme, so a link such as `__URL_SCHEME__://items/2` opens it. Once the app renders `<Router />` from `@sveltenative/swiftui/kit`, the path after the scheme picks the screen, as [Routing](https://github.com/sveltenative/sveltenative/blob/main/docs/routing.md) describes. To try a link on a booted simulator:
+The app registers the `__URL_SCHEME__` URL scheme, so a link such as `__URL_SCHEME__://items/2` opens it. Once the app renders `<Router />` from `@sveltenative/swiftui/kit`, the path after the scheme picks the screen, as [Routing](https://sveltenative.dev/docs/routing) describes. To try a link on a booted simulator:
 
 ```sh
 xcrun simctl openurl booted __URL_SCHEME__://items/2
@@ -33,4 +33,4 @@ xcrun simctl openurl booted __URL_SCHEME__://items/2
 
 ## Releasing
 
-Archive the app in Xcode. The Release build bundles and minifies the JavaScript into the app. [Shipping to the App Store](https://github.com/sveltenative/sveltenative/blob/main/docs/app-store.md) covers the rest, including replacing the placeholder icon in `ios/__APP_NAME__/Assets.xcassets`.
+Archive the app in Xcode. The Release build bundles and minifies the JavaScript into the app. [Shipping to the App Store](https://sveltenative.dev/docs/app-store) covers the rest, including replacing the placeholder icon in `ios/__APP_NAME__/Assets.xcassets`.
