@@ -13,13 +13,6 @@ val buildSvelteBundle by tasks.registering(Exec::class) {
     inputs.dir(repositoryRoot.resolve("src"))
 }
 
-val buildSvelteIcons by tasks.registering(Exec::class) {
-    workingDir(repositoryRoot)
-    commandLine("node", "android/example/scripts/icons.ts")
-    inputs.dir(repositoryRoot.resolve("android/example/svelte"))
-    dependsOn(buildSvelteBundle)
-}
-
 android {
     namespace = "dev.sveltenative.example"
     compileSdk {
@@ -54,20 +47,6 @@ android {
             assets.srcDir(svelteOutput)
         }
     }
-
-    packaging {
-        jniLibs {
-            pickFirsts += setOf("lib/*/libc++_shared.so", "lib/*/libhermesvm.so", "lib/*/libjsi.so")
-            excludes += setOf(
-                "lib/*/libreactnative.so",
-                "lib/*/libhermestooling.so",
-                "lib/*/libimagepipeline.so",
-                "lib/*/libnative-filters.so",
-                "lib/*/libnative-imagetranscoder.so",
-                "lib/*/libandroidx.graphics.path.so",
-            )
-        }
-    }
 }
 
 kotlin {
@@ -75,7 +54,7 @@ kotlin {
 }
 
 tasks.matching { it.name == "preBuild" || it.name.matches(Regex("merge.*Assets")) }.configureEach {
-    dependsOn(buildSvelteIcons)
+    dependsOn(buildSvelteBundle)
 }
 
 dependencies {
@@ -89,5 +68,6 @@ dependencies {
     androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.kotlinx.serialization.json)
     debugImplementation(libs.compose.ui.test.manifest)
 }

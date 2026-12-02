@@ -24,7 +24,17 @@ export function compileBytecode(
   const name = process.platform === "win32" ? "hermesc.exe" : "hermesc";
   execFileSync(
     path.join(compiler, "hermesc", folder, name),
-    ["-emit-binary", "-O", "-out", target, source],
+    [
+      "-emit-binary",
+      "-O",
+      "-w",
+      "-Xes6-block-scoping",
+      "-Xasync-generators",
+      "-output-source-map",
+      "-out",
+      target,
+      source,
+    ],
     { stdio: "inherit" },
   );
 }

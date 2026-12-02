@@ -4,6 +4,11 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+@Suppress("UNCHECKED_CAST")
+val packageJson = groovy.json.JsonSlurper().parse(rootDir.resolve("../package.json")) as Map<String, Any>
+val packageVersion = packageJson.getValue("version") as String
+val hermesVersion = (packageJson.getValue("devDependencies") as Map<String, String>).getValue("hermes-compiler")
+
 android {
     namespace = "dev.sveltenative.host"
     compileSdk {
@@ -16,18 +21,20 @@ android {
         minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles()
+        buildConfigField("String", "VERSION", "\"$packageVersion\"")
         ndk {
             abiFilters += listOf("arm64-v8a", "x86_64")
         }
         externalNativeBuild {
             cmake {
-                arguments += listOf("-DANDROID_STL=c++_shared")
+                arguments += listOf("-DANDROID_STL=c++_shared", "-DHERMES_VERSION=$hermesVersion")
                 cppFlags += listOf("-std=c++20", "-fexceptions", "-frtti")
             }
         }
     }
 
     buildFeatures {
+        buildConfig = true
         compose = true
         prefab = true
     }
@@ -44,6 +51,12 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    packaging {
+        jniLibs {
+            excludes += setOf("**/libc++_shared.so", "**/libfbjni.so", "**/libhermesvm.so")
+        }
     }
 
     testOptions {
@@ -65,8 +78,8 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.react.android)
-    implementation(libs.hermes.android)
+    implementation(libs.hermes.android) { version { strictly(hermesVersion) } }
+    implementation(libs.fbjni)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
