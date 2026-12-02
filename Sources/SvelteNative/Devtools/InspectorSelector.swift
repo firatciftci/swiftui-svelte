@@ -13,7 +13,7 @@
             let attributes = node.attributes
             return (id == nil || id == node.id)
                 && (testid == nil || attributes["testid"]?.string == testid)
-                && (label == nil || attributes["a11ylabel"]?.string == label)
+                && (label == nil || InspectorTree.label(of: node) == label)
                 && (name == nil || node.name == name)
                 && (text == nil || InspectorTree.text(of: node) == text)
         }
@@ -35,11 +35,15 @@
             return node
         }
 
+        private var isDerived: Bool { text != nil || label != nil }
+
         private func collect(_ nodes: Array<Node>) -> Array<Node> {
             nodes.flatMap { node -> Array<Node> in
-                guard node.kind != .fragment, matches(node) else { return collect(InspectorTree.children(of: node)) }
-                guard text == nil else { return [node] }
-                return [node] + collect(InspectorTree.children(of: node))
+                guard node.kind != .fragment else { return collect(InspectorTree.children(of: node)) }
+                let inside = collect(InspectorTree.children(of: node))
+                guard matches(node) else { return inside }
+                if isDerived { return inside.isEmpty ? [node] : inside }
+                return [node] + inside
             }
         }
     }

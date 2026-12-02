@@ -14,7 +14,7 @@
             guard !file.isEmpty else { return nil }
             self.file = file
             self.line = line
-            self.column = column
+            self.column = column + 1
         }
 
         var json: JSONValue {
@@ -29,6 +29,11 @@
 
         static func flatten(_ nodes: Array<Node>) -> Array<Node> {
             nodes.flatMap { [$0] + flatten(children(of: $0)) }
+        }
+
+        static func label(of node: Node) -> String {
+            if let label = node.attributes["a11ylabel"]?.string { return label }
+            return Whitespace.normal.collapsed(Accessibility.label(of: node)).trimmingCharacters(in: .whitespaces)
         }
 
         static func text(of node: Node) -> String {
@@ -57,7 +62,8 @@
             let attributes = node.attributes
             var fields: [String: JSONValue] = ["id": JSONValue(node.id), "name": .string(node.name), "kind": .string(kind(of: node))]
             if node.kind == .text { fields["text"] = .string(node.text) }
-            if let label = attributes["a11ylabel"]?.string { fields["label"] = .string(label) }
+            let accessible = label(of: node)
+            if !accessible.isEmpty, accessible.count <= 120 { fields["label"] = .string(accessible) }
             if let testid = attributes["testid"]?.string { fields["testid"] = .string(testid) }
             if let frame = node.frame { fields["frame"] = rectangle(frame) }
             if let source = attributes["data-loc"]?.string.flatMap({ InspectorSource($0) }) { fields["source"] = source.json }

@@ -36,7 +36,7 @@
             #expect(try selector(#"{"testid":"title"}"#).found(in: roots, all: true).map(\.id) == [6])
             #expect(try selector(#"{"label":"Save draft"}"#).found(in: roots, all: true).map(\.id) == [2])
             #expect(try selector(#"{"name":"textfield"}"#).found(in: roots, all: true).map(\.id) == [6])
-            #expect(try selector(#"{"text":"Cancel"}"#).found(in: roots, all: true).map(\.id) == [4])
+            #expect(try selector(#"{"text":"Cancel"}"#).found(in: roots, all: true).map(\.id) == [5])
         }
 
         @Test func requiresEveryGivenKeyToMatch() throws {
@@ -76,7 +76,7 @@
             let source = try #require(InspectorSource("src/My View:v2/list.svelte:12:4"))
             #expect(source.file == "src/My View:v2/list.svelte")
             #expect(source.line == 12)
-            #expect(source.column == 4)
+            #expect(source.column == 5)
         }
 
         @Test func rejectsMalformedLocations() {

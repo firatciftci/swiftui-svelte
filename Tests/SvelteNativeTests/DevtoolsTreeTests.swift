@@ -32,12 +32,12 @@
 
         @Test func encodesTheTreeWithSourceFrameAndAttributes() {
             let expected: JSONValue = [
-                "id": 2, "name": "vstack", "kind": "element", "attributes": ["spacing": 4],
+                "id": 2, "name": "vstack", "kind": "element", "label": "Hi", "attributes": ["spacing": 4],
                 "children": [
                     [
                         "id": 3, "name": "btn", "kind": "element", "testid": "save",
                         "frame": ["x": 1, "y": 2, "width": 30, "height": 40],
-                        "source": ["file": "src/App.svelte", "line": 4, "column": 2],
+                        "source": ["file": "src/App.svelte", "line": 4, "column": 3],
                         "attributes": ["testid": "save", "data-loc": "src/App.svelte:4:2", "padding": 8],
                         "children": [],
                     ],
@@ -49,7 +49,7 @@
 
         @Test func stopsAtTheRequestedDepth() {
             let shallow = InspectorTree.tree(of: root, depth: 1)
-            #expect(shallow == ["id": 2, "name": "vstack", "kind": "element", "attributes": ["spacing": 4], "children": []])
+            #expect(shallow == ["id": 2, "name": "vstack", "kind": "element", "label": "Hi", "attributes": ["spacing": 4], "children": []])
         }
 
         @Test func summarizesWithoutAttributesOrChildren() {
@@ -57,7 +57,7 @@
                 InspectorTree.summary(of: child) == [
                     "id": 3, "name": "btn", "kind": "element", "testid": "save",
                     "frame": ["x": 1, "y": 2, "width": 30, "height": 40],
-                    "source": ["file": "src/App.svelte", "line": 4, "column": 2],
+                    "source": ["file": "src/App.svelte", "line": 4, "column": 3],
                 ])
         }
 
