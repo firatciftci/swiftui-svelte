@@ -4305,6 +4305,249 @@
       ]
     },
     {
+      "name": "grid-auto-margin-ml-auto",
+      "category": "grid",
+      "container": {
+        "attrs": {
+          "css": true,
+          "direction": "vertical",
+          "grid": true,
+          "gridcolumns": "repeat(2, minmax(0, 1fr))",
+          "spacing": 8,
+          "columngap": 8,
+          "rowgap": 8
+        },
+        "width": 300,
+        "height": 60
+      },
+      "children": [
+        {
+          "attrs": {
+            "height": 32,
+            "boxsizing": "border-box",
+            "width": 64
+          },
+          "content": null
+        },
+        {
+          "attrs": {
+            "margin": {
+              "leading": "auto"
+            },
+            "height": 32,
+            "boxsizing": "border-box",
+            "width": 64
+          },
+          "content": null
+        }
+      ],
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 64,
+          "height": 32
+        },
+        {
+          "x": 236,
+          "y": 0,
+          "width": 64,
+          "height": 32
+        }
+      ]
+    },
+    {
+      "name": "grid-auto-margin-m-auto",
+      "category": "grid",
+      "container": {
+        "attrs": {
+          "css": true,
+          "direction": "vertical",
+          "grid": true,
+          "gridcolumns": "repeat(2, minmax(0, 1fr))",
+          "spacing": 8,
+          "columngap": 8,
+          "rowgap": 8
+        },
+        "width": 300,
+        "height": 120
+      },
+      "children": [
+        {
+          "attrs": {
+            "margin": {
+              "top": "auto",
+              "leading": "auto",
+              "bottom": "auto",
+              "trailing": "auto"
+            },
+            "height": 32,
+            "boxsizing": "border-box",
+            "width": 64
+          },
+          "content": null
+        },
+        {
+          "attrs": {
+            "margin": {
+              "top": "auto",
+              "leading": "auto",
+              "bottom": "auto",
+              "trailing": "auto"
+            },
+            "height": 32,
+            "boxsizing": "border-box",
+            "width": 64
+          },
+          "content": null
+        }
+      ],
+      "frames": [
+        {
+          "x": 41,
+          "y": 44,
+          "width": 64,
+          "height": 32
+        },
+        {
+          "x": 195,
+          "y": 44,
+          "width": 64,
+          "height": 32
+        }
+      ]
+    },
+    {
+      "name": "grid-flow-col-definite-column",
+      "category": "grid",
+      "container": {
+        "attrs": {
+          "css": true,
+          "direction": "vertical",
+          "grid": true,
+          "gridflow": "column",
+          "gridrows": "repeat(2, minmax(0, 1fr))",
+          "spacing": 8,
+          "columngap": 8,
+          "rowgap": 8
+        },
+        "width": 300,
+        "height": 120
+      },
+      "children": [
+        {
+          "attrs": {
+            "gridcolumnstart": "2",
+            "height": 32,
+            "boxsizing": "border-box",
+            "width": 64
+          },
+          "content": null
+        },
+        {
+          "attrs": {
+            "height": 32,
+            "boxsizing": "border-box",
+            "width": 64
+          },
+          "content": null
+        },
+        {
+          "attrs": {
+            "height": 32,
+            "boxsizing": "border-box",
+            "width": 64
+          },
+          "content": null
+        }
+      ],
+      "frames": [
+        {
+          "x": 154,
+          "y": 0,
+          "width": 64,
+          "height": 32
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "width": 64,
+          "height": 32
+        },
+        {
+          "x": 0,
+          "y": 64,
+          "width": 64,
+          "height": 32
+        }
+      ]
+    },
+    {
+      "name": "grid-flow-col-definite-row",
+      "category": "grid",
+      "container": {
+        "attrs": {
+          "css": true,
+          "direction": "vertical",
+          "grid": true,
+          "gridflow": "column",
+          "gridrows": "repeat(2, minmax(0, 1fr))",
+          "spacing": 8,
+          "columngap": 8,
+          "rowgap": 8
+        },
+        "width": 300,
+        "height": 120
+      },
+      "children": [
+        {
+          "attrs": {
+            "gridrowstart": "2",
+            "height": 32,
+            "boxsizing": "border-box",
+            "width": 64
+          },
+          "content": null
+        },
+        {
+          "attrs": {
+            "height": 32,
+            "boxsizing": "border-box",
+            "width": 64
+          },
+          "content": null
+        },
+        {
+          "attrs": {
+            "height": 32,
+            "boxsizing": "border-box",
+            "width": 64
+          },
+          "content": null
+        }
+      ],
+      "frames": [
+        {
+          "x": 0,
+          "y": 64,
+          "width": 64,
+          "height": 32
+        },
+        {
+          "x": 154,
+          "y": 0,
+          "width": 64,
+          "height": 32
+        },
+        {
+          "x": 154,
+          "y": 64,
+          "width": 64,
+          "height": 32
+        }
+      ]
+    },
+    {
       "name": "grid-dense-packing",
       "category": "grid",
       "container": {

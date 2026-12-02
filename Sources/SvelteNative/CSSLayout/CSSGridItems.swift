@@ -71,13 +71,16 @@ nonisolated extension CSSGrid {
         let startMargin = sizing.start.resolved(against: inner) ?? 0
         let endMargin = sizing.end.resolved(against: inner) ?? 0
         let available = max(area - startMargin - endMargin, 0)
-        if let fixed = sizing.length.resolved(against: area) {
-            return (startMargin + offset(alignment, free: available - fixed), fixed)
-        }
-        if alignment == .stretch {
+        let fixed = sizing.length.resolved(against: area)
+        let autoSides = (sizing.start == .auto ? 1 : 0) + (sizing.end == .auto ? 1 : 0)
+        if fixed == nil, alignment == .stretch, autoSides == 0 {
             return (startMargin, available)
         }
-        let size = min(natural, available)
+        let size = fixed ?? min(natural, available)
+        if autoSides > 0 {
+            let share = max(available - size, 0) / CGFloat(autoSides)
+            return (startMargin + (sizing.start == .auto ? share : 0), size)
+        }
         return (startMargin + offset(alignment, free: available - size), size)
     }
 

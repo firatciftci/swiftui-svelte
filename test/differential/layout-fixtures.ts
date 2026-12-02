@@ -823,6 +823,46 @@ export const LAYOUT_FIXTURES: Array<LayoutFixture> = [
     children: [{ classes: "h-8" }, { classes: "h-8" }, { classes: "h-8" }],
   },
   {
+    name: "grid-auto-margin-ml-auto",
+    category: "grid",
+    container: { classes: "grid grid-cols-2 gap-2", width: 300, height: 60 },
+    children: [{ classes: "h-8 w-16" }, { classes: "ml-auto h-8 w-16" }],
+  },
+  {
+    name: "grid-auto-margin-m-auto",
+    category: "grid",
+    container: { classes: "grid grid-cols-2 gap-2", width: 300, height: 120 },
+    children: [{ classes: "m-auto h-8 w-16" }, { classes: "m-auto h-8 w-16" }],
+  },
+  {
+    name: "grid-flow-col-definite-column",
+    category: "grid",
+    container: {
+      classes: "grid grid-flow-col grid-rows-2 gap-2",
+      width: 300,
+      height: 120,
+    },
+    children: [
+      { classes: "col-start-2 h-8 w-16" },
+      { classes: "h-8 w-16" },
+      { classes: "h-8 w-16" },
+    ],
+  },
+  {
+    name: "grid-flow-col-definite-row",
+    category: "grid",
+    container: {
+      classes: "grid grid-flow-col grid-rows-2 gap-2",
+      width: 300,
+      height: 120,
+    },
+    children: [
+      { classes: "row-start-2 h-8 w-16" },
+      { classes: "h-8 w-16" },
+      { classes: "h-8 w-16" },
+    ],
+  },
+  {
     name: "grid-dense-packing",
     category: "grid",
     container: {

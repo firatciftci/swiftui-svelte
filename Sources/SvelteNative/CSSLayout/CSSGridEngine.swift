@@ -112,10 +112,13 @@ nonisolated enum CSSGrid {
     private static func place<Children: CSSChildren>(
         _ order: Array<Int>, _ children: Children, _ container: CSSContainer, columns: Int, rows: Int
     ) -> Array<Placement> {
+        let transposed = container.flow == .column
+        let trackCount = transposed ? rows : columns
         var placements = order.map { index in
             let item = children.item(index)
-            return Placement(
-                index: index, column: lineSpan(item.columnStart, item.columnEnd), row: lineSpan(item.rowStart, item.rowEnd))
+            let column = lineSpan(item.columnStart, item.columnEnd)
+            let row = lineSpan(item.rowStart, item.rowEnd)
+            return transposed ? Placement(index: index, column: row, row: column) : Placement(index: index, column: column, row: row)
         }
         var taken = Set<Cell>()
         for index in placements.indices where placements[index].column.start != nil && placements[index].row.start != nil {
@@ -137,16 +140,14 @@ nonisolated enum CSSGrid {
                 while !isFree(placements[index].columns, cursor.row..<(cursor.row + placements[index].row.count), taken) { cursor.row += 1 }
                 placements[index].row.start = cursor.row
             } else {
-                let cell =
-                    container.flow == .row
-                    ? nextRowCell(&cursor, placements[index], columns: columns, taken: taken)
-                    : nextColumnCell(&cursor, placements[index], rows: rows, taken: taken)
+                let cell = nextRowCell(&cursor, placements[index], columns: trackCount, taken: taken)
                 placements[index].column.start = cell.column
                 placements[index].row.start = cell.row
             }
             occupy(placements[index], &taken)
         }
-        return placements
+        guard transposed else { return placements }
+        return placements.map { Placement(index: $0.index, column: $0.row, row: $0.column) }
     }
 
     private static func lineSpan(_ start: CSSGridLine, _ end: CSSGridLine) -> Span {
@@ -175,23 +176,6 @@ nonisolated enum CSSGrid {
             }
             row += 1
             column = 0
-        }
-    }
-
-    private static func nextColumnCell(_ cursor: inout Cell, _ placement: Placement, rows: Int, taken: Set<Cell>) -> Cell {
-        let height = placement.row.count
-        var column = cursor.column
-        var row = cursor.row
-        while true {
-            while row + height <= max(rows, height) {
-                if isFree(column..<(column + placement.column.count), row..<(row + height), taken) {
-                    cursor = Cell(row: row + height, column: column)
-                    return Cell(row: row, column: column)
-                }
-                row += 1
-            }
-            column += 1
-            row = 0
         }
     }
 
