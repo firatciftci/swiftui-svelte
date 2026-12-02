@@ -39,7 +39,7 @@ struct FormLabel: View {
             AnyView(NodeShape.view(of: control, rendering: labeled))
         } else {
             LabeledContent {
-                if let control { NodeView(node: control) }
+                if let control { AnyView(Self.content(control, labeledBy: text)) }
             } label: {
                 let target = control ?? Forms.element(id: node.attributes["for"]?.string, in: Array(runtime.store.roots.values))
                 if let target, let activation = Self.activation(of: target) {
@@ -59,9 +59,14 @@ struct FormLabel: View {
     }
 
     private static func labeled(_ control: Node, by text: Array<Node>) -> (any View)? {
-        if control.name == "select" { return SelectControl(node: control, labelNodes: text) }
+        if control.name == "select", SelectControl.drawsLabel(control) { return SelectControl(node: control, labelNodes: text) }
         guard control.name == "input", ["checkbox", "radio"].contains(control.attributes["type"]?.string) else { return nil }
         return InputElement(node: control, labelNodes: text)
+    }
+
+    private static func content(_ control: Node, labeledBy text: Array<Node>) -> any View {
+        guard control.name == "select" else { return NodeShape.view(of: control) }
+        return NodeShape.view(of: control, rendering: SelectControl(node: control, labelNodes: text).labelsHidden())
     }
 
     enum Activation: Equatable {
@@ -192,6 +197,7 @@ struct MenuItem: View {
         case "button": ActionButton(node: node)
         case "input" where node.attributes["type"]?.string == "checkbox": MenuToggle(node: node)
         case "select": SelectControl(node: node)
+        case "label": MenuLabel(node: node)
         case "hr": Divider()
         case "sn-menu": MenuElement(node: node)
         case "sn-section":
@@ -223,6 +229,19 @@ struct ContextMenu: ViewModifier {
 
     private var items: some View {
         ForEach(node.renderedChildren) { MenuItem(node: $0) }.environment(runtime)
+    }
+}
+
+private struct MenuLabel: View {
+    let node: Node
+
+    var body: some View {
+        let children = node.renderedChildren
+        if let select = children.first(where: { $0.name == "select" }) {
+            SelectControl(node: select, labelNodes: children.filter { $0.id != select.id })
+        } else {
+            NodeView(node: node)
+        }
     }
 }
 

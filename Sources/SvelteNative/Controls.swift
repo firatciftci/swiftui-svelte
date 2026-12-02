@@ -4,6 +4,12 @@ struct SelectControl: View {
     let node: Node
     var labelNodes: Array<Node> = []
     @Environment(SvelteRuntime.self) private var runtime
+    @Environment(\.labelsVisibility) private var labelsVisibility
+
+    static func drawsLabel(_ node: Node) -> Bool {
+        let variant = node.attributes["variant"]?.string
+        return node.attributes["multiple"]?.isTrue == true ? ["menu", "navigation"].contains(variant) : variant == "navigation"
+    }
 
     var body: some View {
         if node.attributes["multiple"]?.isTrue == true {
@@ -31,7 +37,7 @@ struct SelectControl: View {
             } label: {
                 NodeList(nodes: labelNodes)
             }
-            .labelsVisibility(labelNodes.isEmpty ? .hidden : .automatic)
+            .labelsVisibility(labelNodes.isEmpty ? .hidden : labelsVisibility)
             switch node.attributes["variant"]?.string {
             case "automatic": picker.pickerStyle(.automatic)
             case "menu": picker.pickerStyle(.menu)
