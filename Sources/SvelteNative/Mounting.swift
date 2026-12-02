@@ -1,5 +1,9 @@
 import Foundation
 
+#if canImport(UIKit)
+    import QuartzCore
+#endif
+
 extension SvelteRuntime {
     func mount(_ component: String, props: String, actions: [String: ActionBody]) -> Int {
         let id = nextMountID
@@ -26,7 +30,7 @@ extension SvelteRuntime {
             loadSource()
             return
         }
-        DispatchQueue.main.async { [weak self] in self?.loadSource() }
+        NextFrame.run { [weak self] in self?.loadSource() }
     }
 
     func update(_ id: Int, props: String, actions: [String: ActionBody]) {
@@ -73,3 +77,28 @@ extension SvelteRuntime {
         if !claimed.isEmpty { flushInputs() }
     }
 }
+
+#if canImport(UIKit)
+    private final class NextFrame: NSObject {
+        private let body: () -> Void
+
+        private init(_ body: @escaping () -> Void) {
+            self.body = body
+        }
+
+        static func run(_ body: @escaping () -> Void) {
+            CADisplayLink(target: NextFrame(body), selector: #selector(fire)).add(to: .main, forMode: .common)
+        }
+
+        @objc private func fire(_ link: CADisplayLink) {
+            link.invalidate()
+            body()
+        }
+    }
+#else
+    private enum NextFrame {
+        static func run(_ body: @escaping () -> Void) {
+            DispatchQueue.main.async(execute: body)
+        }
+    }
+#endif
