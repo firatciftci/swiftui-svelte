@@ -1,0 +1,75 @@
+name: Hermes
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "Package.swift"
+      - "Sources/**"
+      - "Tests/**"
+      - "scripts/build-hermes.sh"
+      - "src/**"
+      - "test/**"
+      - ".github/workflows/hermes.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hermes-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hermes:
+    name: Swift tests on Hermes
+    continue-on-error: true
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Restore the Hermes build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            Hermes
+            ~/Library/Caches/SvelteNative
+          key: hermes-25ea3a77c9422c3449aa129f2b7c539aadee6dcc-${{ hashFiles('scripts/build-hermes.sh') }}
+
+      - name: Install the Hermes build tools
+        run: brew install cmake ninja
+
+      - name: Build Hermes
+        run: scripts/build-hermes.sh
+
+      - name: Start booting a simulator
+        run: scripts/ci-simulator.sh start
+
+      - name: Install the Metal toolchain
+        run: scripts/ci-metal.sh
+
+      - name: Build the Swift tests
+        run: |
+          xcodebuild build-for-testing \
+            -scheme SvelteNative-Package \
+            -destination "id=$SIMULATOR_UDID" \
+            -derivedDataPath build/package
+
+      - name: Wait for the simulator
+        run: scripts/ci-simulator.sh wait
+
+      - name: Run the Swift tests on Hermes
+        env:
+          TEST_RUNNER_CI: "true"
+          TEST_RUNNER_JSC_useJIT: "0"
+          TEST_RUNNER_SVELTE_NATIVE_ENGINE: "hermes"
+        run: |
+          xcodebuild test-without-building \
+            -scheme SvelteNative-Package \
+            -destination "id=$SIMULATOR_UDID" \
+            -derivedDataPath build/package \
+            -parallel-testing-enabled NO
