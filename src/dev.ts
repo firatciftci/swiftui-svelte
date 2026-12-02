@@ -2,6 +2,7 @@ import {
   elementNames,
   elements,
   elementValues,
+  markupElements,
   modifiers,
   modifierValues,
 } from "./known.ts";
@@ -98,7 +99,11 @@ export function elementProblems(
   const names = [...natives];
   if (Object.hasOwn(elements, name) || isMarkup(name) || names.includes(name))
     return [];
-  const suggestion = closest(name, [...Object.keys(elements), ...names], 1);
+  const suggestion = closest(
+    name,
+    [...Object.keys(elements), ...Object.keys(markupElements), ...names],
+    1,
+  );
   if (suggestion == null) return [];
   return [
     {
@@ -117,7 +122,7 @@ export function attributeProblems(
   name: string,
 ): Array<Problem> {
   const key = `<${element}> ${name}`;
-  if (element === "label")
+  if (element === "label" && name !== "for")
     return [
       {
         key,
@@ -125,7 +130,15 @@ export function attributeProblems(
         attribute: name,
       },
     ];
-  const own = elements[element];
+  if (
+    markupElements[element] != null &&
+    (name.startsWith("data-") ||
+      name.startsWith("aria-") ||
+      name === "role" ||
+      name === "xmlns")
+  )
+    return [];
+  const own = elements[element] ?? markupElements[element];
   if (own == null || modifiers.has(name) || own.includes(name)) return [];
   const suggestion = closest(
     name,
