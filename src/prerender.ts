@@ -1,8 +1,8 @@
 import { Buffer } from "node:buffer";
 import { setImmediate } from "node:timers";
 import vm from "node:vm";
-import { protocol } from "./protocol.ts";
 import type { Snapshot, SnapshotValue as Value } from "./snapshot.ts";
+import { protocol } from "./protocol.ts";
 import {
   encodeSnapshotCommit,
   hideOffscreen,
@@ -29,11 +29,7 @@ type Recording = {
   isSettled: boolean;
 };
 
-type Run = {
-  environment: Environment;
-  clock: number;
-  seed: number;
-};
+type Run = { environment: Environment; clock: number; seed: number };
 
 type Axis = {
   key: string;
@@ -129,13 +125,11 @@ function direction(locale: string): "leftToRight" | "rightToLeft" {
   return info.direction === "rtl" ? "rightToLeft" : "leftToRight";
 }
 
+function set(key: string): Axis["apply"] {
+  return (environment, value) => ({ ...environment, [key]: value });
+}
+
 function axesFor(locales: Array<string>): Array<Axis> {
-  const set =
-    (key: string) =>
-    (environment: Environment, value: Value): Environment => ({
-      ...environment,
-      [key]: value,
-    });
   const sizes = Object.keys(fontScales);
   return [
     {
@@ -190,14 +184,12 @@ function axesFor(locales: Array<string>): Array<Axis> {
       probes: ["pad"],
       apply: set("idiom"),
     },
-    ...flags.map(
-      (key): Axis => ({
-        key,
-        values: [baseEnvironment[key] === true, baseEnvironment[key] !== true],
-        probes: [baseEnvironment[key] !== true],
-        apply: set(key),
-      }),
-    ),
+    ...flags.map((key): Axis => ({
+      key,
+      values: [baseEnvironment[key] === true, baseEnvironment[key] !== true],
+      probes: [baseEnvironment[key] !== true],
+      apply: set(key),
+    })),
   ];
 }
 
@@ -220,7 +212,10 @@ class RecordingStorage {
   }
 
   key(index: number): string | null {
-    return [...this.items.keys()][Math.trunc(index)] ?? null;
+    let position = 0;
+    for (const key of this.items.keys())
+      if (position++ === Math.trunc(index)) return key;
+    return null;
   }
 
   getItem(key: unknown): string | null {
@@ -257,7 +252,30 @@ async function drain(): Promise<void> {
   });
 }
 
-function isFunction(value: unknown): value is (...args: Array<unknown>) => unknown {
+function noop(): void {}
+
+function textDecoder(label: string, isFatal: boolean): unknown {
+  let decoder: TextDecoder;
+  try {
+    decoder = new TextDecoder(label, { fatal: isFatal });
+  } catch {
+    return null;
+  }
+  return {
+    encoding: decoder.encoding,
+    decode(bytes: Uint8Array, isStream: boolean): string | null {
+      try {
+        return decoder.decode(bytes, { stream: isStream });
+      } catch {
+        return null;
+      }
+    },
+  };
+}
+
+function isFunction(
+  value: unknown,
+): value is (...args: Array<unknown>) => unknown {
   return typeof value === "function";
 }
 
@@ -270,24 +288,6 @@ function install(
   timers: Map<number, Timer>,
 ): void {
   const next = { timer: 1 };
-  const decoder = (label: string, isFatal: boolean): unknown => {
-    let decoder: TextDecoder;
-    try {
-      decoder = new TextDecoder(label, { fatal: isFatal });
-    } catch {
-      return null;
-    }
-    return {
-      encoding: decoder.encoding,
-      decode(bytes: Uint8Array, isStream: boolean): string | null {
-        try {
-          return decoder.decode(bytes, { stream: isStream });
-        } catch {
-          return null;
-        }
-      },
-    };
-  };
   const schedule =
     (isRepeating: boolean) =>
     (callback: unknown, delay?: unknown, ...args: Array<unknown>): number => {
@@ -306,7 +306,6 @@ function install(
     timers.delete(Number(id));
   };
   const fill = random(run.seed + 1);
-  const noop = (): void => {};
   const globals: Record<string, unknown> = {
     queueMicrotask,
     setTimeout: schedule(false),
@@ -343,18 +342,20 @@ function install(
       if (level === "error") errors.push(message);
     },
     __nativeReportError: (error: unknown) => {
-      errors.push(error instanceof Error ? (error.stack ?? error.message) : String(error));
+      errors.push(
+        error instanceof Error ? (error.stack ?? error.message) : String(error),
+      );
     },
     __nativeRandomFill: (bytes: Uint8Array) => {
       for (let index = 0; index < bytes.length; index++)
         bytes[index] = Math.floor(fill() * 256);
     },
     __nativeSubtle: noop,
-    __nativeTextDecoder: decoder,
+    __nativeTextDecoder: textDecoder,
     __nativeUTF8Encode: (text: string) => new TextEncoder().encode(text),
     __nativeAtob: (data: string) => {
       const cleaned = data.replaceAll(/[\t\n\f\r ]/g, "");
-      if (!/^[+/\dA-Za-z]*={0,2}$/.test(cleaned) || cleaned.length % 4 === 1)
+      if (!/^[+/\da-z]*={0,2}$/i.test(cleaned) || cleaned.length % 4 === 1)
         return null;
       return Buffer.from(cleaned, "base64").toString("latin1");
     },
@@ -365,24 +366,27 @@ function install(
   };
   for (const [name, value] of Object.entries(globals)) context[name] = value;
   const realm = vm.runInContext("({ Date, Math, Reflect })", context) as {
-    Date: DateConstructor;
+    Date: DateConstructor & (new (...values: Array<unknown>) => Date);
     Math: Math;
     Reflect: typeof Reflect;
   };
   const RealDate = realm.Date;
   const now = run.clock;
   context.Date = new Proxy(RealDate, {
-    construct: (target, args: Array<unknown>, newTarget: object) =>
-      realm.Reflect.construct(
-        target,
-        args.length === 0 ? [now] : args,
-        newTarget,
-      ) as object,
+    construct: (_target, args: Array<unknown>) =>
+      args.length === 0 ? new RealDate(now) : new RealDate(...args),
     apply: () => new RealDate(now).toString(),
-    get: (target, key, receiver) =>
+    get: (target, key, receiver): unknown =>
       key === "now" ? () => now : realm.Reflect.get(target, key, receiver),
   });
   realm.Math.random = random(run.seed);
+}
+
+function firstDue(timers: Map<number, Timer>): Timer | undefined {
+  let first: Timer | undefined;
+  for (const timer of timers.values())
+    if (timer.due <= 0 && (first == null || timer.id < first.id)) first = timer;
+  return first;
 }
 
 async function runTimers(
@@ -393,10 +397,7 @@ async function runTimers(
   for (let round = 0; round < 1000 && !isDone(); round++) {
     await drain();
     if (isDone()) return;
-    const due = [...timers.values()]
-      .filter((timer) => timer.due <= 0)
-      .toSorted((a, b) => a.id - b.id);
-    const [timer] = due;
+    const timer = firstDue(timers);
     if (timer == null) return;
     if (timer.interval == null) timers.delete(timer.id);
     else timer.due = timer.interval;
@@ -421,7 +422,9 @@ async function record(
   const context = vm.createContext({});
   install(context, run, storage, commits, errors, timers);
   const report = (error: unknown): void => {
-    errors.push(error instanceof Error ? (error.stack ?? error.message) : String(error));
+    errors.push(
+      error instanceof Error ? (error.stack ?? error.message) : String(error),
+    );
   };
   script.runInContext(context);
   const mount = context.__svelteMount as unknown;
@@ -437,7 +440,9 @@ async function record(
     throw new Error(`The app didn't show "${component}".${reason}`);
   }
   if (errors.length > 0)
-    throw new Error(`The app threw while it rendered "${component}": ${errors.join("\n")}`);
+    throw new Error(
+      `The app threw while it rendered "${component}": ${errors.join("\n")}`,
+    );
   await drain();
   return {
     commit: encodeSnapshotCommit(hideOffscreen(parseSnapshotCommit(commit))),
@@ -452,6 +457,69 @@ function difference(a: string, b: string): string {
   while (index < a.length && a[index] === b[index]) index++;
   const start = Math.max(0, index - 60);
   return `${a.slice(start, index + 60)} became ${b.slice(start, index + 60)}`;
+}
+
+type Render = (
+  environment: Environment,
+  change?: Partial<Run>,
+) => Promise<Recording>;
+
+async function findUnpredictable(
+  render: Render,
+  base: Environment,
+  first: Recording,
+): Promise<string | null> {
+  const probes: Array<[reason: string, recording: () => Promise<Recording>]> = [
+    [
+      "reads the clock while it renders",
+      async () => render(base, { clock: Date.UTC(2031, 5, 15, 12) }),
+    ],
+    [
+      "uses random numbers while it renders",
+      async () => render(base, { seed: 7 }),
+    ],
+    ...hostDependent.map(
+      ([label, change]): [string, () => Promise<Recording>] => [
+        `depends on ${label}, which the app only knows after layout`,
+        async () => render({ ...base, ...change }),
+      ],
+    ),
+  ];
+  for (const [reason, recording] of probes) {
+    const { commit } = await recording();
+    if (commit !== first.commit)
+      return `${reason}, so it gets no snapshot. The first change: ${difference(first.commit, commit)}`;
+  }
+  return null;
+}
+
+async function relevantAxes(
+  render: Render,
+  axes: Array<Axis>,
+  base: Environment,
+  first: Recording,
+): Promise<Array<Axis>> {
+  const relevant: Array<Axis> = [];
+  for (const axis of axes) {
+    for (const value of axis.probes) {
+      const probe = await render(axis.apply(base, value));
+      if (probe.commit === first.commit) continue;
+      relevant.push(axis);
+      break;
+    }
+  }
+  return relevant;
+}
+
+function allowedStorage(
+  first: Recording,
+): Record<string, Array<string | null>> {
+  const storage: Record<string, Array<string | null>> = {};
+  for (const [key, value] of first.reads) {
+    const final = first.final.get(key) ?? null;
+    storage[key] = final === value ? [value] : [value, final];
+  }
+  return storage;
 }
 
 function product(axes: Array<Axis>): Array<Array<Value>> {
@@ -481,60 +549,33 @@ export async function prerender(
   const localization = axes.find((axis) => axis.key === "localization");
   const base = localization?.apply(baseEnvironment, locale) ?? baseEnvironment;
   const clock = Date.UTC(2026, 0, 1);
-  const render = async (
-    environment: Environment,
-    change: Partial<Run> = {},
-  ): Promise<Recording> =>
-    record(script, { environment, clock, seed: 1, ...change }, component, props);
+  const render: Render = async (environment, change = {}) =>
+    record(
+      script,
+      { environment, clock, seed: 1, ...change },
+      component,
+      props,
+    );
   const first = await render(base);
-  const skip = (reason: string, changed?: Recording): PrerenderResult => ({
-    snapshot: null,
-    warnings: [
-      ...warnings,
-      changed == null
-        ? `${reason} so it gets no snapshot.`
-        : `${reason} so it gets no snapshot. The first change: ${difference(first.commit, changed.commit)}`,
-    ],
-  });
   if (!first.isSettled)
     warnings.push(
       `"${component}" changes right after it hydrates, so its snapshot shows the screen before that change.`,
     );
-  const later = await render(base, { clock: Date.UTC(2031, 5, 15, 12) });
-  if (later.commit !== first.commit)
-    return skip(`"${component}" reads the clock while it renders,`, later);
-  const reseeded = await render(base, { seed: 7 });
-  if (reseeded.commit !== first.commit)
-    return skip(
-      `"${component}" uses random numbers while it renders,`,
-      reseeded,
-    );
-  for (const [label, change] of hostDependent) {
-    const probe = await render({ ...base, ...change });
-    if (probe.commit !== first.commit)
-      return skip(
-        `"${component}" depends on ${label}, which the app only knows after layout,`,
-        probe,
-      );
-  }
-  const relevant: Array<Axis> = [];
-  for (const axis of axes) {
-    for (const value of axis.probes) {
-      const probe = await render(axis.apply(base, value));
-      if (probe.commit === first.commit) continue;
-      relevant.push(axis);
-      break;
-    }
-  }
+  const unpredictable = await findUnpredictable(render, base, first);
+  if (unpredictable != null)
+    return {
+      snapshot: null,
+      warnings: [...warnings, `"${component}" ${unpredictable}`],
+    };
+  const relevant = await relevantAxes(render, axes, base, first);
   const combinations = product(relevant);
-  if (combinations.length > maximumVariants)
-    return skip(
-      `"${component}" changes with ${relevant.map((axis) => axis.key).join(", ")}, which makes ${String(combinations.length)} variants (more than ${String(maximumVariants)}),`,
-    );
-  const storage: Record<string, Array<string | null>> = {};
-  for (const [key, value] of first.reads) {
-    const final = first.final.get(key) ?? null;
-    storage[key] = final === value ? [value] : [value, final];
+  if (combinations.length > maximumVariants) {
+    const keys = relevant.map((axis) => axis.key).join(", ");
+    const reason = `changes with ${keys}, which makes ${String(combinations.length)} variants (more than ${String(maximumVariants)}), so it gets no snapshot.`;
+    return {
+      snapshot: null,
+      warnings: [...warnings, `"${component}" ${reason}`],
+    };
   }
   const variants: Array<Record<string, Value>> = [];
   const commits: Array<string> = [];
@@ -559,7 +600,7 @@ export async function prerender(
         component,
         props,
         bundle: { bytes: Buffer.byteLength(code) },
-        storage,
+        storage: allowedStorage(first),
         keys: relevant.map((axis) => axis.key),
         variants,
       },

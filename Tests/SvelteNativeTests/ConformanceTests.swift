@@ -19,6 +19,17 @@ nonisolated private struct Recording: Decodable {
     let steps: Array<Step>
 }
 
+nonisolated struct HeldEvent: Decodable, Sendable, Equatable {
+    let id: Int
+    let type: String
+
+    init(from decoder: any Decoder) throws {
+        var container = try decoder.unkeyedContainer()
+        id = try container.decode(Int.self)
+        type = try container.decode(String.self)
+    }
+}
+
 nonisolated struct ConformanceCases: Decodable, Sendable {
     struct Case: Decodable, Sendable, CustomTestStringConvertible {
         struct Batch: Decodable, Sendable {
@@ -26,9 +37,18 @@ nonisolated struct ConformanceCases: Decodable, Sendable {
             let result: String
         }
 
+        struct Snapshot: Decodable, Sendable {
+            let mount: Int
+            let commit: String
+        }
+
         let label: String
         let rule: String
+        let snapshot: Snapshot?
+        let held: Array<HeldEvent>?
         let batches: Array<Batch>
+        let kept: Array<Int>?
+        let delivered: Array<HeldEvent>?
         let tree: String
 
         var testDescription: String { label }
@@ -59,11 +79,24 @@ struct ConformanceTests {
     @Test(arguments: cases)
     func appliesOrRejectsEachBatch(_ fixture: ConformanceCases.Case) {
         let store = NodeStore()
+        if let snapshot = fixture.snapshot {
+            #expect(store.showSnapshot(snapshot.commit, mount: snapshot.mount, ownedNames: [:]))
+        }
+        let before = (1...64).map { store.node($0) }
+        var held: Array<HeldEvent> = []
+        for event in fixture.held ?? [] where store.isPrerendered(event.id) { held.append(event) }
+        var claimed: Set<Int> = []
         for (index, batch) in fixture.batches.enumerated() {
             let isApplied = store.apply(batch.commit)
             let result = !store.isCompatible ? "incompatible" : isApplied ? "applied" : "malformed"
             #expect(result == batch.result, "batch \(index) (\(fixture.rule))")
+            if let hydration = store.takeHydration() { claimed = hydration }
         }
         #expect(dump(store.root) == fixture.tree, "\(fixture.rule)")
+        if let kept = fixture.kept {
+            let survivors = (1...64).filter { id in store.node(id).map { $0 === before[id - 1] } ?? false }
+            #expect(survivors == kept, "\(fixture.rule)")
+        }
+        #expect(held.filter { claimed.contains($0.id) } == fixture.delivered ?? [], "\(fixture.rule)")
     }
 }

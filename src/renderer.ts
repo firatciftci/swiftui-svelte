@@ -144,6 +144,8 @@ const contextualElements = {
   dirty: false,
 };
 const names = new Map<string, number>();
+const mounted = new Map<number, Mounted>();
+const hydrations: Array<{ mountId: number; entry: Mounted }> = [];
 const elements = new Map<number, WeakRef<ElementNode>>();
 const finalizer = new FinalizationRegistry<number>((id) => {
   elements.delete(id);
@@ -425,7 +427,7 @@ function forgetNames(count: number): void {
 
 function flushAdoptions(
   inserted: Array<ChildNode>,
-  adopted: Array<Hydration>,
+  adopted: typeof hydrations,
 ): void {
   for (const hydration of hydrations.splice(0)) {
     const { mountId, entry } = hydration;
@@ -439,8 +441,10 @@ function flushAdoptions(
       const record: Array<unknown> = [];
       const encoded: Array<ChildNode> = [];
       encode(child, record, encoded);
-      for (const node of encoded) node.state = State.Native;
-      for (const node of encoded) inserted.push(node);
+      for (const node of encoded) {
+        node.state = State.Native;
+        inserted.push(node);
+      }
       send(opcodes.adopt, target.id, 0);
       for (const token of record) batch.push(token);
     }
@@ -450,7 +454,7 @@ function flushAdoptions(
 function serializeBatch(): string | null {
   const nameCount = names.size;
   const inserted: Array<ChildNode> = [];
-  const adopted: Array<Hydration> = [];
+  const adopted: typeof hydrations = [];
   try {
     if (contextualElements.dirty) reapplyContextual();
     flushAdoptions(inserted, adopted);
@@ -1471,23 +1475,8 @@ type Mounted = {
   props: SvelteMap<string, unknown>;
   actions: Set<string>;
 };
-type Hydration = { mountId: number; entry: Mounted };
 
 const components = new Map<string, Component<never>>();
-const mounted = new Map<number, Mounted>();
-const hydrations: Array<Hydration> = [];
-
-function snapshotRoot(value: unknown): number | null {
-  return typeof value === "number" && Number.isSafeInteger(value) && value > 0
-    ? value
-    : null;
-}
-
-function hydrate(mountId: number, entry: Mounted): void {
-  if (mounted.get(mountId) !== entry) return;
-  hydrations.push({ mountId, entry });
-  schedule();
-}
 
 function reactiveProps(
   values: SvelteMap<string, unknown>,
@@ -1533,9 +1522,9 @@ globalThis.__svelteMount = (mountId, name, json) => {
   } = JSON.parse(json) as {
     props: Record<string, unknown>;
     actions: Array<string>;
-    hydrate?: unknown;
+    hydrate?: number;
   };
-  const root = snapshotRoot(hydrated);
+  const root = Number.isSafeInteger(hydrated) ? hydrated : undefined;
   if (root != null && root > scheduler.nextId) scheduler.nextId = root;
   const entry: Mounted = {
     instance: {},
@@ -1563,7 +1552,11 @@ globalThis.__svelteMount = (mountId, name, json) => {
     props: reactiveProps(entry.props),
   });
   mounted.set(mountId, entry);
-  if (root != null) setTimeout(() => hydrate(mountId, entry), 0);
+  if (root != null)
+    setTimeout(() => {
+      hydrations.push({ mountId, entry });
+      schedule();
+    }, 0);
 };
 
 function setActions(

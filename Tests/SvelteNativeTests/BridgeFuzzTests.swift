@@ -120,7 +120,7 @@ struct BridgeFuzzTests {
 
     @Test func refusesIntegersThatJavaScriptCantRepresentExactly() {
         let store = NodeStore()
-        #expect(store.apply("[0,1,4,0,3,9007199254740991]"))
+        #expect(store.apply("[0,1,5,0,3,9007199254740991]"))
         #expect(!store.apply("[3,9007199254740992]"))
         #expect(!store.apply("[3,-9223372036854775808]"))
         #expect(!store.apply("[3,99999999999999999999]"))

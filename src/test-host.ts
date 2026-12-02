@@ -233,7 +233,10 @@ function unmark(id: number, undo: Undo, isClaimed: boolean): void {
 }
 
 function checkFresh(record: NodeRecord, seen = new Set<number>()): void {
-  if ((nodes.has(record.id) && !isPrerendered(record.id)) || seen.has(record.id))
+  if (
+    (nodes.has(record.id) && !isPrerendered(record.id)) ||
+    seen.has(record.id)
+  )
     throw new Error(`node ${record.id} sent twice`);
   seen.add(record.id);
   for (const child of record.children) checkFresh(child, seen);
@@ -276,7 +279,11 @@ function claim(record: NodeRecord, undo: Undo): MirrorNode | undefined {
   return node;
 }
 
-function adoptRecord(record: NodeRecord, undo: Undo, seen: Set<number>): MirrorNode {
+function adoptRecord(
+  record: NodeRecord,
+  undo: Undo,
+  seen: Set<number>,
+): MirrorNode {
   if (seen.has(record.id)) throw new Error(`node ${record.id} sent twice`);
   seen.add(record.id);
   const claimed = claim(record, undo);
@@ -546,8 +553,8 @@ function performAll(batch: Array<Op>, ended: Ended): void {
   try {
     for (const op of batch) {
       const node = perform(op, undo);
-      const type = op.op === "insert" ? "introend" : "outroend";
       if (op.op === "adopt") continue;
+      const type = op.op === "insert" ? "introend" : "outroend";
       if (node != null && isTransitioned(node) && isListening(node, type))
         ended.push([node.id, type]);
     }
@@ -598,7 +605,8 @@ function hydrated(mount: number): void {
 
 export function showSnapshot(commit: string, mount: number): void {
   const tokens: unknown = JSON.parse(commit);
-  if (!Array.isArray(tokens)) throw new TypeError("the snapshot isn't an array");
+  if (!Array.isArray(tokens))
+    throw new TypeError("the snapshot isn't an array");
   const cursor = new Cursor(tokens, []);
   const entry: Prerendered = {
     root: {
@@ -636,10 +644,12 @@ export function showSnapshot(commit: string, mount: number): void {
   native.root = entry.root;
 }
 
-export function holdEvent(id: number, type: string): boolean {
-  if (!isPrerendered(id)) return false;
-  held.push([id, type]);
-  return true;
+export function nodeWithID(id: number): MirrorNode | undefined {
+  return nodes.get(id);
+}
+
+export function holdEvent(id: number, type: string): void {
+  if (isPrerendered(id)) held.push([id, type]);
 }
 
 export function restart(): void {
@@ -781,11 +791,16 @@ export function mountComponent(
   component: Component<never>,
   props: Record<string, unknown> = {},
   actions: Array<string> = [],
+  hydrate?: number,
 ): () => void {
   const id = mounts.next++;
   const name = `component${id}`;
   mountApp({ [name]: component });
-  globalThis.__svelteMount(id, name, JSON.stringify({ props, actions }));
+  globalThis.__svelteMount(
+    id,
+    name,
+    JSON.stringify({ props, actions, hydrate }),
+  );
   globalThis.__svelteAppEvent("launch", null);
   return () => globalThis.__svelteUnmount(id);
 }
