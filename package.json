@@ -153,6 +153,7 @@
     "test:coverage": "vitest run --coverage",
     "coverage:swift": "node scripts/swift-coverage.ts",
     "test:swift": "JSC_useJIT=0 xcrun swift test -Xswiftc -warnings-as-errors",
+    "devtools:e2e": "node scripts/devtools-e2e.ts",
     "lint": "knip && eslint . && swiftlint lint --strict --quiet",
     "lint:fix": "knip --fix && eslint --fix . && swiftlint lint --fix --quiet && swiftlint lint --strict --quiet",
     "format": "oxfmt --check && xcrun swift-format lint --strict --recursive Package.swift Sources Tests example/ios/SvelteHost example/ios/SvelteHostTests example/ios/SvelteHostUITests template/ios/__APP_NAME__",
@@ -272,6 +273,7 @@
     "@jridgewell/trace-mapping": "^0.3.31",
     "devalue": "^5.9.4",
     "magic-string": "^1.4.5",
+    "source-map-js": "1.2.4",
     "web-streams-polyfill": "^4.5.1"
   }
 }
