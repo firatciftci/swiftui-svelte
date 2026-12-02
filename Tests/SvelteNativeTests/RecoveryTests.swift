@@ -50,6 +50,19 @@ struct RecoveryTests {
         #expect(runtime.store.error?.contains("42") == true)
     }
 
+    @Test func stopsWhenTheRemountedAppFailsAfterTheFailedAppCommittedCleanlyWhileItReloaded() async throws {
+        let server = try TestServer()
+        let port = try await server.start()
+        defer { server.stop() }
+        server.serve(mountScript + #"setTimeout(() => { __nativeCommit("[42]"); attr(2, "after", 1); }, 0);"#, at: "/app.js")
+        let runtime = SvelteRuntime(source: .devServer(try #require(URL(string: "http://127.0.0.1:\(port)/app.js"))))
+        runtime.start()
+        try await eventually { runtime.loads == 2 && runtime.store.error?.contains("42") == true }
+        try await Task.sleep(for: .milliseconds(300))
+        runtime.settle()
+        #expect(runtime.loads == 2)
+    }
+
     private let mountsRoot = """
         globalThis.__svelteBundle = { version: "9.8.7", protocol: 4 };
         globalThis.__svelteMount = (id) => __nativeCommit(JSON.stringify([0, 1, 4, id, 7, "txt", 1, 1, 0, 2, 0, 0, 0]));

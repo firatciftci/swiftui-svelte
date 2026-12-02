@@ -40,7 +40,7 @@ public final class SvelteRuntime {
     @ObservationIgnored private var nextMountID = 1
     @ObservationIgnored private let loaded: LoadedBundle
     @ObservationIgnored private var isLoaded = false
-    @ObservationIgnored private var isRecovering = false
+    @ObservationIgnored private var recoveringGeneration: Int?
     @ObservationIgnored private var download: Task<Void, Never>?
     @ObservationIgnored private var watcher: Task<Void, Never>?
     @ObservationIgnored let frames = FrameMonitor()
@@ -231,16 +231,18 @@ public final class SvelteRuntime {
             switch inbound.message {
             case let .commit(json, animation, completion) where !isStopped:
                 if store.apply(json, animation: animation, completion: completion) {
-                    if isLoaded { isRecovering = false }
-                } else {
-                    onError?(ScriptError(kind: .bridge, message: store.error ?? "The bundle sent a malformed batch.", frames: []))
-                    if isRecovering {
-                        stopEngine()
-                        isStopped = true
-                    } else {
-                        isRecovering = true
-                        loadSource()
-                    }
+                    if isLoaded, let recovering = recoveringGeneration, generation > recovering { recoveringGeneration = nil }
+                    continue
+                }
+                onError?(ScriptError(kind: .bridge, message: store.error ?? "The bundle sent a malformed batch.", frames: []))
+                guard let recovering = recoveringGeneration else {
+                    recoveringGeneration = generation
+                    loadSource()
+                    continue
+                }
+                if generation > recovering {
+                    stopEngine()
+                    isStopped = true
                 }
             case let .action(mount, name, json) where !isStopped: perform(mount, name, json)
             case let .invoke(id, method, json) where !isStopped: invoke(id, method, json)
@@ -457,7 +459,7 @@ extension SvelteRuntime {
     }
 
     func dispatchAndWait(_ id: Int, _ type: String) async {
-        guard isCurrent else { return }
+        guard isCurrent, !Task.isCancelled else { return }
         queueInputs()
         requestSerial += 1
         let request = requestSerial
@@ -514,13 +516,13 @@ extension SvelteRuntime {
 
 extension SvelteRuntime {
     public func reload() {
-        isRecovering = false
+        recoveringGeneration = nil
         loadSource()
     }
 
     private func reload(ifNewerThan version: String) {
         guard download == nil, version != loaded.version else { return }
-        isRecovering = false
+        recoveringGeneration = nil
         loadSource()
     }
 

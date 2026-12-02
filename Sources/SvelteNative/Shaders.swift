@@ -92,6 +92,7 @@ extension ShaderSpec.Value {
 
 enum Shaders {
     private static var functionNames: [URL: Set<String>] = [:]
+    private(set) static var libraries: [String: URL] = [:]
 
     @ViewBuilder static func apply(_ content: some View, _ spec: ShaderSpec, time: Double, in bundle: Bundle) -> some View {
         if let shader = shader(spec, time: time, in: bundle) {
@@ -125,7 +126,11 @@ enum Shaders {
     }
 
     private static func url(of library: String?, in bundle: Bundle) -> URL? {
-        bundle.url(forResource: library ?? "default", withExtension: "metallib")
+        let key = "\(bundle.bundlePath)/\(library ?? "default").metallib"
+        if let url = libraries[key] { return url }
+        let url = bundle.url(forResource: library ?? "default", withExtension: "metallib")
+        libraries[key] = url
+        return url
     }
 
     private static func names(in url: URL) -> Set<String>? {

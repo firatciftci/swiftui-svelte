@@ -53,6 +53,15 @@ struct TransitionEndTests {
         #expect(ends.reported == ["introend 5"])
     }
 
+    @Test func skipsTheElementTransitionInABatchWithoutAnimation() {
+        let ends = Ends()
+        let store = store(ends)
+        store.apply(batch([1, 2, 0, 5, 0, 2, 1, "opacity", 3, ["introend", "outroend"], 0]), animation: "false")
+        #expect(ends.reported == ["introend 5"])
+        store.apply(batch([3, 5]), animation: "false")
+        #expect(ends.reported == ["introend 5", "outroend 5"])
+    }
+
     @Test func completesAnAnimatedBatch() async {
         let ends = Ends()
         let store = store(ends)
