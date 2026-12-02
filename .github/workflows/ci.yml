@@ -637,21 +637,33 @@ jobs:
         working-directory: android
         run: ./gradlew --no-daemon :host:testDebugUnitTest
 
-      - name: Run the example UI tests on an API 37 emulator
-        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        with:
-          api-level: 37
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          script: |
-            cd android
-            set +e
-            ./gradlew --no-daemon :example:connectedDebugAndroidTest
-            status=$?
-            adb logcat -d -s SvelteBench:I > benchmarks.log
-            exit $status
+      - name: Install the emulator, platform, and system image
+        run: |
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager --install "emulator" "platforms;android-37.1" "system-images;android-37.0;google_apis;x86_64"
+          echo no | avdmanager create avd --force --name ci --package "system-images;android-37.0;google_apis;x86_64" --device pixel_6
+
+      - name: Boot the emulator
+        run: |
+          nohup "$ANDROID_HOME/emulator/emulator" -avd ci -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -no-metrics > emulator.log 2>&1 &
+          adb wait-for-device
+          for _ in $(seq 1 120); do
+            if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then break; fi
+            sleep 5
+          done
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+
+      - name: Run the example UI tests and benchmarks
+        working-directory: android
+        run: |
+          set +e
+          ./gradlew --no-daemon :example:connectedDebugAndroidTest
+          status=$?
+          adb logcat -d -s SvelteBench:I > benchmarks.log
+          adb emu kill
+          exit $status
 
       - name: Summarize the benchmarks
         if: always()
