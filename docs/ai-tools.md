@@ -10,7 +10,7 @@ Apps made with `sveltenative create` have a `.mcp.json` that starts the server, 
 npx sveltenative mcp
 ```
 
-The server has one tool, `sveltenative-autofixer`. It takes the same input as the Svelte MCP's `svelte-autofixer` and returns the same `issues`, `suggestions`, and `require_another_tool_call_after_fixing`, so an agent can use it the same way. Pass the file's path as `code`, so that the check finds the app's configuration.
+The server's `sveltenative-autofixer` tool takes the same input as the Svelte MCP's `svelte-autofixer` and returns the same `issues`, `suggestions`, and `require_another_tool_call_after_fixing`, so an agent can use it the same way. Pass the file's path as `code`, so that the check finds the app's configuration. The other tools in the server drive a running app, as described in [Driving a running app](#driving-a-running-app).
 
 Use it instead of `svelte-autofixer` in a Svelte Native app. `svelte-autofixer` compiles each file on its own, without the app's `svelte.config.js`, so it reports every `bind:` on an element as an error. That error also stops its other checks, so it says nothing else about those files.
 
@@ -40,28 +40,32 @@ npx sveltenative fix src/App.svelte src/lib/counter.svelte.ts
 
 ## Driving a running app
 
-`sveltenative devtools` is an MCP server that inspects and drives a Svelte Native app while its dev server runs. Run it in the app's folder, and add it to your agent the same way you add `sveltenative mcp`:
-
-```sh
-npx sveltenative devtools
-```
-
-Start the app first with `sveltenative ios`, after which the server finds the running dev server through `node_modules/.sveltenative/devtools.json`, which the dev server writes when it starts. When no app is connected, each tool returns an error that says so.
+`sveltenative mcp` also has tools that inspect and drive an app while its dev server runs, once you start the app with `sveltenative ios`. When it starts, the dev server writes its address and a session token to `node_modules/.sveltenative/devtools.json`, which only your user can read, and the tools send that token with each call, so other web pages and programs on the machine can't drive the app. When no app is connected, each tool returns an error that says so.
 
 The tools are:
 
-- `tree` and `find` locate nodes by id, test id, accessibility label, text, or element name, and each node reports the component file and line that created it, and you can pass `timeoutMs` to `find` to wait for a node to appear.
-- Each of `tap`, `type_text`, `press_key`, `scroll`, and `swipe` acts on a node, and its result says which path ran: `handler` means the node's gesture handler ran with the payload a touch sends, and `binding` means the field's own change path ran. Because SwiftUI doesn't accept injected touches, no operation is a real touch.
-- `screenshot`, `layout`, `environment`, `logs`, and `perf` show what the app displays and why. `layout` reports frames, but not the size proposals that SwiftUI doesn't expose.
-- `clock` pauses timers, animation frames, `Date`, and `performance.now`, and `step` advances them. SwiftUI's own animations keep running, so pause the clock and wait for a screen to settle before you take a screenshot.
-- `record_start`, `record_stop`, and `replay` write every operation and its result to an NDJSON file, and then run the file again and report each result that changed.
-- `verify` runs a list of steps, each with assertions on its result, and returns pass or fail for each step, with a screenshot of every failure.
+- `tree` returns the text on screen and the nodes a user can act on, each with its id, test id, accessibility label, frame, and the component file and line that created it, and it returns every node with its attributes when you pass `full`. `find` locates nodes by id, test id, accessibility label, text, or element name, and when you pass `timeoutMs` it waits for a node to appear.
+- `tap`, `type_text`, `press_key`, and `swipe` act the way a user would: `tap` activates the control through iOS accessibility, as VoiceOver does, and `type_text` types into the native text field. Each of them fails with `disabled`, `inert`, `covered`, or `offscreen` when a user couldn't do the same thing, for example when an alert covers the button. `tap` also reaches controls that have no node, such as a back button or an alert's buttons, by their label. The `path` in each result says what ran: `accessibility` when iOS activated a control, `keyboard` when text went through the field, and `handler` when the node's gesture handler ran because no control was there.
+- `scroll` scrolls a scroll view or a list to its top or bottom.
+- `prefer` sets the appearance, the text size, or the locale that the app sees, as if the user had changed them in Settings, and `system` goes back to the device's setting.
+- `screenshot`, `layout`, `environment`, `logs`, and `perf` show what the app displays and why, and `layout` reports frames, but not the size proposals that SwiftUI doesn't expose.
+- `clock` pauses timers, animation frames, `Date`, and `performance.now`, and `step` advances them and settles promises between timers. While the clock is paused, native animations are off, so each change lands at once, which makes screenshots repeatable. The clock takes over the timer functions the first time you pause it, so a timer the app started before then keeps real time.
+- `record_start`, `record_stop`, and `replay` write every operation and its result to an NDJSON file, then run that file again and report each result that changed.
+- `run_steps` runs a list of steps, each with assertions on its result or an `expectError` code, and returns pass or fail for each step, with a screenshot of every failure.
 
-A `verify` call that checks for a to-do looks like this:
+A `run_steps` call that adds a to-do and checks for it looks like this:
 
 ```json
 {
   "steps": [
+    {
+      "op": {
+        "op": "type",
+        "target": { "testid": "new-todo" },
+        "text": "Buy milk"
+      }
+    },
+    { "op": { "op": "tap", "target": { "label": "Add" } } },
     {
       "name": "the new to-do is listed",
       "op": {
@@ -75,4 +79,4 @@ A `verify` call that checks for a to-do looks like this:
 }
 ```
 
-The app's own state can't be read yet, so assert on what the screen shows; the Android host doesn't support these tools yet.
+The app's own state can't be read yet, so assert on what the screen shows. Input works on iOS and iPadOS, but the macOS and Android hosts don't support it yet.
