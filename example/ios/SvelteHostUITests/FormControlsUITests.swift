@@ -70,6 +70,17 @@ extension SvelteHostUITests {
         waitFor(app.staticTexts["pear, m, l, date"])
     }
 
+    func testTitlesAMenuPickerWithItsLabel() {
+        openPage("sn-menu")
+        let options = app.buttons["Options"]
+        waitFor(options)
+        options.tap()
+        let sort = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sort by'")).firstMatch
+        waitFor(sort)
+        sort.tap()
+        waitFor(app.buttons["Date"])
+    }
+
     func testChecksOneRadioOfAGroup() {
         openPage("input-checkbox")
         let size = app.staticTexts["Size: m"]

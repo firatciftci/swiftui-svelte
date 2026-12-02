@@ -242,7 +242,7 @@ private struct MenuLabel: View {
     var body: some View {
         let children = node.renderedChildren
         if let select = children.first(where: { $0.name == "select" }) {
-            SelectControl(node: select, labelNodes: children.filter { $0.id != select.id })
+            AnyView(NodeShape.view(of: select, rendering: SelectControl(node: select, labelNodes: children.filter { $0.id != select.id })))
         } else {
             NodeView(node: node)
         }
