@@ -75,7 +75,10 @@ async function devServer(answer: Answer): Promise<DevServer> {
     disconnect: () => {
       isConnected = false;
     },
-    close: () => server.close(),
+    close: () => {
+      devtools.unpublish();
+      server.close();
+    },
   };
 }
 

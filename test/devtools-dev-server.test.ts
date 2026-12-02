@@ -1,5 +1,7 @@
+import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { devtoolsEvent } from "@sveltenative/swiftui/devtools/protocol";
+import { discoveryFile } from "@sveltenative/swiftui/devtools/server";
 import { discover } from "@sveltenative/swiftui/devtools/session";
 import type { App } from "./hmr-harness.ts";
 import { startApp } from "./hmr-harness.ts";
@@ -22,22 +24,42 @@ async function listen(
 
 describe("the devtools routes on the dev server", () => {
   let app: App;
+  let origin: string;
 
   beforeAll(async () => {
     app = await startApp();
+    origin = new URL(app.endpoint).origin;
   }, 60_000);
 
   afterAll(async () => {
     await app.close();
   });
 
+  it("doesn't serve the devtools token", async () => {
+    const { token } = await discover(app.root);
+    const file = discoveryFile(app.root);
+    const urls = [
+      `${origin}/@fs${file}`,
+      `${origin}/@fs${file}?raw`,
+      `${origin}/node_modules/.sveltenative/devtools.json`,
+      `${origin}/node_modules/.sveltenative/devtools.json?import`,
+    ];
+    if (file.startsWith(`${app.root}${path.sep}`))
+      urls.push(`${origin}/${path.relative(app.root, file)}?raw`);
+    for (const url of urls) {
+      const response = await fetch(url);
+      expect(await response.text()).not.toContain(token);
+    }
+  });
+
   it("refuses devtools requests from web pages", async () => {
     const { token } = await discover(app.root);
-    for (const headers of [
+    const pages: Array<Record<string, string>> = [
       { origin: "http://localhost:3000" },
       { origin: "null" },
       { "sec-fetch-site": "cross-site" },
-    ]) {
+    ];
+    for (const headers of pages) {
       const call = await fetch(`${app.endpoint}/devtools`, {
         method: "POST",
         headers: {

@@ -503,4 +503,5 @@ export function serveNative({
     void bundle();
     void devtools.publish(`${origin(server)}${endpointPath}`);
   });
+  server.httpServer?.once("close", devtools.unpublish);
 }

@@ -1,7 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
+import { realpathSync, rmSync } from "node:fs";
 import { chmod, mkdir, writeFile } from "node:fs/promises";
-import { networkInterfaces } from "node:os";
+import { homedir, networkInterfaces } from "node:os";
 import path from "node:path";
 import type { DevtoolsCall, DevtoolsError, ReplyEnvelope } from "./protocol.ts";
 import { createBroker, isSameSecret } from "./broker.ts";
@@ -20,7 +21,11 @@ const bodyLimit = 64 * 1024 * 1024;
 export const devtoolsRoutes = new Set([devtoolsCallPath, devtoolsReplyPath]);
 
 export function discoveryFile(root: string): string {
-  return path.join(root, "node_modules", ".sveltenative", "devtools.json");
+  const key = createHash("sha256")
+    .update(realpathSync(root))
+    .digest("hex")
+    .slice(0, 32);
+  return path.join(homedir(), ".sveltenative", "devtools", `${key}.json`);
 }
 
 function isSameHost(address: string | undefined): boolean {
@@ -111,6 +116,7 @@ export function createDevtoolsServer({
     response: ServerResponse,
   ) => Promise<void>;
   publish: (url: string) => Promise<void>;
+  unpublish: () => void;
 } {
   const token = randomBytes(32).toString("base64url");
   const broker = createBroker({ send, hasApp });
@@ -152,7 +158,7 @@ export function createDevtoolsServer({
       throw new RequestError(401, {
         code: "unauthorized",
         message:
-          "The devtools token is missing or out of date. Read it again from node_modules/.sveltenative/devtools.json.",
+          "If the devtools token is missing or out of date, try again; if this keeps happening, restart the dev server.",
       });
     const op = parseOp(field(await readJSON(request), "op"));
     if (op == null)
@@ -177,11 +183,14 @@ export function createDevtoolsServer({
     },
     async publish(url) {
       const file = discoveryFile(root);
-      await mkdir(path.dirname(file), { recursive: true });
+      await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
       await writeFile(file, `${JSON.stringify({ url, token })}\n`, {
         mode: 0o600,
       });
       await chmod(file, 0o600);
+    },
+    unpublish() {
+      rmSync(discoveryFile(root), { force: true });
     },
   };
 }
