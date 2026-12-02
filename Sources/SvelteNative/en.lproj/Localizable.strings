@@ -1,0 +1,13 @@
+"Fill out this field." = "Fill out this field.";
+"Check this box to continue." = "Check this box to continue.";
+"Select one of these options." = "Select one of these options.";
+"Enter a number." = "Enter a number.";
+"Match the requested format." = "Match the requested format.";
+"Enter an email address." = "Enter an email address.";
+"Enter a URL." = "Enter a URL.";
+"Use at least %lld characters." = "Use at least %lld characters.";
+"Use no more than %lld characters." = "Use no more than %lld characters.";
+"Enter %@ or more." = "Enter %@ or more.";
+"Enter %@ or less." = "Enter %@ or less.";
+"Enter %@ or later." = "Enter %@ or later.";
+"Enter %@ or earlier." = "Enter %@ or earlier.";

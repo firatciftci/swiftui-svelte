@@ -52,6 +52,16 @@ enum DateInputs {
         }
     }
 
+    static func formatted(_ date: Date, type: String, locale: Locale) -> String {
+        switch type {
+        case "time": date.formatted(.dateTime.hour().minute().locale(locale))
+        case "datetime-local": date.formatted(.dateTime.year().month().day().hour().minute().locale(locale))
+        case "month": date.formatted(.dateTime.year().month(.wide).locale(locale))
+        case "week": date.formatted(.dateTime.week().year().locale(locale))
+        default: date.formatted(.dateTime.year().month().day().locale(locale))
+        }
+    }
+
     static func components(_ type: String) -> DatePickerComponents {
         switch type {
         case "time": .hourAndMinute
@@ -64,11 +74,18 @@ enum DateInputs {
 struct DateInputControl: View {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
+    @Environment(\.locale) private var locale
     @State private var appeared = Date.now
 
     var body: some View {
         let type = node.attributes["type"]?.string ?? "date"
-        if type == "month" {
+        if node.attributes["readonly"]?.isTrue == true {
+            Text(
+                DateInputs.date(node.attributes["value"]?.string, type: type).map { DateInputs.formatted($0, type: type, locale: locale) }
+                    ?? ""
+            )
+            .textSelection(.enabled)
+        } else if type == "month" {
             MonthInputControl(node: node)
         } else {
             let lower = DateInputs.date(node.attributes["min"]?.string, type: type) ?? .distantPast

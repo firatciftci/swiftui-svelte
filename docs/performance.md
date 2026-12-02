@@ -3,7 +3,7 @@
 ## Keeping your app fast
 
 - **Key every `{#each}`.** With a key, Svelte moves rows when the order changes instead of building them again.
-- **Put long collections in an `sn-list`, or in a lazy stack or grid inside a `scrollview`.** SwiftUI then creates rows only as they scroll into view, which works when every direct child of the container is a single row. If one of them is a `group` or a `disclosuregroup`, SwiftUI has to build every row up front to count them, so keep those out of long lists. Unlike those, an `sn-section` is fine as a direct child because its rows are counted the same way.
+- **Put long collections in an `sn-list`, or in a lazy stack or grid inside a `scrollview`.** SwiftUI then creates rows only as they scroll into view, which works when every direct child of the container is a single row. If one of them is a `group` or a `details`, SwiftUI has to build every row up front to count them, so keep those out of long lists. Unlike those, an `sn-section` is fine as a direct child because its rows are counted the same way.
 - **Change state in place.** Setting `todo.done = true` updates one toggle, and Svelte sends only that change to Swift. Replacing the whole array makes Svelte compare every row.
 - **Load big lists in pages.** Creating 1,000 rows at once takes a few frames. [Loading data](loading-data.md) shows how to load the next page as the user scrolls.
 - **Debounce text fields that start work.** Using `debounce` on a text `input` keeps `oninput` from running until the user stops typing.

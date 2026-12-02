@@ -34,49 +34,43 @@ struct InputTests {
         #expect(Inputs.borderShape(nil) == nil)
     }
 
-    @Test func readsSubmitLabels() {
-        for name in ["return", "done", "go", "send", "search", "next", "join", "route", "continue"] {
-            #expect(Inputs.submitLabel(name) != nil)
+    @Test func readsEnterKeyHints() {
+        for name in ["enter", "done", "go", "next", "search", "send"] {
+            #expect(Inputs.enterKeyHint(name) != nil)
         }
-        #expect(Inputs.submitLabel("bogus") == nil)
-        #expect(Inputs.submitLabel("enter") == nil)
-        #expect(Inputs.enterKeyHint("enter") != nil)
         #expect(Inputs.enterKeyHint("previous") == nil)
+        #expect(Inputs.enterKeyHint(nil) == nil)
     }
 
-    @Test func readsLineLimits() {
-        #expect(Inputs.lineLimit(.number(4)) == 1...4)
-        #expect(Inputs.lineLimit(.array([.number(2), .number(5)])) == 2...5)
-        #expect(Inputs.lineLimit(.array([.number(5), .number(2)])) == 5...5)
-        #expect(Inputs.lineLimit(.number(0)) == nil)
-        #expect(Inputs.lineLimit(.array([.number(1)])) == nil)
-        #expect(Inputs.lineLimit(.array([.number(0), .number(3)])) == nil)
-        #expect(Inputs.lineLimit(.string("many")) == nil)
-        #expect(Inputs.lineLimit(nil) == nil)
+    @Test func givesInlineLinksANodeURL() throws {
+        let url = try #require(Links.url(for: 42))
+        #expect(Links.node(in: url) == 42)
+        #expect(Links.node(in: try #require(URL(string: "https://example.com/42"))) == nil)
     }
 
     #if os(iOS) || os(visionOS)
         @Test func readsKeyboardTypes() {
             #expect(Inputs.keyboardType("email") == .emailAddress)
             #expect(Inputs.keyboardType("decimal") == .decimalPad)
-            #expect(Inputs.keyboardType("number") == .numberPad)
+            #expect(Inputs.keyboardType("numeric") == .numberPad)
+            #expect(Inputs.keyboardType("signed") == .numbersAndPunctuation)
             #expect(Inputs.keyboardType("url") == .URL)
-            #expect(Inputs.keyboardType("phone") == .phonePad)
-            #expect(Inputs.keyboardType("numbersAndPunctuation") == .numbersAndPunctuation)
+            #expect(Inputs.keyboardType("tel") == .phonePad)
+            #expect(Inputs.keyboardType("search") == .webSearch)
             #expect(Inputs.keyboardType("bogus") == nil)
         }
 
         @Test func readsContentTypes() {
             #expect(Inputs.contentType("email") == .emailAddress)
-            #expect(Inputs.contentType("password") == .password)
-            #expect(Inputs.contentType("newPassword") == .newPassword)
-            #expect(Inputs.contentType("oneTimeCode") == .oneTimeCode)
-            #expect(Inputs.contentType("postalCode") == .postalCode)
+            #expect(Inputs.contentType("current-password") == .password)
+            #expect(Inputs.contentType("new-password") == .newPassword)
+            #expect(Inputs.contentType("one-time-code") == .oneTimeCode)
+            #expect(Inputs.contentType("postal-code") == .postalCode)
             #expect(Inputs.contentType("bogus") == nil)
         }
 
         @Test func readsAutocapitalization() {
-            for name in ["never", "words", "sentences", "characters"] {
+            for name in ["off", "none", "on", "words", "sentences", "characters"] {
                 #expect(Inputs.autocapitalization(name) != nil)
             }
             #expect(Inputs.autocapitalization("shout") == nil)

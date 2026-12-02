@@ -559,7 +559,7 @@
         <summary>Content</summary>
         <hstack spacing={16}>
           <img
-            asset="Logo"
+            src="asset:Logo"
             fit="fit"
             width={40}
             height={40}
@@ -806,7 +806,7 @@
         <p testid="last-action" font="caption" color="secondary">
           {lastAction == null ? "No action yet" : `Last action: ${lastAction}`}
         </p>
-        <sn-date-picker bind:value={deliveryDays}>
+        <sn-date-picker multiple bind:value={deliveryDays}>
           <p>Delivery days</p>
         </sn-date-picker>
         <p testid="delivery-days" font="caption" color="secondary">

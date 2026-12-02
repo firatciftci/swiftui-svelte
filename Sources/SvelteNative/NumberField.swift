@@ -56,6 +56,22 @@ struct NumberField {
         value?.number.map(display) ?? ""
     }
 
+    func apply(_ draft: String, to node: Node, _ runtime: SvelteRuntime) -> String? {
+        switch commit(draft) {
+        case let .value(value):
+            node.isBadInput = false
+            runtime.commit(node, "value", to: value)
+            return string(value)
+        case .cleared:
+            node.isBadInput = false
+            if let current = node.attributes["value"], current != .null { runtime.commit(node, "value", to: .null) }
+            return ""
+        case .rejected:
+            node.isBadInput = true
+            return nil
+        }
+    }
+
     func commit(_ text: String) -> Commit {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty { return .cleared }

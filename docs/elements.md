@@ -224,7 +224,7 @@ For a drawing with many parts, such as a chart or a particle field, use a `canva
 
 The children take the SVG attributes that the [element reference](reference.md#html-and-svg) lists. The `canvasview` itself takes the modifiers instead of SVG presentation attributes, so wrap children in a `g` to give them the same `fill` or `stroke`, and VoiceOver reads the text of a `title` child or the `a11ylabel`.
 
-`brightness`, `colormultiply`, `blendmode`, and `compositinggroup` change how an element's colors mix with what's behind it. `brightness` is a number from -1 to 1 that lightens or darkens the element, and `colormultiply` multiplies the element's colors by a color, which tints it. `blendmode` takes one of the CSS blend mode names, such as `multiply`, `sn-screen`, or `color-dodge`. Set `compositinggroup` to blend an element's children as one layer, so the blend mode and `opacity` apply to the group rather than to each child.
+`brightness`, `colormultiply`, `blendmode`, and `compositinggroup` change how an element's colors mix with what's behind it. `brightness` is a number from -1 to 1 that lightens or darkens the element, and `colormultiply` multiplies the element's colors by a color, which tints it. `blendmode` takes one of the CSS blend mode names, such as `multiply`, `screen`, or `color-dodge`. Set `compositinggroup` to blend an element's children as one layer, so the blend mode and `opacity` apply to the group rather than to each child.
 
 `grayscale`, `saturation`, `contrast`, `huerotation`, `colorinvert`, and `luminancetoalpha` filter an element's colors, like the SwiftUI modifiers of the same names, and `grayscale` takes a value from 0 to 1, or no value for fully gray. `saturation` and `contrast` take a factor where 1 leaves the colors unchanged and 0 removes all color or all contrast. `huerotation` turns every color around the color wheel by a number of degrees. `colorinvert` inverts every color, and `luminancetoalpha` turns the element into a black mask whose opacity follows each color's brightness.
 
@@ -247,7 +247,7 @@ using namespace metal;
 
 ```svelte
 <img
-  asset="Logo"
+  src="asset:Logo"
   shader={{
     function: "duotone",
     arguments: [{ color: "indigo" }, { color: "mint" }],
@@ -498,7 +498,11 @@ A pushed `sn-screen`, a `sheet`, or a `fullscreencover` can zoom out of the elem
   <sn-screen title="Trips">
     {#each trips as trip (trip.id)}
       <button onclick={() => (selected = trip)}>
-        <img asset={trip.photo} radius={16} matchedtransitionsource={trip.id} />
+        <img
+          src={`asset:${trip.photo}`}
+          radius={16}
+          matchedtransitionsource={trip.id}
+        />
       </button>
     {/each}
   </sn-screen>

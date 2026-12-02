@@ -1,5 +1,11 @@
 <zstack>
-  <img asset="Logo" fit="fit" width={96} height={96} alt="Svelte Native logo" />
+  <img
+    src="asset:Logo"
+    fit="fit"
+    width={96}
+    height={96}
+    alt="Svelte Native logo"
+  />
   <overlay alignment="topTrailing">
     <p
       font="caption"

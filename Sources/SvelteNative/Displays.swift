@@ -43,24 +43,47 @@ struct FormLabel: View {
             LabeledContent {
                 if let control { NodeView(node: control) }
             } label: {
-                NodeList(nodes: text)
-            }
-            .contentShape(.rect)
-            .accessibilityAddTraits(.isButton)
-            .onTapGesture {
-                if let target = control ?? Forms.element(id: node.attributes["for"]?.string, in: Array(runtime.store.roots.values)) {
-                    activate(target)
+                let target = control ?? Forms.element(id: node.attributes["for"]?.string, in: Array(runtime.store.roots.values))
+                if let target, let activation = Self.activation(of: target) {
+                    Button {
+                        activate(target, activation)
+                    } label: {
+                        NodeList(nodes: text).contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityRemoveTraits(.isButton)
+                } else {
+                    NodeList(nodes: text)
                 }
             }
         }
     }
 
-    private func activate(_ target: Node) {
+    enum Activation: Equatable {
+        case toggle, check, focus, click
+    }
+
+    private static let typed: Set<String?> = [nil, "text", "email", "password", "search", "tel", "url", "number"]
+
+    static func activation(of target: Node) -> Activation? {
         let type = target.attributes["type"]?.string
-        switch (target.name, type) {
-        case ("input", "checkbox"): runtime.commit(target, "checked", to: .bool(target.attributes["checked"]?.isTrue != true))
-        case ("input", "radio"): runtime.commit(target, "checked", to: .bool(true))
-        default: runtime.dispatch(target.id, "click")
+        let isEditable = target.attributes["readonly"]?.isTrue != true
+        switch target.name {
+        case "input" where type == "checkbox": return .toggle
+        case "input" where type == "radio": return .check
+        case "input" where typed.contains(type) && isEditable: return .focus
+        case "textarea" where isEditable: return .focus
+        case "button": return .click
+        default: return nil
+        }
+    }
+
+    private func activate(_ target: Node, _ activation: Activation) {
+        switch activation {
+        case .toggle: runtime.commit(target, "checked", to: .bool(target.attributes["checked"]?.isTrue != true))
+        case .check: runtime.commit(target, "checked", to: .bool(true))
+        case .focus: runtime.focus(target)
+        case .click: runtime.dispatch(target.id, "click")
         }
     }
 }

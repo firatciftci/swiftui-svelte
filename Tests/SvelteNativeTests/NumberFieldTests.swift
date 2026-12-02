@@ -3,6 +3,7 @@ import Testing
 
 @testable import SvelteNative
 
+@MainActor
 struct NumberFieldTests {
     private let english = Locale(identifier: "en_US")
 
@@ -25,14 +26,42 @@ struct NumberFieldTests {
         #expect(text.commit("1.234,5") == .value(.number(1234.5)))
     }
 
-    @Test func aRejectedDraftFailsSubmitWithTheNumberMessage() {
-        let form = Node(id: 0, kind: .element, name: "form", text: "")
-        let input = Node(id: 1, kind: .element, name: "input", text: "")
-        input.setOwnAttributes(["type": .string("number"), "name": .string("amount"), "value": .string("abc")])
-        input.isBadInput = true
-        form.children = [input]
+    @Test func readsCurrencyAndPercentFormats() {
+        let price = NumberField(locale: english, format: .object(["style": .string("currency"), "currency": .string("USD")]))
+        #expect(price.string(.number(9.99)) == "$9.99")
+        #expect(price.commit("$12.50") == .value(.number(12.5)))
+        #expect(price.commit("abc") == .rejected)
+        let share = NumberField(locale: english, format: .object(["style": .string("percent")]))
+        #expect(share.string(.number(0.25)) == "25%")
+        #expect(share.commit("40%") == .value(.number(0.4)))
+    }
+
+    @Test func marksUnparseableTextAsBadInputAndClearsItOnAValidNumber() throws {
+        let runtime = try recordingRuntime()
+        let input = element(1, "input", ["type": .string("number"), "name": .string("amount"), "value": .number(2)])
+        let form = element(100, "form", [:], [input])
+        let field = NumberField(locale: english)
+        #expect(field.apply("abc", to: input, runtime) == nil)
+        #expect(input.isBadInput)
+        #expect(input.attributes["value"] == .number(2))
         let invalid = Forms.firstInvalid(in: form)
         #expect(invalid?.control === input)
-        #expect(invalid?.message == "Enter a valid number.")
+        #expect(invalid?.message == "Enter a number.")
+        #expect(field.apply("1,250.5", to: input, runtime) == "1,250.5")
+        #expect(!input.isBadInput)
+        #expect(input.attributes["value"] == .number(1250.5))
+        #expect(Forms.firstInvalid(in: form) == nil)
+        #expect(field.apply(" ", to: input, runtime)?.isEmpty == true)
+        #expect(input.attributes["value"] == .null)
+        #expect(recorded(runtime) == #"[[1,"input",1250.5],[1,"change",1250.5],[1,"input",null],[1,"change",null]]"#)
+    }
+
+    @Test func picksAKeyboardThatCanTypeTheAllowedNumbers() {
+        #expect(Inputs.numberMode(min: 0, step: nil, format: nil) == "numeric")
+        #expect(Inputs.numberMode(min: 0, step: .number(0.5), format: nil) == "decimal")
+        #expect(Inputs.numberMode(min: 0, step: .string("any"), format: nil) == "decimal")
+        #expect(Inputs.numberMode(min: 0, step: nil, format: .object(["style": .string("currency")])) == "decimal")
+        #expect(Inputs.numberMode(min: -10, step: nil, format: nil) == "signed")
+        #expect(Inputs.numberMode(min: nil, step: nil, format: nil) == "signed")
     }
 }

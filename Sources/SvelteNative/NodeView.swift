@@ -211,7 +211,9 @@ enum NodeShape {
         case "output": return PlainLabel(node: node)
         case "time": return DateText(node: node)
         case "iframe": return WebPageElement(node: node)
-        case "sn-date-picker": return MultiDatePickerControl(node: node)
+        case "sn-date-picker":
+            if node.attributes["multiple"]?.isTrue == true { return MultiDatePickerControl(node: node) }
+            return DayPickerControl(node: node)
         case "meter": return GaugeElement(node: node)
         case "sn-timeline": return TimelineElement(node: node)
         case "sn-empty": return UnavailableElement(node: node)

@@ -3,7 +3,7 @@
     <vstack spacing={8}>
       <img
         testid="duotone-logo"
-        asset="Logo"
+        src="asset:Logo"
         fit="fit"
         height={120}
         shader={{
@@ -34,7 +34,7 @@
     </vstack>
     <vstack spacing={8}>
       <img
-        asset="Logo"
+        src="asset:Logo"
         fit="fit"
         height={120}
         shader={{ function: "pixelate", type: "layer", arguments: [8] }}

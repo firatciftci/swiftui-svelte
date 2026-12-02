@@ -37,7 +37,7 @@
       <circleshape fill="teal" width={24} height={24} offset={{ x: 40 }} />
     </zstack>
     <img
-      asset="Logo"
+      src="asset:Logo"
       fit="fill"
       width={80}
       height={80}

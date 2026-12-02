@@ -1,12 +1,19 @@
 <script lang="ts">
+  let day = $state("");
   let days: Array<string> = $state([]);
 </script>
 
 <form>
-  <sn-date-picker value={days} onchange={(value) => (days = value)}>
+  <sn-date-picker bind:value={day}>
+    <p>Pickup day</p>
+  </sn-date-picker>
+  <p testid="pickup-day" color="secondary">
+    Pickup: {day === "" ? "none" : day}
+  </p>
+  <sn-date-picker multiple value={days} onchange={(value) => (days = value)}>
     <p>Delivery days</p>
   </sn-date-picker>
-  <p color="secondary">
+  <p testid="delivery-days" color="secondary">
     {days.length}
     {days.length === 1 ? "day" : "days"} picked
   </p>

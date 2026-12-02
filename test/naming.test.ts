@@ -30,7 +30,9 @@ const superseded: ReadonlyArray<{
   { name: "kerning", instead: "tracking" },
   { name: "contentmode", instead: "fit" },
   { name: "viewbox", instead: "viewBox" },
-  { name: "image", element: "sn-label", instead: "name" },
+  { name: "image", element: "sn-label", instead: "src" },
+  { name: "name", element: "sn-label", instead: "src" },
+  { name: "asset", element: "img", instead: "src" },
   { name: "insetshadow", instead: "boxshadow" },
 ];
 const stateStyles = new Set(["pressed", "hovered"]);

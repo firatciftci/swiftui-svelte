@@ -2,7 +2,7 @@ import SwiftUI
 
 enum Markup {
     static let inline: Set<String> = [
-        "a", "b", "br", "code", "del", "em", "i", "ins", "kbd", "mark", "s", "span", "strong", "sub", "sup", "u",
+        "a", "b", "br", "code", "del", "em", "i", "ins", "kbd", "mark", "s", "small", "span", "strong", "sub", "sup", "u",
     ]
 
     static let blocks: Set<String> = [
@@ -21,6 +21,7 @@ enum Markup {
         case "del", "s": ["strikethrough": .bool(true)]
         case "ins", "u": ["underline": .bool(true)]
         case "mark": ["background": .string("yellow")]
+        case "small": ["font": .string("footnote")]
         case "sup": ["baselineoffset": .number(6)]
         case "sub": ["baselineoffset": .number(-3)]
         case "h1": ["font": .string("title"), "weight": .string("bold")]

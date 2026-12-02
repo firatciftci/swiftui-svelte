@@ -69,7 +69,7 @@
     <option value="olives">Olives</option>
   </select>
 </label>
-<sn-date-picker testid="days" bind:value={days}>Days</sn-date-picker>
+<sn-date-picker testid="days" multiple bind:value={days}>Days</sn-date-picker>
 <label>
   Color
   <input type="color" testid="color" bind:value={color} />

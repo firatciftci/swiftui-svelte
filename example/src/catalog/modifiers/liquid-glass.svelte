@@ -4,7 +4,7 @@
 
 <vstack spacing={24} maxheight="infinity" framealignment="top">
   <img
-    asset="Logo"
+    src="asset:Logo"
     fit="fill"
     maxwidth="infinity"
     height={160}

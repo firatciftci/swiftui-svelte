@@ -21,7 +21,6 @@
   />
   <input
     type="time"
-    step={300}
     value={alarm}
     oninput={(value: string) => (alarm = value)}
   />

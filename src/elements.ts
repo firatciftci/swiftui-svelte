@@ -1,4 +1,4 @@
-import type { SvelteHTMLElements } from "svelte/elements";
+import type { FullAutoFill, SvelteHTMLElements } from "svelte/elements";
 import type { HostEnvironment, ReservedRegion } from "./web/environment.ts";
 
 export type { SvelteHTMLElements } from "svelte/elements";
@@ -578,7 +578,7 @@ type ScrollOptions = {
   onrefresh?: (signal: AbortSignal) => Promise<unknown> | void;
   /** Stops the content from scrolling, and keeps it in place. */
   scrolldisabled?: boolean;
-  /** The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of a `sn-list`. */
+  /** The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of an `sn-list`. */
   scrollid?: string | number | null;
   /** Keeps your state in sync with `scrollid`, in both directions. @bind scrollidchange */
   "bind:scrollid"?: string | number | null;
@@ -675,44 +675,44 @@ type Margin =
     };
 type Length = number | "infinity";
 type Point = { x?: number; y?: number };
-type TextInput = Modifiers & {
-  /** The text shown in the field while it's empty. */
+type TextEntry = {
+  /** The text shown while the control is empty. */
   placeholder?: string;
-  /** Shows a button with this label above the keyboard while the field has focus, such as `Done`. Tapping it hides the keyboard. @platform ios */
-  donelabel?: string;
-  /** The color of the placeholder text, such as a named color or a CSS color. Without it, the placeholder uses the system's secondary color. */
+  /** Sets the color of the placeholder text, such as a named color or a CSS color. If you leave it out, the placeholder uses the system's secondary color. */
   placeholdercolor?: ShapeStyle;
-  /** The keyboard to show, such as `email`, `url`, `number`, `decimal`, or `phone`. @platform ios */
-  keyboard?:
-    | "default"
-    | "ascii"
-    | "numbersAndPunctuation"
-    | "url"
-    | "number"
-    | "phone"
-    | "namePhone"
-    | "email"
+  /** Lets the user read, select, and copy the text but not change it, and as on the web, a read-only control skips validation. */
+  readonly?: boolean;
+  /** What the text is, such as `email`, `username`, `current-password`, `new-password`, or `one-time-code`, so the system can offer autofill. */
+  autocomplete?: FullAutoFill;
+  /** Sets how the text is capitalized: `off` or `none`, `on` or `sentences`, `words`, or `characters`. */
+  autocapitalize?: "off" | "none" | "on" | "sentences" | "words" | "characters";
+  /** Whether autocorrection is on: `on` or `off`. */
+  autocorrect?: "on" | "off";
+  /** Sets the keyboard to show: `text`, `decimal`, `numeric`, `tel`, `search`, `email`, or `url`. The `type` of an `input` already picks a keyboard, so set this only when you want to override it. @platform ios */
+  inputmode?:
+    | "text"
     | "decimal"
-    | "twitter"
-    | "webSearch"
-    | "asciiNumber";
-  /** How the text is capitalized: `never`, `words`, `sentences`, or `characters`. */
-  autocapitalize?: "never" | "words" | "sentences" | "characters";
-  /** Whether autocorrection is on. Set it to `false` to turn it off. */
-  autocorrect?: boolean;
-  /** The label on the Return key, such as `done`, `go`, `next`, `search`, or `send`. */
-  submitlabel?:
-    | "done"
-    | "go"
-    | "send"
-    | "join"
-    | "route"
+    | "numeric"
+    | "tel"
     | "search"
-    | "return"
-    | "next"
-    | "continue";
-  /** Runs when the user presses Return, after any pending input is sent. */
-  onsubmit?: () => void;
+    | "email"
+    | "url";
+  /** The label on the Return key: `enter`, `done`, `go`, `next`, `search`, or `send`. */
+  enterkeyhint?: "enter" | "done" | "go" | "next" | "search" | "send";
+  /** The fewest characters the text can have to pass validation. */
+  minlength?: number;
+  /** The most characters the user can type. */
+  maxlength?: number;
+  /** Shows a button with this label above the keyboard while the control has focus, such as `Done`, where tapping it hides the keyboard. @platform ios */
+  donelabel?: string;
+};
+type TextField = TextEntry & {
+  /** A regular expression that the whole text must match to pass validation, such as `[A-Z]{3}`. */
+  pattern?: string;
+  /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
+  variant?: FieldVariant;
+  /** Runs with the value when the user presses Return or leaves the field after changing the text. */
+  onchange?: (value: string) => void;
 };
 type FormControl = Modifiers & {
   /** The name of the control, which its `form`'s `onsubmit` data uses as the `name` key. */
@@ -789,7 +789,7 @@ type PhotosFilter =
   | "panoramas"
   | "depthEffectPhotos"
   | "bursts";
-/** A token in a `sn-search` field: a plain string, or an object with a `label`, and optionally an `id` and `symbol`. */
+/** A token in an `sn-search` field: a plain string, or an object with a `label`, and optionally an `id` and `symbol`. */
 export type SearchToken =
   | string
   | {
@@ -800,7 +800,7 @@ export type SearchToken =
       /** The SF Symbol name shown on the token. @platform ios */
       symbol?: string;
     };
-/** A scope button for a `sn-search` field: a string, or an object with a `value` and an optional `title`. */
+/** A scope button for an `sn-search` field: a string, or an object with a `value` and an optional `title`. */
 export type SearchScope =
   | string
   | {
@@ -854,7 +854,7 @@ export type Tip = {
   /** Set to `true` once the user does what the tip suggests. TipKit then hides the tip for good. */
   invalidated?: boolean;
 };
-/** The column a `sn-table` is sorted by: the column's `id`, or its position when it has none, and the direction. */
+/** The column an `sn-table` is sorted by: the column's `id`, or its position when it has none, and the direction. */
 export type TableSort = {
   /** The column's `id`, or its position counting from 0. */
   column: string | number;
@@ -1136,7 +1136,7 @@ type Modifiers = {
   colorinvert?: boolean;
   /** Turns the element into a black mask whose opacity follows the brightness of each color: white becomes opaque black, and black becomes transparent. */
   luminancetoalpha?: boolean;
-  /** How the element's colors blend with the views behind it, such as `multiply` or `sn-screen`. Defaults to `normal`. */
+  /** How the element's colors blend with the views behind it, such as `multiply` or `screen`. Defaults to `normal`. */
   blendmode?: BlendMode;
   /** Draws the element and its children as one layer before blending, so `opacity` and `blendmode` apply to the group as a whole. */
   compositinggroup?: boolean;
@@ -1380,7 +1380,7 @@ type Modifiers = {
   columnalignment?: HorizontalAlignment;
   /** Where the element sits inside its grid cell, as a unit point such as `topLeading`. */
   cellanchor?: UnitPointName;
-  /** The text that fills the search field when the user taps this suggestion inside a `sn-search`. */
+  /** The text that fills the search field when the user taps this suggestion inside an `sn-search`. */
   completion?: string;
   /** Identifies a list row for selection, as a string or a number. `onselectionchange` receives this tag. */
   tag?: string | number;
@@ -1461,13 +1461,13 @@ type Modifiers = {
   popovertip?: Tip | null;
   /** Runs when the user taps one of the tip's `actions`, with that action's `id`. */
   ontipaction?: (id: string) => void;
-  /** Identifies the element as an item of a `sn-toolbar` with a `customizationid`, so the user's customization stays with it. */
+  /** Identifies the element as an item of an `sn-toolbar` with a `customizationid`, so the user's customization stays with it. */
   id?: string | number;
   /** Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other. */
   namespace?: boolean;
   /** Matches this element with the element that has the same `matchedid` in the same namespace, so the two animate between their positions when one replaces the other. */
   matchedid?: string;
-  /** Marks this element as the source of a zoom transition, like SwiftUI's `matchedTransitionSource`. A `sn-screen`, `sheet`, or `fullscreencover` with `navigationtransition={{ zoom }}` set to the same ID zooms out of this element when it appears, and back into it when it goes away. The zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID. */
+  /** Marks this element as the source of a zoom transition, like SwiftUI's `matchedTransitionSource`. An `sn-screen`, `sheet`, or `fullscreencover` with `navigationtransition={{ zoom }}` set to the same ID zooms out of this element when it appears, and back into it when it goes away. The zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID. */
   matchedtransitionsource?: string | number;
   /** Runs when the element scrolls into or out of view in its `scrollview` or `sn-list`, with `visible`. */
   onscrollvisibility?: (event: { visible: boolean }) => void;
@@ -1574,63 +1574,31 @@ export interface NativeElements {
   "sn-stack": Modifiers & {
     /** Runs when the user pops a screen, with the number of pushed screens that are left, so you can trim your state to match. */
     onpop?: (depth: number) => void;
-    /** The values of the pushed screens, one for each `sn-screen` after the first. Render a `sn-screen` for each value. A `sn-link` with a `value` adds to the path, and going back removes values from the end. */
+    /** The values of the pushed screens, one for each `sn-screen` after the first. Render an `sn-screen` for each value. An `sn-link` with a `value` adds to the path, and going back removes values from the end. */
     path?: Array<string | number>;
-    /** Runs when a `sn-link` pushes a screen or the user goes back, with the new path. */
+    /** Runs when an `sn-link` pushes a screen or the user goes back, with the new path. */
     onpathchange?: (path: Array<string | number>) => void;
     /** Keeps your state in sync with `path`, in both directions. @bind pathchange */
     "bind:path"?: Array<string | number>;
-    /** The width of the stack when it's a column of a `sn-split`, in points, or `{ min, ideal, max }`. */
+    /** The width of the stack when it's a column of an `sn-split`, in points, or `{ min, ideal, max }`. */
     columnwidth?: ColumnWidth;
-    /** The `containerbackground` for every screen in the stack. A `sn-screen` with its own `containerbackground` uses that instead. */
+    /** The `containerbackground` for every screen in the stack. An `sn-screen` with its own `containerbackground` uses that instead. */
     containerbackground?: ShapeStyle;
   };
   /** A `TextField` or `SecureField` is a form control for one line of text. Its `type` picks the keyboard, the autofill, and whether the text is hidden. */
   input:
     | (FormControl &
         TextValue &
-        TextSelectable & {
-          /** The kind of text: `text`, `email`, `password`, `search`, `tel`, or `url` (a `password` hides what the user types). */
-          type?: "text" | "email" | "password" | "search" | "tel" | "url";
-          /** The text shown in the field while it's empty. */
-          placeholder?: string;
-          /** Lets the user read and copy the text, but not change it. */
-          readonly?: boolean;
-          /** What the text is, such as `email`, `username`, `current-password`, `new-password`, or `one-time-code`, so the system can offer autofill. */
-          autocomplete?: string;
-          /** How the text is capitalized: `none`, `sentences`, `words`, or `characters`. */
-          autocapitalize?: "none" | "sentences" | "words" | "characters";
-          /** Whether autocorrection is on: `on` or `off`. */
-          autocorrect?: "on" | "off";
-          /** The keyboard to show: `none`, `text`, `decimal`, `numeric`, `tel`, `search`, `email`, or `url`. The `type` already picks a keyboard, so set this only to override it. */
-          inputmode?:
-            | "none"
-            | "text"
-            | "decimal"
-            | "numeric"
-            | "tel"
-            | "search"
-            | "email"
-            | "url";
-          /** The label on the Return key: `enter`, `done`, `go`, `next`, `previous`, `search`, or `send`. */
-          enterkeyhint?:
-            | "enter"
-            | "done"
-            | "go"
-            | "next"
-            | "previous"
-            | "search"
-            | "send";
-          /** The fewest characters the text can have to pass validation. */
-          minlength?: number;
-          /** The most characters the text can have. */
-          maxlength?: number;
-          /** A regular expression that the whole text must match to pass validation, such as `[A-Z]{3}`. */
-          pattern?: string;
-          /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
-          variant?: FieldVariant;
-          /** Runs when the user presses Return or leaves the field, with the value. */
-          onchange?: (value: string) => void;
+        TextSelectable &
+        TextField & {
+          /** The kind of text: `text`, `email`, `search`, `tel`, or `url`. */
+          type?: "text" | "email" | "search" | "tel" | "url";
+        })
+    | (FormControl &
+        TextValue &
+        TextField & {
+          /** Hides what the user types, and a password field doesn't report its selection, because the system's secure field doesn't expose one. */
+          type: "password";
         })
     | (FormControl & {
         /** A number field, with a stepper beside it. */
@@ -1641,8 +1609,10 @@ export interface NativeElements {
         "bind:value"?: number | null;
         /** The text shown in the field while it's empty. */
         placeholder?: string;
-        /** Lets the user read and copy the number, but not change it. */
+        /** Lets the user read and copy the number but not change it, and as on the web, a read-only control skips validation. */
         readonly?: boolean;
+        /** Shows a button with this label above the keyboard while the field has focus, such as `Done`, where tapping it hides the keyboard, which matters for number keyboards that have no Return key. @platform ios */
+        donelabel?: string;
         /** The lowest number that passes validation, which is also the stepper's lower limit. */
         min?: number;
         /** The highest number that passes validation, which is also the stepper's upper limit. */
@@ -1715,9 +1685,7 @@ export interface NativeElements {
         min?: string;
         /** The latest value the user can pick, in the format of `type`. */
         max?: string;
-        /** The step, in seconds for `time` and `datetime-local` (defaults to 60 seconds for `time`), or in days for `week`. */
-        step?: number;
-        /** Lets the user read the value, but not change it. */
+        /** Shows the value as text that the user can read but not change, and as on the web, a read-only control skips validation. */
         readonly?: boolean;
         /** The look of the picker: `automatic`, `compact`, `graphical`, or `wheel`. */
         variant?: "automatic" | "compact" | "graphical" | "wheel";
@@ -1738,7 +1706,7 @@ export interface NativeElements {
         /** Runs when the user picks a color, with the hex color. */
         onchange?: (value: `#${string}`) => void;
       });
-  /** A `Picker` that lets the user choose one `option`, or several when `multiple` is set, with its `label` child as the title of the row. */
+  /** A `Picker` that lets the user choose one `option`, or several when `multiple` is set, which you can wrap in a `label` to give the row a title. */
   select:
     | (FormControl & {
         /** Leave it out, or set it to `false`, to let the user choose one option. */
@@ -1747,7 +1715,7 @@ export interface NativeElements {
         value?: string | number;
         /** Keeps your state in sync with `value`, in both directions. @bind change */
         "bind:value"?: string | number;
-        /** The look of the picker: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside a `sn-stack`. */
+        /** The look of the picker: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside an `sn-stack`. */
         variant?:
           | "automatic"
           | "menu"
@@ -1780,7 +1748,7 @@ export interface NativeElements {
     value?: string | number;
     /** The title of the option, when it's not its text. */
     label?: string;
-    /** Whether the option is picked. */
+    /** Selects the option when the `select` has no `value`, as on the web. */
     selected?: boolean;
     /** Stops the user from picking the option. */
     disabled?: boolean;
@@ -1830,8 +1798,6 @@ export interface NativeElements {
   };
   /** The result of a calculation or an action, shown as text, which is most often the trailing side of a `label` row. */
   output: Modifiers & {
-    /** The `id`s of the controls that the output's value comes from. */
-    for?: string;
     /** The name of the output. */
     name?: string;
   };
@@ -1839,7 +1805,7 @@ export interface NativeElements {
   iframe: Modifiers & {
     /** The URL of the page, such as `https://example.com`, which must be a full `http` or `https` URL. Each time it changes, a new page loads. */
     src?: string;
-    /** HTML to show instead of a page from `src`, which loads again each time it changes. */
+    /** HTML to show instead of a page from `src`, which loads again each time it changes, with `srcdoc` winning when both are set, as on the web. */
     srcdoc?: string;
     /** When to load the page: `eager` (loads it right away) or `lazy` (waits until it's near the screen). */
     loading?: "eager" | "lazy";
@@ -1847,12 +1813,12 @@ export interface NativeElements {
     contentbackground?: BarVisibility;
     /** Runs when the page finishes loading, with its URL and title. */
     onload?: (page: WebPageLoad) => void;
-    /** Runs when the page can't load, with the error message, and also when `src` is missing or invalid, or when you give both `src` and `srcdoc`. */
+    /** Runs with the error message when the page can't load, and it also runs when neither `src` nor `srcdoc` is set, when `src` isn't a full `http` or `https` URL, and on versions before iOS 26. */
     onerror?: (message: string) => void;
   };
-  /** A `Text` that shows a date, formatted for the user's locale and time zone. Inside a `sn-timeline`, it shows the time of each tick unless `datetime` is set. */
+  /** A `Text` that shows a date, formatted for the user's locale and time zone. Inside an `sn-timeline`, it shows the time of each tick unless `datetime` is set. */
   time: Modifiers & {
-    /** The moment to show, as a `Date` or an ISO 8601 string. Without it, the element shows the timeline's tick, or the time it was drawn outside a `sn-timeline`. */
+    /** The moment to show, as a `Date` or an ISO 8601 string. Without it, the element shows the timeline's tick, or the time it was drawn outside an `sn-timeline`. */
     datetime?: Date | string;
     /** Shows the date in one of SwiftUI's styles: `time`, `date`, `relative` (such as 2 minutes ago), `offset` (such as +2 minutes), or `timer` (a running count, such as 2:05), of which only the `relative`, `offset`, and `timer` styles keep updating. */
     style?: "time" | "date" | "relative" | "offset" | "timer";
@@ -1863,7 +1829,7 @@ export interface NativeElements {
     /** Uses digits of equal width, so the text doesn't shift as the time changes. */
     monospaceddigit?: boolean;
   };
-  /** A link to a route or a web address, where a route `href` pushes its screen inside a `sn-stack`. Anywhere else, `onclick` runs first, and then the link opens the address. */
+  /** A link that adds its `value` to the `path` of the `sn-stack` around it. Outside a stack, it only runs `onclick`. For routes and web addresses, use `a`. */
   "sn-link": Modifiers & {
     /** The value to add to the `path` of the `sn-stack` around the link when the user taps it. */
     value?: string | number;
@@ -1889,7 +1855,7 @@ export interface NativeElements {
   };
   /** A screen in a navigation stack, a tab, or a split view column, with options for its title and bars. */
   "sn-screen": Modifiers & {
-    /** The width of the screen when it's a column of a `sn-split`, in points, or `{ min, ideal, max }`. */
+    /** The width of the screen when it's a column of an `sn-split`, in points, or `{ min, ideal, max }`. */
     columnwidth?: ColumnWidth;
     /** The title in the navigation bar. */
     title?: string;
@@ -1905,7 +1871,7 @@ export interface NativeElements {
     tabbarvisibility?: BarVisibility;
     /** Fills the navigation bar with a color or a material. */
     navbarbackground?: ShapeStyle;
-    /** Fills the navigation container behind the screen's content, including under the bars, with a color, a gradient, or a material, like SwiftUI's `containerBackground(_:for: .navigation)`. A `sn-list` or `form` draws its own background over it unless you set `scrollcontentbackground="hidden"` on it. iOS only. */
+    /** Fills the navigation container behind the screen's content, including under the bars, with a color, a gradient, or a material, like SwiftUI's `containerBackground(_:for: .navigation)`. An `sn-list` or `form` draws its own background over it unless you set `scrollcontentbackground="hidden"` on it. iOS only. */
     containerbackground?: ShapeStyle;
     /** How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition. */
     navigationtransition?: NavigationTransition;
@@ -2022,7 +1988,7 @@ export interface NativeElements {
     /** Presents the picker while the bound value is true, and sets the value to false when it closes. @bind presentedchange */
     "bind:presented"?: boolean;
   };
-  /** A `sn-search` search field, added to the navigation bar of the nearest screen. */
+  /** An `sn-search` search field, added to the navigation bar of the nearest screen. */
   "sn-search": {
     /** The text in the search field. */
     value?: string;
@@ -2102,12 +2068,12 @@ export interface NativeElements {
     /** Where the tabs start when `variant` is `sidebarAdaptable`: `sidebar`, `tabBar`, or `automatic` to let the system decide. On iPad the user can still switch between the two. On iOS 27, macOS 27, and visionOS 27 and later, devices that show only one of the two use it to pick which one, though an iPhone in compact width keeps the tab bar and macOS has no `sidebar`. */
     defaultplacement?: "automatic" | "tabBar" | "sidebar";
   };
-  /** A `.tabViewBottomAccessory` on iOS 26: a bar above the tab bar, such as a now-playing control, that moves into the tab bar when the tab bar shrinks. Put it inside a `sn-tabs`. Its children are its content, and it shows for as long as it's rendered. @platform ios */
+  /** A `.tabViewBottomAccessory` on iOS 26: a bar above the tab bar, such as a now-playing control, that moves into the tab bar when the tab bar shrinks. Put it inside an `sn-tabs`. Its children are its content, and it shows for as long as it's rendered. @platform ios */
   "ios:tab-accessory": {
     /** Runs with `expanded` when the accessory sits above the tab bar and with `inline` when it moves into the shrunken tab bar, so you can show less in it. */
     onplacementchange?: (placement: "expanded" | "inline") => void;
   };
-  /** A `.tabViewSidebarBottomBar`: content pinned to the bottom of a `sn-tabs`'s sidebar on iPad, such as an account button. Its children are its content. */
+  /** A `.tabViewSidebarBottomBar`: content pinned to the bottom of an `sn-tabs`'s sidebar on iPad, such as an account button. Its children are its content. */
   "ios:sidebar-bottom-bar": Record<string, never>;
   /** A `TabSection` that groups `sn-tab` children under a heading. */
   "sn-tab-group": {
@@ -2140,7 +2106,7 @@ export interface NativeElements {
     /** Set to `false` so a long swipe only reveals the actions instead of running the first one. Defaults to `true`. */
     fullswipe?: boolean;
   };
-  /** Buttons for a `sn-section` or `sn-tab-group`, like SwiftUI's `sectionActions`. Its `button` children appear after the section's rows on iOS, and when the pointer is over the section on macOS. */
+  /** Buttons for an `sn-section` or `sn-tab-group`, like SwiftUI's `sectionActions`. Its `button` children appear after the section's rows on iOS, and when the pointer is over the section on macOS. */
   "sn-section-actions": Record<string, never>;
   /** A `.contextMenu` that opens its children as a menu when the user touches and holds the element, or right-clicks it on Mac. */
   contextmenu: Record<string, never>;
@@ -2199,7 +2165,7 @@ export interface NativeElements {
     /** Where the children sit, such as `topLeading`. A `vstack` uses the horizontal part, an `hstack` uses the vertical part, a `zstack` uses both, and a `flowstack` uses the horizontal part to align each row. Each layout defaults to `center`, except a `flowstack`, which defaults to `leading`. */
     alignment?: LayerAlignment;
   };
-  /** An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside a `sn-list`, `scrollview`, or `form`, or around a `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them. */
+  /** An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside an `sn-list`, `scrollview`, or `form`, or around an `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them. */
   "ios:arrangement": Modifiers & {
     /** How it arranges its parts: `split` (the default) puts them side by side or one above the other, and `overlay` layers the primary part over the secondary part and can move them side by side when there's room, as on an unfolded iPhone Duo. */
     variant?: "split" | "overlay";
@@ -2372,7 +2338,7 @@ export interface NativeElements {
       /** Keeps your state in sync with `sort`, in both directions. @bind sortchange */
       "bind:sort"?: TableSort | null;
     };
-  /** A `TableColumn` in a `sn-table`: a column with a header. Each row's child elements fill the columns in order. */
+  /** A `TableColumn` in an `sn-table`: a column with a header. Each row's child elements fill the columns in order. */
   "sn-table-column": {
     /** Identifies the column in the table's `sort`. Without it, the column's position, counting from 0, identifies it. */
     id?: string;
@@ -2381,7 +2347,7 @@ export interface NativeElements {
     /** The width of the column in points, or `{ min, ideal, max }` for a range. */
     width?: number | { min?: number; ideal?: number; max?: number };
   };
-  /** A `TableRow` in a `sn-table`. Its child elements are its cells, one for each `sn-table-column` in order. */
+  /** A `TableRow` in an `sn-table`. Its child elements are its cells, one for each `sn-table-column` in order. */
   "sn-table-row": {
     /** The value the table's `selection` holds when this row is selected. */
     tag?: string | number;
@@ -2391,7 +2357,7 @@ export interface NativeElements {
     /** The tip to show. */
     tip: Tip;
   };
-  /** An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in a `sn-toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. iOS only. */
+  /** An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in an `sn-toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. iOS only. */
   "sn-edit-button": Modifiers;
   /** A `Spacer`: takes up the free space along the axis of its stack. */
   spacer: Modifiers & {
@@ -2404,8 +2370,8 @@ export interface NativeElements {
     title?: string;
     /** The SF Symbol name for the icon. @platform ios */
     symbol?: string;
-    /** The name of an asset-catalog image for the icon. */
-    name?: string;
+    /** The icon as an `asset:` URL of an image in the asset catalog, such as `asset:Logo`. */
+    src?: string;
     /** What the label shows: `automatic`, `titleOnly`, `iconOnly`, or `titleAndIcon`. */
     variant?: "automatic" | "titleOnly" | "iconOnly" | "titleAndIcon";
   };
@@ -2422,7 +2388,7 @@ export interface NativeElements {
     /** The text of the link. Use children instead to set a custom label. */
     title?: string;
   };
-  /** The icon of a `sn-label`. Its children are the icon. */
+  /** The icon of an `sn-label`. Its children are the icon. */
   icon: Record<string, never>;
   /** A `Button`: runs `onclick` when tapped. */
   button: Modifiers & {
@@ -2486,13 +2452,16 @@ export interface NativeElements {
     effectscope?: "byLayer" | "wholeSymbol";
   };
   /** A `TextEditor`: an editable area for many lines of text that scrolls. Give it a `height`. */
-  textarea: Omit<TextInput, "placeholder"> &
+  textarea: FormControl &
     TextValue &
-    TextSelectable & {
+    TextSelectable &
+    TextEntry & {
       /** `hidden` or `false` removes the editor's system background so the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`. */
       scrollcontentbackground?: BarVisibility;
+      /** Runs with the value when the editor loses focus after the user changed the text. */
+      onchange?: (value: string) => void;
     };
-  /** A `Section`: groups rows under an optional `header` and `footer`, in a `form` or a `sn-list`. */
+  /** A `Section`: groups rows under an optional `header` and `footer`, in a `form` or an `sn-list`. */
   "sn-section": Modifiers &
     RowEdits & {
       /** The header shown above the rows. A `header` child can replace it with custom content. */
@@ -2557,19 +2526,34 @@ export interface NativeElements {
     /** The value that means complete. Defaults to 1. */
     max?: number;
   };
-  /** A `MultiDatePicker`: a calendar where the user taps days on and off. */
+  /** Shows a calendar where the user picks one day, or several days when `multiple` is set. */
   "sn-date-picker": Modifiers & {
-    /** The picked days, as `YYYY-MM-DD` strings. These don't depend on the time zone. */
-    value?: Array<string>;
     /** The earliest day the user can pick, as a `Date` or an ISO 8601 string. */
     min?: Date | string;
     /** The latest day the user can pick, as a `Date` or an ISO 8601 string. */
     max?: Date | string;
-    /** Runs when the user taps a day on or off, with the new array of days. */
-    onchange?: (value: Array<string>) => void;
-    /** Keeps your state in sync with `value`, in both directions. @bind change */
-    "bind:value"?: Array<string>;
-  };
+  } & (
+      | {
+          /** Leave it out, or set it to `false`, to pick one day. */
+          multiple?: false;
+          /** The picked day as a `YYYY-MM-DD` string that doesn't depend on the time zone. */
+          value?: string;
+          /** Keeps your state in sync with `value`, in both directions. @bind change */
+          "bind:value"?: string;
+          /** Runs with the day when the user picks one. */
+          onchange?: (value: string) => void;
+        }
+      | {
+          /** Set it to `true` to let the user tap several days on and off, as a `MultiDatePicker`. */
+          multiple: true;
+          /** The picked days as `YYYY-MM-DD` strings that don't depend on the time zone. */
+          value?: Array<string>;
+          /** Keeps your state in sync with `value`, in both directions. @bind change */
+          "bind:value"?: Array<string>;
+          /** Runs when the user taps a day on or off, with the new array of days. */
+          onchange?: (value: Array<string>) => void;
+        }
+    );
   /** A `meter` shows a value between `min` and `max` on a circular or linear scale. */
   meter: Modifiers & {
     /** The current value, kept between `min` and `max`. */
@@ -2748,12 +2732,14 @@ type Bare = Record<string, never>;
 
 /** The HTML and SVG elements that the host draws, with the attributes it reads. Any other HTML or SVG element or attribute fails `svelte-check` once `tsconfig.json` sets `svelteOptions.namespace` to `svelteNative`. */
 export interface MarkupElements {
-  /** A link inside text opens `href`, but inside an `svg` it's a group. */
+  /** A link inside an `svg` is a group, but elsewhere it pushes its screen through the file router, as in SvelteKit, when it points at a route `href` or at a web URL on one of the router's `hosts`, and it opens any other URL through the system. */
   a: MarkupText &
     SVGContent & {
-      /** The URL that the link opens. A route path, such as `/items/1`, pushes its screen inside a `sn-stack`. */
+      /** The URL that the link opens, or a route path such as `/items/1`, which the file router pushes. */
       href?: string;
-      /** Runs when the user taps the link, before it opens or pushes its screen. */
+      /** When the link navigates to a route, this replaces the current screen instead of pushing a new one, the same way SvelteKit does. Set it to `off` to push as usual. */
+      "data-sveltekit-replacestate"?: "" | "off" | true;
+      /** Runs when the user taps the link, before it navigates. */
       onclick?: () => void;
     };
   /** Bold text. */
@@ -2786,10 +2772,8 @@ export interface MarkupElements {
   i: MarkupText;
   /** An image from the app bundle, the asset catalog, or a URL, drawn in its frame, or as an inline image when it sits inside text. */
   img: Modifiers & {
-    /** The path of an image in the app bundle, such as `photos/beach.jpg`, or the URL of an image, such as `https://example.com/beach.jpg`. */
+    /** The path of an image in the app bundle, such as `photos/beach.jpg`, an `asset:` URL of an image in the asset catalog, such as `asset:Logo`, or the URL of an image, such as `https://example.com/beach.jpg`. */
     src?: string;
-    /** The name of an image in the asset catalog. */
-    asset?: string;
     /** The label that VoiceOver reads for the image. An empty `alt` marks the image as decorative. */
     alt?: string;
     /** When to load a remote image: `eager` loads it right away, and `lazy` waits until it's near the screen. */
@@ -2828,6 +2812,8 @@ export interface MarkupElements {
   pre: MarkupBlock;
   /** Struck-through text. */
   s: MarkupText;
+  /** Smaller text, such as fine print. */
+  small: MarkupText;
   /** Text with no style of its own. */
   span: MarkupText;
   /** Bold text. */
@@ -2952,9 +2938,9 @@ export interface MarkupElements {
 
 /** The child elements that fill a slot of the element around them, whose names are also HTML elements. */
 interface SlotElements {
-  /** The header of a `sn-section`. */
+  /** The header of an `sn-section`. */
   header: Bare;
-  /** The footer of a `sn-section`. */
+  /** The footer of an `sn-section`. */
   footer: Bare;
 }
 

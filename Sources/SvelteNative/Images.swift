@@ -185,7 +185,7 @@ struct ImageElement: View {
 
     var body: some View {
         let attributes = node.attributes
-        if let name = attributes["asset"]?.string {
+        if let name = Self.assetName(attributes["src"]) {
             Self.styled(Image(name), attributes)
         } else if RemoteImage.url(attributes["src"]) != nil {
             RemoteImage(node: node)
@@ -197,6 +197,13 @@ struct ImageElement: View {
             Self.styled(Image(systemName: "photo"), attributes)
         }
     }
+
+    static func assetName(_ src: JSONValue?) -> String? {
+        guard let src = src?.string, src.hasPrefix(assetScheme), src.count > assetScheme.count else { return nil }
+        return String(src.dropFirst(assetScheme.count))
+    }
+
+    private static let assetScheme = "asset:"
 
     static func styled(_ image: Image, _ attributes: [String: JSONValue], fit: String? = nil) -> some View {
         let rendered = image.renderingMode(renderingMode(attributes["renderingmode"]?.string))
@@ -393,7 +400,7 @@ struct LabelElement: View {
                 Children(node: icon)
             } else if let symbol = attributes["symbol"]?.string {
                 Image(systemName: symbol)
-            } else if let name = attributes["name"]?.string {
+            } else if let name = ImageElement.assetName(attributes["src"]) {
                 Image(name)
             }
         }
@@ -408,14 +415,16 @@ struct LabelElement: View {
 
 struct LinkElement: View {
     let node: Node
+    @Environment(SvelteRuntime.self) private var runtime
 
     var body: some View {
-        if let url = node.attributes["href"]?.string.flatMap(URL.init(string:)), url.scheme != nil {
-            Link(destination: url) {
-                Children(node: node)
-            }
-        } else {
-            NavLink(node: node)
+        Button {
+            runtime.dispatch(node.id, "click")
+        } label: {
+            Children(node: node)
         }
+        .buttonStyle(.borderless)
+        .accessibilityRemoveTraits(.isButton)
+        .accessibilityAddTraits(.isLink)
     }
 }

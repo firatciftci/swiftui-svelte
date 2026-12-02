@@ -12,21 +12,21 @@
           "name": "columnwidth",
           "description": {
             "kind": "markdown",
-            "value": "The width of the stack when it's a column of a `sn-split`, in points, or `{ min, ideal, max }`."
+            "value": "The width of the stack when it's a column of an `sn-split`, in points, or `{ min, ideal, max }`."
           }
         },
         {
           "name": "containerbackground",
           "description": {
             "kind": "markdown",
-            "value": "The `containerbackground` for every screen in the stack. A `sn-screen` with its own `containerbackground` uses that instead."
+            "value": "The `containerbackground` for every screen in the stack. An `sn-screen` with its own `containerbackground` uses that instead."
           }
         },
         {
           "name": "onpathchange",
           "description": {
             "kind": "markdown",
-            "value": "Runs when a `sn-link` pushes a screen or the user goes back, with the new path."
+            "value": "Runs when an `sn-link` pushes a screen or the user goes back, with the new path."
           }
         },
         {
@@ -40,7 +40,7 @@
           "name": "path",
           "description": {
             "kind": "markdown",
-            "value": "The values of the pushed screens, one for each `sn-screen` after the first. Render a `sn-screen` for each value. A `sn-link` with a `value` adds to the path, and going back removes values from the end."
+            "value": "The values of the pushed screens, one for each `sn-screen` after the first. Render an `sn-screen` for each value. An `sn-link` with a `value` adds to the path, and going back removes values from the end."
           }
         }
       ]
@@ -56,10 +56,12 @@
           "name": "autocapitalize",
           "description": {
             "kind": "markdown",
-            "value": "How the text is capitalized: `none`, `sentences`, `words`, or `characters`."
+            "value": "Sets how the text is capitalized: `off` or `none`, `on` or `sentences`, `words`, or `characters`."
           },
           "values": [
             { "name": "none" },
+            { "name": "off" },
+            { "name": "on" },
             { "name": "sentences" },
             { "name": "words" },
             { "name": "characters" }
@@ -78,7 +80,7 @@
             "kind": "markdown",
             "value": "Whether autocorrection is on: `on` or `off`."
           },
-          "values": [{ "name": "on" }, { "name": "off" }]
+          "values": [{ "name": "off" }, { "name": "on" }]
         },
         {
           "name": "checked",
@@ -95,10 +97,17 @@
           }
         },
         {
+          "name": "donelabel",
+          "description": {
+            "kind": "markdown",
+            "value": "Shows a button with this label above the keyboard while the control has focus, such as `Done`, where tapping it hides the keyboard."
+          }
+        },
+        {
           "name": "enterkeyhint",
           "description": {
             "kind": "markdown",
-            "value": "The label on the Return key: `enter`, `done`, `go`, `next`, `previous`, `search`, or `send`."
+            "value": "The label on the Return key: `enter`, `done`, `go`, `next`, `search`, or `send`."
           },
           "values": [
             { "name": "search" },
@@ -106,7 +115,6 @@
             { "name": "done" },
             { "name": "go" },
             { "name": "next" },
-            { "name": "previous" },
             { "name": "send" }
           ]
         },
@@ -121,17 +129,16 @@
           "name": "inputmode",
           "description": {
             "kind": "markdown",
-            "value": "The keyboard to show: `none`, `text`, `decimal`, `numeric`, `tel`, `search`, `email`, or `url`. The `type` already picks a keyboard, so set this only to override it."
+            "value": "Sets the keyboard to show: `text`, `decimal`, `numeric`, `tel`, `search`, `email`, or `url`. The `type` of an `input` already picks a keyboard, so set this only when you want to override it."
           },
           "values": [
-            { "name": "none" },
             { "name": "numeric" },
-            { "name": "text" },
             { "name": "email" },
-            { "name": "search" },
             { "name": "tel" },
             { "name": "url" },
-            { "name": "decimal" }
+            { "name": "text" },
+            { "name": "decimal" },
+            { "name": "search" }
           ]
         },
         {
@@ -145,7 +152,7 @@
           "name": "maxlength",
           "description": {
             "kind": "markdown",
-            "value": "The most characters the text can have."
+            "value": "The most characters the user can type."
           }
         },
         {
@@ -173,7 +180,7 @@
           "name": "onchange",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the user presses Return or leaves the field, with the value."
+            "value": "Runs with the value when the user presses Return or leaves the field after changing the text."
           }
         },
         {
@@ -208,14 +215,21 @@
           "name": "placeholder",
           "description": {
             "kind": "markdown",
-            "value": "The text shown in the field while it's empty."
+            "value": "The text shown while the control is empty."
+          }
+        },
+        {
+          "name": "placeholdercolor",
+          "description": {
+            "kind": "markdown",
+            "value": "Sets the color of the placeholder text, such as a named color or a CSS color. If you leave it out, the placeholder uses the system's secondary color."
           }
         },
         {
           "name": "readonly",
           "description": {
             "kind": "markdown",
-            "value": "Lets the user read and copy the text, but not change it."
+            "value": "Lets the user read, select, and copy the text but not change it, and as on the web, a read-only control skips validation."
           }
         },
         {
@@ -251,15 +265,14 @@
           "name": "type",
           "description": {
             "kind": "markdown",
-            "value": "The kind of text: `text`, `email`, `password`, `search`, `tel`, or `url` (a `password` hides what the user types)."
+            "value": "The kind of text: `text`, `email`, `search`, `tel`, or `url`."
           },
           "values": [
-            { "name": "text" },
             { "name": "email" },
-            { "name": "password" },
-            { "name": "search" },
             { "name": "tel" },
-            { "name": "url" }
+            { "name": "url" },
+            { "name": "text" },
+            { "name": "search" }
           ]
         },
         {
@@ -287,7 +300,7 @@
       "name": "select",
       "description": {
         "kind": "markdown",
-        "value": "A `Picker` that lets the user choose one `option`, or several when `multiple` is set, with its `label` child as the title of the row."
+        "value": "A `Picker` that lets the user choose one `option`, or several when `multiple` is set, which you can wrap in a `label` to give the row a title."
       },
       "attributes": [
         {
@@ -343,7 +356,7 @@
           "name": "variant",
           "description": {
             "kind": "markdown",
-            "value": "The look of the picker: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside a `sn-stack`."
+            "value": "The look of the picker: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside an `sn-stack`."
           },
           "values": [
             { "name": "automatic" },
@@ -374,7 +387,7 @@
           "name": "selected",
           "description": {
             "kind": "markdown",
-            "value": "Whether the option is picked."
+            "value": "Selects the option when the `select` has no `value`, as on the web."
           }
         },
         {
@@ -511,13 +524,6 @@
       },
       "attributes": [
         {
-          "name": "for",
-          "description": {
-            "kind": "markdown",
-            "value": "The `id`s of the controls that the output's value comes from."
-          }
-        },
-        {
           "name": "name",
           "description": {
             "kind": "markdown",
@@ -557,7 +563,7 @@
           "name": "onerror",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the page can't load, with the error message, and also when `src` is missing or invalid, or when you give both `src` and `srcdoc`."
+            "value": "Runs with the error message when the page can't load, and it also runs when neither `src` nor `srcdoc` is set, when `src` isn't a full `http` or `https` URL, and on versions before iOS 26."
           }
         },
         {
@@ -578,7 +584,7 @@
           "name": "srcdoc",
           "description": {
             "kind": "markdown",
-            "value": "HTML to show instead of a page from `src`, which loads again each time it changes."
+            "value": "HTML to show instead of a page from `src`, which loads again each time it changes, with `srcdoc` winning when both are set, as on the web."
           }
         }
       ]
@@ -587,7 +593,7 @@
       "name": "time",
       "description": {
         "kind": "markdown",
-        "value": "A `Text` that shows a date, formatted for the user's locale and time zone. Inside a `sn-timeline`, it shows the time of each tick unless `datetime` is set."
+        "value": "A `Text` that shows a date, formatted for the user's locale and time zone. Inside an `sn-timeline`, it shows the time of each tick unless `datetime` is set."
       },
       "attributes": [
         {
@@ -608,7 +614,7 @@
           "name": "datetime",
           "description": {
             "kind": "markdown",
-            "value": "The moment to show, as a `Date` or an ISO 8601 string. Without it, the element shows the timeline's tick, or the time it was drawn outside a `sn-timeline`."
+            "value": "The moment to show, as a `Date` or an ISO 8601 string. Without it, the element shows the timeline's tick, or the time it was drawn outside an `sn-timeline`."
           }
         },
         {
@@ -637,7 +643,7 @@
       "name": "sn-link",
       "description": {
         "kind": "markdown",
-        "value": "A link to a route or a web address, where a route `href` pushes its screen inside a `sn-stack`. Anywhere else, `onclick` runs first, and then the link opens the address."
+        "value": "A link that adds its `value` to the `path` of the `sn-stack` around it. Outside a stack, it only runs `onclick`. For routes and web addresses, use `a`."
       },
       "attributes": [
         {
@@ -734,14 +740,14 @@
           "name": "columnwidth",
           "description": {
             "kind": "markdown",
-            "value": "The width of the screen when it's a column of a `sn-split`, in points, or `{ min, ideal, max }`."
+            "value": "The width of the screen when it's a column of an `sn-split`, in points, or `{ min, ideal, max }`."
           }
         },
         {
           "name": "containerbackground",
           "description": {
             "kind": "markdown",
-            "value": "Fills the navigation container behind the screen's content, including under the bars, with a color, a gradient, or a material, like SwiftUI's `containerBackground(_:for: .navigation)`. A `sn-list` or `form` draws its own background over it unless you set `scrollcontentbackground=\"hidden\"` on it. iOS only."
+            "value": "Fills the navigation container behind the screen's content, including under the bars, with a color, a gradient, or a material, like SwiftUI's `containerBackground(_:for: .navigation)`. An `sn-list` or `form` draws its own background over it unless you set `scrollcontentbackground=\"hidden\"` on it. iOS only."
           }
         },
         {
@@ -1396,7 +1402,7 @@
       "name": "sn-search",
       "description": {
         "kind": "markdown",
-        "value": "A `sn-search` search field, added to the navigation bar of the nearest screen."
+        "value": "An `sn-search` search field, added to the navigation bar of the nearest screen."
       },
       "attributes": [
         {
@@ -1699,7 +1705,7 @@
       "name": "ios:tab-accessory",
       "description": {
         "kind": "markdown",
-        "value": "A `.tabViewBottomAccessory` on iOS 26: a bar above the tab bar, such as a now-playing control, that moves into the tab bar when the tab bar shrinks. Put it inside a `sn-tabs`. Its children are its content, and it shows for as long as it's rendered."
+        "value": "A `.tabViewBottomAccessory` on iOS 26: a bar above the tab bar, such as a now-playing control, that moves into the tab bar when the tab bar shrinks. Put it inside an `sn-tabs`. Its children are its content, and it shows for as long as it's rendered."
       },
       "attributes": [
         {
@@ -1715,7 +1721,7 @@
       "name": "ios:sidebar-bottom-bar",
       "description": {
         "kind": "markdown",
-        "value": "A `.tabViewSidebarBottomBar`: content pinned to the bottom of a `sn-tabs`'s sidebar on iPad, such as an account button. Its children are its content."
+        "value": "A `.tabViewSidebarBottomBar`: content pinned to the bottom of an `sn-tabs`'s sidebar on iPad, such as an account button. Its children are its content."
       },
       "attributes": []
     },
@@ -1844,7 +1850,7 @@
       "name": "sn-section-actions",
       "description": {
         "kind": "markdown",
-        "value": "Buttons for a `sn-section` or `sn-tab-group`, like SwiftUI's `sectionActions`. Its `button` children appear after the section's rows on iOS, and when the pointer is over the section on macOS."
+        "value": "Buttons for an `sn-section` or `sn-tab-group`, like SwiftUI's `sectionActions`. Its `button` children appear after the section's rows on iOS, and when the pointer is over the section on macOS."
       },
       "attributes": []
     },
@@ -2107,7 +2113,7 @@
       "name": "ios:arrangement",
       "description": {
         "kind": "markdown",
-        "value": "An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside a `sn-list`, `scrollview`, or `form`, or around a `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them."
+        "value": "An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside an `sn-list`, `scrollview`, or `form`, or around an `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them."
       },
       "attributes": [
         {
@@ -3363,7 +3369,7 @@
           "name": "scrollid",
           "description": {
             "kind": "markdown",
-            "value": "The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of a `sn-list`."
+            "value": "The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of an `sn-list`."
           }
         },
         {
@@ -3526,7 +3532,7 @@
           "name": "scrollid",
           "description": {
             "kind": "markdown",
-            "value": "The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of a `sn-list`."
+            "value": "The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of an `sn-list`."
           }
         },
         {
@@ -3613,7 +3619,7 @@
       "name": "sn-table-column",
       "description": {
         "kind": "markdown",
-        "value": "A `TableColumn` in a `sn-table`: a column with a header. Each row's child elements fill the columns in order."
+        "value": "A `TableColumn` in an `sn-table`: a column with a header. Each row's child elements fill the columns in order."
       },
       "attributes": [
         {
@@ -3629,7 +3635,7 @@
       "name": "sn-table-row",
       "description": {
         "kind": "markdown",
-        "value": "A `TableRow` in a `sn-table`. Its child elements are its cells, one for each `sn-table-column` in order."
+        "value": "A `TableRow` in an `sn-table`. Its child elements are its cells, one for each `sn-table-column` in order."
       },
       "attributes": []
     },
@@ -3650,7 +3656,7 @@
       "name": "sn-edit-button",
       "description": {
         "kind": "markdown",
-        "value": "An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in a `sn-toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. iOS only."
+        "value": "An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in an `sn-toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. iOS only."
       },
       "attributes": []
     },
@@ -3678,10 +3684,10 @@
       },
       "attributes": [
         {
-          "name": "name",
+          "name": "src",
           "description": {
             "kind": "markdown",
-            "value": "The name of an asset-catalog image for the icon."
+            "value": "The icon as an `asset:` URL of an image in the asset catalog, such as `asset:Logo`."
           }
         },
         {
@@ -3761,7 +3767,7 @@
       "name": "icon",
       "description": {
         "kind": "markdown",
-        "value": "The icon of a `sn-label`. Its children are the icon."
+        "value": "The icon of an `sn-label`. Its children are the icon."
       },
       "attributes": []
     },
@@ -3989,21 +3995,31 @@
           "name": "autocapitalize",
           "description": {
             "kind": "markdown",
-            "value": "How the text is capitalized: `never`, `words`, `sentences`, or `characters`."
+            "value": "Sets how the text is capitalized: `off` or `none`, `on` or `sentences`, `words`, or `characters`."
           },
           "values": [
-            { "name": "never" },
+            { "name": "none" },
+            { "name": "off" },
+            { "name": "on" },
             { "name": "sentences" },
             { "name": "words" },
             { "name": "characters" }
           ]
         },
         {
+          "name": "autocomplete",
+          "description": {
+            "kind": "markdown",
+            "value": "What the text is, such as `email`, `username`, `current-password`, `new-password`, or `one-time-code`, so the system can offer autofill."
+          }
+        },
+        {
           "name": "autocorrect",
           "description": {
             "kind": "markdown",
-            "value": "Whether autocorrection is on. Set it to `false` to turn it off."
-          }
+            "value": "Whether autocorrection is on: `on` or `off`."
+          },
+          "values": [{ "name": "off" }, { "name": "on" }]
         },
         {
           "name": "debounce",
@@ -4016,35 +4032,80 @@
           "name": "donelabel",
           "description": {
             "kind": "markdown",
-            "value": "Shows a button with this label above the keyboard while the field has focus, such as `Done`. Tapping it hides the keyboard."
+            "value": "Shows a button with this label above the keyboard while the control has focus, such as `Done`, where tapping it hides the keyboard."
           }
         },
         {
-          "name": "keyboard",
+          "name": "enterkeyhint",
           "description": {
             "kind": "markdown",
-            "value": "The keyboard to show, such as `email`, `url`, `number`, `decimal`, or `phone`."
+            "value": "The label on the Return key: `enter`, `done`, `go`, `next`, `search`, or `send`."
           },
           "values": [
-            { "name": "number" },
-            { "name": "default" },
-            { "name": "email" },
-            { "name": "url" },
-            { "name": "decimal" },
-            { "name": "ascii" },
-            { "name": "numbersAndPunctuation" },
-            { "name": "phone" },
-            { "name": "namePhone" },
-            { "name": "twitter" },
-            { "name": "webSearch" },
-            { "name": "asciiNumber" }
+            { "name": "search" },
+            { "name": "enter" },
+            { "name": "done" },
+            { "name": "go" },
+            { "name": "next" },
+            { "name": "send" }
           ]
+        },
+        {
+          "name": "inputmode",
+          "description": {
+            "kind": "markdown",
+            "value": "Sets the keyboard to show: `text`, `decimal`, `numeric`, `tel`, `search`, `email`, or `url`. The `type` of an `input` already picks a keyboard, so set this only when you want to override it."
+          },
+          "values": [
+            { "name": "numeric" },
+            { "name": "email" },
+            { "name": "tel" },
+            { "name": "url" },
+            { "name": "text" },
+            { "name": "decimal" },
+            { "name": "search" }
+          ]
+        },
+        {
+          "name": "maxlength",
+          "description": {
+            "kind": "markdown",
+            "value": "The most characters the user can type."
+          }
+        },
+        {
+          "name": "minlength",
+          "description": {
+            "kind": "markdown",
+            "value": "The fewest characters the text can have to pass validation."
+          }
+        },
+        {
+          "name": "name",
+          "description": {
+            "kind": "markdown",
+            "value": "The name of the control, which its `form`'s `onsubmit` data uses as the `name` key."
+          }
+        },
+        {
+          "name": "onchange",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs with the value when the editor loses focus after the user changed the text."
+          }
         },
         {
           "name": "oninput",
           "description": {
             "kind": "markdown",
             "value": "Runs with the new text on each keystroke, or after the `debounce` delay."
+          }
+        },
+        {
+          "name": "oninvalid",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the control fails its constraints at submit, with the message, and the `form` doesn't submit."
           }
         },
         {
@@ -4055,10 +4116,31 @@
           }
         },
         {
+          "name": "placeholder",
+          "description": {
+            "kind": "markdown",
+            "value": "The text shown while the control is empty."
+          }
+        },
+        {
           "name": "placeholdercolor",
           "description": {
             "kind": "markdown",
-            "value": "The color of the placeholder text, such as a named color or a CSS color. Without it, the placeholder uses the system's secondary color."
+            "value": "Sets the color of the placeholder text, such as a named color or a CSS color. If you leave it out, the placeholder uses the system's secondary color."
+          }
+        },
+        {
+          "name": "readonly",
+          "description": {
+            "kind": "markdown",
+            "value": "Lets the user read, select, and copy the text but not change it, and as on the web, a read-only control skips validation."
+          }
+        },
+        {
+          "name": "required",
+          "description": {
+            "kind": "markdown",
+            "value": "Requires a value, so the `form` doesn't submit while the control is empty."
           }
         },
         {
@@ -4081,24 +4163,6 @@
           }
         },
         {
-          "name": "submitlabel",
-          "description": {
-            "kind": "markdown",
-            "value": "The label on the Return key, such as `done`, `go`, `next`, `search`, or `send`."
-          },
-          "values": [
-            { "name": "return" },
-            { "name": "search" },
-            { "name": "done" },
-            { "name": "go" },
-            { "name": "next" },
-            { "name": "send" },
-            { "name": "join" },
-            { "name": "route" },
-            { "name": "continue" }
-          ]
-        },
-        {
           "name": "value",
           "description": {
             "kind": "markdown",
@@ -4111,7 +4175,7 @@
       "name": "sn-section",
       "description": {
         "kind": "markdown",
-        "value": "A `Section`: groups rows under an optional `header` and `footer`, in a `form` or a `sn-list`."
+        "value": "A `Section`: groups rows under an optional `header` and `footer`, in a `form` or an `sn-list`."
       },
       "attributes": [
         {
@@ -4415,7 +4479,7 @@
       "name": "sn-date-picker",
       "description": {
         "kind": "markdown",
-        "value": "A `MultiDatePicker`: a calendar where the user taps days on and off."
+        "value": "Shows a calendar where the user picks one day, or several days when `multiple` is set."
       },
       "attributes": [
         {
@@ -4433,17 +4497,24 @@
           }
         },
         {
+          "name": "multiple",
+          "description": {
+            "kind": "markdown",
+            "value": "Leave it out, or set it to `false`, to pick one day."
+          }
+        },
+        {
           "name": "onchange",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the user taps a day on or off, with the new array of days."
+            "value": "Runs with the day when the user picks one."
           }
         },
         {
           "name": "value",
           "description": {
             "kind": "markdown",
-            "value": "The picked days, as `YYYY-MM-DD` strings. These don't depend on the time zone."
+            "value": "The picked day as a `YYYY-MM-DD` string that doesn't depend on the time zone."
           }
         }
       ]
@@ -4644,7 +4715,7 @@
       "name": "a",
       "description": {
         "kind": "markdown",
-        "value": "A link inside text opens `href`, but inside an `svg` it's a group."
+        "value": "A link inside an `svg` is a group, but elsewhere it pushes its screen through the file router, as in SvelteKit, when it points at a route `href` or at a web URL on one of the router's `hosts`, and it opens any other URL through the system."
       },
       "attributes": [
         {
@@ -4653,6 +4724,14 @@
             "kind": "markdown",
             "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
           }
+        },
+        {
+          "name": "data-sveltekit-replacestate",
+          "description": {
+            "kind": "markdown",
+            "value": "When the link navigates to a route, this replaces the current screen instead of pushing a new one, the same way SvelteKit does. Set it to `off` to push as usual."
+          },
+          "values": [{ "name": "" }, { "name": "off" }]
         },
         {
           "name": "display",
@@ -4724,7 +4803,7 @@
           "name": "href",
           "description": {
             "kind": "markdown",
-            "value": "The URL that the link opens. A route path, such as `/items/1`, pushes its screen inside a `sn-stack`."
+            "value": "The URL that the link opens, or a route path such as `/items/1`, which the file router pushes."
           }
         },
         {
@@ -4738,7 +4817,7 @@
           "name": "onclick",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the user taps the link, before it opens or pushes its screen."
+            "value": "Runs when the user taps the link, before it navigates."
           }
         },
         {
@@ -6194,13 +6273,6 @@
           }
         },
         {
-          "name": "asset",
-          "description": {
-            "kind": "markdown",
-            "value": "The name of an image in the asset catalog."
-          }
-        },
-        {
           "name": "cache",
           "description": {
             "kind": "markdown",
@@ -6279,7 +6351,7 @@
           "name": "src",
           "description": {
             "kind": "markdown",
-            "value": "The path of an image in the app bundle, such as `photos/beach.jpg`, or the URL of an image, such as `https://example.com/beach.jpg`."
+            "value": "The path of an image in the app bundle, such as `photos/beach.jpg`, an `asset:` URL of an image in the asset catalog, such as `asset:Logo`, or the URL of an image, such as `https://example.com/beach.jpg`."
           }
         }
       ]
@@ -6909,6 +6981,66 @@
     {
       "name": "s",
       "description": { "kind": "markdown", "value": "Struck-through text." },
+      "attributes": [
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "small",
+      "description": {
+        "kind": "markdown",
+        "value": "Smaller text, such as fine print."
+      },
       "attributes": [
         {
           "name": "baselineoffset",
@@ -9595,7 +9727,7 @@
       "name": "blendmode",
       "description": {
         "kind": "markdown",
-        "value": "How the element's colors blend with the views behind it, such as `multiply` or `sn-screen`. Defaults to `normal`."
+        "value": "How the element's colors blend with the views behind it, such as `multiply` or `screen`. Defaults to `normal`."
       },
       "values": [
         { "name": "normal" },
@@ -9753,7 +9885,7 @@
       "name": "completion",
       "description": {
         "kind": "markdown",
-        "value": "The text that fills the search field when the user taps this suggestion inside a `sn-search`."
+        "value": "The text that fills the search field when the user taps this suggestion inside an `sn-search`."
       }
     },
     {
@@ -10135,7 +10267,7 @@
       "name": "id",
       "description": {
         "kind": "markdown",
-        "value": "Identifies the element as an item of a `sn-toolbar` with a `customizationid`, so the user's customization stays with it."
+        "value": "Identifies the element as an item of an `sn-toolbar` with a `customizationid`, so the user's customization stays with it."
       }
     },
     {
@@ -10297,7 +10429,7 @@
       "name": "matchedtransitionsource",
       "description": {
         "kind": "markdown",
-        "value": "Marks this element as the source of a zoom transition, like SwiftUI's `matchedTransitionSource`. A `sn-screen`, `sheet`, or `fullscreencover` with `navigationtransition={{ zoom }}` set to the same ID zooms out of this element when it appears, and back into it when it goes away. The zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID."
+        "value": "Marks this element as the source of a zoom transition, like SwiftUI's `matchedTransitionSource`. An `sn-screen`, `sheet`, or `fullscreencover` with `navigationtransition={{ zoom }}` set to the same ID zooms out of this element when it appears, and back into it when it goes away. The zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID."
       }
     },
     {

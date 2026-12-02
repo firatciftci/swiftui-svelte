@@ -10,20 +10,21 @@ struct SelectControl: View {
         } else {
             let picker = Picker(
                 selection: Binding {
-                    node.attributes["value"] ?? .null
+                    Choices.selection(of: node)
                 } set: { value in
+                    guard !Choices.isDisabled(value: value, in: node) else { return }
                     runtime.commit(node, "value", to: value)
                 }
             ) {
                 ForEach(node.renderedChildren) { child in
                     if child.name == "optgroup" {
                         Section {
-                            ForEach(child.renderedChildren) { Choices.option($0) }
+                            ForEach(child.renderedChildren) { Choices.option($0, in: node) }
                         } header: {
                             Text(child.attributes["label"]?.string ?? "")
                         }
                     } else {
-                        Choices.option(child)
+                        Choices.option(child, in: node)
                     }
                 }
             } label: {
@@ -31,6 +32,7 @@ struct SelectControl: View {
             }
             .labelsHidden()
             switch node.attributes["variant"]?.string {
+            case "automatic": picker.pickerStyle(.automatic)
             case "menu": picker.pickerStyle(.menu)
             case "segmented": picker.pickerStyle(.segmented)
             case "inline": picker.pickerStyle(.inline)
@@ -106,8 +108,29 @@ enum Choices {
         }
     }
 
-    static func option(_ choice: Node) -> some View {
-        label(choice).tag(value(choice))
+    static func option(_ choice: Node, in select: Node) -> some View {
+        label(choice).tag(value(choice)).disabled(isDisabled(choice, in: select))
+    }
+
+    static func selection(of select: Node) -> JSONValue {
+        if let value = select.attributes["value"] { return value }
+        let choices = all(in: select)
+        if select.attributes["multiple"]?.isTrue == true {
+            return .array(choices.filter { $0.attributes["selected"]?.isTrue == true }.map(value))
+        }
+        let chosen = choices.last { $0.attributes["selected"]?.isTrue == true } ?? choices.first { !isDisabled($0, in: select) }
+        return chosen.map(value) ?? .null
+    }
+
+    static func isDisabled(_ choice: Node, in select: Node) -> Bool {
+        if choice.attributes["disabled"]?.isTrue == true { return true }
+        return select.renderedChildren.contains {
+            $0.name == "optgroup" && $0.attributes["disabled"]?.isTrue == true && $0.renderedChildren.contains { $0 === choice }
+        }
+    }
+
+    static func isDisabled(value: JSONValue, in select: Node) -> Bool {
+        all(in: select).contains { self.value($0) == value && isDisabled($0, in: select) }
     }
 
     static func all(in node: Node) -> Array<Node> {
@@ -136,6 +159,7 @@ struct MultiPickerControl: View {
             Menu {
                 ForEach(choices) { choice in
                     Toggle(isOn: isOn(choice, choices: choices)) { Choices.label(choice) }
+                        .disabled(Choices.isDisabled(choice, in: node))
                 }
             } label: {
                 LabeledContent {
@@ -163,7 +187,7 @@ struct MultiPickerControl: View {
     }
 
     private var selection: Array<JSONValue> {
-        if case let .array(values) = node.attributes["value"] { values } else { [] }
+        if case let .array(values) = Choices.selection(of: node) { values } else { [] }
     }
 
     private func summary(_ choices: Array<Node>) -> String {
@@ -188,6 +212,7 @@ struct MultiPickerControl: View {
                 }
                 .contentShape(.rect)
             }
+            .disabled(Choices.isDisabled(choice, in: node))
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
     }
@@ -201,6 +226,7 @@ struct MultiPickerControl: View {
     }
 
     private func toggle(_ choice: Node, choices: Array<Node>) {
+        guard !Choices.isDisabled(choice, in: node) else { return }
         let values = Choices.toggled(Choices.value(choice), in: selection, order: choices)
         runtime.commit(node, "value", to: .array(values))
     }
@@ -237,6 +263,32 @@ enum Days {
     static func bound(_ value: JSONValue?) -> Date? {
         guard let string = value?.string else { return nil }
         return date(string) ?? value?.date
+    }
+}
+
+struct DayPickerControl: View {
+    let node: Node
+    @Environment(SvelteRuntime.self) private var runtime
+    @Environment(\.calendar) private var calendar
+    @State private var appeared = Date.now
+
+    var body: some View {
+        let lower = Days.bound(node.attributes["min"]).map { calendar.startOfDay(for: $0) } ?? .distantPast
+        let upper = Days.bound(node.attributes["max"]).flatMap { calendar.date(bySettingHour: 23, minute: 59, second: 59, of: $0) }
+        DatePicker(
+            selection: Binding {
+                node.attributes["value"]?.string.flatMap(Days.date) ?? appeared
+            } set: { date in
+                let components = calendar.dateComponents([.calendar, .era, .year, .month, .day], from: date)
+                guard let day = Days.day(components, in: calendar) else { return }
+                runtime.edit(node, "value", to: .string(day), event: "change")
+            },
+            in: lower...max(lower, upper ?? .distantFuture),
+            displayedComponents: .date
+        ) {
+            Children(node: node)
+        }
+        .datePickerStyle(.graphical)
     }
 }
 
