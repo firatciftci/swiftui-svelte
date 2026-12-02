@@ -94,7 +94,7 @@ jobs:
         env:
           TEST_RUNNER_CI: "true"
           TEST_RUNNER_JSC_useJIT: "0"
-          TEST_RUNNER_SVELTE_NATIVE_ENGINE: "hermes"
+          TEST_RUNNER_SVELTE_NATIVE_ENGINE: hermes
         run: |
           xcodebuild test-without-building \
             -scheme SvelteNative-Package \
