@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  merge_group:
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:
@@ -37,10 +38,12 @@ jobs:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
           BASE: ${{ github.event.pull_request.base.sha }}
+          QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
         run: |
           case "$EVENT" in
             push) base=$BEFORE ;;
             pull_request) base=$BASE ;;
+            merge_group) base=$QUEUE_BASE ;;
             *) base= ;;
           esac
           if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
@@ -590,3 +593,34 @@ jobs:
         with:
           name: ui-test-results-${{ matrix.shard }}
           path: build/UITests.xcresult
+
+  ci:
+    name: CI
+    if: always()
+    needs: [changes, checks, peers, sv, template, platforms, catalyst, swift-simulator, ui-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/workflows
+
+      - name: Check that this job waits for every other job
+        run: |
+          ruby -ryaml -e '
+            jobs = YAML.load_file(".github/workflows/ci.yml")["jobs"]
+            missing = jobs.keys - ["ci"] - jobs["ci"]["needs"]
+            abort "Add #{missing.join(", ")} to the needs of the CI job." unless missing.empty?
+          '
+
+      - name: Check that every job passed or was skipped
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          failed=$(jq -r 'to_entries[] | select(.value.result != "success" and .value.result != "skipped") | "\(.key): \(.value.result)"' <<< "$RESULTS")
+          if [ -n "$failed" ]; then
+            echo "$failed"
+            exit 1
+          fi

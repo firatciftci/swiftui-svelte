@@ -3,12 +3,14 @@ name: PR title
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
+  merge_group:
 
 permissions: {}
 
 jobs:
   title:
     name: PR title
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Check for a Conventional Commits type
