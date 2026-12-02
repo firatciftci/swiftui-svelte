@@ -160,22 +160,32 @@ struct TextView: View {
     @Environment(\.textBase) private var base
 
     var body: some View {
+        AnyView(text)
+    }
+
+    private var text: any View {
         let attributes = node.attributes
         let alignment = Self.alignment(attributes["alignment"]?.string)
-        let balancing = BalancedLayout(alignment: alignment)
         let spans = Styles.interactiveSpans(node.children)
         let reveal = TextReveal(attributes["textreveal"])
-        Styles.text(node, base: base, words: reveal?.unit == .word)
-            .gated(attributes["monospaceddigit"]?.isTrue == true) { $0.monospacedDigit() }
-            .lineLimit(attributes["lines"]?.integer)
-            .multilineTextAlignment(alignment)
-            .ifLet(attributes["linespacing"]?.number) { $0.lineSpacing($1) }
-            .ifLet(Styles.truncationMode(attributes["truncation"]?.string)) { $0.truncationMode($1) }
-            .ifLet(attributes["minscale"]?.number) { $0.minimumScaleFactor($1) }
-            .gated(attributes["selectable"]?.isTrue == true) { $0.textSelection(.enabled) }
-            .gated(!spans.isEmpty) { $0.modifier(SpanEvents(spans: spans, reveal: reveal)) }
-            .ifLet(spans.isEmpty ? reveal : nil) { $0.textRenderer(TextDrawing(reveal: $1)) }
-            .gated(attributes["balanced"]?.isTrue == true) { view in balancing { view } }
+        var text = Styles.text(node, base: base, words: reveal?.unit == .word)
+        if attributes["monospaceddigit"]?.isTrue == true { text = text.monospacedDigit() }
+        var view: any View = text.lineLimit(attributes["lines"]?.integer).multilineTextAlignment(alignment)
+        if let spacing = attributes["linespacing"]?.number { view = view.lineSpacing(spacing) }
+        if let mode = Styles.truncationMode(attributes["truncation"]?.string) { view = view.truncationMode(mode) }
+        if let scale = attributes["minscale"]?.number { view = view.minimumScaleFactor(scale) }
+        if attributes["selectable"]?.isTrue == true { view = view.textSelection(.enabled) }
+        if !spans.isEmpty {
+            view = view.applying(SpanEvents(spans: spans, reveal: reveal))
+        } else if let reveal {
+            view = view.textRenderer(TextDrawing(reveal: reveal))
+        }
+        if attributes["balanced"]?.isTrue == true { view = Self.balanced(view, alignment) }
+        return view
+    }
+
+    private static func balanced(_ view: some View, _ alignment: TextAlignment) -> any View {
+        BalancedLayout(alignment: alignment) { view }
     }
 
     private static func alignment(_ name: String?) -> TextAlignment {

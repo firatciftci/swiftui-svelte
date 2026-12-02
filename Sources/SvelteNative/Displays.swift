@@ -164,14 +164,15 @@ struct ContextMenu: ViewModifier {
     @Environment(SvelteRuntime.self) private var runtime
 
     func body(content: Content) -> some View {
-        if let preview = node.attachment("preview") {
-            content.contextMenu {
-                items
-            } preview: {
-                Children(node: preview).environment(runtime)
-            }
-        } else {
-            content.contextMenu { items }
+        AnyView(menu(content))
+    }
+
+    private func menu(_ content: Content) -> any View {
+        guard let preview = node.attachment("preview") else { return content.contextMenu { items } }
+        return content.contextMenu {
+            items
+        } preview: {
+            Children(node: preview).environment(runtime)
         }
     }
 

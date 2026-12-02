@@ -251,10 +251,10 @@ struct CSSStack: View {
         let fills = placement == .stretch(.horizontal)
         if Self.isColumn(node) {
             let column = CSSColumn(spacing: spacing, fills: fills)
-            column { Children(node: node) }
+            column { CSSChildren(node: node) }
         } else {
             let row = CSSRow(spacing: spacing, fills: fills)
-            row { Children(node: node) }
+            row { CSSChildren(node: node) }
         }
     }
 

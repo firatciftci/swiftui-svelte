@@ -38,6 +38,32 @@ struct ModifierSet: OptionSet, Hashable {
     static let keyboard = Self(rawValue: 1 << 34)
     static let dragDrop = Self(rawValue: 1 << 35)
     static let accessibilityFocused = Self(rawValue: 1 << 36)
+    static let fonted = Self(rawValue: 1 << 37)
+    static let cased = Self(rawValue: 1 << 38)
+    static let controlSized = Self(rawValue: 1 << 39)
+    static let imageScaled = Self(rawValue: 1 << 40)
+    static let tipped = Self(rawValue: 1 << 41)
+    static let tokenized = Self(rawValue: 1 << 42)
+    static let suggested = Self(rawValue: 1 << 43)
+    static let scrollStyled = Self(rawValue: 1 << 44)
+    static let scrollObserved = Self(rawValue: 1 << 45)
+    static let editTracked = Self(rawValue: 1 << 46)
+    static let transitioned = Self(rawValue: 1 << 47)
+    static let zIndexed = Self(rawValue: 1 << 48)
+    static let rowInsets = Self(rawValue: 1 << 49)
+    static let rowSeparated = Self(rawValue: 1 << 50)
+    static let rowBackground = Self(rawValue: 1 << 51)
+    static let editLocked = Self(rawValue: 1 << 52)
+    static let screenStyled = Self(rawValue: 1 << 53)
+    static let described = Self(rawValue: 1 << 54)
+    static let acted = Self(rawValue: 1 << 55)
+    static let identified = Self(rawValue: 1 << 56)
+    static let a11yHidden = Self(rawValue: 1 << 57)
+    static let navigated = Self(rawValue: 1 << 58)
+    static let inputTraits = Self(rawValue: 1 << 59)
+    static let sectionDecorated = Self(rawValue: 1 << 60)
+    static let focusIdentified = Self(rawValue: 1 << 61)
+    static let doneLabeled = Self(rawValue: 1 << 62)
     static let traits: Self = [.gridCell, .rowTraits, .aligned]
 
     static let byValue: [String: Self] = [
@@ -68,6 +94,11 @@ struct ModifierSet: OptionSet, Hashable {
                 "boxsizing", "radius",
                 "cornerstyle",
             ],
+            .fonted: ["font", "fontname", "fontfallbacks", "size"],
+            .cased: ["textcase"],
+            .controlSized: ["controlsize"],
+            .imageScaled: ["imagescale"],
+            .tipped: ["popovertip"],
             .glass: ["glasseffect", "glassid", "glassunion"],
             .transforms: ["offset", "position", "rotation", "rotationanchor", "scale", "scaleanchor"],
             .accessible: [
@@ -75,6 +106,14 @@ struct ModifierSet: OptionSet, Hashable {
                 "a11yremovetraits", "a11ysortpriority", "a11ytraits", "a11yvalue", "a11yactions", "a11yrotor", "a11yrotors",
                 "a11ylinkedgroup",
             ],
+            .described: [
+                "a11yheading", "a11yhint", "a11yinputlabels", "a11ylabel", "a11yremovetraits", "a11ysortpriority", "a11ytraits",
+                "a11yvalue",
+            ],
+            .acted: ["a11yactions"],
+            .identified: ["testid"],
+            .a11yHidden: ["a11yhidden"],
+            .navigated: ["a11yrotor", "a11yrotors", "a11ylinkedgroup"],
             .accessibilityFocused: ["a11yfocused"],
             .lifecycle: ["taskid"],
             .gestures: ["dragdistance", "gesture", "tapcount", "longpressduration"],
@@ -102,6 +141,12 @@ struct ModifierSet: OptionSet, Hashable {
                 "transition", "in", "out", "zindex", "deletedisabled", "movedisabled", "rowbackground", "rowinsets", "rowseparator",
                 "rowseparatortint", "selectiondisabled", "tag",
             ],
+            .transitioned: ["transition", "in", "out"],
+            .zIndexed: ["zindex"],
+            .rowInsets: ["rowinsets"],
+            .rowSeparated: ["rowseparator", "rowseparatortint"],
+            .rowBackground: ["rowbackground"],
+            .editLocked: ["deletedisabled", "movedisabled", "selectiondisabled"],
         ]
         var map: [String: Self] = [:]
         for (group, names) in groups {
@@ -111,7 +156,8 @@ struct ModifierSet: OptionSet, Hashable {
     }()
 
     static let byEvent: [String: Self] = [
-        "a11yactivate": .accessible, "a11yadjust": .accessible, "a11yescape": .accessible, "a11ymagictap": .accessible,
+        "a11yactivate": [.accessible, .acted], "a11yadjust": [.accessible, .acted], "a11yescape": [.accessible, .acted],
+        "a11ymagictap": [.accessible, .acted],
         "a11yfocusedchange": .accessibilityFocused,
         "appear": .lifecycle, "disappear": .lifecycle, "task": .lifecycle,
         "longpress": .gestures, "tap": .gestures, "drag": .gestures, "magnify": .gestures, "rotate": .gestures,
@@ -120,7 +166,9 @@ struct ModifierSet: OptionSet, Hashable {
         "drop": .dragDrop, "droptargetchange": .dragDrop,
         "scrollvisibility": .scrolling,
         "resize": .resizing, "reservedregionschange": .resizing,
-        "tipaction": .attachments,
+        "tipaction": [.attachments, .tipped],
+        "scroll": .scrollObserved, "scrollphase": .scrollObserved, "refresh": .scrollObserved,
+        "editingchange": .editTracked,
     ]
 
     static let byAttachment: [String: Self] = [
@@ -130,7 +178,25 @@ struct ModifierSet: OptionSet, Hashable {
         "toolbarspacer": .attachments,
         "sceneaccessory": .attachments,
         "a11yrepresentation": .attachments,
+        "header": .sectionDecorated, "footer": .sectionDecorated, "sectionactions": .sectionDecorated,
     ]
+
+    private static let scrollStyles: Set<String> = ["indicators", "bounce", "anchor", "scrolldisabled", "snap", "rowspacing"]
+
+    static func scoped(_ element: String, _ attribute: String) -> Self {
+        if attribute == "focusid" { return .focusIdentified }
+        if attribute == "donelabel" { return .doneLabeled }
+        return switch element {
+        case "searchable": ["tokens", "suggestedtokens"].contains(attribute) ? .tokenized : []
+        case "list": attribute == "editing" ? .editTracked : scrollStyles.contains(attribute) ? .scrollStyled : []
+        case "scrollview": scrollStyles.contains(attribute) ? .scrollStyled : []
+        case "screen": ["backbuttonhidden", "titledisplaymode"].contains(attribute) ? .screenStyled : []
+        case "sectionview": ["header", "footer", "indexlabel"].contains(attribute) ? .sectionDecorated : []
+        case "textfield", "securefield", "texteditor":
+            ["keyboard", "contenttype", "autocapitalize"].contains(attribute) ? .inputTraits : []
+        default: []
+        }
+    }
 
     init(rawValue: UInt64) {
         self.rawValue = rawValue

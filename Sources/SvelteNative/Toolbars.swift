@@ -10,27 +10,29 @@ struct Toolbars: ViewModifier {
     let node: Node
 
     func body(content: Content) -> some View {
+        AnyView(toolbars(content))
+    }
+
+    private func toolbars(_ content: Content) -> any View {
         let items = node.children.filter { $0.name == "toolbar" || $0.name == "toolbarspacer" }
         let id = items.lazy.compactMap { $0.attributes["customizationid"]?.string }.first
-        content
-            .toolbar {
-                ForEach(items.filter { id == nil || $0.attributes["customizationid"]?.string != id }) { item in
-                    if item.name == "toolbarspacer" {
-                        ToolbarGap(node: item)
-                    } else {
-                        PrioritizedGroup(node: item)
-                    }
+        let view = content.toolbar {
+            ForEach(items.filter { id == nil || $0.attributes["customizationid"]?.string != id }) { item in
+                if item.name == "toolbarspacer" {
+                    ToolbarGap(node: item)
+                } else {
+                    PrioritizedGroup(node: item)
                 }
             }
-            .ifLet(id) { view, id in
-                view.toolbar(id: id) {
-                    ForEach(items.filter { $0.attributes["customizationid"]?.string == id }) { toolbar in
-                        ForEach(Array(toolbar.renderedChildren.enumerated()), id: \.element.id) { index, child in
-                            PrioritizedItem(toolbar: toolbar, child: child, id: Bars.itemID(child, at: index))
-                        }
-                    }
+        }
+        guard let id else { return view }
+        return view.toolbar(id: id) {
+            ForEach(items.filter { $0.attributes["customizationid"]?.string == id }) { toolbar in
+                ForEach(Array(toolbar.renderedChildren.enumerated()), id: \.element.id) { index, child in
+                    PrioritizedItem(toolbar: toolbar, child: child, id: Bars.itemID(child, at: index))
                 }
             }
+        }
     }
 }
 

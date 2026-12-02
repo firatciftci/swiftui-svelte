@@ -101,18 +101,27 @@ struct RotorEntry: Equatable, Identifiable {
     let label: String
 }
 
-struct Accessible: ViewModifier {
-    let node: Node
-
-    func body(content: Content) -> some View {
+enum Accessible {
+    static func applied(to content: any View, _ node: Node, _ modifiers: ModifierSet) -> any View {
         let attributes = node.attributes
-        content
-            .ifLet(Accessibility.children(attributes["a11ychildren"]?.string)) { $0.accessibilityElement(children: $1) }
-            .modifier(AccessibleDescription(attributes: attributes))
-            .modifier(AccessibleActions(node: node))
-            .accessibilityHidden(attributes["a11yhidden"]?.isTrue == true, isEnabled: attributes["a11yhidden"] != nil)
-            .accessibilityIdentifier(attributes["testid"]?.string ?? "", isEnabled: attributes["testid"]?.string != nil)
-            .modifier(AccessibleNavigation(node: node))
+        var view = content
+        if let children = Accessibility.children(attributes["a11ychildren"]?.string) {
+            view = view.accessibilityElement(children: children)
+        }
+        if modifiers.contains(.described) { view = view.applying(AccessibleDescription(attributes: attributes)) }
+        if modifiers.contains(.acted) { view = view.applying(AccessibleActions(node: node)) }
+        if modifiers.contains(.a11yHidden) { view = hidden(view, attributes["a11yhidden"]) }
+        if modifiers.contains(.identified) { view = identified(view, attributes["testid"]?.string) }
+        if modifiers.contains(.navigated) { view = view.applying(AccessibleNavigation(node: node)) }
+        return view
+    }
+
+    private static func hidden(_ view: some View, _ value: JSONValue?) -> any View {
+        view.accessibilityHidden(value?.isTrue == true, isEnabled: value != nil)
+    }
+
+    private static func identified(_ view: some View, _ id: String?) -> any View {
+        view.accessibilityIdentifier(id ?? "", isEnabled: id != nil)
     }
 }
 

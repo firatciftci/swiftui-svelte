@@ -47,10 +47,12 @@ final class Node: Identifiable {
             var attached: ModifierSet = []
             for child in children where child.kind == .element {
                 if let set = ModifierSet.byAttachment[child.name] { attached.formUnion(set) }
-                if !hostsPresentations, Presenting.anchored.contains(child.name) || Presenting.pickers.contains(child.name) {
-                    hostsPresentations = true
+                if Presenting.anchored.contains(child.name) || Presenting.pickers.contains(child.name) {
+                    if !hostsPresentations { hostsPresentations = true }
+                    present(child.name)
                 }
             }
+            if name == "searchable", !children.isEmpty { attached.insert(.suggested) }
             enable(attached)
         }
     }
@@ -65,6 +67,7 @@ final class Node: Identifiable {
     private(set) var isBlank: Bool
     var hostsPresentations: Bool
     var hostsInspector: Bool
+    private(set) var presentationKinds: Array<String> = []
     var isMeasured = false {
         didSet { if isMeasured { enable(.measured) } }
     }
@@ -130,6 +133,7 @@ final class Node: Identifiable {
         set {
             withMutation(keyPath: \.presented) { extended().presented = newValue }
             if !hostsInspector, newValue.contains(where: { $0.name == "inspector" }) { hostsInspector = true }
+            for node in newValue { present(node.name) }
         }
     }
     var focusRequest: FocusRequest {
@@ -205,13 +209,15 @@ final class Node: Identifiable {
     func setOwnAttributes(_ attributes: [String: JSONValue]) {
         guard ownAttributes != attributes else { return }
         ownAttributes = attributes
-        enable(ModifierSet(attributes: attributes))
+        var set = ModifierSet(attributes: attributes)
+        for attribute in attributes.keys { set.formUnion(ModifierSet.scoped(name, attribute)) }
+        enable(set)
     }
 
-    func setOwnAttribute(_ name: String, _ value: JSONValue?) {
-        guard ownAttributes[name] != value else { return }
-        ownAttributes[name] = value
-        if let value { enable(ModifierSet(attribute: name, value: value)) }
+    func setOwnAttribute(_ attribute: String, _ value: JSONValue?) {
+        guard ownAttributes[attribute] != value else { return }
+        ownAttributes[attribute] = value
+        if let value { enable(ModifierSet(attribute: attribute, value: value).union(ModifierSet.scoped(name, attribute))) }
     }
 
     @discardableResult
@@ -240,12 +246,20 @@ final class Node: Identifiable {
 
     func declare(_ names: Array<String>) {
         var declared: ModifierSet = []
-        for name in names { declared.formUnion(ModifierSet.byAttribute[name] ?? []) }
+        for attribute in names {
+            declared.formUnion(ModifierSet.byAttribute[attribute] ?? [])
+            declared.formUnion(ModifierSet.scoped(name, attribute))
+        }
         enable(declared)
     }
 
     private func enable(_ set: ModifierSet) {
         if !modifiers.isSuperset(of: set) { modifiers.formUnion(set) }
+    }
+
+    private func present(_ name: String) {
+        let kind = Presenting.kind(of: name)
+        if !presentationKinds.contains(kind) { presentationKinds.append(kind) }
     }
 
     func attachment(_ name: String) -> Node? {

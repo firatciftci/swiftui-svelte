@@ -10,7 +10,7 @@ struct ModifierSetTests {
         "AccessibleDescription": .accessible, "AccessibleActions": .accessible, "Lifecycle": .lifecycle,
         "GestureHandlers": .gestures, "KeyboardHandlers": .keyboard, "DragAndDrop": .dragDrop, "GridCell": .gridCell,
         "Resizing": .resizing, "Localized": .localized, "Preferences": .preferences, "Availability": .availability,
-        "AnimatedChildren": .animated, "Attachments": .attachments, "RowTraits": .rowTraits, "RowOptions": .rowTraits,
+        "AnimatedChildren": .animated, "attachments": .attachments, "rowTraits": .rowTraits,
         "SafeAreaInsets": .safeArea, "PointerEvents": .pointer, "ScrollVisibility": .scrolling, "SharedNamespace": .shared,
         "MatchedGeometry": .shared, "Sizing": .framing, "LayoutPriority": .framing,
         "Margins": .margins, "BorderBand": .decorations,
@@ -18,7 +18,7 @@ struct ModifierSetTests {
     nonisolated private static let modifiers = [
         "Framing", "Typography", "Appearance", "Compositing", "Decorations", "GlassSurface", "Transforms", "Layers", "Accessible",
         "AccessibleDescription", "AccessibleActions", "Lifecycle", "GestureHandlers", "KeyboardHandlers", "DragAndDrop", "GridCell",
-        "Resizing", "Localized", "Preferences", "Availability", "AnimatedChildren", "Attachments", "RowTraits", "RowOptions",
+        "Resizing", "Localized", "Preferences", "Availability", "AnimatedChildren", "attachments", "rowTraits",
         "SafeAreaInsets", "PointerEvents", "ScrollVisibility", "SharedNamespace", "MatchedGeometry", "Sizing", "LayoutPriority",
         "Margins", "BorderBand",
     ]
@@ -30,7 +30,10 @@ struct ModifierSetTests {
     }
 
     private static func body(of name: String, in source: String) -> String? {
-        guard let start = source.range(of: "struct \(name): ViewModifier {") else { return nil }
+        guard
+            let start = ["struct \(name): ViewModifier {", "enum \(name) {", "func \(name)("].lazy.compactMap({ source.range(of: $0) })
+                .first
+        else { return nil }
         var depth = 0
         for index in source[start.lowerBound...].indices {
             switch source[index] {
@@ -104,9 +107,9 @@ struct ModifierSetTests {
     @Test func enablesGroupsFromAttributesListenersAndAttachments() {
         let node = Node(id: 1, kind: .element, name: "vstack", text: "")
         node.setOwnAttributes(["padding": .null, "listens": .array([.string("tap"), .string("scroll")])])
-        #expect(node.modifiers == [.framing, .gestures])
+        #expect(node.modifiers == [.framing, .gestures, .scrollObserved])
         node.children = [Node(id: 2, kind: .element, name: "overlay", text: ""), Node(id: 3, kind: .element, name: "maskview", text: "")]
-        #expect(node.modifiers == [.framing, .gestures, .layers, .decorations])
+        #expect(node.modifiers == [.framing, .gestures, .scrollObserved, .layers, .decorations])
         node.isMeasured = true
         #expect(node.modifiers.contains(.measured))
     }

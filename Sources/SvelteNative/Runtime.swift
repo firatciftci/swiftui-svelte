@@ -150,16 +150,6 @@ public final class SvelteRuntime {
         guard !isStarted else { return }
         isStarted = true
         frames.onFrame = { [weak self] gap in self?.frame(gap: gap) ?? false }
-        let monitor = NWPathMonitor()
-        monitor.pathUpdateHandler = { [weak self] path in
-            let isOnline = path.status == .satisfied
-            Task { @MainActor in self?.updateEnvironment(["onLine": .bool(isOnline)]) }
-        }
-        monitor.start(queue: .main)
-        pathMonitor = monitor
-        hardwareKeys = HardwareKeys { [weak self] code, isPressed, modifiers in
-            self?.receiveKey(code, isPressed: isPressed, modifiers: modifiers)
-        }
         #if canImport(UIKit) && !os(watchOS)
             memoryObserver = NotificationCenter.default.addObserver(
                 forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
@@ -550,7 +540,22 @@ extension SvelteRuntime {
         return url
     }
 
+    private func observeDevice() {
+        guard pathMonitor == nil else { return }
+        let monitor = NWPathMonitor()
+        monitor.pathUpdateHandler = { [weak self] path in
+            let isOnline = path.status == .satisfied
+            Task { @MainActor in self?.updateEnvironment(["onLine": .bool(isOnline)]) }
+        }
+        monitor.start(queue: .main)
+        pathMonitor = monitor
+        hardwareKeys = HardwareKeys { [weak self] code, isPressed, modifiers in
+            self?.receiveKey(code, isPressed: isPressed, modifiers: modifiers)
+        }
+    }
+
     private func load(_ downloaded: Result<BundleLoader.Bundle, BundleLoader.Failure>?, from loaded: URL) {
+        observeDevice()
         generation += 1
         cancelNativeCalls()
         isLoaded = false

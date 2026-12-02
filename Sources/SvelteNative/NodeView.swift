@@ -19,6 +19,15 @@ struct Children: View {
 
     var body: some View {
         let flow = FlexItem.axis(of: node)
+        ForEach(node.renderedChildren) { NodeView(node: $0, flow: flow) }
+    }
+}
+
+struct CSSChildren: View {
+    let node: Node
+
+    var body: some View {
+        let flow = FlexItem.axis(of: node)
         ForEach(node.renderedChildren) { child in
             let placement = CSSPlacement.of(child, in: node)
             NodeView(node: child, placement: placement, flow: flow)
@@ -39,7 +48,7 @@ enum NodeShape {
         case .text:
             Text(Whitespace.normal.collapsed(node.text))
         case .fragment:
-            VStack(spacing: 0) { Children(node: node) }.modifier(Presentations(node: node))
+            VStack(spacing: 0) { Children(node: node) }.background { Presentations(node: node) }
         case .element:
             traits(of: node, modified(element(of: node, placement: placement), node, placement, flow))
         }
@@ -86,7 +95,7 @@ enum NodeShape {
     private static func behaved(_ shaped: any View, _ node: Node, _ modifiers: ModifierSet) -> any View {
         let attributes = node.attributes
         var view = shaped
-        if modifiers.contains(.accessible) { view = view.applying(Accessible(node: node)) }
+        if modifiers.contains(.accessible) { view = Accessible.applied(to: view, node, modifiers) }
         if modifiers.contains(.accessibilityFocused) { view = view.applying(AccessibilityFocus(node: node)) }
         if modifiers.contains(.lifecycle) { view = view.applying(Lifecycle(node: node)) }
         if modifiers.contains(.gestures) { view = view.applying(GestureHandlers(node: node)) }
@@ -107,9 +116,10 @@ enum NodeShape {
 
     private static func hosted(_ behaved: any View, _ node: Node, _ modifiers: ModifierSet) -> any View {
         var view = behaved
-        if node.hostsPresentations { view = view.applying(Presentations(node: node)) }
+        if node.hostsPresentations { view = view.background { Presentations(node: node) } }
+        if node.hostsInspector { view = view.applying(InspectorColumn(node: node)) }
         if modifiers.contains(.animated) { view = view.applying(AnimatedChildren(node: node)) }
-        if modifiers.contains(.attachments) { view = view.applying(Attachments(node: node)) }
+        if modifiers.contains(.attachments) { view = attachments(view, node, modifiers) }
         if Presenting.hosts.contains(node.name) || node.name == "list" {
             view = view.applying(EditModeScope(isShared: node.name == "list"))
         }
@@ -124,6 +134,18 @@ enum NodeShape {
         return view
     }
 
+    private static func attachments(_ content: any View, _ node: Node, _ modifiers: ModifierSet) -> any View {
+        var view = content
+        if let searchable = node.attachment("searchable") { view = view.applying(Searching(node: searchable)) }
+        if let menu = node.attachment("contextmenu") { view = view.applying(ContextMenu(node: menu)) }
+        if let accessory = node.attachment("sceneaccessory") { view = view.applying(SceneAccessory(node: accessory)) }
+        if let standIn = node.attachment("a11yrepresentation") { view = view.applying(AccessibilityStandIn(node: standIn)) }
+        if node.hasToolbarItems { view = view.applying(Toolbars(node: node)) }
+        if let role = Bars.role(node.attributes["toolbarrole"]) { view = view.toolbarRole(role) }
+        if modifiers.contains(.tipped) { view = view.applying(PopoverTip(node: node)) }
+        return view
+    }
+
     private static func traits(of node: Node, _ content: any View) -> any View {
         var view = content
         let isSpacer = node.name == "spacer"
@@ -134,7 +156,33 @@ enum NodeShape {
         if node.modifiers.contains(.aligned) {
             view = view.applying(AlignmentGuides(node.attributes["alignmentguide"]) ?? AlignmentGuides(guides: []))
         }
-        if node.modifiers.contains(.rowTraits) { view = view.applying(RowTraits(node: node)) }
+        if node.modifiers.contains(.rowTraits) { view = rowTraits(view, node) }
+        return view
+    }
+
+    private static func rowTraits(_ content: any View, _ node: Node) -> any View {
+        let attributes = node.attributes
+        let modifiers = node.modifiers
+        var view = content
+        if modifiers.contains(.transitioned) { view = view.transition(MotionTransition.transition(for: attributes) ?? .opacity) }
+        if modifiers.contains(.zIndexed) { view = view.zIndex(attributes["zindex"]?.number ?? 0) }
+        for edge in [HorizontalEdge.leading, .trailing] {
+            if let actions = SwipeActions.actions(of: node, edge: edge) { view = view.applying(SwipeActions(actions: actions, edge: edge)) }
+        }
+        if let tag = attributes["tag"] { view = view.tag(tag).applying(VisibleRowTracking(id: node.id)) }
+        if modifiers.contains(.rowInsets) { view = view.listRowInsets(Geometry.insets(attributes["rowinsets"])) }
+        if modifiers.contains(.rowSeparated) {
+            view = view.listRowSeparator(Bars.visibility(attributes["rowseparator"]) ?? .automatic)
+                .listRowSeparatorTint(Palette.color(attributes["rowseparatortint"]?.string))
+        }
+        if modifiers.contains(.rowBackground) {
+            view = view.listRowBackground(Palette.style(attributes["rowbackground"]).map { Rectangle().fill($0) })
+        }
+        if modifiers.contains(.editLocked) {
+            view = view.deleteDisabled(attributes["deletedisabled"]?.isTrue ?? false)
+                .moveDisabled(attributes["movedisabled"]?.isTrue ?? false)
+                .selectionDisabled(attributes["selectiondisabled"]?.isTrue ?? false)
+        }
         return view
     }
 
@@ -231,32 +279,28 @@ private struct MultipleElement: View {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
 
-    var body: some View {
-        if node.name == "sectionview" {
-            sectioned
-                .ifLet(node.attachment("sectionactions")) { section, actions in
-                    section.sectionActions { ForEach(actions.renderedChildren) { ActionButton(node: $0) } }
-                }
-                .modifier(SectionIndexLabel(label: node.attributes["indexlabel"]?.string))
-        } else {
-            Group { Children(node: node) }
-        }
+    var body: AnyView {
+        guard node.name == "sectionview" else { return AnyView(Group { Children(node: node) }) }
+        return AnyView(sectioned)
     }
 
-    @ViewBuilder private var sectioned: some View {
+    private var sectioned: any View {
         if node.attributes["expanded"] != nil || node.listens(to: "expandedchange") {
-            Section(
-                isExpanded: Binding {
-                    node.attributes["expanded"]?.isTrue ?? true
-                } set: { value in
-                    runtime.edit(node, "expanded", to: .bool(value), event: "expandedchange")
-                }
-            ) {
-                Rows(node: node)
-            } header: {
-                header
-            }
-        } else {
+            return decorated(
+                Section(
+                    isExpanded: Binding {
+                        node.attributes["expanded"]?.isTrue ?? true
+                    } set: { value in
+                        runtime.edit(node, "expanded", to: .bool(value), event: "expandedchange")
+                    }
+                ) {
+                    Rows(node: node)
+                } header: {
+                    header
+                })
+        }
+        guard node.modifiers.contains(.sectionDecorated) else { return Section { Rows(node: node) } }
+        return decorated(
             Section {
                 Rows(node: node)
             } header: {
@@ -267,8 +311,20 @@ private struct MultipleElement: View {
                 } else if let footer = node.attributes["footer"]?.string {
                     Text(footer)
                 }
-            }
+            })
+    }
+
+    private func decorated(_ section: some View) -> any View {
+        var view: any View = section
+        if let actions = node.attachment("sectionactions") {
+            view = view.sectionActions { ForEach(actions.renderedChildren) { ActionButton(node: $0) } }
         }
+        #if os(iOS) || os(visionOS)
+            if let label = node.attributes["indexlabel"]?.string, #available(iOS 26, visionOS 26, *) {
+                view = view.sectionIndexLabel(Text(label))
+            }
+        #endif
+        return view
     }
 
     @ViewBuilder private var header: some View {
@@ -294,7 +350,9 @@ private struct ScrollElement: View {
         }
         .modifier(ScrollIDBinding(node: node, anchor: axes == .horizontal ? .leading : .top))
         .modifier(Scrollable(node: node))
-        .modifier(ScrollOptions(node: node))
+        .gated(node.modifiers.contains(.scrollStyled) || node.modifiers.contains(.scrollObserved)) {
+            $0.modifier(ScrollOptions(node: node))
+        }
     }
 
     private static func axes(_ name: String?) -> Axis.Set {
@@ -366,32 +424,24 @@ private struct AnimatedChildren: ViewModifier {
     }
 }
 
-private struct RowTraits: ViewModifier {
-    let node: Node
-
-    func body(content: Content) -> some View {
-        let attributes = node.attributes
-        content
-            .transition(MotionTransition.transition(for: attributes) ?? .opacity)
-            .zIndex(attributes["zindex"]?.number ?? 0)
-            .modifier(SwipeActions(node: node))
-            .modifier(RowOptions(node: node))
-    }
-}
-
 private struct Typography: ViewModifier {
     let node: Node
     @Environment(\.textBase) private var textBase
 
     func body(content: Content) -> some View {
+        AnyView(styled(content))
+    }
+
+    private func styled(_ content: Content) -> any View {
         let attributes = node.attributes
         let modifiers = node.modifiers
         let merged = textBase.merged(attributes)
-        let textCase = attributes["textcase"]?.string
-        content
-            .overriding(\.font, with: Styles.font(attributes, inheriting: textBase))
-            .transformEnvironment(\.textBase) { $0 = merged }
-            .transformEnvironment(\.textCase) { value in
+        var view: any View = content
+        if modifiers.contains(.fonted) { view = view.overriding(\.font, with: Styles.font(attributes, inheriting: textBase)) }
+        view = view.transformEnvironment(\.textBase) { $0 = merged }
+        if modifiers.contains(.cased) {
+            let textCase = attributes["textcase"]?.string
+            view = view.transformEnvironment(\.textCase) { value in
                 switch textCase {
                 case "uppercase": value = .uppercase
                 case "lowercase": value = .lowercase
@@ -399,13 +449,19 @@ private struct Typography: ViewModifier {
                 default: break
                 }
             }
-            .gated(modifiers.contains(.italicized)) { $0.italic(merged.isItalic) }
-            .gated(modifiers.contains(.designed)) { $0.fontDesign(merged.design) }
-            .gated(modifiers.contains(.weighted)) { $0.fontWeight(merged.weight) }
-            .gated(modifiers.contains(.colored)) { $0.foregroundStyle(Palette.style(merged.color) ?? AnyShapeStyle(.foreground)) }
-            .gated(modifiers.contains(.tinted)) { $0.tint(merged.tint) }
-            .overriding(\.controlSize, with: Inputs.controlSize(attributes["controlsize"]?.string))
-            .overriding(\.imageScale, with: Styles.imageScale(attributes["imagescale"]?.string))
+        }
+        if modifiers.contains(.italicized) { view = view.italic(merged.isItalic) }
+        if modifiers.contains(.designed) { view = view.fontDesign(merged.design) }
+        if modifiers.contains(.weighted) { view = view.fontWeight(merged.weight) }
+        if modifiers.contains(.colored) { view = view.foregroundStyle(Palette.style(merged.color) ?? AnyShapeStyle(.foreground)) }
+        if modifiers.contains(.tinted) { view = view.tint(merged.tint) }
+        if modifiers.contains(.controlSized) {
+            view = view.overriding(\.controlSize, with: Inputs.controlSize(attributes["controlsize"]?.string))
+        }
+        if modifiers.contains(.imageScaled) {
+            view = view.overriding(\.imageScale, with: Styles.imageScale(attributes["imagescale"]?.string))
+        }
+        return view
     }
 }
 
@@ -461,21 +517,6 @@ private struct Localized: ViewModifier {
                 isEnabled: lang != nil
             )
             .overriding(\.layoutDirection, with: Styles.layoutDirection(attributes["dir"]?.string))
-    }
-}
-
-private struct Attachments: ViewModifier {
-    let node: Node
-
-    func body(content: Content) -> some View {
-        content
-            .ifLet(node.attachment("searchable")) { $0.modifier(Searching(node: $1)) }
-            .ifLet(node.attachment("contextmenu")) { $0.modifier(ContextMenu(node: $1)) }
-            .ifLet(node.attachment("sceneaccessory")) { $0.modifier(SceneAccessory(node: $1)) }
-            .ifLet(node.attachment("a11yrepresentation")) { $0.modifier(AccessibilityStandIn(node: $1)) }
-            .gated(node.hasToolbarItems) { $0.modifier(Toolbars(node: node)) }
-            .ifLet(Bars.role(node.attributes["toolbarrole"])) { $0.toolbarRole($1) }
-            .modifier(PopoverTip(node: node))
     }
 }
 

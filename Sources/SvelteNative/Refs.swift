@@ -45,10 +45,7 @@ struct Focusable: ViewModifier {
     @FocusState private var unscoped: JSONValue?
 
     func body(content: Content) -> some View {
-        let id = node.attributes["focusid"]
-        content
-            .focused($isFocused)
-            .focused(id == nil ? $unscoped : scope ?? $unscoped, equals: id ?? .null)
+        AnyView(scoped(content.focused($isFocused)))
             .onChange(of: node.focusRequest) { _, request in
                 isFocused = request.isFocused
             }
@@ -60,7 +57,18 @@ struct Focusable: ViewModifier {
                 node.isFocused = focused
                 runtime.dispatch(node.id, focused ? "focus" : "blur")
             }
-            .modifier(KeyboardDone(label: isFocused ? node.attributes["donelabel"]?.string : nil) { isFocused = false })
+    }
+
+    private func scoped(_ content: some View) -> any View {
+        var view: any View = content
+        if node.modifiers.contains(.focusIdentified) {
+            let id = node.attributes["focusid"]
+            view = view.focused(id == nil ? $unscoped : scope ?? $unscoped, equals: id ?? .null)
+        }
+        if node.modifiers.contains(.doneLabeled) {
+            view = view.applying(KeyboardDone(label: isFocused ? node.attributes["donelabel"]?.string : nil) { isFocused = false })
+        }
+        return view
     }
 }
 

@@ -154,39 +154,33 @@ struct Screen: View {
     @Environment(\.stackBackground) private var stackBackground
 
     var body: some View {
-        let attributes = node.attributes
-        Group {
-            Children(node: node)
-        }
-        .navigationTitle(attributes["title"]?.string ?? "")
-        .modifier(Subtitle(text: attributes["subtitle"]?.string))
-        .navigationBarBackButtonHidden(attributes["backbuttonhidden"]?.isTrue ?? false)
-        .modifier(ZoomDestination(node: node))
-        .modifier(ContainerBackground(value: attributes["containerbackground"] ?? stackBackground))
-        #if os(iOS)
-            .navigationBarTitleDisplayMode(Bars.titleDisplayMode(attributes["titledisplaymode"]?.string) ?? .automatic)
-            .ifLet(Bars.visibility(attributes["navbarvisibility"])) { $0.toolbar($1, for: .navigationBar) }
-            .ifLet(Bars.visibility(attributes["tabbarvisibility"])) { $0.toolbar($1, for: .tabBar) }
-            .ifLet(Palette.style(attributes["navbarbackground"])) {
-                $0.toolbarBackground($1, for: .navigationBar).toolbarBackgroundVisibility(.visible, for: .navigationBar)
-            }
-        #endif
+        AnyView(screen)
     }
-}
 
-private struct Subtitle: ViewModifier {
-    let text: String?
-
-    func body(content: Content) -> some View {
-        #if os(visionOS)
-            content
-        #else
-            if let text, #available(iOS 26, macOS 26, *) {
-                content.navigationSubtitle(text)
-            } else {
-                content
+    private var screen: any View {
+        let attributes = node.attributes
+        var view: any View = Group { Children(node: node) }.navigationTitle(attributes["title"]?.string ?? "")
+        #if !os(visionOS)
+            if let subtitle = attributes["subtitle"]?.string, #available(iOS 26, macOS 26, *) { view = view.navigationSubtitle(subtitle) }
+        #endif
+        if node.modifiers.contains(.screenStyled) {
+            view = view.navigationBarBackButtonHidden(attributes["backbuttonhidden"]?.isTrue ?? false)
+            #if os(iOS)
+                view = view.navigationBarTitleDisplayMode(Bars.titleDisplayMode(attributes["titledisplaymode"]?.string) ?? .automatic)
+            #endif
+        }
+        if attributes["navigationtransition"] != nil { view = view.applying(ZoomDestination(node: node)) }
+        #if os(iOS)
+            if let background = Palette.style(attributes["containerbackground"] ?? stackBackground) {
+                view = view.containerBackground(background, for: .navigation)
+            }
+            if let visibility = Bars.visibility(attributes["navbarvisibility"]) { view = view.toolbar(visibility, for: .navigationBar) }
+            if let visibility = Bars.visibility(attributes["tabbarvisibility"]) { view = view.toolbar(visibility, for: .tabBar) }
+            if let background = Palette.style(attributes["navbarbackground"]) {
+                view = view.toolbarBackground(background, for: .navigationBar).toolbarBackgroundVisibility(.visible, for: .navigationBar)
             }
         #endif
+        return view
     }
 }
 
@@ -202,7 +196,7 @@ struct Tabs: View {
         } set: { value in
             runtime.edit(node, "selection", to: value, event: "selectionchange")
         }
-        styled(entries, tabs, selection)
+        AnyView(styled(entries, tabs, selection))
             .onChange(of: tabs.map(\.id)) { old, new in
                 if let moved = Self.position(of: node.attributes["selection"], from: old, to: new, in: tabs) {
                     runtime.edit(node, "selection", to: .number(Double(moved)), event: "selectionchange")
@@ -217,59 +211,81 @@ struct Tabs: View {
         return moved
     }
 
-    @ViewBuilder private func styled(_ entries: Array<Node>, _ tabs: Array<Node>, _ selection: Binding<JSONValue>) -> some View {
+    private func styled(_ entries: Array<Node>, _ tabs: Array<Node>, _ selection: Binding<JSONValue>) -> any View {
         switch node.attributes["variant"]?.string {
         case "page":
-            TabView(selection: selection) {
+            let pages = TabView(selection: selection) {
                 ForEach(tabs) { NodeView(node: $0).tag(Self.value(of: $0, in: tabs)) }
             }
-            #if !os(macOS)
-                .tabViewStyle(.page(indexDisplayMode: Self.indexDisplayMode(node.attributes["indexdisplay"])))
+            #if os(macOS)
+                return pages
+            #else
+                return pages.tabViewStyle(.page(indexDisplayMode: Self.indexDisplayMode(node.attributes["indexdisplay"])))
             #endif
         case "sidebarAdaptable":
-            tabView(entries, tabs, selection).tabViewStyle(.sidebarAdaptable)
-                .modifier(DefaultTabPlacement(value: node.attributes["defaultplacement"]))
-        case "tabBarOnly": tabView(entries, tabs, selection).tabViewStyle(.tabBarOnly)
-        default: tabView(entries, tabs, selection)
+            let view = tabView(entries, tabs, selection).tabViewStyle(.sidebarAdaptable)
+            guard let placement = Self.placement(node.attributes["defaultplacement"]) else { return view }
+            return Self.placed(view, placement)
+        case "tabBarOnly": return tabView(entries, tabs, selection).tabViewStyle(.tabBarOnly)
+        default: return tabView(entries, tabs, selection)
         }
     }
 
-    private func customizing(tabs content: some View) -> some View {
-        let key = Self.customizationKey(node.attributes["customizationid"])
-        return content.modifier(TabCustomizing(key: key)).id(key)
+    private static func placed(_ view: some View, _ placement: AdaptableTabBarPlacement) -> any View {
+        #if os(iOS)
+            if #available(iOS 27, *) { return view.defaultAdaptableTabBarPlacement(placement).defaultTabBarPlacement(placement) }
+            return view.defaultAdaptableTabBarPlacement(placement)
+        #else
+            if #available(macOS 27, visionOS 27, *) { return view.defaultTabBarPlacement(placement) }
+            return view
+        #endif
     }
 
     private func tabView(_ entries: Array<Node>, _ tabs: Array<Node>, _ selection: Binding<JSONValue>) -> some View {
-        customizing(
-            tabs: TabView(selection: selection) {
-                if entries.contains(where: { $0.name == "tabsection" }) {
-                    ForEach(entries) { entry in
-                        if entry.name == "tabsection" {
-                            TabSection(entry.attributes["title"]?.string ?? "") {
-                                ForEach(entry.renderedChildren.filter { $0.name == "tab" }) { tab in
-                                    TabEntry(node: tab, value: Self.value(of: tab, in: tabs))
-                                }
-                            }
-                            .sectionActions {
-                                ForEach(entry.attachment("sectionactions")?.renderedChildren ?? []) { ActionButton(node: $0) }
-                            }
-                            .customizationID("section-\(entry.attributes["title"]?.string ?? "")")
-                            #if !os(macOS)
-                                .customizationBehavior(Self.behavior(entry.attributes["customization"]), for: .sidebar, .tabBar)
-                            #endif
-                        } else {
-                            TabEntry(node: entry, value: Self.value(of: entry, in: tabs))
+        let tabView = TabView(selection: selection) {
+            ForEach(entries) { entry in
+                if entry.name == "tabsection" {
+                    TabSection(entry.attributes["title"]?.string ?? "") {
+                        ForEach(entry.renderedChildren.filter { $0.name == "tab" }) { tab in
+                            TabEntry(node: tab, value: Self.value(of: tab, in: tabs))
                         }
                     }
+                    .sectionActions {
+                        ForEach(entry.attachment("sectionactions")?.renderedChildren ?? []) { ActionButton(node: $0) }
+                    }
+                    .customizationID("section-\(entry.attributes["title"]?.string ?? "")")
+                    #if !os(macOS)
+                        .customizationBehavior(Self.behavior(entry.attributes["customization"]), for: .sidebar, .tabBar)
+                    #endif
                 } else {
-                    ForEach(tabs) { TabEntry(node: $0, value: Self.value(of: $0, in: tabs)) }
+                    TabEntry(node: entry, value: Self.value(of: entry, in: tabs))
                 }
             }
-        )
-        .modifier(TabBarMinimizing(name: node.attributes["minimize"]?.string))
-        .modifier(BottomAccessory(node: node.attachment("bottomaccessory")))
-        .modifier(SidebarBottomBar(node: node.attachment("sidebarbottombar")))
+        }
+        var view: any View = tabView
+        if let key = Self.customizationKey(node.attributes["customizationid"]) { view = view.applying(TabCustomizing(key: key)).id(key) }
+        #if os(iOS)
+            if #available(iOS 26, *), let behavior = Self.minimizeBehavior(node.attributes["minimize"]?.string) {
+                view = view.tabBarMinimizeBehavior(behavior)
+            }
+        #endif
+        return AnyView(view)
+            .modifier(BottomAccessory(node: node.attachment("bottomaccessory")))
+            .modifier(SidebarBottomBar(node: node.attachment("sidebarbottombar")))
     }
+
+    #if os(iOS)
+        @available(iOS 26, *)
+        static func minimizeBehavior(_ name: String?) -> TabBarMinimizeBehavior? {
+            switch name {
+            case "onScrollDown": .onScrollDown
+            case "onScrollUp": .onScrollUp
+            case "never": .never
+            case "automatic": .automatic
+            default: nil
+            }
+        }
+    #endif
 
     static func customizationKey(_ value: JSONValue?) -> String? {
         guard let id = value?.string, !id.isEmpty else { return nil }
@@ -370,15 +386,13 @@ private struct TabEntry: @MainActor TabContent {
 
 private struct TabCustomizing: ViewModifier {
     @AppStorage private var customization: TabViewCustomization
-    private let isStored: Bool
 
-    init(key: String?) {
-        _customization = AppStorage(wrappedValue: TabViewCustomization(), key ?? "SvelteNative.tabs")
-        isStored = key != nil
+    init(key: String) {
+        _customization = AppStorage(wrappedValue: TabViewCustomization(), key)
     }
 
     func body(content: Content) -> some View {
-        content.tabViewCustomization(isStored ? $customization : nil)
+        content.tabViewCustomization($customization)
     }
 }
 
@@ -437,35 +451,6 @@ private struct SidebarBottomBar: ViewModifier {
             if let node { Children(node: node) }
         }
     }
-}
-
-private struct TabBarMinimizing: ViewModifier {
-    let name: String?
-
-    func body(content: Content) -> some View {
-        #if os(iOS)
-            if #available(iOS 26, *), let behavior = Self.behavior(name) {
-                content.tabBarMinimizeBehavior(behavior)
-            } else {
-                content
-            }
-        #else
-            content
-        #endif
-    }
-
-    #if os(iOS)
-        @available(iOS 26, *)
-        static func behavior(_ name: String?) -> TabBarMinimizeBehavior? {
-            switch name {
-            case "onScrollDown": .onScrollDown
-            case "onScrollUp": .onScrollUp
-            case "never": .never
-            case "automatic": .automatic
-            default: nil
-            }
-        }
-    #endif
 }
 
 struct SplitView: View {
@@ -593,30 +578,6 @@ struct ColumnWidth: ViewModifier {
                 }
             #endif
         default:
-            content
-        }
-    }
-}
-
-private struct DefaultTabPlacement: ViewModifier {
-    let value: JSONValue?
-
-    func body(content: Content) -> some View {
-        if let placement = Tabs.placement(value) {
-            #if os(iOS)
-                if #available(iOS 27, *) {
-                    content.defaultAdaptableTabBarPlacement(placement).defaultTabBarPlacement(placement)
-                } else {
-                    content.defaultAdaptableTabBarPlacement(placement)
-                }
-            #else
-                if #available(macOS 27, visionOS 27, *) {
-                    content.defaultTabBarPlacement(placement)
-                } else {
-                    content
-                }
-            #endif
-        } else {
             content
         }
     }

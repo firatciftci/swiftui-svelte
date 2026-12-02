@@ -27,9 +27,9 @@ struct AccessibilityTests {
             ])
         #expect(Accessibility.rotorEntries("Errors", in: root) == [RotorEntry(id: 5, label: "Disk full")])
         #expect(Accessibility.rotorEntries("Missing", in: root).isEmpty)
-        #expect(ModifierSet.byAttribute["a11yrotor"] == .accessible)
-        #expect(ModifierSet.byAttribute["a11yrotors"] == .accessible)
-        #expect(ModifierSet.byAttribute["a11ylinkedgroup"] == .accessible)
+        #expect(ModifierSet.byAttribute["a11yrotor"] == [.accessible, .navigated])
+        #expect(ModifierSet.byAttribute["a11yrotors"] == [.accessible, .navigated])
+        #expect(ModifierSet.byAttribute["a11ylinkedgroup"] == [.accessible, .navigated])
         #expect(ModifierSet.byAttachment["a11yrepresentation"] == .attachments)
     }
 
