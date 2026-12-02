@@ -56,17 +56,18 @@
     testid="summary"
     a11yfocused={isSummaryFocused}
     ona11yfocusedchange={(focused) => (isSummaryFocused = focused)}
-    >3 items, $12.50 in total</p
   >
+    3 items, $12.50 in total
+  </p>
   <p color="secondary">
     {playing ? "Playing" : "Paused"}{shared ? ", shared" : ""}
   </p>
   <vstack spacing={4} a11yrotors={["Warnings"]}>
     <p a11yrotor="Warnings" color="orange">Battery is low</p>
     <p>Backup finished</p>
-    <p a11yrotor="Warnings" a11ylabel="Storage almost full" color="orange"
-      >Storage: 95%</p
-    >
+    <p a11yrotor="Warnings" a11ylabel="Storage almost full" color="orange">
+      Storage: 95%
+    </p>
   </vstack>
   <hstack spacing={24}>
     <p a11ylinkedgroup="total" weight="semibold">Total</p>

@@ -58,11 +58,9 @@
 </script>
 
 <p>{tween.current === 100 ? "tween settled" : "tween moving"}</p>
-<p
-  >{Math.abs(spring.current - 100) < 0.01
-    ? "spring settled"
-    : "spring moving"}</p
->
+<p>
+  {Math.abs(spring.current - 100) < 0.01 ? "spring settled" : "spring moving"}
+</p>
 <p>store {get(count)} {$doubled}</p>
 <p>global {globalEvents}</p>
 <button {@attach clicks}>clicks {nodeClicks}</button>

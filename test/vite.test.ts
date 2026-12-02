@@ -1688,10 +1688,7 @@ describe("tailwind font families", () => {
 }
 `,
   );
-  writeFileSync(
-    path.join(dir, "Fonts.svelte"),
-    '<p class="font-brand"></p>\n',
-  );
+  writeFileSync(path.join(dir, "Fonts.svelte"), '<p class="font-brand"></p>\n');
 
   it("maps a theme font by its first family name", async () => {
     const { table, warnings } = await buildClassTable({

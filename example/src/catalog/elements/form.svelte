@@ -15,8 +15,21 @@
     resets += 1;
   }}
 >
-  <input name="name" placeholder="Name" required value={name} oninput={(value: string) => (name = value)} />
-  <label><input name="notify" type="checkbox" checked={notify} onchange={(next: boolean) => (notify = next)} />Notify me</label>
+  <input
+    name="name"
+    placeholder="Name"
+    required
+    value={name}
+    oninput={(value: string) => (name = value)}
+  />
+  <label
+    ><input
+      name="notify"
+      type="checkbox"
+      checked={notify}
+      onchange={(next: boolean) => (notify = next)}
+    />Notify me</label
+  >
   <button type="submit">Submit</button>
   <button type="reset">Reset</button>
   <p>Submitted: {submitted}</p>

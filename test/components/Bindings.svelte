@@ -54,8 +54,7 @@
   testid="short"
   bind:value={() => short, (next) => (short = next.slice(0, 3))}
 />
-<input type="password" testid="password" bind:value={password}
-/>
+<input type="password" testid="password" bind:value={password} />
 <textarea testid="notes" bind:value={notes} bind:selection={notesSelection}
 ></textarea>
 <button
@@ -75,12 +74,19 @@
   Color
   <input type="color" testid="color" bind:value={color} />
 </label>
-<label><input type="checkbox" testid="on" bind:checked={isOn} onchange={() => changes++}/>Wi-Fi</label>
+<label
+  ><input
+    type="checkbox"
+    testid="on"
+    bind:checked={isOn}
+    onchange={() => changes++}
+  />Wi-Fi</label
+>
 <select testid="flavor" bind:value={flavor}>
   <option value="vanilla">Vanilla</option>
   <option value="mint">Mint</option>
 </select>
-<input type="range" testid="volume" bind:value={volume}/>
+<input type="range" testid="volume" bind:value={volume} />
 <label>
   Count
   <input type="number" testid="count" bind:value={count} min={0} max={3} />
@@ -126,8 +132,7 @@
 <alert bind:presented={isAlertPresented} title="Saved"
   ><button>OK</button></alert
 >
-<fullscreencover bind:presented={isCoverPresented}
-  ><p>Cover</p></fullscreencover
+<fullscreencover bind:presented={isCoverPresented}><p>Cover</p></fullscreencover
 >
 <popover
   bind:presented={isPopoverPresented}
@@ -160,8 +165,8 @@
 </vstack>
 <button testid="read-total" onclick={() => (isTotalFocused = true)}>Read</button
 >
-<p testid="state"
-  >{JSON.stringify({
+<p testid="state">
+  {JSON.stringify({
     isTotalFocused,
     notesSelection,
     name,
@@ -199,5 +204,5 @@
     isNameFocused,
     echoed,
     picked,
-  })}</p
->
+  })}
+</p>

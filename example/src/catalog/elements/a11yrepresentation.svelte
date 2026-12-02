@@ -15,7 +15,8 @@
       </button>
     {/each}
     <a11yrepresentation>
-      <input type="range"
+      <input
+        type="range"
         a11ylabel="Rating"
         value={rating}
         min={0}

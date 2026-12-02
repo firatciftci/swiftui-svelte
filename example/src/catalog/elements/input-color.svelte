@@ -3,6 +3,10 @@
 </script>
 
 <form>
-  <input type="color" value={tint} oninput={(value: `#${string}`) => (tint = value)} />
+  <input
+    type="color"
+    value={tint}
+    oninput={(value: `#${string}`) => (tint = value)}
+  />
   <p>Color: {tint}</p>
 </form>

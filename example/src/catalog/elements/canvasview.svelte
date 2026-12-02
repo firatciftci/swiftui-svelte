@@ -21,7 +21,7 @@
       <circle cx={dot.x} cy={dot.y} r={dot.size} fill={dot.color} />
     {/each}
   </canvasview>
-  <p font="caption" color="secondary"
-    >500 circles, drawn in one pass by a single Canvas.</p
-  >
+  <p font="caption" color="secondary">
+    500 circles, drawn in one pass by a single Canvas.
+  </p>
 </vstack>

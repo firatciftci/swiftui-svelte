@@ -38,7 +38,7 @@
       </sn-table-row>
     {/each}
   </sn-table>
-  <p testid="table-status" font="footnote" color="secondary" padding
-    >Selected: {selected ?? "nothing"}, first: {files[0]?.name}</p
-  >
+  <p testid="table-status" font="footnote" color="secondary" padding>
+    Selected: {selected ?? "nothing"}, first: {files[0]?.name}
+  </p>
 </vstack>

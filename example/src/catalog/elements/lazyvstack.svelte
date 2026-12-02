@@ -13,8 +13,10 @@
             padding={8}
             maxwidth="infinity"
             framealignment="leading"
-            background="bar">{letter}</p
+            background="bar"
           >
+            {letter}
+          </p>
         </header>
         {#each numbers as number (number)}
           <p padding={{ horizontal: 8 }}>{letter}{number}</p>

@@ -48,12 +48,12 @@
     </lazyvstack>
   </scrollview>
   <p color="secondary">{visible} rows on screen</p>
-  <p testid="root-regions"
-    >Screen, {Math.round(env.viewportWidth)}×{Math.round(env.viewportHeight)}: {describe(
+  <p testid="root-regions">
+    Screen, {Math.round(env.viewportWidth)}×{Math.round(env.viewportHeight)}: {describe(
       env.reservedRegions,
-    )}</p
-  >
-  <p testid="stack-regions"
-    >This stack: {regions == null ? "waiting" : describe(regions)}</p
-  >
+    )}
+  </p>
+  <p testid="stack-regions">
+    This stack: {regions == null ? "waiting" : describe(regions)}
+  </p>
 </vstack>

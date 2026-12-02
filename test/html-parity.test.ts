@@ -141,7 +141,14 @@ const extensions: Readonly<Record<Stage2, ReadonlyArray<string>>> = {
   output: [],
   time: ["date", "time", "monospaceddigit"],
   iframe: ["contentbackground"],
-  img: ["asset", "fit", "cache", "downsample", "renderingmode", "interpolation"],
+  img: [
+    "asset",
+    "fit",
+    "cache",
+    "downsample",
+    "renderingmode",
+    "interpolation",
+  ],
   a: [...markupText, ...svgPresentation],
   p: textBlock,
   h1: textBlock,
@@ -191,7 +198,8 @@ describe("the stage 2 HTML controls and the HTML spec", () => {
       [...ownAttributes(element)]
         .filter(
           (name) =>
-            !html[element].includes(name) && !extensions[element].includes(name),
+            !html[element].includes(name) &&
+            !extensions[element].includes(name),
         )
         .map((name) => `${element} ${name}`),
     );

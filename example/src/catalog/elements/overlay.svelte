@@ -7,7 +7,9 @@
       color="white"
       padding={{ horizontal: 6, vertical: 2 }}
       background="red"
-      clipshape="capsule">3</p
+      clipshape="capsule"
     >
+      3
+    </p>
   </overlay>
 </zstack>

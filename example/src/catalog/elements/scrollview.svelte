@@ -53,9 +53,9 @@
   <hstack spacing={12}>
     <button variant="bordered" onclick={() => (topRow = 15)}>Show row 15</button
     >
-    <p testid="scroll-top" font="caption" color="secondary"
-      >Top row: {topRow ?? "none"}</p
-    >
+    <p testid="scroll-top" font="caption" color="secondary">
+      Top row: {topRow ?? "none"}
+    </p>
   </hstack>
   <scrollview
     {@attach column}
@@ -74,8 +74,10 @@
           radius={8}
           onscrollvisibility={(event) => {
             if (event.visible) lastShown = row;
-          }}>Row {row}</p
+          }}
         >
+          Row {row}
+        </p>
       {/each}
     </vstack>
   </scrollview>

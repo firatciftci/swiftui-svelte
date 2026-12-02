@@ -13,15 +13,19 @@
       background="teal"
       radius={12}
       maxwidth="infinity"
-      maxheight="infinity">Chart</p
+      maxheight="infinity"
     >
+      Chart
+    </p>
   </primary>
   <secondary>
     <p
       background="secondary"
       radius={12}
       maxwidth="infinity"
-      maxheight="infinity">News</p
+      maxheight="infinity"
     >
+      News
+    </p>
   </secondary>
 </ios:arrangement>

@@ -111,11 +111,11 @@
         <rulemark x={pickedDay.date} color="green" opacity={0.5} />
       {/if}
     </chart>
-    <p testid="steps-day" font="caption" color="secondary"
-      >{pickedDay == null
+    <p testid="steps-day" font="caption" color="secondary">
+      {pickedDay == null
         ? "Touch and hold the chart to pick a day."
-        : `${pickedDay.date.toLocaleDateString("en-US", { month: "short", day: "numeric" })}: ${pickedDay.steps.toLocaleString("en-US")} steps`}</p
-    >
+        : `${pickedDay.date.toLocaleDateString("en-US", { month: "short", day: "numeric" })}: ${pickedDay.steps.toLocaleString("en-US")} steps`}
+    </p>
     <p font="headline">Price by weight</p>
     <chart
       testid="price-chart"
@@ -153,10 +153,10 @@
         />
       {/each}
     </chart>
-    <p testid="spending-slice" font="caption" color="secondary"
-      >{picked == null
+    <p testid="spending-slice" font="caption" color="secondary">
+      {picked == null
         ? "Touch and hold a slice to see what it costs."
-        : `${picked.name}: $${picked.amount.toLocaleString("en-US")} a month`}</p
-    >
+        : `${picked.name}: $${picked.amount.toLocaleString("en-US")} a month`}
+    </p>
   </vstack>
 </scrollview>

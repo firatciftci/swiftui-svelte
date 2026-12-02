@@ -225,9 +225,7 @@ describe("features that work", () => {
     try {
       const head =
         "<svelte:head><title>Inbox</title>{@html tags}</svelte:head><p>Hi</p>";
-      expect(rewriteMarkup(head, "src/Inbox.svelte")?.code).toBe(
-        "<p>Hi</p>",
-      );
+      expect(rewriteMarkup(head, "src/Inbox.svelte")?.code).toBe("<p>Hi</p>");
       expect(
         rewriteMarkup(head, "node_modules/svelte-seo/Seo.svelte")?.code,
       ).toBe("<p>Hi</p>");

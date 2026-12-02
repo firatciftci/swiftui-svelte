@@ -24,16 +24,18 @@
     >
       <p>Press the card</p>
     </vstack>
-    <p testid="press-result" font="caption" color="secondary"
-      >Taps: {taps}, widest: {widest}</p
-    >
+    <p testid="press-result" font="caption" color="secondary">
+      Taps: {taps}, widest: {widest}
+    </p>
     <zstack>
       <p
         padding
         background="yellow"
         radius={8}
-        ontap={() => (last = "Under the cover")}>Tap under the cover</p
+        ontap={() => (last = "Under the cover")}
       >
+        Tap under the cover
+      </p>
       <rectangle
         fill="red"
         width={180}
@@ -54,23 +56,28 @@
           event.phase === "exit"
             ? "Left the box"
             : `${event.phase} at ${Math.round(event.location?.x ?? 0)}, ${Math.round(event.location?.y ?? 0)}`)}
-      >{hovered}</p
     >
+      {hovered}
+    </p>
     <hstack spacing={12}>
       <p
         padding
         background="yellow"
         radius={8}
         tapcount={2}
-        ontap={() => (last = "Double tap")}>Double-tap me</p
+        ontap={() => (last = "Double tap")}
       >
+        Double-tap me
+      </p>
       <p
         padding
         background="orange"
         radius={8}
         longpressduration={1000}
-        onlongpress={() => (last = "Long press")}>Hold me</p
+        onlongpress={() => (last = "Long press")}
       >
+        Hold me
+      </p>
     </hstack>
     <zstack
       width={240}
@@ -112,8 +119,10 @@
             visibilitythreshold={0.5}
             onscrollvisibility={(event) => {
               shown = event.visible ? item : shown;
-            }}>{item}</p
+            }}
           >
+            {item}
+          </p>
         {/each}
       </hstack>
     </scrollview>

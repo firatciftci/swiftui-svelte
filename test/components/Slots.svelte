@@ -3,7 +3,10 @@
 </script>
 
 {#snippet heading(text: string)}
-  <hstack><sn-icon name="leaf" /><p>{text}</p></hstack>
+  <hstack
+    ><sn-icon name="leaf" />
+    <p>{text}</p></hstack
+  >
 {/snippet}
 
 <sn-section>

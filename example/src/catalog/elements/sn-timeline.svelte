@@ -16,6 +16,11 @@
   <sn-timeline schedule="everyminute">
     <time date="long" color="secondary" />
   </sn-timeline>
-  <label><input type="checkbox" checked={paused} onchange={(next) => (paused = next)}
-    />Pause the clock</label>
+  <label
+    ><input
+      type="checkbox"
+      checked={paused}
+      onchange={(next) => (paused = next)}
+    />Pause the clock</label
+  >
 </vstack>

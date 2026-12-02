@@ -24,11 +24,13 @@
           type: "distortion",
           arguments: ["time", 6],
           maxSampleOffset: { width: 0, height: 6 },
-        }}>Waving text</p
+        }}
       >
-      <p font="caption" color="secondary"
-        >Distortion shader: a wave that moves over time</p
-      >
+        Waving text
+      </p>
+      <p font="caption" color="secondary">
+        Distortion shader: a wave that moves over time
+      </p>
     </vstack>
     <vstack spacing={8}>
       <img

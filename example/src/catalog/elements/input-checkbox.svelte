@@ -6,14 +6,51 @@
 </script>
 
 <form>
-  <label><input type="checkbox" checked={wifi} onchange={(next: boolean) => (wifi = next)} />Wi-Fi</label>
+  <label
+    ><input
+      type="checkbox"
+      checked={wifi}
+      onchange={(next: boolean) => (wifi = next)}
+    />Wi-Fi</label
+  >
   <label>
     <input type="checkbox" bind:checked={bold} />
     <span>Bold</span>
   </label>
-  <label><input type="radio" name="size" value="s" checked={size === "s"} onchange={() => (size = "s")} />Small</label>
-  <label><input type="radio" name="size" value="m" checked={size === "m"} onchange={() => (size = "m")} />Medium</label>
-  <label><input type="radio" name="size" value="l" checked={size === "l"} onchange={() => (size = "l")} />Large</label>
-  <label><input type="checkbox" required checked={terms} onchange={(next: boolean) => (terms = next)} />Accept the terms</label>
+  <label
+    ><input
+      type="radio"
+      name="size"
+      value="s"
+      checked={size === "s"}
+      onchange={() => (size = "s")}
+    />Small</label
+  >
+  <label
+    ><input
+      type="radio"
+      name="size"
+      value="m"
+      checked={size === "m"}
+      onchange={() => (size = "m")}
+    />Medium</label
+  >
+  <label
+    ><input
+      type="radio"
+      name="size"
+      value="l"
+      checked={size === "l"}
+      onchange={() => (size = "l")}
+    />Large</label
+  >
+  <label
+    ><input
+      type="checkbox"
+      required
+      checked={terms}
+      onchange={(next: boolean) => (terms = next)}
+    />Accept the terms</label
+  >
   <p>Size: {size}</p>
 </form>

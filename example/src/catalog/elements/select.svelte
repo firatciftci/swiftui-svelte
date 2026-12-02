@@ -7,7 +7,10 @@
 <form>
   <label>
     Fruit
-    <select value={fruit} onchange={(value: string | number) => (fruit = String(value))}>
+    <select
+      value={fruit}
+      onchange={(value: string | number) => (fruit = String(value))}
+    >
       <optgroup label="Pomes">
         <option value="apple">Apple</option>
         <option value="pear">Pear</option>
@@ -17,7 +20,11 @@
   </label>
   <label>
     Sizes
-    <select multiple value={sizes} onchange={(value: Array<string | number>) => (sizes = value.map(String))}>
+    <select
+      multiple
+      value={sizes}
+      onchange={(value: Array<string | number>) => (sizes = value.map(String))}
+    >
       <option value="s">Small</option>
       <option value="m">Medium</option>
       <option value="l">Large</option>

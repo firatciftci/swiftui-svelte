@@ -11,9 +11,7 @@
   <svelte:boundary>
     <p>{check(state.label)}</p>
     {#snippet failed(error, reset)}
-      <p testid="failed"
-        >{error instanceof Error ? error.message : "error"}</p
-      >
+      <p testid="failed">{error instanceof Error ? error.message : "error"}</p>
       <button
         testid="retry"
         onclick={() => {

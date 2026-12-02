@@ -7,9 +7,36 @@
 
 <form>
   <img asset="Logo" width={64} height={64} alt="Svelte Native logo" />
-  <img src="logo-mono.png" width={64} height={64} renderingmode="template" color="teal" alt="" />
-  <img src="logo-mono.png" downsample={16} width={64} height={64} alt="Downsampled logo" />
-  <img src={swatch} width={60} height={60} loading="lazy" onload={() => (status = "Loaded")} onerror={() => (errors += 1)} alt="Swatch" />
-  <img src="" width={60} height={60} onerror={(message: string) => (status = message)} alt="Missing" />
+  <img
+    src="logo-mono.png"
+    width={64}
+    height={64}
+    renderingmode="template"
+    color="teal"
+    alt=""
+  />
+  <img
+    src="logo-mono.png"
+    downsample={16}
+    width={64}
+    height={64}
+    alt="Downsampled logo"
+  />
+  <img
+    src={swatch}
+    width={60}
+    height={60}
+    loading="lazy"
+    onload={() => (status = "Loaded")}
+    onerror={() => (errors += 1)}
+    alt="Swatch"
+  />
+  <img
+    src=""
+    width={60}
+    height={60}
+    onerror={(message: string) => (status = message)}
+    alt="Missing"
+  />
   <p>{status}, errors: {errors}</p>
 </form>

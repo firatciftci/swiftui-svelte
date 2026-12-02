@@ -19,14 +19,10 @@
       <sn-screen title="New note">
         <form>
           <sn-section>
-            <input
-              testid="draft-field"
-              placeholder="Note"
-              bind:value={draft}
-            />
-            <p color="secondary"
-              >Swipe the sheet down while the note has text in it.</p
-            >
+            <input testid="draft-field" placeholder="Note" bind:value={draft} />
+            <p color="secondary">
+              Swipe the sheet down while the note has text in it.
+            </p>
           </sn-section>
           <sn-section>
             {#each Array.from({ length: 20 }, (_, index) => index + 1) as line (line)}

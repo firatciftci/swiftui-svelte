@@ -36,10 +36,10 @@
       Rename the list
     </button>
     <p testid="present-status">{status}</p>
-    <p font="footnote" color="secondary"
-      >A dialog opened with present() closes when you tap outside it, unless it
-      isn't dismissible. Its onclose runs after it has faded out.</p
-    >
+    <p font="footnote" color="secondary">
+      A dialog opened with present() closes when you tap outside it, unless it
+      isn't dismissible. Its onclose runs after it has faded out.
+    </p>
   </vstack>
   <Presenter />
 </zstack>

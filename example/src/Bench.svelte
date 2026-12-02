@@ -176,10 +176,13 @@
           <hstack>
             <p>{row.label}</p>
             <spacer />
-            <label><input type="checkbox"
-              checked={row.done}
-              onchange={(checked) => (row.done = checked)}
-            /></label>
+            <label
+              ><input
+                type="checkbox"
+                checked={row.done}
+                onchange={(checked) => (row.done = checked)}
+              /></label
+            >
           </hstack>
         {/each}
       </sn-list>

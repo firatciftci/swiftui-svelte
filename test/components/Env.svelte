@@ -14,22 +14,19 @@
 <vstack>
   <p testid="scheme">{env.colorScheme}</p>
   <p testid="size">{env.dynamicTypeSize}</p>
-  <p testid="insets">{env.safeAreaInsets.top},{env.safeAreaInsets.bottom}</p
-  >
+  <p testid="insets">{env.safeAreaInsets.top},{env.safeAreaInsets.bottom}</p>
   <p testid="keyboard">{env.keyboardHeight}</p>
-  <p testid="regions"
-    >{env.reservedRegions.map((region) => region.kind).join(",")}</p
-  >
-  <p testid="hinge"
-    >{env.hinge == null
+  <p testid="regions">
+    {env.reservedRegions.map((region) => region.kind).join(",")}
+  </p>
+  <p testid="hinge">
+    {env.hinge == null ? "none" : `${env.hinge.status} ${env.hinge.angle}`}
+  </p>
+  <p testid="custom">
+    {env.custom.theme == null
       ? "none"
-      : `${env.hinge.status} ${env.hinge.angle}`}</p
-  >
-  <p testid="custom"
-    >{env.custom.theme == null
-      ? "none"
-      : `${env.custom.theme.accent} ${env.custom.region}`}</p
-  >
+      : `${env.custom.theme.accent} ${env.custom.region}`}
+  </p>
   {#if env.horizontalSizeClass === "regular"}
     <p testid="wide">wide</p>
   {/if}

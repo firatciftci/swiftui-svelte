@@ -4,24 +4,27 @@
 </script>
 
 <vstack spacing={16} padding>
-  <p
-    >When an external display connects, the system can show this card on it.</p
-  >
-  <p testid="accessory-availability" color="secondary"
-    >{isAvailable
+  <p>When an external display connects, the system can show this card on it.</p>
+  <p testid="accessory-availability" color="secondary">
+    {isAvailable
       ? "An external display is connected."
-      : "No external display is connected."}</p
+      : "No external display is connected."}
+  </p>
+  <label
+    ><input
+      type="checkbox"
+      testid="accessory-enabled"
+      bind:checked={isEnabled}
+    />Show on the external display</label
   >
-  <label><input type="checkbox" testid="accessory-enabled" bind:checked={isEnabled}
-    />Show on the external display</label>
   <ios:scene-accessory
     bind:enabled={isEnabled}
     onavailabilitychange={(available) => (isAvailable = available)}
   >
     <vstack padding background="indigo">
-      <p testid="accessory-content" font="largeTitle" color="white"
-        >Up next: Quarterly review</p
-      >
+      <p testid="accessory-content" font="largeTitle" color="white">
+        Up next: Quarterly review
+      </p>
     </vstack>
   </ios:scene-accessory>
 </vstack>

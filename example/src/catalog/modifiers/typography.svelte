@@ -5,18 +5,16 @@
   <p font="callout" design="monospaced">let monospaced = true</p>
   <p design="serif" weight="light">Light serif</p>
   <p fontname="Georgia-Bold" size={24}>Georgia Bold at 24 points</p>
-  <p fontname="Georgia" font="body" italic
-    >Georgia italic, scaled with Dynamic Type</p
-  >
-  <p fontname="Georgia" size={24} weight="bold"
-    >Georgia family, weight bold</p
-  >
-  <p fontname="Georgia" size={20} fontfallbacks={["GeezaPro"]}
-    >Georgia with a fallback: مرحبا</p
-  >
-  <p font="caption" weight="semibold" color="secondary" textcase="uppercase"
-    >Section label in capitals</p
-  >
+  <p fontname="Georgia" font="body" italic>
+    Georgia italic, scaled with Dynamic Type
+  </p>
+  <p fontname="Georgia" size={24} weight="bold">Georgia family, weight bold</p>
+  <p fontname="Georgia" size={20} fontfallbacks={["GeezaPro"]}>
+    Georgia with a fallback: مرحبا
+  </p>
+  <p font="caption" weight="semibold" color="secondary" textcase="uppercase">
+    Section label in capitals
+  </p>
   <p textcase="capitalize">every word starts with a capital</p>
   <vstack alignment="leading" spacing={4} textcase="lowercase">
     <p>LOWERCASE FROM THE STACK</p>

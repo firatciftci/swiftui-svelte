@@ -10,13 +10,11 @@
       <sn-screen title="__DISPLAY_NAME__">
         <sn-list>
           <sn-section>
-            <p font="title2" weight="semibold"
-              >Welcome to __DISPLAY_NAME__</p
-            >
-            <p color="secondary"
-              >Edit src/App.svelte and save, and the app reloads with your
-              change.</p
-            >
+            <p font="title2" weight="semibold">Welcome to __DISPLAY_NAME__</p>
+            <p color="secondary">
+              Edit src/App.svelte and save, and the app reloads with your
+              change.
+            </p>
           </sn-section>
           <sn-section>
             <button onclick={() => count++}>Tap me</button>

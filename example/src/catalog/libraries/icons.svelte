@@ -32,14 +32,15 @@
         <Icon size={28} {strokeWidth} />
       {/each}
     </hstack>
-    <input type="range"
+    <input
+      type="range"
       value={strokeWidth}
       min={0.5}
       max={3}
       step={0.5}
       oninput={(value) => (strokeWidth = value)}
-    >
-      <p>Stroke width</p>
+    />
+    <p>Stroke width</p>
   </sn-section>
   <sn-section header="Phosphor">
     {#each weights as weight (weight)}

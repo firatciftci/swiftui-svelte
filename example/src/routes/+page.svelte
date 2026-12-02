@@ -69,10 +69,12 @@
   >
     {#each visible as todo (todo.id)}
       <hstack spacing={12} rowbackground={todo.done ? "#34C7591F" : undefined}>
-        <label><input type="checkbox"
-          checked={todo.done}
-          onchange={(checked) => (todo.done = checked)}
-        />
+        <label
+          ><input
+            type="checkbox"
+            checked={todo.done}
+            onchange={(checked) => (todo.done = checked)}
+          />
           {todo.title}
         </label>
         <button onclick={() => void goto(`/todos/${todo.id}`)}>
@@ -153,9 +155,7 @@
     title="Clear finished to-dos?"
     onpresentedchange={() => (confirming = false)}
   >
-    <p
-      >{finished === 1 ? "1 to-do" : `${finished} to-dos`} will be removed.</p
-    >
+    <p>{finished === 1 ? "1 to-do" : `${finished} to-dos`} will be removed.</p>
     <button role="cancel">Cancel</button>
     <button
       role="destructive"

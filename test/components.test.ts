@@ -48,15 +48,11 @@ describe("bind: on elements", () => {
     await update(() => edit(byTestId("flavor"), "change", "value", "mint"));
     await update(() => edit(byTestId("volume"), "input", "value", 0.8));
     await update(() => edit(byTestId("count"), "input", "value", 2));
-    await update(() =>
-      edit(byTestId("date"), "input", "value", "1970-01-02"),
-    );
+    await update(() => edit(byTestId("date"), "input", "value", "1970-01-02"));
     await update(() =>
       edit(byTestId("tabs"), "selectionchange", "selection", "settings"),
     );
-    await update(() =>
-      edit(byTestId("more"), "toggle", "open", true),
-    );
+    await update(() => edit(byTestId("more"), "toggle", "open", true));
     await update(() => edit(byTestId("password"), "input", "value", "hunter2"));
     await update(() => edit(byTestId("notes"), "input", "value", "Line\nTwo"));
     await update(() => edit(byTestId("price"), "input", "value", 12.25));
@@ -343,10 +339,7 @@ describe("the bind: preprocess", () => {
       rewriteMarkup("<vstack bind:this={stack}></vstack>", "A.svelte"),
     ).toThrow("Use ref()");
     expect(() =>
-      rewriteMarkup(
-        "<input bind:value={name + 1} />",
-        "A.svelte",
-      ),
+      rewriteMarkup("<input bind:value={name + 1} />", "A.svelte"),
     ).toThrow(
       "bind:value takes a variable, a property, or a getter and a setter",
     );

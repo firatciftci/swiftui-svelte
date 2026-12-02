@@ -25,9 +25,11 @@
       <p tag={row} rowseparator="hidden">{row}</p>
     {/each}
   </sn-section>
-  <p testid="picked"
-    >{picked ?? "none"} {editing ? "editing" : "done"} {moves}</p
-  >
+  <p testid="picked">
+    {picked ?? "none"}
+    {editing ? "editing" : "done"}
+    {moves}
+  </p>
 </sn-list>
 <sn-list
   testid="locked"

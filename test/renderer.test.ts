@@ -565,9 +565,7 @@ describe("refresh", () => {
     const invocation = invocations.find((item) => item.method === "settled");
     expect(invocation?.id).toBe(byTestId("feed")?.id);
     expect(invocation?.afterCommit).toBeGreaterThan(before);
-    expect(find("p", byTestId("feed"))?.children[0]?.text).toBe(
-      "Refreshes 1",
-    );
+    expect(find("p", byTestId("feed"))?.children[0]?.text).toBe("Refreshes 1");
   });
 
   it("settles a synchronous handler right away", async () => {

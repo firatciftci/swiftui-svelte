@@ -177,9 +177,7 @@ describe("compiling CSS", () => {
 describe("style usage", () => {
   it("finds fixed style strings and dynamic styles in a component", () => {
     expect(
-      styleUsage(
-        '<vstack style="padding: 4px" /><p style="color: red">a</p>',
-      ),
+      styleUsage('<vstack style="padding: 4px" /><p style="color: red">a</p>'),
     ).toEqual({ fixed: ["padding: 4px", "color: red"], dynamic: false });
     expect(styleUsage('<vstack style="width: {w}px" />').dynamic).toBe(true);
     expect(styleUsage("<vstack style={css} />").dynamic).toBe(true);

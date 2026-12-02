@@ -28,8 +28,10 @@
           { value: 0, duration: 150 },
         ],
         trigger: shakes,
-      }}>Shaken {shakes} times</p
+      }}
     >
+      Shaken {shakes} times
+    </p>
     <button testid="shake-button" variant="bordered" onclick={() => shakes++}
       >Shake</button
     >

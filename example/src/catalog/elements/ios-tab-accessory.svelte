@@ -21,9 +21,9 @@
       {#if placement === "expanded"}
         <p color="secondary">The Catalog Band</p>
       {/if}
-      <p testid="accessory-placement" font="caption" color="secondary"
-        >{placement ?? "unknown"}</p
-      >
+      <p testid="accessory-placement" font="caption" color="secondary">
+        {placement ?? "unknown"}
+      </p>
     </hstack>
   </ios:tab-accessory>
 </sn-tabs>

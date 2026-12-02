@@ -41,8 +41,7 @@
   {:else if shape === "snippet"}
     {#each rows.items as item (item.id)}{@render row(item.label)}{/each}
   {:else if shape === "pass"}
-    {#each rows.items as item (item.id)}<Pass><p>{item.label}</p></Pass
-      >{/each}
+    {#each rows.items as item (item.id)}<Pass><p>{item.label}</p></Pass>{/each}
   {:else if shape === "props"}
     {#each rows.items as item (item.id)}<Props><p>{item.label}</p></Props
       >{/each}

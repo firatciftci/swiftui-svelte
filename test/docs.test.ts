@@ -43,9 +43,7 @@ describe("docs", () => {
     const text = readFileSync(path.join(root, "docs/elements.md"), "utf8");
     const [, after = ""] = text.split("## Binding values", 2);
     const [section = ""] = after.split("\n## ", 1);
-    const rows = section.matchAll(
-      /^\|([^|]+)\|\s*(`[^|]+`)\s*\|\s*$/gm,
-    );
+    const rows = section.matchAll(/^\|([^|]+)\|\s*(`[^|]+`)\s*\|\s*$/gm);
     const listed: Record<string, Array<string>> = {};
     for (const [, names = "", bound = ""] of rows) {
       const attributes = Array.from(

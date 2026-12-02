@@ -18,7 +18,8 @@
         bind:value={email}
         onchange={() => (field = "password")}
       />
-      <input type="password"
+      <input
+        type="password"
         testid="password-field"
         focusid="password"
         placeholder="Password"
@@ -31,9 +32,9 @@
       >
       <button variant="bordered" onclick={() => (field = null)}>Done</button>
     </hstack>
-    <p testid="focus-result" font="caption" color="secondary"
-      >Focused: {field ?? "none"}</p
-    >
+    <p testid="focus-result" font="caption" color="secondary">
+      Focused: {field ?? "none"}
+    </p>
     <p font="headline">Following focus</p>
     <vstack
       spacing={8}
@@ -50,8 +51,8 @@
         bind:value={filter}
       />
     </vstack>
-    <p testid="follow-result" font="caption" color="secondary"
-      >Focus changes: {moves}, last: {last}</p
-    >
+    <p testid="follow-result" font="caption" color="secondary">
+      Focus changes: {moves}, last: {last}
+    </p>
   </vstack>
 </scrollview>

@@ -48,9 +48,9 @@
     {/each}
   </hstack>
   {#each photos as photo (photo.url)}
-    <p testid="picked-info" font="caption" color="secondary"
-      >{photo.name}, {photo.type}, {Math.round(photo.size / 1024)} KB</p
-    >
+    <p testid="picked-info" font="caption" color="secondary">
+      {photo.name}, {photo.type}, {Math.round(photo.size / 1024)} KB
+    </p>
   {:else}
     <p color="secondary">No photos chosen yet</p>
   {/each}

@@ -89,8 +89,10 @@
             <p
               font="headline"
               color="white"
-              parallax={{ axis: "horizontal", factor: 0.3 }}>{color}</p
+              parallax={{ axis: "horizontal", factor: 0.3 }}
             >
+              {color}
+            </p>
           </zstack>
         {/each}
       </hstack>

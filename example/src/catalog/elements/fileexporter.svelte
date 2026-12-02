@@ -32,9 +32,9 @@
       />
     {/if}
   </button>
-  <p testid="export-result" font="caption" color="secondary"
-    >{saved == null ? "Not saved yet" : `Saved as ${saved}`}</p
-  >
+  <p testid="export-result" font="caption" color="secondary">
+    {saved == null ? "Not saved yet" : `Saved as ${saved}`}
+  </p>
   {#if error != null}
     <p testid="export-error" color="red">{error}</p>
   {/if}

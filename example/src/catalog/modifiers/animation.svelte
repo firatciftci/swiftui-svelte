@@ -24,8 +24,10 @@
         color="white"
         background="blue"
         radius={8}
-        transition={["scale", "opacity"]}>{item}</p
+        transition={["scale", "opacity"]}
       >
+        {item}
+      </p>
     {/each}
   </hstack>
   <hstack>
@@ -56,8 +58,10 @@
       color="white"
       background="teal"
       radius={8}
-      offset={{ x: shifted ? 120 : 0 }}>Curved</p
+      offset={{ x: shifted ? 120 : 0 }}
     >
+      Curved
+    </p>
     <p
       disablesanimations
       width={96}
@@ -65,8 +69,10 @@
       color="white"
       background="orange"
       radius={8}
-      offset={{ x: shifted ? 120 : 0 }}>Instant</p
+      offset={{ x: shifted ? 120 : 0 }}
     >
+      Instant
+    </p>
   </hstack>
   <button
     variant="bordered"
@@ -81,8 +87,10 @@
     color="white"
     background="pink"
     radius={8}
-    offset={{ x: sprung ? 120 : 0 }}>Sprung</p
+    offset={{ x: sprung ? 120 : 0 }}
   >
+    Sprung
+  </p>
   <vstack spacing={12} namespace>
     {#if shifted}
       <p
@@ -91,8 +99,10 @@
         color="white"
         background="purple"
         radius={16}
-        padding={16}>Badge</p
+        padding={16}
       >
+        Badge
+      </p>
     {:else}
       <p
         matchedid="badge"
@@ -100,8 +110,10 @@
         color="white"
         background="purple"
         radius={8}
-        padding={4}>Badge</p
+        padding={4}
       >
+        Badge
+      </p>
     {/if}
   </vstack>
   <hstack spacing={16}>
@@ -110,8 +122,10 @@
       testid="rolling-count"
       font="title"
       monospaceddigit
-      contenttransition="numeric">{count}</p
+      contenttransition="numeric"
     >
+      {count}
+    </p>
     <button variant="bordered" onclick={() => count++}>+</button>
     <button onclick={() => (liked = !liked)}>
       <sn-icon
@@ -154,8 +168,10 @@
           maxwidth="infinity"
           maxheight="infinity"
           framealignment="topLeading"
-          padding={10}>{grouped ? "Grouped" : "Not grouped"}</p
+          padding={10}
         >
+          {grouped ? "Grouped" : "Not grouped"}
+        </p>
         {#if grown}
           <p
             font="caption"
@@ -165,8 +181,10 @@
             radius={6}
             padding={{ horizontal: 8, vertical: 4 }}
             offset={{ x: -8, y: -8 }}
-            transition="scale">New</p
+            transition="scale"
           >
+            New
+          </p>
         {/if}
       </zstack>
     {/each}
@@ -185,8 +203,9 @@
       animation={{ type: "easeInOut", duration: 600 }}
       onintroend={() => (note = "The note finished sliding in.")}
       onoutroend={() => (note = "The note finished fading out.")}
-      >This note slides in and fades out.</p
     >
+      This note slides in and fades out.
+    </p>
   {/if}
   <button testid="zoom-card" onclick={() => (zoomed = true)}>
     <hstack

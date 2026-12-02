@@ -123,12 +123,7 @@ export const sections: Array<{
   { title: "Text input", elements: ["input-text", "textarea"] },
   {
     title: "Pickers",
-    elements: [
-      "select",
-      "input-date",
-      "input-color",
-      "sn-date-picker",
-    ],
+    elements: ["select", "input-date", "input-color", "sn-date-picker"],
   },
   {
     title: "Shapes",

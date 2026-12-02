@@ -14,20 +14,20 @@ A Svelte Native app is a Svelte 5 app whose routing works like SvelteKit's, exce
 
 Since the app draws SwiftUI views, there's no `<div>`, so you use these elements instead. The form controls keep their HTML names, and `<input>` picks the native control with its `type`:
 
-| On the web                          | In Svelte Native                                                                          |
-| ----------------------------------- | ----------------------------------------------------------------------------------------- |
-| `<div>` for layout                  | `<vstack>`, `<hstack>`, or `<zstack>`                                                     |
-| `<p>`, `<h1>`, `<span>`, `<strong>` | The same tags, which draw text                                                            |
-| `<button onclick>`                  | `<button onclick>`                                                                        |
-| `<a href="/todos/2">`               | `<Link href="/todos/2">` from `@sveltenative/swiftui/kit`                                 |
-| `<input>`                           | `<input>`, and `type` picks a text field, toggle, slider, date picker, or other control   |
-| `<textarea>`                        | `<textarea>`                                                                              |
-| `<select>` and `<option>`           | `<select>` and `<option>`, with `<optgroup>` for groups                                   |
-| `<form>`                            | `<form>` as a settings-style form                                                         |
-| `<label>` and `<output>`            | `<label>` and `<output>` drawn as rows of a form                                          |
-| A long `<ul>`                       | `<sn-list>`                                                                               |
-| `<img src>`                         | `<img src>`, which loads remote images and caches them                                    |
-| `{@html}`                           | `<p markdown>`                                                                            |
+| On the web                          | In Svelte Native                                                                        |
+| ----------------------------------- | --------------------------------------------------------------------------------------- |
+| `<div>` for layout                  | `<vstack>`, `<hstack>`, or `<zstack>`                                                   |
+| `<p>`, `<h1>`, `<span>`, `<strong>` | The same tags, which draw text                                                          |
+| `<button onclick>`                  | `<button onclick>`                                                                      |
+| `<a href="/todos/2">`               | `<Link href="/todos/2">` from `@sveltenative/swiftui/kit`                               |
+| `<input>`                           | `<input>`, and `type` picks a text field, toggle, slider, date picker, or other control |
+| `<textarea>`                        | `<textarea>`                                                                            |
+| `<select>` and `<option>`           | `<select>` and `<option>`, with `<optgroup>` for groups                                 |
+| `<form>`                            | `<form>` as a settings-style form                                                       |
+| `<label>` and `<output>`            | `<label>` and `<output>` drawn as rows of a form                                        |
+| A long `<ul>`                       | `<sn-list>`                                                                             |
+| `<img src>`                         | `<img src>`, which loads remote images and caches them                                  |
+| `{@html}`                           | `<p markdown>`                                                                          |
 
 `bind:value`, `bind:checked`, and `bind:focused` work on the native controls, and the [element reference](reference.md) lists every element, including the HTML and SVG tags that Svelte Native draws.
 

@@ -25,8 +25,8 @@
     <p color={theme.colorBrand600}>Brand color from the theme</p>
   </hstack>
   <vstack class="hairline rounded-lg p-3">
-    <p class="text-sm text-neutral-600 dark:text-neutral-300"
-      >Hairline border</p
-    >
+    <p class="text-sm text-neutral-600 dark:text-neutral-300">
+      Hairline border
+    </p>
   </vstack>
 </vstack>

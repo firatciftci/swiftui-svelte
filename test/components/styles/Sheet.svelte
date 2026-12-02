@@ -3,9 +3,7 @@
 </script>
 
 <vstack class="card" testid="card">
-  <p testid="inside" class={styled.highlighted ? "title" : undefined}
-    >Inside</p
-  >
+  <p testid="inside" class={styled.highlighted ? "title" : undefined}>Inside</p>
   <button testid="button" class="action">Go</button>
 </vstack>
 <p testid="outside">Outside</p>

@@ -22,9 +22,9 @@
         >Close</button
       >
     </hstack>
-    <p testid="shortcut-result" font="caption" color="secondary"
-      >Saves: {saves}, closes: {closes}</p
-    >
+    <p testid="shortcut-result" font="caption" color="secondary">
+      Saves: {saves}, closes: {closes}
+    </p>
     <p font="headline">Key presses</p>
     <hstack
       testid="track"
@@ -46,9 +46,9 @@
     <button variant="bordered" onclick={() => (trackFocused = true)}
       >Focus the track</button
     >
-    <p testid="keypress-result" font="caption" color="secondary"
-      >Position: {position}, last key: {lastKey}</p
-    >
+    <p testid="keypress-result" font="caption" color="secondary">
+      Position: {position}, last key: {lastKey}
+    </p>
     <p font="headline">Submitting a form</p>
     <vstack spacing={8} onsubmit={() => (saved = name)}>
       <input
@@ -58,9 +58,7 @@
         bind:focused={naming}
       />
       {#if naming}
-        <p font="caption" color="secondary"
-          >Press Return to save the name.</p
-        >
+        <p font="caption" color="secondary">Press Return to save the name.</p>
       {/if}
       <vstack submitscope>
         <input
@@ -71,8 +69,8 @@
         />
       </vstack>
     </vstack>
-    <p testid="submit-result" font="caption" color="secondary"
-      >Saved: {saved}, searches: {searches}</p
-    >
+    <p testid="submit-result" font="caption" color="secondary">
+      Saved: {saved}, searches: {searches}
+    </p>
   </vstack>
 </scrollview>

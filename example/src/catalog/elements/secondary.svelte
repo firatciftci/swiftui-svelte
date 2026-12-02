@@ -13,7 +13,9 @@
       background="indigo"
       radius={16}
       maxwidth="infinity"
-      maxheight="infinity">Video</p
+      maxheight="infinity"
     >
+      Video
+    </p>
   </secondary>
 </ios:arrangement>

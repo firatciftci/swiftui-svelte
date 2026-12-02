@@ -24,7 +24,12 @@
       value={todo.title}
       oninput={(value) => (todo.title = value)}
     />
-    <label><input type="checkbox" checked={todo.done} onchange={(checked) => (todo.done = checked)}/>
+    <label
+      ><input
+        type="checkbox"
+        checked={todo.done}
+        onchange={(checked) => (todo.done = checked)}
+      />
       Done
     </label>
     <button

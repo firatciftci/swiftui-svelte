@@ -12,11 +12,7 @@
   <sn-toolbar placement="bottom">
     <button onclick={() => (count = 0)}>Reset</button>
   </sn-toolbar>
-  <input
-    placeholder="Toolbar above the keyboard"
-    value=""
-    oninput={() => {}}
-  />
+  <input placeholder="Toolbar above the keyboard" value="" oninput={() => {}} />
   <sn-toolbar placement="keyboard">
     <spacer />
     <button>Done</button>

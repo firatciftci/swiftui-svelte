@@ -13,22 +13,26 @@
           <p color="secondary">Name</p>
           <p
             testid="guide-name"
-            alignmentguide={{ id: "--value", at: "leading" }}>Ada Lovelace</p
+            alignmentguide={{ id: "--value", at: "leading" }}
           >
+            Ada Lovelace
+          </p>
         </hstack>
         <hstack spacing={12}>
           <p color="secondary">Occupation</p>
           <p
             testid="guide-job"
-            alignmentguide={{ id: "--value", at: "leading" }}>Mathematician</p
+            alignmentguide={{ id: "--value", at: "leading" }}
           >
+            Mathematician
+          </p>
         </hstack>
       </vstack>
       <p width={200} height={44} background="mint">200 by 44 points</p>
       <p linebox={32} background="yellow">One line, 32 points tall</p>
-      <p fixedsize layoutpriority={1} background="green"
-        >Keeps its ideal size</p
-      >
+      <p fixedsize layoutpriority={1} background="green">
+        Keeps its ideal size
+      </p>
       <hstack spacing={8}>
         <p shrink={false} background="orange">Never wraps</p>
         <p grow background="brown">Takes the rest of the row</p>
@@ -37,8 +41,10 @@
         maxwidth="infinity"
         framealignment="leading"
         padding={8}
-        background="teal">Fills the width</p
+        background="teal"
       >
+        Fills the width
+      </p>
       <p
         minwidth={80}
         idealwidth={160}
@@ -46,8 +52,10 @@
         minheight={32}
         idealheight={44}
         maxheight={60}
-        background="cyan">Flexible frame</p
+        background="cyan"
       >
+        Flexible frame
+      </p>
       <roundedrectangle fill="indigo" aspectratio={16 / 9} maxwidth={200} />
       <scrollview
         axes="horizontal"
@@ -78,7 +86,12 @@
         <circleshape fill="blue" width={60} height={60} offset={{ x: 15 }} />
       </zstack>
       <hstack>
-        <label><input type="checkbox" checked={hidden} onchange={(next) => (hidden = next)}/>
+        <label
+          ><input
+            type="checkbox"
+            checked={hidden}
+            onchange={(next) => (hidden = next)}
+          />
           Hide the badge
         </label>
         <p
@@ -86,11 +99,18 @@
           color="white"
           background="red"
           padding={{ horizontal: 8, vertical: 2 }}
-          clipshape="capsule">Badge</p
+          clipshape="capsule"
         >
+          Badge
+        </p>
       </hstack>
       <hstack>
-        <label><input type="checkbox" checked={removed} onchange={(next) => (removed = next)}/>
+        <label
+          ><input
+            type="checkbox"
+            checked={removed}
+            onchange={(next) => (removed = next)}
+          />
           Remove the badge
         </label>
         <p
@@ -98,8 +118,10 @@
           color="white"
           background="blue"
           padding={{ horizontal: 8, vertical: 2 }}
-          clipshape="capsule">Badge</p
+          clipshape="capsule"
         >
+          Badge
+        </p>
       </hstack>
     </vstack>
   </scrollview>

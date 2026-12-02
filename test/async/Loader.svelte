@@ -25,8 +25,6 @@
     <p testid="pending">Loading</p>
   {/snippet}
   {#snippet failed(error)}
-    <p testid="failed"
-      >{error instanceof Error ? error.message : "Failed"}</p
-    >
+    <p testid="failed">{error instanceof Error ? error.message : "Failed"}</p>
   {/snippet}
 </svelte:boundary>

@@ -25,9 +25,9 @@
         withAnimation(() => (index = (index + 1) % layouts.length), "bouncy")}
       >Switch layout</button
     >
-    <p font="headline" design="monospaced" testid="layout-name"
-      >{layouts[index]}</p
-    >
+    <p font="headline" design="monospaced" testid="layout-name">
+      {layouts[index]}
+    </p>
     <anylayout layout={layouts[index]} spacing={12} alignment="topLeading">
       {#each tiles as tile (tile.title)}
         <p
@@ -38,8 +38,10 @@
           color="white"
           radius={10}
           testid="tile-{tile.title}"
-          onappear={() => created++}>{tile.title}</p
+          onappear={() => created++}
         >
+          {tile.title}
+        </p>
       {/each}
     </anylayout>
     <p color="secondary" testid="tiles-created">Tiles created: {created}</p>

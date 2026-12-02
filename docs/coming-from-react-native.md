@@ -4,20 +4,20 @@ Like React Native, Svelte Native runs your JavaScript on the device and draws na
 
 ## Components
 
-| React Native                     | Svelte Native                                                                  |
-| -------------------------------- | ------------------------------------------------------------------------------ |
-| `<View>`                         | `<vstack>`, `<hstack>`, or `<zstack>`                                          |
-| `<Text>`                         | `<p>` for a block of text, or `<span>` inside text                             |
-| `<Pressable onPress>`            | `<button onclick>`, or `ontap` on any element                                  |
-| `<TextInput value onChangeText>` | `<input type="text" bind:value>`                                               |
-| `<Switch>`                       | `<input type="checkbox" bind:checked>`                                         |
-| `<ScrollView>`                   | `<scrollview>`                                                                 |
-| `<FlatList data renderItem>`     | `<sn-list>` with `{#each}`                                                     |
-| `<Image source={{ uri }}>`       | `<img src>`                                                                    |
-| `<Modal>`                        | `<sheet>` or `<fullscreencover>`                                               |
-| `<ActivityIndicator>`            | `<progress>`                                                                   |
-| `StyleSheet.create`              | Modifier attributes, such as `padding` and `background`                        |
-| NativeWind classes               | [Tailwind](tailwind.md) classes, which are built in                            |
+| React Native                     | Svelte Native                                           |
+| -------------------------------- | ------------------------------------------------------- |
+| `<View>`                         | `<vstack>`, `<hstack>`, or `<zstack>`                   |
+| `<Text>`                         | `<p>` for a block of text, or `<span>` inside text      |
+| `<Pressable onPress>`            | `<button onclick>`, or `ontap` on any element           |
+| `<TextInput value onChangeText>` | `<input type="text" bind:value>`                        |
+| `<Switch>`                       | `<input type="checkbox" bind:checked>`                  |
+| `<ScrollView>`                   | `<scrollview>`                                          |
+| `<FlatList data renderItem>`     | `<sn-list>` with `{#each}`                              |
+| `<Image source={{ uri }}>`       | `<img src>`                                             |
+| `<Modal>`                        | `<sheet>` or `<fullscreencover>`                        |
+| `<ActivityIndicator>`            | `<progress>`                                            |
+| `StyleSheet.create`              | Modifier attributes, such as `padding` and `background` |
+| NativeWind classes               | [Tailwind](tailwind.md) classes, which are built in     |
 
 ## State
 

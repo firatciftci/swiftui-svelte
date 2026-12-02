@@ -618,7 +618,8 @@ const HANDLERS = new Map<string, Handler>([
         return [{ attrs: { balanced: true }, only: TEXT_ELEMENTS }];
       if (["wrap", "pretty", "stable"].includes(raw))
         return [{ attrs: {}, only: TEXT_ELEMENTS }];
-      if (raw === "nowrap") return [{ attrs: { lines: 1 }, only: TEXT_ELEMENTS }];
+      if (raw === "nowrap")
+        return [{ attrs: { lines: 1 }, only: TEXT_ELEMENTS }];
       return null;
     },
   ],
@@ -775,7 +776,9 @@ const HANDLERS = new Map<string, Handler>([
   [
     "letter-spacing",
     (value, context) => {
-      return [{ attrs: { tracking: points(value, context) }, only: TEXT_ELEMENTS }];
+      return [
+        { attrs: { tracking: points(value, context) }, only: TEXT_ELEMENTS },
+      ];
     },
   ],
   [
@@ -802,7 +805,10 @@ const HANDLERS = new Map<string, Handler>([
     "text-decoration-color",
     (value, context) => {
       return [
-        { attrs: { underlinecolor: colorOf(value, context) }, only: TEXT_ELEMENTS },
+        {
+          attrs: { underlinecolor: colorOf(value, context) },
+          only: TEXT_ELEMENTS,
+        },
       ];
     },
   ],
@@ -832,7 +838,8 @@ const HANDLERS = new Map<string, Handler>([
   [
     "white-space",
     (_value, _context, raw) => {
-      if (raw === "nowrap") return [{ attrs: { lines: 1 }, only: TEXT_ELEMENTS }];
+      if (raw === "nowrap")
+        return [{ attrs: { lines: 1 }, only: TEXT_ELEMENTS }];
       if (raw === "pre" || raw === "pre-line")
         return [{ attrs: { whitespace: raw }, only: TEXT_ELEMENTS }];
       return raw === "normal"
@@ -1162,9 +1169,7 @@ function objectFit(raw: string): Array<Patch> | null {
     Record<string, NonNullable<MarkupElements["img"]["fit"]>>
   > = { cover: "fill", contain: "fit", fill: "stretch" };
   const fit = fits[raw];
-  return fit == null
-    ? null
-    : [{ attrs: { fit }, only: ["img"] }];
+  return fit == null ? null : [{ attrs: { fit }, only: ["img"] }];
 }
 
 const SCREEN_SAFE =

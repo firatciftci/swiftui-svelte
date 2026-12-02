@@ -211,10 +211,7 @@ describe("sveltenative fix", () => {
       "Typo.svelte",
       '<vstack>\n  <p colr="red">Hi</p>\n</vstack>\n',
     );
-    const clean = write(
-      "Fine.svelte",
-      "<vstack>\n  <p>Hi</p>\n</vstack>\n",
-    );
+    const clean = write("Fine.svelte", "<vstack>\n  <p>Hi</p>\n</vstack>\n");
     expect(await fix([broken, clean], output)).toBe(1);
     expect(text).toBe(
       `${broken}\n  ✖ <p> doesn't have an attribute named "colr". Did you mean "color"? at line 2, column 6\nChecked 2 files and found 1 issue and 0 suggestions.\n`,

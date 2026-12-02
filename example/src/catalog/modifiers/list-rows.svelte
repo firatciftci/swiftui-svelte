@@ -19,8 +19,10 @@
       selectiondisabled={row === "Pinned"}
       movedisabled={row === "Pinned"}
       rowbackground={row === "Pinned" ? "#FFCC0033" : undefined}
-      rowseparatortint="orange">{row}</p
+      rowseparatortint="orange"
     >
+      {row}
+    </p>
   {/each}
   <p
     testid="selected"

@@ -10,8 +10,14 @@
 <p style="padding: 8px; background-color: lavender; border-radius: 8px">
   Styled by a style attribute
 </p>
-<input type="range" min={60} max={240} value={width} oninput={(value) => (width = value)}>
-  <p>Bar width</p>
+<input
+  type="range"
+  min={60}
+  max={240}
+  value={width}
+  oninput={(value) => (width = value)}
+/>
+<p>Bar width</p>
 <vstack
   a11yhidden
   style="height: 8px; background-color: #0284c7; border-radius: 4px"

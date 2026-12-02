@@ -21,11 +21,13 @@
       background="mint"
       radius={8}
       ontap={() => (taps += 1)}
-      onlongpress={() => (presses += 1)}>Tap or hold the card</p
+      onlongpress={() => (presses += 1)}
     >
-    <p testid="conflict-result" font="caption" color="secondary"
-      >Taps: {taps}, long presses: {presses}</p
-    >
+      Tap or hold the card
+    </p>
+    <p testid="conflict-result" font="caption" color="secondary">
+      Taps: {taps}, long presses: {presses}
+    </p>
     <p font="headline">Drag inside a scroll view</p>
     <scrollview
       axes="horizontal"
@@ -46,9 +48,9 @@
         {/each}
       </hstack>
     </scrollview>
-    <p testid="knob-result" font="caption" color="secondary"
-      >Knob distance: {knob}, scroll distance: {scrolled}</p
-    >
+    <p testid="knob-result" font="caption" color="secondary">
+      Knob distance: {knob}, scroll distance: {scrolled}
+    </p>
     <p font="headline">A tap inside a tap</p>
     <select
       value={priority}
@@ -72,12 +74,14 @@
         padding
         background="yellow"
         radius={8}
-        ontap={() => (inner += 1)}>Tap the inner card</p
+        ontap={() => (inner += 1)}
       >
+        Tap the inner card
+      </p>
     </vstack>
-    <p testid="nested-result" font="caption" color="secondary"
-      >Outer taps: {outer}, inner taps: {inner}</p
-    >
+    <p testid="nested-result" font="caption" color="secondary">
+      Outer taps: {outer}, inner taps: {inner}
+    </p>
     <p font="headline">Hold, then drag</p>
     <p
       testid="lift-card"
@@ -95,10 +99,12 @@
         } else {
           lift = event.translation;
         }
-      }}>Hold, then drag</p
+      }}
     >
-    <p testid="lift-result" font="caption" color="secondary"
-      >Picked up: {lifted ? "yes" : "no"}, drag events: {drags}</p
-    >
+      Hold, then drag
+    </p>
+    <p testid="lift-result" font="caption" color="secondary">
+      Picked up: {lifted ? "yes" : "no"}, drag events: {drags}
+    </p>
   </vstack>
 </scrollview>

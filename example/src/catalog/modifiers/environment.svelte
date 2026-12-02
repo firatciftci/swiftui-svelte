@@ -30,7 +30,13 @@
     >
       <p>Always dark</p>
     </vstack>
-    <label><input type="checkbox" checked={locked} onchange={(next) => (locked = next)}/>Lock</label>
+    <label
+      ><input
+        type="checkbox"
+        checked={locked}
+        onchange={(next) => (locked = next)}
+      />Lock</label
+    >
     <vstack disabled={locked}>
       <button
         variant="bordered"
@@ -51,17 +57,34 @@
       <hstack>
         <p>Wi-Fi</p>
         <spacer />
-        <label><input type="checkbox" checked={wifi} onchange={(next) => (wifi = next)}/>Wi-Fi</label>
+        <label
+          ><input
+            type="checkbox"
+            checked={wifi}
+            onchange={(next) => (wifi = next)}
+          />Wi-Fi</label
+        >
       </hstack>
       <hstack>
         <p>Guests</p>
         <spacer />
         <p color="secondary" monospaceddigit>{guests}</p>
-        <input type="number" value={guests} min={1} max={10} onchange={(value: number | null) => (guests = value ?? 1)} />
+        <input
+          type="number"
+          value={guests}
+          min={1}
+          max={10}
+          onchange={(value: number | null) => (guests = value ?? 1)}
+        />
       </hstack>
     </vstack>
-    <label><input type="checkbox" checked={loading} onchange={(next) => (loading = next)}
-      />Show placeholders</label>
+    <label
+      ><input
+        type="checkbox"
+        checked={loading}
+        onchange={(next) => (loading = next)}
+      />Show placeholders</label
+    >
     <vstack
       alignment="leading"
       spacing={6}
@@ -72,8 +95,13 @@
       <p color="secondary">Three items, arriving Tuesday</p>
       <p unredacted font="caption" color="secondary">Updated just now</p>
     </vstack>
-    <label><input type="checkbox" checked={hidden} onchange={(next) => (hidden = next)}
-      />Hide private details</label>
+    <label
+      ><input
+        type="checkbox"
+        checked={hidden}
+        onchange={(next) => (hidden = next)}
+      />Hide private details</label
+    >
     <vstack spacing={6} redacted={hidden ? "privacy" : false}>
       <label>
         Name on card

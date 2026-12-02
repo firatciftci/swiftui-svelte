@@ -4,9 +4,9 @@
 </script>
 
 <vstack spacing={0}>
-  <p testid="edit-status" padding font="footnote" color="secondary"
-    >{editing ? "Editing" : "Not editing"}</p
-  >
+  <p testid="edit-status" padding font="footnote" color="secondary">
+    {editing ? "Editing" : "Not editing"}
+  </p>
   <sn-list
     bind:editing
     ondelete={(indices) =>

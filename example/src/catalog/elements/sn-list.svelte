@@ -31,9 +31,9 @@
       <button variant="bordered" onclick={() => (topTask = "Task 25")}
         >Show task 25</button
       >
-      <p testid="list-top" font="caption" color="secondary"
-        >Top: {topTask ?? "none"}</p
-      >
+      <p testid="list-top" font="caption" color="secondary">
+        Top: {topTask ?? "none"}
+      </p>
     </hstack>
   </safeareainset>
 </sn-list>

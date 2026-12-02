@@ -87,9 +87,9 @@ it("records op logs that the Swift tests replay", async () => {
           items.splice(Math.floor(next() * (items.length + 1)), 0, moved);
       } else items.reverse();
     });
-    expect(
-      findAll("p").map((node) => Number(node.children[0]?.text)),
-    ).toEqual(state.items);
+    expect(findAll("p").map((node) => Number(node.children[0]?.text))).toEqual(
+      state.items,
+    );
   }
   await step("Items: unmount", () => unmount());
 

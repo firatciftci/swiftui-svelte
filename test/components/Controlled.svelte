@@ -18,8 +18,22 @@
     throw new Error("rejected input");
   }}
 />
-<label><input type="checkbox" testid="locked" checked={locked} onchange={() => {}} /></label>
-<label><input type="checkbox" testid="free" checked={free} onchange={(value) => (free = value)} /></label>
+<label
+  ><input
+    type="checkbox"
+    testid="locked"
+    checked={locked}
+    onchange={() => {}}
+  /></label
+>
+<label
+  ><input
+    type="checkbox"
+    testid="free"
+    checked={free}
+    onchange={(value) => (free = value)}
+  /></label
+>
 <sn-tabs testid="pinned" selection="first" onselectionchange={() => {}}>
   <sn-tab title="First" value="first" />
   <sn-tab title="Second" value="second" />

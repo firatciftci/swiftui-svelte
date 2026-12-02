@@ -34,16 +34,20 @@
         color="white"
         background={fruit.color}
         radius={8}
-        draggable={fruit}>{fruit.name}</p
+        draggable={fruit}
       >
+        {fruit.name}
+      </p>
     {/each}
     <p
       testid="fruit-word"
       padding
       background="secondarySystemBackground"
       radius={8}
-      draggable="Banana">Banana</p
+      draggable="Banana"
     >
+      Banana
+    </p>
   </hstack>
   <vstack
     spacing={8}
@@ -59,11 +63,11 @@
     }}
   >
     <sn-icon name="basket" font="largeTitle" color="secondary" />
-    <p testid="basket-contents"
-      >{basket.length === 0 ? "The basket is empty" : basket.join(", ")}</p
-    >
+    <p testid="basket-contents">
+      {basket.length === 0 ? "The basket is empty" : basket.join(", ")}
+    </p>
   </vstack>
-  <p testid="basket-highlights" font="caption" color="secondary"
-    >Highlights: {highlights}</p
-  >
+  <p testid="basket-highlights" font="caption" color="secondary">
+    Highlights: {highlights}
+  </p>
 </vstack>

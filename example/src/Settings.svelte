@@ -43,7 +43,9 @@
               () => language.choice,
               (value) =>
                 (language.choice =
-                  typeof value === "string" && isLocale(value) ? value : "system")
+                  typeof value === "string" && isLocale(value)
+                    ? value
+                    : "system")
             }
           >
             <option value="system">{m.language_system()}</option>
@@ -108,7 +110,13 @@
           <sn-icon name="speaker.fill" color="secondary" />
           <label>
             {m.volume()}
-            <input type="range" min={0} max={1} step={0.01} bind:value={volume} />
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              bind:value={volume}
+            />
           </label>
           <sn-icon name="speaker.wave.3.fill" color="secondary" />
         </hstack>

@@ -11,43 +11,49 @@
       padding
       background="yellow"
       radius={8}
-      border={{ color: "orange", width: 2 }}>Bordered</p
+      border={{ color: "orange", width: 2 }}
     >
+      Bordered
+    </p>
     <p
       padding
       background="systemBackground"
       radius={12}
-      shadow={{ color: "#00000033", radius: 8, y: 4 }}>Shadow</p
+      shadow={{ color: "#00000033", radius: 8, y: 4 }}
     >
+      Shadow
+    </p>
     <hstack spacing={16}>
-      <p padding background="yellow" radius={16} cornerstyle="continuous"
-        >Continuous</p
-      >
-      <p padding background="yellow" radius={16} cornerstyle="circular"
-        >Circular</p
-      >
+      <p padding background="yellow" radius={16} cornerstyle="continuous">
+        Continuous
+      </p>
+      <p padding background="yellow" radius={16} cornerstyle="circular">
+        Circular
+      </p>
     </hstack>
     <hstack spacing={16}>
       <p opacity={0.4}>Faded</p>
       <p blur={2}>Blurred</p>
     </hstack>
     <hstack spacing={8} font="subheadline">
-      <p padding={8} background="orange" radius={8} brightness={0.3}
-        >Brighter</p
-      >
-      <p padding={8} background="orange" radius={8} lighten={0.125}
-        >Lightened</p
-      >
-      <p padding={8} background="orange" radius={8} colormultiply="blue"
-        >Tinted</p
-      >
+      <p padding={8} background="orange" radius={8} brightness={0.3}>
+        Brighter
+      </p>
+      <p padding={8} background="orange" radius={8} lighten={0.125}>
+        Lightened
+      </p>
+      <p padding={8} background="orange" radius={8} colormultiply="blue">
+        Tinted
+      </p>
       <p
         padding={8}
         background="white"
         radius={8}
         blendmode="multiply"
-        color="red">Multiplied</p
+        color="red"
       >
+        Multiplied
+      </p>
     </hstack>
     <hstack spacing={12} alignment="top">
       <vstack spacing={4}>
@@ -176,10 +182,11 @@
       boxshadow={[
         { y: 4, blur: 6, spread: -1, color: "#0000001a" },
         { y: 2, blur: 4, spread: -2, color: "#0000001a" },
-      ]}>Two-layer box shadow</p
+      ]}
     >
-    <p ring={{ width: 2, color: "orange" }} radius={8} padding={8}>Ringed</p
-    >
+      Two-layer box shadow
+    </p>
+    <p ring={{ width: 2, color: "orange" }} radius={8} padding={8}>Ringed</p>
     <zstack drawinggroup width={160} height={60}>
       {#each Array.from({ length: 24 }, (_, index) => index) as index (index)}
         <circleshape
@@ -202,9 +209,9 @@
       >
         <rectangle width={40} height={40} fill="red" offset={{ x: 30, y: 0 }} />
       </zstack>
-      <p font="footnote" color="secondary"
-        >A drawing group cuts off what's outside its frame</p
-      >
+      <p font="footnote" color="secondary">
+        A drawing group cuts off what's outside its frame
+      </p>
     </hstack>
     <hstack compositinggroup opacity={0.5}>
       <span color="red">Grouped</span> <span color="blue">spans</span>

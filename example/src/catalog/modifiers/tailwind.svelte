@@ -28,11 +28,7 @@
   direction="vertical"
   container=""
 >
-  <p
-    boxsizing="border-box"
-    width={160}
-    border={{ width: 2, color: "orange" }}
-  >
+  <p boxsizing="border-box" width={160} border={{ width: 2, color: "orange" }}>
     Sized with its border inside
   </p>
   <p
@@ -87,9 +83,11 @@
   </hstack>
   <p
     class="rounded-xl bg-white/30 px-4 py-2 backdrop-blur-md"
-    testid="frosted-glass">Frosted with backdrop-blur-md</p
+    testid="frosted-glass"
   >
+    Frosted with backdrop-blur-md
+  </p>
 </zstack>
-<p class="mt-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase"
-  >Uppercase with Tailwind</p
->
+<p class="mt-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
+  Uppercase with Tailwind
+</p>
