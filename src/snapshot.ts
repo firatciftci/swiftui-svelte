@@ -41,9 +41,9 @@ export type SnapshotTree = {
 const tabs = { container: "tabview", tab: "tab", group: "tabsection" };
 
 class Reader {
+  private readonly tokens: Array<unknown>;
   private index = 0;
   readonly names: Array<string> = [];
-  private readonly tokens: Array<unknown>;
 
   constructor(tokens: Array<unknown>) {
     this.tokens = tokens;
@@ -82,7 +82,13 @@ class Reader {
   node(): SnapshotNode {
     const id = this.int();
     if (id < 0)
-      return { id: -id, name: null, text: this.string(), attributes: [], children: [] };
+      return {
+        id: -id,
+        name: null,
+        text: this.string(),
+        attributes: [],
+        children: [],
+      };
     const name = this.name();
     const attributes: Array<[string, unknown]> = [];
     const attributeCount = this.int();
@@ -115,7 +121,9 @@ export function parseSnapshotCommit(commit: string): SnapshotTree {
         throw new RangeError("A snapshot adopts only children of its root.");
       tree.children.push(reader.node());
     } else {
-      throw new RangeError(`A snapshot batch can't hold opcode ${String(opcode)}.`);
+      throw new RangeError(
+        `A snapshot batch can't hold opcode ${String(opcode)}.`,
+      );
     }
   }
   if (tree.root === 0) throw new RangeError("The snapshot batch has no root.");
@@ -140,7 +148,8 @@ export function encodeSnapshotCommit(tree: SnapshotTree): string {
       return;
     }
     record.push(node.id, nameRef(node.name), node.attributes.length);
-    for (const [name, value] of node.attributes) record.push(nameRef(name), value);
+    for (const [name, value] of node.attributes)
+      record.push(nameRef(name), value);
     record.push(node.children.length);
     for (const child of node.children) encode(child, record);
   };
@@ -157,29 +166,41 @@ function attribute(node: SnapshotNode, name: string): unknown {
   return node.attributes.find(([key]) => key === name)?.[1];
 }
 
+function tabsIn(children: Array<SnapshotNode>): Array<SnapshotNode> {
+  const found: Array<SnapshotNode> = [];
+  for (const child of children) {
+    if (child.name === tabs.tab) found.push(child);
+    else if (child.name === tabs.group)
+      found.push(...child.children.filter((tab) => tab.name === tabs.tab));
+  }
+  return found;
+}
+
+function selectedTab(
+  node: SnapshotNode,
+  all: Array<SnapshotNode>,
+): SnapshotNode | undefined {
+  const selected = attribute(node, "selection");
+  if (selected == null) return all[0];
+  const value = JSON.stringify(selected);
+  return all.find(
+    (tab, index) => JSON.stringify(attribute(tab, "value") ?? index) === value,
+  );
+}
+
 function hideUnselectedTabs(node: SnapshotNode): SnapshotNode {
   const children = node.children.map((child) => hideUnselectedTabs(child));
   if (node.name !== tabs.container) return { ...node, children };
-  const all: Array<SnapshotNode> = [];
-  for (const child of children) {
-    if (child.name === tabs.tab) all.push(child);
-    if (child.name === tabs.group)
-      for (const tab of child.children) if (tab.name === tabs.tab) all.push(tab);
-  }
-  const valueOf = (tab: SnapshotNode): string =>
-    JSON.stringify(attribute(tab, "value") ?? all.indexOf(tab));
-  const [first] = all;
-  const selected = attribute(node, "selection");
-  const selection =
-    selected == null ? (first == null ? null : valueOf(first)) : JSON.stringify(selected);
-  const hidden = new Set(all.filter((tab) => valueOf(tab) !== selection));
+  const selected = selectedTab(node, tabsIn(children));
   const strip = (child: SnapshotNode): SnapshotNode =>
-    hidden.has(child) ? { ...child, children: [] } : child;
+    child !== selected && child.name === tabs.tab
+      ? { ...child, children: [] }
+      : child;
   return {
     ...node,
     children: children.map((child) =>
       child.name === tabs.group
-        ? { ...child, children: child.children.map(strip) }
+        ? { ...child, children: child.children.map((tab) => strip(tab)) }
         : strip(child),
     ),
   };
@@ -190,10 +211,4 @@ export function hideOffscreen(tree: SnapshotTree): SnapshotTree {
     ...tree,
     children: tree.children.map((child) => hideUnselectedTabs(child)),
   };
-}
-
-export function countSnapshotNodes(nodes: Array<SnapshotNode>): number {
-  let count = 0;
-  for (const node of nodes) count += 1 + countSnapshotNodes(node.children);
-  return count;
 }

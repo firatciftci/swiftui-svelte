@@ -27,11 +27,16 @@ struct PendingInputs {
         contains(id) && sent[id] == value
     }
 
-    mutating func next() -> (id: Int, text: String)? {
-        guard !queue.isEmpty else { return nil }
-        let input = queue.removeFirst()
+    mutating func next(skipping isHeld: (Int) -> Bool) -> (id: Int, text: String)? {
+        guard let index = queue.firstIndex(where: { !isHeld($0.id) }) else { return nil }
+        let input = queue.remove(at: index)
         sent[input.id] = input.text
         return input
+    }
+
+    mutating func keep(where isKept: (Int) -> Bool) {
+        queue.removeAll { !isKept($0.id) }
+        sent = sent.filter { isKept($0.key) }
     }
 }
 
@@ -39,16 +44,24 @@ extension SvelteRuntime {
     func edit(_ node: Node, _ name: String, to value: JSONValue, event: String, payload: ScriptArgument? = nil) {
         guard node.attributes[name] != value else { return }
         node.setOwnAttribute(name, value)
+        store.markEdited(node.id, name)
         dispatch(node.id, event, argument: payload ?? .json(value), waits: true)
     }
 
     func deferInput(_ id: Int, _ text: String) {
-        inputs.hold(text, for: id)
+        holdInput(id, text)
     }
 
     func sendInput(_ id: Int, _ text: String) {
-        inputs.hold(text, for: id)
+        holdInput(id, text)
         flushInputs()
+    }
+
+    private func holdInput(_ id: Int, _ text: String) {
+        inputs.hold(text, for: id)
+        guard store.isPrerendered(id) else { return }
+        store.markEdited(id, "value")
+        heldInputs.insert(id)
     }
 
     func flushInput(_ id: Int) {
@@ -57,10 +70,10 @@ extension SvelteRuntime {
 
     func queueInputs() {
         guard isCurrent else {
-            inputs = PendingInputs()
+            inputs.keep(where: store.isPrerendered)
             return
         }
-        while let (id, text) = inputs.next() {
+        while let (id, text) = inputs.next(skipping: store.isPrerendered) {
             call("__svelteDispatch", [JSONValue(id), "input", .string(text)], waits: false)
         }
     }

@@ -3,7 +3,7 @@ import SwiftUI
 
 @Observable
 final class NodeStore {
-    nonisolated static let protocolVersion = 4
+    nonisolated static let protocolVersion = 5
 
     private(set) var roots: [Int: Node] = [:]
     private(set) var bundleProtocolVersion: Int?
@@ -23,6 +23,11 @@ final class NodeStore {
     @ObservationIgnored private(set) var hostingPasses = 0
     @ObservationIgnored private var feedbackIDs: Set<Int> = []
     @ObservationIgnored private var ownedNames: [String: Set<String>] = [:]
+    @ObservationIgnored private var prerendered: Set<Int> = []
+    @ObservationIgnored private var prerenderedMount: Int?
+    @ObservationIgnored private var claimed: Set<Int> = []
+    @ObservationIgnored private var edited: [Int: Set<String>] = [:]
+    @ObservationIgnored private var hydration: Set<Int>?
     @ObservationIgnored let diagnostics: Diagnostics
 
     init(diagnostics: Diagnostics = Diagnostics()) {
@@ -40,17 +45,17 @@ final class NodeStore {
     }
 
     func reset(ownedNames: [String: Set<String>]) {
-        roots = [:]
+        roots = roots.filter { prerendered.contains($0.value.id) }
         bundleProtocolVersion = nil
         isCompatible = true
-        nodes = [:]
+        nodes = nodes.filter { prerendered.contains($0.key) }
         names = []
         dirty = []
         transitions = [:]
         transitionEnds = [:]
         resets += 1
-        presentationIDs = []
-        hostIDs = []
+        presentationIDs.formIntersection(prerendered)
+        hostIDs.formIntersection(prerendered)
         needsHosting = false
         feedbackIDs = []
         self.ownedNames = ownedNames
@@ -97,7 +102,7 @@ final class NodeStore {
             bundleProtocolVersion = Self.protocolVersion
             isCompatible = true
         }
-        perform(batch)
+        if perform(batch) { finishHydration() }
         if error != nil { error = nil }
         if needsHosting { assignHosts() }
         for id in dirty {
@@ -141,7 +146,7 @@ final class NodeStore {
         return json.withUTF8 { bytes in
             var reader = BridgeReader(bytes)
             var batch = Batch(names: names)
-            var shadow = Shadow(nodes: nodes)
+            var shadow = Shadow(nodes: nodes, prerendered: prerendered)
             return Result { () throws(BridgeError) -> Batch in
                 try reader.open()
                 while try !reader.isAtEnd() {
@@ -156,116 +161,31 @@ final class NodeStore {
         }
     }
 
-    private static func operation(
-        _ reader: inout BridgeReader,
-        _ batch: inout Batch,
-        _ shadow: inout Shadow
-    ) throws(BridgeError) -> Operation? {
-        switch try reader.int() {
-        case 0:
-            let id = try reader.int()
-            let version = try reader.int()
-            guard version == protocolVersion else {
-                batch.incompatibleVersion = version
-                return nil
-            }
-            let mount = try reader.int()
-            shadow.create(id)
-            batch.hasRoot = true
-            return .root(id: id, mount: mount)
-        case 1:
-            let parent = try reader.int()
-            let before = try reader.int()
-            let record = try record(&reader, batch.names)
-            guard shadow.isAlive(parent) else { throw BridgeError(description: "Insert into unknown parent \(parent)") }
-            try shadow.insert(record, under: parent)
-            return .insert(parent: parent, before: before, record: record)
-        case 2:
-            let parent = try reader.int()
-            let before = try reader.int()
-            let id = try reader.int()
-            guard shadow.isAlive(parent) else { throw BridgeError(description: "Move into unknown parent \(parent)") }
-            try shadow.move(id, under: parent)
-            return .move(parent: parent, before: before, id: id)
-        case 3:
-            let id = try reader.int()
-            shadow.remove(id)
-            return .remove(id)
-        case 4:
-            let id = try reader.int()
-            let name = try name(try reader.int(), in: batch.names)
-            let value = try reader.value()
-            return .attribute(id: id, name: name, value: value == .null ? nil : value)
-        case 5:
-            let id = try reader.int()
-            return .attribute(id: id, name: try name(try reader.int(), in: batch.names), value: nil)
-        case 6:
-            let id = try reader.int()
-            return .text(id: id, text: try reader.string())
-        case 7:
-            batch.names.append(try reader.string())
-            return nil
-        case let opcode:
-            throw BridgeError(description: "Unknown opcode \(opcode)")
-        }
-    }
-
-    private static func name(_ ref: Int, in names: Array<String>) throws(BridgeError) -> String {
-        guard names.indices.contains(ref) else { throw BridgeError(description: "Unknown name \(ref)") }
-        return names[ref]
-    }
-
-    static let maximumRecordDepth = 1024
-
-    private static func record(_ reader: inout BridgeReader, _ names: Array<String>, depth: Int = 1) throws(BridgeError) -> Record {
-        guard depth <= maximumRecordDepth else {
-            throw BridgeError(description: "Node record nested more than \(maximumRecordDepth) levels deep")
-        }
-        let id = try reader.int()
-        guard id != 0 else { throw BridgeError(description: "Node record with ID 0") }
-        if id < 0 { return Record(id: -id, name: nil, text: try reader.string(), attributes: [:], children: []) }
-        let name = try name(try reader.int(), in: names)
-        var attributes: [String: JSONValue] = [:]
-        var declared: Array<String> = []
-        for _ in 0..<max(0, try reader.int()) {
-            let key = try Self.name(try reader.int(), in: names)
-            let value = try reader.value()
-            if value == .null { declared.append(key) } else { attributes[key] = value }
-        }
-        let count = max(0, try reader.int())
-        var children: Array<Record> = []
-        children.reserveCapacity(min(count, 1024))
-        for _ in 0..<count { children.append(try record(&reader, names, depth: depth + 1)) }
-        return Record(id: id, name: name, text: "", attributes: attributes, declared: declared, children: children)
-    }
-
-    private func perform(_ batch: Batch) {
+    private func perform(_ batch: Batch) -> Bool {
         names = batch.names
+        var hydrates = false
         for operation in batch.operations {
             switch operation {
             case let .root(id, mount):
-                let root = nodes[id] ?? Node(id: id, kind: .fragment, name: "", text: "")
+                let root = claimRoot(id) ?? nodes[id] ?? Node(id: id, kind: .fragment, name: "", text: "")
                 nodes[id] = root
                 roots[mount] = root
+                if mount == prerenderedMount { hydrates = true }
             case let .insert(parentID, beforeID, record):
                 guard let parent = nodes[parentID] else { continue }
                 let node = make(record)
                 insert(node, into: parent, before: nodes[beforeID])
                 if let curve = MotionTransition.curve(for: node.attributes) { transitions[parentID] = curve }
                 awaitTransition(of: node, in: parentID, type: "introend")
+            case let .adopt(parentID, beforeID, record):
+                guard let parent = nodes[parentID] else { continue }
+                insert(claim(record), into: parent, before: nodes[beforeID])
             case let .move(parentID, beforeID, id):
                 guard let parent = nodes[parentID], let node = nodes[id] else { continue }
                 insert(node, into: parent, before: nodes[beforeID])
                 if !presentationIDs.isEmpty { needsHosting = true }
             case let .remove(id):
-                guard let node = nodes[id] else { continue }
-                if let parentID = node.parentID {
-                    if let curve = MotionTransition.curve(for: node.attributes) { transitions[parentID] = curve }
-                    awaitTransition(of: node, in: parentID, type: "outroend")
-                }
-                detach(node)
-                forget(node)
-                if node.kind == .fragment { roots = roots.filter { $0.value !== node } }
+                remove(id)
             case let .attribute(id, name, value):
                 guard let node = nodes[id] else { continue }
                 node.setOwnAttribute(name, value)
@@ -275,6 +195,19 @@ final class NodeStore {
                 if let node = nodes[id], node.kind == .text, node.text != text { node.text = text }
             }
         }
+        return hydrates
+    }
+
+    private func remove(_ id: Int) {
+        guard let node = nodes[id] else { return }
+        if let parentID = node.parentID {
+            if let curve = MotionTransition.curve(for: node.attributes) { transitions[parentID] = curve }
+            awaitTransition(of: node, in: parentID, type: "outroend")
+        }
+        detach(node)
+        forget(node)
+        if node.kind == .fragment { roots = roots.filter { $0.value !== node } }
+        if let mount = prerenderedMount, roots[mount] == nil { finishHydration() }
     }
 
     private func awaitTransition(of node: Node, in parentID: Int, type: String) {
@@ -283,7 +216,8 @@ final class NodeStore {
         transitionEnds[parentID, default: []].append((node.id, type))
     }
 
-    private func make(_ record: Record) -> Node {
+    private func make(_ record: Record, claiming: Bool = false) -> Node {
+        if !prerendered.isEmpty { prerendered.remove(record.id) }
         guard let name = record.name else {
             let node = Node(id: record.id, kind: .text, name: "", text: record.text)
             nodes[record.id] = node
@@ -308,7 +242,7 @@ final class NodeStore {
         var children: Array<Node> = []
         children.reserveCapacity(record.children.count)
         for childRecord in record.children {
-            let child = make(childRecord)
+            let child = claiming ? claim(childRecord) : make(childRecord)
             child.parentID = record.id
             child.previousID = children.last?.id
             children.last?.nextID = child.id
@@ -428,6 +362,7 @@ private struct Record {
 private enum Operation {
     case root(id: Int, mount: Int)
     case insert(parent: Int, before: Int, record: Record)
+    case adopt(parent: Int, before: Int, record: Record)
     case move(parent: Int, before: Int, id: Int)
     case remove(Int)
     case attribute(id: Int, name: String, value: JSONValue?)
@@ -443,17 +378,19 @@ private struct Batch {
 
 private struct Shadow {
     let nodes: [Int: Node]
+    let prerendered: Set<Int>
     private var parents: [Int: Int] = [:]
     private var created: Set<Int> = []
     private var recreated: Set<Int> = []
     private var removed: Set<Int> = []
 
-    init(nodes: [Int: Node]) {
+    init(nodes: [Int: Node], prerendered: Set<Int>) {
         self.nodes = nodes
+        self.prerendered = prerendered
     }
 
     func isAlive(_ id: Int) -> Bool {
-        guard created.contains(id) || nodes[id] != nil else { return false }
+        guard created.contains(id) || (nodes[id] != nil && !prerendered.contains(id)) else { return false }
         var current = id
         while !removed.contains(current) {
             if let parent = parents[current] {
@@ -492,12 +429,12 @@ private struct Shadow {
         revive(id, under: 0)
     }
 
-    mutating func insert(_ record: Record, under parent: Int) throws(BridgeError) {
+    mutating func insert(_ record: Record, under parent: Int, verb: String) throws(BridgeError) {
         guard !isAlive(record.id) else {
-            throw BridgeError(description: "Insert of node \(record.id), which already exists")
+            throw BridgeError(description: "\(verb) of node \(record.id), which already exists")
         }
         revive(record.id, under: parent)
-        for child in record.children { try insert(child, under: record.id) }
+        for child in record.children { try insert(child, under: record.id, verb: verb) }
     }
 
     mutating func move(_ id: Int, under parent: Int) throws(BridgeError) {
@@ -510,5 +447,195 @@ private struct Shadow {
 
     mutating func remove(_ id: Int) {
         removed.insert(id)
+    }
+}
+
+extension NodeStore {
+    var isHydrating: Bool { prerenderedMount != nil }
+
+    func isPrerendered(_ id: Int) -> Bool {
+        prerendered.contains(id)
+    }
+
+    func prerenderedRoot(of mount: Int) -> Int? {
+        mount == prerenderedMount ? roots[mount]?.id : nil
+    }
+
+    @discardableResult
+    func showSnapshot(_ json: String, mount: Int, ownedNames: [String: Set<String>]) -> Bool {
+        self.ownedNames = ownedNames
+        guard prerenderedMount == nil, roots.isEmpty, commit(json), roots.count == 1, let root = roots.values.first else {
+            roots = [:]
+            nodes = [:]
+            names = []
+            error = nil
+            return false
+        }
+        roots = [mount: root]
+        names = []
+        prerendered = Set(nodes.keys)
+        prerenderedMount = mount
+        return true
+    }
+
+    func markEdited(_ id: Int, _ name: String) {
+        if prerendered.contains(id) { edited[id, default: []].insert(name) }
+    }
+
+    func takeHydration() -> Set<Int>? {
+        defer { hydration = nil }
+        return hydration
+    }
+
+    func discardSnapshot() {
+        guard let mount = prerenderedMount else { return }
+        if let root = roots[mount], prerendered.contains(root.id) { roots[mount] = nil }
+        claimed = []
+        finishHydration()
+    }
+
+    private func claimRoot(_ id: Int) -> Node? {
+        guard prerendered.contains(id), let root = nodes[id], root.kind == .fragment else { return nil }
+        prerendered.remove(id)
+        claimed.insert(id)
+        root.firstID = nil
+        root.lastID = nil
+        dirty.insert(id)
+        return root
+    }
+
+    private func claim(_ record: Record) -> Node {
+        guard prerendered.contains(record.id), let node = nodes[record.id],
+            node.kind == (record.name == nil ? .text : .element), node.name == record.name ?? ""
+        else { return make(record, claiming: true) }
+        prerendered.remove(record.id)
+        claimed.insert(record.id)
+        node.parentID = nil
+        node.previousID = nil
+        node.nextID = nil
+        guard record.name != nil else {
+            if node.text != record.text { node.text = record.text }
+            return node
+        }
+        var attributes = record.attributes
+        for name in edited[record.id] ?? [] { attributes[name] = node.attributes[name] }
+        node.declare(record.declared)
+        node.setOwnAttributes(attributes)
+        for (attribute, value) in record.attributes {
+            AttributeChecks.check(attribute, value, on: node, diagnostics: diagnostics)
+        }
+        var children: Array<Node> = []
+        children.reserveCapacity(record.children.count)
+        for childRecord in record.children {
+            let child = claim(childRecord)
+            child.parentID = record.id
+            child.previousID = children.last?.id
+            children.last?.nextID = child.id
+            children.append(child)
+        }
+        node.firstID = children.first?.id
+        node.lastID = children.last?.id
+        if node.children.map(ObjectIdentifier.init) != children.map(ObjectIdentifier.init) { node.children = children }
+        node.refreshButtonFeedback()
+        return node
+    }
+
+    private func finishHydration() {
+        for id in prerendered {
+            nodes[id] = nil
+            if presentationIDs.remove(id) != nil { needsHosting = true }
+        }
+        hydration = claimed
+        prerendered = []
+        prerenderedMount = nil
+        claimed = []
+        edited = [:]
+    }
+}
+
+extension NodeStore {
+    private static func operation(
+        _ reader: inout BridgeReader,
+        _ batch: inout Batch,
+        _ shadow: inout Shadow
+    ) throws(BridgeError) -> Operation? {
+        switch try reader.int() {
+        case 0:
+            let id = try reader.int()
+            let version = try reader.int()
+            guard version == protocolVersion else {
+                batch.incompatibleVersion = version
+                return nil
+            }
+            let mount = try reader.int()
+            shadow.create(id)
+            batch.hasRoot = true
+            return .root(id: id, mount: mount)
+        case let opcode where opcode == 1 || opcode == 8:
+            let parent = try reader.int()
+            let before = try reader.int()
+            let record = try record(&reader, batch.names)
+            let verb = opcode == 1 ? "Insert" : "Adopt"
+            guard shadow.isAlive(parent) else { throw BridgeError(description: "\(verb) into unknown parent \(parent)") }
+            try shadow.insert(record, under: parent, verb: verb)
+            return opcode == 1
+                ? .insert(parent: parent, before: before, record: record) : .adopt(parent: parent, before: before, record: record)
+        case 2:
+            let parent = try reader.int()
+            let before = try reader.int()
+            let id = try reader.int()
+            guard shadow.isAlive(parent) else { throw BridgeError(description: "Move into unknown parent \(parent)") }
+            try shadow.move(id, under: parent)
+            return .move(parent: parent, before: before, id: id)
+        case 3:
+            let id = try reader.int()
+            shadow.remove(id)
+            return .remove(id)
+        case 4:
+            let id = try reader.int()
+            let name = try name(try reader.int(), in: batch.names)
+            let value = try reader.value()
+            return .attribute(id: id, name: name, value: value == .null ? nil : value)
+        case 5:
+            let id = try reader.int()
+            return .attribute(id: id, name: try name(try reader.int(), in: batch.names), value: nil)
+        case 6:
+            let id = try reader.int()
+            return .text(id: id, text: try reader.string())
+        case 7:
+            batch.names.append(try reader.string())
+            return nil
+        case let opcode:
+            throw BridgeError(description: "Unknown opcode \(opcode)")
+        }
+    }
+
+    private static func name(_ ref: Int, in names: Array<String>) throws(BridgeError) -> String {
+        guard names.indices.contains(ref) else { throw BridgeError(description: "Unknown name \(ref)") }
+        return names[ref]
+    }
+
+    static let maximumRecordDepth = 1024
+
+    private static func record(_ reader: inout BridgeReader, _ names: Array<String>, depth: Int = 1) throws(BridgeError) -> Record {
+        guard depth <= maximumRecordDepth else {
+            throw BridgeError(description: "Node record nested more than \(maximumRecordDepth) levels deep")
+        }
+        let id = try reader.int()
+        guard id != 0 else { throw BridgeError(description: "Node record with ID 0") }
+        if id < 0 { return Record(id: -id, name: nil, text: try reader.string(), attributes: [:], children: []) }
+        let name = try name(try reader.int(), in: names)
+        var attributes: [String: JSONValue] = [:]
+        var declared: Array<String> = []
+        for _ in 0..<max(0, try reader.int()) {
+            let key = try Self.name(try reader.int(), in: names)
+            let value = try reader.value()
+            if value == .null { declared.append(key) } else { attributes[key] = value }
+        }
+        let count = max(0, try reader.int())
+        var children: Array<Record> = []
+        children.reserveCapacity(min(count, 1024))
+        for _ in 0..<count { children.append(try record(&reader, names, depth: depth + 1)) }
+        return Record(id: id, name: name, text: "", attributes: attributes, declared: declared, children: children)
     }
 }
