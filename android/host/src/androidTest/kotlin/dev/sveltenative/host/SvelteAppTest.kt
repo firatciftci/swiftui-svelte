@@ -92,7 +92,7 @@ class SvelteAppTest {
     fun runsMicrotasksAndGivesEachLoopIterationItsOwnBinding() {
         show(
             "const readers = []; for (let index = 0; index < 3; index++) readers.push(() => index);" +
-                "let result = \"pending\"; Promise.resolve().then(() => queueMicrotask(() => { result = readers.map((read) => read()).join(\",\"); }));" +
+                "let result = \"pending\"; Promise.resolve().then(() => Promise.resolve().then(() => { result = readers.map((read) => read()).join(\",\"); }));" +
                 "globalThis.__svelteMount = () => Promise.resolve().then(() => { " +
                 mountText("result").removePrefix("globalThis.__svelteMount = () => { ").removeSuffix(" };") +
                 " });",

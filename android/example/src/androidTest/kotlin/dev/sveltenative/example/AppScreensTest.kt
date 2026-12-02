@@ -50,8 +50,11 @@ class AppScreensTest {
         awaitText("Open for 1 s")
         ActivityScenario.launch(MainActivity::class.java).use { awaitText("Open for 1 s") }
         SystemClock.sleep(CLOSED_WAIT_MS)
-        rule.onNodeWithText("Tap me").performClick()
-        awaitText("You tapped 1 times.", substring = true)
+        ActivityScenario.launch(MainActivity::class.java).use {
+            awaitText("Tap me")
+            rule.onNodeWithText("Tap me").performClick()
+            awaitText("You tapped 1 times.", substring = true)
+        }
     }
 
     @Test
