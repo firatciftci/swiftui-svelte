@@ -1,0 +1,46 @@
+name: Probe instruction counters
+
+on:
+  push:
+    branches: [probe/instruction-counters]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Probe
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Machine
+        run: |
+          sysctl kern.hv_vmm_present hw.model machdep.cpu.brand_string hw.ncpu kern.osversion || true
+          sysctl -a | grep -iE 'kpc|monotonic|pmu|perfmon' || true
+
+      - name: Host process counters
+        run: |
+          clang -O1 -o build-counters .github/probe/counters.c
+          ./build-counters
+          xcrun swiftc -O -o build-counters-swift .github/probe/counters.swift
+          ./build-counters-swift
+
+      - name: JavaScriptCore shell counters
+        run: |
+          jsc=/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc
+          for i in 1 2 3 4 5; do ./build-counters "$jsc" .github/probe/work.js; done
+          for i in 1 2 3 4 5; do JSC_useJIT=0 ./build-counters "$jsc" .github/probe/work.js; done
+
+      - name: Simulator process counters
+        run: |
+          xcrun -sdk iphonesimulator clang -target arm64-apple-ios17.0-simulator -O1 -o build-counters-sim .github/probe/counters.c
+          udid=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
+          echo "Simulator $udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl spawn "$udid" "$PWD/build-counters-sim"
+          xcrun simctl shutdown "$udid"
