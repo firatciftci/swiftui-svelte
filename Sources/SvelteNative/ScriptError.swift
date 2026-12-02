@@ -38,19 +38,28 @@ nonisolated extension ScriptError {
     init(exception: any ScriptValue, kind: Kind = .script, maps: SourceMaps) {
         let stack = exception.property("stack")
         let lines = stack.isString ? (stack.toString() ?? "").split(separator: "\n").map(String.init) : []
+        let isHermesStyle = lines.contains { Self.trimmed($0).hasPrefix("at ") }
+        let frameLines = isHermesStyle ? lines.filter { Self.trimmed($0).hasPrefix("at ") } : lines
         self.init(
             kind: kind,
             message: exception.toString() ?? "Unknown error",
-            frames: lines.compactMap { Self.frame(Self.safariStyle($0), maps: maps) })
+            frames: frameLines.compactMap { Self.frame(Self.safariStyle($0), maps: maps) })
+    }
+
+    private static func trimmed(_ line: String) -> String {
+        String(line.drop { $0 == " " })
     }
 
     private static func safariStyle(_ line: String) -> String {
-        let trimmed = line.drop { $0 == " " }
+        let trimmed = Self.trimmed(line)
         guard trimmed.hasPrefix("at ") else { return line }
         let body = trimmed.dropFirst(3)
         guard body.hasSuffix(")"), let open = body.lastIndex(of: "(") else { return "@\(body)" }
         let name = body[..<open].dropLast()
-        return "\(name)@\(body[body.index(after: open)...].dropLast())"
+        let location = body[body.index(after: open)...].dropLast()
+        let addressPrefix = "address at "
+        let source = location.hasPrefix(addressPrefix) ? location.dropFirst(addressPrefix.count) : location
+        return "\(name)@\(source)"
     }
 
     static func frame(_ line: String, maps: SourceMaps) -> Frame? {

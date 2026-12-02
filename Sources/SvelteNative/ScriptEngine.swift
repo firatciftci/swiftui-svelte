@@ -166,7 +166,7 @@ actor ScriptEngine {
         }
         modulesByURL.withLock { $0 = [:] }
         let maps = ScriptError.maps(bundle: source, map: map) { [weak self] file in
-            self?.modulesByURL.withLock { $0[file] }.flatMap(SourceMap.init(inlinedIn:))
+            self?.modulesByURL.withLock { $0[file] ?? $0["file://" + file] }.flatMap(SourceMap.init(inlinedIn:))
         }
         context.exceptionHandler = { [weak self, weak context] exception in
             guard let self, let owner = context else { return }
