@@ -1,4 +1,6 @@
 import { svelte } from "@sveltejs/vite-plugin-svelte";
+import path from "node:path";
+import process from "node:process";
 import { defineConfig } from "vite";
 import { svelteNative } from "../src/vite.ts";
 
@@ -12,4 +14,9 @@ export default defineConfig({
       outFile: "bench/ios/host/BenchHost/JavaScript/app.js",
     }),
   ],
+  resolve: {
+    alias: {
+      "@sveltenative/swiftui": path.join(import.meta.dirname, "../src"),
+    },
+  },
 });

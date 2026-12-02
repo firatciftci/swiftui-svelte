@@ -35,10 +35,17 @@
     "example/src",
     "test",
     "scripts",
+    "bench",
     "packages/sv",
     ".sveltenative/types",
     "*.ts",
     "*.js"
   ],
-  "exclude": ["test/async", "test/markup", "test/web/wpt", "packages/sv/dist"]
+  "exclude": [
+    "bench/ios",
+    "test/async",
+    "test/markup",
+    "test/web/wpt",
+    "packages/sv/dist"
+  ]
 }

@@ -23,6 +23,9 @@ const config: KnipConfig = {
         "test/hmr/src/**/*.{svelte,ts}",
         "test/mapped/**/*.{svelte,ts}",
         "test/markup/*.svelte",
+        "bench/apps/*/main.ts",
+        "bench/apps/svelte.config.js",
+        "bench/vite.config.ts",
       ],
       ignore: [
         "example/src/paraglide/**",

@@ -6,6 +6,7 @@ dist
 example/ios/build
 example/ios/SvelteHost.xcodeproj
 bench/**/*.xcodeproj
+bench/ios/host/BenchHost/Info.plist
 bench/ios/host/BenchHost/JavaScript/app.js
 bench/ios/host/BenchHost/JavaScript/app.js.map
 example/ios/SvelteHost/Resources/app.js

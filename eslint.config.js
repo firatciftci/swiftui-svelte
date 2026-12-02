@@ -114,7 +114,7 @@ export default antfu({
   },
 }).append(
   {
-    files: ["example/**", "*.config.ts", "*.config.js"],
+    files: ["example/**", "bench/**", "*.config.ts", "*.config.js"],
     rules: {
       "no-restricted-imports": "off",
       "ts/explicit-function-return-type": "off",
@@ -162,6 +162,7 @@ export default antfu({
       "test/jsc/run.ts",
       "test/timings/js.spec.ts",
       "scripts/timings.ts",
+      "bench/vite.config.ts",
       "src/create.ts",
       "src/ios.ts",
     ],
