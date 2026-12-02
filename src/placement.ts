@@ -1402,6 +1402,14 @@ function isQuietScript(
   return owner !== reference.name && fine.has(owner);
 }
 
+function isCalled(reference: Reference): boolean {
+  const parent = reference.ancestors.at(-1);
+  return (
+    parent?.type === "CallExpression" &&
+    field(parent, "callee") === reference.node
+  );
+}
+
 function isFinePosition(
   placement: Placement,
   reference: Reference,
@@ -1409,7 +1417,11 @@ function isFinePosition(
 ): boolean {
   const { site } = reference;
   if (isHandlerSite(site)) return true;
-  return site.kind === "script" && isQuietScript(placement, reference, fine);
+  return (
+    site.kind === "script" &&
+    isCalled(reference) &&
+    isQuietScript(placement, reference, fine)
+  );
 }
 
 function resolveFunctions(placement: Placement): Set<string> {

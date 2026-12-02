@@ -255,6 +255,18 @@ describe("the placement pass", () => {
       "reads it in a function that template code or a $derived can call",
     ],
     [
+      "a function passed on as a value",
+      "  const where = () => card.translation.x;\n  const alias = where;\n",
+      "<txt>{alias()}</txt>",
+      "reads it in a function that template code or a $derived can call",
+    ],
+    [
+      "a function stored where template code can call it",
+      "  const where = () => card.translation.x;\n  let holder = $state(() => 0);\n  function install() { holder = where; }\n",
+      "<zstack ontap={install}></zstack><txt>{holder()}</txt>",
+      "reads it in a function that template code or a $derived can call",
+    ],
+    [
       "a function that a lowered attribute calls",
       "  const lift = () => card.translation.y;\n",
       "<zstack {@attach card} opacity={card.translation.x / lift()}></zstack>",
