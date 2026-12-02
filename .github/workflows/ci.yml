@@ -94,10 +94,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          jobs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/statuses?per_page=100" | jq -c '
+          if ! jobs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/statuses?per_page=100" | jq -c '
             [.[] | select(.context == "local-ci/macos" and .creator.login == "firatciftci")][0]
             | select(.state == "success")
-            | .description | sub(" \\(.*\\)$"; "") | split(", ") | map(split(" ")[0] | select(test("^[a-z0-9-]+$")))')
+            | .description | sub(" \\(.*\\)$"; "") | split(", ") | map(split(" ")[0] | select(test("^[a-z0-9-]+$")))'); then
+            echo "::warning::Couldn't read the local-ci/macos status, so every macOS job runs here."
+            jobs=
+          fi
           echo "macOS jobs that passed locally: ${jobs:-none}"
           echo "jobs=${jobs:-[]}" >> "$GITHUB_OUTPUT"
 
@@ -678,6 +681,8 @@ jobs:
             jobs = YAML.load_file(".github/workflows/ci.yml")["jobs"]
             missing = jobs.keys - ["ci"] - jobs["ci"]["needs"]
             abort "Add #{missing.join(", ")} to the needs of the CI job." unless missing.empty?
+            local = jobs.select { |id, job| job["runs-on"].to_s.start_with?("xcode", "macos") && !job["if"].to_s.include?("!contains(fromJSON(needs.changes.outputs.local), \x27#{id}\x27)") }.keys
+            abort "Add && !contains(fromJSON(needs.changes.outputs.local), \x27<job>\x27) to the if of #{local.join(", ")}, so a local run can stand in for it." unless local.empty?
           '
 
       - name: Check that every job passed or was skipped

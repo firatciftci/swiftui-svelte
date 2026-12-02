@@ -5,28 +5,31 @@ repo=sveltenative/sveltenative
 dir=$(cd "$(dirname "$0")" && pwd)
 
 case "${1:-}" in
-  queue)
-    id=$(gh run list -R "$repo" --workflow ci.yml --event merge_group --limit 20 --json databaseId,status \
-      --jq '[.[] | select(.status != "completed")][0].databaseId // empty')
-    ;;
   *[!0-9]* | "")
-    echo "Usage: $0 <pull request number>|queue" >&2
+    echo "Usage: $0 <pull request number>" >&2
     exit 64
-    ;;
-  *)
-    sha=$(gh pr view "$1" -R "$repo" --json headRefOid --jq .headRefOid)
-    id=$(gh run list -R "$repo" --workflow ci.yml --event pull_request --commit "$sha" --limit 20 --json databaseId,conclusion \
-      --jq '[.[] | select(.conclusion != "skipped")][0].databaseId // empty')
     ;;
 esac
 
-if [ -z "$id" ]; then
-  echo "There's no CI run to rerun for $1." >&2
+run_for() {
+  for id in $(gh run list -R "$repo" --workflow ci.yml --event pull_request --commit "$1" --limit 20 --json databaseId,conclusion \
+    --jq '.[] | select(.conclusion != "skipped") | .databaseId'); do
+    if [ "$(gh run view "$id" -R "$repo" --json jobs --jq 'any(.jobs[]; .name == "Changes" and .conclusion != "skipped")')" = true ]; then
+      echo "$id"
+      return
+    fi
+  done
+}
+
+sha=$(gh pr view "$1" -R "$repo" --json headRefOid --jq .headRefOid)
+if [ -z "$(run_for "$sha")" ]; then
+  echo "There's no CI run to rerun for #$1 at $sha." >&2
   exit 1
 fi
 
-"$dir/local-ci.sh" "$(gh run view "$id" -R "$repo" --json headSha --jq .headSha)"
+"$dir/local-ci.sh" "$sha"
 
+id=$(run_for "$sha")
 if [ "$(gh run view "$id" -R "$repo" --json status --jq .status)" != completed ]; then
   gh run cancel "$id" -R "$repo"
   until [ "$(gh run view "$id" -R "$repo" --json status --jq .status)" = completed ]; do sleep 10; done

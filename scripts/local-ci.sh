@@ -31,6 +31,11 @@ require_author() {
   fi
 }
 
+if ! gh api --silent "repos/$repo/commits/$sha" 2> /dev/null; then
+  echo "$sha isn't on GitHub. Push it first: CI reads the local-ci/macos status from the commit there." >&2
+  exit 1
+fi
+
 git -C "$root" fetch --quiet origin main "$sha"
 pr=$(gh api "repos/$repo/commits/$sha/pulls" --jq "[.[] | select(.state == \"open\" and .head.sha == \"$sha\")][0] // empty")
 queue=$(git -C "$root" ls-remote origin 'refs/heads/gh-readonly-queue/main/*')
@@ -63,7 +68,8 @@ else
 fi
 
 logs=$root/build/local-ci/$sha
-work=$logs/worktree
+temp=${TMPDIR:-/tmp}
+work=${temp%/}/sn-localci-$sha
 SIMULATOR_PREFIX=sn-localci-$(printf '%.8s' "$sha")-
 export SIMULATOR_PREFIX
 

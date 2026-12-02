@@ -413,6 +413,8 @@ async function didScriptPass(
     (context.steps as Context)[step.id] = {
       outputs: commands(files.GITHUB_OUTPUT),
     };
+  if (code !== 0)
+    writeSync(state.log, `\n##[local-ci] exited with ${String(code)}\n`);
   return code === 0;
 }
 
@@ -459,6 +461,7 @@ async function runSteps(
         ? step.run == null || (await didScriptPass(step, context, state))
         : await didActionPass(step.uses, step, context, state);
     if (isPassing) continue;
+    writeSync(state.log, `##[local-ci] failed: ${name}\n`);
     (context.job as Context).status = "failure";
     state.failed ??= name;
   }
@@ -585,6 +588,9 @@ async function runMacJobs(
       if (failed != null) {
         console.warn(
           `local-ci: ${label.join(" ")} failed at "${failed}" after ${duration(seconds)}. Log: ${file}`,
+        );
+        console.warn(
+          readFileSync(file, "utf8").split("\n").slice(-40).join("\n"),
         );
         return undefined;
       }
