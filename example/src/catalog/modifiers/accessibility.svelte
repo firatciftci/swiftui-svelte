@@ -14,12 +14,9 @@
   ona11ymagictap={() => (playing = !playing)}
   ona11yescape={() => (favorite = false)}
 >
-  <p
-    font="title2"
-    weight="bold"
-    a11yheading={1}
-    bind:a11yfocused={isTitleFocused}>Accessibility</p
-  >
+  <vstack bind:a11yfocused={isTitleFocused}>
+    <p font="title2" weight="bold" a11yheading={1}>Accessibility</p>
+  </vstack>
   <hstack
     font="title"
     a11ychildren="ignore"
