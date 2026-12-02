@@ -104,7 +104,7 @@ const named: Readonly<Record<string, string>> = {
   star: "☆",
 };
 
-export function decodeEntities(text: string): string {
+function decodeEntities(text: string): string {
   if (!text.includes("&")) return text;
   return text.replaceAll(
     /&(#x[\da-f]{1,6}|#\d{1,7}|[a-z][a-z\d]{1,31});?/gi,
