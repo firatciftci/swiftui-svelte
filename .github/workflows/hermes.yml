@@ -3,14 +3,9 @@ name: Hermes
 on:
   pull_request:
     branches: [main]
-    paths:
-      - "Package.swift"
-      - "Sources/**"
-      - "Tests/**"
-      - "scripts/build-hermes.sh"
-      - "src/**"
-      - "test/**"
-      - ".github/workflows/hermes.yml"
+    types: [opened, synchronize, reopened, labeled]
+  schedule:
+    - cron: "0 7 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -21,8 +16,41 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  gate:
+    name: Decide whether to run Hermes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Decide
+        id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ' ') }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          run=false
+          case "$EVENT" in
+            schedule|workflow_dispatch) run=true ;;
+            pull_request)
+              if printf '%s\n' "$LABELS" | grep -qw 'full-ci'; then run=true; fi
+              if git diff --name-only "$BASE" "$HEAD" | grep -qE '^(Sources/SvelteNative/HermesEngine\.swift|Sources/HermesShim/|scripts/build-hermes\.sh$|\.github/workflows/hermes\.yml$)'; then run=true; fi
+              ;;
+          esac
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
   hermes:
     name: Swift tests on Hermes
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     continue-on-error: true
     runs-on: xcode-27
     timeout-minutes: 90
