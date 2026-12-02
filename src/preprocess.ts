@@ -23,6 +23,7 @@ type Node = Span & { type: string };
 const bindHelper = "__sveltenativeBind";
 const motionHelper = "__sveltenativeMotion";
 const windowHelper = "SvelteNativeWindow";
+const htmlHelper = "SvelteNativeHtml";
 const windowEvents = new Set(["onresize", "onkeydown", "onkeyup"]);
 const windowBindings = new Set([
   "innerWidth",
@@ -46,7 +47,6 @@ const triggers = [
 ];
 
 const unsupported: Readonly<Record<string, string>> = {
-  HtmlTag: "{@html} needs the DOM. To show formatted text, use <txt markdown>.",
   SvelteDocument:
     "<svelte:document> needs the DOM. For app lifecycle events, such as the app going to the background, use onActive, onInactive, and onBackground from @sveltenative/swiftui/app.",
   SvelteBody:
@@ -397,6 +397,16 @@ export function rewriteMarkup(
       rewriteWindow(content, filename, code, node as Element);
       return;
     }
+    if (node.type === "HtmlTag" && "expression" in node) {
+      const expression = node.expression as Span;
+      helpers.add(htmlHelper);
+      code.overwrite(
+        node.start,
+        node.end,
+        `<${htmlHelper} html={${content.slice(expression.start, expression.end)}} />`,
+      );
+      return;
+    }
     const message = unsupported[node.type];
     if (message != null) fail(content, filename, node.start, message);
     if (!isElement(node)) return;
@@ -434,6 +444,9 @@ export function rewriteMarkup(
       : "",
     helpers.has(windowHelper)
       ? `import { Window as ${windowHelper} } from "@sveltenative/swiftui/window";`
+      : "",
+    helpers.has(htmlHelper)
+      ? `import { Html as ${htmlHelper} } from "@sveltenative/swiftui/html";`
       : "",
   ].join("");
   const script = root.instance ?? root.module;

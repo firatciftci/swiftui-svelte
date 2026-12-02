@@ -26,7 +26,6 @@ The app draws SwiftUI views, so there's no `<div>`, `<button>`, or `<input>`. Us
 | `<form>`                            | `<formview>`, a settings-style form                       |
 | A long `<ul>`                       | `<list>`                                                  |
 | `<img src>`                         | `<img src>`, which loads the image like an `asyncimage`   |
-| `{@html}`                           | `<txt markdown>`                                          |
 
 `bind:value`, `bind:checked`, and `bind:focused` work on the native controls. The [element reference](reference.md) lists every element, including the HTML and SVG tags that Svelte Native draws.
 

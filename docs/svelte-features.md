@@ -48,6 +48,22 @@ Svelte's own transition and animation directives need the DOM. `svelteNativePrep
 
 Any other transition or animation fails the build. That includes `draw` and `crossfade` and your own transition functions. To get more out of SwiftUI's transitions, such as `push` or combined transitions, use the attributes that [Transitions and animation](elements.md#transitions-and-animation) describes.
 
+### `{@html}`
+
+`{@html}` renders an HTML string with the HTML and SVG tags that the host draws, which lets Markdown renderers and rich text from a CMS work without changes:
+
+```svelte
+<script lang="ts">
+  import { marked } from "marked";
+
+  let { body }: { body: string } = $props();
+</script>
+
+<vstack>{@html marked.parse(body)}</vstack>
+```
+
+The string is parsed in JavaScript when it changes, so it works the same on every platform. Tags that the host doesn't draw, such as `div` or a custom element, are left out, but the text inside them stays. Scripts, styles, forms, and embedded frames are dropped along with their content, as are event attributes such as `onclick` and links whose URL scheme isn't `http`, `https`, `mailto`, `tel`, or `sms`. Svelte doesn't sanitize `{@html}` on the web either, so only render strings you trust or have sanitized.
+
 ## `<svelte:window>` and `<svelte:head>`
 
 `<svelte:window>` gets the view's size, the network state, and the hardware keyboard from the host:
@@ -78,7 +94,6 @@ These features fail the build, and the error names the native alternative:
 
 | Feature                         | Use instead                                                                                                            |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `{@html}`                       | `<txt markdown>` for formatted text.                                                                                   |
 | `<svelte:document>`             | `onActive`, `onInactive`, and `onBackground` from `@sveltenative/swiftui/app` for app lifecycle events.                |
 | `<svelte:body>`                 | `ontap` or another handler on an element.                                                                              |
 | `bind:this` on a native element | `ref()` from `@sveltenative/swiftui` with `{@attach}`. `bind:this` works on the HTML and SVG tags that the host draws. |

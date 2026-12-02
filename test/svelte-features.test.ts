@@ -1,6 +1,7 @@
 import { flushSync } from "svelte";
 import { compile } from "svelte/compiler";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { parseHtml } from "@sveltenative/swiftui/html";
 import { rewriteMarkup } from "@sveltenative/swiftui/preprocess";
 import { byTestId, dispatch, mountComponent, settle } from "./bridge.ts";
 import Action from "./components/features/Action.svelte";
@@ -8,6 +9,7 @@ import Awaiting from "./components/features/Awaiting.svelte";
 import Boundary from "./components/features/Boundary.svelte";
 import BoundNodes from "./components/features/BoundNodes.svelte";
 import Dynamic from "./components/features/Dynamic.svelte";
+import HtmlString from "./components/features/HtmlString.svelte";
 import Motion from "./components/features/Motion.svelte";
 import Runes from "./components/features/Runes.svelte";
 import Styled from "./components/features/Styled.svelte";
@@ -127,9 +129,6 @@ describe("transitions and animations", () => {
 
 describe("features that need the DOM", () => {
   it("fail at compile time with the native alternative", () => {
-    expect(rejects('<txt>{@html "<b>Hi</b>"}</txt>')).toBe(
-      "A.svelte:1:6: {@html} needs the DOM. To show formatted text, use <txt markdown>.",
-    );
     expect(rejects("<svelte:window onscroll={() => {}} />")).toBe(
       "A.svelte:1:16: <svelte:window> supports onresize, onkeydown, onkeyup, bind:innerWidth, bind:innerHeight, bind:online, and bind:devicePixelRatio, not onscroll. For scrolling, use onscrollphase or bind:scrollid on a scrollview or list.",
     );
@@ -161,6 +160,83 @@ describe("features that need the DOM", () => {
 });
 
 describe("features that work", () => {
+  it("parses {@html} strings into markup tags and drops what isn't safe", () => {
+    expect(
+      parseHtml(
+        '<p class="lead">Fish &amp; chips&nbsp;&#x2014; <b>now</b><p>Next<script>alert(1)</script>',
+      ),
+    ).toEqual([
+      {
+        tag: "p",
+        attributes: { class: "lead" },
+        children: [
+          "Fish & chips\u{A0}\u{2014} ",
+          { tag: "b", attributes: {}, children: ["now"] },
+        ],
+      },
+      { tag: "p", attributes: {}, children: ["Next"] },
+    ]);
+    expect(
+      parseHtml(
+        '<a href="javascript:alert(1)" onclick="x()" title="t">link</a><a href="https://svelte.dev">ok</a>',
+      ),
+    ).toEqual([
+      { tag: "a", attributes: { title: "t" }, children: ["link"] },
+      {
+        tag: "a",
+        attributes: { href: "https://svelte.dev" },
+        children: ["ok"],
+      },
+    ]);
+    expect(
+      parseHtml(
+        "<ul>\n  <li>One<li>Two</ul><custom>kept <i>text</i></custom><!-- note --><br/>",
+      ),
+    ).toEqual([
+      {
+        tag: "ul",
+        attributes: {},
+        children: [
+          { tag: "li", attributes: {}, children: ["One"] },
+          { tag: "li", attributes: {}, children: ["Two"] },
+        ],
+      },
+      "kept ",
+      { tag: "i", attributes: {}, children: ["text"] },
+      { tag: "br", attributes: {}, children: [] },
+    ]);
+    expect(
+      parseHtml('<svg viewBox="0 0 24 24"><path d="M0 0h24"/></svg>'),
+    ).toEqual([
+      {
+        tag: "svg",
+        attributes: { viewBox: "0 0 24 24" },
+        children: [{ tag: "path", attributes: { d: "M0 0h24" }, children: [] }],
+      },
+    ]);
+  });
+
+  it("renders {@html} through the markup tags the host draws", async () => {
+    await mount(HtmlString, {
+      html: "<h2>Title</h2><p>Some <strong>bold</strong> text.</p><ul><li>One</li></ul>",
+    });
+    const shape = (node: unknown): unknown => {
+      const element = node as {
+        name: string;
+        text: string;
+        children: Array<unknown>;
+      };
+      return element.name === ""
+        ? element.text
+        : { [element.name]: element.children.map((child) => shape(child)) };
+    };
+    expect(byTestId("html")?.children.map((child) => shape(child))).toEqual([
+      { h2: ["Title"] },
+      { p: ["Some ", { strong: ["bold"] }, " text."] },
+      { ul: [{ li: ["One"] }] },
+    ]);
+  });
+
   it("runs use: actions with the native element", async () => {
     await mount(Action);
     expect(text("action")).toBe("marked");
