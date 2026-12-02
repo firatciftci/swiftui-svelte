@@ -447,16 +447,20 @@ export function rewriteMarkup(
   };
 }
 
+const webFolder = `${import.meta.dirname.replaceAll("\\", "/")}/dom/`;
+
 export function svelteNativePreprocess(): PreprocessorGroup {
   return {
     name: "sveltenative",
     markup: ({ content, filename }) =>
-      rewriteMarkup(content, filename) ?? {
-        code: content,
-        map: new MagicString(content).generateMap({
-          hires: "boundary",
-          source: filename,
-        }),
-      },
+      filename?.replaceAll("\\", "/").startsWith(webFolder) === true
+        ? undefined
+        : (rewriteMarkup(content, filename) ?? {
+            code: content,
+            map: new MagicString(content).generateMap({
+              hires: "boundary",
+              source: filename,
+            }),
+          }),
   };
 }
