@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
+import { z } from "zod";
 import { elements, modifiers } from "@sveltenative/swiftui/known";
 import changelog from "../changelogithub.config.ts";
 import {
@@ -281,36 +283,94 @@ it("declares dev server sources only in debug builds", () => {
   expect(captures(debug, /(static func devServer)/g)).toHaveLength(2);
 });
 
-it("runs the Swift tests without a JIT, as JavaScriptCore runs on iPhone and iPad", () => {
-  const root = path.resolve(import.meta.dirname, "..");
-  const { scripts } = JSON.parse(
-    readFileSync(path.join(root, "package.json"), "utf8"),
-  ) as { scripts: Record<string, string> };
-  const workflow = readFileSync(
-    path.join(root, ".github/workflows/ci.yml"),
-    "utf8",
-  );
-  expect(scripts["test:swift"]).toMatch(/^JSC_useJIT=0 xcrun swift test /);
-  expect(workflow).toContain("JSC_useJIT=0 xcrun swift test ");
-  expect(workflow).toContain('TEST_RUNNER_JSC_useJIT: "0"');
-});
-
-it("groups every commit type that a pull request title may use in the release notes", () => {
-  const workflow = readFileSync(
-    path.resolve(import.meta.dirname, "../.github/workflows/pr-title.yml"),
-    "utf8",
-  );
-  const pattern = /grep -qE '\^\(([a-z|]+)\)/.exec(workflow)?.[1] ?? "";
-  const listed = /Allowed types: ([a-z, ]+)\./.exec(workflow)?.[1] ?? "";
-  const allowed = new Set(pattern.split("|"));
-  expect(allowed.size).toBeGreaterThan(5);
-  expect(new Set(listed.split(", "))).toEqual(allowed);
-  expect(new Set(Object.keys(changelog.types))).toEqual(allowed);
-});
-
 function readRepoFile(file: string): string {
   return readFileSync(path.resolve(import.meta.dirname, "..", file), "utf8");
 }
+
+const stepSchema = z.looseObject({
+  name: z.string().optional(),
+  uses: z.string().optional(),
+  run: z.string().optional(),
+  env: z.record(z.string(), z.string()).optional(),
+});
+const jobSchema = z.looseObject({
+  needs: z.union([z.string(), z.array(z.string())]).optional(),
+  "runs-on": z.string().optional(),
+  permissions: z.record(z.string(), z.string()).optional(),
+  environment: z.unknown().optional(),
+  steps: z.array(stepSchema).default([]),
+});
+const workflowSchema = z.looseObject({
+  on: z.record(z.string(), z.unknown()),
+  jobs: z.record(z.string(), jobSchema),
+});
+
+function readWorkflow(name: string): z.infer<typeof workflowSchema> {
+  return workflowSchema.parse(parse(readRepoFile(`.github/workflows/${name}`)));
+}
+
+function step(
+  job: z.infer<typeof jobSchema> | undefined,
+  name: string,
+): z.infer<typeof stepSchema> | undefined {
+  return job?.steps.find((candidate) => candidate.name === name);
+}
+
+function stepNames(job: z.infer<typeof jobSchema> | undefined): Array<string> {
+  return job?.steps.map((candidate) => candidate.name ?? "") ?? [];
+}
+
+const jscLookup = "Find the JavaScriptCore shell for the benchmark";
+
+function needs(job: z.infer<typeof jobSchema> | undefined): Array<string> {
+  const value = job?.needs ?? [];
+  return typeof value === "string" ? [value] : value;
+}
+
+it("runs the Swift tests without a JIT, as JavaScriptCore runs on iPhone and iPad", () => {
+  const { scripts } = z
+    .object({ scripts: z.record(z.string(), z.string()) })
+    .parse(JSON.parse(readRepoFile("package.json")));
+  const steps = Object.values(readWorkflow("ci.yml").jobs).flatMap(
+    (job) => job.steps,
+  );
+  expect(scripts["test:swift"]).toMatch(/^JSC_useJIT=0 xcrun swift test /);
+  expect(
+    steps.find((entry) => entry.name === "Test the Swift package")?.run,
+  ).toMatch(/^JSC_useJIT=0 xcrun swift test /);
+  expect(
+    steps.find((entry) => entry.name === "Run the Swift tests")?.env,
+  ).toEqual(expect.objectContaining({ TEST_RUNNER_JSC_useJIT: "0" }));
+});
+
+it("requires the JavaScriptCore shell wherever CI and releases run the benchmarks", () => {
+  for (const name of ["ci.yml", "release.yml"]) {
+    const runners = Object.values(readWorkflow(name).jobs)
+      .filter((job) => step(job, jscLookup) != null)
+      .map((job) => job["runs-on"]);
+    expect(runners, name).toEqual(["xcode-27"]);
+  }
+});
+
+it("groups every commit type that a pull request title may use in the release notes", () => {
+  const check = step(
+    readWorkflow("pr-title.yml").jobs.title,
+    "Check for a Conventional Commits type",
+  )?.run;
+  const pattern = new RegExp(
+    /grep -qE '([^']+)'/.exec(check ?? "")?.[1] ?? "$^",
+  );
+  const types = Object.keys(changelog.types);
+  expect(types.length).toBeGreaterThan(5);
+  for (const type of types) {
+    expect(pattern.test(`${type}: add a picker`), type).toBe(true);
+    expect(pattern.test(`${type}(runtime)!: keep the sheet`), type).toBe(true);
+  }
+  for (const title of ["feature: add a picker", "Fix: keep the sheet", "fix:"])
+    expect(pattern.test(title), title).toBe(false);
+  const listed = /Allowed types: ([a-z, ]+)\./.exec(check ?? "")?.[1] ?? "";
+  expect(new Set(listed.split(", "))).toEqual(new Set(types));
+});
 
 it("keeps the bridge protocol frozen at the version that 1.0 ships", () => {
   const swift = /static let protocolVersion = (\d+)/.exec(
@@ -355,32 +415,77 @@ it("tags a release only after npm publishes every package of that version", asyn
   expect(
     new Set(bump.files?.filter((file) => file.startsWith("packages/"))),
   ).toEqual(new Set(packages));
-  const workflow = readRepoFile(".github/workflows/release.yml");
-  expect(workflow).toContain("workflow_dispatch:");
-  expect(workflow).not.toMatch(/^\s+tags:/m);
+  const { on, jobs } = readWorkflow("release.yml");
+  expect(Object.keys(on)).toEqual(["workflow_dispatch"]);
+  expect(needs(jobs.publish)).toEqual(["build"]);
+  expect(needs(jobs.tag)).toEqual(["build", "publish"]);
+  expect(needs(jobs.verify)).toEqual(["build", "tag"]);
+  const build = stepNames(jobs.build);
   const order = [
     "Refuse a version that's already tagged",
     "Require green CI for this commit",
-    "pnpm run check",
-    "pnpm test",
-    "pnpm run package",
-    "pnpm stage publish --access public --provenance",
-    "Wait for npm to publish every package",
-    "Check each package's provenance",
-    "Create the tag",
-  ].map((step) => workflow.indexOf(step));
+    "Install dependencies",
+    "Type check",
+    jscLookup,
+    "Test",
+    "Build",
+    "Pack every package",
+    "Keep the packages for publishing",
+  ].map((name) => build.indexOf(name));
   expect(order).not.toContain(-1);
   expect(order.toSorted((a, b) => a - b)).toEqual(order);
-  const verify = workflow.slice(workflow.indexOf("\n  verify:\n"));
-  for (const step of [
-    "needs: release",
+  expect(stepNames(jobs.publish).slice(-3)).toEqual([
+    "Stage every package on npm",
+    "Wait for npm to publish every package",
+    "Check each package's provenance",
+  ]);
+  expect(step(jobs.publish, "Stage every package on npm")?.run).toMatch(
+    /pnpm stage publish "\$tarball" --access public --provenance --ignore-scripts /,
+  );
+  expect(stepNames(jobs.tag)).toContain("Create the tag");
+  const verify = jobs.verify?.steps.map((entry) => entry.run ?? "").join("\n");
+  for (const command of [
     'npx --yes "@sveltenative/cli@$VERSION" create hello-app',
     "-resolvePackageDependencies",
     "Package.resolved",
     "npm run ios",
     "npx sveltenative doctor",
   ])
-    expect(verify).toContain(step);
+    expect(verify).toContain(command);
+});
+
+it("keeps the npm publishing token away from dependency scripts", () => {
+  const { jobs } = readWorkflow("release.yml");
+  const withToken = Object.entries(jobs)
+    .filter(([, job]) => job.permissions?.["id-token"] === "write")
+    .map(([name]) => name);
+  expect(withToken).toEqual(["publish"]);
+  const installsWithScripts = Object.entries(jobs).flatMap(([name, job]) =>
+    job.steps
+      .filter(
+        (entry) =>
+          /\bpnpm install\b/.test(entry.run ?? "") &&
+          !(entry.run ?? "").includes("--ignore-scripts"),
+      )
+      .map(() => name),
+  );
+  expect(installsWithScripts).toEqual(["build"]);
+});
+
+it("runs changelogithub from the pinned dev dependency", () => {
+  const { devDependencies } = z
+    .object({ devDependencies: z.record(z.string(), z.string()) })
+    .parse(JSON.parse(readRepoFile("package.json")));
+  const { jobs } = readWorkflow("release.yml");
+  expect(devDependencies.changelogithub).toMatch(/^\d+\.\d+\.\d+$/);
+  expect(step(jobs.tag, "Generate GitHub Changelog")?.run).toBe(
+    "pnpm exec changelogithub",
+  );
+  for (const job of Object.values(jobs))
+    for (const entry of job.steps)
+      expect(entry.run ?? "").not.toMatch(
+        /\b(?:pnpx|npx|pnpm dlx)\s+changelogithub/,
+      );
 });
 
 it("documents the Svelte range that the package accepts", () => {

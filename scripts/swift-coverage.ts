@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { readdirSync } from "node:fs";
 import process from "node:process";
 
 const CORE: Readonly<Record<string, number>> = {
@@ -16,13 +17,21 @@ type Report = {
   }>;
 };
 
+const binaries = readdirSync(".build/debug")
+  .filter((name) => name.endsWith("Tests.xctest"))
+  .map(
+    (name) =>
+      `.build/debug/${name}/Contents/MacOS/${name.slice(0, -".xctest".length)}`,
+  );
+if (binaries.length === 0) throw new Error("There are no Swift test bundles.");
+
 const output = execFileSync(
   "xcrun",
   [
     "llvm-cov",
     "export",
     "-summary-only",
-    ".build/debug/SvelteNativeTests.xctest/Contents/MacOS/SvelteNativeTests",
+    ...binaries.flatMap((binary) => ["-object", binary]),
     "-instr-profile",
     ".build/debug/codecov/default.profdata",
     String.raw`-ignore-filename-regex=(Tests|\.build)/`,
@@ -49,7 +58,7 @@ for (const [name, threshold] of Object.entries(CORE)) {
   if (file == null) failures.push(`${name} has no coverage data`);
   else check(name, file.summary.lines, threshold);
 }
-check("All Swift sources", report.totals.lines, 70);
+check("Every Swift module", report.totals.lines, 70);
 
 if (failures.length > 0) {
   for (const failure of failures) console.warn(`::error::${failure}`);

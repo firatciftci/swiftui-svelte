@@ -24,7 +24,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      code: ${{ steps.diff.outputs.code }}
       apple: ${{ steps.diff.outputs.apple }}
       full: ${{ steps.diff.outputs.full }}
       ui: ${{ steps.diff.outputs.ui }}
@@ -51,37 +50,34 @@ jobs:
             *) base= ;;
           esac
           if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-            code=true
             apple=true
           else
             changed=$(git diff --name-only "$base" HEAD)
-            code=false
             apple=false
-            if printf '%s\n' "$changed" | grep -qvE '^(docs/|[^/]+\.md$)'; then code=true; fi
             if printf '%s\n' "$changed" | grep -qvE '^(docs/|[^/]+\.md$|android/|src/dom/|test/dom/|\.github/assets/|scripts/hero\.ts$)'; then apple=true; fi
           fi
           full=$apple
           if [ "$EVENT" = pull_request ] && [ "$FULL_LABEL" != true ]; then full=false; fi
           ui=$full
           if [ "$EVENT" = merge_group ]; then ui=false; fi
-          echo "Code changed: $code"
           echo "Apple platforms affected: $apple"
           echo "Full Apple suite: $full"
           echo "UI tests and the app template: $ui"
-          echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "apple=$apple" >> "$GITHUB_OUTPUT"
-          echo "full=$full" >> "$GITHUB_OUTPUT"
-          echo "ui=$ui" >> "$GITHUB_OUTPUT"
-          case "$EVENT" in
-            schedule | workflow_dispatch)
-              echo 'template-devices=["iPhone", "iPad", "iPhone Duo"]' >> "$GITHUB_OUTPUT"
-              echo 'ui-shards=["1", "2", "3", "duo", "ipad"]' >> "$GITHUB_OUTPUT"
-              ;;
-            *)
-              echo 'template-devices=["iPhone"]' >> "$GITHUB_OUTPUT"
-              echo 'ui-shards=["1", "2", "3"]' >> "$GITHUB_OUTPUT"
-              ;;
-          esac
+          {
+            echo "apple=$apple"
+            echo "full=$full"
+            echo "ui=$ui"
+            case "$EVENT" in
+              schedule | workflow_dispatch)
+                echo 'template-devices=["iPhone", "iPad", "iPhone Duo"]'
+                echo 'ui-shards=["1", "2", "3", "duo", "ipad"]'
+                ;;
+              *)
+                echo 'template-devices=["iPhone"]'
+                echo 'ui-shards=["1", "2", "3"]'
+                ;;
+            esac
+          } >> "$GITHUB_OUTPUT"
 
   checks:
     name: Checks
@@ -353,12 +349,20 @@ jobs:
         working-directory: build/template/hello-app
         run: |
           mkdir -p "src/routes/items/[id]"
-          printf '%s\n' 'import type { PageLoadEvent } from "./$types";' "" \
-            'export const load = ({ params }: PageLoadEvent) => ({ id: params.id });' \
-            > "src/routes/items/[id]/+page.ts"
-          printf '%s\n' '<script lang="ts">' '  import type { PageProps } from "./$types";' "" \
-            '  const { data }: PageProps = $props();' '</script>' "" '<txt>{data.id}</txt>' \
-            > "src/routes/items/[id]/+page.svelte"
+          cat > "src/routes/items/[id]/+page.ts" <<'EOF'
+          import type { PageLoadEvent } from "./$types";
+
+          export const load = ({ params }: PageLoadEvent) => ({ id: params.id });
+          EOF
+          cat > "src/routes/items/[id]/+page.svelte" <<'EOF'
+          <script lang="ts">
+            import type { PageProps } from "./$types";
+
+            const { data }: PageProps = $props();
+          </script>
+
+          <txt>{data.id}</txt>
+          EOF
           npm run check
 
       - name: Build, check, and lint the app
@@ -610,11 +614,12 @@ jobs:
         run: scripts/ci-ui-tests.sh "$SHARD" 3
 
       - name: Upload the test results
-        if: failure()
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ui-test-results-${{ matrix.shard }}
           path: build/UITests.xcresult
+          if-no-files-found: ignore
 
   ci:
     name: CI

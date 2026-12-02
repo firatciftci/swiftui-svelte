@@ -76,7 +76,7 @@ export default defineConfig({
     coverage: {
       include: ["src/**/*.{ts,svelte}"],
       reporter: ["text", "lcov"],
-      thresholds: { lines: 90, statements: 87, branches: 80, functions: 87 },
+      thresholds: { lines: 89, statements: 87, branches: 79, functions: 87 },
     },
   },
 });

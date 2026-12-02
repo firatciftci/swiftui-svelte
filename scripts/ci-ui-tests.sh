@@ -3,7 +3,14 @@ set -eu
 
 shard=$1
 count=${2:-1}
-project="-project example/ios/SvelteHost.xcodeproj -scheme SvelteHost -destination id=$SIMULATOR_UDID -derivedDataPath build/derived"
+run_tests() {
+  xcodebuild test-without-building \
+    -project example/ios/SvelteHost.xcodeproj \
+    -scheme SvelteHost \
+    -destination "id=$SIMULATOR_UDID" \
+    -derivedDataPath build/derived \
+    "$@"
+}
 
 if [ "$shard" = duo ]; then
   for test in OpensTheFirstQuarterOfTheCatalog OpensTheSecondQuarterOfTheCatalog OpensTheThirdQuarterOfTheCatalog \
@@ -19,7 +26,7 @@ elif [ "$shard" = ipad ]; then
     echo "SvelteHostUITests/SvelteHostUITests/test$test"
   done > build/shard.txt
 else
-  xcodebuild test-without-building $project \
+  run_tests \
     -enumerate-tests \
     -test-enumeration-style flat \
     -test-enumeration-format json \
@@ -45,8 +52,6 @@ fi
 
 set --
 while read -r test; do set -- "$@" "-only-testing:$test"; done < build/shard.txt
-xcodebuild test-without-building $project \
+run_tests \
   -resultBundlePath build/UITests.xcresult \
-  -retry-tests-on-failure \
-  -test-iterations 2 \
   "$@"
