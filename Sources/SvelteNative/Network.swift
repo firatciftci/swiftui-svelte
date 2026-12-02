@@ -38,7 +38,7 @@ nonisolated final class NetworkClient {
 
     private let flow: FetchFlow
     weak var engine: ScriptEngine?
-    var clock: any Clock<Duration> = ContinuousClock()
+    var clock: any Clock<Duration> = SuspendingClock()
     private var fetchSession: URLSession?
     private var socketSession: URLSession?
     private var fetches: [Int: Fetch] = [:]
