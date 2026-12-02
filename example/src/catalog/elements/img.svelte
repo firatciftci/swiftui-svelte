@@ -1,38 +1,41 @@
 <script lang="ts">
   const swatch =
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR42mP4b8eAFTEMLQkAN1lPQb7z0+8AAAAASUVORK5CYII=";
+  const rows = Array.from({ length: 30 }, (_, index) => index + 1);
   let status = $state("Loading");
   let errors = $state(0);
+  let loads = $state(0);
   let remoteFailed = $state(false);
 </script>
 
 <form>
-  <img asset="Logo" width={64} height={64} alt="Svelte Native logo" />
-  <img
-    src="logo-mono.png"
-    width={64}
-    height={64}
-    renderingmode="template"
-    color="teal"
-    alt=""
-  />
-  <img
-    src="logo-mono.png"
-    downsample={16}
-    width={64}
-    height={64}
-    alt="Downsampled logo"
-  />
+  <p testid="image-errors">Errors: {errors}</p>
+  <p testid="image-loads">Loads: {loads}</p>
+  <p>{status}</p>
+  <hstack spacing={16}>
+    <img src="asset:Logo" width={64} height={64} alt="Svelte Native logo" />
+    <img
+      src="logo-mono.png"
+      width={64}
+      height={64}
+      renderingmode="template"
+      color="teal"
+      alt=""
+    />
+    <img
+      testid="downsampled-logo"
+      src="logo-mono.png"
+      downsample={16}
+      alt="Downsampled logo"
+    />
+  </hstack>
   <img
     src={swatch}
-    width={60}
-    height={60}
+    width={44}
+    height={44}
     loading="lazy"
-    onload={() => {
-      if (status === "Loading") status = "Loaded";
-    }}
-    onerror={() => (errors += 1)}
-    alt="Swatch"
+    onload={() => (loads += 1)}
+    alt="Orange swatch"
   />
   <img
     src=""
@@ -49,7 +52,7 @@
     width={64}
     height={64}
     class="bg-gray-300"
-    alt="Placeholder color until the image loads"
+    alt="Swatch over a gray placeholder"
   />
   <img
     src="https://invalid.example/logo.png"
@@ -62,6 +65,7 @@
   {#if remoteFailed}
     <p>The remote logo failed to load.</p>
   {/if}
-  <p>{status}</p>
-  <p>errors: {errors}</p>
+  {#each rows as row (row)}
+    <p>Row {row}</p>
+  {/each}
 </form>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Component } from "svelte";
+  import { untrack } from "svelte";
   import { libraries, modifierGroups, sections } from "./catalog/sections";
   import { m } from "./paraglide/messages.js";
 
@@ -115,12 +116,15 @@
   ];
 
   const { initial }: { initial?: string } = $props();
+  const initialKey = untrack(() => initial);
   const initialGroup = groups.find((group) =>
-    group.entries.some((item) => item.key === initial),
+    group.entries.some((item) => item.key === initialKey),
   );
   const initialEntry = initialGroup?.entries.find(
-    (item) => item.key === initial,
+    (item) => item.key === initialKey,
   );
+  if (initialKey != null && initialEntry == null)
+    throw new Error(`The catalog has no ${initialKey} page.`);
 
   let stack: Array<Entry> = $state.raw(
     initialEntry == null || initialGroup?.fullscreen === true

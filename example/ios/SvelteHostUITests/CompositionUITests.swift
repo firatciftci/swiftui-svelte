@@ -20,7 +20,7 @@ extension SvelteHostUITests {
 
     private func openCodeField(keyboards: String) -> XCUIElement {
         app.terminate()
-        app.launchArguments = ["-resetStorage", "-catalog", "textfield", "-AppleKeyboards", keyboards, "-AppleKeyboardsExpanded", "1"]
+        app.launchArguments = ["-resetStorage", "-catalog", "input-text", "-AppleKeyboards", keyboards, "-AppleKeyboardsExpanded", "1"]
         app.launch()
         let field = app.textFields["Code"]
         waitFor(field)

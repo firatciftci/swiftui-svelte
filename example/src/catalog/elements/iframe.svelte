@@ -1,21 +1,50 @@
 <script lang="ts">
-  let loaded = $state("");
-  let failed = $state("");
+  const sources = ["html", "notes", "site"] as const;
+
+  function page(title: string, heading: string, body: string): string {
+    return `<!doctype html><meta name="viewport" content="width=device-width"><title>${title}</title><body style="font: -apple-system-body; margin: 16px"><h1>${heading}</h1><p>${body}</p></body>`;
+  }
+
+  const pages = {
+    html: page(
+      "Welcome",
+      "Hello from HTML",
+      "This page is a string of HTML in the Svelte component, shown in a native WebView.",
+    ),
+    notes: page(
+      "Notes",
+      "Release notes",
+      "Switching the picker swaps the srcdoc attribute and loads the new page in place.",
+    ),
+  };
   const absoluteBase = `<base href="https://example.com/docs/"><p id="out"></p><script>document.getElementById("out").textContent = "Absolute base: " + document.baseURI;<\/script>`;
   const relativeBase = `<base href="/docs/"><p id="out"></p><script>document.getElementById("out").textContent = "Relative base: " + document.baseURI;<\/script>`;
+
+  let source: (typeof sources)[number] = $state("html");
+  let status = $state("Loading…");
 </script>
 
 <form>
+  <select
+    value={source}
+    variant="segmented"
+    onchange={(value: string | number) => {
+      source = sources.find((name) => name === value) ?? source;
+      status = "Loading…";
+    }}
+  >
+    <option value="html">HTML</option>
+    <option value="notes">Notes</option>
+    <option value="site">example.com</option>
+  </select>
+  <p testid="iframe-status" font="footnote" color="secondary">{status}</p>
   <iframe
-    src="https://example.com"
-    loading="lazy"
-    height={200}
-    onload={(page) => (loaded = page.title)}
-    onerror={(message: string) => (failed = message)}
+    height={240}
+    srcdoc={source === "site" ? undefined : pages[source]}
+    src={source === "site" ? "https://example.com" : undefined}
+    onload={(loaded) => (status = `Loaded “${loaded.title}”`)}
+    onerror={(message: string) => (status = message)}
   ></iframe>
-  <iframe srcdoc="<h1>Hello from srcdoc</h1>" height={120}></iframe>
   <iframe srcdoc={absoluteBase} height={60}></iframe>
   <iframe srcdoc={relativeBase} height={60}></iframe>
-  <p>Loaded: {loaded}</p>
-  <p>Failed: {failed}</p>
 </form>

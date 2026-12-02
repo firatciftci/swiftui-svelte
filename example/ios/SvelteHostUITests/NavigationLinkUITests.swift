@@ -24,7 +24,7 @@ extension SvelteHostUITests {
 
     func testFollowsLinksTwoScreensDeep() {
         app.terminate()
-        app.launchArguments = ["-catalog", "navlink"]
+        app.launchArguments = ["-catalog", "sn-link"]
         app.launch()
         let documents = app.buttons["Documents"]
         waitFor(documents)

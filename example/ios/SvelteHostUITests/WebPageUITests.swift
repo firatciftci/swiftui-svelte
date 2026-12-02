@@ -1,11 +1,11 @@
 import XCTest
 
 extension SvelteHostUITests {
-    func testLoadsHTMLInAWebPageAndSwapsIt() {
+    func testLoadsSrcdocInAnIframeAndSwapsIt() {
         app.terminate()
-        app.launchArguments = ["-catalog", "webpage"]
+        app.launchArguments = ["-catalog", "iframe"]
         app.launch()
-        let status = app.staticTexts["webpage-status"]
+        let status = app.staticTexts["iframe-status"]
         waitFor(status)
         XCTAssertTrue(status.waitForLabel("Loaded “Welcome”", timeout: 60), "The page didn't report its load: \(status.label).")
         app.buttons["Notes"].tap()

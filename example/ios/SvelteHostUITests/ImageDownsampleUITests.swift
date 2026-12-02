@@ -3,7 +3,7 @@ import XCTest
 extension SvelteHostUITests {
     func testDecodesABundledFileAtItsDownsampledSize() {
         app.terminate()
-        app.launchArguments = ["-catalog", "imageview"]
+        app.launchArguments = ["-catalog", "img"]
         app.launch()
         let logo = app.images["downsampled-logo"]
         waitFor(logo)

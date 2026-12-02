@@ -5,10 +5,10 @@
   let saved = $state("");
   let secret = $state("");
   let search = $state("");
-  let rejected = $state("");
+  let status = $state("");
 </script>
 
-<form>
+<form onsubmit={() => (status = "Submitted")}>
   <input
     type="email"
     placeholder="Email"
@@ -46,19 +46,18 @@
     placeholder="Website"
     required
     pattern="https://.*"
-    onchange={(value: string) => (rejected = value)}
-    oninvalid={(message: string) => (rejected = message)}
+    oninvalid={(message: string) => (status = message)}
   />
   <input
     placeholder="Bio"
-    readonly={false}
     debounce={1000}
     value={bio}
     oninput={(value: string) => (bio = value)}
   />
-  <button onclick={() => (saved = bio)}>Save bio</button>
+  <button type="button" onclick={() => (saved = bio)}>Save bio</button>
   <p>Saved bio: {saved}</p>
-  {#if rejected !== ""}
-    <p>Last value or message: {rejected}</p>
+  <button>Sign up</button>
+  {#if status !== ""}
+    <p>Status: {status}</p>
   {/if}
 </form>

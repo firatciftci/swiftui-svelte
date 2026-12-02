@@ -4,7 +4,7 @@
 </script>
 
 <form>
-  <label>Width <output for="width">{width}</output></label>
+  <label>Width <output>{width}</output></label>
   <input
     id="width"
     type="range"
@@ -21,5 +21,6 @@
       onchange={(next: boolean) => (wifi = next)}
     />Wi-Fi</label
   >
+  <label>Nickname <input placeholder="Your nickname" /></label>
   <label>Version <output>1.2</output></label>
 </form>
