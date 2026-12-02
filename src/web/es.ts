@@ -1,5 +1,4 @@
 if (!Reflect.has(ArrayBuffer.prototype, "transfer")) {
-  // eslint-disable-next-line no-extend-native
   Object.defineProperty(ArrayBuffer.prototype, "transfer", {
     value: function transfer(this: ArrayBuffer, length?: number): ArrayBuffer {
       const copy = new ArrayBuffer(length ?? this.byteLength);
@@ -14,7 +13,6 @@ if (!Reflect.has(ArrayBuffer.prototype, "transfer")) {
 }
 
 if (!Reflect.has(Array.prototype, "toSorted")) {
-  // eslint-disable-next-line no-extend-native
   Object.defineProperty(Array.prototype, "toSorted", {
     value: function toSorted<T>(
       this: Array<T>,
