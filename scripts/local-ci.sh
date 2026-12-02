@@ -31,8 +31,8 @@ require_author() {
   fi
 }
 
-if ! gh api --silent "repos/$repo/commits/$sha" 2> /dev/null; then
-  echo "$sha isn't on GitHub. Push it first: CI reads the local-ci/macos status from the commit there." >&2
+if ! gh api --silent "repos/$repo/commits/$sha"; then
+  echo "GitHub doesn't have $sha. Push it first: CI reads the local-ci/macos status from the commit there." >&2
   exit 1
 fi
 
