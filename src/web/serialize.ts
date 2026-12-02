@@ -1,4 +1,5 @@
 import { blobBytes, BlobShim, FileShim } from "./blob.ts";
+import { hasOwn, isWellFormed } from "./builtins.ts";
 import { CryptoKeyShim, keyRecord, restoreKey } from "./crypto.ts";
 import { DOMExceptionShim } from "./events.ts";
 
@@ -100,7 +101,7 @@ class Writer {
   }
 
   text(value: string): void {
-    if (value.isWellFormed()) {
+    if (isWellFormed(value)) {
       this.byte(STRING);
       this.raw(codec().encoder.encode(value));
       return;
@@ -222,7 +223,7 @@ class Writer {
       this.text(input.name);
       this.text(input.message);
       this.value(input.stack);
-      const hasCause = Object.hasOwn(input, "cause");
+      const hasCause = hasOwn(input, "cause");
       this.byte(hasCause ? TRUE : FALSE);
       if (hasCause) this.value(input.cause);
       return;
@@ -231,7 +232,7 @@ class Writer {
       this.byte(ARRAY);
       this.size(input.length);
       for (let index = 0; index < input.length; index++) {
-        if (Object.hasOwn(input, index)) this.value(input[index]);
+        if (hasOwn(input, index)) this.value(input[index]);
         else this.byte(HOLE);
       }
       const isIndex = (key: string): boolean =>

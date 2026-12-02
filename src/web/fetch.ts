@@ -1,6 +1,7 @@
 import type { ByteStream, ReadableByteStreamController } from "./streams.ts";
 import { AbortSignalShim } from "./abort.ts";
 import { blobBytes, BlobShim, FileShim, objectURLBlob } from "./blob.ts";
+import { sorted, withResolvers } from "./builtins.ts";
 import {
   atobShim,
   bytesOf,
@@ -144,7 +145,8 @@ export class HeadersShim {
   }
 
   *entries(): Generator<[string, string], undefined, unknown> {
-    const names = [...new Set(this.#list.map(([name]) => name))].toSorted(
+    const names = sorted(
+      new Set(this.#list.map(([name]) => name)),
       compareCodeUnits,
     );
     for (const name of names) {
@@ -1099,7 +1101,7 @@ export function createFetch(native: NativeFetchBridge) {
     }
     signal.throwIfAborted();
     const id = fetchIds.next++;
-    const { promise, resolve, reject } = Promise.withResolvers<ResponseShim>();
+    const { promise, resolve, reject } = withResolvers<ResponseShim>();
     let controller: ReadableByteStreamController | null = null;
     let isFinished = false;
     let isPaused = false;

@@ -1,4 +1,5 @@
 import type { EncodedKey, Key, KeyPath, Range } from "./indexeddb-keys.ts";
+import { sorted, withResolvers } from "./builtins.ts";
 import { structuredCloneShim } from "./clone.ts";
 import {
   DOMExceptionShim,
@@ -452,7 +453,7 @@ function byCodeUnit(left: string, right: string): number {
 }
 
 function names(values: Iterable<string>): DOMStringListShim {
-  return new DOMStringListShim(construct, [...values].toSorted(byCodeUnit));
+  return new DOMStringListShim(construct, sorted(values, byCodeUnit));
 }
 
 class RequestState {
@@ -542,7 +543,7 @@ class IDBOpenDBRequestShim extends IDBRequestShim {
 type Operation = { request: RequestState; run: () => unknown };
 
 class Transaction {
-  private readonly started = Promise.withResolvers<void>();
+  private readonly started = withResolvers<void>();
   private isDeactivationScheduled = false;
   private isStepScheduled = false;
   private isStarted = false;
@@ -551,7 +552,7 @@ class Transaction {
   readonly shim: IDBTransactionShim;
   readonly handles = new Map<string, IDBObjectStoreShim>();
   readonly operations = new Array<Operation>();
-  readonly finished = Promise.withResolvers<"complete" | "abort">();
+  readonly finished = withResolvers<"complete" | "abort">();
   snapshot: { version: number; stores: Map<string, StoreSchema> } | null = null;
   readonly factory: Factory;
   readonly connection: Connection;
@@ -1717,9 +1718,10 @@ function scopeNames(value: unknown): Array<string> {
     value != null &&
     typeof Reflect.get(value, Symbol.iterator) === "function"
   )
-    return [
-      ...new Set(Array.from(value as Iterable<unknown>, String)),
-    ].toSorted(byCodeUnit);
+    return sorted(
+      new Set(Array.from(value as Iterable<unknown>, String)),
+      byCodeUnit,
+    );
   return [String(value)];
 }
 
@@ -2052,7 +2054,7 @@ class Factory {
       const oldVersion = row?.version ?? 0;
       if (row != null) {
         await this.closeOthers(name, shim, oldVersion, null);
-        const removed = Promise.withResolvers<void>();
+        const removed = withResolvers<void>();
         const job: Job = {
           start: () => {
             try {
