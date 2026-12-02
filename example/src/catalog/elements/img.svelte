@@ -27,7 +27,9 @@
     width={60}
     height={60}
     loading="lazy"
-    onload={() => (status = "Loaded")}
+    onload={() => {
+      if (status === "Loading") status = "Loaded";
+    }}
     onerror={() => (errors += 1)}
     alt="Swatch"
   />
@@ -35,7 +37,10 @@
     src=""
     width={60}
     height={60}
-    onerror={(message: string) => (status = message)}
+    onerror={(message: string) => {
+      status = message;
+      errors += 1;
+    }}
     alt="Missing"
   />
   <p>{status}, errors: {errors}</p>
