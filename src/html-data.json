@@ -808,7 +808,7 @@
       "name": "sn-search",
       "description": {
         "kind": "markdown",
-        "value": "A `.searchable` search field, added to the navigation bar of the nearest screen."
+        "value": "A `sn-search` search field, added to the navigation bar of the nearest screen."
       },
       "attributes": [
         {
@@ -1124,7 +1124,7 @@
       ]
     },
     {
-      "name": "sidebarbottombar",
+      "name": "ios:sidebar-bottom-bar",
       "description": {
         "kind": "markdown",
         "value": "A `.tabViewSidebarBottomBar`: content pinned to the bottom of a `sn-tabs`'s sidebar on iPad, such as an account button. Its children are its content."
@@ -4996,7 +4996,7 @@
       "name": "meter",
       "description": {
         "kind": "markdown",
-        "value": "A `Gauge`: shows a value between `min` and `max` on a circular or linear scale."
+        "value": "A `meter` shows a value between `min` and `max` on a circular or linear scale."
       },
       "attributes": [
         {
@@ -5017,7 +5017,7 @@
           "name": "maxlabel",
           "description": {
             "kind": "markdown",
-            "value": "Short text shown at the high end of the gauge."
+            "value": "Short text that appears at the high end of the meter."
           }
         },
         {
@@ -5031,7 +5031,7 @@
           "name": "minlabel",
           "description": {
             "kind": "markdown",
-            "value": "Short text shown at the low end of the gauge."
+            "value": "Short text that appears at the low end of the meter."
           }
         },
         {
@@ -5045,7 +5045,7 @@
           "name": "variant",
           "description": {
             "kind": "markdown",
-            "value": "The gauge style: `automatic`, `circular`, `circularCapacity`, `linear`, or `linearCapacity`."
+            "value": "The meter style: `automatic`, `circular`, `circularCapacity`, `linear`, or `linearCapacity`."
           },
           "values": [
             { "name": "circular" },

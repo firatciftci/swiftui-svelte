@@ -1866,7 +1866,7 @@ export interface NativeElements {
     onplacementchange?: (placement: "expanded" | "inline") => void;
   };
   /** A `.tabViewSidebarBottomBar`: content pinned to the bottom of a `sn-tabs`'s sidebar on iPad, such as an account button. Its children are its content. */
-  sidebarbottombar: Record<string, never>;
+  "ios:sidebar-bottom-bar": Record<string, never>;
   /** A `TabSection` that groups `sn-tab` children under a heading. */
   "sn-tab-group": {
     /** The title of the section. On iPad with `sidebarAdaptable`, it's a group in the sidebar. */
@@ -2634,7 +2634,7 @@ export interface NativeElements {
     /** Keeps your state in sync with `value`, in both directions. @bind change */
     "bind:value"?: string;
   };
-  /** A `Gauge`: shows a value between `min` and `max` on a circular or linear scale. */
+  /** A `meter` shows a value between `min` and `max` on a circular or linear scale. */
   meter: Modifiers & {
     /** The current value, kept between `min` and `max`. */
     value?: number;
@@ -2644,11 +2644,11 @@ export interface NativeElements {
     max?: number;
     /** Short text shown for the current value. */
     current?: string;
-    /** Short text shown at the low end of the gauge. */
+    /** Short text that appears at the low end of the meter. */
     minlabel?: string;
-    /** Short text shown at the high end of the gauge. */
+    /** Short text that appears at the high end of the meter. */
     maxlabel?: string;
-    /** The gauge style: `automatic`, `circular`, `circularCapacity`, `linear`, or `linearCapacity`. */
+    /** The meter style: `automatic`, `circular`, `circularCapacity`, `linear`, or `linearCapacity`. */
     variant?:
       | "automatic"
       | "circular"

@@ -268,7 +268,7 @@ struct Tabs: View {
         )
         .modifier(TabBarMinimizing(name: node.attributes["minimize"]?.string))
         .modifier(BottomAccessory(node: node.attachment("ios:tab-accessory")))
-        .modifier(SidebarBottomBar(node: node.attachment("sidebarbottombar")))
+        .modifier(SidebarBottomBar(node: node.attachment("ios:sidebar-bottom-bar")))
     }
 
     static func customizationKey(_ value: JSONValue?) -> String? {

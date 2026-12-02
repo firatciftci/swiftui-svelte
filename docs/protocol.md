@@ -758,8 +758,8 @@ The SwiftUI host builds for iOS, Mac Catalyst, macOS, and visionOS, and on visio
 
 Every host that does not have these concepts must document them as iOS-only, or give them a documented fallback:
 
-- **SF Symbols.** The `sn-icon` element, and every attribute that takes a symbol name (tab icons, labels, search tokens, empty states, and menus). The symbol names are Apple's, so a Compose host must map them to its own icon set and report the names it cannot map.
-- **Liquid Glass.** Glass material, glass effect elements, and glass button styles.
+- SF Symbols: the `sn-icon` element, and every attribute that takes a symbol name (tab icons, labels, search tokens, empty states, and menus). The symbol names are Apple's, so a Compose host has to map them to its own icon set and report the names it cannot map.
+- Liquid Glass: glass material, glass effect elements, and glass button styles.
 - **VoiceOver-only traits and gestures.** Traits such as `allowsDirectInteraction` and `causesPageTurn`, the escape and magic-tap gestures, and Voice Control labels.
 - **Haptics.** Sensory feedback is modeled on the UIKit feedback generators.
 - **Keyboard dismissal** modes and the keyboard safe-area region.
@@ -774,7 +774,7 @@ Each of these must be a documented no-op or fallback, not a failure.
 - `listens` is owned by the bundle (Section 3.6.1).
 - `disabled` is sent to the host as an attribute. The bundle also reads it to evaluate `disabled:` class conditions.
 - Event handler attributes (`on...`) are never sent. The bundle maps each one to its event type and sends the `listens` array.
-- Two-way bound attributes are written back by the host through events. A toggle sends its `change` event, and the bundle writes the new `checked` value back as an attribute. Tab views, lists, search fields, and split views follow the same pattern with their own event names.
+- Two-way bound attributes are written back by the host through events, as when a toggle sends its `change` event and the bundle writes the new `checked` value back as an attribute. Tab views, lists, search fields, and split views follow the same pattern, with each one using its own event names.
 - `ref` is not an attribute. It is a bundle-side handle that uses invocations (Section 4).
 - `format` on a text field selects a field that parses its text into a number, a web address, or a person's name, and `multiple` on a picker selects the multiple-selection style. The host must honor both.
 - `animation` accepts a curve name, an object, `true`, or `false`. `true` uses the default curve, and `false` turns the animation off. When the attribute is absent, `animated` and `transition` use the default curve, and images apply no animation.
