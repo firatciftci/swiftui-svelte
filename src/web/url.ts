@@ -1,3 +1,4 @@
+import { toASCII } from "tr46";
 import { createObjectURL, revokeObjectURL } from "./blob.ts";
 import { encodeUTF8, TextDecoderShim } from "./encoding.ts";
 import { isIterable } from "./iterable.ts";
@@ -84,82 +85,18 @@ function decodeComponent(text: string): string {
   );
 }
 
-const punycodeBase = 36;
-
-function adapt(delta: number, points: number, isFirst: boolean): number {
-  let scaled = isFirst ? Math.floor(delta / 700) : delta >> 1;
-  scaled += Math.floor(scaled / points);
-  let k = 0;
-  while (scaled > 455) {
-    scaled = Math.floor(scaled / 35);
-    k += punycodeBase;
-  }
-  return k + Math.floor((36 * scaled) / (scaled + 38));
-}
-
-function digit(value: number): string {
-  return String.fromCharCode(value + 22 + 75 * (value < 26 ? 1 : 0));
-}
-
-function punycode(label: string): string {
-  const codes = Array.from(label, (character) => character.codePointAt(0) ?? 0);
-  let output = "";
-  for (const code of codes)
-    if (code < 0x80) output += String.fromCharCode(code);
-  const basic = output.length;
-  let handled = basic;
-  if (basic > 0) output += "-";
-  let n = 0x80;
-  let delta = 0;
-  let bias = 72;
-  while (handled < codes.length) {
-    let next = Number.MAX_SAFE_INTEGER;
-    for (const code of codes) if (code >= n && code < next) next = code;
-    delta += (next - n) * (handled + 1);
-    n = next;
-    for (const code of codes) {
-      if (code < n) delta++;
-      if (code !== n) continue;
-      let q = delta;
-      for (let k = punycodeBase; ; k += punycodeBase) {
-        const t = k <= bias ? 1 : k >= bias + 26 ? 26 : k - bias;
-        if (q < t) break;
-        output += digit(t + ((q - t) % (punycodeBase - t)));
-        q = Math.floor((q - t) / (punycodeBase - t));
-      }
-      output += digit(q);
-      bias = adapt(delta, handled + 1, handled === basic);
-      delta = 0;
-      handled++;
-    }
-    delta++;
-    n++;
-  }
-  return output;
-}
-
 const forbiddenHost = /[\0\t\n\r #/:<>?@[\\\]^|]/;
 const forbiddenDomain = /[\0-\x1F #%/:<>?@[\\\]^|\x7F]/;
 
 function domainToASCII(domain: string): string | null {
-  const mapped = domain
-    .normalize("NFKC")
-    .toLowerCase()
-    .normalize("NFKC")
-    .replaceAll(/[\u3002\uFF0E\uFF61]/g, ".")
-    .replaceAll(/[\u00AD\u200B\u2060\uFEFF]/g, "")
-    .replaceAll(/[\u034F\u180B-\u180D\uFE00-\uFE0F]/g, "");
-  if (
-    /[\uFFFD\uFDD0-\uFDEF\uFFFE\uFFFF\uD800-\uDFFF\uE000-\uF8FF]/.test(mapped)
-  )
-    return null;
-  const labels = mapped
-    .split(".")
-    .map((label) =>
-      /^[\x00-\x7F]*$/.test(label) ? label : `xn--${punycode(label)}`,
-    );
-  const result = labels.join(".");
-  if (result === "") return null;
+  const result = /^[\x00-\x7F]*$/.test(domain)
+    ? domain.toLowerCase()
+    : toASCII(domain, {
+        checkBidi: true,
+        checkJoiners: true,
+        transitionalProcessing: false,
+      });
+  if (result == null || result === "") return null;
   return result;
 }
 
