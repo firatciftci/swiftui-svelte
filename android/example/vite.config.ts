@@ -7,7 +7,10 @@ import { svelteNative } from "../../src/vite.ts";
 export default defineConfig({
   plugins: [
     svelte({ extensions: [".svelte"] }),
-    tailwind({ css: "android/example/svelte/app.css", sources: ["android/example/svelte"] }),
+    tailwind({
+      css: "android/example/svelte/app.css",
+      sources: ["android/example/svelte"],
+    }),
     svelteNative({
       entry: "android/example/svelte/main.ts",
       outFile: "android/example/build/svelte/app.js",
@@ -15,6 +18,8 @@ export default defineConfig({
     }),
   ],
   resolve: {
-    alias: { "@sveltenative/swiftui": path.join(import.meta.dirname, "../../src") },
+    alias: {
+      "@sveltenative/swiftui": path.join(import.meta.dirname, "../../src"),
+    },
   },
 });

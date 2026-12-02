@@ -9,7 +9,11 @@ const folders: Readonly<Record<string, string>> = {
   win32: "win64-bin",
 };
 
-export function compileBytecode(root: string, source: string, target: string): void {
+export function compileBytecode(
+  root: string,
+  source: string,
+  target: string,
+): void {
   const folder = folders[process.platform];
   if (folder == null)
     throw new Error(

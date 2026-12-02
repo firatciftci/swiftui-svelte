@@ -202,7 +202,11 @@ export function svelteNative({
     },
     writeBundle() {
       if (hermes == null || isDevelopment) return;
-      compileBytecode(root, path.resolve(root, outFile), path.resolve(root, hermes));
+      compileBytecode(
+        root,
+        path.resolve(root, outFile),
+        path.resolve(root, hermes),
+      );
     },
     generateBundle(_options, bundle) {
       if (!isSourceless) return;

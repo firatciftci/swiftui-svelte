@@ -24,7 +24,9 @@
     flushSync(change);
     const elapsed = performance.now() - start;
     requestAnimationFrame(() => {
-      console.log(`BENCH ${name} svelte=${elapsed.toFixed(1)}ms frame=${(performance.now() - start).toFixed(1)}ms`);
+      console.log(
+        `BENCH ${name} svelte=${elapsed.toFixed(1)}ms frame=${(performance.now() - start).toFixed(1)}ms`,
+      );
     });
   }
 </script>
@@ -32,10 +34,33 @@
 <div class="flex flex-col gap-2 p-4">
   <p>{status}, {rows.length} rows</p>
   <div class="flex flex-row gap-2">
-    <button class="rounded-lg border p-2" onclick={() => measure("create", () => (rows = makeRows(ROWS)))}>Create</button>
-    <button class="rounded-lg border p-2" onclick={() => measure("update", () => (rows = rows.map((row) => ({ ...row, label: `${row.label}!` }))))}>Update</button>
-    <button class="rounded-lg border p-2" onclick={() => measure("toggle", () => (rows = rows.map((row) => ({ ...row, done: !row.done }))))}>Toggle</button>
-    <button class="rounded-lg border p-2" onclick={() => measure("reverse", () => (rows = [...rows].reverse()))}>Reverse</button>
+    <button
+      class="rounded-lg border p-2"
+      onclick={() => measure("create", () => (rows = makeRows(ROWS)))}
+      >Create</button
+    >
+    <button
+      class="rounded-lg border p-2"
+      onclick={() =>
+        measure(
+          "update",
+          () =>
+            (rows = rows.map((row) => ({ ...row, label: `${row.label}!` }))),
+        )}>Update</button
+    >
+    <button
+      class="rounded-lg border p-2"
+      onclick={() =>
+        measure(
+          "toggle",
+          () => (rows = rows.map((row) => ({ ...row, done: !row.done }))),
+        )}>Toggle</button
+    >
+    <button
+      class="rounded-lg border p-2"
+      onclick={() => measure("reverse", () => (rows = [...rows].reverse()))}
+      >Reverse</button
+    >
   </div>
   <sn-list>
     {#each rows as row (row.id)}
