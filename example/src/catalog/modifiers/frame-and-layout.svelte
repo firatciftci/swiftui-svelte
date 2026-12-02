@@ -33,6 +33,18 @@
         <txt shrink={false} background="orange">Never wraps</txt>
         <txt grow background="brown">Takes the rest of the row</txt>
       </hstack>
+      <hstack spacing={8}>
+        <txt basis={80} background="gray">Starts at 80 points</txt>
+        <txt grow background="brown">Grows into the rest</txt>
+      </hstack>
+      <hstack grid gridcolumns="1fr 1fr" columngap={8} rowgap={8}>
+        <txt gridcolumnstart={1} gridcolumnend={3} background="blue"
+          >Spans both columns</txt
+        >
+        <txt gridrowstart={2} gridrowend={3} justifyself="end" background="pink"
+          >Ends its cell</txt
+        >
+      </hstack>
       <txt
         maxwidth="infinity"
         framealignment="leading"
