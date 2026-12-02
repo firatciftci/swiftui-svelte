@@ -421,22 +421,28 @@
             color="white"
             padding={{ horizontal: 10, vertical: 4 }}
             radius={6}
-            rotation={-8}>Tilted</p
+            rotation={-8}
           >
+            Tilted
+          </p>
           <p
             background="teal"
             color="white"
             padding={{ horizontal: 10, vertical: 4 }}
             radius={6}
-            scale={1.2}>Scaled</p
+            scale={1.2}
           >
+            Scaled
+          </p>
           <p
             background="indigo"
             color="white"
             padding={{ horizontal: 10, vertical: 4 }}
             radius={6}
-            offset={{ y: -6 }}>Raised</p
+            offset={{ y: -6 }}
           >
+            Raised
+          </p>
         </hstack>
         <rectangle
           fill={{ linear: ["mint", "teal"], start: "leading", end: "trailing" }}
@@ -445,21 +451,25 @@
           radius={8}
           onresize={(size) => (ratioSize = size)}
         />
-        <p font="caption" color="secondary" testid="ratio"
-          >{Math.round(ratioSize.width)} × {Math.round(ratioSize.height)} pt at 4:1</p
-        >
+        <p font="caption" color="secondary" testid="ratio">
+          {Math.round(ratioSize.width)} × {Math.round(ratioSize.height)} pt at 4:1
+        </p>
         <hstack spacing={14} padding={{ vertical: 6 }}>
           <p
             background="white"
             color="black"
             padding={{ horizontal: 10, vertical: 6 }}
             clipshape="capsule"
-            shadow={{ radius: 6, y: 3 }}>Shadow</p
+            shadow={{ radius: 6, y: 3 }}
           >
+            Shadow
+          </p>
           <p
             padding={{ horizontal: 10, vertical: 6 }}
-            border={{ color: "blue", width: 2 }}>Bordered</p
+            border={{ color: "blue", width: 2 }}
           >
+            Bordered
+          </p>
           <circleshape fill="pink" width={24} height={24} blur={3} />
           <rectangle
             fill={{ linear: ["red", "purple"], start: "top", end: "bottom" }}
@@ -470,17 +480,23 @@
           </rectangle>
         </hstack>
         <hstack spacing={12}>
-          <label><input type="checkbox"
-            checked={badgeHidden}
-            onchange={(next) => (badgeHidden = next)}/>Hide the badge</label>
+          <label>
+            <input
+              type="checkbox"
+              checked={badgeHidden}
+              onchange={(next) => (badgeHidden = next)}
+            />Hide the badge
+          </label>
           <p
             testid="badge"
             hidden={badgeHidden}
             background="red"
             color="white"
             padding={{ horizontal: 8, vertical: 2 }}
-            clipshape="capsule">Badge</p
+            clipshape="capsule"
           >
+            Badge
+          </p>
         </hstack>
         <button disabled testid="disabled-button">Disabled</button>
         <scrollview
@@ -505,8 +521,10 @@
               testid="inset-footer"
               maxwidth="infinity"
               padding={6}
-              background="thinMaterial">Pinned below the rows</p
+              background="thinMaterial"
             >
+              Pinned below the rows
+            </p>
           </safeareainset>
         </scrollview>
         <scrollview
@@ -528,9 +546,7 @@
           Scrolled {carouselOffset} pt across a {carouselWidth} pt carousel
         </p>
         <viewthatfits axes="horizontal">
-          <p lines={1}
-            >This whole sentence shows when it fits on one line.</p
-          >
+          <p lines={1}>This whole sentence shows when it fits on one line.</p>
           <p lines={1}>A shorter fallback</p>
         </viewthatfits>
         <fieldset>
@@ -549,13 +565,7 @@
             height={40}
             alt="Svelte Native logo"
           />
-          <img
-            src="logo-mono.png"
-            fit="fit"
-            width={40}
-            height={40}
-            alt=""
-          />
+          <img src="logo-mono.png" fit="fit" width={40} height={40} alt="" />
           <sn-icon
             name="wifi"
             value={0.5}
@@ -583,9 +593,9 @@
             color="accent"
           />
         </hstack>
-        <button variant="borderless" onclick={() => bells++}
-          >Ring the bell</button
-        >
+        <button variant="borderless" onclick={() => bells++}>
+          Ring the bell
+        </button>
         <sn-label title="Inbox" symbol="tray.fill" />
         <a href="https://svelte.dev">Svelte docs</a>
         <sn-share
@@ -631,7 +641,8 @@
           </button>
           <p testid="repeats" color="secondary">Repeated {repeats} times</p>
         </hstack>
-        <label><input type="checkbox" bind:checked={isFavorite} testid="favorite"/>
+        <label>
+          <input type="checkbox" bind:checked={isFavorite} testid="favorite" />
           <sn-label
             title="Favorite"
             symbol={isFavorite ? "star.fill" : "star"}
@@ -647,9 +658,9 @@
           bind:value={email}
           testid="email"
         />
-        <input type="password"
+        <input
+          type="password"
           placeholder="Password"
-         
           bind:value={password}
           testid="password"
         />
@@ -662,29 +673,43 @@
         <p testid="price-value" color="secondary">
           {price == null ? "No price" : `Price: ${price}`}
         </p>
-        <textarea
-          height={60}
-          bind:value={notes}
-          testid="notes"
-        ></textarea>
+        <textarea height={60} bind:value={notes} testid="notes"></textarea>
         <textarea height={80} bind:value={journal} testid="journal"></textarea>
         <p testid="journal-count" font="caption" color="secondary">
           {journal.length} characters
         </p>
         <p font="headline">Limits</p>
-        <label><input type="checkbox" checked={false} onchange={() => {}} testid="locked"/>
+        <label>
+          <input
+            type="checkbox"
+            checked={false}
+            onchange={() => {}}
+            testid="locked"
+          />
           Notifications (turn on in Settings)
         </label>
         <label>
           <p>Volume, capped at 80%</p>
-          <input type="range" value={cappedVolume} oninput={(value) => (cappedVolume = Math.min(value, 0.8))} testid="capped-volume" />
+          <input
+            type="range"
+            value={cappedVolume}
+            oninput={(value) => (cappedVolume = Math.min(value, 0.8))}
+            testid="capped-volume"
+          />
         </label>
         <p testid="capped-volume-value" color="secondary">
           Volume {Math.round(cappedVolume * 100)}%
         </p>
         <label>
           <p>{cappedGuests} guests, up to 4</p>
-          <input type="number" value={cappedGuests} min={1} max={10} onchange={(value) => (cappedGuests = Math.min(value ?? 1, 4))} testid="capped-guests" />
+          <input
+            type="number"
+            value={cappedGuests}
+            min={1}
+            max={10}
+            onchange={(value) => (cappedGuests = Math.min(value ?? 1, 4))}
+            testid="capped-guests"
+          />
         </label>
       </details>
 
@@ -693,18 +718,18 @@
         <label>
           Toppings
           <select multiple variant="navigation" bind:value={toppings}>
-          <option value="cheese">Cheese</option>
-          <option value="olives">Olives</option>
-          <option value="peppers">Peppers</option>
-          <option value="mushrooms">Mushrooms</option>
+            <option value="cheese">Cheese</option>
+            <option value="olives">Olives</option>
+            <option value="peppers">Peppers</option>
+            <option value="mushrooms">Mushrooms</option>
           </select>
         </label>
         <label>
           Sides
           <select multiple variant="menu" bind:value={sides}>
-          <option value="fries">Fries</option>
-          <option value="salad">Salad</option>
-          <option value="soup">Soup</option>
+            <option value="fries">Fries</option>
+            <option value="salad">Salad</option>
+            <option value="soup">Soup</option>
           </select>
         </label>
         <label>
@@ -713,9 +738,7 @@
         </label>
         <hstack spacing={8}>
           <circleshape fill={highlight} width={20} height={20} />
-          <p testid="highlight" font="caption" color="secondary"
-            >{highlight}</p
-          >
+          <p testid="highlight" font="caption" color="secondary">{highlight}</p>
         </hstack>
         <meter value={0.6} current="60%">
           <p>Storage</p>
@@ -736,19 +759,26 @@
             testid="actions-menu"
           >
             <button onclick={() => (lastAction = "Copy")}>
-              <sn-icon name="doc.on.doc" /><p>Copy</p>
+              <sn-icon name="doc.on.doc" />
+              <p>Copy</p>
             </button>
-            <button onclick={() => (lastAction = "Duplicate")}>Duplicate</button
-            >
-            <label><input type="checkbox" checked={isPinned} onchange={(next) => (isPinned = next)}/>
+            <button onclick={() => (lastAction = "Duplicate")}>
+              Duplicate
+            </button>
+            <label>
+              <input
+                type="checkbox"
+                checked={isPinned}
+                onchange={(next) => (isPinned = next)}
+              />
               Pin
             </label>
             <label>
               Sort by
               <select value={sortOrder} onchange={(next) => (sortOrder = next)}>
-              <option value="name">Name</option>
-              <option value="date">Date</option>
-            </select>
+                <option value="name">Name</option>
+                <option value="date">Date</option>
+              </select>
             </label>
             <sn-menu title="Share" symbol="square.and.arrow.up">
               <button onclick={() => (lastAction = "Message")}>Message</button>
@@ -794,9 +824,9 @@
 
       <details bind:open={showsPresentations}>
         <summary>Presentations</summary>
-        <button onclick={() => (showsCover = true)}
-          >Show a full-screen cover</button
-        >
+        <button onclick={() => (showsCover = true)}>
+          Show a full-screen cover
+        </button>
         <button onclick={() => (showsPopover = true)}>
           Show a popover
           <popover bind:presented={showsPopover} adaptation="popover">
@@ -805,9 +835,9 @@
             </p>
           </popover>
         </button>
-        <button onclick={() => (showsInspector = true)}
-          >Show the inspector</button
-        >
+        <button onclick={() => (showsInspector = true)}>
+          Show the inspector
+        </button>
         <button role="destructive" onclick={() => (confirmsDeletion = true)}>
           Delete all photos
           <confirmationdialog
@@ -816,18 +846,18 @@
             titlevisibility="visible"
           >
             <p>This can't be undone.</p>
-            <button role="destructive" onclick={() => (deleted = true)}
-              >Delete</button
-            >
+            <button role="destructive" onclick={() => (deleted = true)}>
+              Delete
+            </button>
             <button role="cancel">Cancel</button>
           </confirmationdialog>
         </button>
         {#if deleted}
           <p font="caption" color="secondary">Photos deleted</p>
         {/if}
-        <button onclick={() => (showsShortSheet = true)}
-          >Show a short sheet</button
-        >
+        <button onclick={() => (showsShortSheet = true)}>
+          Show a short sheet
+        </button>
 
         <fullscreencover bind:presented={showsCover}>
           <vstack spacing={16} padding>
@@ -860,14 +890,14 @@
           Open a screen with toolbars
         </button>
         <button onclick={() => (showsMail = true)}>Open a split view</button>
-        <button onclick={() => (showsSearch = true)}
-          >Open a search screen</button
-        >
+        <button onclick={() => (showsSearch = true)}>
+          Open a search screen
+        </button>
         <button onclick={() => soak(30)}>Push and pop a screen 30 times</button>
         <p testid="soak" font="caption" color="secondary">{soakStatus}</p>
-        <button onclick={() => (longList = "sn-list")}
-          >Open 10,000 rows in a list</button
-        >
+        <button onclick={() => (longList = "sn-list")}>
+          Open 10,000 rows in a list
+        </button>
         <button onclick={() => (longList = "lazyvstack")}>
           Open 10,000 rows in a lazy stack
         </button>
@@ -957,9 +987,7 @@
         </vstack>
         <hstack spacing={16}>
           <p testid="regular-text">Regular text</p>
-          <p dynamictypesize="accessibility2" testid="large-text"
-            >Large text</p
-          >
+          <p dynamictypesize="accessibility2" testid="large-text">Large text</p>
         </hstack>
         <ios:glass-effect spacing={24}>
           <hstack spacing={24} padding={8}>
@@ -1044,28 +1072,33 @@
             scale={cardScale}
             rotation={cardRotation}
           >
-            <p color="white" weight="semibold" alignment="center" padding
-              >Double tap, long press, drag, pinch, or rotate this card</p
-            >
+            <p color="white" weight="semibold" alignment="center" padding>
+              Double tap, long press, drag, pinch, or rotate this card
+            </p>
           </zstack>
         </zstack>
-        <p font="caption" color="secondary" testid="last-gesture"
-          >Last gesture: {lastGesture}</p
-        >
+        <p font="caption" color="secondary" testid="last-gesture">
+          Last gesture: {lastGesture}
+        </p>
       </details>
 
       <details bind:open={showsLifecycle}>
         <summary>Lifecycle</summary>
-        <label><input type="checkbox" checked={showsTicker} onchange={(next) => (showsTicker = next)}
-          />Show the ticker</label>
+        <label>
+          <input
+            type="checkbox"
+            checked={showsTicker}
+            onchange={(next) => (showsTicker = next)}
+          />Show the ticker
+        </label>
         {#if showsTicker}
-          <p testid="ticker" ontask={tick}
-            >Ticked {ticks} times in run {tickerRuns}</p
-          >
+          <p testid="ticker" ontask={tick}>
+            Ticked {ticks} times in run {tickerRuns}
+          </p>
         {/if}
-        <p font="caption" color="secondary" testid="ticker-status"
-          >{tickerStatus}</p
-        >
+        <p font="caption" color="secondary" testid="ticker-status">
+          {tickerStatus}
+        </p>
       </details>
 
       <details bind:open={showsNative}>
@@ -1087,28 +1120,29 @@
             tint={theme.colorBrand600}
           />
         </mapview>
-        <p font="caption" color="secondary" testid="map-center"
-          >Map center: {mapCenter}</p
-        >
+        <p font="caption" color="secondary" testid="map-center">
+          Map center: {mapCenter}
+        </p>
         <button
           onclick={() =>
             (place = { latitude: 35.6764, longitude: 139.65, name: "Tokyo" })}
-          >Go to Tokyo</button
         >
+          Go to Tokyo
+        </button>
         <button onclick={takePhoto}>Take photo</button>
         {#if cameraStatus !== ""}
-          <p font="caption" color="secondary" testid="camera-status"
-            >{cameraStatus}</p
-          >
+          <p font="caption" color="secondary" testid="camera-status">
+            {cameraStatus}
+          </p>
         {/if}
         {#if photo != null}
           <img src={photo} alt="Picked photo" height={120} />
         {/if}
         <button onclick={saveNote}>Save a note</button>
         {#if savedNote !== ""}
-          <p font="caption" color="secondary" testid="saved-note"
-            >{savedNote}</p
-          >
+          <p font="caption" color="secondary" testid="saved-note">
+            {savedNote}
+          </p>
         {/if}
       </details>
     </sn-list>
@@ -1123,9 +1157,9 @@
         <p color="secondary">
           On iPad, this opens as a column beside the content.
         </p>
-        <button onclick={() => (showsInspector = false)}
-          >Hide the inspector</button
-        >
+        <button onclick={() => (showsInspector = false)}>
+          Hide the inspector
+        </button>
       </vstack>
     </sn-inspector>
     <sheet detents={["medium", "large"]} bind:presented={showSheet}>
@@ -1175,10 +1209,21 @@
           Toolbar items sit in the navigation bar, the bottom bar, and the More
           menu.
         </p>
-        <label><input type="checkbox" bind:checked={hidesNavBar}/>Hide the navigation bar</label>
-        <label><input type="checkbox" bind:checked={hidesTabBar}/>Hide the tab bar</label>
-        <label><input type="checkbox" bind:checked={hidesBackButton}/>Hide the back button</label>
-        <label><input type="checkbox" bind:checked={colorsNavBar}/>Color the navigation bar</label>
+        <label>
+          <input type="checkbox" bind:checked={hidesNavBar} />Hide the
+          navigation bar
+        </label>
+        <label>
+          <input type="checkbox" bind:checked={hidesTabBar} />Hide the tab bar
+        </label>
+        <label>
+          <input type="checkbox" bind:checked={hidesBackButton} />Hide the back
+          button
+        </label>
+        <label>
+          <input type="checkbox" bind:checked={colorsNavBar} />Color the
+          navigation bar
+        </label>
         <p testid="bar-action" font="caption" color="secondary">
           {barAction == null ? "No action yet" : `Last action: ${barAction}`}
         </p>
