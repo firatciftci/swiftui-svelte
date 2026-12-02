@@ -587,7 +587,7 @@ type ScrollOptions = {
   /** Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`. */
   onscrollphase?: (event: ScrollPhaseValue) => void;
 };
-/** The payload of a `webpage`'s `onload`: the page that finished loading. */
+/** The payload of an `iframe`'s `onload`: the page that finished loading. */
 export type WebPageLoad = {
   /** The URL of the page. */
   url: string;
@@ -739,6 +739,16 @@ type TextInput = Modifiers & {
     | "continue";
   /** Runs when the user presses Return, after any pending input is sent. */
   onsubmit?: () => void;
+};
+type FormControl = Modifiers & {
+  /** The name of the control, which its `form`'s `onsubmit` data uses as the `name` key. */
+  name?: string;
+  /** Turns the control off, so the user can't change it. */
+  disabled?: boolean;
+  /** Requires a value, so the `form` doesn't submit while the control is empty. */
+  required?: boolean;
+  /** Runs when the control fails its constraints at submit, with the message, and the `form` doesn't submit. */
+  oninvalid?: (message: string) => void;
 };
 type TextValue = {
   /** The text in the field. Leave it out to let the field keep whatever the user types. */
@@ -1014,7 +1024,7 @@ export type Rect = Size & {
   /** The distance of the top edge from the top of the window, in points. */
   y: number;
 };
-/** The payload of `ontap`: where the tap landed, in points from the element's top-left corner. A tap on a span, such as a `txt` inside a `txt` or a `span` inside a `p`, also gets the span's bounds. */
+/** The payload of `ontap`: where the tap landed, in points from the element's top-left corner. A tap on a span, such as a `span` inside a `p` inside a `p`, also gets the span's bounds. */
 export type TapValue = GesturePoint & {
   /** The span's bounds in window coordinates. Only a span gets it. */
   rect?: Rect;
@@ -1144,7 +1154,7 @@ type Modifiers = {
   tint?: Color;
   /** The size of the controls inside the element: `mini`, `small`, `regular`, `large`, or `extraLarge`. */
   controlsize?: "mini" | "small" | "regular" | "large" | "extraLarge";
-  /** Changes the case of the text in the element and its children: `uppercase`, `lowercase`, `capitalize` (the first letter of each word), or `none` to turn off a case set by an enclosing element. It changes how the text is drawn; the text itself stays the same. `capitalize` applies to `txt` elements, including those inside labels. */
+  /** Changes the case of the text in the element and its children: `uppercase`, `lowercase`, `capitalize` (the first letter of each word), or `none` to turn off a case set by an enclosing element. It changes how the text is drawn; the text itself stays the same. `capitalize` applies to `p`, `h1` to `h6`, and `span` elements, including those inside labels. */
   textcase?: "uppercase" | "lowercase" | "capitalize" | "none";
   /** Sizes the SF Symbols in the element and its children relative to the font: `small`, `medium` (the default), or `large`. Label and button icons take it too. */
   imagescale?: "small" | "medium" | "large";
@@ -1438,7 +1448,7 @@ type Modifiers = {
   onresize?: (size: Size) => void;
   /** Called with the reserved regions that overlap the element, such as an iPhone Duo's fold or the Dynamic Island, when the element first appears and whenever they change. Frames are in the element's coordinates, and inactive regions come with `active: false`. Before iOS 27.1 the list is always empty. */
   onreservedregionschange?: (regions: Array<ReservedRegion>) => void;
-  /** Runs when the element is tapped, with the tap's `{ x, y }` position in the element's coordinates. A span inside a `txt` or a `p` also gets its `rect` and `rects` in window coordinates, so a popover or a highlight can sit next to it. */
+  /** Runs when the element is tapped, with the tap's `{ x, y }` position in the element's coordinates. A span inside a `p` also gets its `rect` and `rects` in window coordinates, so a popover or a highlight can sit next to it. */
   ontap?: (tap: TapValue) => void;
   /** The number of taps that trigger `ontap`. Defaults to 1, so 2 means a double tap. */
   tapcount?: number;
@@ -1487,7 +1497,7 @@ type Modifiers = {
   onsubmit?: () => void;
   /** Stops Return in the text fields inside this element from running `onsubmit` on elements around it. The fields' own `onsubmit`, and this element's, still run. */
   submitscope?: boolean;
-  /** Runs as the pointer moves over the element: `enter` when it arrives, `move` as it moves, and `exit` when it leaves. `location` is the pointer's `{ x, y }` in points, and it's missing on `exit`. A span inside a `txt` or a `p` also gets its `rect` and `rects` in window coordinates. */
+  /** Runs as the pointer moves over the element: `enter` when it arrives, `move` as it moves, and `exit` when it leaves. `location` is the pointer's `{ x, y }` in points, and it's missing on `exit`. A span inside a `p` also gets its `rect` and `rects` in window coordinates. */
   onhover?: (event: HoverValue) => void;
   /** The system effect that plays while the pointer is over the element on iPad, or while the user looks at it on Apple Vision Pro: `highlight`, `lift`, or `automatic`. `false` turns off the effect that buttons and other controls show by default. It does nothing on a Mac. */
   hovereffect?: "automatic" | "highlight" | "lift" | boolean;
@@ -1610,9 +1620,9 @@ export interface NativeElements {
   "sn-stack": Modifiers & {
     /** Runs when the user pops a screen, with the number of pushed screens that are left, so you can trim your state to match. */
     onpop?: (depth: number) => void;
-    /** The values of the pushed screens, one for each `sn-screen` after the first. Render a `sn-screen` for each value. A `navlink` with a `value` adds to the path, and going back removes values from the end. */
+    /** The values of the pushed screens, one for each `sn-screen` after the first. Render a `sn-screen` for each value. A `sn-link` with a `value` adds to the path, and going back removes values from the end. */
     path?: Array<string | number>;
-    /** Runs when a `navlink` pushes a screen or the user goes back, with the new path. */
+    /** Runs when a `sn-link` pushes a screen or the user goes back, with the new path. */
     onpathchange?: (path: Array<string | number>) => void;
     /** Keeps your state in sync with `path`, in both directions. @bind pathchange */
     "bind:path"?: Array<string | number>;
@@ -1621,8 +1631,262 @@ export interface NativeElements {
     /** The `containerbackground` for every screen in the stack. A `sn-screen` with its own `containerbackground` uses that instead. */
     containerbackground?: ShapeStyle;
   };
-  /** A `NavigationLink`: a row that pushes a screen, with the disclosure chevron. Inside a `sn-stack`, tapping it adds `value` to the stack's `path` and runs `onclick`. Outside a `sn-stack`, it's a plain button that runs `onclick`. */
-  navlink: Modifiers & {
+  /** A `TextField` or `SecureField` is a form control for one line of text. Its `type` picks the keyboard, the autofill, and whether the text is hidden. */
+  input:
+    | (FormControl &
+        TextValue & {
+          /** The kind of text: `text`, `email`, `password`, `search`, `tel`, or `url` (a `password` hides what the user types). */
+          type?: "text" | "email" | "password" | "search" | "tel" | "url";
+          /** The text shown in the field while it's empty. */
+          placeholder?: string;
+          /** Lets the user read and copy the text, but not change it. */
+          readonly?: boolean;
+          /** What the text is, such as `email`, `username`, `current-password`, `new-password`, or `one-time-code`, so the system can offer autofill. */
+          autocomplete?: string;
+          /** How the text is capitalized: `none`, `sentences`, `words`, or `characters`. */
+          autocapitalize?: "none" | "sentences" | "words" | "characters";
+          /** Whether autocorrection is on: `on` or `off`. */
+          autocorrect?: "on" | "off";
+          /** The keyboard to show: `none`, `text`, `decimal`, `numeric`, `tel`, `search`, `email`, or `url`. The `type` already picks a keyboard, so set this only to override it. */
+          inputmode?: "none" | "text" | "decimal" | "numeric" | "tel" | "search" | "email" | "url";
+          /** The label on the Return key: `enter`, `done`, `go`, `next`, `previous`, `search`, or `send`. */
+          enterkeyhint?: "enter" | "done" | "go" | "next" | "previous" | "search" | "send";
+          /** The fewest characters the text can have to pass validation. */
+          minlength?: number;
+          /** The most characters the text can have. */
+          maxlength?: number;
+          /** A regular expression that the whole text must match to pass validation, such as `[A-Z]{3}`. */
+          pattern?: string;
+          /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
+          variant?: FieldVariant;
+          /** Runs when the user presses Return or leaves the field, with the value. */
+          onchange?: (value: string) => void;
+        })
+    | (FormControl & {
+        /** A number field, with a stepper beside it. */
+        type: "number";
+        /** The number in the field, which is `null` when the field is empty. */
+        value?: number | string | null;
+        /** Keeps your state in sync with `value`, in both directions. @bind input */
+        "bind:value"?: number | null;
+        /** The text shown in the field while it's empty. */
+        placeholder?: string;
+        /** Lets the user read and copy the number, but not change it. */
+        readonly?: boolean;
+        /** The lowest number that passes validation, which is also the stepper's lower limit. */
+        min?: number;
+        /** The highest number that passes validation, which is also the stepper's upper limit. */
+        max?: number;
+        /** The amount that each stepper press adds or subtracts, which defaults to 1. Set it to `any` to allow any number. */
+        step?: number | "any";
+        /** Runs on each change, with the number, or `null` when the field is empty or doesn't hold a number. */
+        oninput?: (value: number | null) => void;
+        /** Runs when the user presses Return or leaves the field, with the number or `null`. */
+        onchange?: (value: number | null) => void;
+      })
+    | (FormControl & {
+        /** A slider that lets the user pick a number between `min` and `max`. */
+        type: "range";
+        /** The current value of the slider. */
+        value?: number;
+        /** Keeps your state in sync with `value`, in both directions. @bind input */
+        "bind:value"?: number;
+        /** The lowest value, which defaults to 0. */
+        min?: number;
+        /** The highest value, which defaults to 100. */
+        max?: number;
+        /** Snaps the value to multiples of this number, which defaults to 1. */
+        step?: number;
+        /** Runs while the user drags the slider, with the new value. */
+        oninput?: (value: number) => void;
+        /** Runs when the user lets go of the slider, with the final value. */
+        onchange?: (value: number) => void;
+      })
+    | (FormControl & {
+        /** A `Toggle` that the user turns on or off. */
+        type: "checkbox";
+        /** Whether the box is checked. */
+        checked?: boolean;
+        /** Keeps your state in sync with `checked`, in both directions. @bind change */
+        "bind:checked"?: boolean;
+        /** The value that the `form`'s `onsubmit` data gets when the box is checked, which defaults to `on`. */
+        value?: string;
+        /** Draws the box as a switch, which forms already do by default, so this matters only where the default is a checkbox. @platform ios */
+        switch?: boolean;
+        /** Runs when the user checks or unchecks the box, with the new `checked` value. */
+        oninput?: (checked: boolean) => void;
+        /** Runs when the user checks or unchecks the box, with the new `checked` value. */
+        onchange?: (checked: boolean) => void;
+      })
+    | (FormControl & {
+        /** One choice in a group of radio buttons: every button in the group takes the same `name`, with `checked` set on the one that's picked. */
+        type: "radio";
+        /** Whether this button is picked, which your state decides, so set it on every button in the group. */
+        checked?: boolean;
+        /** Keeps your state in sync with `checked`, in both directions. @bind change */
+        "bind:checked"?: boolean;
+        /** The value that the `form`'s `onsubmit` data gets when this button is picked. */
+        value?: string;
+        /** Runs when the user picks this button, with its new `checked` value. */
+        oninput?: (checked: boolean) => void;
+        /** Runs when the user picks this button, with its new `checked` value. */
+        onchange?: (checked: boolean) => void;
+      })
+    | (FormControl & {
+        /** A date, time, or month picker, which uses the value format of its `type`: `date` as `YYYY-MM-DD`, `time` as `HH:mm`, `datetime-local` as `YYYY-MM-DDTHH:mm`, `month` as `YYYY-MM`, or `week` as `YYYY-Www`. */
+        type: "date" | "time" | "datetime-local" | "month" | "week";
+        /** The picked value, in the format of `type`. */
+        value?: string;
+        /** Keeps your state in sync with `value`, in both directions. @bind input */
+        "bind:value"?: string;
+        /** The earliest value the user can pick, in the format of `type`. */
+        min?: string;
+        /** The latest value the user can pick, in the format of `type`. */
+        max?: string;
+        /** The step, in seconds for `time` and `datetime-local` (defaults to 60 seconds for `time`), or in days for `week`. */
+        step?: number;
+        /** Lets the user read the value, but not change it. */
+        readonly?: boolean;
+        /** The look of the picker: `automatic`, `compact`, `graphical`, or `wheel`. */
+        variant?: "automatic" | "compact" | "graphical" | "wheel";
+        /** Runs on each change, with the new value. */
+        oninput?: (value: string) => void;
+        /** Runs when the user picks a value, with the new value. */
+        onchange?: (value: string) => void;
+      })
+    | (FormControl & {
+        /** A `ColorPicker` that lets the user pick a color, as a hex string. */
+        type: "color";
+        /** The picked color, as `#rrggbb`. */
+        value?: `#${string}`;
+        /** Keeps your state in sync with `value`, in both directions. @bind input */
+        "bind:value"?: `#${string}`;
+        /** Runs on each change, with the hex color. */
+        oninput?: (value: `#${string}`) => void;
+        /** Runs when the user picks a color, with the hex color. */
+        onchange?: (value: `#${string}`) => void;
+      });
+  /** A `Picker` that lets the user choose one `option`, or several when `multiple` is set, with its `label` child as the title of the row. */
+  select:
+    | (FormControl & {
+        /** Leave it out, or set it to `false`, to let the user choose one option. */
+        multiple?: false;
+        /** The `value` of the selected `option`. */
+        value?: string | number;
+        /** Keeps your state in sync with `value`, in both directions. @bind change */
+        "bind:value"?: string | number;
+        /** The look of the picker: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside a `sn-stack`. */
+        variant?: "automatic" | "menu" | "segmented" | "wheel" | "inline" | "navigation";
+        /** Runs on each change, with the new `value`. */
+        oninput?: (value: string | number) => void;
+        /** Runs when the user picks an option, with the new `value`. */
+        onchange?: (value: string | number) => void;
+      })
+    | (FormControl & {
+        /** Set it to `true` to let the user choose several options. */
+        multiple: true;
+        /** The `value`s of the selected `option`s, in the order of the options. */
+        value?: Array<string | number>;
+        /** Keeps your state in sync with `value`, in both directions. @bind change */
+        "bind:value"?: Array<string | number>;
+        /** The look of the picker: `inline`, `menu`, or `navigation`. */
+        variant?: "inline" | "menu" | "navigation";
+        /** Runs on each change, with the new array of values. */
+        oninput?: (value: Array<string | number>) => void;
+        /** Runs when the selection changes, with the new array of values. */
+        onchange?: (value: Array<string | number>) => void;
+      });
+  /** One choice of a `select`, with its text as the title and its `value` as what the picker's `onchange` receives. */
+  option: Modifiers & {
+    /** The value that the `select` gets when this option is picked, which defaults to the text of the option. */
+    value?: string | number;
+    /** The title of the option, when it's not its text. */
+    label?: string;
+    /** Whether the option is picked. */
+    selected?: boolean;
+    /** Stops the user from picking the option. */
+    disabled?: boolean;
+    /** The SF Symbol shown beside the option's title. @platform ios */
+    symbol?: string;
+  };
+  /** A group of `option`s in a `select`, under a heading. */
+  optgroup: Modifiers & {
+    /** The heading of the group. */
+    label?: string;
+    /** Stops the user from picking any option in the group. */
+    disabled?: boolean;
+  };
+  /** A `DisclosureGroup` that shows its content when the user expands it, with its `summary` child as the title. */
+  details: Modifiers & {
+    /** Whether the details are expanded. */
+    open?: boolean;
+    /** Keeps your state in sync with `open`, in both directions. @bind toggle */
+    "bind:open"?: boolean;
+    /** Runs when the user expands or collapses the details, with the new `open` value. */
+    ontoggle?: (open: boolean) => void;
+  };
+  /** The title of a `details`, which is its text and can hold styled text. */
+  summary: Modifiers;
+  /** A `Form`: a screen with the grouped look of the Settings app that a `button` with `type="submit"` submits once its constraints pass. */
+  form: Omit<Modifiers, "onsubmit"> & {
+    /** Skips the constraint checks when the form submits. */
+    novalidate?: boolean;
+    /** Runs when the form submits, with the values of its named controls, keyed by `name`. A checkbox or radio button adds its `value` only when it's checked. */
+    onsubmit?: (data: Record<string, string | Array<string>>) => void;
+    /** Because the form doesn't restore values on its own, reset your state in the handler that runs when a `button` with `type="reset"` resets the form. */
+    onreset?: () => void;
+  };
+  /** A group of controls under a `legend`, which draws a `Section` inside a `form`, and a `GroupBox` elsewhere. */
+  fieldset: Modifiers & {
+    /** Turns off every control in the group, so the user can't change them. */
+    disabled?: boolean;
+    /** The name of the group. */
+    name?: string;
+  };
+  /** The title of a `fieldset`, whose content is its children. */
+  legend: Modifiers;
+  /** A label is the text of a control, or a row that holds one, and tapping the text activates the control with the `for` id, or the first control inside the label. Inside `sn-menu` and `sn-control-group`, a label draws a custom row, with its text on the leading side and its control on the trailing side. */
+  label: Modifiers & {
+    /** The `id` of the control that the label is for. */
+    for?: string;
+  };
+  /** The result of a calculation or an action, shown as text, which is most often the trailing side of a `label` row. */
+  output: Modifiers & {
+    /** The `id`s of the controls that the output's value comes from. */
+    for?: string;
+    /** The name of the output. */
+    name?: string;
+  };
+  /** A `WKWebView` that shows the web page at `src`, or the HTML in `srcdoc`. It needs iOS 26 or later, and on earlier versions it stays empty and runs `onerror`. */
+  iframe: Modifiers & {
+    /** The URL of the page, such as `https://example.com`, which must be a full `http` or `https` URL. Each time it changes, a new page loads. */
+    src?: string;
+    /** HTML to show instead of a page from `src`, which loads again each time it changes. */
+    srcdoc?: string;
+    /** When to load the page: `eager` (loads it right away) or `lazy` (waits until it's near the screen). */
+    loading?: "eager" | "lazy";
+    /** `hidden` or `false` removes the page's default background, so the element's own background shows through wherever the page is transparent, and the attribute also takes `automatic` and `visible`. */
+    contentbackground?: BarVisibility;
+    /** Runs when the page finishes loading, with its URL and title. */
+    onload?: (page: WebPageLoad) => void;
+    /** Runs when the page can't load, with the error message, and also when `src` is missing or invalid, or when you give both `src` and `srcdoc`. */
+    onerror?: (message: string) => void;
+  };
+  /** A `Text` that shows a date, formatted for the user's locale and time zone. Inside a `sn-timeline`, it shows the time of each tick unless `datetime` is set. */
+  time: Modifiers & {
+    /** The moment to show, as a `Date` or an ISO 8601 string. Without it, the element shows the timeline's tick, or the time it was drawn outside a `sn-timeline`. */
+    datetime?: Date | string;
+    /** Shows the date in one of SwiftUI's styles: `time`, `date`, `relative` (such as 2 minutes ago), `offset` (such as +2 minutes), or `timer` (a running count, such as 2:05), of which only the `relative`, `offset`, and `timer` styles keep updating. */
+    style?: "time" | "date" | "relative" | "offset" | "timer";
+    /** How the date part is written: `numeric`, `abbreviated`, `long`, `complete`, or `omitted`, defaulting to `numeric`. */
+    date?: "numeric" | "abbreviated" | "long" | "complete" | "omitted";
+    /** How the time part is written: `shortened`, `standard`, `complete`, or `omitted`, defaulting to `shortened`. */
+    time?: "shortened" | "standard" | "complete" | "omitted";
+    /** Uses digits of equal width, so the text doesn't shift as the time changes. */
+    monospaceddigit?: boolean;
+  };
+  /** A link to a route or a web address, where a route `href` pushes its screen inside a `sn-stack`. Anywhere else, `onclick` runs first, and then the link opens the address. */
+  "sn-link": Modifiers & {
     /** The value to add to the `path` of the `sn-stack` around the link when the user taps it. */
     value?: string | number;
     /** Runs when the user taps the link. */
@@ -1663,7 +1927,7 @@ export interface NativeElements {
     tabbarvisibility?: BarVisibility;
     /** Fills the navigation bar with a color or a material. */
     navbarbackground?: ShapeStyle;
-    /** Fills the navigation container behind the screen's content, including under the bars, with a color, a gradient, or a material, like SwiftUI's `containerBackground(_:for: .navigation)`. A `sn-list` or `formview` draws its own background over it unless you set `scrollcontentbackground="hidden"` on it. iOS only. */
+    /** Fills the navigation container behind the screen's content, including under the bars, with a color, a gradient, or a material, like SwiftUI's `containerBackground(_:for: .navigation)`. A `sn-list` or `form` draws its own background over it unless you set `scrollcontentbackground="hidden"` on it. iOS only. */
     containerbackground?: ShapeStyle;
     /** How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition. */
     navigationtransition?: NavigationTransition;
@@ -1708,7 +1972,7 @@ export interface NativeElements {
       /** The width of the inspector column on iPad, in points, or `{ min, ideal, max }`. */
       columnwidth?: ColumnWidth;
     };
-  /** An `.alert` presented for as long as it's rendered, with `txt` children as its message, `textfield` and `securefield` children as fields to type in, and `button` children as its actions. */
+  /** An `.alert` presented for as long as it's rendered, with `p` children as its message, `input` children with a text `type` as fields to type in, and `button` children as its actions. */
   alert: {
     /** The title of the alert. */
     title: string;
@@ -1717,7 +1981,7 @@ export interface NativeElements {
     /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
     "bind:presented"?: boolean;
   };
-  /** Shows a confirmation before the user swipes away the sheet or popover it's inside, or taps outside it, for as long as it's rendered, so render it only while there are unsaved changes. Its `button` children are its actions: a `cancel` button keeps the presentation open, and any other button runs its `onclick` and then closes the presentation. Its `txt` children are its message. It works on every supported iOS version, and on macOS it uses `.dismissalConfirmationDialog`. */
+  /** Shows a confirmation before the user swipes away the sheet or popover it's inside, or taps outside it, for as long as it's rendered, so render it only while there are unsaved changes. Its `button` children are its actions: a `cancel` button keeps the presentation open, and any other button runs its `onclick` and then closes the presentation. Its `p` children are its message. It works on every supported iOS version, and on macOS it uses `.dismissalConfirmationDialog`. */
   dismissalconfirmation: {
     /** The title of the dialog. */
     title: string;
@@ -1825,7 +2089,7 @@ export interface NativeElements {
     /** On iOS 26 and later, `always` collapses the search field into a toolbar button. Defaults to `automatic`, which lets the system decide. */
     minimize?: "automatic" | "always";
   };
-  /** A `.toolbar` whose children become toolbar items of the element it sits in, such as a screen, a dialog, or a section of a page. Put it next to a `textfield` with `placement="keyboard"` to show a bar above the keyboard while the field has focus. */
+  /** A `.toolbar` whose children become toolbar items of the element it sits in, such as a screen, a dialog, or a section of a page. Put it next to an `input` with `placement="keyboard"` to show a bar above the keyboard while the field has focus. */
   "sn-toolbar": {
     /** Where the toolbar items go: `trailing` (the default), `leading`, `principal`, `bottom`, `keyboard`, or a semantic placement such as `primaryAction`. */
     placement?: ToolbarPlacement;
@@ -1902,7 +2166,7 @@ export interface NativeElements {
   "sn-section-actions": Record<string, never>;
   /** A `.contextMenu` that opens its children as a menu when the user touches and holds the element, or right-clicks it on Mac. */
   contextmenu: Record<string, never>;
-  /** An `.accessibilityRepresentation`: Its children replace how assistive technologies see the element that contains it, and they are never drawn. For example, a `slider` inside it makes a custom rating control read and adjust as a slider. */
+  /** An `.accessibilityRepresentation`: Its children replace how assistive technologies see the element that contains it, and they are never drawn. For example, an `input type="range"` inside it makes a custom rating control read and adjust as a slider. */
   a11yrepresentation: Record<string, never>;
   /** The `.contextMenu` preview: a custom view shown above the menu in place of the element. */
   preview: Record<string, never>;
@@ -1957,7 +2221,7 @@ export interface NativeElements {
     /** Where the children sit, such as `topLeading`. A `vstack` uses the horizontal part, an `hstack` uses the vertical part, a `zstack` uses both, and a `flowstack` uses the horizontal part to align each row. Each layout defaults to `center`, except a `flowstack`, which defaults to `leading`. */
     alignment?: LayerAlignment;
   };
-  /** An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside a `sn-list`, `scrollview`, or `formview`, or around a `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them. */
+  /** An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside a `sn-list`, `scrollview`, or `form`, or around a `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them. */
   "ios:arrangement": Modifiers & {
     /** How it arranges its parts: `split` (the default) puts them side by side or one above the other, and `overlay` layers the primary part over the secondary part and can move them side by side when there's room, as on an unfolded iPhone Duo. */
     variant?: "split" | "overlay";
@@ -2081,26 +2345,10 @@ export interface NativeElements {
   };
   /** A `Group`: applies its modifiers to its children without adding a container. */
   group: Modifiers;
-  /** A `GroupBox`: draws its children in a box. */
-  groupbox: Modifiers & {
-    /** The title shown above the box. Use a `label` child for a custom title. */
-    title?: string;
-  };
   /** A `ControlGroup`: joins its controls, such as buttons, into one control. */
   "sn-control-group": Modifiers & {
     /** The title of the group. Use a `label` child for a custom title. */
     title?: string;
-  };
-  /** A `DisclosureGroup`: shows its children when the user expands it. */
-  disclosuregroup: Modifiers & {
-    /** The title of the group. Use a `label` child for a custom title. */
-    title?: string;
-    /** Whether the group is expanded. */
-    expanded?: boolean;
-    /** Runs when the user expands or collapses the group, with the new `expanded` value. */
-    onexpandedchange?: (expanded: boolean) => void;
-    /** Keeps your state in sync with `expanded`, in both directions. @bind expandedchange */
-    "bind:expanded"?: boolean;
   };
   /** A `ScrollView`: scrolls its children, vertically by default. */
   scrollview: Modifiers &
@@ -2172,103 +2420,6 @@ export interface NativeElements {
     /** The minimum length of the spacer in points. It never shrinks below this length. */
     minlength?: number;
   };
-  /** A `Divider`: a thin line that separates content. */
-  /** A `Text`: displays text. Its `txt` children style spans of it, and it can render Markdown. */
-  txt: Modifiers & {
-    /** The maximum number of lines. Leave it out for no limit. */
-    lines?: number;
-    /** Balances the lines of the text, so they come out an even width. The text-balance class sets this. */
-    balanced?: boolean;
-    /** The alignment of wrapped lines: `leading`, `center`, or `trailing`. */
-    alignment?: "leading" | "center" | "trailing";
-    /** Underlines the text. */
-    underline?: boolean;
-    /** Draws a line through the text. */
-    strikethrough?: boolean;
-    /** Makes the text a link that opens this URL in the browser. */
-    href?: string;
-    /** Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source. */
-    markdown?: boolean | string;
-    /** How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. */
-    whitespace?: "normal" | "pre-line" | "pre";
-    /** Adjusts the tracking of the text, which is the space between letters, in points. */
-    tracking?: number;
-    /** Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. */
-    baselineoffset?: number;
-    /** The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set. */
-    underlinestyle?: "solid" | "dotted" | "dashed";
-    /** The color of the underline. Applies when `underline` is set. */
-    underlinecolor?: Color;
-    /** Uses digits of equal width, so numbers that change don't shift the text around them. */
-    monospaceddigit?: boolean;
-    /** The extra space between lines, in points. */
-    linespacing?: number;
-    /** Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`. */
-    truncation?: "head" | "middle" | "tail";
-    /** The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`. */
-    minscale?: number;
-    /** Lets the user select and copy the text. */
-    selectable?: boolean;
-    /** Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text. */
-    textreveal?:
-      | number
-      | {
-          progress: number;
-          /** The piece of text that fades in as the progress passes it: `character` (the default), `word`, or `line`. */
-          unit?: "character" | "word" | "line";
-        };
-  };
-  /** An `AsyncImage`: loads an image from `src` and shows it in the element's frame. */
-  asyncimage: Modifiers & {
-    /** The URL of the image to load. */
-    src: string;
-    /** Scales the image: `fit` keeps its proportions inside the frame, `fill` covers the frame, `stretch` fills it exactly, and `tile` repeats it. Defaults to `fit`. */
-    fit?: "fit" | "fill" | "stretch" | "tile";
-    /** How the image is cached. `default` uses the shared URL cache, which follows the server's caching headers. `memory` also keeps the decoded image in memory, so it shows right away when the same `src` appears again, as in a scrolling list. `none` always downloads the image again and doesn't store it. */
-    cache?: "default" | "memory" | "none";
-    /** The accessibility label that VoiceOver reads for the loaded image. */
-    label?: string;
-    /** Decodes the image so its longest side is at most this many points, at the screen's pixel density. Use it for large photos shown small, so a 6000 by 4000 pixel photo in a 120-point row takes the memory of a thumbnail. */
-    downsample?: number;
-    /** Runs once when the image has loaded and appears, and again only when `src` or another request attribute changes. Scrolling the image out of view and back doesn't run it again; use `onappear` for that. */
-    onload?: () => void;
-    /** Runs once when the image can't be loaded, with the error message, and again only when the request changes. An empty `src`, or one that isn't a full URL, runs it too. */
-    onerror?: (message: string) => void;
-  };
-  /** A WebKit `WebView`: shows the web page at `src`, or the HTML in `html`. It needs iOS 26 or later. On earlier versions it stays empty and runs `onerror`. */
-  webpage: Modifiers & {
-    /** The URL of the page, such as `https://example.com`. It must be a full `http` or `https` URL. When it changes, the new page loads. */
-    src?: string;
-    /** HTML to show instead of a page from `src`. When it changes, the new HTML loads. */
-    html?: string;
-    /** The URL that relative links and resources in `html` resolve against. Without it, they resolve against `about:blank`. */
-    baseurl?: string;
-    /** `hidden` or `false` removes the page's default background, so the element's own background shows through wherever the page is transparent. Also takes `automatic` and `visible`. */
-    contentbackground?: BarVisibility;
-    /** Runs when the page from `src` or `html` finishes loading, with its URL and title. */
-    onload?: (page: WebPageLoad) => void;
-    /** Runs when the page can't load, with the error message. A missing or invalid `src`, or both `src` and `html`, run it too. */
-    onerror?: (message: string) => void;
-  };
-  /** An `Image`: shows an image from the asset catalog or the app bundle. */
-  imageview: Modifiers & {
-    /** The name of an image in the asset catalog. */
-    name?: string;
-    /** The path of an image file in the app bundle, such as `photos/beach.jpg`. The file decodes in the background, and until it's ready, an empty space the size of the image holds its place. */
-    file?: string;
-    /** Decodes the image so its longest side is at most this many points, at the screen's pixel density. Use it for large photos shown small, so a 6000 by 4000 pixel photo in a 120-point row takes the memory of a thumbnail. */
-    downsample?: number;
-    /** How the image is scaled into its frame: `fit`, `fill`, `stretch`, or `tile`. Without it, the image keeps its own size. */
-    fit?: "fit" | "fill" | "stretch" | "tile";
-    /** `template` draws the image in the foreground color, and `original` draws it as it is. */
-    renderingmode?: "original" | "template";
-    /** How smoothly the image is scaled: `none`, `low`, `medium`, or `high`. Use `high` for logos and other raster art drawn much smaller than its pixel size. */
-    interpolation?: "none" | "low" | "medium" | "high";
-    /** The accessibility label that VoiceOver reads. Without it, VoiceOver reads the name of an asset-catalog image. */
-    label?: string;
-    /** Hides the image from VoiceOver. */
-    decorative?: boolean;
-  };
   /** A `Label`: shows a title with an icon. */
   "sn-label": Modifiers & {
     /** The title of the label. */
@@ -2279,13 +2430,6 @@ export interface NativeElements {
     name?: string;
     /** What the label shows: `automatic`, `titleOnly`, `iconOnly`, or `titleAndIcon`. */
     variant?: "automatic" | "titleOnly" | "iconOnly" | "titleAndIcon";
-  };
-  /** A `Link`: opens its `href` in the browser when tapped. */
-  linkview: Modifiers & {
-    /** The URL to open in the browser. */
-    href: string;
-    /** The text of the link. Use children instead to set a custom label. */
-    title?: string;
   };
   /** A `ShareLink`: opens the share sheet for its `item` when tapped. */
   "sn-share": Modifiers & {
@@ -2300,15 +2444,13 @@ export interface NativeElements {
     /** The text of the link. Use children instead to set a custom label. */
     title?: string;
   };
-  /** The content that an `asyncimage` shows while the image loads. Its children are the content. */
-  placeholder: Record<string, never>;
-  /** The content that an `asyncimage` shows when the image can't be loaded. Its children are the content. */
-  failure: Record<string, never>;
   /** The icon of a `sn-label`. Its children are the icon. */
   icon: Record<string, never>;
   /** A `Button`: runs `onclick` when tapped. */
   button: Modifiers & {
-    /** The button style: `automatic`, `borderless` (the default), `plain`, `bordered`, `prominent`, `glass`, or `glassProminent`. The glass styles need iOS 26 and fall back to `bordered` and `prominent` on earlier versions. */
+    /** What the button does in a `form`: `submit` submits it, `reset` resets it, and `button` does neither, but inside a `form` it defaults to `submit`. */
+    type?: "submit" | "reset" | "button";
+    /** The button style:`automatic`, `borderless` (the default), `plain`, `bordered`, `prominent`, `glass`, or `glassProminent`. The glass styles need iOS 26 and fall back to `bordered` and `prominent` on earlier versions. */
     variant?:
       | "automatic"
       | "borderless"
@@ -2365,69 +2507,6 @@ export interface NativeElements {
     /** Whether `effect` animates the symbol's layers one after another (`byLayer`) or the whole symbol at once (`wholeSymbol`). Without it, each effect uses its own default. `variableColor` always animates by layer. */
     effectscope?: "byLayer" | "wholeSymbol";
   };
-  /** A `TextField`: an editable text field, or a field for a number, a web address, or a person's name when `format` is set. */
-  textfield: TextInput &
-    (
-      | (TextValue &
-          TextSelectable & {
-            /** Leave out `format` for a text field. */
-            format?: undefined;
-            /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
-            variant?: FieldVariant;
-            /** Set to `vertical` to let the field grow as the user types more lines, up to `lines`. */
-            axis?: "horizontal" | "vertical";
-            /** The maximum number of lines when `axis` is `vertical`, such as `4`, or a range such as `[2, 4]` for a minimum and a maximum. */
-            lines?: number | [number, number];
-          })
-      | {
-          /** How the number is formatted: `number`, `integer`, `percent`, or `{ currency }` with an ISO currency code, such as `EUR`. With `percent`, the value is a fraction, so `0.5` shows as 50%. */
-          format: NumberFormat;
-          /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
-          variant?: FieldVariant;
-          /** The number in the field, or `null` when it's empty. */
-          value?: number | null;
-          /** Keeps your state in sync with `value`, in both directions. @bind input */
-          "bind:value"?: number | null;
-          /** Runs when the user presses Return or leaves the field, with the parsed number, or `null` if they cleared it. */
-          oninput?: (value: number | null) => void;
-          /** Runs with the text the user typed when it isn't a number in the field's format, such as `12abc`. The field then shows its last number again. */
-          onreject?: (text: string) => void;
-        }
-      | {
-          /** `url` edits a web address. When the user leaves out the scheme, the field adds `https://`, so `example.com` becomes `https://example.com`. The keyboard shows URL keys, and autocapitalization and autocorrection start off. */
-          format: "url";
-          /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
-          variant?: FieldVariant;
-          /** The address in the field, or `null` when it's empty. */
-          value?: string | null;
-          /** Keeps your state in sync with `value`, in both directions. @bind input */
-          "bind:value"?: string | null;
-          /** Runs when the user presses Return or leaves the field, with the full address, or `null` if they cleared it. */
-          oninput?: (value: string | null) => void;
-          /** Runs with the text the user typed when it isn't a web address, such as `not a url`. The field then shows its last address again. */
-          onreject?: (text: string) => void;
-        }
-      | {
-          /** `name` edits a person's name and splits it into parts the way the user's locale orders them, so `Dr. Grace Hopper` reads as a prefix, a first name, and a last name. Each word starts with a capital letter. */
-          format: "name";
-          /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
-          variant?: FieldVariant;
-          /** The name in the field, as its parts, or `null` when it's empty. */
-          value?: PersonName | null;
-          /** Keeps your state in sync with `value`, in both directions. @bind input */
-          "bind:value"?: PersonName | null;
-          /** Runs when the user presses Return or leaves the field, with the parts of the name, or `null` if they cleared it. */
-          oninput?: (value: PersonName | null) => void;
-          /** Runs with the text the user typed when the field can't read a name from it. The field then shows the last name it accepted. */
-          onreject?: (text: string) => void;
-        }
-    );
-  /** A `SecureField`: a text field that hides what the user types, for passwords. */
-  securefield: TextInput &
-    TextValue & {
-      /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
-      variant?: FieldVariant;
-    };
   /** A `TextEditor`: an editable area for many lines of text that scrolls. Give it a `height`. */
   textarea: Omit<TextInput, "placeholder"> &
     TextValue &
@@ -2435,23 +2514,7 @@ export interface NativeElements {
       /** `hidden` or `false` removes the editor's system background so the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`. */
       scrollcontentbackground?: BarVisibility;
     };
-  /** A `Toggle`: an on-off control, drawn as a switch or a button. */
-  toggle: Modifiers & {
-    /** Whether the toggle is on. */
-    checked?: boolean;
-    /** The toggle style: `automatic`, `switch`, or `button`. `switch` always draws a switch, and `button` draws a button that stays highlighted while it's on. */
-    variant?: "automatic" | "switch" | "button";
-    /** Runs when the user turns the toggle on or off, with the new `checked` value. */
-    onchange?: (checked: boolean) => void;
-    /** Keeps your state in sync with `checked`, in both directions. @bind change */
-    "bind:checked"?: boolean;
-  };
-  /** A `Form`: a screen with the grouped look of the Settings app. */
-  formview: Modifiers & {
-    /** `hidden` or `false` removes the system background behind the rows, so a `containerbackground` or the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`. */
-    scrollcontentbackground?: BarVisibility;
-  };
-  /** A `Section`: groups rows under an optional `header` and `footer`, in a `formview` or a `sn-list`. */
+  /** A `Section`: groups rows under an optional `header` and `footer`, in a `form` or a `sn-list`. */
   "sn-section": Modifiers &
     RowEdits & {
       /** The header shown above the rows. A `header` child can replace it with custom content. */
@@ -2509,100 +2572,6 @@ export interface NativeElements {
     /** The space in points between the content and the rest of the parent's content. */
     spacing?: number;
   };
-  /** A `Picker`: lets the user choose one option, or several with `multiple`, from its `choice` children. */
-  picker: Modifiers &
-    (
-      | {
-          /** Leave it out, or set it to `false`, to let the user choose one option. */
-          multiple?: false;
-          /** The label of the picker, shown next to the picked value. Use a `label` child for a custom label. */
-          label?: string;
-          /** The `value` of the selected `choice`. */
-          value?: string | number;
-          /** The picker style: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside a `sn-stack`. */
-          variant?:
-            | "automatic"
-            | "menu"
-            | "segmented"
-            | "wheel"
-            | "inline"
-            | "navigation";
-          /** Runs when the user picks an option, with the option's `value`. */
-          onchange?: (value: string | number) => void;
-          /** Keeps your state in sync with `value`, in both directions. @bind change */
-          "bind:value"?: string | number;
-        }
-      | {
-          /** Set it to `true` to let the user choose several options. */
-          multiple: true;
-          /** The label of the picker, shown next to the picked values. Use a `label` child for a custom label. */
-          label?: string;
-          /** The `value`s of the selected `choice`s, in the order of the choices. */
-          value?: Array<string | number>;
-          /** The picker style for several options: `inline`, `menu`, or `navigation`. */
-          variant?: "inline" | "menu" | "navigation";
-          /** Runs when the selection changes, with the new array of values. */
-          onchange?: (value: Array<string | number>) => void;
-          /** Keeps your state in sync with `value`, in both directions. @bind change */
-          "bind:value"?: Array<string | number>;
-        }
-    );
-  /** One option of a `picker`: its text is the title, and its `value` is what the picker's `onchange` receives. */
-  choice: {
-    /** The value that the picker's `onchange` receives when this option is picked. */
-    value: string | number;
-    /** The SF Symbol shown beside the option's title. @platform ios */
-    symbol?: string;
-  };
-  /** A `Slider`: lets the user pick a number between `min` and `max`. */
-  slider: Modifiers & {
-    /** The current value of the slider. */
-    value?: number;
-    /** The lowest value. Defaults to 0. */
-    min?: number;
-    /** The highest value. Defaults to 1. */
-    max?: number;
-    /** Snaps the value to multiples of this number. */
-    step?: number;
-    /** Runs while the user drags the slider, with the new value. */
-    oninput?: (value: number) => void;
-    /** Runs when the user lets go of the slider, with the final value. */
-    onchange?: (value: number) => void;
-    /** Keeps your state in sync with `value`, in both directions. @bind input change */
-    "bind:value"?: number;
-  };
-  /** A `Stepper`: changes a number by `step` with plus and minus buttons. */
-  stepper: Modifiers & {
-    /** The current value of the stepper. */
-    value?: number;
-    /** The lowest value. Without it, there's no lower limit. */
-    min?: number;
-    /** The highest value. Without it, there's no upper limit. */
-    max?: number;
-    /** The amount that each press adds or subtracts. Defaults to 1. */
-    step?: number;
-    /** Runs when the value changes, with the new value. */
-    onchange?: (value: number) => void;
-    /** Keeps your state in sync with `value`, in both directions. @bind change */
-    "bind:value"?: number;
-  };
-  /** A `DatePicker`: lets the user pick a date, a time, or both. */
-  datepicker: Modifiers & {
-    /** The date to show, as a `Date` or an ISO 8601 string. Without it, the picker shows the date and time when it appeared, and `onchange` runs only once the user picks a date. */
-    value?: Date | string;
-    /** The earliest date the user can pick, as a `Date` or an ISO 8601 string. */
-    min?: Date | string;
-    /** The latest date the user can pick, as a `Date` or an ISO 8601 string. */
-    max?: Date | string;
-    /** Which parts the user picks: `date`, `time`, or `datetime`. Defaults to `datetime`. */
-    components?: "date" | "time" | "datetime";
-    /** The picker style: `automatic`, `compact`, `graphical`, or `wheel`. */
-    variant?: "automatic" | "compact" | "graphical" | "wheel";
-    /** Runs when the user picks a date, with a `Date`. */
-    onchange?: (value: Date) => void;
-    /** Keeps your state in sync with `value`, in both directions. @bind change */
-    "bind:value"?: Date;
-  };
   /** A `ProgressView`: shows a bar filled to `value` out of `max`, or a spinner when there's no `value`. */
   progress: Modifiers & {
     /** The progress so far, up to `max`. Leave it out for a spinner. */
@@ -2622,17 +2591,6 @@ export interface NativeElements {
     onchange?: (value: Array<string>) => void;
     /** Keeps your state in sync with `value`, in both directions. @bind change */
     "bind:value"?: Array<string>;
-  };
-  /** A `ColorPicker`: lets the user pick a color. */
-  colorpicker: Modifiers & {
-    /** The starting color, as any color value. Defaults to black. */
-    value?: Color;
-    /** Whether the user can change the opacity. Defaults to `true`. */
-    supportsopacity?: boolean;
-    /** Runs when the user picks a color, with a hex string such as `#FF9500`, or `#FF950080` when the color is partly transparent. */
-    onchange?: (value: `#${string}`) => void;
-    /** Keeps your state in sync with `value`, in both directions. @bind change */
-    "bind:value"?: string;
   };
   /** A `meter` shows a value between `min` and `max` on a circular or linear scale. */
   meter: Modifiers & {
@@ -2656,7 +2614,7 @@ export interface NativeElements {
       | "linear"
       | "linearCapacity";
   };
-  /** A `TimelineView`: redraws its children on a schedule that runs in Swift, so a clock can tick without JavaScript updating it each time. `datetext` children without a `value` show the time of each tick. */
+  /** A `TimelineView`: redraws its children on a schedule that runs in Swift, so a clock can tick without JavaScript updating it each time. `time` children without a `value` show the time of each tick. */
   "sn-timeline": Modifiers & {
     /** How often the children redraw: `everysecond`, `everyminute`, `animation` (every frame), or `{ periodic: seconds }`. Ticks land on whole intervals, so `everyminute` ticks as each minute starts. Defaults to `everysecond`. */
     schedule?:
@@ -2666,26 +2624,6 @@ export interface NativeElements {
       | { periodic: number };
     /** Stops the ticks. The children keep showing the time of the last tick. */
     paused?: boolean;
-  };
-  /** A `Text` that shows a date, formatted for the user's locale and time zone. Inside a `sn-timeline`, it shows the time of each tick unless `value` is set. */
-  datetext: Modifiers & {
-    /** The date to show, as a `Date` or an ISO 8601 string. Without it, the element shows the timeline's tick, or the time it was drawn outside a `sn-timeline`. */
-    value?: Date | string;
-    /** Shows the date in one of SwiftUI's styles: `time`, `date`, `relative` (such as 2 minutes ago), `offset` (such as +2 minutes), or `timer` (a running count, such as 2:05). The `relative`, `offset`, and `timer` styles update by themselves. It overrides `date` and `time`. */
-    style?: "time" | "date" | "relative" | "offset" | "timer";
-    /** How the date part is written: `numeric`, `abbreviated`, `long`, `complete`, or `omitted`. Defaults to `numeric`. */
-    date?: "numeric" | "abbreviated" | "long" | "complete" | "omitted";
-    /** How the time part is written: `shortened`, `standard`, `complete`, or `omitted`. Defaults to `shortened`. */
-    time?: "shortened" | "standard" | "complete" | "omitted";
-    /** Uses digits of equal width, so the text doesn't shift as the time changes. */
-    monospaceddigit?: boolean;
-  };
-  /** A `LabeledContent`: shows a title with a value on the trailing side, like a row in Settings. */
-  labeledcontent: Modifiers & {
-    /** The label on the leading side. Use a `label` child for a custom label. */
-    title?: string;
-    /** The value on the trailing side. Without it, the children are the content. */
-    value?: string | number;
   };
   /** A `ContentUnavailableView`: an empty state with a symbol, a title, a description, and optional action buttons. */
   "sn-empty": Modifiers & {
@@ -2771,10 +2709,53 @@ type SVGContent = SVGPresentation & {
   /** `hidden` hides the element and its children. */
   visibility?: "visible" | "hidden";
 };
+/** The text attributes of the text elements `p`, `h1` to `h6`, and `span`, which sit beside the shared typography modifiers. */
+type TextAttributes = {
+  /** The maximum number of lines. Leave it out for no limit. */
+  lines?: number;
+  /** Balances the lines of the text, so they come out an even width. The text-balance class sets this. */
+  balanced?: boolean;
+  /** The alignment of wrapped lines: `leading`, `center`, or `trailing`. */
+  alignment?: "leading" | "center" | "trailing";
+  /** Underlines the text. */
+  underline?: boolean;
+  /** Draws a line through the text. */
+  strikethrough?: boolean;
+  /** Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source. */
+  markdown?: boolean | string;
+  /** How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. */
+  whitespace?: "normal" | "pre-line" | "pre";
+  /** Adjusts the tracking of the text, which is the space between letters, in points. */
+  tracking?: number;
+  /** Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. */
+  baselineoffset?: number;
+  /** The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set. */
+  underlinestyle?: "solid" | "dotted" | "dashed";
+  /** The color of the underline. Applies when `underline` is set. */
+  underlinecolor?: Color;
+  /** Uses digits of equal width, so numbers that change don't shift the text around them. */
+  monospaceddigit?: boolean;
+  /** The extra space between lines, in points. */
+  linespacing?: number;
+  /** Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`. */
+  truncation?: "head" | "middle" | "tail";
+  /** The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`. */
+  minscale?: number;
+  /** Lets the user select and copy the text. */
+  selectable?: boolean;
+  /** Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text. */
+  textreveal?:
+    | number
+    | {
+        progress: number;
+        /** The piece of text that fades in as the progress passes it: `character` (the default), `word`, or `line`. */
+        unit?: "character" | "word" | "line";
+      };
+};
 /** The text attributes that a span of markup reads, beside the shared typography modifiers. */
 type MarkupText = Modifiers &
   Pick<
-    NativeElements["txt"],
+    TextAttributes,
     | "underline"
     | "strikethrough"
     | "tracking"
@@ -2784,16 +2765,18 @@ type MarkupText = Modifiers &
     | "monospaceddigit"
   >;
 /** A block of markup, which lays out its inline children as text. */
-type MarkupBlock = MarkupText & Pick<NativeElements["txt"], "whitespace">;
+type MarkupBlock = Modifiers & TextAttributes;
 type Bare = Record<string, never>;
 
 /** The HTML and SVG elements that the host draws, with the attributes it reads. Any other HTML or SVG element or attribute fails `svelte-check` once `tsconfig.json` sets `svelteOptions.namespace` to `svelteNative`. */
 export interface MarkupElements {
-  /** A link inside text, which opens `href`. Inside an `svg`, a group. */
+  /** A link inside text opens `href`, but inside an `svg` it's a group. */
   a: MarkupText &
     SVGContent & {
-      /** The URL that the link opens. */
+      /** The URL that the link opens. A route path, such as `/items/1`, pushes its screen inside a `sn-stack`. */
       href?: string;
+      /** Runs when the user taps the link, before it opens or pushes its screen. */
+      onclick?: () => void;
     };
   /** Bold text. */
   b: MarkupText;
@@ -2823,10 +2806,30 @@ export interface MarkupElements {
   hr: Modifiers;
   /** Italic text. */
   i: MarkupText;
-  /** An image from a URL, like an `asyncimage`, with `alt` as its VoiceOver label. */
-  img: NativeElements["asyncimage"] & {
-    /** The label that VoiceOver reads for the image. */
+  /** An image from the app bundle, the asset catalog, or a URL, drawn in its frame, or as an inline image when it sits inside text. */
+  img: Modifiers & {
+    /** The path of an image in the app bundle, such as `photos/beach.jpg`, or the URL of an image, such as `https://example.com/beach.jpg`. */
+    src?: string;
+    /** The name of an image in the asset catalog. */
+    asset?: string;
+    /** The label that VoiceOver reads for the image. An empty `alt` marks the image as decorative. */
     alt?: string;
+    /** When to load a remote image: `eager` loads it right away, and `lazy` waits until it's near the screen. */
+    loading?: "eager" | "lazy";
+    /** Scales the image: `fit` keeps its proportions inside the frame, `fill` covers the frame, `stretch` fills it exactly, and `tile` repeats it. Defaults to `fit`. */
+    fit?: "fit" | "fill" | "stretch" | "tile";
+    /** How the image is cached. `default` uses the shared URL cache, which follows the server's caching headers. `memory` also keeps the decoded image in memory, so it shows right away when the same `src` appears again. `none` loads it every time. */
+    cache?: "default" | "memory" | "none";
+    /** Decodes the image so its longest side is at most this many points, at the screen's pixel density. Use it for large photos shown small, so a 6000 by 4000 pixel photo in a 120-point row takes the memory of a thumbnail. */
+    downsample?: number;
+    /** `template` draws the image in the foreground color, and `original` draws it as it is. */
+    renderingmode?: "original" | "template";
+    /** How smoothly the image is scaled: `none`, `low`, `medium`, or `high`. Use `high` for logos and other raster art drawn much smaller than its pixel size. */
+    interpolation?: "none" | "low" | "medium" | "high";
+    /** Runs once when the image has loaded and appears, and again only when `src` or another request attribute changes. */
+    onload?: () => void;
+    /** Runs once when the image can't be loaded, with the error message, and again only when the request changes. */
+    onerror?: (message: string) => void;
   };
   /** Underlined text. */
   ins: MarkupText;
@@ -2977,8 +2980,6 @@ interface SlotElements {
   header: Bare;
   /** The footer of a `sn-section`. */
   footer: Bare;
-  /** The custom label of the element around it, such as a `picker` or a `disclosuregroup`. */
-  label: Bare;
 }
 
 type BoundName<Attributes> = keyof Attributes extends infer Key

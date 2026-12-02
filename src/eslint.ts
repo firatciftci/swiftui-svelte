@@ -26,7 +26,7 @@ const unavailable = {
     "Use links.open from @sveltenative/swiftui/native to open a URL, and onOpenURL from @sveltenative/swiftui/app to handle one.",
   alert,
   confirm: alert,
-  prompt: "Use an alert element with a textfield instead.",
+  prompt: "Use an alert element with an input instead.",
   Worker: workers,
   SharedWorker: workers,
   MessageChannel: channels,
@@ -50,7 +50,7 @@ const windowProperties: Record<string, string> = {
   open: "Use links.open from @sveltenative/swiftui/native to open a URL.",
 };
 
-const html = `${dom} Use <txt markdown> for formatted text.`;
+const html = `${dom} Use <p markdown> for formatted text.`;
 
 const navigatorProperties: Record<string, string> = {
   vibrate: "Use haptics from @sveltenative/swiftui/native instead.",
