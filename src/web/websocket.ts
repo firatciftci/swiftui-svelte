@@ -1,6 +1,14 @@
 import { blobBytes, BlobShim } from "./blob.ts";
+import { toWellFormed } from "./builtins.ts";
 import { bytesOf, utf8Length } from "./encoding.ts";
-import { DOMExceptionShim, EventShim, EventTargetShim } from "./events.ts";
+import {
+  DOMExceptionShim,
+  eventHandlers,
+  EventShim,
+  EventTargetShim,
+  trust,
+} from "./events.ts";
+import { isIterable } from "./iterable.ts";
 import { URLShim } from "./url.ts";
 
 export class MessageEventShim<T = unknown> extends EventShim {
@@ -64,11 +72,33 @@ const token = /^[!#$%&'*+\-.^\w`|~]+$/;
 const socketIds = { next: 1 };
 const bridges = new WeakMap<object, NativeWebSocketBridge>();
 
+const addressSpaces = new Set(["public", "local", "loopback"]);
+
+type WebSocketOptions = {
+  protocols?: string | Iterable<string>;
+  targetAddressSpace?: string;
+};
+
+function clampCode(value: unknown): number {
+  const number = Number(value);
+  if (Number.isNaN(number)) return 0;
+  const clamped = Math.min(Math.max(number, 0), 0xff_ff);
+  const floor = Math.floor(clamped);
+  const fraction = clamped - floor;
+  return fraction > 0.5 || (fraction === 0.5 && floor % 2 !== 0)
+    ? floor + 1
+    : floor;
+}
+
 class WebSocketShim extends EventTargetShim {
   static readonly CONNECTING = 0;
   static readonly OPEN = 1;
   static readonly CLOSING = 2;
   static readonly CLOSED = 3;
+
+  static {
+    eventHandlers(this, ["open", "message", "error", "close"]);
+  }
   #native: NativeWebSocketBridge;
   #id = socketIds.next++;
   #readyState = 0;
@@ -82,14 +112,14 @@ class WebSocketShim extends EventTargetShim {
   readonly CLOSED = 3;
   readonly url: string;
   readonly extensions = "";
-  onopen: ((event: EventShim) => unknown) | null = null;
-  onmessage: ((event: MessageEventShim) => unknown) | null = null;
-  onerror: ((event: EventShim) => unknown) | null = null;
-  onclose: ((event: CloseEventShim) => unknown) | null = null;
+  declare onopen: ((event: EventShim) => unknown) | null;
+  declare onmessage: ((event: MessageEventShim) => unknown) | null;
+  declare onerror: ((event: EventShim) => unknown) | null;
+  declare onclose: ((event: CloseEventShim) => unknown) | null;
 
   constructor(
     url: string | URLShim | URL,
-    protocols: string | Array<string> = [],
+    protocols: string | Iterable<string> | WebSocketOptions = [],
   ) {
     super();
     const native = bridges.get(new.target);
@@ -118,9 +148,20 @@ class WebSocketShim extends EventTargetShim {
         "SyntaxError",
       );
     }
-    const list = typeof protocols === "string" ? [protocols] : [...protocols];
+    const options =
+      typeof protocols === "string" || isIterable(protocols)
+        ? { protocols }
+        : protocols;
+    const requested = options.protocols ?? [];
+    const space = options.targetAddressSpace;
+    if (space !== undefined && !addressSpaces.has(space))
+      throw new TypeError(`${space} isn't an IP address space.`);
+    const list =
+      typeof requested === "string"
+        ? [requested]
+        : Array.from(requested, String);
     if (
-      new Set(list).size !== list.length ||
+      new Set(list.map((value) => value.toLowerCase())).size !== list.length ||
       list.some((value) => !token.test(value))
     ) {
       throw new DOMExceptionShim(
@@ -135,7 +176,7 @@ class WebSocketShim extends EventTargetShim {
         if (this.#readyState !== 0) return;
         this.#readyState = 1;
         this.#protocol = protocol;
-        this.dispatchEvent(new EventShim("open"));
+        this.dispatchEvent(trust(new EventShim("open")));
       },
       message: (data) => {
         if (this.#readyState !== 1 && this.#readyState !== 2) return;
@@ -146,10 +187,12 @@ class WebSocketShim extends EventTargetShim {
               ? new Uint8Array(data).buffer
               : new BlobShim([data]);
         this.dispatchEvent(
-          new MessageEventShim("message", {
-            data: value,
-            origin: this.#origin,
-          }),
+          trust(
+            new MessageEventShim("message", {
+              data: value,
+              origin: this.#origin,
+            }),
+          ),
         );
       },
       sent: (bytes) => {
@@ -159,12 +202,12 @@ class WebSocketShim extends EventTargetShim {
         if (this.#readyState === 3) return;
         this.#readyState = 3;
         this.dispatchEvent(
-          new CloseEventShim("close", { code, reason, wasClean }),
+          trust(new CloseEventShim("close", { code, reason, wasClean })),
         );
       },
       error: () => {
         if (this.#readyState === 3) return;
-        this.dispatchEvent(new EventShim("error"));
+        this.dispatchEvent(trust(new EventShim("error")));
       },
     });
   }
@@ -201,8 +244,8 @@ class WebSocketShim extends EventTargetShim {
     let payload: string | Uint8Array<ArrayBuffer>;
     let size: number;
     if (typeof data === "string") {
-      payload = data;
-      size = utf8Length(data);
+      payload = toWellFormed(data);
+      size = utf8Length(payload);
     } else if (data instanceof BlobShim) {
       payload = new Uint8Array(blobBytes(data));
       size = payload.length;
@@ -218,7 +261,8 @@ class WebSocketShim extends EventTargetShim {
     this.#native.send(this.#id, payload);
   }
 
-  close(code?: number, reason = ""): void {
+  close(given?: number, reason = ""): void {
+    const code = given === undefined ? undefined : clampCode(given);
     if (code !== undefined && code !== 1000 && (code < 3000 || code > 4999)) {
       throw new DOMExceptionShim(
         `Failed to execute 'close' on 'WebSocket': The close code must be either 1000, or between 3000 and 4999. ${String(code)} is neither.`,
@@ -238,13 +282,15 @@ class WebSocketShim extends EventTargetShim {
       this.#native.close(this.#id, null, reason);
       queueMicrotask(() => {
         this.#readyState = 3;
-        this.dispatchEvent(new EventShim("error"));
+        this.dispatchEvent(trust(new EventShim("error")));
         this.dispatchEvent(
-          new CloseEventShim("close", {
-            code: 1006,
-            reason: "",
-            wasClean: false,
-          }),
+          trust(
+            new CloseEventShim("close", {
+              code: 1006,
+              reason: "",
+              wasClean: false,
+            }),
+          ),
         );
       });
       return;

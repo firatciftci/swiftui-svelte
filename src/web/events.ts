@@ -78,8 +78,17 @@ export function hasListenerFailed(event: EventShim): boolean {
   return failed.has(event);
 }
 
+const trusted = new WeakSet<EventShim>();
+
+export function trust<T extends EventShim>(event: T): T {
+  trusted.add(event);
+  return event;
+}
+
 const trustedAccessor: PropertyDescriptor = {
-  get: () => false,
+  get(this: EventShim): boolean {
+    return trusted.has(this);
+  },
   enumerable: true,
 };
 
@@ -192,6 +201,30 @@ export class KeyboardEventShim extends EventShim {
     };
     return held[key] ?? false;
   }
+}
+
+const handlerSlots = new WeakMap<EventTargetShim, Map<string, unknown>>();
+
+export function eventHandlers(
+  target: { prototype: EventTargetShim },
+  names: Array<string>,
+): void {
+  for (const name of names)
+    Object.defineProperty(target.prototype, `on${name}`, {
+      get(this: EventTargetShim): unknown {
+        return handlerSlots.get(this)?.get(name) ?? null;
+      },
+      set(this: EventTargetShim, value: unknown) {
+        let slots = handlerSlots.get(this);
+        if (slots == null) {
+          slots = new Map();
+          handlerSlots.set(this, slots);
+        }
+        slots.set(name, typeof value === "function" ? value : null);
+      },
+      enumerable: true,
+      configurable: true,
+    });
 }
 
 export function report(error: unknown): void {

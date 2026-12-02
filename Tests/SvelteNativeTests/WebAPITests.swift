@@ -181,14 +181,11 @@ struct WebAPITests {
         let flow = runtime.engine.fetchFlow
         let samples = Mutex<Array<Int>>([])
         let result = try await runWebScript(script, on: server, in: runtime) { _, _ in
-            samples.withLock { $0.append(flow.parked.load(ordering: .relaxed)) }
+            samples.withLock { $0.append(flow.suspended) }
             return 0
         }
         #expect(result.report == "4096")
-        let parked = samples.withLock { $0 }
-        #expect(parked.count == 2)
-        #expect(parked.first ?? .max <= 8, "\(parked.first ?? 0) deliveries held a thread at once")
-        #expect(parked.last == 0, "\(parked.last ?? 0) deliveries still hold a thread")
+        #expect(samples.withLock { $0 } == [80, 80], "Every unread response should wait suspended")
     }
 
     @Test func keepsAPausedResponseFromTimingOut() async throws {

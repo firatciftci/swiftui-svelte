@@ -279,13 +279,15 @@ function countListeners(signal: AbortSignal): () => number {
   return () => count;
 }
 
-hostTest("AbortSignal.any lets go of its sources once it aborts", (web) => {
+hostTest("AbortSignal.any follows its sources without listening", (web) => {
   const first = new web.AbortController();
   const second = new web.AbortController();
   const listeners = countListeners(second.signal);
   const combined = web.AbortSignal.any([first.signal, second.signal]);
-  equal(listeners(), 1);
+  const nested = web.AbortSignal.any([combined]);
+  equal(listeners(), 0);
   first.abort("first");
+  equal(nested.reason, "first");
   equal(combined.reason, "first");
   equal(listeners(), 0);
   second.abort("second");

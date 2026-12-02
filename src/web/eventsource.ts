@@ -1,6 +1,13 @@
 import type { RequestInitShim, ResponseShim } from "./fetch.ts";
 import type { ByteStream } from "./streams.ts";
-import { DOMExceptionShim, EventShim, EventTargetShim } from "./events.ts";
+import { encodeUTF8, latin1 } from "./encoding.ts";
+import {
+  DOMExceptionShim,
+  eventHandlers,
+  EventShim,
+  EventTargetShim,
+  trust,
+} from "./events.ts";
 import { URLShim } from "./url.ts";
 import { MessageEventShim } from "./websocket.ts";
 
@@ -14,10 +21,15 @@ class EventSourceShim extends EventTargetShim {
   static readonly CONNECTING = 0;
   static readonly OPEN = 1;
   static readonly CLOSED = 2;
+
+  static {
+    eventHandlers(this, ["open", "message", "error"]);
+  }
   #fetch: Fetch;
   #readyState = 0;
   #origin: string;
   #lastEventId = "";
+  #lastEventIdBuffer = "";
   #retry = DEFAULT_RETRY;
   #controller: AbortController | null = null;
   #timer: ReturnType<typeof setTimeout> | null = null;
@@ -30,9 +42,9 @@ class EventSourceShim extends EventTargetShim {
   readonly CLOSED = 2;
   readonly url: string;
   readonly withCredentials: boolean;
-  onopen: ((event: EventShim) => unknown) | null = null;
-  onmessage: ((event: MessageEventShim) => unknown) | null = null;
-  onerror: ((event: EventShim) => unknown) | null = null;
+  declare onopen: ((event: EventShim) => unknown) | null;
+  declare onmessage: ((event: MessageEventShim) => unknown) | null;
+  declare onerror: ((event: EventShim) => unknown) | null;
 
   constructor(url: string | URL, init: { withCredentials?: boolean } = {}) {
     super();
@@ -68,7 +80,8 @@ class EventSourceShim extends EventTargetShim {
       Accept: "text/event-stream",
       "Cache-Control": "no-cache",
     };
-    if (this.#lastEventId !== "") headers["Last-Event-ID"] = this.#lastEventId;
+    if (this.#lastEventId !== "")
+      headers["Last-Event-ID"] = latin1(encodeUTF8(this.#lastEventId));
     let response: ResponseShim;
     try {
       response = await this.#fetch(this.url, {
@@ -93,7 +106,7 @@ class EventSourceShim extends EventTargetShim {
       return;
     }
     this.#readyState = 1;
-    this.dispatchEvent(new EventShim("open"));
+    this.dispatchEvent(trust(new EventShim("open")));
     const body = response.body;
     if (body == null) {
       this.#reconnect(controller);
@@ -109,6 +122,7 @@ class EventSourceShim extends EventTargetShim {
     this.#pendingLineEnd = false;
     this.#eventType = "";
     this.#data = [];
+    this.#lastEventIdBuffer = this.#lastEventId;
     try {
       let chunk = await reader.read();
       while (!chunk.done) {
@@ -155,8 +169,7 @@ class EventSourceShim extends EventTargetShim {
         break;
       }
       case "id": {
-        if (!value.includes("\0")) this.#lastEventId = value;
-
+        if (!value.includes("\0")) this.#lastEventIdBuffer = value;
         break;
       }
       default: {
@@ -172,13 +185,16 @@ class EventSourceShim extends EventTargetShim {
     const lines = this.#data;
     this.#eventType = "";
     this.#data = [];
+    this.#lastEventId = this.#lastEventIdBuffer;
     if (lines.length === 0 || this.#readyState === 2) return;
     this.dispatchEvent(
-      new MessageEventShim(type, {
-        data: lines.join("\n"),
-        origin: this.#origin,
-        lastEventId: this.#lastEventId,
-      }),
+      trust(
+        new MessageEventShim(type, {
+          data: lines.join("\n"),
+          origin: this.#origin,
+          lastEventId: this.#lastEventId,
+        }),
+      ),
     );
   }
 
@@ -186,14 +202,14 @@ class EventSourceShim extends EventTargetShim {
     if (controller.signal.aborted) return;
     this.#abort();
     this.#readyState = 2;
-    this.dispatchEvent(new EventShim("error"));
+    this.dispatchEvent(trust(new EventShim("error")));
   }
 
   #reconnect(controller: AbortController): void {
     if (this.#readyState === 2 || controller.signal.aborted) return;
     this.#abort();
     this.#readyState = 0;
-    this.dispatchEvent(new EventShim("error"));
+    this.dispatchEvent(trust(new EventShim("error")));
     if (this.#readyState !== 0) return;
     this.#timer = setTimeout(() => {
       this.#timer = null;

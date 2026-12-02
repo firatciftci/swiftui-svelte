@@ -390,6 +390,8 @@ type BodyState = {
   source: BodySource;
   used: boolean;
   stream: ByteStream | null;
+  aborted?: { reason: unknown };
+  settle?: () => void;
 };
 
 const bodies = new WeakMap<object, BodyState>();
@@ -484,6 +486,7 @@ function streamOf(body: BodyState): ByteStream | null {
 
 function use(target: BodyShim): BodyState {
   const body = state(target);
+  if (body.aborted != null) throw body.aborted.reason;
   if (target.bodyUsed || streamOf(body)?.locked === true)
     throw new TypeError("Body is unusable: Body has already been read");
   if (body.source != null) body.used = true;
@@ -503,9 +506,14 @@ function openStream(body: BodyState): ByteStream | null {
   return body.stream;
 }
 
-async function consume(target: BodyShim): Promise<Uint8Array<ArrayBuffer>> {
-  const stream = openStream(use(target));
-  return stream == null ? new Uint8Array() : readAll(stream);
+async function consume(body: BodyState): Promise<Uint8Array<ArrayBuffer>> {
+  const stream = openStream(body);
+  if (stream == null) return new Uint8Array();
+  try {
+    return await readAll(stream);
+  } finally {
+    body.settle?.();
+  }
 }
 
 abstract class BodyShim {
@@ -529,22 +537,22 @@ abstract class BodyShim {
   }
 
   async arrayBuffer(): Promise<ArrayBuffer> {
-    const bytes = await consume(this);
+    const bytes = await consume(use(this));
     return bytes.buffer;
   }
 
   async bytes(): Promise<Uint8Array<ArrayBuffer>> {
-    return consume(this);
+    return consume(use(this));
   }
 
   async blob(): Promise<BlobShim> {
-    return new BlobShim([await consume(this)], {
+    return new BlobShim([await consume(use(this))], {
       type: this.headers.get("content-type") ?? "",
     });
   }
 
   async text(): Promise<string> {
-    return new TextDecoderShim().decode(await consume(this));
+    return new TextDecoderShim().decode(await consume(use(this)));
   }
 
   textStream(): ReadableStream<string> {
@@ -561,13 +569,13 @@ abstract class BodyShim {
   }
 
   async json(): Promise<unknown> {
-    return JSON.parse(await this.text());
+    return JSON.parse(new TextDecoderShim().decode(await consume(use(this))));
   }
 
   async formData(): Promise<FormDataShim> {
     const type = this.headers.get("content-type") ?? "";
     const isNull = state(this).source == null;
-    const bytes = await consume(this);
+    const bytes = await consume(use(this));
     if (/^multipart\/form-data/i.test(type)) {
       const boundary = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(type);
       const value = boundary?.[1] ?? boundary?.[2];
@@ -616,14 +624,16 @@ export type RequestInitShim = {
   duplex?: "half";
   priority?: RequestPriority;
   timeout?: unknown;
+  window?: unknown;
 };
 
 const timeouts = new WeakMap<RequestShim, number>();
 const objectBlobs = new WeakMap<RequestShim, BlobShim>();
 
-function withoutFragment(url: URLShim): string {
-  const hash = url.href.indexOf("#");
-  return hash === -1 ? url.href : url.href.slice(0, hash);
+function withoutFragment(url: URLShim | string): string {
+  const href = typeof url === "string" ? url : url.href;
+  const hash = href.indexOf("#");
+  return hash === -1 ? href : href.slice(0, hash);
 }
 
 export class RequestShim extends BodyShim {
@@ -660,6 +670,8 @@ export class RequestShim extends BodyShim {
         `Request cannot be constructed from a URL that includes credentials: ${url.href}`,
       );
     }
+    if (init.window != null)
+      throw new TypeError("A request's window must be null.");
     this.url = url.href;
     const blob =
       source == null
@@ -692,14 +704,8 @@ export class RequestShim extends BodyShim {
         ? timeouts.get(source)
         : init.timeout;
     if (typeof timeout === "number") timeouts.set(this, timeout);
-    const signals = [init.signal ?? source?.signal].filter(
-      (signal) => signal != null,
-    );
-    const [only] = signals;
-    this.signal =
-      signals.length === 1 && only instanceof AbortSignalShim
-        ? only
-        : AbortSignalShim.any(signals);
+    const signal = init.signal === undefined ? source?.signal : init.signal;
+    this.signal = AbortSignalShim.any(signal == null ? [] : [signal]);
     const hasBody =
       init.body != null ||
       (init.body === undefined &&
@@ -1032,7 +1038,7 @@ function fetchData(url: URLShim): ResponseShim {
   return ResponseShim.native(
     {
       status: 200,
-      url: url.href,
+      url: withoutFragment(url),
       redirected: false,
       headers: [["content-type", type]],
     },
@@ -1070,6 +1076,11 @@ async function cancelQuietly(
   } catch {}
 }
 
+function withMethod(method: string, response: ResponseShim): ResponseShim {
+  if (method === "HEAD") state(response).source = null;
+  return response;
+}
+
 export function createFetch(native: NativeFetchBridge) {
   return async function fetch(
     input: string | URLShim | URL | RequestShim,
@@ -1077,10 +1088,17 @@ export function createFetch(native: NativeFetchBridge) {
   ): Promise<ResponseShim> {
     const request = new RequestShim(input, init);
     const { signal } = request;
-    signal.throwIfAborted();
+    if (signal.aborted) {
+      const { source } = state(request);
+      if (isReadableStream(source))
+        void cancelQuietly(source.getReader(), signal.reason);
+      throw signal.reason;
+    }
     const url = new URLShim(request.url);
-    if (url.protocol === "data:") return fetchData(url);
-    if (url.protocol === "blob:") return fetchBlob(request, url);
+    if (url.protocol === "data:")
+      return withMethod(request.method, fetchData(url));
+    if (url.protocol === "blob:")
+      return withMethod(request.method, fetchBlob(request, url));
     if (
       url.protocol !== "http:" &&
       url.protocol !== "https:" &&
@@ -1103,14 +1121,17 @@ export function createFetch(native: NativeFetchBridge) {
     const id = fetchIds.next++;
     const { promise, resolve, reject } = withResolvers<ResponseShim>();
     let controller: ReadableByteStreamController | null = null;
+    let received: { body: BodyState; stream: ByteStream } | null = null;
     let isFinished = false;
     let isPaused = false;
     const onAbort = (): void => {
+      if (received != null && !isDisturbed(received.stream))
+        received.body.aborted = { reason: signal.reason };
+      controller?.error(signal.reason);
       if (isFinished) return;
       isFinished = true;
       native.cancel(id);
       reject(signal.reason);
-      controller?.error(signal.reason);
       void cancelQuietly(reader, signal.reason);
     };
     const isFirstToFinish = (): boolean => {
@@ -1143,7 +1164,7 @@ export function createFetch(native: NativeFetchBridge) {
     native.start(
       id,
       JSON.stringify({
-        url: request.url,
+        url: withoutFragment(url),
         method: request.method,
         headers: [...request.headers],
         redirect: request.redirect,
@@ -1167,15 +1188,22 @@ export function createFetch(native: NativeFetchBridge) {
               native.pause(id, false);
             },
             cancel() {
+              signal.removeEventListener("abort", onAbort);
               if (isFirstToFinish()) native.cancel(id);
             },
           },
           { highWaterMark: 1 << 20 },
         );
-        const response = ResponseShim.native(meta, stream);
+        const response = ResponseShim.native(
+          { ...meta, url: withoutFragment(meta.url) },
+          stream,
+        );
         if (isDevelopment && isSniffed(response.headers))
           sniffed.set(response, meta.url);
-        resolve(response);
+        const body = state(response);
+        body.settle = () => signal.removeEventListener("abort", onAbort);
+        received = { body, stream };
+        resolve(withMethod(request.method, response));
       },
       (chunk) => {
         if (isFinished || controller == null || chunk.byteLength === 0) return;
@@ -1185,11 +1213,12 @@ export function createFetch(native: NativeFetchBridge) {
         native.pause(id, true);
       },
       (failure) => {
-        if (!isFirstToFinish()) return;
-        if (failure == null && controller != null) {
+        if (failure == null && controller != null && !isFinished) {
+          isFinished = true;
           controller.close();
           return;
         }
+        if (!isFirstToFinish()) return;
         const error = new TypeError(
           "fetch failed",
           failure == null ? undefined : { cause: failure },
