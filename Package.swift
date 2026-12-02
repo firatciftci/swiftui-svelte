@@ -1,5 +1,23 @@
 // swift-tools-version: 6.2
+import Foundation
 import PackageDescription
+
+let hermesFramework = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "Hermes/hermesvm.xcframework")
+let usesHermes =
+    FileManager.default.fileExists(atPath: hermesFramework.path(percentEncoded: false))
+    || ProcessInfo.processInfo.environment["SVELTE_NATIVE_HERMES"] == "1"
+
+let hermesTargets: Array<Target> = [
+    .binaryTarget(name: "hermesvm", path: "Hermes/hermesvm.xcframework"),
+    .target(
+        name: "HermesShim",
+        dependencies: ["hermesvm"],
+        path: "Sources/HermesShim",
+        publicHeadersPath: "include",
+        cxxSettings: [.headerSearchPath("../../Hermes/include")],
+        linkerSettings: [.linkedLibrary("c++")]
+    ),
+]
 
 let package = Package(
     name: "SvelteNative",
@@ -10,11 +28,12 @@ let package = Package(
         .library(name: "SvelteNativeMaps", targets: ["SvelteNativeMaps"]),
         .library(name: "SvelteNativeNotifications", targets: ["SvelteNativeNotifications"]),
     ],
-    targets: [
+    targets: (usesHermes ? hermesTargets : []) + [
         .target(
             name: "SvelteNative",
+            dependencies: usesHermes ? ["HermesShim"] : [],
             resources: [.copy("PrivacyInfo.xcprivacy"), .copy("TextEncodings.bin")],
-            swiftSettings: [.defaultIsolation(MainActor.self)]
+            swiftSettings: [.defaultIsolation(MainActor.self)] + (usesHermes ? [.define("SVELTE_NATIVE_HERMES")] : [])
         ),
         .target(
             name: "SvelteNativeCharts",
@@ -52,5 +71,6 @@ let package = Package(
             dependencies: ["SvelteNativeNotifications", "SvelteNative"],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
-    ]
+    ],
+    cxxLanguageStandard: .cxx17
 )

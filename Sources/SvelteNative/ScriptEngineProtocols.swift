@@ -10,6 +10,20 @@ nonisolated enum ScriptProgram: Sendable {
     case bytecode(Data)
 }
 
+nonisolated func makeScriptContext(for engine: JavaScriptEngine) -> (any ScriptContext)? {
+    switch engine {
+    case .javaScriptCore:
+        return JavaScriptCoreContext()
+    case .hermes:
+        #if SVELTE_NATIVE_HERMES
+            guard let runtime = HermesRuntime() else { return nil }
+            return HermesContext(runtime: runtime)
+        #else
+            return nil
+        #endif
+    }
+}
+
 nonisolated protocol ScriptValue: AnyObject {
     var isUndefined: Bool { get }
     var isNull: Bool { get }

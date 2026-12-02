@@ -29,10 +29,7 @@ extension FrameMonitor {
 let testEngine: JavaScriptEngine = ProcessInfo.processInfo.environment["SVELTE_NATIVE_ENGINE"] == "hermes" ? .hermes : .javaScriptCore
 
 func makeTestContext() -> (any ScriptContext)? {
-    switch testEngine {
-    case .javaScriptCore: JavaScriptCoreContext()
-    case .hermes: nil
-    }
+    makeScriptContext(for: testEngine)
 }
 
 let mountScript = """
