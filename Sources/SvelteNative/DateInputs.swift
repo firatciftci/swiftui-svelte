@@ -123,35 +123,40 @@ struct MonthInputControl: View {
             [.year, .month], from: DateInputs.date(node.attributes["value"]?.string, type: "month") ?? .now)
         let year = current.year ?? 2000
         let month = current.month ?? 1
-        HStack {
-            Picker(
-                selection: Binding {
-                    month
-                } set: {
-                    update(year: year, month: $0)
-                }
-            ) {
-                ForEach(1...12, id: \.self) { candidate in
-                    Text(calendar.monthSymbols[candidate - 1]).tag(candidate)
-                }
-            } label: {
-                EmptyView()
-            }
-            Picker(
-                selection: Binding {
-                    year
-                } set: {
-                    update(year: $0, month: month)
-                }
-            ) {
-                ForEach(years(around: year), id: \.self) { candidate in
-                    Text(String(candidate)).tag(candidate)
-                }
-            } label: {
-                EmptyView()
-            }
+        ViewThatFits(in: .horizontal) {
+            HStack { pickers(year: year, month: month) }
+            VStack(alignment: .leading) { pickers(year: year, month: month) }
         }
         .labelsHidden()
+    }
+
+    @ViewBuilder private func pickers(year: Int, month: Int) -> some View {
+        Picker(
+            selection: Binding {
+                month
+            } set: {
+                update(year: year, month: $0)
+            }
+        ) {
+            ForEach(1...12, id: \.self) { candidate in
+                Text(calendar.monthSymbols[candidate - 1]).tag(candidate)
+            }
+        } label: {
+            EmptyView()
+        }
+        Picker(
+            selection: Binding {
+                year
+            } set: {
+                update(year: $0, month: month)
+            }
+        ) {
+            ForEach(years(around: year), id: \.self) { candidate in
+                Text(String(candidate)).tag(candidate)
+            }
+        } label: {
+            EmptyView()
+        }
     }
 
     private func years(around year: Int) -> ClosedRange<Int> {

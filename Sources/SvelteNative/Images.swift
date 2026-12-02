@@ -346,8 +346,7 @@ struct RemoteImage: View {
                 .task(id: request) { await load(request, animation: MotionCurve(attributes["animation"]).map(\.animation)) }
             }
         } else {
-            Color.clear
-                .onAppear { report(AnyHashable(attributes["src"]), "error", .string(Self.invalidSource)) }
+            failure(Self.invalidSource, for: AnyHashable(attributes["src"]))
                 .id(attributes["src"])
         }
     }
@@ -378,8 +377,7 @@ struct RemoteImage: View {
     }
 
     private func failure(_ message: String, for request: AnyHashable) -> some View {
-        Image(systemName: "photo")
-            .foregroundStyle(.tertiary)
+        ImageElement.described(Image(systemName: "photo").foregroundStyle(.tertiary), node.attributes)
             .onAppear { report(request, "error", .string(message)) }
     }
 }
