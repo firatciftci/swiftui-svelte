@@ -60,6 +60,7 @@ elif [ -n "$ref" ]; then
   done
   github=$(jq -nc --arg sha "$sha" --arg base "$base" \
     '{event_name: "merge_group", sha: $sha, event: {merge_group: {head_sha: $sha, base_sha: $base}}}')
+  event=merge_group
 elif git -C "$root" merge-base --is-ancestor "$sha" origin/main; then
   github=$(jq -nc --arg sha "$sha" '{event_name: "push", sha: $sha, event: {}}')
 else
@@ -67,12 +68,45 @@ else
   exit 1
 fi
 
+event=${event:-}
 logs=$root/build/local-ci/$sha
 work=$HOME/Library/Caches/sn-localci/$sha
 SIMULATOR_PREFIX=sn-localci-$(printf '%.8s' "$sha")-
 export SIMULATOR_PREFIX
 
+post() {
+  gh api --silent "repos/$repo/statuses/$sha" -f "state=$1" -f context=local-ci/macos -f "description=$(printf '%s' "$2" | cut -c 1-140)"
+}
+
+heartbeat() {
+  until [ -f "$logs/plan" ] || [ -f "$logs/stop" ]; do sleep 2; done
+  while [ ! -f "$logs/stop" ]; do
+    post pending "Running $(cat "$logs/plan")" || true
+    ticks=0
+    while [ "$ticks" -lt 300 ] && [ ! -f "$logs/stop" ]; do
+      sleep 2
+      ticks=$((ticks + 1))
+    done
+  done
+}
+
+beat=
+owed=
+finish() {
+  if [ -n "$beat" ]; then
+    touch "$logs/stop"
+    wait "$beat" || true
+    beat=
+  fi
+  owed=
+  post "$1" "$2"
+  echo "Posted local-ci/macos ($1) on $sha: $2"
+}
+
 cleanup() {
+  if [ -n "$owed" ]; then
+    finish error "Stopped before it finished" || true
+  fi
   xcrun simctl list devices --json \
     | jq -r --arg prefix "$SIMULATOR_PREFIX" '.devices[][] | select(.name | startswith($prefix)) | .udid' \
     | while read -r udid; do
@@ -88,14 +122,23 @@ trap 'exit 130' INT TERM
 git -C "$root" worktree remove --force "$work" 2> /dev/null || true
 rm -rf "$logs"
 mkdir -p "$logs"
+if [ "$event" = merge_group ]; then
+  owed=1
+  post pending "Starting on the maintainer's Mac"
+  heartbeat &
+  beat=$!
+fi
 git -C "$root" worktree add --quiet --detach "$work" "$sha"
 echo "Running the macOS jobs of $(printf '%s' "$github" | jq -r .event_name) on $sha. Logs: $logs"
 
 if ! node "$root/scripts/local-ci.ts" "$work" "$logs" "$github"; then
+  if [ -n "$owed" ]; then
+    finish failure "$(cat "$logs/description" 2> /dev/null || echo "A macOS job failed")"
+  fi
   exit 1
 fi
 if [ -f "$logs/description" ]; then
-  description=$(cat "$logs/description")
-  gh api --silent "repos/$repo/statuses/$sha" -f state=success -f context=local-ci/macos -f "description=$description"
-  echo "Posted local-ci/macos on $sha: $description"
+  finish success "$(cat "$logs/description")"
+elif [ -n "$owed" ]; then
+  finish error "This commit runs no macOS jobs"
 fi

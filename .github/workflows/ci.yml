@@ -22,7 +22,7 @@ jobs:
   changes:
     name: Changes
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 165
     permissions:
       contents: read
       statuses: read
@@ -92,17 +92,9 @@ jobs:
         if: contains(fromJSON('["pull_request", "merge_group", "push"]'), github.event_name)
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          if ! jobs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/statuses?per_page=100" | jq -c '
-            [.[] | select(.context == "local-ci/macos" and .creator.login == "firatciftci")][0]
-            | select(.state == "success")
-            | .description | sub(" \\(.*\\)$"; "") | split(", ") | map(split(" ")[0] | select(test("^[a-z0-9-]+$")))'); then
-            echo "::warning::Couldn't read the local-ci/macos status, so every macOS job runs here."
-            jobs=
-          fi
-          echo "macOS jobs that passed locally: ${jobs:-none}"
-          echo "jobs=${jobs:-[]}" >> "$GITHUB_OUTPUT"
+        run: scripts/local-ci-status.sh
 
   checks:
     name: Checks

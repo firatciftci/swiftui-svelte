@@ -538,6 +538,10 @@ async function runChanges(
   const { failed, file } = await runJob("changes", job, context, steps);
   if (failed != null) {
     console.warn(`local-ci: changes failed at "${failed}". Log: ${file}`);
+    writeFileSync(
+      path.join(logs, "description"),
+      `changes failed at "${failed}"`,
+    );
     return undefined;
   }
   const declared = Object.entries(job.outputs ?? {});
@@ -558,11 +562,13 @@ async function runMacJobs(
     name: "Pick the local iPhone simulator",
     run: "scripts/ci-simulator.sh pick iPhone SVELTENATIVE_SIM",
   };
-  const entries = Object.entries(jobs);
-  for (const [id, job] of entries) {
-    const base = { github, needs, job: { status: "success" } };
-    if (!/^(?:xcode|macos)/.test(job["runs-on"] ?? "") || !isMet(job.if, base))
-      continue;
+  const base = { github, needs, job: { status: "success" } };
+  const planned = Object.entries(jobs).filter(
+    ([, job]) =>
+      /^(?:xcode|macos)/.test(job["runs-on"] ?? "") && isMet(job.if, base),
+  );
+  writeFileSync(path.join(logs, "plan"), planned.map(([id]) => id).join(", "));
+  for (const [id, job] of planned) {
     const matrices = combinations(job.strategy?.matrix, base);
     for (const matrix of matrices) {
       const label = [id, ...Object.values(matrix).map((value) => text(value))];
@@ -576,6 +582,7 @@ async function runMacJobs(
       const started = Date.now();
       const context = {
         ...base,
+        job: { status: "success" },
         matrix,
         steps: {},
         runner: { os: "macOS", temp },
@@ -588,6 +595,10 @@ async function runMacJobs(
       if (failed != null) {
         console.warn(
           `local-ci: ${label.join(" ")} failed at "${failed}" after ${duration(seconds)}. Log: ${file}`,
+        );
+        writeFileSync(
+          path.join(logs, "description"),
+          `${label.join(" ")} failed at "${failed}"`,
         );
         console.warn(
           readFileSync(file, "utf8").split("\n").slice(-40).join("\n"),
