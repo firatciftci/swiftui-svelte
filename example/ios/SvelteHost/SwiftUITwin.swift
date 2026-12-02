@@ -56,10 +56,10 @@ private struct TwinTodosScreen: View {
             List {
                 HStack {
                     TextField("New to-do", text: $draft)
-                    Button("Add") {}.buttonStyle(.borderedProminent)
+                    Button("Add", action: add).buttonStyle(.borderedProminent).disabled(draft.isEmpty)
                 }
                 Section {
-                    ForEach(Bindable(todos).items) { $todo in
+                    ForEach(Bindable(todos).items.filter { matches($0.wrappedValue) }) { $todo in
                         HStack(spacing: 12) {
                             Toggle(todo.title, isOn: $todo.done)
                             Button {
@@ -92,8 +92,18 @@ private struct TwinTodosScreen: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { EditButton() }
-                ToolbarItem { Button("Clear done") {} }
+                ToolbarItem { Button("Clear done") { todos.items.removeAll { $0.done } } }
             }
         }
+    }
+
+    private func add() {
+        todos.items.append(TwinTodo(id: (todos.items.map(\.id).max() ?? 0) + 1, title: draft, done: false))
+        draft = ""
+    }
+
+    private func matches(_ todo: TwinTodo) -> Bool {
+        let isInScope = filter == "all" || todo.done == (filter == "done")
+        return isInScope && (query.isEmpty || todo.title.localizedCaseInsensitiveContains(query))
     }
 }
