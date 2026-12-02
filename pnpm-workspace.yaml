@@ -13,6 +13,7 @@ packages:
 overrides:
   eslint-plugin-sonarjs>minimatch: ^11.0.1
   katex: ^0.18.2
+  svelte-language-server>svelte: 5.59.2
 
 allowBuilds:
   esbuild: true
