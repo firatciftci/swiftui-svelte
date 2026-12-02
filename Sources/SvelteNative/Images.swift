@@ -167,9 +167,9 @@ private struct SymbolEffects: ViewModifier {
 
 enum BundleImages {
     static func url(_ file: String, in bundle: Bundle = .main) -> URL? {
-        guard let url = bundle.resourceURL?.appendingPathComponent(file), FileManager.default.fileExists(atPath: url.path) else {
-            return nil
-        }
+        guard !file.isEmpty, let url = bundle.resourceURL?.appendingPathComponent(file) else { return nil }
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory), !isDirectory.boolValue else { return nil }
         return url
     }
 
