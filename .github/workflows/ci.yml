@@ -273,7 +273,7 @@ jobs:
         run: git ls-files -z '*.swift' | xargs -0 sed -i '' -E 's/^[[:space:]]+(((open|public|package|internal|fileprivate|private)[[:space:]]+)?(@[A-Za-z_]+[[:space:]]+)?import[[:space:]])/\1/'
 
       - name: Analyze the Swift code
-        run: swiftlint analyze --strict --quiet --compiler-log-path build/xcodebuild.log
+        run: scripts/ci-analyze.sh build/xcodebuild.log
 
       - name: Upload the build log
         if: failure()

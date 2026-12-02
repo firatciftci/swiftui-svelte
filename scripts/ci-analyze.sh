@@ -10,19 +10,19 @@ config() {
   ruby -ryaml -e "puts YAML.load_file('.swiftlint.yml')['$1']"
 }
 
-whole=false
+whole=
 set --
 for rule in $(config analyzer_rules); do
   case "$rule" in
-  unused_declaration) whole=true ;;
+  capture_variable | unused_declaration) whole="$whole --only-rule $rule" ;;
   *) set -- "$@" --only-rule "$rule" ;;
   esac
 done
 
-if [ "$whole" = true ]; then
+if [ -n "$whole" ]; then
   (
     status=0
-    swiftlint analyze --strict --compiler-log-path "$log" --only-rule unused_declaration > "$work/whole.out" 2>&1 || status=$?
+    swiftlint analyze --strict --compiler-log-path "$log" $whole > "$work/whole.out" 2>&1 || status=$?
     echo "$status" > "$work/whole.status"
   ) &
 fi
@@ -56,10 +56,10 @@ each=0
 for out in "$work"/each-*.out; do
   [ -e "$out" ] && each=$((each + $(analyzed "$out")))
 done
-if [ "$whole" = true ]; then
+if [ -n "$whole" ]; then
   total=$(analyzed "$work/whole.out")
   if [ "$#" -gt 0 ] && [ "$each" != "$total" ]; then
-    echo "The file-by-file rules analyzed $each files, but unused_declaration analyzed $total."
+    echo "The file-by-file rules analyzed $each files, but the whole-program rules analyzed $total."
     status=1
   fi
 else
