@@ -11,12 +11,12 @@
 {#if display}
   <vstack alignment="leading" spacing={4}>
     {#if label !== ""}
-      <txt font="caption" weight="semibold">{label}</txt>
+      <p font="caption" weight="semibold">{label}</p>
     {/if}
     <scrollview axes="horizontal">
-      <txt font="caption" design="monospaced" whitespace="pre" selectable>
+      <p font="caption" design="monospaced" whitespace="pre" selectable>
         {json}
-      </txt>
+      </p>
     </scrollview>
   </vstack>
 {/if}
