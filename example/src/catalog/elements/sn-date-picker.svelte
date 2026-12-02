@@ -4,13 +4,18 @@
 </script>
 
 <form>
-  <sn-date-picker bind:value={day}>
+  <sn-date-picker testid="pickup-calendar" bind:value={day}>
     <p>Pickup day</p>
   </sn-date-picker>
   <p testid="pickup-day" color="secondary">
     Pickup: {day === "" ? "none" : day}
   </p>
-  <sn-date-picker multiple value={days} onchange={(value) => (days = value)}>
+  <sn-date-picker
+    testid="delivery-calendar"
+    multiple
+    value={days}
+    onchange={(value) => (days = value)}
+  >
     <p>Delivery days</p>
   </sn-date-picker>
   <p testid="delivery-days" color="secondary">
