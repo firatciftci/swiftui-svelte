@@ -2,7 +2,7 @@ import { opcodes, protocol } from "./protocol.ts";
 
 export type SnapshotValue = string | number | boolean | null;
 
-export type SnapshotHeader = {
+type SnapshotHeader = {
   format: 1;
   protocol: number;
   component: string;
