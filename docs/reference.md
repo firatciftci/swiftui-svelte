@@ -2462,7 +2462,12 @@ A `DisclosureGroup` that shows its content when the user expands it, with its `s
 
 <sn-list variant="sidebar" bind:selection={selected}>
   <sn-section header="Recents" bind:expanded={recents}>
-    <sn-label tag="Notes.txt" title="Notes.txt" symbol="doc" />
+    <sn-label
+      testid="recent-file"
+      tag="Notes.txt"
+      title="Notes.txt"
+      symbol="doc"
+    />
   </sn-section>
   <sn-section header="Files">
     {@render outline(files)}
@@ -3369,13 +3374,18 @@ Shows a calendar where the user picks one day, or several days when `multiple` i
 </script>
 
 <form>
-  <sn-date-picker bind:value={day}>
+  <sn-date-picker testid="pickup-calendar" bind:value={day}>
     <p>Pickup day</p>
   </sn-date-picker>
   <p testid="pickup-day" color="secondary">
     Pickup: {day === "" ? "none" : day}
   </p>
-  <sn-date-picker multiple value={days} onchange={(value) => (days = value)}>
+  <sn-date-picker
+    testid="delivery-calendar"
+    multiple
+    value={days}
+    onchange={(value) => (days = value)}
+  >
     <p>Delivery days</p>
   </sn-date-picker>
   <p testid="delivery-days" color="secondary">
