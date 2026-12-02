@@ -273,6 +273,6 @@ extension SvelteRuntime {
         if let error { arguments.append(.json(error)) }
         arguments.append(.json(json.map(JSONValue.string) ?? .null))
         arguments.append(.buffers(payload?.buffers ?? []))
-        call(function, arguments)
+        call(function, arguments, waits: false)
     }
 }
