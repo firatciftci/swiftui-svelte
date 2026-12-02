@@ -144,6 +144,7 @@
     "dev": "vite",
     "bench": "vite build --mode bench",
     "bench:jsc": "node scripts/jsc-bench.ts",
+    "bench:agents": "node bench/agents/cli.ts",
     "package": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json && publint --strict && attw --pack --profile esm-only --exclude-entrypoints ./kit ./sonner ./mode-watcher ./present ./window ./tailwind/theme.css",
     "prepack": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json",
     "ios:project": "xcodegen generate --spec example/ios/project.yml",

@@ -5,13 +5,16 @@ import { defineConfig } from "vite";
 import { svelteNative } from "../src/vite.ts";
 
 const app = process.env.BENCH_APP ?? "feed";
+const folder = process.env.BENCH_APP_DIR ?? `bench/apps/${app}`;
 
 export default defineConfig({
   plugins: [
     svelte(),
     svelteNative({
-      entry: `bench/apps/${app}/main.ts`,
-      outFile: "bench/ios/host/BenchHost/JavaScript/app.js",
+      entry: `${folder}/main.ts`,
+      outFile:
+        process.env.BENCH_OUT_FILE ??
+        "bench/ios/host/BenchHost/JavaScript/app.js",
     }),
   ],
   resolve: {
