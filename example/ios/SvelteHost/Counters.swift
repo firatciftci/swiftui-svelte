@@ -1,4 +1,4 @@
-import Darwin
+import Foundation
 
 @_silgen_name("proc_pid_rusage")
 private func processUsage(_ pid: Int32, _ flavor: Int32, _ buffer: UnsafeMutablePointer<rusage_info_t?>) -> Int32

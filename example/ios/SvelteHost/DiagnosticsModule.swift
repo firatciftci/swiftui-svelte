@@ -1,5 +1,5 @@
 import Darwin
-import OSLog
+import os
 import SvelteNative
 
 @MainActor
