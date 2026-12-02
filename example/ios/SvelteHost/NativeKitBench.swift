@@ -133,7 +133,6 @@ final class KitBenchController: UIViewController {
 
     private func run() async {
         try? await Task.sleep(for: .seconds(1))
-        await measure("idle") {}
         for pass in ["cold", "warm"] {
             self.pass = pass
             await measure("create") { order = makeRows(1000) }
@@ -157,6 +156,7 @@ final class KitBenchController: UIViewController {
                 rows = [:]
             }
         }
+        await measure("idle") {}
         list.isHidden = true
         page.isHidden = false
         try? await Task.sleep(for: .milliseconds(500))

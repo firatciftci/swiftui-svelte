@@ -119,7 +119,6 @@
     void (async () => {
       await wait(1000);
       cpu();
-      await measure("idle", () => {});
       for (pass of ["cold", "warm"]) {
         await measure("create", () => (rows = makeRows(ROWS)));
         await measure("update-all", () => {
@@ -137,6 +136,7 @@
         if (pass === "warm") await typing();
         await measure("clear", () => (rows = []));
       }
+      await measure("idle", () => {});
       await churn();
       flushSync(() => (page = true));
       await wait(500);

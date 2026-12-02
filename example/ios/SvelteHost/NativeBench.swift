@@ -55,7 +55,6 @@ final class BenchModel {
         link.add(to: .main, forMode: .common)
         self.link = link
         try? await Task.sleep(for: .seconds(1))
-        await measure("idle") {}
         for pass in ["cold", "warm"] {
             self.pass = pass
             await measure("create") { self.rows = self.makeRows(1000) }
@@ -66,6 +65,7 @@ final class BenchModel {
             await measure("append-one") { self.rows.append(contentsOf: self.makeRows(1)) }
             await measure("clear") { self.rows = [] }
         }
+        await measure("idle") {}
         page = true
         try? await Task.sleep(for: .milliseconds(500))
         for pass in ["cold", "warm"] {
