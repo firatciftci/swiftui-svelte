@@ -78,14 +78,10 @@ struct NativeFilesTests {
             context.globalObject.setValue(ScriptArgument.files([info]).bridged(in: context), forProperty: "picked")
             context.evaluateScript("picked[0].text().then((text) => { globalThis.pickedText = text; })")
         }
-        let deadline = ContinuousClock.now + .seconds(5)
         func read(_ script: String) -> String? {
             runtime.evaluate { $0.evaluateScript(script)?.toString() }.flatMap(\.self)
         }
-        while read("globalThis.pickedText") != "picked", ContinuousClock.now < deadline {
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        #expect(read("globalThis.pickedText") == "picked")
+        try await eventually { read("globalThis.pickedText") == "picked" }
         #expect(
             read("[picked.length, picked[0] instanceof File, picked[0].name, picked[0].type, picked[0].size].join()")
                 == "1,true,Picked.txt,text/plain,6")

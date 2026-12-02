@@ -23,13 +23,12 @@ struct WebCryptoTests {
                 __nativeSubtle("not json", [], [], reply);
                 """)
         }
-        let deadline = ContinuousClock.now + .seconds(5)
         var replies = Array<String>()
-        while replies.count < 3, ContinuousClock.now < deadline {
+        try await eventually {
             runtime.settle()
-            try await Task.sleep(for: .milliseconds(10))
             let json = runtime.evaluate { $0.evaluateScript("JSON.stringify(replies)")?.toString() }.flatMap(\.self)
             replies = (try? JSONDecoder().decode(Array<String>.self, from: Data((json ?? "[]").utf8))) ?? []
+            return replies.count >= 3
         }
         #expect(
             replies.sorted() == [

@@ -25,7 +25,7 @@ struct AppGroupTests {
         let app = try runtime(name, group: group)
         _ = evaluate(app, "localStorage.setItem('token', 'shared'); localStorage.setItem('gone', 'soon')")
         _ = evaluate(app, "localStorage.removeItem('gone')")
-        try await Task.sleep(for: .milliseconds(20))
+        try await eventually { LocalStorage.items(of: name, in: group) == ["token": "shared"] }
         let extensionTarget = try runtime(name, group: group)
         #expect(evaluate(extensionTarget, "JSON.stringify(Object.entries(localStorage))") == #"[["token","shared"]]"#)
         let alone = try runtime(name, group: nil)
@@ -48,10 +48,10 @@ struct AppGroupTests {
             #"globalThis.__svelteNativeReply = () => {}; __nativeCall(1, "files", "writeText", JSON.stringify(["\#(folder)/note.txt", "hi"]), [])"#
         )
         var written: String?
-        for _ in 0..<200 where written == nil {
+        try await eventually {
             app.settle()
             written = try? String(contentsOf: AppFiles.root(group).appending(path: "\(folder)/note.txt"), encoding: .utf8)
-            try await Task.sleep(for: .milliseconds(5))
+            return written != nil
         }
         #expect(written == "hi")
     }

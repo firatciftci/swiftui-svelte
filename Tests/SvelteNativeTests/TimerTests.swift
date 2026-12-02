@@ -83,12 +83,10 @@ struct TimerTests {
         runtime.evaluate { context in
             _ = context.evaluateScript("for (let i = 0; i < 10000; i++) AbortSignal.timeout(60000);")
         }
-        let released = ContinuousClock.now + .seconds(30)
-        while runtime.engine.sync({ $0.timers.count }) - before >= 100, ContinuousClock.now < released {
+        try await eventually {
             runtime.evaluate { context in JSGarbageCollect(context.jsGlobalContextRef) }
-            try await Task.sleep(for: .milliseconds(20))
+            return runtime.engine.sync { $0.timers.count } - before < 100
         }
-        #expect(runtime.engine.sync { $0.timers.count } - before < 100)
         let heard = runtime.evaluate { context in
             context.evaluateScript(
                 """
@@ -100,12 +98,11 @@ struct TimerTests {
             return true
         }
         #expect(heard == true)
-        let deadline = ContinuousClock.now + .seconds(5)
         var messages: Array<String> = []
-        while messages.count < 2, ContinuousClock.now < deadline {
-            pumpRunLoop()
+        try await eventually {
             runtime.evaluate { context in JSGarbageCollect(context.jsGlobalContextRef) }
             messages = runtime.evaluate { $0.evaluateScript("heard")?.toArray() as? Array<String> }.flatMap(\.self) ?? []
+            return messages.count >= 2
         }
         #expect(Set(messages) == ["The operation timed out.", "onabort"])
     }

@@ -22,16 +22,21 @@ private func points(_ value: CGFloat) -> Double {
 @MainActor
 final class EventThrottle {
     let interval: Duration
-    private var sent: ContinuousClock.Instant?
+    private let elapsed: () -> Duration
+    private let sleep: @Sendable (Duration) async throws -> Void
+    private var sent: Duration?
     private var latest: JSONValue?
     private var trailing: Task<Void, Never>?
 
-    init(interval: Duration) {
+    init(interval: Duration, clock: some Clock<Duration> = ContinuousClock()) {
         self.interval = interval
+        let origin = clock.now
+        elapsed = { origin.duration(to: clock.now) }
+        sleep = { try await clock.sleep(for: $0) }
     }
 
     func send(_ payload: JSONValue, _ dispatch: @escaping @MainActor (JSONValue) -> Void) {
-        let now = ContinuousClock.now
+        let now = elapsed()
         if trailing == nil, sent.map({ now - $0 >= interval }) ?? true {
             sent = now
             dispatch(payload)
@@ -40,11 +45,12 @@ final class EventThrottle {
         latest = payload
         guard trailing == nil else { return }
         let wait = interval - (now - (sent ?? now))
+        let sleep = sleep
         trailing = Task { [weak self] in
-            try? await Task.sleep(for: wait)
+            try? await sleep(wait)
             guard let self, !Task.isCancelled else { return }
             trailing = nil
-            sent = .now
+            sent = elapsed()
             if let latest {
                 self.latest = nil
                 dispatch(latest)

@@ -27,10 +27,9 @@ struct ErrorReportingTests {
     }
 
     private func wait(_ reports: Reports, for count: Int, on runtime: SvelteRuntime) async throws {
-        let deadline = ContinuousClock.now + .seconds(5)
-        while reports.messages.count < count, ContinuousClock.now < deadline {
+        try await eventually {
             runtime.settle()
-            try await Task.sleep(for: .milliseconds(10))
+            return reports.messages.count >= count
         }
         try await Task.sleep(for: .milliseconds(50))
         runtime.settle()

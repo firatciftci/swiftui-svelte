@@ -196,22 +196,37 @@ struct WebAPITests {
         let port = try await server.start()
         defer { server.stop() }
         let total = 16 << 20
-        let script = """
-            (async () => {
-              const response = await fetch("http://127.0.0.1:\(port)/download?n=\(total)", { timeout: 300 });
-              const reader = response.body.getReader();
-              let received = (await reader.read()).value.byteLength;
-              await new Promise((resolve) => setTimeout(resolve, 1000));
-              for (;;) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                received += value.byteLength;
-              }
-              return String(received);
-            })().then(__nativeReport, (error) => __nativeReport(String(error)));
-            """
-        let result = try await runWebScript(script, on: server) { _, _ in 0 }
-        #expect(result.report == String(total))
+        let clock = ManualClock()
+        let runtime = try webRuntime()
+        runtime.engine.sync { $0.network.clock = clock }
+        let report = Mutex<String?>(nil)
+        let done: @convention(block) @Sendable (String) -> Void = { json in report.withLock { $0 = json } }
+        runtime.evaluate { context in
+            context.globalObject.setValue(done, forProperty: "__nativeReport")
+            context.evaluateScript(
+                """
+                (async () => {
+                  const response = await fetch("http://127.0.0.1:\(port)/download?n=\(total)", { timeout: 300 });
+                  const reader = response.body.getReader();
+                  let received = (await reader.read()).value.byteLength;
+                  await new Promise((resolve) => { globalThis.resume = resolve; });
+                  for (;;) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    received += value.byteLength;
+                  }
+                  return String(received);
+                })().then(__nativeReport, (error) => __nativeReport(String(error)));
+                """)
+        }
+        try await eventually { runtime.engine.fetchFlow.heldCount == 1 }
+        runtime.engine.sync { _ in }
+        clock.advance(by: .seconds(1))
+        try await eventually { clock.sleepers == 0 }
+        runtime.engine.sync { _ in }
+        runtime.evaluate { _ = $0.evaluateScript("resume()") }
+        try await eventually { report.withLock { $0 } != nil }
+        #expect(report.withLock { $0 } == String(total))
     }
 
     @Test(
@@ -325,13 +340,11 @@ struct WebAPITests {
         defer { SvelteRuntime.clearStorage(name) }
         let first = try storageRuntime(name)
         _ = evaluate(first, "localStorage.setItem('kept', 'yes'); localStorage.setItem('gone', 'soon')")
-        try await Task.sleep(for: .milliseconds(20))
-        #expect(saved(name) == ["kept": "yes", "gone": "soon"])
+        try await eventually { saved(name) == ["kept": "yes", "gone": "soon"] }
         let second = try storageRuntime(name)
         #expect(evaluate(second, "localStorage.getItem('kept')") == "yes")
         _ = evaluate(second, "localStorage.setItem('count', 2); localStorage.removeItem('gone')")
-        try await Task.sleep(for: .milliseconds(20))
-        #expect(saved(name) == ["kept": "yes", "count": "2"])
+        try await eventually { saved(name) == ["kept": "yes", "count": "2"] }
     }
 
     @Test func keepsTheKeysThatOtherRuntimesWrite() async throws {
@@ -341,11 +354,9 @@ struct WebAPITests {
         let second = try storageRuntime(name)
         _ = evaluate(first, "localStorage.setItem('first', '1')")
         _ = evaluate(second, "localStorage.setItem('second', '2')")
-        try await Task.sleep(for: .milliseconds(20))
-        #expect(saved(name) == ["first": "1", "second": "2"])
+        try await eventually { saved(name) == ["first": "1", "second": "2"] }
         _ = evaluate(first, "localStorage.clear()")
-        try await Task.sleep(for: .milliseconds(20))
-        #expect(saved(name) == ["second": "2"])
+        try await eventually { saved(name) == ["second": "2"] }
         let third = try storageRuntime(name)
         #expect(evaluate(third, "JSON.stringify(Object.keys(localStorage))") == #"["second"]"#)
     }
@@ -358,7 +369,7 @@ struct WebAPITests {
             SvelteRuntime.clearStorage(other)
         }
         _ = evaluate(try storageRuntime(one), "localStorage.setItem('mine', 'yes')")
-        try await Task.sleep(for: .milliseconds(20))
+        try await eventually { saved(one) == ["mine": "yes"] }
         #expect(evaluate(try storageRuntime(other), "String(localStorage.getItem('mine'))") == "null")
         #expect(saved(other).isEmpty)
     }

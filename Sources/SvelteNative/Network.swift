@@ -38,6 +38,7 @@ nonisolated final class NetworkClient {
 
     private let flow: FetchFlow
     weak var engine: ScriptEngine?
+    var clock: any Clock<Duration> = ContinuousClock()
     private var fetchSession: URLSession?
     private var socketSession: URLSession?
     private var fetches: [Int: Fetch] = [:]
@@ -132,8 +133,9 @@ nonisolated final class NetworkClient {
         fetches[task.taskIdentifier] = fetch
         guard let timeout = fetch.timeout, !fetch.isPaused else { return }
         let activity = fetch.activity
-        let engine = engine
-        DispatchQueue.global().asyncAfter(deadline: .now() + timeout) { [weak engine] in
+        let clock = clock
+        Task { [weak engine] in
+            try? await clock.sleep(for: .seconds(timeout))
             engine?.async { $0.network.timeOut(task, after: activity) }
         }
     }
@@ -562,6 +564,10 @@ nonisolated final class FetchFlow: Sendable {
     private static let strayLimit = 4 << 20
     private let states = Mutex<[ObjectIdentifier: State]>([:])
     let parked = Atomic(0)
+
+    var heldCount: Int {
+        states.withLock { $0.values.count(where: \.isHeld) }
+    }
 
     func start(_ task: URLSessionTask) {
         states.withLock { $0[ObjectIdentifier(task)] = State() }
