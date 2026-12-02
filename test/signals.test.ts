@@ -33,6 +33,7 @@ import {
   settle,
 } from "./bridge.ts";
 import Card from "./components/signals/Card.svelte";
+import Keyboard from "./components/signals/Keyboard.svelte";
 import Live from "./components/signals/Live.svelte";
 
 type Conformance = {
@@ -196,14 +197,31 @@ describe("the placement pass", () => {
     );
   });
 
-  it("leaves expressions without signals alone", () => {
+  it("leaves expressions without signals or the environment alone", () => {
     const { code, warnings } = place(
       "",
-      "<zstack {@attach card} opacity={env.viewportWidth > 600 ? 1 : 0.5} rotation={k}></zstack>",
+      "<zstack {@attach card} opacity={env.locale === 'en' ? 1 : 0.5} rotation={k}></zstack>",
     );
     expect(warnings).toEqual([]);
     expect(code).toContain(
-      "opacity={env.viewportWidth > 600 ? 1 : 0.5} rotation={k}",
+      "opacity={env.locale === 'en' ? 1 : 0.5} rotation={k}",
+    );
+  });
+
+  it("lowers expressions that read only the environment, without a warning", () => {
+    const { code, warnings } = place(
+      "  const lift = $derived(-env.keyboardHeight / 2);\n",
+      "<zstack offset={{ x: 0, y: lift }} opacity={env.viewportWidth > 600 ? 1 : 0.5}></zstack>",
+    );
+    expect(warnings).toEqual([]);
+    expect(code).toContain(
+      'const __sveltenativeDerived_lift = $derived(__sveltenativeBound(["/",["neg",["e","keyboardHeight"]],2], [], []));',
+    );
+    expect(code).toContain(
+      'offset={__sveltenativeBound(["obj","x",0,"y",["p",0]], [], [__sveltenativeDerived_lift])}',
+    );
+    expect(code).toContain(
+      'opacity={__sveltenativeBound(["?",[">",["e","viewportWidth"],600],1,0.5], [], [])}',
     );
   });
 
@@ -562,6 +580,20 @@ describe("signals at run time", () => {
     const page = byTestId("page");
     drive(page, "scroll", { active: true, y: 60 });
     expect(attribute(byTestId("header"), "height")).toBe(122);
+  });
+
+  it("follows the environment natively without a bridge op", async () => {
+    unmount = mountComponent(Keyboard);
+    flushSync();
+    await settle();
+    const sheet = byTestId("sheet");
+    expect(attribute(sheet, "offset")).toEqual({ x: 0, y: 0 });
+    const before = commits.length;
+    globalThis.__svelteEnvironment(JSON.stringify({ keyboardHeight: 300 }));
+    flushSync();
+    await settle();
+    expect(attribute(sheet, "offset")).toEqual({ x: 0, y: -150 });
+    expect(commits.length).toBe(before);
   });
 
   it("sends values to a live source", async () => {

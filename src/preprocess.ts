@@ -3,7 +3,11 @@ import MagicString from "magic-string";
 import { parse } from "svelte/compiler";
 import { isMarkup, isNative, warnOnce } from "./dev.ts";
 import { bindings, elements, modifiers, sharedBindings } from "./known.ts";
-import { placeExecution, signalsModule } from "./placement.ts";
+import {
+  environmentModule,
+  placeExecution,
+  signalsModule,
+} from "./placement.ts";
 
 type Span = { start: number; end: number };
 type Expression = Span & { type: string; expressions?: Array<Span> };
@@ -45,6 +49,7 @@ const triggers = [
   "svelte:head",
   "svelte:body",
   signalsModule,
+  environmentModule,
 ];
 
 const unsupported: Readonly<Record<string, string>> = {

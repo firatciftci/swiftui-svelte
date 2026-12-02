@@ -54,7 +54,7 @@ type Reference = {
 export type Warning = { offset: number; message: string };
 
 export const signalsModule = "@sveltenative/swiftui/signals";
-const environmentModule = "@sveltenative/swiftui/env";
+export const environmentModule = "@sveltenative/swiftui/env";
 const boundHelper = "__sveltenativeBound";
 const placedHelper = "__sveltenativePlaced";
 
@@ -726,6 +726,7 @@ class Placement {
   readonly functions = new Map<string, Node>();
   readonly lowered = new Map<string, Lowered | Failure>();
   readonly touches = new Map<string, Set<string>>();
+  readonly environmental = new Map<string, boolean>();
   readonly emitted = new Set<string>();
   readonly references: Array<Reference> = [];
   readonly warnings: Array<Warning> = [];
@@ -775,6 +776,31 @@ class Placement {
     return found;
   }
 
+  readsEnvironment(name: string, visiting = new Set<string>()): boolean {
+    const known = this.environmental.get(name);
+    if (known != null) return known;
+    const derived = this.deriveds.get(name);
+    if (derived == null || visiting.has(name)) return false;
+    visiting.add(name);
+    let isFound = false;
+    walk(derived.body, [], new Set(), (identifier, ancestors, shadow) => {
+      const other = String(identifier.name);
+      if (shadow.has(other)) return;
+      if (
+        this.isEnvironmentRead(identifier, ancestors) ||
+        (other !== name && this.readsEnvironment(other, visiting))
+      )
+        isFound = true;
+    });
+    visiting.delete(name);
+    this.environmental.set(name, isFound);
+    return isFound;
+  }
+
+  isNativeName(name: string): boolean {
+    return this.isSignal(name) || this.readsEnvironment(name);
+  }
+
   isKnown(name: string): boolean {
     return (
       this.sources.has(name) || this.isTime(name) || this.deriveds.has(name)
@@ -786,23 +812,20 @@ class Placement {
     walk(node, [], shadow, (identifier, ancestors, scope) => {
       const name = String(identifier.name);
       if (scope.has(name)) return;
-      if (this.isSignal(name)) isFound = true;
       if (
-        name === this.environment &&
-        this.environmentKey(identifier, ancestors) != null
+        this.isNativeName(name) ||
+        this.isEnvironmentRead(identifier, ancestors)
       )
         isFound = true;
     });
     return isFound;
   }
 
-  hasSignal(node: Node, shadow: ReadonlySet<string>): boolean {
-    let isFound = false;
-    walk(node, [], shadow, (identifier, _ancestors, scope) => {
-      const name = String(identifier.name);
-      if (!scope.has(name) && this.isSignal(name)) isFound = true;
-    });
-    return isFound;
+  isEnvironmentRead(identifier: Node, ancestors: Array<Node>): boolean {
+    return (
+      String(identifier.name) === this.environment &&
+      this.environmentKey(identifier, ancestors) != null
+    );
   }
 
   environmentKey(identifier: Node, ancestors: Array<Node>): string | null {
@@ -1251,7 +1274,7 @@ function hasLoweredAttribute(
   const { attribute } = site;
   if (
     !isLowerable(attribute, site.isComponent) ||
-    !placement.hasSignal(expression, shadow)
+    !placement.isNative(expression, shadow)
   )
     return false;
   const lowered = placement.lower(expression, shadow);
@@ -1556,7 +1579,7 @@ export function placeExecution(
 ): Array<Warning> {
   const placement = new Placement(content, code);
   collectImports(placement, root);
-  if (placement.locals.size === 0) return [];
+  if (placement.locals.size === 0 && placement.environment == null) return [];
   collectDeclarations(placement, root);
   collectAssignments(placement, root);
   lowerTemplate(placement, root);

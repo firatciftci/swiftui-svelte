@@ -56,6 +56,24 @@ With an `ondrag` or `onscroll` handler, each frame of a gesture goes from Swift 
 
 A `$derived` that reads a signal runs in Swift too, as long as everything that reads it can run there.
 
+## Following the device
+
+An attribute or a `$derived` that reads `env` runs in Swift too, in any component, even one without a signal, so it changes in the same frame as the device. Here is a sheet that rises with the keyboard as the keyboard animates in:
+
+```svelte
+<script lang="ts">
+  import { env } from "@sveltenative/swiftui/env";
+
+  const lift = $derived(-env.keyboardHeight / 2);
+</script>
+
+<vstack offset={{ x: 0, y: lift }}>
+  <!-- the sheet -->
+</vstack>
+```
+
+Swift reads these fields: `keyboardHeight`, `viewportWidth`, `viewportHeight`, `fontScale`, `pixelRatio`, `reduceMotion`, `layoutDirection`, `colorScheme`, and the four sides of `safeAreaInsets`. An expression that reads any other field, or that Swift can't run, stays in JavaScript, which updates it whenever that field changes. Reading `env` doesn't need a warning, because the environment changes rarely, not on every frame.
+
 ## Signals
 
 | Signal          | Fields                                                                                                      |
@@ -80,7 +98,7 @@ An attribute expression or a `$derived` runs in Swift when it's built from:
 - `+`, `-`, `*`, `/`, `%`, `**`, comparisons, `===`, `!==`, `&&`, `||`, `??`, `!`, and the conditional operator;
 - the `Math` constants and `Math.abs`, `acos`, `acosh`, `asin`, `asinh`, `atan`, `atan2`, `atanh`, `cbrt`, `ceil`, `cos`, `cosh`, `exp`, `expm1`, `floor`, `hypot`, `log`, `log10`, `log1p`, `log2`, `max`, `min`, `pow`, `round`, `sign`, `sin`, `sinh`, `sqrt`, `tan`, `tanh`, and `trunc`;
 - `clamp` and `interpolate` from `@sveltenative/swiftui/signals`;
-- fields of `env`, which Swift reads from the device the same way the bundle does; and
+- the `env` fields listed in [Following the device](#following-the-device); and
 - any other value in the component, such as `$state` or a prop, which JavaScript sends to Swift whenever it changes; inside a branch of the conditional operator, `&&`, `||`, or `??`, that value has to be a plain name, because JavaScript computes every value up front and a branch might guard against an error, as `item && item.width` does.
 
 Swift follows JavaScript's rules, so a string never turns into a number, and a join of text and a value with `+` stays in JavaScript, because each platform turns numbers into text differently.
