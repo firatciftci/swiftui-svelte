@@ -1200,9 +1200,11 @@ function collectAssignments(placement: Placement, root: AST.Root): void {
 
 function isLowerable(attribute: Node, isComponent: boolean): boolean {
   const name = String(attribute.name);
+  const { value } = attribute;
   return (
     !isComponent &&
     attribute.type === "Attribute" &&
+    (!Array.isArray(value) || value.length === 1) &&
     !name.startsWith("on") &&
     !name.startsWith("data-") &&
     !resolvedInJavaScript.has(name)
@@ -1259,12 +1261,17 @@ function lowerTemplate(placement: Placement, root: AST.Root): void {
     [],
     new Set(),
     (expression, site, ancestors, shadow) => {
-      if (
+      const isLowered =
         site.kind === "attribute" &&
-        hasLoweredAttribute(placement, expression, site, shadow)
-      )
-        return;
-      collectReferences(placement, expression, site, ancestors, shadow);
+        hasLoweredAttribute(placement, expression, site, shadow);
+      collectReferences(
+        placement,
+        expression,
+        site,
+        ancestors,
+        shadow,
+        isLowered,
+      );
     },
   );
 }
@@ -1275,11 +1282,15 @@ function collectReferences(
   site: Site,
   ancestors: Array<Node>,
   shadow: ReadonlySet<string>,
+  isLowered: boolean,
 ): void {
   walk(expression, ancestors, shadow, (identifier, path, scope) => {
     const name = String(identifier.name);
     if (scope.has(name)) return;
-    if (placement.isSignal(name) || placement.functions.has(name))
+    if (
+      placement.functions.has(name) ||
+      (!isLowered && placement.isSignal(name))
+    )
       placement.references.push({
         name,
         node: identifier,
@@ -1365,7 +1376,11 @@ function isQuietScript(
   const { ancestors } = reference;
   if (isInsideReactiveRune(ancestors)) return false;
   const owner = ownerOf(placement, ancestors);
-  if (owner == null || placement.sources.has(owner)) return true;
+  if (owner == null)
+    return ancestors.every(
+      (node) => !functionTypes.has(node.type) && node.type !== "ClassBody",
+    );
+  if (placement.sources.has(owner)) return true;
   if (placement.deriveds.has(owner)) return false;
   return owner !== reference.name && fine.has(owner);
 }

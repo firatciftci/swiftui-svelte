@@ -233,6 +233,30 @@ describe("the placement pass", () => {
       "reads it in a function that template code or a $derived can call",
     ],
     [
+      "a closure the pass can't follow",
+      "  let where = () => card.translation.x;\n",
+      "<txt>{where()}</txt>",
+      "reads it in a function that template code or a $derived can call",
+    ],
+    [
+      "an object method",
+      "  const where = { x() { return card.translation.x; } };\n",
+      "<txt>{where.x()}</txt>",
+      "reads it in a function that template code or a $derived can call",
+    ],
+    [
+      "a function that a lowered attribute calls",
+      "  const lift = () => card.translation.y;\n",
+      "<zstack {@attach card} opacity={card.translation.x / lift()}></zstack>",
+      "reads it in a function that template code or a $derived can call",
+    ],
+    [
+      "text around an expression",
+      "",
+      '<zstack {@attach card} label="x {card.translation.x}"></zstack>',
+      "sets label in JavaScript",
+    ],
+    [
       "a template string",
       "",
       "<zstack {@attach card} rotation={`$" +
