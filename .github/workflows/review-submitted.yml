@@ -1,0 +1,16 @@
+name: Review submitted
+
+on:
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+
+permissions: {}
+
+jobs:
+  relay:
+    name: Relay the review to the approval check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Hand off to the Approval workflow
+        run: echo "The Approval workflow reevaluates this pull request from the main branch."

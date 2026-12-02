@@ -1,0 +1,97 @@
+name: Approval
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, edited]
+  workflow_run:
+    workflows: [Review submitted]
+    types: [completed]
+  merge_group:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Pull request number to reevaluate (all open pull requests when empty)
+        required: false
+
+permissions: {}
+
+concurrency:
+  group: approval-${{ github.event.pull_request.number || github.event.workflow_run.head_sha || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  decide:
+    name: Decide approval
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      checks: write
+      pull-requests: read
+    steps:
+      - name: Report the Approval check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          MAINTAINER: firatciftci
+          EVENT: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          QUEUE_SHA: ${{ github.event.merge_group.head_sha }}
+          INPUT_PR: ${{ inputs.pull_request }}
+        run: |
+          report() {
+            gh api -X POST "repos/$REPO/check-runs" \
+              -f name=Approval -f head_sha="$1" -f status=completed -f conclusion="$2" \
+              -f "output[title]=$3" -f "output[summary]=$3" > /dev/null
+            echo "$1: $2 ($3)"
+          }
+          evaluate() {
+            pr=$(gh api "repos/$REPO/pulls/$1")
+            author=$(jq -r .user.login <<< "$pr")
+            head=$(jq -r .head.sha <<< "$pr")
+            if [ "$author" = "$MAINTAINER" ]; then
+              outside=""
+              for ref in $(jq -r '"\(.title)\n\(.body // "")"' <<< "$pr" | grep -oE "(#|github\.com/$REPO/(issues|pull)/)[0-9]+" | grep -oE '[0-9]+$' | sort -un); do
+                by=$(gh api "repos/$REPO/issues/$ref" --jq .user.login 2>/dev/null || true)
+                if [ -n "$by" ] && [ "$by" != "$MAINTAINER" ]; then outside="$outside #$ref"; fi
+              done
+              if [ -z "$outside" ]; then
+                report "$head" success "Opened by @$MAINTAINER."
+                return
+              fi
+              echo "References work opened by others:$outside"
+            fi
+            verdict=$(gh api --paginate "repos/$REPO/pulls/$1/reviews" \
+              --jq ".[] | select(.user.login == \"$MAINTAINER\" and (.state == \"APPROVED\" or .state == \"CHANGES_REQUESTED\" or .state == \"DISMISSED\")) | \"\(.state) \(.commit_id)\"" | tail -n 1)
+            if [ "$verdict" = "APPROVED $head" ]; then
+              report "$head" success "@$MAINTAINER approved ${head:0:7}."
+            else
+              report "$head" failure "Pull requests from anyone but @$MAINTAINER, and pull requests that reference issues or pull requests opened by others, need @$MAINTAINER's approval of their latest commit (${head:0:7})."
+            fi
+          }
+          case "$EVENT" in
+            merge_group)
+              report "$QUEUE_SHA" success "Every pull request in the queue passed the Approval check before it was queued."
+              ;;
+            pull_request_target)
+              evaluate "$PR_NUMBER"
+              ;;
+            workflow_run)
+              number=$(gh api "repos/$REPO/commits/$RUN_SHA/pulls" --jq '.[0].number // empty' 2>/dev/null || true)
+              if [ -z "$number" ]; then
+                number=$(gh pr list --repo "$REPO" --state open --search "$RUN_SHA" --json number,headRefOid --jq ".[] | select(.headRefOid == \"$RUN_SHA\") | .number" | head -n 1)
+              fi
+              if [ -n "$number" ]; then evaluate "$number"; else echo "No open pull request has head $RUN_SHA."; fi
+              ;;
+            *)
+              if [ -n "$INPUT_PR" ]; then
+                evaluate "$INPUT_PR"
+              else
+                for number in $(gh pr list --repo "$REPO" --state open --limit 200 --json number,author --jq ".[] | select(.author.login != \"$MAINTAINER\") | .number"); do
+                  evaluate "$number"
+                done
+              fi
+              ;;
+          esac
