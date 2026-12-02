@@ -406,12 +406,12 @@ jobs:
           tarball="$(ls "$PWD"/build/template/sveltenative-swiftui-[0-9]*.tgz)"
           cli="$(ls "$PWD"/build/template/sveltenative-cli-*.tgz)"
           cd build/template
-          npx --yes --package "$tarball" --package "$cli" sveltenative create sözlük --layout tabs --tests < /dev/null
+          npx --yes --package "$tarball" --package "$cli" sveltenative create smörgås --layout tabs --tests < /dev/null
           npx --yes --package "$tarball" --package "$cli" sveltenative create 2048-game --layout split --tests
-          for app in sözlük 2048-game; do
+          for app in smörgås 2048-game; do
             (cd "$app" && npm pkg set "devDependencies.@sveltenative/swiftui=file:$tarball" "devDependencies.@sveltenative/cli=file:$cli" && npm install --no-audit --no-fund && npm run build && npm run verify)
           done
-          test -f sözlük/ios/Sozluk.xcodeproj/project.pbxproj
+          test -f smörgås/ios/Smorgas.xcodeproj/project.pbxproj
           test -f 2048-game/ios/Game2048.xcodeproj/project.pbxproj
 
   platforms:
