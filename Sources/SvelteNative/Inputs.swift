@@ -36,6 +36,21 @@ enum Inputs {
 
     static func submitLabel(_ name: String?) -> SubmitLabel? {
         switch name {
+        case "return": .return
+        case "search": .search
+        case "done": .done
+        case "go": .go
+        case "next": .next
+        case "send": .send
+        case "join": .join
+        case "route": .route
+        case "continue": .continue
+        default: nil
+        }
+    }
+
+    static func enterKeyHint(_ name: String?) -> SubmitLabel? {
+        switch name {
         case "enter": .return
         case "done": .done
         case "go": .go
@@ -74,28 +89,28 @@ enum Inputs {
         static func contentType(_ name: String?) -> UITextContentType? {
             switch name {
             case "name": .name
-            case "givenName": .givenName
-            case "middleName": .middleName
-            case "familyName": .familyName
+            case "given-name": .givenName
+            case "additional-name": .middleName
+            case "family-name": .familyName
             case "nickname": .nickname
-            case "jobTitle": .jobTitle
+            case "organization-title": .jobTitle
             case "organization": .organizationName
             case "email": .emailAddress
-            case "phone": .telephoneNumber
+            case "tel": .telephoneNumber
             case "url": .URL
             case "username": .username
-            case "password": .password
-            case "newPassword": .newPassword
-            case "oneTimeCode": .oneTimeCode
-            case "streetAddress": .fullStreetAddress
-            case "addressLine1": .streetAddressLine1
-            case "addressLine2": .streetAddressLine2
-            case "city": .addressCity
-            case "state": .addressState
-            case "postalCode": .postalCode
-            case "country": .countryName
-            case "creditCardNumber": .creditCardNumber
-            case "birthdate": .birthdate
+            case "current-password": .password
+            case "new-password": .newPassword
+            case "one-time-code": .oneTimeCode
+            case "street-address": .fullStreetAddress
+            case "address-line1": .streetAddressLine1
+            case "address-line2": .streetAddressLine2
+            case "address-level2": .addressCity
+            case "address-level1": .addressState
+            case "postal-code": .postalCode
+            case "country-name": .countryName
+            case "cc-number": .creditCardNumber
+            case "bday": .birthdate
             default: nil
             }
         }
@@ -345,11 +360,14 @@ private struct TextInputTraits: ViewModifier {
         content
             #if os(iOS) || os(visionOS)
                 .keyboardType(Inputs.keyboardType(attributes["inputmode"]?.string ?? attributes["type"]?.string) ?? .default)
-                .textContentType(Inputs.contentType(attributes["contenttype"]?.string))
+                .textContentType(Inputs.contentType(attributes["autocomplete"]?.string))
                 .textInputAutocapitalization(Inputs.autocapitalization(attributes["autocapitalize"]?.string))
             #endif
             .ifLet(attributes["autocorrect"]?.string) { $0.autocorrectionDisabled($1 == "off") }
-            .ifLet(Inputs.submitLabel(attributes["enterkeyhint"]?.string) ?? (attributes["type"]?.string == "search" ? .search : nil)) {
+            .ifLet(
+                Inputs.submitLabel(attributes["submitlabel"]?.string) ?? Inputs.enterKeyHint(attributes["enterkeyhint"]?.string)
+                    ?? (attributes["type"]?.string == "search" ? .search : nil)
+            ) {
                 $0.submitLabel($1)
             }
     }
