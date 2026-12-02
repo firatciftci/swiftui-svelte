@@ -599,17 +599,20 @@ nonisolated final class FetchFlow: Sendable {
     private static let backlogLimit = 1 << 20
     private static let strayLimit = 4 << 20
     private let states = Mutex<[ObjectIdentifier: State]>([:])
+    let suspended = Atomic<Int>(0)
 
     func start(_ task: URLSessionTask) {
         states.withLock { $0[ObjectIdentifier(task)] = State() }
     }
 
     func forget(_ task: URLSessionTask) {
-        _ = states.withLock { $0.removeValue(forKey: ObjectIdentifier(task)) }
+        let state = states.withLock { $0.removeValue(forKey: ObjectIdentifier(task)) }
+        if state?.isSuspended == true { suspended.subtract(1, ordering: .relaxed) }
     }
 
     func forgetAll() {
         states.withLock { $0 = [:] }
+        suspended.store(0, ordering: .relaxed)
     }
 
     func hold(_ task: URLSessionTask, isHeld: Bool) {
@@ -632,10 +635,6 @@ nonisolated final class FetchFlow: Sendable {
         update(task) { $0.backlog -= count }
     }
 
-    var suspended: Int {
-        states.withLock { states in states.values.filter(\.isSuspended).count }
-    }
-
     private func update(_ task: URLSessionTask, _ change: (inout State) -> Void) {
         states.withLock { states in
             let key = ObjectIdentifier(task)
@@ -643,7 +642,13 @@ nonisolated final class FetchFlow: Sendable {
             change(&state)
             if state.isFull != state.isSuspended {
                 state.isSuspended = state.isFull
-                if state.isSuspended { task.suspend() } else { task.resume() }
+                if state.isSuspended {
+                    task.suspend()
+                    suspended.add(1, ordering: .relaxed)
+                } else {
+                    task.resume()
+                    suspended.subtract(1, ordering: .relaxed)
+                }
             }
             states[key] = state
         }

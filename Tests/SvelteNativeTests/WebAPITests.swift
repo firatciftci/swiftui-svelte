@@ -181,7 +181,7 @@ struct WebAPITests {
         let flow = runtime.engine.fetchFlow
         let samples = Mutex<Array<Int>>([])
         let result = try await runWebScript(script, on: server, in: runtime) { _, _ in
-            samples.withLock { $0.append(flow.suspended) }
+            samples.withLock { $0.append(flow.suspended.load(ordering: .relaxed)) }
             return 0
         }
         #expect(result.report == "4096")
