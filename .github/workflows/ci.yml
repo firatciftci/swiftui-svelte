@@ -9,6 +9,7 @@ on:
     branches: [main]
   schedule:
     - cron: "0 6 * * *"
+    - cron: "0 0,12,18 * * *"
   workflow_dispatch:
 
 permissions:
@@ -24,6 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      actions: read
       contents: read
       statuses: read
     outputs:
@@ -48,6 +50,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'full-ci') }}
           QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
+          SCHEDULE: ${{ github.event.schedule }}
         run: |
           case "$EVENT" in
             pull_request) base=$BASE ;;
@@ -72,37 +75,89 @@ jobs:
           echo "Apple platforms affected: $apple"
           echo "Full Apple suite: $full"
           echo "UI tests and the app template: $ui"
-          echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "apple=$apple" >> "$GITHUB_OUTPUT"
-          echo "full=$full" >> "$GITHUB_OUTPUT"
-          echo "ui=$ui" >> "$GITHUB_OUTPUT"
-          case "$EVENT" in
-            schedule | workflow_dispatch)
-              echo 'template-devices=["iPhone", "iPad", "iPhone Duo"]' >> "$GITHUB_OUTPUT"
-              echo 'ui-shards=["1", "2", "3", "duo", "ipad"]' >> "$GITHUB_OUTPUT"
-              ;;
-            *)
-              echo 'template-devices=["iPhone"]' >> "$GITHUB_OUTPUT"
-              echo 'ui-shards=["1", "2", "3"]' >> "$GITHUB_OUTPUT"
-              ;;
-          esac
+          {
+            echo "code=$code"
+            echo "apple=$apple"
+            echo "full=$full"
+            echo "ui=$ui"
+            if [ "$EVENT" = workflow_dispatch ] || [ "$SCHEDULE" = "0 6 * * *" ]; then
+              echo 'template-devices=["iPhone", "iPad", "iPhone Duo"]'
+              echo 'ui-shards=["1", "2", "3", "duo", "ipad"]'
+            else
+              echo 'template-devices=["iPhone"]'
+              echo 'ui-shards=["1", "2", "3"]'
+            fi
+          } >> "$GITHUB_OUTPUT"
 
-      - name: Check for macOS jobs that passed on the maintainer's Mac
+      - name: Find the macOS jobs that already passed on this commit
         id: local
-        if: contains(fromJSON('["pull_request", "merge_group", "push"]'), github.event_name)
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          if ! jobs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/statuses?per_page=100" | jq -c '
-            [.[] | select(.context == "local-ci/macos" and .creator.login == "firatciftci")][0]
-            | select(.state == "success")
-            | .description | sub(" \\(.*\\)$"; "") | split(", ") | map(split(" ")[0] | select(test("^[a-z0-9-]+$")))'); then
-            echo "::warning::Couldn't read the local-ci/macos status, so every macOS job runs here."
-            jobs=
+          passed() {
+            if ! runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&event=$1&status=success&per_page=100" --jq '.workflow_runs[].id'); then
+              echo "::warning::Couldn't list this commit's $1 runs, so none of them counts."
+              return 1
+            fi
+            for run in $runs; do
+              if ! found=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" --jq "$2"); then
+                echo "::warning::Couldn't read the jobs of run $run, so none of this commit's $1 runs counts."
+                return 1
+              fi
+              if [ "$found" = true ]; then return 0; fi
+            done
+            return 1
+          }
+          if ! macos=$(ruby -ryaml -rjson -e 'puts YAML.load_file(".github/workflows/ci.yml")["jobs"].select { |_, job| job["runs-on"].to_s.start_with?("xcode", "macos") }.keys.to_json'); then
+            echo "::warning::Couldn't list the macOS jobs, so every macOS job runs here."
+            macos='[]'
           fi
-          echo "macOS jobs that passed locally: ${jobs:-none}"
-          echo "jobs=${jobs:-[]}" >> "$GITHUB_OUTPUT"
+          skip='[]'
+          reason=
+          case "$EVENT" in
+            push)
+              if passed merge_group '.jobs | any(.name == "CI" and .conclusion == "success")'; then
+                skip=$macos
+                reason="The merge group's run passed on this commit, so this run skips the macOS jobs."
+              fi
+              ;;
+            schedule)
+              if [ "$SCHEDULE" = "0 6 * * *" ]; then
+                :
+              elif passed schedule '[.jobs[] | select(.conclusion == "success") | .name] | any(startswith("UI tests")) and any(. == "App template on iPhone")'; then
+                skip=$macos
+                reason="A scheduled run with the UI tests already passed on this commit, so this run skips the macOS jobs."
+              else
+                skip=$(jq -c '. - ["template", "ui-tests"]' <<< "$macos")
+                reason="The 6-hourly run adds only the UI tests and the app template on iPhone."
+              fi
+              ;;
+          esac
+          ran=
+          case "$EVENT" in
+            pull_request | merge_group | push)
+              if ! ran=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/statuses?per_page=100" --jq '
+                [.[] | select(.context == "local-ci/macos" and .creator.login == "firatciftci")][0]
+                | select(.state == "success")
+                | .description | sub(" \\(.*\\)$"; "") | split(", ") | map(split(" ")[0] | select(test("^[a-z0-9-]+$")))'); then
+                echo "::warning::Couldn't read the local-ci/macos status, so no local run counts."
+                ran=
+              fi
+              ;;
+          esac
+          jobs=$(printf '%s %s' "$skip" "${ran:-[]}" | jq -cs 'add | unique')
+          echo "macOS jobs that passed locally: ${ran:-none}"
+          echo "macOS jobs this run skips: $jobs"
+          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
+          if [ -n "$reason" ]; then
+            printf '%s\n\n' "$reason" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -n "$ran" ] && [ "$ran" != '[]' ]; then
+            printf 'macOS jobs ran locally (local-ci/macos by firatciftci)\n\n%s\n' "$(jq -r 'join(", ")' <<< "$ran")" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   checks:
     name: Checks
@@ -456,39 +511,12 @@ jobs:
           test -f sözlük/ios/Sozluk.xcodeproj/project.pbxproj
           test -f 2048-game/ios/Game2048.xcodeproj/project.pbxproj
 
-  platforms:
-    name: Build for ${{ matrix.platform }}
+  build:
+    name: Build for iOS, macOS, visionOS, and Mac Catalyst
     needs: changes
-    if: needs.changes.outputs.full == 'true' && !contains(fromJSON(needs.changes.outputs.local), 'platforms')
+    if: needs.changes.outputs.full == 'true' && !contains(fromJSON(needs.changes.outputs.local), 'build')
     runs-on: xcode-27
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        platform: [iOS, macOS, visionOS]
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Build the Swift package for ${{ matrix.platform }}
-        env:
-          PLATFORM: ${{ matrix.platform }}
-        run: |
-          xcodebuild build \
-            -scheme SvelteNative-Package \
-            -destination "generic/platform=$PLATFORM" \
-            -derivedDataPath build/platform \
-            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
-            CODE_SIGNING_ALLOWED=NO
-
-  catalyst:
-    name: Build the example for Mac Catalyst
-    needs: changes
-    if: needs.changes.outputs.full == 'true' && !contains(fromJSON(needs.changes.outputs.local), 'catalyst')
-    runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -519,13 +547,48 @@ jobs:
       - name: Install the Metal toolchain
         run: scripts/ci-metal.sh
 
+      - name: Build the Swift package for iOS
+        if: ${{ !cancelled() }}
+        timeout-minutes: 30
+        run: |
+          xcodebuild build \
+            -scheme SvelteNative-Package \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/platforms \
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build the Swift package for macOS
+        if: ${{ !cancelled() }}
+        timeout-minutes: 30
+        run: |
+          xcodebuild build \
+            -scheme SvelteNative-Package \
+            -destination "generic/platform=macOS" \
+            -derivedDataPath build/platforms \
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build the Swift package for visionOS
+        if: ${{ !cancelled() }}
+        timeout-minutes: 30
+        run: |
+          xcodebuild build \
+            -scheme SvelteNative-Package \
+            -destination "generic/platform=visionOS" \
+            -derivedDataPath build/platforms \
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
+            CODE_SIGNING_ALLOWED=NO
+
       - name: Build the example app for Mac Catalyst
+        if: ${{ !cancelled() }}
+        timeout-minutes: 30
         run: |
           xcodebuild build \
             -project example/ios/SvelteHost.xcodeproj \
             -scheme SvelteHost \
             -destination "generic/platform=macOS,variant=Mac Catalyst" \
-            -derivedDataPath build/catalyst \
+            -derivedDataPath build/platforms \
             SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
             CODE_SIGNING_ALLOWED=NO
 
@@ -648,8 +711,7 @@ jobs:
       - peers
       - sv
       - template
-      - platforms
-      - catalyst
+      - build
       - swift-simulator
       - ui-tests
     runs-on: ubuntu-latest
@@ -664,17 +726,6 @@ jobs:
           persist-credentials: false
           sparse-checkout: .github/workflows
 
-      - name: Note the macOS jobs that ran locally
-        if: fromJSON(needs.changes.outputs.local || '[]')[0]
-        env:
-          LOCAL: ${{ needs.changes.outputs.local }}
-        run: |
-          {
-            echo "macOS jobs ran locally (local-ci/macos by firatciftci)"
-            echo
-            jq -r 'join(", ")' <<< "$LOCAL"
-          } >> "$GITHUB_STEP_SUMMARY"
-
       - name: Check that this job waits for every other job
         run: |
           ruby -ryaml -e '
@@ -682,7 +733,7 @@ jobs:
             missing = jobs.keys - ["ci"] - jobs["ci"]["needs"]
             abort "Add #{missing.join(", ")} to the needs of the CI job." unless missing.empty?
             local = jobs.select { |id, job| job["runs-on"].to_s.start_with?("xcode", "macos") && !job["if"].to_s.include?("!contains(fromJSON(needs.changes.outputs.local), \x27#{id}\x27)") }.keys
-            abort "Add && !contains(fromJSON(needs.changes.outputs.local), \x27<job>\x27) to the if of #{local.join(", ")}, so a local run can stand in for it." unless local.empty?
+            abort "Add && !contains(fromJSON(needs.changes.outputs.local), \x27<job>\x27) to the if of #{local.join(", ")}, so a local run or an earlier run on the same commit can stand in for it." unless local.empty?
           '
 
       - name: Check that every job passed or was skipped
@@ -700,10 +751,26 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if [ "$EVENT" = schedule ]; then
-            gh issue create --repo "$GITHUB_REPOSITORY" --title "CI: the daily full run failed" --body "The daily run, which also covers iPad and iPhone Duo, failed on main: $RUN_URL"
+          case "$EVENT:$SCHEDULE" in
+            "schedule:0 6 * * *")
+              title="CI: the daily full run failed"
+              body="The daily run, which also covers iPad and iPhone Duo, failed on main: $RUN_URL"
+              ;;
+            schedule:*)
+              title="CI: the UI tests failed on main at ${GITHUB_SHA::8}"
+              body="The 6-hourly run, which adds the UI tests and the app template that merge groups skip, failed on main: $RUN_URL"
+              ;;
+            *)
+              title="CI: the run after a push to main failed at ${GITHUB_SHA::8}"
+              body="The run after a push to main failed: $RUN_URL"
+              ;;
+          esac
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number,title | TITLE=$title jq -r '[.[] | select(.title == env.TITLE)][0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$body"
           else
-            gh issue create --repo "$GITHUB_REPOSITORY" --title "CI: the UI tests failed on main at ${GITHUB_SHA::8}" --body "The run after a merge, which adds the UI tests and the app template that the merge queue skips, failed on main: $RUN_URL"
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
           fi

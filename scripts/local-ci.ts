@@ -20,6 +20,7 @@ type Step = {
   shell?: string;
   env?: Record<string, string>;
   with?: Record<string, unknown>;
+  "timeout-minutes"?: number;
   "working-directory"?: string;
 };
 
@@ -390,13 +391,27 @@ async function didScriptPass(
     },
   );
   if (child.pid != null) groups.push(child.pid);
+  const stepDeadline =
+    step["timeout-minutes"] == null
+      ? state.deadline
+      : Math.min(state.deadline, Date.now() + step["timeout-minutes"] * 60_000);
   const code = await new Promise<number | null>((resolve) => {
     const timer = setTimeout(
       () => {
-        writeSync(state.log, "\nlocal-ci: the job ran past its timeout\n");
-        kill("SIGTERM");
+        const isStepTimeout = stepDeadline < state.deadline;
+        writeSync(
+          state.log,
+          `\nlocal-ci: the ${isStepTimeout ? "step" : "job"} ran past its timeout\n`,
+        );
+        if (!isStepTimeout) {
+          kill("SIGTERM");
+          return;
+        }
+        try {
+          if (child.pid != null) process.kill(-child.pid, "SIGTERM");
+        } catch {}
       },
-      Math.max(state.deadline - Date.now(), 0),
+      Math.max(stepDeadline - Date.now(), 0),
     );
     child.on("error", () => resolve(null));
     child.on("exit", (exitCode) => {
