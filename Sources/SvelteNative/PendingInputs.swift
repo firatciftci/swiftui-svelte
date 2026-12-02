@@ -42,6 +42,12 @@ extension SvelteRuntime {
         dispatch(node.id, event, argument: payload ?? .json(value), waits: true)
     }
 
+    func commit(_ node: Node, _ name: String, to value: JSONValue) {
+        guard node.attributes[name] != value else { return }
+        node.setOwnAttribute(name, value)
+        for event in ["input", "change"] { dispatch(node.id, event, argument: .json(value), waits: true) }
+    }
+
     func deferInput(_ id: Int, _ text: String) {
         inputs.hold(text, for: id)
     }

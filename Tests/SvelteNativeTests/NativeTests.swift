@@ -12,7 +12,7 @@ struct NativeTests {
     }
 
     private let mount = """
-        __nativeCommit(JSON.stringify([0, 1, 4, 0, 7, "txt", 1, 1, 0, 2, 0, 0, 0]));
+        __nativeCommit(JSON.stringify([0, 1, 4, 0, 7, "span", 1, 1, 0, 2, 0, 0, 0]));
         let names = 1;
         const attr = (id, name, value) => __nativeCommit(JSON.stringify([7, name, 4, id, names++, value]));
         const bytes = (buffers) => (buffers ?? []).map((buffer) => Array.from(buffer));

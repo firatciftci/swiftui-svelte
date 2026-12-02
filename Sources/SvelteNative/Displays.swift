@@ -27,22 +27,40 @@ struct GaugeElement: View {
     }
 }
 
-struct LabeledContentElement: View {
+struct FormLabel: View {
     let node: Node
+    @Environment(SvelteRuntime.self) private var runtime
+
+    private static let controls: Set<String> = ["input", "select", "textarea", "output"]
 
     var body: some View {
-        if let value = node.attributes["value"]?.string {
-            LabeledContent {
-                Text(value)
-            } label: {
-                Title(node: node)
-            }
+        let children = node.renderedChildren
+        let control = children.first { Self.controls.contains($0.name) }
+        let text = children.filter { $0.id != control?.id }
+        if let control, control.name == "input", ["checkbox", "radio"].contains(control.attributes["type"]?.string) {
+            InputElement(node: control, labelNodes: text)
         } else {
             LabeledContent {
-                Children(node: node)
+                if let control { NodeView(node: control) }
             } label: {
-                Title(node: node)
+                NodeList(nodes: text)
             }
+            .contentShape(.rect)
+            .accessibilityAddTraits(.isButton)
+            .onTapGesture {
+                if let target = control ?? Forms.element(id: node.attributes["for"]?.string, in: Array(runtime.store.roots.values)) {
+                    activate(target)
+                }
+            }
+        }
+    }
+
+    private func activate(_ target: Node) {
+        let type = target.attributes["type"]?.string
+        switch (target.name, type) {
+        case ("input", "checkbox"): runtime.commit(target, "checked", to: .bool(target.attributes["checked"]?.isTrue != true))
+        case ("input", "radio"): runtime.commit(target, "checked", to: .bool(true))
+        default: runtime.dispatch(target.id, "click")
         }
     }
 }
@@ -144,8 +162,8 @@ struct MenuItem: View {
     var body: some View {
         switch node.name {
         case "button": ActionButton(node: node)
-        case "toggle": MenuToggle(node: node)
-        case "picker": PickerControl(node: node)
+        case "input" where node.attributes["type"]?.string == "checkbox": MenuToggle(node: node)
+        case "select": SelectControl(node: node)
         case "hr": Divider()
         case "sn-menu": MenuElement(node: node)
         case "sn-section":
@@ -189,7 +207,7 @@ private struct MenuToggle: View {
             isOn: Binding {
                 node.attributes["checked"]?.isTrue ?? false
             } set: { value in
-                runtime.edit(node, "checked", to: .bool(value), event: "change")
+                runtime.commit(node, "checked", to: .bool(value))
             }
         ) {
             PlainLabel(node: node)
@@ -205,7 +223,7 @@ struct PlainLabel: View {
         ForEach(node.renderedChildren) { child in
             switch child.name {
             case "sn-icon": Symbol(node: child)
-            case "txt": Styles.text(child, base: base)
+            case "p", "span": Styles.text(child, base: base)
             case "sn-label": LabelElement(node: child)
             default: Text(Whitespace.normal.collapsed(child.text))
             }

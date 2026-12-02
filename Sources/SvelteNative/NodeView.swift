@@ -14,6 +14,31 @@ struct NodeView: View {
     }
 }
 
+struct NodeList: View {
+    let nodes: Array<Node>
+
+    var body: some View {
+        ForEach(nodes) { NodeView(node: $0) }
+    }
+}
+
+struct InputElement: View {
+    let node: Node
+    var labelNodes: Array<Node> = []
+
+    var body: some View {
+        switch node.attributes["type"]?.string {
+        case "checkbox": CheckboxElement(node: node, labelNodes: labelNodes)
+        case "radio": RadioElement(node: node, labelNodes: labelNodes)
+        case "range": RangeControl(node: node)
+        case "number": NumberInputControl(node: node)
+        case "color": ColorControl(node: node)
+        case "date", "time", "datetime-local", "month", "week": DateInputControl(node: node)
+        default: TextInputControl(node: node)
+        }
+    }
+}
+
 struct Children: View {
     let node: Node
 
@@ -148,15 +173,15 @@ enum NodeShape {
         let spacing = attributes["spacing"]?.number.map { CGFloat($0) }
         switch node.name {
         case "sn-stack": return NavStack(node: node)
-        case "navlink": return NavLink(node: node)
+        case "sn-link": return NavLink(node: node)
         case "sn-screen": return Screen(node: node)
         case "sn-tabs": return Tabs(node: node)
         case "sn-split": return SplitView(node: node)
         case "vstack": return VStack(alignment: Styles.horizontalAlignment(alignment), spacing: spacing) { Children(node: node) }
         case "hstack": return HStack(alignment: Styles.verticalAlignment(alignment), spacing: spacing) { Children(node: node) }
         case "zstack": return ZStack(alignment: Styles.alignment(alignment)) { Children(node: node) }
-        case "lazyvstack", "lazyhstack", "lazyvgrid", "lazyhgrid", "grid", "gridrow", "viewthatfits", "groupbox",
-            "sn-control-group", "disclosuregroup":
+        case "lazyvstack", "lazyhstack", "lazyvgrid", "lazyhgrid", "grid", "gridrow", "viewthatfits", "fieldset",
+            "sn-control-group":
             return Container(node: node)
         case "rectangle", "roundedrectangle", "unevenroundedrectangle", "circleshape", "ellipseshape", "capsule", "pathshape":
             return ShapeElement(node: node)
@@ -167,35 +192,30 @@ enum NodeShape {
         case "scrollview": return ScrollElement(node: node)
         case "sn-list": return ListElement(node: node)
         case "ios:glass-effect": return GlassContainer(node: node)
-        case "formview":
+        case "form":
             return Form { Children(node: node) }.modifier(ScrollContentBackground(value: attributes["scrollcontentbackground"]))
         case "spacer": return Spacer(minLength: attributes["minlength"]?.number.map { CGFloat($0) })
         case "sn-edit-button": return EditButtonElement()
-        case "txt": return TextView(node: node)
-        case "asyncimage": return RemoteImage(node: node)
-        case "webpage": return WebPageElement(node: node)
-        case "imageview": return ImageElement(node: node)
+        case "img": return ImageElement(node: node)
+        case "p", "h1", "h2", "h3", "h4", "h5", "h6": return TextView(node: node)
+        case "a": return LinkElement(node: node)
         case "sn-label": return LabelElement(node: node)
-        case "linkview": return LinkElement(node: node)
         case "sn-share": return ShareElement(node: node)
         case "sn-icon": return Symbol(node: node)
         case "button": return ButtonElement(node: node)
-        case "textfield" where attributes["format"] != nil: return FormattedFieldControl(node: node)
-        case "textfield", "securefield", "textarea": return TextInputControl(node: node)
-        case "toggle": return ToggleElement(node: node)
-        case "picker" where attributes["multiple"]?.isTrue == true: return MultiPickerControl(node: node)
-        case "picker": return PickerControl(node: node)
+        case "input": return InputElement(node: node)
+        case "textarea": return TextInputControl(node: node)
+        case "select": return SelectControl(node: node)
+        case "details": return DetailsControl(node: node)
+        case "label": return FormLabel(node: node)
+        case "output": return PlainLabel(node: node)
+        case "time": return DateText(node: node)
+        case "iframe": return WebPageElement(node: node)
         case "sn-date-picker": return MultiDatePickerControl(node: node)
-        case "colorpicker": return ColorPickerControl(node: node)
         case "meter": return GaugeElement(node: node)
         case "sn-timeline": return TimelineElement(node: node)
-        case "datetext": return DateText(node: node)
-        case "labeledcontent": return LabeledContentElement(node: node)
         case "sn-empty": return UnavailableElement(node: node)
         case "sn-menu": return MenuElement(node: node)
-        case "slider": return SliderControl(node: node)
-        case "stepper": return StepperControl(node: node)
-        case "datepicker": return DatePickerControl(node: node)
         case "progress": return ProgressControl(node: node)
         case "svg": return VectorGraphic(node: node)
         case "canvasview": return CanvasElement(node: node)
@@ -203,7 +223,6 @@ enum NodeShape {
         case "table": return MarkupTable(node: node)
         case "sn-table": return TableElement(node: node)
         case "ios:tip": return TipElement(node: node)
-        case "img": return MarkupImage(node: node)
         case "hr": return Divider()
         case "br": return EmptyView()
         case let name where Markup.inline.contains(name) || Markup.blocks.contains(name): return MarkupFlow(node: node)

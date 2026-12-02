@@ -18,10 +18,10 @@ struct TextSpanTests {
 
     private var paragraph: Node {
         element(
-            "txt",
+            "span",
             [
                 text("Read "),
-                element("txt", id: 5, listens: ["tap"], [text("the "), element("b", id: 7, listens: ["hover"], [text("docs")])]),
+                element("span", id: 5, listens: ["tap"], [text("the "), element("b", id: 7, listens: ["hover"], [text("docs")])]),
                 text(" now"),
             ])
     }
@@ -32,7 +32,7 @@ struct TextSpanTests {
             "\(String(string[range].characters))|\(tap.map(String.init) ?? "-")|\(hover.map(String.init) ?? "-")"
         }
         #expect(runs == ["Read |-|-", "the |5|-", "docs|5|7", " now|-|-"])
-        let plain = Styles.attributedString(element("txt", [text("Read "), element("txt", id: 5, [text("docs")])]))
+        let plain = Styles.attributedString(element("span", [text("Read "), element("span", id: 5, [text("docs")])]))
         #expect(plain.runs[SpanTapKey.self].allSatisfy { $0.0 == nil })
     }
 
@@ -49,8 +49,8 @@ struct TextSpanTests {
     @Test func recordsTheRectOfEachSpanOnEachLine() throws {
         let geometry = SpanGeometry()
         let wrapping = element(
-            "txt",
-            [text("One two "), element("txt", id: 9, listens: ["tap"], [text("three four five six")]), text(" seven")])
+            "span",
+            [text("One two "), element("span", id: 9, listens: ["tap"], [text("three four five six")]), text(" seven")])
         let view = Styles.spanText(Styles.attributedString(wrapping))
             .font(.system(size: 20))
             .frame(width: 150, alignment: .leading)

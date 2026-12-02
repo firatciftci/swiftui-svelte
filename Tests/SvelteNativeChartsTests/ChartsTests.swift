@@ -58,7 +58,7 @@ struct ChartsTests {
             ("rulemark", ["label": "Nothing"]),
             ("barmark", ["x": 2, "y": 3]),
             ("areamark", ["x": "Mar", "y": 1, "interpolation": "wiggly"]),
-            ("txt", ["text": "Hi"]),
+            ("span", ["text": "Hi"]),
         ])
         #expect(reading.marks.map(\.id) == [2])
         #expect(

@@ -6,7 +6,7 @@ enum Presenting {
     static let anchored: Set<String> = ["confirmationdialog", "popover"]
     static let pickers: Set<String> = ["fileexporter", "fileimporter", "photospicker"]
     static let hosts: Set<String> = ["sn-screen", "sn-tab", "sheet", "fullscreencover", "popover", "sn-inspector"]
-    static let alertActions: Set<String> = ["button", "textfield", "securefield"]
+    static let alertActions: Set<String> = ["button", "input"]
 
     static func detents(_ attributes: [String: JSONValue]) -> Set<PresentationDetent> {
         guard case let .array(items) = attributes["detents"] else { return [.large] }
@@ -93,7 +93,7 @@ enum Presenting {
     }
 
     static func message(_ node: Node) -> String {
-        node.renderedChildren.filter { $0.name == "txt" }
+        node.renderedChildren.filter { $0.name == "p" }
             .map { String(Styles.attributedString($0).characters) }
             .joined(separator: "\n")
     }
@@ -407,7 +407,7 @@ private struct AlertField: View {
         } set: {
             runtime.edit(node, "value", to: .string($0), event: "input")
         }
-        if node.name == "securefield" {
+        if node.attributes["type"]?.string == "password" {
             SecureField(placeholder, text: text)
         } else {
             TextField(placeholder, text: text)

@@ -97,7 +97,7 @@ struct ModifierSetTests {
     @Test func leavesPlainNodesWithoutModifiers() {
         let node = Node(id: 1, kind: .element, name: "vstack", text: "")
         node.setOwnAttributes(["spacing": .number(4), "alignment": .string("leading")])
-        node.children = [Node(id: 2, kind: .text, name: "", text: "a"), Node(id: 3, kind: .element, name: "txt", text: "")]
+        node.children = [Node(id: 2, kind: .text, name: "", text: "a"), Node(id: 3, kind: .element, name: "span", text: "")]
         #expect(node.modifiers.isEmpty)
     }
 
@@ -112,7 +112,7 @@ struct ModifierSetTests {
     }
 
     @Test func keepsGroupsOnAfterTheirAttributesGo() {
-        let node = Node(id: 1, kind: .element, name: "txt", text: "")
+        let node = Node(id: 1, kind: .element, name: "span", text: "")
         node.setOwnAttributes(["color": .string("red")])
         node.setOwnAttributes([:])
         node.children = []

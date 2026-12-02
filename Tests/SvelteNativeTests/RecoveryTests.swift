@@ -7,7 +7,7 @@ struct RecoveryTests {
     @Test func reportsBridgeErrors() throws {
         let runtime = try runtime(mountScript + "__nativeCommit('[42]');")
         #expect(runtime.store.error?.contains("42") == true)
-        #expect(runtime.store.root?.children.first?.name == "txt")
+        #expect(runtime.store.root?.children.first?.name == "span")
     }
 
     private let echo = #"globalThis.__svelteDispatch = (id, type, payload) => __nativeCommit(payload);"#
@@ -16,16 +16,16 @@ struct RecoveryTests {
         let runtime = try runtime(mountScript + echo)
         runtime.dispatch(2, "x", "[42]")
         runtime.settle()
-        #expect(runtime.store.root?.children.first?.name == "txt")
+        #expect(runtime.store.root?.children.first?.name == "span")
         runtime.dispatch(2, "x", #"[4,2,0,"first"]"#)
         runtime.settle()
-        #expect(runtime.store.node(2)?.attributes["txt"] == .string("first"))
+        #expect(runtime.store.node(2)?.attributes["span"] == .string("first"))
         runtime.dispatch(2, "x", "[42]")
         runtime.settle()
-        #expect(runtime.store.root?.children.first?.name == "txt")
+        #expect(runtime.store.root?.children.first?.name == "span")
         runtime.dispatch(2, "x", #"[4,2,0,"second"]"#)
         runtime.settle()
-        #expect(runtime.store.node(2)?.attributes["txt"] == .string("second"))
+        #expect(runtime.store.node(2)?.attributes["span"] == .string("second"))
     }
 
     @Test func stopsWhenTheRemountedAppFailsBeforeItCommitsCleanly() throws {
@@ -36,7 +36,7 @@ struct RecoveryTests {
         runtime.settle()
         runtime.dispatch(2, "x", #"[4,2,0,"after"]"#)
         runtime.settle()
-        #expect(runtime.store.node(2)?.attributes["txt"] == nil)
+        #expect(runtime.store.node(2)?.attributes["span"] == nil)
         #expect(runtime.store.error?.contains("42") == true)
     }
 
@@ -46,13 +46,13 @@ struct RecoveryTests {
         try await eventually { runtime.store.error != nil && runtime.loads == 2 }
         runtime.dispatch(2, "x", #"[4,2,0,"after"]"#)
         runtime.settle()
-        #expect(runtime.store.node(2)?.attributes["txt"] == nil)
+        #expect(runtime.store.node(2)?.attributes["span"] == nil)
         #expect(runtime.store.error?.contains("42") == true)
     }
 
     private let mountsRoot = """
         globalThis.__svelteBundle = { version: "9.8.7", protocol: 4 };
-        globalThis.__svelteMount = (id) => __nativeCommit(JSON.stringify([0, 1, 4, id, 7, "txt", 1, 1, 0, 2, 0, 0, 0]));
+        globalThis.__svelteMount = (id) => __nativeCommit(JSON.stringify([0, 1, 4, id, 7, "span", 1, 1, 0, 2, 0, 0, 0]));
         """
 
     @Test func readsWhichReleaseBuiltTheBundle() throws {
@@ -70,7 +70,7 @@ struct RecoveryTests {
             Issue.record("The mount has no root.")
             return
         }
-        #expect(root.children.first?.name == "txt")
+        #expect(root.children.first?.name == "span")
     }
 
     @Test func showsAMountThatThrowsAsFailed() throws {
@@ -158,11 +158,11 @@ struct RecoveryTests {
         runtime.dismissError()
         #expect(runtime.error == nil)
         #expect(runtime.store.error == nil)
-        #expect(runtime.store.root?.children.first?.name == "txt")
+        #expect(runtime.store.root?.children.first?.name == "span")
         runtime.reload()
         runtime.settle()
         #expect(runtime.error?.message.contains("boom") == true)
-        #expect(runtime.store.root?.children.first?.name == "txt")
+        #expect(runtime.store.root?.children.first?.name == "span")
     }
 
     @Test func reportsAMissingBundle() {

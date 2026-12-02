@@ -161,20 +161,34 @@ struct TextView: View {
 
     var body: some View {
         let attributes = node.attributes
-        let alignment = Self.alignment(attributes["alignment"]?.string)
-        let balancing = BalancedLayout(alignment: alignment)
         let spans = Styles.interactiveSpans(node.children)
         let reveal = TextReveal(attributes["textreveal"])
-        Styles.text(node, base: base, words: reveal?.unit == .word)
+        Styles.text(node, base: base.merged(Markup.implied(node.name)), words: reveal?.unit == .word)
+            .modifier(TextLayout(attributes: attributes))
+            .ifLet(Markup.heading(node.name)) { $0.accessibilityAddTraits(.isHeader).accessibilityHeading($1) }
+            .gated(!spans.isEmpty) { $0.modifier(SpanEvents(spans: spans, reveal: reveal)) }
+            .ifLet(spans.isEmpty ? reveal : nil) { $0.textRenderer(TextDrawing(reveal: $1)) }
+    }
+}
+
+struct TextLayout: ViewModifier {
+    let attributes: [String: JSONValue]
+
+    func body(content: Content) -> some View {
+        let alignment = Self.alignment(attributes["alignment"]?.string)
+        let balancing = BalancedLayout(alignment: alignment)
+        let shaped =
+            content
             .gated(attributes["monospaceddigit"]?.isTrue == true) { $0.monospacedDigit() }
             .lineLimit(attributes["lines"]?.integer)
             .multilineTextAlignment(alignment)
+        let spaced =
+            shaped
             .ifLet(attributes["linespacing"]?.number) { $0.lineSpacing($1) }
             .ifLet(Styles.truncationMode(attributes["truncation"]?.string)) { $0.truncationMode($1) }
             .ifLet(attributes["minscale"]?.number) { $0.minimumScaleFactor($1) }
+        spaced
             .gated(attributes["selectable"]?.isTrue == true) { $0.textSelection(.enabled) }
-            .gated(!spans.isEmpty) { $0.modifier(SpanEvents(spans: spans, reveal: reveal)) }
-            .ifLet(spans.isEmpty ? reveal : nil) { $0.textRenderer(TextDrawing(reveal: $1)) }
             .gated(attributes["balanced"]?.isTrue == true) { view in balancing { view } }
     }
 

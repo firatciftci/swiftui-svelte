@@ -26,13 +26,7 @@ struct ImageTests {
         #expect(ImageElement.renderingMode(nil) == nil)
     }
 
-    @Test func keepsImageSlotsOutOfTheContent() {
-        let placeholder = Node(id: 1, kind: .element, name: "placeholder", text: "")
-        let failure = Node(id: 2, kind: .element, name: "failure", text: "")
-        let image = Node(id: 0, kind: .element, name: "asyncimage", text: "")
-        image.children = [placeholder, failure]
-        #expect(image.renderedChildren.isEmpty)
-        #expect(image.attachment("failure") === failure)
+    @Test func keepsIconsOutOfTheLabelContent() {
         let icon = Node(id: 3, kind: .element, name: "icon", text: "")
         let title = Node(id: 4, kind: .text, name: "", text: "Inbox")
         let label = Node(id: 5, kind: .element, name: "sn-label", text: "")

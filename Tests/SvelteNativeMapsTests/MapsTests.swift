@@ -27,7 +27,7 @@ struct MapsTests {
             try elements([
                 ("mapmarker", ["title": "Tokyo", "latitude": 35.68, "longitude": 139.65, "symbol": "star.fill"]),
                 ("mapmarker", ["title": "Nowhere"]),
-                ("txt", [:]),
+                ("span", [:]),
                 ("mapmarker", ["latitude": 41.01, "longitude": 28.98]),
             ]))
         #expect(reading.markers.map(\.title) == ["Tokyo", ""])

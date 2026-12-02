@@ -2,28 +2,23 @@ import SwiftUI
 import WebKit
 
 nonisolated enum WebSourceProblem: Error, Equatable {
-    case missing, invalid, both
+    case missing, invalid
 
     var message: String {
         switch self {
-        case .missing: "The webpage has no src or html, so it has nothing to show."
-        case .invalid: "The webpage's src isn't a full http or https URL, such as https://example.com."
-        case .both: "The webpage has both src and html. Set only one of them."
+        case .missing: "The iframe has no src or srcdoc, so it has nothing to show."
+        case .invalid: "The iframe's src isn't a full http or https URL, such as https://example.com."
         }
     }
 }
 
 nonisolated enum WebSource: Hashable, Sendable {
     case url(URL)
-    case html(String, baseURL: URL?)
+    case html(String)
 
     static func read(_ attributes: [String: JSONValue]) -> Result<Self, WebSourceProblem> {
-        let src = attributes["src"]?.string.flatMap { $0.isEmpty ? nil : $0 }
-        if let html = attributes["html"]?.string {
-            guard src == nil else { return .failure(.both) }
-            return .success(.html(html, baseURL: attributes["baseurl"]?.string.flatMap(URL.init(string:))))
-        }
-        guard let src else { return .failure(.missing) }
+        if let srcdoc = attributes["srcdoc"]?.string { return .success(.html(srcdoc)) }
+        guard let src = attributes["src"]?.string, !src.isEmpty else { return .failure(.missing) }
         guard let url = URL(string: src), let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme), url.host != nil
         else { return .failure(.invalid) }
         return .success(.url(url))
@@ -31,7 +26,7 @@ nonisolated enum WebSource: Hashable, Sendable {
 }
 
 struct WebPageElement: View {
-    static let unsupported = "The webpage element needs iOS 26 or later, so it stays empty on this version."
+    static let unsupported = "The iframe needs iOS 26 or later, so it stays empty on this version."
 
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
@@ -73,8 +68,8 @@ private struct LoadedWebPage: View {
             return
         case let .success(.url(url)):
             events = page.load(URLRequest(url: url))
-        case let .success(.html(html, baseURL)):
-            events = baseURL.map { page.load(html: html, baseURL: $0) } ?? page.load(html: html)
+        case let .success(.html(html)):
+            events = page.load(html: html)
         }
         do {
             for try await event in events where event == .finished {

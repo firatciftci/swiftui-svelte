@@ -49,6 +49,7 @@ enum LayoutOptions {
 
 struct Container: View {
     let node: Node
+    @Environment(SvelteRuntime.self) private var runtime
 
     var body: some View {
         let attributes = node.attributes
@@ -84,20 +85,26 @@ struct Container: View {
             GridRow(alignment: alignment.map(Styles.verticalAlignment)) { children }
         case "viewthatfits":
             ViewThatFits(in: LayoutOptions.axes(attributes["axes"])) { children }
-        case "groupbox":
+        case "fieldset" where Forms.isInForm(node, in: runtime.store):
+            Section {
+                children
+            } header: {
+                Title(node: node, slot: "legend")
+            }
+        case "fieldset":
             GroupBox {
                 children
             } label: {
-                Title(node: node)
+                Title(node: node, slot: "legend")
             }
         case "sn-control-group":
             ControlGroup {
                 children
             } label: {
-                Title(node: node)
+                Title(node: node, slot: "label")
             }
         default:
-            DisclosureControl(node: node)
+            children
         }
     }
 
@@ -108,9 +115,10 @@ struct Container: View {
 
 struct Title: View {
     let node: Node
+    let slot: String
 
     var body: some View {
-        if let label = node.attachment("label") {
+        if let label = node.attachment(slot) {
             Children(node: label)
         } else if let title = node.attributes["title"]?.string {
             Text(title)
@@ -118,21 +126,21 @@ struct Title: View {
     }
 }
 
-private struct DisclosureControl: View {
+struct DetailsControl: View {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
 
     var body: some View {
         DisclosureGroup(
             isExpanded: Binding {
-                node.attributes["expanded"]?.isTrue ?? false
+                node.attributes["open"]?.isTrue ?? false
             } set: { value in
-                runtime.edit(node, "expanded", to: .bool(value), event: "expandedchange")
+                runtime.edit(node, "open", to: .bool(value), event: "toggle")
             }
         ) {
             Children(node: node)
         } label: {
-            Title(node: node)
+            Title(node: node, slot: "summary")
         }
     }
 }

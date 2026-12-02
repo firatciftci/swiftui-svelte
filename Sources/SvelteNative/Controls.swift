@@ -1,121 +1,70 @@
 import SwiftUI
 
-struct PickerControl: View {
+struct SelectControl: View {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
 
     var body: some View {
-        let picker = Picker(
-            selection: Binding {
-                node.attributes["value"] ?? .null
-            } set: { value in
-                runtime.edit(node, "value", to: value, event: "change")
+        if node.attributes["multiple"]?.isTrue == true {
+            MultiPickerControl(node: node)
+        } else {
+            let picker = Picker(
+                selection: Binding {
+                    node.attributes["value"] ?? .null
+                } set: { value in
+                    runtime.commit(node, "value", to: value)
+                }
+            ) {
+                ForEach(node.renderedChildren) { child in
+                    if child.name == "optgroup" {
+                        Section {
+                            ForEach(child.renderedChildren) { Choices.option($0) }
+                        } header: {
+                            Text(child.attributes["label"]?.string ?? "")
+                        }
+                    } else {
+                        Choices.option(child)
+                    }
+                }
+            } label: {
+                EmptyView()
             }
-        ) {
-            ForEach(node.renderedChildren.filter { $0.name == "choice" }) { choice in
-                Choices.label(choice).tag(choice.attributes["value"] ?? .null)
+            .labelsHidden()
+            switch node.attributes["variant"]?.string {
+            case "menu": picker.pickerStyle(.menu)
+            case "segmented": picker.pickerStyle(.segmented)
+            case "inline": picker.pickerStyle(.inline)
+            #if !os(macOS)
+                case "wheel": picker.pickerStyle(.wheel)
+                case "navigation": picker.pickerStyle(.navigationLink)
+            #endif
+            default: picker.pickerStyle(.menu)
             }
-        } label: {
-            if let label = node.attachment("label") {
-                Children(node: label)
-            } else {
-                Text(node.attributes["label"]?.string ?? "")
-            }
-        }
-        switch node.attributes["variant"]?.string {
-        case "menu": picker.pickerStyle(.menu)
-        case "segmented": picker.pickerStyle(.segmented)
-        case "inline": picker.pickerStyle(.inline)
-        #if !os(macOS)
-            case "wheel": picker.pickerStyle(.wheel)
-            case "navigation": picker.pickerStyle(.navigationLink)
-        #endif
-        default: picker
         }
     }
 }
 
-struct SliderControl: View {
+struct RangeControl: View {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
 
     var body: some View {
         let lower = node.attributes["min"]?.number ?? 0
-        let bounds = lower...max(lower, node.attributes["max"]?.number ?? 1)
+        let bounds = lower...max(lower, node.attributes["max"]?.number ?? 100)
         let value = Binding {
             node.attributes["value"]?.number ?? bounds.lowerBound
         } set: { value in
             runtime.edit(node, "value", to: .number(value), event: "input")
         }
-        if let step = node.attributes["step"]?.number {
-            Slider(value: value, in: bounds, step: step, label: { Children(node: node) }, onEditingChanged: editingChanged)
-        } else {
-            Slider(value: value, in: bounds, label: { Children(node: node) }, onEditingChanged: editingChanged)
-        }
-    }
-
-    private func editingChanged(_ editing: Bool) {
-        if !editing {
-            runtime.dispatch(node.id, "change", .number(node.attributes["value"]?.number ?? 0))
-        }
-    }
-}
-
-struct StepperControl: View {
-    let node: Node
-    @Environment(SvelteRuntime.self) private var runtime
-
-    var body: some View {
-        let lower = node.attributes["min"]?.number ?? -.infinity
-        Stepper(
-            value: Binding {
-                node.attributes["value"]?.number ?? 0
-            } set: { value in
-                runtime.edit(node, "value", to: .number(value), event: "change")
-            },
-            in: lower...max(lower, node.attributes["max"]?.number ?? .infinity),
-            step: node.attributes["step"]?.number ?? 1
-        ) {
-            Children(node: node)
-        }
-    }
-}
-
-struct DatePickerControl: View {
-    let node: Node
-    @Environment(SvelteRuntime.self) private var runtime
-    @State private var appeared = Date.now
-
-    var body: some View {
-        let lower = node.attributes["min"]?.date ?? .distantPast
-        let picker = DatePicker(
-            selection: Binding {
-                node.attributes["value"]?.date ?? appeared
-            } set: { date in
-                let value = JSONValue(date)
-                runtime.edit(node, "value", to: value, event: "change", payload: .date(date))
-            },
-            in: lower...max(lower, node.attributes["max"]?.date ?? .distantFuture),
-            displayedComponents: components
-        ) {
-            Children(node: node)
-        }
-        switch node.attributes["variant"]?.string {
-        case "compact": picker.datePickerStyle(.compact)
-        case "graphical": picker.datePickerStyle(.graphical)
-        #if !os(macOS)
-            case "wheel": picker.datePickerStyle(.wheel)
-        #endif
-        default: picker
-        }
-    }
-
-    private var components: DatePickerComponents {
-        switch node.attributes["components"]?.string {
-        case "date": .date
-        case "time": .hourAndMinute
-        default: [.date, .hourAndMinute]
-        }
+        Slider(
+            value: value,
+            in: bounds,
+            step: node.attributes["step"]?.number ?? 1,
+            label: { EmptyView() },
+            onEditingChanged: { editing in
+                if !editing { runtime.dispatch(node.id, "change", .number(node.attributes["value"]?.number ?? lower)) }
+            }
+        )
     }
 }
 
@@ -140,7 +89,11 @@ struct ProgressControl: View {
 
 enum Choices {
     static func title(_ choice: Node) -> String {
-        Whitespace.normal.collapsed(choice.children.filter { $0.kind == .text }.map(\.text).joined())
+        choice.attributes["label"]?.string ?? Whitespace.normal.collapsed(choice.children.filter { $0.kind == .text }.map(\.text).joined())
+    }
+
+    static func value(_ choice: Node) -> JSONValue {
+        choice.attributes["value"] ?? .string(title(choice))
     }
 
     static func label(_ choice: Node) -> some View {
@@ -153,9 +106,19 @@ enum Choices {
         }
     }
 
+    static func option(_ choice: Node) -> some View {
+        label(choice).tag(value(choice))
+    }
+
+    static func all(in node: Node) -> Array<Node> {
+        node.renderedChildren.flatMap { child -> Array<Node> in
+            child.name == "optgroup" ? child.renderedChildren : [child]
+        }
+    }
+
     static func toggled(_ value: JSONValue, in selection: Array<JSONValue>, order choices: Array<Node>) -> Array<JSONValue> {
         let isSelected = selection.contains(value)
-        let known = choices.compactMap { $0.attributes["value"] }
+        let known = choices.map(Self.value)
         let kept = known.filter { $0 == value ? !isSelected : selection.contains($0) }
         let unknown = selection.filter { !known.contains($0) }
         return kept + unknown
@@ -167,7 +130,7 @@ struct MultiPickerControl: View {
     @Environment(SvelteRuntime.self) private var runtime
 
     var body: some View {
-        let choices = node.renderedChildren.filter { $0.name == "choice" }
+        let choices = Choices.all(in: node)
         switch node.attributes["variant"]?.string {
         case "menu":
             Menu {
@@ -178,7 +141,7 @@ struct MultiPickerControl: View {
                 LabeledContent {
                     Text(summary(choices))
                 } label: {
-                    label
+                    EmptyView()
                 }
             }
             #if !os(macOS)
@@ -187,24 +150,15 @@ struct MultiPickerControl: View {
         case "navigation":
             NavigationLink {
                 List { rows(choices) }
-                    .navigationTitle(node.attributes["label"]?.string ?? "")
             } label: {
                 LabeledContent {
                     Text(summary(choices))
                 } label: {
-                    label
+                    EmptyView()
                 }
             }
         default:
-            if node.attachment("label") != nil || node.attributes["label"] != nil {
-                Section {
-                    rows(choices)
-                } header: {
-                    label
-                }
-            } else {
-                rows(choices)
-            }
+            rows(choices)
         }
     }
 
@@ -212,22 +166,14 @@ struct MultiPickerControl: View {
         if case let .array(values) = node.attributes["value"] { values } else { [] }
     }
 
-    @ViewBuilder private var label: some View {
-        if let label = node.attachment("label") {
-            Children(node: label)
-        } else {
-            Text(node.attributes["label"]?.string ?? "")
-        }
-    }
-
     private func summary(_ choices: Array<Node>) -> String {
         let selection = selection
-        return choices.filter { selection.contains($0.attributes["value"] ?? .null) }.map(Choices.title).formatted(.list(type: .and))
+        return choices.filter { selection.contains(Choices.value($0)) }.map(Choices.title).formatted(.list(type: .and))
     }
 
     private func rows(_ choices: Array<Node>) -> some View {
         ForEach(choices) { choice in
-            let isSelected = selection.contains(choice.attributes["value"] ?? .null)
+            let isSelected = selection.contains(Choices.value(choice))
             Button {
                 toggle(choice, choices: choices)
             } label: {
@@ -248,15 +194,15 @@ struct MultiPickerControl: View {
 
     private func isOn(_ choice: Node, choices: Array<Node>) -> Binding<Bool> {
         Binding {
-            selection.contains(choice.attributes["value"] ?? .null)
+            selection.contains(Choices.value(choice))
         } set: { _ in
             toggle(choice, choices: choices)
         }
     }
 
     private func toggle(_ choice: Node, choices: Array<Node>) {
-        let values = Choices.toggled(choice.attributes["value"] ?? .null, in: selection, order: choices)
-        runtime.edit(node, "value", to: .array(values), event: "change")
+        let values = Choices.toggled(Choices.value(choice), in: selection, order: choices)
+        runtime.commit(node, "value", to: .array(values))
     }
 }
 
@@ -328,7 +274,7 @@ struct MultiDatePickerControl: View {
     }
 }
 
-struct ColorPickerControl: View {
+struct ColorControl: View {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
     @Environment(\.self) private var environment
@@ -338,13 +284,11 @@ struct ColorPickerControl: View {
             selection: Binding {
                 Palette.color(node.attributes["value"]?.string) ?? .black
             } set: { color in
-                let hex = Palette.hex(color.resolve(in: environment))
-                guard hex != node.attributes["value"]?.string else { return }
-                runtime.edit(node, "value", to: .string(hex), event: "change")
+                runtime.commit(node, "value", to: .string(Palette.hex(color.resolve(in: environment)).lowercased()))
             },
-            supportsOpacity: node.attributes["supportsopacity"]?.isTrue ?? true
+            supportsOpacity: false
         ) {
-            Children(node: node)
+            EmptyView()
         }
     }
 }

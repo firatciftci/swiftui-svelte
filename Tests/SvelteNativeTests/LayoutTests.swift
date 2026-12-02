@@ -52,14 +52,14 @@ struct LayoutTests {
         #expect(LayoutOptions.axes(nil) == [.horizontal, .vertical])
     }
 
-    @Test func keepsLabelsOutOfGroupContent() {
-        let label = Node(id: 1, kind: .element, name: "label", text: "")
-        let row = Node(id: 2, kind: .element, name: "txt", text: "")
-        for name in ["groupbox", "sn-control-group", "disclosuregroup"] {
+    @Test func keepsTitlesOutOfGroupContent() {
+        let row = Node(id: 2, kind: .element, name: "span", text: "")
+        for (name, slot) in [("fieldset", "legend"), ("details", "summary"), ("sn-control-group", "label")] {
+            let title = Node(id: 1, kind: .element, name: slot, text: "")
             let group = Node(id: 0, kind: .element, name: name, text: "")
-            group.children = [label, row]
+            group.children = [title, row]
             #expect(group.renderedChildren.map(\.id) == [2])
-            #expect(group.attachment("label") === label)
+            #expect(group.attachment(slot) === title)
         }
     }
 
@@ -83,7 +83,7 @@ struct LayoutTests {
         #expect(CSSStack.isColumn(column))
         column.setOwnAttributes(["direction": .string("horizontal")])
         #expect(!CSSStack.isColumn(column))
-        let child = Node(id: 3, kind: .element, name: "txt", text: "")
+        let child = Node(id: 3, kind: .element, name: "span", text: "")
         row.setOwnAttribute("css", .bool(true))
         #expect(CSSPlacement.of(child, in: row) == .stretch(.horizontal))
     }
@@ -100,7 +100,7 @@ struct LayoutTests {
     @Test func placesCSSChildrenByTheirFlowAlignment() {
         let parent = Node(id: 1, kind: .element, name: "vstack", text: "")
         parent.setOwnAttributes(["css": .bool(true)])
-        let child = Node(id: 2, kind: .element, name: "txt", text: "")
+        let child = Node(id: 2, kind: .element, name: "span", text: "")
         #expect(CSSPlacement.of(child, in: parent) == .stretch(.horizontal))
         child.setOwnAttributes(["selfalign": .string("end")])
         #expect(CSSPlacement.of(child, in: parent) == .align(UnitPoint(x: 1, y: 0)))

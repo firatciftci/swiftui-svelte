@@ -456,6 +456,11 @@ extension SvelteRuntime {
         dispatch(id, "submit", waits: true)
     }
 
+    func focus(_ node: Node) {
+        requestSerial += 1
+        node.focusRequest = FocusRequest(isFocused: true, serial: requestSerial)
+    }
+
     func dispatchAndWait(_ id: Int, _ type: String) async {
         guard isCurrent else { return }
         queueInputs()

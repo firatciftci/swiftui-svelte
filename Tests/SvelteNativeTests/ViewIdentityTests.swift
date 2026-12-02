@@ -93,7 +93,7 @@
         globalThis.__svelteMount = (id) => {
           const declared = \(Array(samples.keys).sorted())
           ops.push(0, 1, 4, id);
-          const stack = name("vstack"), probe = name("probe"), txt = name("txt");
+          const stack = name("vstack"), probe = name("probe"), txt = name("span");
           const attributes = declared.map((attribute) => [name(attribute), null]);
           attributes.push([name("listens"), \(events)]);
           ops.push(1, 1, 0, 2, stack, attributes.length, ...attributes.flat(), 2, 3, probe, 0, 0, 4, txt, 0, 0);
@@ -125,13 +125,13 @@
         globalThis.__svelteMount = (id) => {
           ops.push(0, 1, 4, id);
           const scene = element("vstack", { font: "largeTitle", spacing: 8 }, [
-            element("txt", {}, [text("Hello")]),
+            element("span", {}, [text("Hello")]),
             element("button", {}, [element("sn-icon", { name: "star" })]),
-            element("hstack", { weight: "bold", design: "serif" }, [element("txt", {}, [text("Bold")])]),
+            element("hstack", { weight: "bold", design: "serif" }, [element("span", {}, [text("Bold")])]),
             element("grid", { alignment: "leading", hspacing: 16 }, [
               element("gridrow", {}, [
                 element("circleshape", { fill: "teal", width: 12, height: 12 }),
-                element("txt", {}, [text("Wrote the first published algorithm for a computing machine.")]),
+                element("span", {}, [text("Wrote the first published algorithm for a computing machine.")]),
               ]),
             ]),
           ]);
@@ -235,7 +235,7 @@
             #expect(Set(samples.keys) == Set(ModifierSet.byAttribute.keys))
         }
 
-        @Test(arguments: ["group", "disclosuregroup", "sn-section", "sn-tab", "gridrow"])
+        @Test(arguments: ["group", "details", "sn-section", "sn-tab", "gridrow"])
         func keepsSiblingsWhenAChildRendersSeveralViews(tag: String) async throws {
             let identities = Identities()
             let (runtime, host) = try await render(identities)

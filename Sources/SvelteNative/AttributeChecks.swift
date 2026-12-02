@@ -72,7 +72,7 @@ enum AttributeChecks {
             }
             return
         }
-        if styles.contains(name) || (name == "value" && node.name == "colorpicker") {
+        if styles.contains(name) || (name == "value" && node.name == "input" && node.attributes["type"]?.string == "color") {
             guard Palette.style(value) == nil else { return }
             report(
                 "isn't a color or style, so it has no effect. Use a color name such as \"blue\", a system color such as \"systemGray4\", or a CSS color such as \"#3366ff\" or \"rgb(51 102 255)\".",

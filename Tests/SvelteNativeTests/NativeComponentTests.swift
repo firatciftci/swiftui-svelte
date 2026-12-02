@@ -28,7 +28,7 @@ struct NativeComponentTests {
     }
 
     @Test func tellsBuiltInElementNamesFromNativeComponentNames() throws {
-        for name in ["toggle", "txt", "sheet", "overlay", "textfield", "vstack", "label", "header"] {
+        for name in ["toggle", "span", "sheet", "overlay", "input", "vstack", "label", "header"] {
             #expect(NodeShape.isBuiltIn(name), "\(name)")
         }
         for name in ["mapview", "probe", "chart"] { #expect(!NodeShape.isBuiltIn(name), "\(name)") }

@@ -6,7 +6,7 @@ import Testing
 @MainActor
 struct ContentTransitionTests {
     private func text(_ content: String) -> Node {
-        let node = Node(id: 1, kind: .element, name: "txt", text: "")
+        let node = Node(id: 1, kind: .element, name: "span", text: "")
         node.children = [Node(id: 2, kind: .text, name: "", text: content)]
         return node
     }

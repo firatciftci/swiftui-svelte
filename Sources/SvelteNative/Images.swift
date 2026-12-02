@@ -185,9 +185,11 @@ struct ImageElement: View {
 
     var body: some View {
         let attributes = node.attributes
-        if let name = attributes["name"]?.string {
-            Self.styled(attributes["decorative"]?.isTrue == true ? Image(decorative: name) : Image(name), attributes)
-        } else if let url = attributes["file"]?.string.flatMap({ BundleImages.url($0) }) {
+        if let name = attributes["asset"]?.string {
+            Self.styled(Image(name), attributes)
+        } else if RemoteImage.url(attributes["src"]) != nil {
+            RemoteImage(node: node)
+        } else if let url = attributes["src"]?.string.flatMap({ BundleImages.url($0) }) {
             FileImage(url: url, attributes: attributes)
         } else {
             Self.styled(Image(systemName: "photo"), attributes)
@@ -196,17 +198,27 @@ struct ImageElement: View {
 
     static func styled(_ image: Image, _ attributes: [String: JSONValue]) -> some View {
         let rendered = image.renderingMode(renderingMode(attributes["renderingmode"]?.string))
-        return sized(
-            interpolation(attributes["interpolation"]?.string).map { rendered.interpolation($0) } ?? rendered,
-            fit: attributes["fit"]?.string
+        return described(
+            sized(
+                interpolation(attributes["interpolation"]?.string).map { rendered.interpolation($0) } ?? rendered,
+                fit: attributes["fit"]?.string),
+            attributes
         )
-        .ifLet(attributes["label"]?.string) { $0.accessibilityLabel($1) }
-        .gated(attributes["decorative"]?.isTrue == true) { $0.accessibilityHidden(true) }
+    }
+
+    static func described(_ image: some View, _ attributes: [String: JSONValue]) -> some View {
+        image
+            .ifLet(attributes["alt"]?.string) { $0.accessibilityLabel($1) }
+            .gated(isDecorative(attributes)) { $0.accessibilityHidden(true) }
+    }
+
+    static func isDecorative(_ attributes: [String: JSONValue]) -> Bool {
+        attributes["alt"]?.string?.isEmpty == true
     }
 
     static func image(_ image: CGImage, scale: CGFloat, _ attributes: [String: JSONValue]) -> Image {
-        attributes["decorative"]?.isTrue == true
-            ? Image(decorative: image, scale: scale) : Image(image, scale: scale, label: Text(attributes["label"]?.string ?? ""))
+        isDecorative(attributes)
+            ? Image(decorative: image, scale: scale) : Image(image, scale: scale, label: Text(attributes["alt"]?.string ?? ""))
     }
 
     @ViewBuilder static func sized(_ image: Image, fit: String?) -> some View {
@@ -302,20 +314,17 @@ struct RemoteImage: View {
             Group {
                 switch phase(of: request) {
                 case let .loaded(image):
-                    ImageElement.sized(
-                        ImageElement.image(image, scale: pixels == nil ? 1 : displayScale, attributes),
-                        fit: attributes["fit"]?.string ?? "fit"
+                    ImageElement.described(
+                        ImageElement.sized(
+                            ImageElement.image(image, scale: pixels == nil ? 1 : displayScale, attributes),
+                            fit: attributes["fit"]?.string ?? "fit"),
+                        attributes
                     )
-                    .ifLet(attributes["label"]?.string) { $0.accessibilityLabel($1) }
                     .onAppear { report(request, "load") }
                 case let .failed(message):
                     failure(message, for: request)
                 case .loading:
-                    if let placeholder = node.attachment("placeholder") {
-                        Children(node: placeholder)
-                    } else {
-                        ProgressView()
-                    }
+                    ProgressView()
                 }
             }
             .task(id: request) { await load(request, animation: MotionCurve(attributes["animation"]).map(\.animation)) }
@@ -350,14 +359,9 @@ struct RemoteImage: View {
     }
 
     private func failure(_ message: String, for request: AnyHashable) -> some View {
-        Group {
-            if let failure = node.attachment("failure") {
-                Children(node: failure)
-            } else {
-                Image(systemName: "photo").foregroundStyle(.tertiary)
-            }
-        }
-        .onAppear { report(request, "error", .string(message)) }
+        Image(systemName: "photo")
+            .foregroundStyle(.tertiary)
+            .onAppear { report(request, "error", .string(message)) }
     }
 }
 
@@ -394,15 +398,12 @@ struct LinkElement: View {
     let node: Node
 
     var body: some View {
-        let title = node.attributes["title"]?.string
-        if let url = node.attributes["href"]?.string.flatMap(URL.init(string:)) {
+        if let url = node.attributes["href"]?.string.flatMap(URL.init(string:)), url.scheme != nil {
             Link(destination: url) {
-                if let title { Text(title) } else { Children(node: node) }
+                Children(node: node)
             }
-        } else if let title {
-            Text(title)
         } else {
-            Children(node: node)
+            NavLink(node: node)
         }
     }
 }
