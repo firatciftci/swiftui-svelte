@@ -7,7 +7,9 @@ import type {
 } from "@sveltenative/swiftui/elements";
 import type { WEIGHTS } from "@sveltenative/swiftui/tailwind/utilities";
 
-type Txt = NativeElements["txt"];
+type Txt = MarkupElements["p"];
+type CheckboxInput = Extract<NativeElements["input"], { type: "checkbox" }>;
+type RangeInput = Extract<NativeElements["input"], { type: "range" }>;
 
 describe("the element map", () => {
   it("gives Svelte and svelte-check the same native elements", () => {
@@ -62,7 +64,7 @@ describe("the attribute map", () => {
     expectTypeOf<Txt["imagescale"]>().toEqualTypeOf<
       "small" | "medium" | "large" | undefined
     >();
-    expectTypeOf<NativeElements["asyncimage"]["fit"]>().toEqualTypeOf<
+    expectTypeOf<MarkupElements["img"]["fit"]>().toEqualTypeOf<
       "fit" | "fill" | "stretch" | "tile" | undefined
     >();
     expectTypeOf<NativeElements["vstack"]["alignment"]>().toEqualTypeOf<
@@ -86,13 +88,13 @@ describe("the attribute map", () => {
   });
 
   it("types handlers by their payload and binds by their attribute", () => {
-    expectTypeOf<NativeElements["toggle"]["onchange"]>().toEqualTypeOf<
+    expectTypeOf<CheckboxInput["onchange"]>().toEqualTypeOf<
       ((isOn: boolean) => void) | undefined
     >();
-    expectTypeOf<NativeElements["toggle"]["bind:checked"]>().toEqualTypeOf<
+    expectTypeOf<CheckboxInput["bind:checked"]>().toEqualTypeOf<
       boolean | undefined
     >();
-    expectTypeOf<NativeElements["slider"]["bind:value"]>().toEqualTypeOf<
+    expectTypeOf<RangeInput["bind:value"]>().toEqualTypeOf<
       number | undefined
     >();
     expectTypeOf<NativeElements["sn-stack"]["bind:path"]>().toEqualTypeOf<
@@ -106,9 +108,9 @@ describe("the attribute map", () => {
     // @ts-expect-error bolder is a CSS keyword, not a SwiftUI weight
     expectTypeOf<Txt>().toExtend<{ weight: "bolder" }>();
     expectTypeOf<Txt>().not.toHaveProperty("fontweight");
-    expectTypeOf<{ onchange: (checked: string) => void }>().not.toExtend<
-      NativeElements["toggle"]
-    >();
+    expectTypeOf<{
+      onchange: (checked: string) => void;
+    }>().not.toExtend<CheckboxInput>();
   });
 });
 
@@ -143,15 +145,15 @@ describe("the Tailwind tables", () => {
   });
 });
 
-export const text: SvelteHTMLElements["txt"] = { balanced: true };
+export const text: MarkupElements["p"] = { balanced: true };
 // @ts-expect-error balanced balances the lines of a txt and does nothing on a stack
 export const stack: SvelteHTMLElements["vstack"] = { balanced: true };
 export const row: SvelteHTMLElements["hstack"] = {
   css: true,
   direction: "vertical",
 };
-// @ts-expect-error only CSS stacks read css, so it does nothing on a txt
-export const flexText: SvelteHTMLElements["txt"] = { css: true };
+// @ts-expect-error only CSS stacks read css, so it does nothing on a p
+export const flexText: MarkupElements["p"] = { css: true };
 export const anyColorGradient: SvelteHTMLElements["roundedrectangle"] = {
   fill: "#ff3e00.gradient",
 };
@@ -164,28 +166,30 @@ export const bareColumn: SvelteHTMLElements["lazyvgrid"] = { columns: [80] };
 export const columns: SvelteHTMLElements["lazyvgrid"] = {
   columns: [{ fixed: 80 }, { adaptive: 40 }],
 };
-export const impact: SvelteHTMLElements["txt"] = {
+export const impact: MarkupElements["p"] = {
   // @ts-expect-error the object form of sensoryfeedback is always an impact
   sensoryfeedback: { type: "impact" },
 };
 // @ts-expect-error shadow takes a radius or an object, so write { color: "red" }
-export const shadowColor: SvelteHTMLElements["txt"] = { shadow: "red" };
+export const shadowColor: MarkupElements["p"] = { shadow: "red" };
 // @ts-expect-error smooth was the same curve as spring
-export const smooth: SvelteHTMLElements["txt"] = { animation: "smooth" };
-export const notAColor: SvelteHTMLElements["colorpicker"] = {
-  // @ts-expect-error a color picker's value is a color
+export const smooth: MarkupElements["p"] = { animation: "smooth" };
+// @ts-expect-error a color input's value is a color
+export const notAColor: NativeElements["input"] = {
+  type: "color",
   value: "notacolor",
 };
-export const pickedColor: SvelteHTMLElements["colorpicker"] = {
+export const pickedColor: NativeElements["input"] = {
+  type: "color",
   value: "#FF9500",
 };
 // @ts-expect-error a transition string is one part; pass an array to combine parts
-export const spaced: SvelteHTMLElements["txt"] = { transition: "scale foo" };
+export const spaced: MarkupElements["p"] = { transition: "scale foo" };
 // @ts-expect-error a move takes its edge as an object, { move: "top" }
-export const kebab: SvelteHTMLElements["txt"] = { transition: "move-top" };
+export const kebab: MarkupElements["p"] = { transition: "move-top" };
 // @ts-expect-error opacity is the one name for a fade
-export const fade: SvelteHTMLElements["txt"] = { transition: "fade" };
-export const combined: SvelteHTMLElements["txt"] = {
+export const fade: MarkupElements["p"] = { transition: "fade" };
+export const combined: MarkupElements["p"] = {
   transition: [{ move: "top" }, "opacity"],
   in: { push: "leading" },
   out: "scale",

@@ -1,5 +1,5 @@
 <script lang="ts">
-  let saved = $state("");
+  const saved = "";
 </script>
 
 <h1>Large title</h1>

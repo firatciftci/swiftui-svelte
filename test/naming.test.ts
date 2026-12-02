@@ -14,7 +14,12 @@ const pending = new Set<string>();
 const lowercase = /^(?:bind:)?[a-z][a-z\d]*$/;
 const camelCase = /^[a-z][a-z\d]*(?:[A-Z][a-z\d]*)*$/;
 const svgNames = new Set(["viewBox"]);
-const formControls = new Set(["value", "checked", "focused"]);
+const acceptedEvents: Readonly<Record<string, ReadonlyArray<string>>> = {
+  value: ["input", "change"],
+  checked: ["change"],
+  focused: ["focus", "blur"],
+  open: ["toggle"],
+};
 const stacks = new Set(["vstack", "hstack", "lazyvstack", "lazyhstack"]);
 const directions = new Set(["horizontal", "vertical"]);
 const superseded: ReadonlyArray<{
@@ -173,12 +178,11 @@ const checks = {
       ["modifiers", sharedBindings],
     ] as const;
     for (const [element, table] of tables)
-      for (const [attribute, events] of Object.entries(table))
-        if (
-          !formControls.has(attribute) &&
-          !Object.hasOwn(events, `${attribute}change`)
-        )
+      for (const [attribute, events] of Object.entries(table)) {
+        const accepted = acceptedEvents[attribute] ?? [`${attribute}change`];
+        if (accepted.every((event) => !Object.hasOwn(events, event)))
           found.push(`pair: ${element} ${attribute}`);
+      }
     return found;
   },
   direction: (): Array<string> => {
@@ -215,7 +219,7 @@ describe("the naming spec", () => {
     expect(unexpected(checks.oneName())).toEqual([]);
   });
 
-  it("pairs each bindable state attribute x with onxchange", () => {
+  it("pairs each bindable state attribute with an accepted HTML event", () => {
     expect(unexpected(checks.pair())).toEqual([]);
   });
 
