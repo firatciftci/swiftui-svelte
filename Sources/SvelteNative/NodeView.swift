@@ -66,8 +66,12 @@ enum NodeShape {
         case .fragment:
             VStack(spacing: 0) { Children(node: node) }.modifier(Presentations(node: node))
         case .element:
-            traits(of: node, modified(element(of: node, placement: placement), node, placement, flow))
+            view(of: node, rendering: element(of: node, placement: placement), placement: placement, flow: flow)
         }
+    }
+
+    static func view(of node: Node, rendering element: any View, placement: CSSPlacement? = nil, flow: Axis? = nil) -> any View {
+        traits(of: node, modified(element, node, placement, flow))
     }
 
     private static func modified(_ element: any View, _ node: Node, _ placement: CSSPlacement?, _ flow: Axis?) -> any View {

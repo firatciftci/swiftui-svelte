@@ -18,6 +18,7 @@
   <input
     testid="rename-field"
     placeholder="Name"
+    donelabel="Done"
     variant="roundedBorder"
     bind:value={name}
   />

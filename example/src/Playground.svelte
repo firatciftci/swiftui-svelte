@@ -692,6 +692,9 @@
           <p>Volume, capped at 80%</p>
           <input
             type="range"
+            min={0}
+            max={1}
+            step={0.01}
             value={cappedVolume}
             oninput={(value) => (cappedVolume = Math.min(value, 0.8))}
             testid="capped-volume"

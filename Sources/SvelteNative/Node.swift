@@ -254,8 +254,14 @@ final class Node: Identifiable {
         if !modifiers.isSuperset(of: set) { modifiers.formUnion(set) }
     }
 
+    static let labeledControls: Set<String> = ["input", "select", "textarea", "output"]
+
+    private var labelsControl: Bool {
+        name == "label" && children.contains { Self.labeledControls.contains($0.name) }
+    }
+
     func attachment(_ name: String) -> Node? {
-        children.first { $0.kind == .element && $0.name == name }
+        children.first { $0.kind == .element && $0.name == name && !$0.labelsControl }
     }
 
     var renderedChildren: Array<Node> {
@@ -263,7 +269,7 @@ final class Node: Identifiable {
         return children.filter { child in
             switch child.kind {
             case .element:
-                !Self.attachments.contains(child.name) && !slots.contains(child.name) && !child.isRemoved
+                !Self.attachments.contains(child.name) && (!slots.contains(child.name) || child.labelsControl) && !child.isRemoved
             case .text: !child.isBlank
             case .fragment: false
             }

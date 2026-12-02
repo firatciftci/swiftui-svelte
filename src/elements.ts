@@ -2291,7 +2291,7 @@ export interface NativeElements {
   group: Modifiers;
   /** A `ControlGroup`: joins its controls, such as buttons, into one control. */
   "sn-control-group": Modifiers & {
-    /** The title of the group. Use a `label` child for a custom title. */
+    /** The title of the group, which a `label` child that holds no control replaces when you want a custom title. */
     title?: string;
   };
   /** A `ScrollView`: scrolls its children, vertically by default. */
@@ -2602,7 +2602,7 @@ export interface NativeElements {
   };
   /** A `Menu`: opens a menu of its children when tapped. */
   "sn-menu": Modifiers & {
-    /** The label of the menu, shown with `symbol`. Use a `label` child for a custom label. */
+    /** The menu shows its label with `symbol`, and a `label` child that holds no control replaces it when you want a custom label. */
     title?: string;
     /** The SF Symbol shown beside the title. @platform ios */
     symbol?: string;

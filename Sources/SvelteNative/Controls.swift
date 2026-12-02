@@ -2,11 +2,12 @@ import SwiftUI
 
 struct SelectControl: View {
     let node: Node
+    var labelNodes: Array<Node> = []
     @Environment(SvelteRuntime.self) private var runtime
 
     var body: some View {
         if node.attributes["multiple"]?.isTrue == true {
-            MultiPickerControl(node: node)
+            MultiPickerControl(node: node, labelNodes: labelNodes)
         } else {
             let picker = Picker(
                 selection: Binding {
@@ -28,9 +29,9 @@ struct SelectControl: View {
                     }
                 }
             } label: {
-                EmptyView()
+                NodeList(nodes: labelNodes)
             }
-            .labelsHidden()
+            .labelsVisibility(labelNodes.isEmpty ? .hidden : .automatic)
             switch node.attributes["variant"]?.string {
             case "automatic": picker.pickerStyle(.automatic)
             case "menu": picker.pickerStyle(.menu)
@@ -150,6 +151,7 @@ enum Choices {
 
 struct MultiPickerControl: View {
     let node: Node
+    var labelNodes: Array<Node> = []
     @Environment(SvelteRuntime.self) private var runtime
 
     var body: some View {
@@ -165,7 +167,7 @@ struct MultiPickerControl: View {
                 LabeledContent {
                     Text(summary(choices))
                 } label: {
-                    EmptyView()
+                    NodeList(nodes: labelNodes)
                 }
             }
             #if !os(macOS)
@@ -178,7 +180,7 @@ struct MultiPickerControl: View {
                 LabeledContent {
                     Text(summary(choices))
                 } label: {
-                    EmptyView()
+                    NodeList(nodes: labelNodes)
                 }
             }
         default:

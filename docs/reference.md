@@ -2531,9 +2531,9 @@ A label is the text of a control, or a row that holds one, and tapping the text 
 
 A `ControlGroup`: joins its controls, such as buttons, into one control.
 
-| Attribute | Type     | Description                                                     |
-| --------- | -------- | --------------------------------------------------------------- |
-| `title`   | `string` | The title of the group. Use a `label` child for a custom title. |
+| Attribute | Type     | Description                                                                                                |
+| --------- | -------- | ---------------------------------------------------------------------------------------------------------- |
+| `title`   | `string` | The title of the group, which a `label` child that holds no control replaces when you want a custom title. |
 
 ```svelte
 <script lang="ts">
@@ -2974,13 +2974,13 @@ A `ShareLink`: opens the share sheet for its `item` when tapped.
 
 A `Menu`: opens a menu of its children when tapped.
 
-| Attribute         | Type                                            | Description                                                                             |
-| ----------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `title`           | `string`                                        | The label of the menu, shown with `symbol`. Use a `label` child for a custom label.     |
-| `symbol`          | `string`                                        | The SF Symbol shown beside the title. _iOS-specific._                                   |
-| `variant`         | `"automatic" \| "button" \| "borderlessButton"` | The menu button style: `automatic`, `button`, or `borderlessButton`.                    |
-| `order`           | `"automatic" \| "fixed" \| "priority"`          | The order of the menu items: `automatic`, `fixed`, or `priority`.                       |
-| `onprimaryaction` | `() => void`                                    | Runs when the menu is tapped, instead of opening it. A long press still opens the menu. |
+| Attribute         | Type                                            | Description                                                                                                                 |
+| ----------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `title`           | `string`                                        | The menu shows its label with `symbol`, and a `label` child that holds no control replaces it when you want a custom label. |
+| `symbol`          | `string`                                        | The SF Symbol shown beside the title. _iOS-specific._                                                                       |
+| `variant`         | `"automatic" \| "button" \| "borderlessButton"` | The menu button style: `automatic`, `button`, or `borderlessButton`.                                                        |
+| `order`           | `"automatic" \| "fixed" \| "priority"`          | The order of the menu items: `automatic`, `fixed`, or `priority`.                                                           |
+| `onprimaryaction` | `() => void`                                    | Runs when the menu is tapped, instead of opening it. A long press still opens the menu.                                     |
 
 ```svelte
 <script lang="ts">

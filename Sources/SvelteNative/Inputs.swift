@@ -186,14 +186,19 @@ struct CheckboxElement: View {
     @Environment(SvelteRuntime.self) private var runtime
 
     var body: some View {
-        let toggle = Toggle(
-            isOn: Binding {
-                node.attributes["checked"]?.isTrue ?? false
-            } set: { value in
-                runtime.commit(node, "checked", to: .bool(value))
+        let isOn = Binding {
+            node.attributes["checked"]?.isTrue ?? false
+        } set: { value in
+            runtime.commit(node, "checked", to: .bool(value))
+        }
+        let toggle = Toggle(isOn: isOn) {
+            Button {
+                isOn.wrappedValue.toggle()
+            } label: {
+                NodeList(nodes: labelNodes).contentShape(.rect)
             }
-        ) {
-            NodeList(nodes: labelNodes)
+            .buttonStyle(.plain)
+            .accessibilityRemoveTraits(.isButton)
         }
         if node.attributes["switch"]?.isTrue == true {
             toggle.toggleStyle(.switch)

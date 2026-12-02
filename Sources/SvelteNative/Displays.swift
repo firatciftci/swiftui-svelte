@@ -31,14 +31,12 @@ struct FormLabel: View {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
 
-    private static let controls: Set<String> = ["input", "select", "textarea", "output"]
-
     var body: some View {
         let children = node.renderedChildren
-        let control = children.first { Self.controls.contains($0.name) }
+        let control = children.first { Node.labeledControls.contains($0.name) }
         let text = children.filter { $0.id != control?.id }
-        if let control, control.name == "input", ["checkbox", "radio"].contains(control.attributes["type"]?.string) {
-            InputElement(node: control, labelNodes: text)
+        if let control, let labeled = Self.labeled(control, by: text) {
+            AnyView(NodeShape.view(of: control, rendering: labeled))
         } else {
             LabeledContent {
                 if let control { NodeView(node: control) }
@@ -52,11 +50,18 @@ struct FormLabel: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityRemoveTraits(.isButton)
+                    .accessibilityAddTraits(.isStaticText)
                 } else {
                     NodeList(nodes: text)
                 }
             }
         }
+    }
+
+    private static func labeled(_ control: Node, by text: Array<Node>) -> (any View)? {
+        if control.name == "select" { return SelectControl(node: control, labelNodes: text) }
+        guard control.name == "input", ["checkbox", "radio"].contains(control.attributes["type"]?.string) else { return nil }
+        return InputElement(node: control, labelNodes: text)
     }
 
     enum Activation: Equatable {
