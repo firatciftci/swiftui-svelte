@@ -23,7 +23,7 @@ export function discoveryFile(root: string): string {
   return path.join(root, "node_modules", ".sveltenative", "devtools.json");
 }
 
-export function isSameHost(address: string | undefined): boolean {
+function isSameHost(address: string | undefined): boolean {
   if (address == null) return false;
   const plain = address.replace(/^::ffff:/, "");
   if (plain === "::1" || plain.startsWith("127.")) return true;
@@ -31,6 +31,15 @@ export function isSameHost(address: string | undefined): boolean {
     (entries) => entries ?? [],
   );
   return addresses.some((entry) => entry.address === plain);
+}
+
+export function isLocalClient(request: IncomingMessage): boolean {
+  const { origin } = request.headers;
+  return (
+    isSameHost(request.socket.remoteAddress) &&
+    request.headers["sec-fetch-site"] == null &&
+    (origin == null || origin.startsWith("sveltenative://"))
+  );
 }
 
 class RequestError extends Error {
@@ -110,7 +119,7 @@ export function createDevtoolsServer({
     route: string,
     request: IncomingMessage,
   ): Promise<unknown> => {
-    if (!isSameHost(request.socket.remoteAddress))
+    if (!isLocalClient(request))
       throw new RequestError(403, {
         code: "unauthorized",
         message:

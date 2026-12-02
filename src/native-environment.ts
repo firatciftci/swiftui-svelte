@@ -20,7 +20,7 @@ import { devtoolsMessage } from "./devtools/broker.ts";
 import {
   createDevtoolsServer,
   devtoolsRoutes,
-  isSameHost,
+  isLocalClient,
 } from "./devtools/server.ts";
 import { routesModuleId } from "./routes.ts";
 
@@ -42,7 +42,7 @@ const nodeOnly = new Set([
 
 type NativeChannel = {
   channel: HotChannel & { reload: () => void };
-  connect: (response: ServerResponse, isSameHost: boolean) => void;
+  connect: (response: ServerResponse, isLocal: boolean) => void;
   emit: (event: string, data: unknown) => void;
   sendToLocalApp: (payload: HotPayload) => void;
   hasLocalApp: () => boolean;
@@ -97,7 +97,7 @@ export function createNativeChannel(outFile: () => string): NativeChannel {
   };
   const localApp = (): ServerResponse | undefined => {
     let latest: ServerResponse | undefined;
-    for (const [client, isSameHost] of clients) if (isSameHost) latest = client;
+    for (const [client, isLocal] of clients) if (isLocal) latest = client;
     return latest;
   };
   const client: HotChannelClient = { send: broadcast };
@@ -130,14 +130,14 @@ export function createNativeChannel(outFile: () => string): NativeChannel {
       clients.clear();
     },
   };
-  const connect = (response: ServerResponse, isSameHost: boolean): void => {
+  const connect = (response: ServerResponse, isLocal: boolean): void => {
     response.writeHead(200, {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",
       Connection: "keep-alive",
     });
     response.write(`data: ${JSON.stringify({ type: "connected" })}\n\n`);
-    clients.set(response, isSameHost);
+    clients.set(response, isLocal);
     response.on("close", () => clients.delete(response));
     emit("connection", undefined);
   };
@@ -477,7 +477,7 @@ export function serveNative({
   server.middlewares.use(endpointPath, (request, response, next) => {
     const route = request.url?.split("?", 1)[0] ?? "";
     if (route === "/events" && request.method === "GET") {
-      native.connect(response, isSameHost(request.socket.remoteAddress));
+      native.connect(response, isLocalClient(request));
       return;
     }
     if (request.method === "POST" && devtoolsRoutes.has(route)) {
