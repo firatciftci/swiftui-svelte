@@ -10,17 +10,17 @@
       <sn-screen title="__DISPLAY_NAME__">
         <sn-list>
           <sn-section>
-            <txt font="title2" weight="semibold"
-              >Welcome to __DISPLAY_NAME__</txt
+            <p font="title2" weight="semibold"
+              >Welcome to __DISPLAY_NAME__</p
             >
-            <txt color="secondary"
+            <p color="secondary"
               >Edit src/App.svelte and save, and the app reloads with your
-              change.</txt
+              change.</p
             >
           </sn-section>
           <sn-section>
             <button onclick={() => count++}>Tap me</button>
-            <txt>{taps(count)}</txt>
+            <p>{taps(count)}</p>
           </sn-section>
         </sn-list>
       </sn-screen>
@@ -31,7 +31,7 @@
       <sn-screen title="Settings">
         <sn-list>
           <sn-section>
-            <txt color="secondary">Add your settings here.</txt>
+            <p color="secondary">Add your settings here.</p>
           </sn-section>
         </sn-list>
       </sn-screen>

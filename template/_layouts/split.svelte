@@ -21,7 +21,7 @@
       <sn-list>
         <sn-section>
           <button onclick={() => count++}>Tap me</button>
-          <txt>{taps(count)}</txt>
+          <p>{taps(count)}</p>
         </sn-section>
       </sn-list>
     </sn-screen>
@@ -29,9 +29,9 @@
     <sn-screen title="Welcome">
       <sn-list>
         <sn-section>
-          <txt font="title2" weight="semibold">Welcome to __DISPLAY_NAME__</txt>
-          <txt color="secondary"
-            >Edit src/App.svelte and save, and the app reloads with your change.</txt
+          <p font="title2" weight="semibold">Welcome to __DISPLAY_NAME__</p>
+          <p color="secondary"
+            >Edit src/App.svelte and save, and the app reloads with your change.</p
           >
         </sn-section>
       </sn-list>
