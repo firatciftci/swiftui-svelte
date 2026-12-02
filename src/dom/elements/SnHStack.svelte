@@ -1,0 +1,42 @@
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import type { NativeElements } from "../../elements.ts";
+
+  const {
+    spacing,
+    alignment = "center",
+    class: className,
+    style,
+    children,
+  }: NativeElements["hstack"] & { children?: Snippet } = $props();
+</script>
+
+<div
+  class={["sn-hstack", className]}
+  style:gap={spacing == null ? undefined : `${String(spacing)}px`}
+  data-alignment={alignment}
+  {style}
+>
+  {@render children?.()}
+</div>
+
+<style>
+  .sn-hstack {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .sn-hstack[data-alignment="top"] {
+    align-items: flex-start;
+  }
+
+  .sn-hstack[data-alignment="bottom"] {
+    align-items: flex-end;
+  }
+
+  .sn-hstack[data-alignment="firstTextBaseline"],
+  .sn-hstack[data-alignment="lastTextBaseline"] {
+    align-items: baseline;
+  }
+</style>

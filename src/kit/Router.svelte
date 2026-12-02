@@ -3,8 +3,10 @@
   import { root } from "virtual:sveltenative/routes";
   import type { AnimationOptions } from "../elements.ts";
   import type { Entry } from "./client.svelte.ts";
-  import { router, start } from "./client.svelte.ts";
+  import { router } from "./client.svelte.ts";
   import EntryView from "./EntryView.svelte";
+  import RouteStack from "./RouteStack.svelte";
+  import { start } from "./start.svelte.ts";
 
   const {
     hosts = [],
@@ -84,23 +86,25 @@
 {/snippet}
 
 {#snippet pushed(stack: Array<Entry>, tab: number)}
-  <sn-stack onpop={(depth) => router.pop(depth, tab)}>
-    {#each stack as entry (entry.key)}
-      <sn-screen
-        title={entry.screen.title}
-        subtitle={entry.screen.subtitle}
-        backbuttonhidden={entry.screen.backButtonHidden}
-      >
-        <EntryView {entry} />
-        {#if entry === stack.at(-1) && tab === router.tab}
-          {#if modal == null}
-            {@render spinner()}
+  <RouteStack {stack} {tab}>
+    <sn-stack onpop={(depth) => router.pop(depth, tab)}>
+      {#each stack as entry (entry.key)}
+        <sn-screen
+          title={entry.screen.title}
+          subtitle={entry.screen.subtitle}
+          backbuttonhidden={entry.screen.backButtonHidden}
+        >
+          <EntryView {entry} />
+          {#if entry === stack.at(-1) && tab === router.tab}
+            {#if modal == null}
+              {@render spinner()}
+            {/if}
+            {@render presentations()}
           {/if}
-          {@render presentations()}
-        {/if}
-      </sn-screen>
-    {/each}
-  </sn-stack>
+        </sn-screen>
+      {/each}
+    </sn-stack>
+  </RouteStack>
 {/snippet}
 
 {#snippet faded(stack: Array<Entry>, tab: number)}

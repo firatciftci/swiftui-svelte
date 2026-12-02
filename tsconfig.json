@@ -26,6 +26,7 @@
       "@sveltenative/swiftui/sonner": ["./src/sonner/index.ts"],
       "@sveltenative/swiftui/mode-watcher": ["./src/mode-watcher/index.ts"],
       "@sveltenative/swiftui/tailwind": ["./src/tailwind/vite.ts"],
+      "@sveltenative/swiftui/web": ["./src/dom/vite.ts"],
       "@sveltenative/swiftui/*": ["./src/*.ts"]
     }
   },
@@ -40,5 +41,14 @@
     "*.ts",
     "*.js"
   ],
-  "exclude": ["test/async", "test/markup", "test/web/wpt", "packages/sv/dist"]
+  "exclude": [
+    "test/async",
+    "test/markup",
+    "test/web/wpt",
+    "test/dom/.svelte-kit",
+    "test/dom/routes.d.ts",
+    "packages/sv/dist",
+    "src/dom/elements",
+    "src/dom/host/**/*.svelte"
+  ]
 }
