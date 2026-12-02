@@ -191,17 +191,19 @@ struct ImageElement: View {
             RemoteImage(node: node)
         } else if let url = attributes["src"]?.string.flatMap({ BundleImages.url($0) }) {
             FileImage(url: url, attributes: attributes)
+        } else if attributes["src"] != nil {
+            RemoteImage(node: node)
         } else {
             Self.styled(Image(systemName: "photo"), attributes)
         }
     }
 
-    static func styled(_ image: Image, _ attributes: [String: JSONValue]) -> some View {
+    static func styled(_ image: Image, _ attributes: [String: JSONValue], fit: String? = nil) -> some View {
         let rendered = image.renderingMode(renderingMode(attributes["renderingmode"]?.string))
         return described(
             sized(
                 interpolation(attributes["interpolation"]?.string).map { rendered.interpolation($0) } ?? rendered,
-                fit: attributes["fit"]?.string),
+                fit: fit ?? attributes["fit"]?.string),
             attributes
         )
     }
@@ -256,13 +258,19 @@ struct FileImage: View {
     @Environment(\.displayScale) private var displayScale
     @State private var decoded: (request: ImageRequest, image: CGImage)?
 
+    private var isFramed: Bool { attributes["width"] != nil && attributes["height"] != nil }
+
     var body: some View {
         let pixels = ImagePipeline.pixels(attributes["downsample"], scale: displayScale)
         let request = ImageRequest(url: url, cache: .memory, pixels: pixels)
         let scale = pixels == nil ? BundleImages.scale(of: url) : displayScale
         Group {
             if let image = decoded?.request == request ? decoded?.image : ImagePipeline.cached(request) {
-                ImageElement.styled(ImageElement.image(image, scale: scale, attributes), attributes)
+                ImageElement.styled(
+                    ImageElement.image(image, scale: scale, attributes), attributes,
+                    fit: attributes["fit"]?.string ?? (isFramed ? "fit" : nil)
+                )
+                .gated(isFramed) { $0.clipped() }
             } else {
                 placeholder(scale: scale, pixels: pixels)
             }
@@ -331,7 +339,9 @@ struct RemoteImage: View {
                 .task(id: request) { await load(request, animation: MotionCurve(attributes["animation"]).map(\.animation)) }
             }
         } else {
-            failure(Self.invalidSource, for: AnyHashable(attributes["src"])).id(attributes["src"])
+            Color.clear
+                .onAppear { report(AnyHashable(attributes["src"]), "error", .string(Self.invalidSource)) }
+                .id(attributes["src"])
         }
     }
 
