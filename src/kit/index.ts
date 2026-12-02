@@ -7,7 +7,6 @@ export {
   redirect,
 } from "./errors.ts";
 export { history } from "./history.ts";
-export { default as Link } from "./Link.svelte";
 export type { MatcherParam, ParamMatcher } from "./match.ts";
 export { popToRoot } from "./navigation.ts";
 export { default as Router } from "./Router.svelte";

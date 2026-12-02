@@ -21,6 +21,7 @@ import {
 } from "./dev.ts";
 import { bindings, sharedBindings } from "./known.ts";
 import { textContainers } from "./markup.ts";
+import { links } from "./native.ts";
 import { opcodes, protocol, version } from "./protocol.ts";
 import { hasNativeStyle } from "./tailwind/native-style.ts";
 import {
@@ -1179,7 +1180,8 @@ const renderer = createRenderer<{
       checkAttribute(element.name, name, locationOf(element));
       checkValue(element.name, name, value, locationOf(element));
     }
-    if (name === "container") index(element);
+    if (name === "container" || (name === "href" && element.name === "a"))
+      index(element);
     setOwnAttribute(element, name, value);
     changeAttribute(element, name);
     if (name === "disabled" && element.classes?.reactive === true)
@@ -1344,6 +1346,49 @@ function didDispatchWithoutElement(
   return true;
 }
 
+type LinkRouter = {
+  resolve: (href: string) => URL | null;
+  follow: (target: URL, isReplacing: boolean) => void;
+};
+
+const linkRouting: { router: LinkRouter | null } = { router: null };
+const replacingValues = new Set<unknown>(["", true, "true"]);
+
+export function routeLinks(router: LinkRouter): void {
+  linkRouting.router = router;
+}
+
+async function openLink(href: string): Promise<void> {
+  const opened = links.open(href);
+  try {
+    await opened;
+  } catch (error) {
+    reportRejection(opened, error);
+  }
+}
+
+function followLink(element: ElementNode | undefined, type: string): void {
+  if (type !== "click" || element?.name !== "a") return;
+  const href = effective(element, "href");
+  if (typeof href !== "string" || href === "") return;
+  const { router } = linkRouting;
+  const target = router?.resolve(href);
+  if (router != null && target != null) {
+    router.follow(
+      target,
+      replacingValues.has(effective(element, "data-sveltekit-replacestate")),
+    );
+    return;
+  }
+  if (URL.canParse(href)) {
+    void openLink(href);
+  } else if (isDevelopment) {
+    console.warn(
+      `<a href="${href}"> is not a route in this app, so tapping it does nothing. Add the route, or use a full URL such as https://example.com to open a web page.`,
+    );
+  }
+}
+
 globalThis.__svelteDispatch = (id, type, payload, request) => {
   if (didDispatchWithoutElement(id, type, payload)) return;
   const found = elements.get(id)?.deref();
@@ -1359,12 +1404,14 @@ globalThis.__svelteDispatch = (id, type, payload, request) => {
     if (request != null) {
       __nativeInvoke(id, "settled", JSON.stringify({ request }));
     }
+    followLink(element, type);
     return;
   }
   const argument =
     type === "task" || type === "refresh" ? startTask(request) : payload;
   const results = run(handlers, argument, request);
   if (request != null) awaitHandlers(element, request, results);
+  followLink(element, type);
   const name =
     controlledAttributes.get(element.name)?.[type] ??
     sharedControlledAttributes[type] ??

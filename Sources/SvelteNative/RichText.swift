@@ -107,7 +107,6 @@ struct Span {
         if let monospaced = attributes["monospaceddigit"] { isMonospacedDigit = monospaced.isTrue }
         if let baseline = attributes["baselineoffset"]?.number { baselineOffset = baseline }
         if let strikethrough = attributes["strikethrough"] { isStruckThrough = strikethrough.isTrue }
-        if let href = attributes["href"]?.string { link = URL(string: href) }
     }
 
     private static func pattern(_ name: String) -> Text.LineStyle.Pattern? {
@@ -155,9 +154,23 @@ struct Span {
     }
 }
 
+enum Links {
+    private static let scheme = "sveltenative-node"
+
+    static func url(for id: Int) -> URL? {
+        URL(string: "\(scheme):\(id)")
+    }
+
+    static func node(in url: URL) -> Int? {
+        guard url.scheme == scheme else { return nil }
+        return Int(url.absoluteString.dropFirst(scheme.count + 1))
+    }
+}
+
 struct TextView: View {
     let node: Node
     @Environment(\.textBase) private var base
+    @Environment(SvelteRuntime.self) private var runtime: SvelteRuntime?
 
     var body: some View {
         let attributes = node.attributes
@@ -168,6 +181,13 @@ struct TextView: View {
             .ifLet(Markup.heading(node.name)) { $0.accessibilityAddTraits(.isHeader).accessibilityHeading($1) }
             .gated(!spans.isEmpty) { $0.modifier(SpanEvents(spans: spans, reveal: reveal)) }
             .ifLet(spans.isEmpty ? reveal : nil) { $0.textRenderer(TextDrawing(reveal: $1)) }
+            .environment(
+                \.openURL,
+                OpenURLAction { url in
+                    guard let id = Links.node(in: url), let runtime else { return .systemAction }
+                    runtime.dispatch(id, "click")
+                    return .handled
+                })
     }
 }
 
@@ -261,7 +281,7 @@ struct BalancedLayout: Layout {
 extension Styles {
     private static let spanAttributes = [
         "tracking", "italic", "underline", "underlinestyle", "underlinecolor", "monospaceddigit", "baselineoffset",
-        "strikethrough", "href",
+        "strikethrough",
     ]
 
     @MainActor static func text(_ node: Node, base: TextBase = TextBase(), words: Bool = false) -> Text {
@@ -365,6 +385,7 @@ extension Styles {
                 let attributes = Markup.attributes(of: child)
                 let nested = attributes["whitespace"].map { Whitespace($0.string) } ?? whitespace
                 var inner = span.merged(attributes)
+                if child.name == "a" { inner.link = Links.url(for: child.id) }
                 if child.listens(to: "tap") { inner.tapTarget = child.id }
                 if child.listens(to: "hover") { inner.hoverTarget = child.id }
                 result.append(runs(child.children, inner, whitespace: nested, isAfterSpace: &isAfterSpace))

@@ -19,7 +19,7 @@ Since the app draws SwiftUI views, there's no `<div>`, so you use these elements
 | `<div>` for layout                  | `<vstack>`, `<hstack>`, or `<zstack>`                                                   |
 | `<p>`, `<h1>`, `<span>`, `<strong>` | The same tags, which draw text                                                          |
 | `<button onclick>`                  | `<button onclick>`                                                                      |
-| `<a href="/todos/2">`               | `<Link href="/todos/2">` from `@sveltenative/swiftui/kit`                               |
+| `<a href="/todos/2">`               | `<a href="/todos/2">`                                                                   |
 | `<input>`                           | `<input>`, and `type` picks a text field, toggle, slider, date picker, or other control |
 | `<textarea>`                        | `<textarea>`                                                                            |
 | `<select>` and `<option>`           | `<select>` and `<option>`, with `<optgroup>` for groups                                 |

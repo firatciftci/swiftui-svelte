@@ -2,13 +2,7 @@ import { flushSync } from "svelte";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { back, goto, preloadData } from "@sveltenative/swiftui/kit/navigation";
 import type { MirrorNode } from "./bridge.ts";
-import {
-  byTestId,
-  dispatch,
-  findAll,
-  mountComponent,
-  reset,
-} from "./bridge.ts";
+import { dispatch, findAll, mountComponent, reset } from "./bridge.ts";
 import RouterLinks from "./components/RouterLinks.svelte";
 
 const opened: Array<unknown> = [];
@@ -23,7 +17,7 @@ function titles(): Array<unknown> {
 }
 
 function link(label: string): MirrorNode {
-  const found = findAll("button").find((node) =>
+  const found = findAll("a").find((node) =>
     node.children.some((child) => child.text === label),
   );
   if (found == null) throw new Error(`no link ${label}`);
@@ -52,12 +46,6 @@ afterEach(async () => {
   }
 });
 
-it("marks a link as a link for VoiceOver", () => {
-  const node = link("Item two");
-  expect(node.attributes.get("a11ytraits")).toBe("link");
-  expect(node.attributes.get("a11yremovetraits")).toBe("button");
-});
-
 it("pushes app routes, including web links to the router's hosts", async () => {
   dispatch(link("Item two"), "click");
   await tick();
@@ -80,20 +68,18 @@ it("refuses to goto a URL the router doesn't handle", async () => {
   await expect(goto("https://svelte.dev/docs")).rejects.toThrow(/links\.open/);
 });
 
-it("runs a preloaded load once, when the link appears", async () => {
+it("replaces the top screen for a link with data-sveltekit-replacestate", async () => {
   dispatch(link("Item two"), "click");
-  await tick();
-  const runs = Number(byTestId("item")?.children[0]?.text.split(" ").at(-2));
-  back();
-  await tick();
-  dispatch(link("Item one"), "appear");
   await tick();
   dispatch(link("Item one"), "click");
   await tick();
   expect(titles()).toEqual(["Home", "Item 1"]);
-  expect(byTestId("item")?.children[0]?.text).toBe(
-    `Item 1 loaded ${runs + 1} times`,
-  );
+});
+
+it("resolves a relative href inside text against the current screen", async () => {
+  dispatch(link("the third item"), "click");
+  await tick();
+  expect(titles()).toEqual(["Home", "Item 3"]);
 });
 
 it("returns what preloadData loaded", async () => {

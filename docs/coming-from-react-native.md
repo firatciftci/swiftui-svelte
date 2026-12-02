@@ -47,7 +47,7 @@ Routes are files, as in Expo Router, and they use SvelteKit's names; see [Routin
 | `router.push("/todos/2")`                                                             | `goto("/todos/2")` from `$app/navigation`                                                            |
 | `router.back()`                                                                       | `back()` from `$app/navigation`                                                                      |
 | `useLocalSearchParams()`                                                              | `page.params` from `$app/state`                                                                      |
-| `<Link href>`                                                                         | `<Link href>` from `@sveltenative/swiftui/kit`                                                       |
+| `<Link href>`                                                                         | `<a href>`                                                                                           |
 | `expo-haptics`, `expo-clipboard`, `expo-secure-store`, `expo-sharing`, `expo-linking` | The built-in `haptics`, `clipboard`, `secureStorage`, `share`, and `links` modules                   |
 | AsyncStorage                                                                          | `localStorage`                                                                                       |
 | The Expo Modules API                                                                  | A [native module](native-modules.md) written in Swift                                                |
