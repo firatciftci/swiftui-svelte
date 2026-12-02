@@ -77,7 +77,7 @@ struct ModifierSet: OptionSet, Hashable {
             ],
             .accessibilityFocused: ["a11yfocused"],
             .lifecycle: ["taskid"],
-            .gestures: ["dragdistance", "gesture", "tapcount", "longpressduration"],
+            .gestures: ["dragdistance", "gesture", "tapcount", "longpressduration", "signals"],
             .pointer: ["hovereffect"],
             .attachments: ["toolbarrole", "popovertip"],
             .keyboard: ["focus", "focusable", "focused", "focusid", "keys", "submitscope"],
@@ -147,7 +147,6 @@ struct ModifierSet: OptionSet, Hashable {
         switch name {
         case "width", "height": value == .string("infinity") ? .bounded : []
         case "margin": Margin(value).isCentered ? .centered : []
-        case "signals": SignalSource.all(in: value).contains { $0.kind == .drag } ? .gestures : []
         default: byValue[name] ?? []
         }
     }

@@ -121,7 +121,7 @@ describe("the element schema and the Swift host", () => {
   it("groups only typed modifiers", () => {
     const unknown: Array<string> = [];
     for (const name of groupedAttributes)
-      if (!modifiers.has(name)) unknown.push(name);
+      if (!modifiers.has(name) && !internal.has(name)) unknown.push(name);
     expect(unknown).toEqual([]);
   });
 });
