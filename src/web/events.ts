@@ -1,3 +1,4 @@
+import { reversed } from "./builtins.ts";
 import { platformObject } from "./platform.ts";
 
 const legacyCodes: Record<string, number> = {
@@ -283,7 +284,7 @@ export class EventTargetShim {
     event.target = this;
     paths.set(event, path);
     const ancestors = path.slice(1);
-    for (const node of ancestors.toReversed()) {
+    for (const node of reversed(ancestors)) {
       if (event.cancelBubble) break;
       invoke(node, event, EventShim.CAPTURING_PHASE);
     }

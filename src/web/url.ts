@@ -1,4 +1,5 @@
 import { createObjectURL, revokeObjectURL } from "./blob.ts";
+import { sorted, toWellFormed } from "./builtins.ts";
 import { encodeUTF8, TextDecoderShim } from "./encoding.ts";
 import { isIterable } from "./iterable.ts";
 import { platformObject } from "./platform.ts";
@@ -969,7 +970,7 @@ function serializeForm(list: Array<[string, string]>): string {
 }
 
 function toUSVString(value: unknown): string {
-  return String(value).toWellFormed();
+  return toWellFormed(String(value));
 }
 
 export class URLShim {
@@ -1305,7 +1306,7 @@ export class URLSearchParamsShim {
   sort(): void {
     lists.set(
       this,
-      list(this).toSorted(([left], [right]) => compareCodeUnits(left, right)),
+      sorted(list(this), ([left], [right]) => compareCodeUnits(left, right)),
     );
     update(this);
   }

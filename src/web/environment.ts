@@ -1,3 +1,4 @@
+import { hasOwn } from "./builtins.ts";
 import { DOMExceptionShim, EventShim, EventTargetShim } from "./events.ts";
 import { platformObject } from "./platform.ts";
 
@@ -226,7 +227,7 @@ const measures = {
 type Measured = keyof typeof measures;
 
 function isMeasured(name: string): name is Measured {
-  return Object.hasOwn(measures, name);
+  return hasOwn(measures, name);
 }
 
 const resolutionUnits: Record<string, number> = {
