@@ -65,6 +65,9 @@ public struct SvelteView: View {
             runtime: runtime, component: component, props: props, actions: actions, urlHandling: urlHandling,
             colorSchemeScope: colorSchemeScope, sizing: sizing
         )
+        #if DEBUG
+            .modifier(DevtoolsOverrides(state: runtime.devtools))
+        #endif
         .id(ObjectIdentifier(runtime))
     }
 
@@ -337,7 +340,7 @@ private struct MountedView: View {
         snapshot.viewportWidth = viewportSize.width
         snapshot.viewportHeight = viewportSize.height
         snapshot.pixelRatio = displayScale
-        snapshot.fontScale = EnvironmentSnapshot.currentFontScale
+        snapshot.fontScale = EnvironmentSnapshot.fontScale(of: dynamicTypeSize)
         snapshot.custom = custom
         snapshot.accessibility = AccessibilitySettings(
             voiceOver: voiceOver,

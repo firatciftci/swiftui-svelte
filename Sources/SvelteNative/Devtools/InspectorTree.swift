@@ -24,7 +24,14 @@
 
     enum InspectorTree {
         static func children(of node: Node) -> Array<Node> {
-            node.renderedChildren + node.presented
+            let own = node.children.filter { child in
+                switch child.kind {
+                case .element: !Presenting.names.contains(child.name) && !offstage.contains(child.name) && !child.isRemoved
+                case .text: !child.isBlank
+                case .fragment: false
+                }
+            }
+            return own + node.presented
         }
 
         static func flatten(_ nodes: Array<Node>) -> Array<Node> {
@@ -54,6 +61,39 @@
             return .object(fields)
         }
 
+        static func compact(of node: Node, depth: Int?, offstage hidden: Set<Int> = []) -> Array<JSONValue> {
+            let attributes = node.attributes
+            guard !node.isRemoved, attributes["hidden"]?.isTrue != true else { return [] }
+            if node.kind == .text {
+                let words = text(of: node)
+                return words.isEmpty ? [] : [["id": JSONValue(node.id), "text": .string(words)]]
+            }
+            if hidden.contains(node.id) {
+                return [["id": JSONValue(node.id), "name": .string(node.name), "label": .string(label(of: node)), "selected": false]]
+            }
+            let below = depth.map { $0 - 1 }
+            let descends = below.map { $0 > 0 } ?? true
+            let skipped = hidden.union(unselectedTabs(of: node))
+            let inner = descends ? children(of: node).flatMap { compact(of: $0, depth: below, offstage: skipped) } : []
+            guard node.kind == .element, isNotable(node) else { return inner }
+            var summary = fields(of: node)
+            summary["kind"] = nil
+            if isInteractive(node) { summary["interactive"] = true }
+            if attributes["disabled"]?.isTrue == true { summary["disabled"] = true }
+            if node.name == "toggle" { summary["checked"] = .bool(attributes["checked"].map { $0 != .bool(false) } ?? false) }
+            if let value = attributes["value"], value != .null { summary["value"] = value }
+            if !inner.isEmpty { summary["children"] = .array(inner) }
+            return [.object(summary)]
+        }
+
+        private static func unselectedTabs(of node: Node) -> Set<Int> {
+            guard node.name == "tabview" else { return [] }
+            let tabs = Tabs.tabs(in: node.renderedChildren)
+            let selection = node.attributes["selection"]
+            let selected = tabs.first { Tabs.value(of: $0, in: tabs) == selection } ?? tabs.first
+            return Set(tabs.filter { $0 !== selected }.map(\.id))
+        }
+
         static func rectangle(_ rect: CGRect) -> JSONValue {
             ["x": JSONValue(rect.minX), "y": JSONValue(rect.minY), "width": JSONValue(rect.width), "height": JSONValue(rect.height)]
         }
@@ -68,6 +108,25 @@
             if let frame = node.frame { fields["frame"] = rectangle(frame) }
             if let source = attributes["data-loc"]?.string.flatMap({ InspectorSource($0) }) { fields["source"] = source.json }
             return fields
+        }
+
+        private static let controls: Set<String> = [
+            "btn", "linkview", "navlink", "toggle", "picker", "slider", "stepper", "datepicker", "multidatepicker", "colorpicker",
+            "menuview", "sharelink", "editbutton",
+        ]
+
+        private static let offstage: Set<String> = ["contextmenu", "swipeactions", "dragpreview", "a11yrepresentation"]
+
+        private static let gestures = ["click", "tap", "longpress", "drag", "change", "input", "submit"]
+
+        private static func isInteractive(_ node: Node) -> Bool {
+            controls.contains(node.name) || Keys.inputs.contains(node.name) || gestures.contains(where: node.listens(to:))
+        }
+
+        private static func isNotable(_ node: Node) -> Bool {
+            let attributes = node.attributes
+            return isInteractive(node) || attributes["testid"] != nil || attributes["a11ylabel"] != nil
+                || Presenting.names.contains(node.name) || ["img", "imageview", "sfsymbol"].contains(node.name)
         }
 
         private static func kind(of node: Node) -> String {

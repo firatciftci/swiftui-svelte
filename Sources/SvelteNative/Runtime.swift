@@ -71,6 +71,9 @@ public final class SvelteRuntime {
     @ObservationIgnored private let isDevServer: Bool
     @ObservationIgnored public var onError: (@MainActor (ScriptError) -> Void)?
     @ObservationIgnored static private(set) var created = 0
+    #if DEBUG
+        @ObservationIgnored let devtools = DevtoolsState()
+    #endif
 
     public init(
         source: SvelteSource,
@@ -285,7 +288,7 @@ public final class SvelteRuntime {
     func invoke(_ id: Int, _ method: String, _ json: String) {
         #if DEBUG
             if method == "inspect" {
-                answer(id, json)
+                inspect(id, json)
                 return
             }
         #endif
@@ -395,12 +398,6 @@ public final class SvelteRuntime {
         }
         call("__svelteReply", [JSONValue(request), rect], waits: false)
     }
-
-    #if DEBUG
-        private func answer(_ request: Int, _ json: String) {
-            call("__svelteInspectReply", [JSONValue(request), .string(Inspector.reply(to: json, in: self))], waits: false)
-        }
-    #endif
 
     private func stopEngine() {
         engine.sync { $0.stop() }
