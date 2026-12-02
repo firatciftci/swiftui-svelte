@@ -188,7 +188,7 @@ public class SvelteApp(
                 stop(current, "No root arrived within two seconds of loading the bundle.\n\n$description")
             }
         }, MOUNT_TIMEOUT_MS)
-        val mountError = NativeRuntime.mount(handle, arguments(JsonPrimitive(MOUNT), JsonPrimitive(DEFAULT_COMPONENT), Json.parseToJsonElement(EMPTY_PROPS)))
+        val mountError = NativeRuntime.mount(handle, arguments(JsonPrimitive(MOUNT), JsonPrimitive(DEFAULT_COMPONENT), JsonPrimitive(EMPTY_PROPS)))
         if (mountError != null) {
             stop(current, "The app failed to mount.\n\n${String(mountError, Charsets.UTF_8)}\n\n$description")
             return

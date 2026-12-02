@@ -253,12 +253,12 @@ class Engine {
   }
 
   std::optional<std::string> mount(const std::string& argumentsJson) {
-    return fatal([&] { invoke("__svelteMount", argumentsJson); });
+    return fatal([&] { invoke("__svelteMount", argumentsJson, true); });
   }
 
   std::optional<std::string> call(const std::string& name,
                                   const std::string& argumentsJson) {
-    return reported([&] { invoke(name, argumentsJson); });
+    return reported([&] { invoke(name, argumentsJson, false); });
   }
 
   std::optional<std::string> fireTimer(int id) {
@@ -359,8 +359,15 @@ class Engine {
     return describe(error);
   }
 
-  void invoke(const std::string& name, const std::string& argumentsJson) {
+  void invoke(const std::string& name, const std::string& argumentsJson,
+              bool isRequired) {
     Runtime& r = rt();
+    Value target = r.global().getProperty(r, name.c_str());
+    if (!target.isObject() || !target.getObject(r).isFunction(r)) {
+      if (isRequired)
+        throw JSError(r, "The bundle didn't define " + name + ".");
+      return;
+    }
     Value parsed = r.global()
                        .getPropertyAsObject(r, "JSON")
                        .getPropertyAsFunction(r, "parse")
@@ -371,9 +378,6 @@ class Engine {
     arguments.reserve(count);
     for (size_t index = 0; index < count; index++)
       arguments.push_back(list.getValueAtIndex(r, index));
-    Value target = r.global().getProperty(r, name.c_str());
-    if (!target.isObject() || !target.getObject(r).isFunction(r))
-      throw JSError(r, "The bundle didn't define " + name + ".");
     target.getObject(r).getFunction(r).callWithThis(
         r, r.global(), static_cast<const Value*>(arguments.data()), count);
   }

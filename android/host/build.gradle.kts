@@ -8,6 +8,7 @@ plugins {
 val packageJson = groovy.json.JsonSlurper().parse(rootDir.resolve("../package.json")) as Map<String, Any>
 val packageVersion = packageJson.getValue("version") as String
 val hermesVersion = (packageJson.getValue("devDependencies") as Map<String, String>).getValue("hermes-compiler")
+val sharedLibraries = setOf("**/libc++_shared.so", "**/libfbjni.so", "**/libhermesvm.so")
 
 android {
     namespace = "dev.sveltenative.host"
@@ -53,12 +54,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    packaging {
-        jniLibs {
-            excludes += setOf("**/libc++_shared.so", "**/libfbjni.so", "**/libhermesvm.so")
-        }
-    }
-
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
@@ -66,6 +61,13 @@ android {
 
 kotlin {
     jvmToolchain(21)
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.packaging.jniLibs.excludes.addAll(sharedLibraries)
+        variant.androidTest?.packaging?.jniLibs?.pickFirsts?.addAll(sharedLibraries)
+    }
 }
 
 dependencies {
