@@ -32,6 +32,7 @@ import {
   routesWatchPaths,
   syncRoutes,
 } from "./routes.ts";
+import { compileBytecode } from "./hermes.ts";
 import { fixSvelte } from "./svelte-fixes.ts";
 import { styles } from "./tailwind/styles.ts";
 import { keepRootWatched, watchOutside } from "./tailwind/watch.ts";
@@ -62,10 +63,12 @@ export function svelteNative({
   entry = "src/main.ts",
   outFile,
   swift,
+  hermes,
 }: {
   entry?: string;
   outFile: string;
   swift?: string | Array<string>;
+  hermes?: string;
 }): Array<Plugin> {
   if (!outFile.endsWith(".js")) {
     throw new Error(
@@ -196,6 +199,10 @@ export function svelteNative({
           });
         return fixSvelte(code, id);
       },
+    },
+    writeBundle() {
+      if (hermes == null || isDevelopment) return;
+      compileBytecode(root, path.resolve(root, outFile), path.resolve(root, hermes));
     },
     generateBundle(_options, bundle) {
       if (!isSourceless) return;
