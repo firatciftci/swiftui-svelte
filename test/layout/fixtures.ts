@@ -11,6 +11,7 @@ export type LayoutFixture = {
   width: number;
   height?: number;
   isRightToLeft?: boolean;
+  isLowered?: boolean;
   root: LayoutNode;
 };
 
@@ -38,13 +39,21 @@ export const fixtures: Array<LayoutFixture> = [
     name: "block margins and auto margins",
     category: "margins",
     width: 300,
-    root: box("p-1", [box("h-5 mt-3 mb-2 ml-4"), box("h-5 w-20 mx-auto"), box("h-5 w-20 ml-auto")]),
+    root: box("p-1", [
+      box("h-5 mt-3 mb-2 ml-4"),
+      box("h-5 w-20 mx-auto"),
+      box("h-5 w-20 ml-auto"),
+    ]),
   },
   {
     name: "flex row with a growing child",
     category: "flex",
     width: 300,
-    root: box("flex gap-2 p-2", [box("h-10 w-12"), box("h-10 flex-1"), box("h-10 w-8")]),
+    root: box("flex gap-2 p-2", [
+      box("h-10 w-12"),
+      box("h-10 flex-1"),
+      box("h-10 w-8"),
+    ]),
   },
   {
     name: "flex row shares space by grow factors",
@@ -56,7 +65,10 @@ export const fixtures: Array<LayoutFixture> = [
     name: "flex factors below one leave space",
     category: "flex",
     width: 300,
-    root: box("flex", [box("h-5 basis-0 grow-[0.25]"), box("h-5 basis-0 grow-[0.25]")]),
+    root: box("flex", [
+      box("h-5 basis-0 grow-[0.25]"),
+      box("h-5 basis-0 grow-[0.25]"),
+    ]),
   },
   {
     name: "flex shrink with wrapping text",
@@ -74,120 +86,251 @@ export const fixtures: Array<LayoutFixture> = [
     name: "content-sized nested containers",
     category: "content",
     width: 300,
-    root: box("flex items-start", [box("flex flex-col gap-1 p-1", [box("h-4 w-10"), box("h-4 w-16")]), box("w-fit p-2", [text("abc")])]),
+    root: box("flex items-start", [
+      box("flex flex-col gap-1 p-1", [box("h-4 w-10"), box("h-4 w-16")]),
+      box("w-fit p-2", [text("abc")]),
+    ]),
   },
   {
     name: "column with justify and align",
     category: "flex",
     width: 200,
     height: 200,
-    root: box("flex h-40 flex-col items-center justify-between", [box("h-5 w-10"), box("h-5 w-20"), box("h-5 self-stretch")]),
+    root: box("flex h-40 flex-col items-center justify-between", [
+      box("h-5 w-10"),
+      box("h-5 w-20"),
+      box("h-5 self-stretch"),
+    ]),
   },
   {
     name: "row with space-evenly and centered items",
     category: "flex",
     width: 300,
-    root: box("flex h-20 items-center justify-evenly", [box("h-5 w-10"), box("h-10 w-10"), box("h-15 w-10")]),
+    root: box("flex h-20 items-center justify-evenly", [
+      box("h-5 w-10"),
+      box("h-10 w-10"),
+      box("h-15 w-10"),
+    ]),
   },
   {
     name: "wrapping row with row gaps",
     category: "flex",
     width: 130,
-    root: box("flex flex-wrap gap-x-2 gap-y-3", [box("h-5 w-10"), box("h-5 w-10"), box("h-5 w-10"), box("h-5 w-10")]),
+    root: box("flex flex-wrap gap-x-2 gap-y-3", [
+      box("h-5 w-10"),
+      box("h-5 w-10"),
+      box("h-5 w-10"),
+      box("h-5 w-10"),
+    ]),
   },
   {
     name: "order and reversed rows",
     category: "flex",
     width: 300,
-    root: box("flex flex-row-reverse", [box("h-5 w-10 order-2"), box("h-5 w-12"), box("h-5 w-14 order-first")]),
+    root: box("flex flex-row-reverse", [
+      box("h-5 w-10 order-2"),
+      box("h-5 w-12"),
+      box("h-5 w-14 order-first"),
+    ]),
   },
   {
     name: "min and max sizes clamp stretching and growth",
     category: "sizes",
     width: 300,
-    root: box("flex h-20", [box("max-h-10 w-10"), box("min-w-30 grow basis-0"), box("max-w-15 grow basis-0")]),
+    root: box("flex h-20", [
+      box("max-h-10 w-10"),
+      box("min-w-30 grow basis-0"),
+      box("max-w-15 grow basis-0"),
+    ]),
   },
   {
     name: "percentage sizes and aspect ratio",
     category: "sizes",
     width: 300,
-    root: box("", [box("h-5 w-1/2"), box("aspect-video w-1/3"), box("aspect-square w-10")]),
+    root: box("", [
+      box("h-5 w-1/2"),
+      box("aspect-video w-1/3"),
+      box("aspect-square w-10"),
+    ]),
   },
   {
     name: "padding and borders take space",
     category: "box",
     width: 300,
-    root: box("flex border-4 p-3", [box("h-5 w-10 border-2 p-1"), box("h-5 w-10 m-2")]),
+    root: box("flex border-4 p-3", [
+      box("h-5 w-10 border-2 p-1"),
+      box("h-5 w-10 m-2"),
+    ]),
   },
   {
     name: "grid with fixed and fractional tracks",
     category: "grid",
     width: 300,
-    root: box("grid grid-cols-[60px_1fr_2fr] gap-2", [box("h-5"), box("h-5"), box("h-5"), box("h-8")]),
+    root: box("grid grid-cols-[60px_1fr_2fr] gap-2", [
+      box("h-5"),
+      box("h-5"),
+      box("h-5"),
+      box("h-8"),
+    ]),
   },
   {
     name: "grid col-span-full spans every track",
     category: "grid",
     width: 300,
-    root: box("grid grid-cols-3 gap-2", [box("h-5 col-span-full"), box("h-5"), box("h-5 col-span-2")]),
+    root: box("grid grid-cols-3 gap-2", [
+      box("h-5 col-span-full"),
+      box("h-5"),
+      box("h-5 col-span-2"),
+    ]),
   },
   {
     name: "grid auto-fill with fixed tracks",
     category: "grid",
     width: 330,
-    root: box("grid grid-cols-[repeat(auto-fill,100px)] gap-2", [box("h-5"), box("h-5"), box("h-5"), box("h-5")]),
+    root: box("grid grid-cols-[repeat(auto-fill,100px)] gap-2", [
+      box("h-5"),
+      box("h-5"),
+      box("h-5"),
+      box("h-5"),
+    ]),
   },
   {
     name: "grid min-content and max-content tracks",
     category: "grid",
     width: 300,
-    root: box("grid grid-cols-[min-content_max-content_1fr]", [text("aa bbbb"), text("aa bbbb"), box("h-5")]),
+    root: box("grid grid-cols-[min-content_max-content_1fr]", [
+      text("aa bbbb"),
+      text("aa bbbb"),
+      box("h-5"),
+    ]),
   },
   {
     name: "grid placement and alignment",
     category: "grid",
     width: 300,
-    root: box("grid h-30 grid-cols-2 grid-rows-2 place-items-center", [box("h-5 w-10 col-start-2"), box("h-5 w-10 row-start-2 justify-self-start"), box("h-5 w-10 self-end")]),
+    root: box("grid h-30 grid-cols-2 grid-rows-2 place-items-center", [
+      box("h-5 w-10 col-start-2"),
+      box("h-5 w-10 row-start-2 justify-self-start"),
+      box("h-5 w-10 self-end"),
+    ]),
   },
   {
     name: "grid auto rows and dense flow",
     category: "grid",
     width: 300,
-    root: box("grid grid-flow-row-dense auto-rows-[30px] grid-cols-3", [box("col-span-2"), box("col-span-2"), box("")]),
+    root: box("grid grid-flow-row-dense auto-rows-[30px] grid-cols-3", [
+      box("col-span-2"),
+      box("col-span-2"),
+      box(""),
+    ]),
   },
   {
     name: "baseline alignment",
     category: "baseline",
     width: 300,
-    root: box("flex items-baseline gap-2", [text("aa", "pt-4"), text("bb"), text("cc dd", "w-10 pt-2")]),
+    root: box("flex items-baseline gap-2", [
+      text("aa", "pt-4"),
+      text("bb"),
+      text("cc dd", "w-10 pt-2"),
+    ]),
   },
   {
     name: "absolute children inside a relative box",
     category: "absolute",
     width: 300,
-    root: box("relative h-30 p-2", [box("h-5"), box("absolute top-2 left-3 h-5 w-10"), box("absolute right-0 bottom-0 h-4 w-4"), box("absolute inset-x-4 top-10 h-2")]),
+    root: box("relative h-30 p-2", [
+      box("h-5"),
+      box("absolute top-2 left-3 h-5 w-10"),
+      box("absolute right-0 bottom-0 h-4 w-4"),
+      box("absolute inset-x-4 top-10 h-2"),
+    ]),
   },
   {
     name: "right-to-left row",
     category: "rtl",
     width: 300,
     isRightToLeft: true,
-    root: box("flex gap-2 ps-4", [box("h-5 w-10"), box("h-5 grow"), box("h-5 w-10 me-3")]),
+    root: box("flex gap-2 ps-4", [
+      box("h-5 w-10"),
+      box("h-5 grow"),
+      box("h-5 w-10 me-3"),
+    ]),
   },
   {
     name: "right-to-left grid and absolute box",
     category: "rtl",
     width: 300,
     isRightToLeft: true,
-    root: box("relative grid grid-cols-3 gap-2", [box("h-5 col-span-2"), box("h-5"), box("absolute start-2 top-8 h-4 w-4")]),
+    root: box("relative grid grid-cols-3 gap-2", [
+      box("h-5 col-span-2"),
+      box("h-5"),
+      box("absolute start-2 top-8 h-4 w-4"),
+    ]),
   },
   {
     name: "nested flex and grid",
     category: "nested",
     width: 300,
     root: box("flex flex-col gap-2 p-2", [
-      box("grid grid-cols-2 gap-1", [box("h-5"), box("flex justify-end", [box("h-5 w-5")])]),
+      box("grid grid-cols-2 gap-1", [
+        box("h-5"),
+        box("flex justify-end", [box("h-5 w-5")]),
+      ]),
       box("flex gap-1", [box("flex-1", [text(words)]), box("h-5 w-20")]),
+    ]),
+  },
+  {
+    name: "lowered column stretches its children",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("flex flex-col gap-2 p-3 bg-red-500", [
+      box("h-5"),
+      box("p-1", [text(words)]),
+      box("h-5 w-20"),
+    ]),
+  },
+  {
+    name: "lowered column centers sized children",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("flex flex-col items-center gap-3", [
+      box("h-5 w-10"),
+      box("h-5 w-1/2"),
+      box("h-5 w-20"),
+    ]),
+  },
+  {
+    name: "lowered column aligns to the end in right-to-left",
+    category: "lowered",
+    width: 300,
+    isRightToLeft: true,
+    isLowered: true,
+    root: box("flex flex-col items-end gap-1 border-2 px-2", [
+      box("h-4 w-10"),
+      box("h-4 w-16"),
+    ]),
+  },
+  {
+    name: "lowered row of fixed items",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("flex items-center gap-2 p-2", [
+      box("h-5 w-10 shrink-0"),
+      box("h-10 w-12 shrink-0"),
+      box("h-3 w-8 shrink-0"),
+    ]),
+  },
+  {
+    name: "lowered column nested in a column",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("flex flex-col gap-4", [
+      box("flex flex-col gap-1 p-2", [box("h-5"), box("h-5 w-10")]),
+      box("h-8"),
     ]),
   },
 ];

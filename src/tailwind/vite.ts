@@ -2,6 +2,7 @@ import type { FSWatcher, Plugin } from "vite";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { BuildResult } from "./build.ts";
+import type { LoweredMarkup } from "./lower.ts";
 import { watchOutside } from "./watch.ts";
 
 export type TailwindOptions = {
@@ -33,6 +34,7 @@ export function tailwind({
   let root = "";
   let watched: Array<string> = [];
   let watcher: FSWatcher | null = null;
+  let lowering: Promise<BuildResult> | null = null;
   const build = async (): Promise<BuildResult> => {
     const { buildClassTable } = await import("./build.ts");
     const result = await buildClassTable({
@@ -57,6 +59,17 @@ export function tailwind({
         );
     }
     return result;
+  };
+  const lower = async (
+    code: string,
+    id: string,
+  ): Promise<LoweredMarkup | null> => {
+    lowering ??= build();
+    const [{ lowerMarkup }, { table }] = await Promise.all([
+      import("./lower.ts"),
+      lowering,
+    ]);
+    return lowerMarkup(code, table, id);
   };
   return {
     name: "sveltenative:tailwind",
@@ -90,6 +103,7 @@ export function tailwind({
       return `import { registerClasses } from "@sveltenative/swiftui/renderer";\nregisterClasses(${JSON.stringify(table)});\nimport.meta.hot?.accept();\n`;
     },
     hotUpdate({ file, modules }) {
+      lowering = null;
       const { moduleGraph } = this.environment;
       const module = moduleGraph.getModuleById(RESOLVED_ID);
       if (
@@ -106,12 +120,11 @@ export function tailwind({
       }
       return [module, ...modules.filter((other) => other !== module)];
     },
-    transform(code, id) {
-      if (
-        id.includes("\0") ||
-        id.endsWith(".svelte") ||
-        !/\bimport\s*\{[^}]*\bmountApp\b[^}]*\}\s*from\b/.test(code)
-      )
+    async transform(code, id) {
+      if (id.includes("\0")) return null;
+      if (id.endsWith(".svelte"))
+        return code.includes("<div") ? lower(code, id) : null;
+      if (!/\bimport\s*\{[^}]*\bmountApp\b[^}]*\}\s*from\b/.test(code))
         return null;
       return { code: `import "${ID}";\n${code}`, map: null };
     },

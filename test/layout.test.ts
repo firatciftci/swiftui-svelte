@@ -1,0 +1,62 @@
+import { originalPositionFor, TraceMap } from "@jridgewell/trace-mapping";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { buildClassTable } from "../src/tailwind/build.ts";
+import { lowerMarkup } from "../src/tailwind/lower.ts";
+import { fixtures } from "./layout/fixtures.ts";
+import { OUTPUT, resolveFixtures } from "./layout/harness.ts";
+
+describe("layout differential fixtures", () => {
+  it("match the fixtures and the class table they were measured with", async () => {
+    const committed = JSON.parse(readFileSync(OUTPUT, "utf8")) as {
+      fixtures: Array<{ frames?: unknown }>;
+    };
+    const current = await resolveFixtures(fixtures);
+    expect(
+      committed.fixtures.map(({ frames: _frames, ...rest }) => rest),
+    ).toEqual(structuredClone(current));
+  });
+});
+
+describe("lowering", async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-lowering-"));
+  const markup = [
+    '<div class="flex flex-col gap-2 p-4 bg-red-500">\n  <div class="h-5"></div>\n  {#each items as item}<div class="h-5 w-10"></div>{/each}\n</div>',
+    '<div class="flex flex-col items-center gap-2"><div class="h-5"></div></div>',
+    '<div class="flex flex-col gap-2">text</div>',
+    '<div class="flex items-center gap-2"><div class="h-5 w-10"></div></div>',
+    '<div class="flex flex-col gap-2 md:flex-row"><div class="h-5"></div></div>',
+    '<div class={classes}><div class="h-5"></div></div>',
+    '<div class="flex flex-col gap-2"><Card /></div>',
+    '<div class="flex flex-col justify-between gap-2"><div class="h-5"></div></div>',
+  ];
+  writeFileSync(path.join(dir, "app.css"), '@import "tailwindcss";\n');
+  writeFileSync(path.join(dir, "Lowering.svelte"), markup.join("\n"));
+  const { table } = await buildClassTable({
+    root: path.resolve(import.meta.dirname, ".."),
+    css: path.join(dir, "app.css"),
+    sources: [dir],
+    fonts: {},
+  });
+
+  it("lowers a static column to a stack with explicit spacing and a source map", () => {
+    const [source = ""] = markup;
+    const lowered = lowerMarkup(source, table, "Lowering.svelte");
+    expect(lowered?.code).toBe(
+      '<vstack spacing={8} alignment="leading" maxwidth="infinity" framealignment="leading" class="p-4 bg-red-500">\n  <div class="h-5"></div>\n  {#each items as item}<div class="h-5 w-10"></div>{/each}\n</vstack>',
+    );
+    const map = new TraceMap(JSON.stringify(lowered?.map));
+    expect(originalPositionFor(map, { line: 2, column: 2 })).toMatchObject({
+      source: "Lowering.svelte",
+      line: 2,
+      column: 2,
+    });
+  });
+
+  it("leaves boxes alone when a stack can't match them frame for frame", () => {
+    for (const source of markup.slice(1))
+      expect(lowerMarkup(source, table)).toBeNull();
+  });
+});

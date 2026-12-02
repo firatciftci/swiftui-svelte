@@ -87,7 +87,10 @@ import Testing
             let frames = try await render(fixture)
             var mismatches: Array<String> = []
             for (id, expected) in fixture.frames.sorted(by: { $0.key < $1.key }) {
-                guard let key = Int(id), let frame = frames[key], expected.count == 4 else { continue }
+                guard let key = Int(id), let frame = frames[key], expected.count == 4 else {
+                    mismatches.append("#\(id) has no frame")
+                    continue
+                }
                 let actual = [frame.minX, frame.minY, frame.width, frame.height]
                 if zip(actual, expected).contains(where: { abs($0 - $1) > 0.5 }) {
                     mismatches.append("#\(id) \(actual) != \(expected)")

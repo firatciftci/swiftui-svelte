@@ -33,9 +33,13 @@ import { ignoredProperties } from "../src/tailwind/utilities.ts";
 import { parseColor, toHex, Unsupported } from "../src/tailwind/values.ts";
 import { tailwind } from "../src/tailwind/vite.ts";
 
-function native(attrs: Record<string, unknown> | undefined): Record<string, unknown> {
+function native(
+  attrs: Record<string, unknown> | undefined,
+): Record<string, unknown> {
   return Object.fromEntries(
-    Object.entries(attrs ?? {}).filter(([key]) => key !== "layout" && key !== "$layout"),
+    Object.entries(attrs ?? {}).filter(
+      ([key]) => key !== "boxstyle" && key !== "$layout",
+    ),
   );
 }
 
@@ -223,19 +227,19 @@ describe("the Vite plugin", () => {
     expect(development.code).toMatch(/["'`]development["'`]/);
   });
 
-  it("injects the class table only into modules that import mountApp", () => {
+  it("injects the class table only into modules that import mountApp", async () => {
     const { transform } = tailwind({ css: "app.css" });
     if (typeof transform !== "function")
       throw new TypeError("Expected a transform hook");
-    const inject = (code: string): unknown =>
+    const inject = async (code: string): Promise<unknown> =>
       Reflect.apply(transform, {}, [code, "/app/src/main.ts"]);
     expect(
-      inject(
+      await inject(
         'import { mountApp } from "@sveltenative/swiftui";\nmountApp(App);\n',
       ),
     ).not.toBeNull();
     expect(
-      inject(
+      await inject(
         "export function mountApp(root) {}\nthrow new Error(`Pass it to mountApp().`);\n",
       ),
     ).toBeNull();
@@ -1435,10 +1439,10 @@ describe("tailwind layout, lengths, and containers", () => {
       fonts: {},
     });
     const layout = (tag: string, classes: string): unknown =>
-      resolveClasses(table, tag, classes, base).attrs.layout;
+      resolveClasses(table, tag, classes, base).attrs.boxstyle;
     expect(resolveClasses(table, "hstack", "grid gap-1", base).attrs).toEqual({
       spacing: 4,
-      layout: [1, 2, 41, 1, 4, 42, 1, 4],
+      boxstyle: [1, 2, 41, 1, 4, 42, 1, 4],
     });
     expect(layout("vstack", "flex")).toEqual([1, 1]);
     expect(layout("vstack", "flex flex-col gap-2")).toEqual([
@@ -1448,7 +1452,9 @@ describe("tailwind layout, lengths, and containers", () => {
       layout("div", "grid grid-cols-[repeat(auto-fill,100px)] col-span-full"),
     ).toEqual([1, 2, 44, 1, 1, -1, 1, 1, 100, 1, 100, 50, 1, 1, 51, 1, -1]);
     expect(layout("div", "flex-1")).toEqual([14, 1, 15, 1, 16, 2, 0]);
-    expect(layout("div", "w-1/2 mx-auto")).toEqual([19, 2, 0.5, 26, 0, 0, 28, 0, 0]);
+    expect(layout("div", "w-1/2 mx-auto")).toEqual([
+      19, 2, 0.5, 26, 0, 0, 28, 0, 0,
+    ]);
   }, 60_000);
 
   it("grows and keeps flex items along the parent stack, whatever the element", async () => {
@@ -1459,34 +1465,37 @@ describe("tailwind layout, lengths, and containers", () => {
       fonts: {},
     });
     for (const element of ["txt", "hstack", "vstack", "img"]) {
-      expect(native(resolveClasses(table, element, "flex-1", base).attrs)).toEqual({
-        grow: true,
-      });
-      expect(native(resolveClasses(table, element, "grow", base).attrs)).toEqual({
-        grow: true,
-      });
-      expect(native(resolveClasses(table, element, "shrink-0", base).attrs)).toEqual({
-        shrink: false,
-      });
+      expect(
+        native(resolveClasses(table, element, "flex-1", base).attrs),
+      ).toEqual({ grow: true });
+      expect(
+        native(resolveClasses(table, element, "grow", base).attrs),
+      ).toEqual({ grow: true });
+      expect(
+        native(resolveClasses(table, element, "shrink-0", base).attrs),
+      ).toEqual({ shrink: false });
     }
-    expect(native(resolveClasses(table, "txt", "flex-1 grow-0", base).attrs)).toEqual({
-      grow: false,
-    });
-    expect(native(resolveClasses(table, "txt", "flex-auto", base).attrs)).toEqual({
-      grow: true,
-    });
-    expect(native(resolveClasses(table, "txt", "flex-none", base).attrs)).toEqual({
-      grow: false,
-      shrink: false,
-    });
+    expect(
+      native(resolveClasses(table, "txt", "flex-1 grow-0", base).attrs),
+    ).toEqual({ grow: false });
+    expect(
+      native(resolveClasses(table, "txt", "flex-auto", base).attrs),
+    ).toEqual({ grow: true });
+    expect(
+      native(resolveClasses(table, "txt", "flex-none", base).attrs),
+    ).toEqual({ grow: false, shrink: false });
     expect(native(resolveClasses(table, "txt", "shrink", base).attrs)).toEqual({
       shrink: true,
     });
     expect(
-      native(resolveClasses(table, "txt", "rounded-ss-lg rounded-ee-sm", base).attrs),
+      native(
+        resolveClasses(table, "txt", "rounded-ss-lg rounded-ee-sm", base).attrs,
+      ),
     ).toEqual({ clipshape: { topLeading: 8, bottomTrailing: 4 } });
     expect(
-      native(resolveClasses(table, "txt", "[border:2px_solid_#ff0000]", base).attrs),
+      native(
+        resolveClasses(table, "txt", "[border:2px_solid_#ff0000]", base).attrs,
+      ),
     ).toEqual({
       border: {
         width: { top: 2, leading: 2, bottom: 2, trailing: 2 },
@@ -1494,7 +1503,9 @@ describe("tailwind layout, lengths, and containers", () => {
       },
     });
     expect(
-      native(resolveClasses(table, "txt", "[border-top:3px_solid_#000]", base).attrs),
+      native(
+        resolveClasses(table, "txt", "[border-top:3px_solid_#000]", base).attrs,
+      ),
     ).toEqual({ border: { width: { top: 3 }, color: "#000000" } });
     expect(table.tokens["[color:inherit]"]).toMatchObject([{ attrs: {} }]);
   }, 60_000);
@@ -1506,23 +1517,38 @@ describe("tailwind layout, lengths, and containers", () => {
       sources: [dir],
       fonts: {},
     });
-    expect(native(resolveClasses(table, "vstack", "w-40 border-2", base).attrs)).toMatchObject({
+    expect(
+      native(resolveClasses(table, "vstack", "w-40 border-2", base).attrs),
+    ).toMatchObject({
       width: 160,
       boxsizing: "border-box",
       border: { width: { top: 2, leading: 2, bottom: 2, trailing: 2 } },
     });
-    expect(native(resolveClasses(table, "vstack", "h-full", base).attrs)).toEqual({
-      height: "infinity",
-      boxsizing: "border-box",
-    });
-    expect(native(resolveClasses(table, "vstack", "ring-2 ring-red-500", base).attrs)).toEqual({ ring: { width: 2, color: "#fb2c36" } });
-    expect(native(resolveClasses(table, "txt", "max-w-3xl max-w-full", base).attrs)).toEqual({ boxsizing: "border-box" });
-    expect(native(resolveClasses(table, "txt", "max-w-none", base).attrs)).toEqual({});
-    expect(native(resolveClasses(table, "txt", "text-sm leading-[normal]", base).attrs)).toEqual({ size: 14 });
-    expect(native(resolveClasses(table, "vstack", "ring-2", base).attrs)).toEqual({
-      ring: { width: 2 },
-    });
-    expect(native(resolveClasses(table, "vstack", "drop-shadow-md", base).attrs)).toMatchObject({ shadow: { radius: 3, y: 3 } });
+    expect(
+      native(resolveClasses(table, "vstack", "h-full", base).attrs),
+    ).toEqual({ height: "infinity", boxsizing: "border-box" });
+    expect(
+      native(
+        resolveClasses(table, "vstack", "ring-2 ring-red-500", base).attrs,
+      ),
+    ).toEqual({ ring: { width: 2, color: "#fb2c36" } });
+    expect(
+      native(resolveClasses(table, "txt", "max-w-3xl max-w-full", base).attrs),
+    ).toEqual({ boxsizing: "border-box" });
+    expect(
+      native(resolveClasses(table, "txt", "max-w-none", base).attrs),
+    ).toEqual({});
+    expect(
+      native(
+        resolveClasses(table, "txt", "text-sm leading-[normal]", base).attrs,
+      ),
+    ).toEqual({ size: 14 });
+    expect(
+      native(resolveClasses(table, "vstack", "ring-2", base).attrs),
+    ).toEqual({ ring: { width: 2 } });
+    expect(
+      native(resolveClasses(table, "vstack", "drop-shadow-md", base).attrs),
+    ).toMatchObject({ shadow: { radius: 3, y: 3 } });
     const shadow = (classes: string): unknown =>
       resolveClasses(table, "vstack", classes, base).attrs.boxshadow;
     expect(shadow("shadow-md")).toEqual([
@@ -1601,9 +1627,9 @@ describe("tailwind layout, lengths, and containers", () => {
       fonts: {},
       ignore: [],
     });
-    expect(table.tokens["w-[calc(10px*2)]"]?.map((rule) => native(rule.attrs))).toEqual(
-      [{ width: 20, boxsizing: "border-box" }],
-    );
+    expect(
+      table.tokens["w-[calc(10px*2)]"]?.map((rule) => native(rule.attrs)),
+    ).toEqual([{ width: 20, boxsizing: "border-box" }]);
     expect(table.tokens["w-[50vw]"]?.[0]).toMatchObject({
       dynamic: true,
       attrs: {
