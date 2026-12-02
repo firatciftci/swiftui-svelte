@@ -90,7 +90,7 @@ struct Container: View {
             } label: {
                 Title(node: node)
             }
-        case "controlgroup":
+        case "sn-control-group":
             ControlGroup {
                 children
             } label: {

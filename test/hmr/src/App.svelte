@@ -7,16 +7,18 @@
   let showsDetails = $state(false);
 </script>
 
-<navstack>
-  <screen testid="home" title="Home">
+<sn-stack>
+  <sn-screen testid="home" title="Home">
     <vstack>
       <txt testid="greeting">{greet("HMR")}</txt>
-      <btn testid="increment" onclick={() => count++}>Add</btn>
-      <btn testid="details" onclick={() => (showsDetails = true)}>Details</btn>
+      <button testid="increment" onclick={() => count++}>Add</button>
+      <button testid="details" onclick={() => (showsDetails = true)}
+        >Details</button
+      >
       <Label {count} />
     </vstack>
-  </screen>
+  </sn-screen>
   {#if showsDetails}
     <Details />
   {/if}
-</navstack>
+</sn-stack>

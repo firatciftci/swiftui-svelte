@@ -53,8 +53,8 @@
 </script>
 
 <vstack spacing={12} padding alignment="leading">
-  <btn onclick={allow}>Allow notifications</btn>
-  <btn onclick={notify}>Notify me in 2 seconds</btn>
+  <button onclick={allow}>Allow notifications</button>
+  <button onclick={notify}>Notify me in 2 seconds</button>
   <txt>Permission: {permission}</txt>
   <txt>Arrived while open: {arrived.length}</txt>
   <txt>Last tap: {lastTap}</txt>

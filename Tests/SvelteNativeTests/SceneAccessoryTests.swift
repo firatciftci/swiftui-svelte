@@ -16,7 +16,7 @@ struct SceneAccessoryTests {
     }
 
     @Test func attachesToAnyElement() {
-        #expect(Node.attachments.contains("sceneaccessory"))
-        #expect(ModifierSet.byAttachment["sceneaccessory"] == .attachments)
+        #expect(Node.attachments.contains("ios:scene-accessory"))
+        #expect(ModifierSet.byAttachment["ios:scene-accessory"] == .attachments)
     }
 }

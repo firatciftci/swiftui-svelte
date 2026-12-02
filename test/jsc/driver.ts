@@ -30,7 +30,7 @@ const shapes = [
   "props",
   "hover-plain",
   "hover",
-  "btn",
+  "button",
   "table",
 ] as const;
 

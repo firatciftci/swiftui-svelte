@@ -54,21 +54,21 @@
 
 {#snippet spinner()}
   {#if isSlow}
-    <toolbar placement="trailing"><progressview></progressview></toolbar>
+    <sn-toolbar placement="trailing"><progress></progress></sn-toolbar>
   {/if}
 {/snippet}
 
 {#snippet presented(entry: Entry)}
-  <navstack>
-    <screen
+  <sn-stack>
+    <sn-screen
       title={entry.screen.title}
       subtitle={entry.screen.subtitle}
       backbuttonhidden={entry.screen.backButtonHidden}
     >
       <EntryView {entry} />
       {@render spinner()}
-    </screen>
-  </navstack>
+    </sn-screen>
+  </sn-stack>
 {/snippet}
 
 {#snippet presentations()}
@@ -84,9 +84,9 @@
 {/snippet}
 
 {#snippet pushed(stack: Array<Entry>, tab: number)}
-  <navstack onpop={(depth) => router.pop(depth, tab)}>
+  <sn-stack onpop={(depth) => router.pop(depth, tab)}>
     {#each stack as entry (entry.key)}
-      <screen
+      <sn-screen
         title={entry.screen.title}
         subtitle={entry.screen.subtitle}
         backbuttonhidden={entry.screen.backButtonHidden}
@@ -98,9 +98,9 @@
           {/if}
           {@render presentations()}
         {/if}
-      </screen>
+      </sn-screen>
     {/each}
-  </navstack>
+  </sn-stack>
 {/snippet}
 
 {#snippet faded(stack: Array<Entry>, tab: number)}
@@ -117,8 +117,7 @@
     {/each}
     {#if tab === router.tab}
       {#if isSlow && modal == null}
-        <progressview padding maxheight="infinity" framealignment="top"
-        ></progressview>
+        <progress padding maxheight="infinity" framealignment="top"></progress>
       {/if}
       {@render presentations()}
     {/if}
@@ -135,12 +134,12 @@
 
 {#snippet content()}
   {#if tabs.length > 0}
-    <tabview
+    <sn-tabs
       selection={router.tab}
       onselectionchange={(value) => router.select(Number(value))}
     >
       {#each tabs as tab, index (tab.href)}
-        <tab
+        <sn-tab
           title={tab.title}
           symbol={tab.symbol}
           badge={tab.badge}
@@ -148,9 +147,9 @@
           value={index}
         >
           {@render screens(router.stacks[index] ?? [], index)}
-        </tab>
+        </sn-tab>
       {/each}
-    </tabview>
+    </sn-tabs>
   {:else}
     {@render screens(router.stack, 0)}
   {/if}

@@ -95,7 +95,7 @@ describe("the attribute map", () => {
     expectTypeOf<NativeElements["slider"]["bind:value"]>().toEqualTypeOf<
       number | undefined
     >();
-    expectTypeOf<NativeElements["navstack"]["bind:path"]>().toEqualTypeOf<
+    expectTypeOf<NativeElements["sn-stack"]["bind:path"]>().toEqualTypeOf<
       Array<string | number> | undefined
     >();
   });

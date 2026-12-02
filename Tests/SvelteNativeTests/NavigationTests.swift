@@ -70,9 +70,9 @@ struct NavigationTests {
     #endif
 
     @Test func flattensTabSections() {
-        let tab = { (id: Int) in Node(id: id, kind: .element, name: "tab", text: "") }
+        let tab = { (id: Int) in Node(id: id, kind: .element, name: "sn-tab", text: "") }
         let first = tab(1)
-        let section = Node(id: 2, kind: .element, name: "tabsection", text: "")
+        let section = Node(id: 2, kind: .element, name: "sn-tab-group", text: "")
         let second = tab(3)
         let third = tab(4)
         third.setOwnAttribute("value", .string("search"))

@@ -26,7 +26,7 @@
 </script>
 
 <formview>
-  <sectionview header="Lucide">
+  <sn-section header="Lucide">
     <hstack testid="lucide-icons" spacing={16}>
       {#each lucide as Icon, index (index)}
         <Icon size={28} {strokeWidth} />
@@ -41,8 +41,8 @@
     >
       <txt>Stroke width</txt>
     </slider>
-  </sectionview>
-  <sectionview header="Phosphor">
+  </sn-section>
+  <sn-section header="Phosphor">
     {#each weights as weight (weight)}
       <hstack testid="phosphor-{weight}" spacing={16}>
         {#each phosphor as Icon, index (index)}
@@ -52,5 +52,5 @@
         <txt color="secondary">{weight}</txt>
       </hstack>
     {/each}
-  </sectionview>
+  </sn-section>
 </formview>

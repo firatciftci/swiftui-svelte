@@ -774,7 +774,7 @@ describe("tailwind negated state variants", () => {
   writeFileSync(path.join(dir, "app.css"), '@import "tailwindcss";\n');
   writeFileSync(
     path.join(dir, "Negated.svelte"),
-    '<btn class="not-disabled:p-1 enabled:p-2 not-hover:p-3 not-active:p-4 supports-grid:m-1 not-supports-grid:m-2 2xl:m-3 group-hover/item:m-4">x</btn>\n',
+    '<button class="not-disabled:p-1 enabled:p-2 not-hover:p-3 not-active:p-4 supports-grid:m-1 not-supports-grid:m-2 2xl:m-3 group-hover/item:m-4">x</button>\n',
   );
 
   it("applies enabled states and drops the negated hover and press states", async () => {
@@ -800,10 +800,10 @@ describe("tailwind negated state variants", () => {
     const enabled = { ...base, disabled: false };
     const disabled = { ...base, disabled: true };
     expect(
-      resolveClasses(table, "btn", "not-disabled:p-1", enabled).attrs,
+      resolveClasses(table, "button", "not-disabled:p-1", enabled).attrs,
     ).toEqual({ padding: { top: 4, leading: 4, bottom: 4, trailing: 4 } });
     expect(
-      resolveClasses(table, "btn", "not-disabled:p-1", disabled).attrs,
+      resolveClasses(table, "button", "not-disabled:p-1", disabled).attrs,
     ).toEqual({});
   }, 60_000);
 });
@@ -936,7 +936,7 @@ describe("tailwind selector variants", () => {
   );
   writeFileSync(
     path.join(dir, "Button.svelte"),
-    `<btn class="${button}"></btn>\n`,
+    `<button class="${button}"></button>\n`,
   );
   const shadcn = mkdtempSync(path.join(tmpdir(), "sveltenative-shadcn-"));
   writeFileSync(
@@ -993,7 +993,7 @@ describe("tailwind selector variants", () => {
     expect(table.tokens["dark:p-4"]?.[0]?.when).toEqual(["dark"]);
     expect(table.tokens["rtl:p-5"]?.[0]?.when).toEqual(["rtl"]);
     expect(table.tokens["disabled:p-3"]?.[0]?.when).toEqual(["disabled"]);
-    const attrs = resolveClasses(table, "btn", button, base).attrs;
+    const attrs = resolveClasses(table, "button", button, base).attrs;
     expect(attrs).not.toHaveProperty("hittestable");
     expect(attrs).not.toHaveProperty("width");
     expect(attrs).not.toHaveProperty("height");
@@ -1030,7 +1030,7 @@ describe("press and hover utilities from an app's own CSS", () => {
   );
   writeFileSync(
     path.join(dir, "Press.svelte"),
-    '<btn class="shadow-xs hover-xs active-md"><txt>Save</txt></btn>\n<btn class="ring-2 hover:ring-4 active:bg-linear-to-b active:from-white active:to-black ease-[cubic-bezier(0.4,0,0.2,1)] duration-150"><txt>Ring</txt></btn>\n<btn class="hover:scale-110 ease-linear duration-300"><txt>Linear</txt></btn>\n<btn class="hover:opacity-50 transition"><txt>Default</txt></btn>\n<btn class="duration-100 hover:duration-300 hover:scale-105 active:scale-95"><txt>Own</txt></btn>\n',
+    '<button class="shadow-xs hover-xs active-md"><txt>Save</txt></button>\n<button class="ring-2 hover:ring-4 active:bg-linear-to-b active:from-white active:to-black ease-[cubic-bezier(0.4,0,0.2,1)] duration-150"><txt>Ring</txt></button>\n<button class="hover:scale-110 ease-linear duration-300"><txt>Linear</txt></button>\n<button class="hover:opacity-50 transition"><txt>Default</txt></button>\n<button class="duration-100 hover:duration-300 hover:scale-105 active:scale-95"><txt>Own</txt></button>\n',
   );
   const built = buildClassTable({
     root: process.cwd(),
@@ -1048,7 +1048,7 @@ describe("press and hover utilities from an app's own CSS", () => {
     expect(warnings).toEqual([]);
     const attrs = resolveClasses(
       table,
-      "btn",
+      "button",
       "shadow-xs hover-xs active-md",
       base,
     ).attrs;
@@ -1080,7 +1080,7 @@ describe("press and hover utilities from an app's own CSS", () => {
     const { table } = await built;
     const ring = resolveClasses(
       table,
-      "btn",
+      "button",
       "ring-2 hover:ring-4 active:bg-linear-to-b active:from-white active:to-black ease-[cubic-bezier(0.4,0,0.2,1)] duration-150",
       base,
     ).attrs;
@@ -1104,7 +1104,7 @@ describe("press and hover utilities from an app's own CSS", () => {
     });
     const linear = resolveClasses(
       table,
-      "btn",
+      "button",
       "hover:scale-110 ease-linear duration-300",
       base,
     ).attrs;
@@ -1112,7 +1112,8 @@ describe("press and hover utilities from an app's own CSS", () => {
       hovered: { scale: 1.1, animation: { type: "linear", duration: 300 } },
     });
     expect(
-      resolveClasses(table, "btn", "hover:opacity-50 transition", base).attrs,
+      resolveClasses(table, "button", "hover:opacity-50 transition", base)
+        .attrs,
     ).toEqual({
       hovered: {
         opacity: 0.5,
@@ -1126,7 +1127,7 @@ describe("press and hover utilities from an app's own CSS", () => {
     expect(
       resolveClasses(
         table,
-        "btn",
+        "button",
         "duration-100 hover:duration-300 hover:scale-105 active:scale-95",
         base,
       ).attrs,

@@ -16,7 +16,7 @@
 </script>
 
 <vstack spacing={12} alignment="leading">
-  <btn
+  <button
     testid="import-files"
     variant="bordered"
     onclick={() => (picking = true)}
@@ -29,7 +29,7 @@
       onpick={read}
       onerror={(message) => (error = message)}
     />
-  </btn>
+  </button>
   {#each files as file (file.name)}
     <vstack spacing={2} alignment="leading">
       <txt testid="imported-name" font="headline">{file.name}</txt>

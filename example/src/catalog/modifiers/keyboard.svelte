@@ -15,11 +15,11 @@
   <vstack spacing={16} padding alignment="leading">
     <txt font="headline">Shortcuts</txt>
     <hstack spacing={12}>
-      <btn variant="bordered" shortcut="cmd+s" onclick={() => (saves += 1)}
-        >Save</btn
+      <button variant="bordered" shortcut="cmd+s" onclick={() => (saves += 1)}
+        >Save</button
       >
-      <btn variant="bordered" shortcut="cancel" onclick={() => (closes += 1)}
-        >Close</btn
+      <button variant="bordered" shortcut="cancel" onclick={() => (closes += 1)}
+        >Close</button
       >
     </hstack>
     <txt testid="shortcut-result" font="caption" color="secondary"
@@ -43,8 +43,8 @@
     >
       <txt>Press ← or → to move: {position}</txt>
     </hstack>
-    <btn variant="bordered" onclick={() => (trackFocused = true)}
-      >Focus the track</btn
+    <button variant="bordered" onclick={() => (trackFocused = true)}
+      >Focus the track</button
     >
     <txt testid="keypress-result" font="caption" color="secondary"
       >Position: {position}, last key: {lastKey}</txt

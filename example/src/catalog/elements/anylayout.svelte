@@ -19,11 +19,11 @@
     framealignment="leading"
     padding
   >
-    <btn
+    <button
       variant="bordered"
       onclick={() =>
         withAnimation(() => (index = (index + 1) % layouts.length), "bouncy")}
-      >Switch layout</btn
+      >Switch layout</button
     >
     <txt font="headline" design="monospaced" testid="layout-name"
       >{layouts[index]}</txt

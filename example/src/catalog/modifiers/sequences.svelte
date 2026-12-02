@@ -4,7 +4,7 @@
 </script>
 
 <vstack spacing={32} padding>
-  <btn
+  <button
     testid="bounce-button"
     variant="prominent"
     onclick={() => bounces++}
@@ -15,7 +15,7 @@
         { scale: 1, animation: { type: "bouncy", duration: 500 } },
       ],
       trigger: bounces,
-    }}>Bounce</btn
+    }}>Bounce</button
   >
   <vstack spacing={12}>
     <txt
@@ -30,12 +30,12 @@
         trigger: shakes,
       }}>Shaken {shakes} times</txt
     >
-    <btn testid="shake-button" variant="bordered" onclick={() => shakes++}
-      >Shake</btn
+    <button testid="shake-button" variant="bordered" onclick={() => shakes++}
+      >Shake</button
     >
   </vstack>
   <hstack spacing={8}>
-    <sfsymbol
+    <sn-icon
       name="heart.fill"
       color="pink"
       font="title"

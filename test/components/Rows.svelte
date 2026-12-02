@@ -3,12 +3,12 @@
   let taps = $state(0);
 </script>
 
-<list>
+<sn-list>
   {#each { length: count }, index (index)}
     <hstack>
       <txt>Row {index}</txt>
-      <btn onclick={() => taps++}>Tap</btn>
+      <button onclick={() => taps++}>Tap</button>
     </hstack>
   {/each}
-</list>
+</sn-list>
 <txt>{taps}</txt>

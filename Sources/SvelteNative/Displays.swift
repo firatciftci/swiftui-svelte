@@ -143,12 +143,12 @@ struct MenuItem: View {
 
     var body: some View {
         switch node.name {
-        case "btn": ActionButton(node: node)
+        case "button": ActionButton(node: node)
         case "toggle": MenuToggle(node: node)
         case "picker": PickerControl(node: node)
-        case "divider": Divider()
-        case "menuview": MenuElement(node: node)
-        case "sectionview":
+        case "hr": Divider()
+        case "sn-menu": MenuElement(node: node)
+        case "sn-section":
             Section {
                 ForEach(node.renderedChildren) { Self(node: $0) }
             } header: {
@@ -204,9 +204,9 @@ struct PlainLabel: View {
     var body: some View {
         ForEach(node.renderedChildren) { child in
             switch child.name {
-            case "sfsymbol": Symbol(node: child)
+            case "sn-icon": Symbol(node: child)
             case "txt": Styles.text(child, base: base)
-            case "labelview": LabelElement(node: child)
+            case "sn-label": LabelElement(node: child)
             default: Text(Whitespace.normal.collapsed(child.text))
             }
         }

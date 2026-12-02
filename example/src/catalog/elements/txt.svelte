@@ -83,8 +83,8 @@
       <choice value="word">Words</choice>
       <choice value="line">Lines</choice>
     </picker>
-    <btn testid="reveal-button" variant="bordered" onclick={toggleReveal}
-      >{revealed === 1 ? "Hide" : "Reveal"}</btn
+    <button testid="reveal-button" variant="bordered" onclick={toggleReveal}
+      >{revealed === 1 ? "Hide" : "Reveal"}</button
     >
   </hstack>
   <txt monospaceddigit font="title2">12:34</txt>

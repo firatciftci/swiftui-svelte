@@ -35,7 +35,7 @@ struct ImageTests {
         #expect(image.attachment("failure") === failure)
         let icon = Node(id: 3, kind: .element, name: "icon", text: "")
         let title = Node(id: 4, kind: .text, name: "", text: "Inbox")
-        let label = Node(id: 5, kind: .element, name: "labelview", text: "")
+        let label = Node(id: 5, kind: .element, name: "sn-label", text: "")
         label.children = [icon, title]
         #expect(label.renderedChildren.map(\.id) == [4])
     }

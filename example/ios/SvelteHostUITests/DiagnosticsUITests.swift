@@ -3,7 +3,7 @@ import XCTest
 extension SvelteHostUITests {
     func testListsDevelopmentWarningsInATrayUntilDismissed() {
         app.terminate()
-        app.launchArguments = ["-catalog", "btn"]
+        app.launchArguments = ["-catalog", "button"]
         app.launch()
         let tray = app.buttons["svelte-diagnostics"]
         waitFor(tray)

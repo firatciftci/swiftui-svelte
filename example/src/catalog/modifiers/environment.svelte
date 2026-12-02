@@ -31,21 +31,21 @@
     </vstack>
     <toggle checked={locked} onchange={(next) => (locked = next)}>Lock</toggle>
     <vstack disabled={locked}>
-      <btn
+      <button
         variant="bordered"
         sensoryfeedback="success"
         feedbacktrigger={taps}
         onclick={() => taps++}
       >
         Tap for a haptic ({taps})
-      </btn>
+      </button>
     </vstack>
     <textfield
       placeholder="Scroll to hide the keyboard"
       value={note}
       oninput={(value) => (note = value)}
     />
-    <btn onclick={() => (darkSheet = true)}>Show a dark sheet</btn>
+    <button onclick={() => (darkSheet = true)}>Show a dark sheet</button>
     <vstack spacing={10} labelshidden>
       <hstack>
         <txt>Wi-Fi</txt>

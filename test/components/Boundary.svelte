@@ -14,12 +14,12 @@
       <txt testid="failed"
         >{error instanceof Error ? error.message : "error"}</txt
       >
-      <btn
+      <button
         testid="retry"
         onclick={() => {
           state.label = "fine";
           reset();
-        }}>Retry</btn
+        }}>Retry</button
       >
     {/snippet}
   </svelte:boundary>

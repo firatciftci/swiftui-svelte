@@ -20,22 +20,22 @@
 />
 <toggle testid="locked" checked={locked} onchange={() => {}} />
 <toggle testid="free" checked={free} onchange={(value) => (free = value)} />
-<tabview testid="pinned" selection="first" onselectionchange={() => {}}>
-  <tab title="First" value="first" />
-  <tab title="Second" value="second" />
-</tabview>
-<navsplitview
+<sn-tabs testid="pinned" selection="first" onselectionchange={() => {}}>
+  <sn-tab title="First" value="first" />
+  <sn-tab title="Second" value="second" />
+</sn-tabs>
+<sn-split
   testid="split"
   visibility="all"
   onvisibilitychange={() => {}}
   compactcolumn="sidebar"
   oncompactcolumnchange={() => {}}
 >
-  <screen title="Sidebar" />
-  <screen title="Detail" />
-</navsplitview>
+  <sn-screen title="Sidebar" />
+  <sn-screen title="Detail" />
+</sn-split>
 <vstack>
-  <searchable
+  <sn-search
     value="fixed"
     oninput={() => {}}
     presented={false}

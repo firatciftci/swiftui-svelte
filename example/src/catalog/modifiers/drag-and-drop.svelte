@@ -58,7 +58,7 @@
       if (targeted) highlights += 1;
     }}
   >
-    <sfsymbol name="basket" font="largeTitle" color="secondary" />
+    <sn-icon name="basket" font="largeTitle" color="secondary" />
     <txt testid="basket-contents"
       >{basket.length === 0 ? "The basket is empty" : basket.join(", ")}</txt
     >

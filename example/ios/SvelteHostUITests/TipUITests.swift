@@ -3,7 +3,7 @@ import XCTest
 extension SvelteHostUITests {
     func testShowsATipUntilTheUserClosesIt() {
         app.terminate()
-        app.launchArguments = ["-resetStorage", "-catalog", "tipview"]
+        app.launchArguments = ["-resetStorage", "-catalog", "ios:tip"]
         app.launch()
         let title = app.staticTexts["Save favorites"]
         waitFor(title)
@@ -13,7 +13,7 @@ extension SvelteHostUITests {
         XCTAssertTrue(title.disappears())
 
         app.terminate()
-        app.launchArguments = ["-catalog", "tipview"]
+        app.launchArguments = ["-catalog", "ios:tip"]
         app.launch()
         waitFor(app.staticTexts["tip-action"])
         XCTAssertFalse(title.appears(timeout: 2))
@@ -21,7 +21,7 @@ extension SvelteHostUITests {
 
     func testRetiresATipOnceTheUserDoesWhatItSuggests() {
         app.terminate()
-        app.launchArguments = ["-resetStorage", "-catalog", "tipview"]
+        app.launchArguments = ["-resetStorage", "-catalog", "ios:tip"]
         app.launch()
         let title = app.staticTexts["Save favorites"]
         waitFor(title)

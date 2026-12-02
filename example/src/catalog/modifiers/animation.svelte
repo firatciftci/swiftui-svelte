@@ -29,16 +29,16 @@
     {/each}
   </hstack>
   <hstack>
-    <btn variant="bordered" onclick={() => items.push(next++)}>Add</btn>
-    <btn variant="bordered" onclick={() => items.shift()}>Remove</btn>
+    <button variant="bordered" onclick={() => items.push(next++)}>Add</button>
+    <button variant="bordered" onclick={() => items.shift()}>Remove</button>
   </hstack>
-  <btn
+  <button
     variant="prominent"
     onclick={() => withAnimation(() => (saved = !saved), "bouncy")}
   >
     Save
-  </btn>
-  <btn
+  </button>
+  <button
     variant="bordered"
     onclick={() =>
       withAnimation(() => (shifted = !shifted), {
@@ -48,7 +48,7 @@
       })}
   >
     Curved
-  </btn>
+  </button>
   <hstack spacing={16}>
     <txt
       width={96}
@@ -68,13 +68,13 @@
       offset={{ x: shifted ? 120 : 0 }}>Instant</txt
     >
   </hstack>
-  <btn
+  <button
     variant="bordered"
     onclick={() =>
       withAnimation(() => (sprung = !sprung), { stiffness: 170, damping: 8 })}
   >
     Spring
-  </btn>
+  </button>
   <txt
     width={96}
     height={40}
@@ -105,25 +105,25 @@
     {/if}
   </vstack>
   <hstack spacing={16}>
-    <btn variant="bordered" onclick={() => count--}>−</btn>
+    <button variant="bordered" onclick={() => count--}>−</button>
     <txt
       testid="rolling-count"
       font="title"
       monospaceddigit
       contenttransition="numeric">{count}</txt
     >
-    <btn variant="bordered" onclick={() => count++}>+</btn>
-    <btn onclick={() => (liked = !liked)}>
-      <sfsymbol
+    <button variant="bordered" onclick={() => count++}>+</button>
+    <button onclick={() => (liked = !liked)}>
+      <sn-icon
         name={liked ? "heart.fill" : "heart"}
         label={liked ? "Unlike" : "Like"}
         color="pink"
         font="title2"
         contenttransition="symbol"
-      ></sfsymbol>
-    </btn>
+      ></sn-icon>
+    </button>
   </hstack>
-  <btn
+  <button
     variant="bordered"
     onclick={() =>
       withAnimation(
@@ -133,7 +133,7 @@
           (growth = grown
             ? "The cards finished growing."
             : "The cards finished shrinking."),
-      )}>Grow the cards</btn
+      )}>Grow the cards</button
   >
   {#if growth != null}
     <txt testid="growth" font="footnote" color="secondary">{growth}</txt>
@@ -171,9 +171,9 @@
       </zstack>
     {/each}
   </hstack>
-  <btn variant="bordered" onclick={() => (noted = !noted)}>
+  <button variant="bordered" onclick={() => (noted = !noted)}>
     {noted ? "Hide the note" : "Show the note"}
-  </btn>
+  </button>
   <txt testid="note-status" font="footnote" color="secondary">{note}</txt>
   {#if noted}
     <txt
@@ -188,7 +188,7 @@
       >This note slides in and fades out.</txt
     >
   {/if}
-  <btn testid="zoom-card" onclick={() => (zoomed = true)}>
+  <button testid="zoom-card" onclick={() => (zoomed = true)}>
     <hstack
       spacing={12}
       padding={16}
@@ -196,19 +196,21 @@
       radius={16}
       matchedtransitionsource="trip"
     >
-      <sfsymbol name="airplane" font="title2" color="white"></sfsymbol>
+      <sn-icon name="airplane" font="title2" color="white"></sn-icon>
       <txt font="headline" color="white">Zoom into a sheet</txt>
     </hstack>
-  </btn>
+  </button>
   {#if zoomed}
     <sheet
       navigationtransition={{ zoom: "trip" }}
       onpresentedchange={() => (zoomed = false)}
     >
       <vstack spacing={12} padding>
-        <sfsymbol name="airplane" font="largeTitle" color="indigo"></sfsymbol>
+        <sn-icon name="airplane" font="largeTitle" color="indigo"></sn-icon>
         <txt font="title">Zoomed in</txt>
-        <btn variant="bordered" onclick={() => (zoomed = false)}>Close</btn>
+        <button variant="bordered" onclick={() => (zoomed = false)}
+          >Close</button
+        >
       </vstack>
     </sheet>
   {/if}

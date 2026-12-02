@@ -4,4 +4,4 @@
   }
 </script>
 
-<btn onclick={fail}>Fail</btn>
+<button onclick={fail}>Fail</button>

@@ -160,11 +160,11 @@ A word in a class string isn't a class that Tailwind generates. Check its spelli
 
 ### `hover:` or `active:` does nothing
 
-`hover:` works on any element, but only while a pointer is over it, as on iPad, Mac, and Apple Vision Pro. `active:` works on a `btn`, on an element with an `ontap`, `onlongpress`, or `ondrag` handler, and on anything inside one. [Hover and press states](tailwind.md#hover-and-press-states) has more.
+`hover:` works on any element, but only while a pointer is over it, as on iPad, Mac, and Apple Vision Pro. `active:` works on a `button`, on an element with an `ontap`, `onlongpress`, or `ondrag` handler, and on anything inside one. [Hover and press states](tailwind.md#hover-and-press-states) has more.
 
 ### A list is slow to scroll
 
-Give each `{#each}` a key, and put long lists in a `list` or a lazy stack. [Performance](performance.md) has more.
+Give each `{#each}` a key, and put long lists in an `sn-list` or a lazy stack. [Performance](performance.md) has more.
 
 ### The simulator is fast but the device is slow
 
@@ -184,4 +184,4 @@ In Svelte 5.59, reversing a keyed `{#each}` takes time proportional to the squar
 
 ### Removal transitions in lists
 
-Inside a `list` row, the row resizes on its own when an element leaves, so a removal transition there can look abrupt.
+Inside an `sn-list` row, the row resizes on its own when an element leaves, so a removal transition there can look abrupt.

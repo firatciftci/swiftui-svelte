@@ -11,4 +11,4 @@
 </script>
 
 <txt>{name}: {count}</txt>
-<btn onclick={() => onsave?.({ name, count, at: new Date(0) })}>Save</btn>
+<button onclick={() => onsave?.({ name, count, at: new Date(0) })}>Save</button>

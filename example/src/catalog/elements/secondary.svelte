@@ -1,9 +1,9 @@
-<arrangementview variant="overlay" maxheight={320} padding>
+<ios:arrangement variant="overlay" maxheight={320} padding>
   <primary overlayedge="bottom">
     <hstack spacing={24} padding background="regularMaterial" radius={16}>
-      <sfsymbol name="backward.fill" />
-      <sfsymbol name="pause.fill" font="title" />
-      <sfsymbol name="forward.fill" />
+      <sn-icon name="backward.fill" />
+      <sn-icon name="pause.fill" font="title" />
+      <sn-icon name="forward.fill" />
     </hstack>
   </primary>
   <secondary overlayedge="top" fixedsize="vertical">
@@ -16,4 +16,4 @@
       maxheight="infinity">Video</txt
     >
   </secondary>
-</arrangementview>
+</ios:arrangement>

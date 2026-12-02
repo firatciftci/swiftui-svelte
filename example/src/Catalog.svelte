@@ -20,7 +20,7 @@
 
   const scrollsItself = new Set([
     "anylayout",
-    "arrangementview",
+    "ios:arrangement",
     "asyncimage",
     "charts",
     "color-and-style",
@@ -31,7 +31,7 @@
     "disclosuregroup",
     "drag-and-drop",
     "dragpreview",
-    "editbutton",
+    "sn-edit-button",
     "environment",
     "exmarkdown",
     "focus",
@@ -47,29 +47,29 @@
     "lazyvgrid",
     "lazyvstack",
     "liquid-glass",
-    "list",
+    "sn-list",
     "list-rows",
     "mdsvex",
-    "multidatepicker",
+    "sn-date-picker",
     "picker",
     "present",
     "safeareabar",
     "safeareainset",
     "scrollview",
     "search-suggestions",
-    "searchable",
-    "sectionactions",
-    "sectionview",
+    "sn-search",
+    "sn-section-actions",
+    "sn-section",
     "securefield",
     "shaders",
     "slider",
     "stepper",
     "superforms",
-    "swipeactions",
-    "tablecolumn",
-    "tablerow",
-    "tableview",
-    "texteditor",
+    "sn-swipe-actions",
+    "sn-table-column",
+    "sn-table-row",
+    "sn-table",
+    "textarea",
     "textfield",
     "toggle",
     "transforms",
@@ -87,7 +87,11 @@
       title: section.title,
       fullscreen: section.fullscreen ?? false,
       entries: section.elements.map((name) =>
-        entry(name, name, elements[`./catalog/elements/${name}.svelte`]),
+        entry(
+          name,
+          name,
+          elements[`./catalog/elements/${name.replace(":", "-")}.svelte`],
+        ),
       ),
     })),
     {
@@ -128,13 +132,13 @@
   );
 </script>
 
-<navstack onpop={(depth) => (stack = stack.slice(0, depth))}>
-  <screen title={m.tab_catalog()}>
-    <list>
+<sn-stack onpop={(depth) => (stack = stack.slice(0, depth))}>
+  <sn-screen title={m.tab_catalog()}>
+    <sn-list>
       {#each groups as group (group.title)}
-        <sectionview header={group.title}>
+        <sn-section header={group.title}>
           {#each group.entries as item (item.key)}
-            <btn
+            <button
               testid="catalog-{item.key}"
               onclick={() => {
                 if (group.fullscreen) cover = item;
@@ -149,7 +153,7 @@
                   {item.title}
                 </txt>
                 <spacer />
-                <sfsymbol
+                <sn-icon
                   name={group.fullscreen
                     ? "arrow.up.left.and.arrow.down.right"
                     : "chevron.right"}
@@ -158,14 +162,14 @@
                   color="tertiaryLabel"
                 />
               </hstack>
-            </btn>
+            </button>
           {/each}
-        </sectionview>
+        </sn-section>
       {/each}
-    </list>
-  </screen>
+    </sn-list>
+  </sn-screen>
   {#each stack as item, index (index)}
-    <screen title={item.title} titledisplaymode="inline">
+    <sn-screen title={item.title} titledisplaymode="inline">
       {#if scrollsItself.has(item.key)}
         <item.component />
       {:else}
@@ -173,22 +177,22 @@
           <item.component />
         </scrollview>
       {/if}
-    </screen>
+    </sn-screen>
   {/each}
-</navstack>
+</sn-stack>
 
 {#if cover != null}
   <fullscreencover onpresentedchange={() => (cover = null)}>
     <vstack spacing={0}>
       <cover.component />
-      <btn
+      <button
         testid="catalog-close"
         variant="prominent"
         padding
         onclick={() => (cover = null)}
       >
         {m.catalog_close()}
-      </btn>
+      </button>
     </vstack>
   </fullscreencover>
 {/if}

@@ -20,16 +20,16 @@ struct ImageScaleTests {
 
     @Test func scalesSymbolsAndPassesTheScaleDown() throws {
         let star = ["name": JSONValue.string("star.fill")]
-        let medium = try height(element("sfsymbol", star))
-        let small = try height(element("sfsymbol", star.merging(["imagescale": .string("small")]) { $1 }))
-        let large = try height(element("sfsymbol", star.merging(["imagescale": .string("large")]) { $1 }))
-        let inherited = try height(element("hstack", ["imagescale": .string("large")], [element("sfsymbol", star)]))
+        let medium = try height(element("sn-icon", star))
+        let small = try height(element("sn-icon", star.merging(["imagescale": .string("small")]) { $1 }))
+        let large = try height(element("sn-icon", star.merging(["imagescale": .string("large")]) { $1 }))
+        let inherited = try height(element("hstack", ["imagescale": .string("large")], [element("sn-icon", star)]))
         #expect(small < medium)
         #expect(large > medium)
         #expect(inherited == large)
         let icon = ["symbol": JSONValue.string("star.fill"), "variant": .string("iconOnly")]
-        let label = try height(element("labelview", icon))
-        let largeLabel = try height(element("labelview", icon.merging(["imagescale": .string("large")]) { $1 }))
+        let label = try height(element("sn-label", icon))
+        let largeLabel = try height(element("sn-label", icon.merging(["imagescale": .string("large")]) { $1 }))
         #expect(largeLabel > label)
         #expect(Styles.imageScale("large") == .large)
         #expect(Styles.imageScale("huge") == nil)

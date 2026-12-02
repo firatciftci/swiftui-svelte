@@ -22,8 +22,8 @@ async function tick(): Promise<void> {
 }
 
 function stacks(): Array<Array<unknown>> {
-  return findAll("tab").map((tab) =>
-    findAll("screen", tab).map((screen) => screen.attributes.get("title")),
+  return findAll("sn-tab").map((tab) =>
+    findAll("sn-screen", tab).map((screen) => screen.attributes.get("title")),
   );
 }
 
@@ -38,7 +38,7 @@ it("restores each tab's stack and the selected tab", async () => {
     await tick();
   }
   expect(stacks()).toEqual([["Home", "Item 1"], ["", "Item 2"], ["Item 3"]]);
-  expect(find("tabview")?.attributes.get("selection")).toBe(1);
+  expect(find("sn-tabs")?.attributes.get("selection")).toBe(1);
   expect(page.url.pathname).toBe("/items/2");
   expect(page.state).toEqual({ picked: 2 });
 });

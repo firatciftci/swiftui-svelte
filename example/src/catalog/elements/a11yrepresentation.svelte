@@ -5,14 +5,14 @@
 <vstack spacing={12} padding>
   <hstack spacing={4}>
     {#each [1, 2, 3, 4, 5] as star (star)}
-      <btn onclick={() => (rating = star)}>
-        <sfsymbol
+      <button onclick={() => (rating = star)}>
+        <sn-icon
           name={star <= rating ? "star.fill" : "star"}
           label="Star {star}"
           color="orange"
           font="title2"
-        ></sfsymbol>
-      </btn>
+        ></sn-icon>
+      </button>
     {/each}
     <a11yrepresentation>
       <slider

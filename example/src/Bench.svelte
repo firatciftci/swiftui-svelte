@@ -144,8 +144,8 @@
   });
 </script>
 
-<navstack>
-  <screen title="Benchmark">
+<sn-stack>
+  <sn-screen title="Benchmark">
     {#if page}
       <scrollview>
         <vstack alignment="leading" spacing={12} padding>
@@ -155,7 +155,7 @@
               <txt font="headline">{entry.title}</txt>
               <txt color="secondary">{entry.body}</txt>
               <hstack spacing={6}>
-                <sfsymbol name="book" />
+                <sn-icon name="book" />
                 <txt font="caption">Source {entry.id}</txt>
               </hstack>
             </vstack>
@@ -163,7 +163,7 @@
         </vstack>
       </scrollview>
     {:else}
-      <list>
+      <sn-list>
         <txt font="headline">{status}</txt>
         <textfield
           value={text}
@@ -182,7 +182,7 @@
             />
           </hstack>
         {/each}
-      </list>
+      </sn-list>
     {/if}
-  </screen>
-</navstack>
+  </sn-screen>
+</sn-stack>

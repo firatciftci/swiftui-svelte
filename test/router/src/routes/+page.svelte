@@ -7,4 +7,4 @@
 </script>
 
 <txt testid="home">Home</txt>
-<btn testid="open-item" onclick={() => void goto("/items/2")}>Open</btn>
+<button testid="open-item" onclick={() => void goto("/items/2")}>Open</button>

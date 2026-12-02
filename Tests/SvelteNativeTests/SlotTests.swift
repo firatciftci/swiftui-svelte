@@ -16,7 +16,7 @@ struct SlotTests {
 
     @Test func keepsSlotsOutOfTheContentOfTheirParents() {
         let slots = ["header", "footer", "label", "background", "overlay", "txt"]
-        #expect(names(element("sectionview", slots.map { element($0) })) == ["label", "txt"])
+        #expect(names(element("sn-section", slots.map { element($0) })) == ["label", "txt"])
         #expect(names(element("picker", slots.map { element($0) })) == ["header", "footer", "txt"])
         #expect(names(element("vstack", slots.map { element($0) })) == ["header", "footer", "label", "txt"])
     }
@@ -24,7 +24,7 @@ struct SlotTests {
     @Test func findsEachSlotByName() {
         let header = element("header", id: 1)
         let overlay = element("overlay", id: 2)
-        let section = element("sectionview", [element("txt"), header, overlay])
+        let section = element("sn-section", [element("txt"), header, overlay])
         #expect(section.attachment("header") === header)
         #expect(section.attachment("overlay") === overlay)
         #expect(section.attachment("footer") == nil)
@@ -39,11 +39,11 @@ struct SlotTests {
 
     @Test func keepsAContextMenuAndItsPreviewOutOfTheContent() {
         let preview = element("preview", id: 3)
-        let menu = element("contextmenu", [element("btn"), element("divider"), preview], id: 2)
+        let menu = element("contextmenu", [element("button"), element("hr"), preview], id: 2)
         let row = element("hstack", [element("toggle"), menu])
         #expect(names(row) == ["toggle"])
         #expect(row.attachment("contextmenu") === menu)
-        #expect(names(menu) == ["btn", "divider"])
+        #expect(names(menu) == ["button", "hr"])
         #expect(menu.attachment("preview") === preview)
     }
 

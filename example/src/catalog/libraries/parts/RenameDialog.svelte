@@ -23,7 +23,7 @@
     bind:value={name}
   ></textfield>
   <hstack spacing={12}>
-    <btn variant="bordered" onclick={() => present(confirm)}>Cancel</btn>
-    <btn variant="prominent" onclick={presentation.close}>Save</btn>
+    <button variant="bordered" onclick={() => present(confirm)}>Cancel</button>
+    <button variant="prominent" onclick={presentation.close}>Save</button>
   </hstack>
 </DialogCard>

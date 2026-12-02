@@ -8,8 +8,8 @@
 
 <scrollview>
   <vstack spacing={12} padding alignment="leading">
-    <texteditor testid="markdown-source" bind:value={md} height={160} />
-    <divider />
+    <textarea testid="markdown-source" bind:value={md} height={160} />
+    <hr />
     <vstack testid="markdown-preview" spacing={12} alignment="leading">
       <Markdown {md} />
     </vstack>

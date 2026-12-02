@@ -5,7 +5,7 @@
   let selected = $state<string | number | null>(null);
 </script>
 
-<list
+<sn-list
   selection={selected}
   onselectionchange={(tag) => (selected = tag)}
   ondelete={(indices) =>
@@ -32,4 +32,4 @@
   >
     Selected: {selected ?? "nothing"}
   </txt>
-</list>
+</sn-list>

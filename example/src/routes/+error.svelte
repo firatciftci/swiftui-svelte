@@ -7,6 +7,6 @@
   <spacer />
   <txt font="largeTitle" weight="bold">{page.status}</txt>
   <txt color="secondary">{page.error?.message}</txt>
-  <btn onclick={() => void goto("/")}>To-dos</btn>
+  <button onclick={() => void goto("/")}>To-dos</button>
   <spacer />
 </vstack>

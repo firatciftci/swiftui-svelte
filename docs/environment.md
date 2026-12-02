@@ -135,7 +135,7 @@ To open a link from Swift, such as from a widget or a notification, call `Svelte
   );
 </script>
 
-<tabview bind:selection={tab.value}>...</tabview>
+<sn-tabs bind:selection={tab.value}>...</sn-tabs>
 ```
 
 ## Localization
@@ -190,9 +190,9 @@ export const language = {
 Then set `lang` and `dir` on the root element. Like the HTML attributes, they work on any element. `lang` sets SwiftUI's locale for everything inside, so date pickers and other controls format dates and numbers for that language. `dir` is `ltr` or `rtl` and mirrors the layout, including navigation bars and the tab bar:
 
 ```svelte
-<tabview lang={language.locale} dir={language.dir}>
+<sn-tabs lang={language.locale} dir={language.dir}>
   <!-- tabs -->
-</tabview>
+</sn-tabs>
 ```
 
 When the device itself uses a right-to-left language, iOS mirrors the app on its own, but only if the app declares that language. List every language you translate to under `CFBundleLocalizations` in the app's Info.plist. Otherwise iOS falls back to your development language, and `env.layoutDirection` stays `leftToRight`.

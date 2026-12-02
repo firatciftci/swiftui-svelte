@@ -15,7 +15,7 @@ Write a `<style>` block as you would on the web. Svelte scopes it to the compone
 ```svelte
 <vstack class="card">
   <txt class="title">Today</txt>
-  <btn class="action">Add</btn>
+  <button class="action">Add</button>
 </vstack>
 
 <style>

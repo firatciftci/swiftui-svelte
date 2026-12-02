@@ -6,7 +6,7 @@ struct NodeView: View {
     var flow: Axis?
 
     static let multiple: Set<String> = [
-        "sheet", "fullscreencover", "popover", "inspector", "swipeactions", "tab", "toolbar", "sectionview", "group",
+        "sheet", "fullscreencover", "popover", "sn-inspector", "sn-swipe-actions", "sn-tab", "sn-toolbar", "sn-section", "group",
     ]
 
     var body: AnyView {
@@ -110,13 +110,13 @@ enum NodeShape {
         if node.hostsPresentations { view = view.applying(Presentations(node: node)) }
         if modifiers.contains(.animated) { view = view.applying(AnimatedChildren(node: node)) }
         if modifiers.contains(.attachments) { view = view.applying(Attachments(node: node)) }
-        if Presenting.hosts.contains(node.name) || node.name == "list" {
-            view = view.applying(EditModeScope(isShared: node.name == "list"))
+        if Presenting.hosts.contains(node.name) || node.name == "sn-list" {
+            view = view.applying(EditModeScope(isShared: node.name == "sn-list"))
         }
         if Presenting.hoisted.contains(node.name) || Presenting.anchored.contains(node.name) {
             view = view.applying(PresentedContent())
         }
-        if node.ownsButtonFeedback, node.name != "btn" { view = view.applying(StateFeedback(node: node)) }
+        if node.ownsButtonFeedback, node.name != "button" { view = view.applying(StateFeedback(node: node)) }
         if node.tracksPresses { view = view.applying(PressTracking(isDraggable: node.listens(to: "drag"))) }
         if modifiers.contains(.margins) {
             view = view.applying(Margins(attributes: node.attributes, isCentered: modifiers.contains(.centered)))
@@ -147,63 +147,62 @@ enum NodeShape {
         let alignment = attributes["alignment"]?.string
         let spacing = attributes["spacing"]?.number.map { CGFloat($0) }
         switch node.name {
-        case "navstack": return NavStack(node: node)
+        case "sn-stack": return NavStack(node: node)
         case "navlink": return NavLink(node: node)
-        case "screen": return Screen(node: node)
-        case "tabview": return Tabs(node: node)
-        case "navsplitview": return SplitView(node: node)
+        case "sn-screen": return Screen(node: node)
+        case "sn-tabs": return Tabs(node: node)
+        case "sn-split": return SplitView(node: node)
         case "vstack": return VStack(alignment: Styles.horizontalAlignment(alignment), spacing: spacing) { Children(node: node) }
         case "hstack": return HStack(alignment: Styles.verticalAlignment(alignment), spacing: spacing) { Children(node: node) }
         case "zstack": return ZStack(alignment: Styles.alignment(alignment)) { Children(node: node) }
         case "lazyvstack", "lazyhstack", "lazyvgrid", "lazyhgrid", "grid", "gridrow", "viewthatfits", "groupbox",
-            "controlgroup", "disclosuregroup":
+            "sn-control-group", "disclosuregroup":
             return Container(node: node)
         case "rectangle", "roundedrectangle", "unevenroundedrectangle", "circleshape", "ellipseshape", "capsule", "pathshape":
             return ShapeElement(node: node)
         case "flowstack": return FlowElement(node: node)
         case "anylayout": return AnyLayoutElement(node: node)
-        case "arrangementview": return ArrangementElement(node: node)
+        case "ios:arrangement": return ArrangementElement(node: node)
         case "reflowstack": return ReflowElement(node: node)
         case "scrollview": return ScrollElement(node: node)
-        case "list": return ListElement(node: node)
-        case "glasseffectcontainer": return GlassContainer(node: node)
+        case "sn-list": return ListElement(node: node)
+        case "ios:glass-effect": return GlassContainer(node: node)
         case "formview":
             return Form { Children(node: node) }.modifier(ScrollContentBackground(value: attributes["scrollcontentbackground"]))
         case "spacer": return Spacer(minLength: attributes["minlength"]?.number.map { CGFloat($0) })
-        case "divider": return Divider()
-        case "editbutton": return EditButtonElement()
+        case "sn-edit-button": return EditButtonElement()
         case "txt": return TextView(node: node)
         case "asyncimage": return RemoteImage(node: node)
         case "webpage": return WebPageElement(node: node)
         case "imageview": return ImageElement(node: node)
-        case "labelview": return LabelElement(node: node)
+        case "sn-label": return LabelElement(node: node)
         case "linkview": return LinkElement(node: node)
-        case "sharelink": return ShareElement(node: node)
-        case "sfsymbol": return Symbol(node: node)
-        case "btn": return ButtonElement(node: node)
+        case "sn-share": return ShareElement(node: node)
+        case "sn-icon": return Symbol(node: node)
+        case "button": return ButtonElement(node: node)
         case "textfield" where attributes["format"] != nil: return FormattedFieldControl(node: node)
-        case "textfield", "securefield", "texteditor": return TextInputControl(node: node)
+        case "textfield", "securefield", "textarea": return TextInputControl(node: node)
         case "toggle": return ToggleElement(node: node)
         case "picker" where attributes["multiple"]?.isTrue == true: return MultiPickerControl(node: node)
         case "picker": return PickerControl(node: node)
-        case "multidatepicker": return MultiDatePickerControl(node: node)
+        case "sn-date-picker": return MultiDatePickerControl(node: node)
         case "colorpicker": return ColorPickerControl(node: node)
-        case "gauge": return GaugeElement(node: node)
-        case "timelineview": return TimelineElement(node: node)
+        case "meter": return GaugeElement(node: node)
+        case "sn-timeline": return TimelineElement(node: node)
         case "datetext": return DateText(node: node)
         case "labeledcontent": return LabeledContentElement(node: node)
-        case "contentunavailableview": return UnavailableElement(node: node)
-        case "menuview": return MenuElement(node: node)
+        case "sn-empty": return UnavailableElement(node: node)
+        case "sn-menu": return MenuElement(node: node)
         case "slider": return SliderControl(node: node)
         case "stepper": return StepperControl(node: node)
         case "datepicker": return DatePickerControl(node: node)
-        case "progressview": return ProgressControl(node: node)
+        case "progress": return ProgressControl(node: node)
         case "svg": return VectorGraphic(node: node)
         case "canvasview": return CanvasElement(node: node)
         case "ul", "ol": return MarkupList(node: node)
         case "table": return MarkupTable(node: node)
-        case "tableview": return TableElement(node: node)
-        case "tipview": return TipElement(node: node)
+        case "sn-table": return TableElement(node: node)
+        case "ios:tip": return TipElement(node: node)
         case "img": return MarkupImage(node: node)
         case "hr": return Divider()
         case "br": return EmptyView()
@@ -232,9 +231,9 @@ private struct MultipleElement: View {
     @Environment(SvelteRuntime.self) private var runtime
 
     var body: some View {
-        if node.name == "sectionview" {
+        if node.name == "sn-section" {
             sectioned
-                .ifLet(node.attachment("sectionactions")) { section, actions in
+                .ifLet(node.attachment("sn-section-actions")) { section, actions in
                     section.sectionActions { ForEach(actions.renderedChildren) { ActionButton(node: $0) } }
                 }
                 .modifier(SectionIndexLabel(label: node.attributes["indexlabel"]?.string))
@@ -346,7 +345,7 @@ private struct NavStack: View {
 
     private func page(_ child: Node) -> some View {
         NodeView(node: child).modifier(
-            ContainerBackground(value: child.name == "screen" ? nil : node.attributes["containerbackground"]))
+            ContainerBackground(value: child.name == "sn-screen" ? nil : node.attributes["containerbackground"]))
     }
 }
 
@@ -469,9 +468,9 @@ private struct Attachments: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .ifLet(node.attachment("searchable")) { $0.modifier(Searching(node: $1)) }
+            .ifLet(node.attachment("sn-search")) { $0.modifier(Searching(node: $1)) }
             .ifLet(node.attachment("contextmenu")) { $0.modifier(ContextMenu(node: $1)) }
-            .ifLet(node.attachment("sceneaccessory")) { $0.modifier(SceneAccessory(node: $1)) }
+            .ifLet(node.attachment("ios:scene-accessory")) { $0.modifier(SceneAccessory(node: $1)) }
             .ifLet(node.attachment("a11yrepresentation")) { $0.modifier(AccessibilityStandIn(node: $1)) }
             .gated(node.hasToolbarItems) { $0.modifier(Toolbars(node: node)) }
             .ifLet(Bars.role(node.attributes["toolbarrole"])) { $0.toolbarRole($1) }

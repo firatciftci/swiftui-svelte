@@ -34,7 +34,7 @@
   }
 </script>
 
-<list animated {@attach rows}>
+<sn-list animated {@attach rows}>
   <hstack>
     <textfield
       testid="new-todo"
@@ -46,7 +46,7 @@
         if (add()) field.focus();
       }}
     ></textfield>
-    <btn
+    <button
       variant="prominent"
       onclick={() => {
         if (!add()) return;
@@ -55,10 +55,10 @@
       }}
     >
       Add
-    </btn>
+    </button>
   </hstack>
 
-  <sectionview
+  <sn-section
     ondelete={(indices) => {
       const ids = indices.map((index) => visible[index]?.id);
       for (const id of ids) if (id != null) removeTodo(id);
@@ -75,31 +75,31 @@
         >
           {todo.title}
         </toggle>
-        <btn onclick={() => void goto(`/todos/${todo.id}`)}>
-          <sfsymbol name="chevron.right" label="Details" color="secondary"
-          ></sfsymbol>
-        </btn>
-        <swipeactions>
-          <btn role="destructive" onclick={() => removeTodo(todo.id)}>
-            <sfsymbol name="trash" label="Delete"></sfsymbol>
-          </btn>
-        </swipeactions>
+        <button onclick={() => void goto(`/todos/${todo.id}`)}>
+          <sn-icon name="chevron.right" label="Details" color="secondary"
+          ></sn-icon>
+        </button>
+        <sn-swipe-actions>
+          <button role="destructive" onclick={() => removeTodo(todo.id)}>
+            <sn-icon name="trash" label="Delete"></sn-icon>
+          </button>
+        </sn-swipe-actions>
         <contextmenu>
-          <btn onclick={() => (todo.done = !todo.done)}>
+          <button onclick={() => (todo.done = !todo.done)}>
             {#if todo.done}
-              <labelview title="Mark as not done" symbol="circle"></labelview>
+              <sn-label title="Mark as not done" symbol="circle"></sn-label>
             {:else}
-              <labelview title="Mark as done" symbol="checkmark.circle"
-              ></labelview>
+              <sn-label title="Mark as done" symbol="checkmark.circle"
+              ></sn-label>
             {/if}
-          </btn>
-          <btn onclick={() => void goto(`/todos/${todo.id}`)}>
-            <labelview title="Show details" symbol="info.circle"></labelview>
-          </btn>
-          <divider></divider>
-          <btn role="destructive" onclick={() => removeTodo(todo.id)}>
-            <labelview title="Delete" symbol="trash"></labelview>
-          </btn>
+          </button>
+          <button onclick={() => void goto(`/todos/${todo.id}`)}>
+            <sn-label title="Show details" symbol="info.circle"></sn-label>
+          </button>
+          <hr />
+          <button role="destructive" onclick={() => removeTodo(todo.id)}>
+            <sn-label title="Delete" symbol="trash"></sn-label>
+          </button>
           <preview>
             <vstack alignment="leading" spacing={6} padding={20}>
               <txt font="headline">{todo.title}</txt>
@@ -111,18 +111,18 @@
         </contextmenu>
       </hstack>
     {/each}
-  </sectionview>
+  </sn-section>
 
   {#if visible.length === 0 && needle !== ""}
-    <contentunavailableview variant="search" {query}></contentunavailableview>
+    <sn-empty variant="search" {query}></sn-empty>
   {/if}
 
   <txt font="footnote" color="secondary">
     {remaining === 0 ? "All done" : `${remaining} left`}
   </txt>
-</list>
+</sn-list>
 
-<searchable
+<sn-search
   bind:value={query}
   bind:scope={filter}
   onpresentedchange={(presented) => {
@@ -136,16 +136,16 @@
     { value: "open", title: "Open" },
     { value: "done", title: "Done" },
   ]}
-></searchable>
+></sn-search>
 
-<toolbar placement="leading">
-  <editbutton />
-</toolbar>
+<sn-toolbar placement="leading">
+  <sn-edit-button />
+</sn-toolbar>
 
 {#if finished > 0}
-  <toolbar>
-    <btn onclick={() => (confirming = true)}>Clear done</btn>
-  </toolbar>
+  <sn-toolbar>
+    <button onclick={() => (confirming = true)}>Clear done</button>
+  </sn-toolbar>
 {/if}
 
 {#if confirming}
@@ -156,8 +156,8 @@
     <txt
       >{finished === 1 ? "1 to-do" : `${finished} to-dos`} will be removed.</txt
     >
-    <btn role="cancel">Cancel</btn>
-    <btn
+    <button role="cancel">Cancel</button>
+    <button
       role="destructive"
       onclick={() => {
         for (const todo of todos.filter((todo) => todo.done)) {
@@ -166,6 +166,6 @@
       }}
     >
       Clear
-    </btn>
+    </button>
   </alert>
 {/if}

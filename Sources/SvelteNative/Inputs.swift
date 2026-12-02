@@ -127,7 +127,7 @@ struct ButtonElement: View {
     @Environment(SvelteRuntime.self) private var runtime
 
     static func shapesLabel(_ node: Node) -> Bool {
-        node.name == "btn" && (node.hasButtonFeedback || [nil, "borderless", "plain"].contains(node.attributes["variant"]?.string))
+        node.name == "button" && (node.hasButtonFeedback || [nil, "borderless", "plain"].contains(node.attributes["variant"]?.string))
     }
 
     var body: some View {
@@ -234,7 +234,7 @@ struct TextInputControl: View {
 
     @ViewBuilder private func field(_ text: Binding<String>, _ selection: Binding<TextSelection?>) -> some View {
         let attributes = node.attributes
-        if node.name == "texteditor" {
+        if node.name == "textarea" {
             TextEditor(text: text, selection: selection)
                 .modifier(ScrollContentBackground(value: attributes["scrollcontentbackground"]))
         } else if attributes["axis"]?.string == "vertical" {

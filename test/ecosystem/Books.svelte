@@ -20,11 +20,11 @@
 {#if $books.error != null}
   <txt testid="error">{$books.error.message}</txt>
 {:else if $books.data != null}
-  <list testid="books">
+  <sn-list testid="books">
     {#each $books.data.books as book (book.title)}
       <txt>{book.title}</txt>
     {/each}
-  </list>
+  </sn-list>
 {:else}
   <txt>Loading</txt>
 {/if}

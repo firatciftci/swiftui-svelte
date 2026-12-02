@@ -6,7 +6,7 @@ struct TableElement: View {
 
     var body: some View {
         let columns = Tables.columns(of: node)
-        let rows = node.renderedChildren.filter { $0.name == "tablerow" }
+        let rows = node.renderedChildren.filter { $0.name == "sn-table-row" }
         let sorts = node.attributes["sort"] != nil || node.listens(to: "sortchange")
         switch (Lists.selection(of: node), sorts) {
         case (.disabled, false):
@@ -99,7 +99,7 @@ enum Tables {
     }
 
     static func columns(of node: Node) -> Array<Column> {
-        let columns = node.renderedChildren.filter { $0.name == "tablecolumn" }
+        let columns = node.renderedChildren.filter { $0.name == "sn-table-column" }
         return columns.enumerated().map { Column(node: $1, index: $0) }
     }
 

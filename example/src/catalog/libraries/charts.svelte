@@ -79,10 +79,10 @@
         />
       {/if}
     </chart>
-    <btn
+    <button
       testid="double-june"
       onclick={() => (north = north.with(5, (north[5] ?? 0) * 2))}
-      >Double June in the north</btn
+      >Double June in the north</button
     >
     <txt font="headline">Steps this week</txt>
     <chart

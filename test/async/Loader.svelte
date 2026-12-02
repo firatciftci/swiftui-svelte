@@ -19,7 +19,7 @@
   <vstack>
     <txt testid="value">{await load(count)}</txt>
     <Doubled {count} />
-    <btn testid="next" onclick={() => (count += 1)}>Next</btn>
+    <button testid="next" onclick={() => (count += 1)}>Next</button>
   </vstack>
   {#snippet pending()}
     <txt testid="pending">Loading</txt>

@@ -33,7 +33,7 @@ async function tick(): Promise<void> {
 }
 
 function titles(): Array<unknown> {
-  return findAll("screen").map((screen) => screen.attributes.get("title"));
+  return findAll("sn-screen").map((screen) => screen.attributes.get("title"));
 }
 
 it("starts without a screen when the app has no / route, and saves its first screen", async () => {
