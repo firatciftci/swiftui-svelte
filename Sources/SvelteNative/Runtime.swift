@@ -282,7 +282,13 @@ public final class SvelteRuntime {
         }
     }
 
-    private func invoke(_ id: Int, _ method: String, _ json: String) {
+    func invoke(_ id: Int, _ method: String, _ json: String) {
+        #if DEBUG
+            if method == "inspect" {
+                answer(id, json)
+                return
+            }
+        #endif
         let options =
             (try? JSONValue(parsing: json)).flatMap { value -> [String: JSONValue]? in
                 if case let .object(options) = value { options } else { nil }
@@ -389,6 +395,12 @@ public final class SvelteRuntime {
         }
         call("__svelteReply", [JSONValue(request), rect], waits: false)
     }
+
+    #if DEBUG
+        private func answer(_ request: Int, _ json: String) {
+            call("__svelteInspectReply", [JSONValue(request), .string(Inspector.reply(to: json, in: self))], waits: false)
+        }
+    #endif
 
     private func stopEngine() {
         engine.sync { $0.stop() }
