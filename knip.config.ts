@@ -5,6 +5,7 @@ const config: KnipConfig = {
     ".": {
       entry: [
         "example/src/main.ts",
+        "scripts/local-ci.ts",
         "src/superforms/SuperDebug.svelte",
         "src/test-setup.ts",
         "test/native.ts",
@@ -42,6 +43,7 @@ const config: KnipConfig = {
         "xcodegen",
         "ffmpeg",
         "img2webp",
+        "ruby",
       ],
       ignoreUnresolved: [/^\$app\//, /\$types$/],
       ignoreFiles: [

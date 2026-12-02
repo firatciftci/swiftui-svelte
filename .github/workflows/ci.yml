@@ -23,6 +23,9 @@ jobs:
     name: Changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      statuses: read
     outputs:
       code: ${{ steps.diff.outputs.code }}
       apple: ${{ steps.diff.outputs.apple }}
@@ -30,6 +33,7 @@ jobs:
       ui: ${{ steps.diff.outputs.ui }}
       template-devices: ${{ steps.diff.outputs.template-devices }}
       ui-shards: ${{ steps.diff.outputs.ui-shards }}
+      local: ${{ steps.local.outputs.jobs || '[]' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -83,8 +87,24 @@ jobs:
               ;;
           esac
 
+      - name: Check for macOS jobs that passed on the maintainer's Mac
+        id: local
+        if: contains(fromJSON('["pull_request", "merge_group", "push"]'), github.event_name)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          jobs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/statuses?per_page=100" | jq -c '
+            [.[] | select(.context == "local-ci/macos" and .creator.login == "firatciftci")][0]
+            | select(.state == "success")
+            | .description | sub(" \\(.*\\)$"; "") | split(", ") | map(split(" ")[0] | select(test("^[a-z0-9-]+$")))')
+          echo "macOS jobs that passed locally: ${jobs:-none}"
+          echo "jobs=${jobs:-[]}" >> "$GITHUB_OUTPUT"
+
   checks:
     name: Checks
+    needs: changes
+    if: ${{ !contains(fromJSON(needs.changes.outputs.local), 'checks') }}
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
@@ -292,7 +312,7 @@ jobs:
   template:
     name: App template on ${{ matrix.device }}
     needs: changes
-    if: needs.changes.outputs.ui == 'true'
+    if: needs.changes.outputs.ui == 'true' && !contains(fromJSON(needs.changes.outputs.local), 'template')
     runs-on: xcode-27
     timeout-minutes: 40
     strategy:
@@ -394,7 +414,7 @@ jobs:
           fi
           bundle="$(plutil -extract CFBundleIdentifier raw -o - "$app/Info.plist")"
           sleep 5
-          if ! xcrun simctl spawn booted launchctl list | awk -v id="UIKitApplication:$bundle" 'index($3, id) == 1 { found = 1 } END { exit !found }'; then
+          if ! xcrun simctl spawn "${SVELTENATIVE_SIM:-booted}" launchctl list | awk -v id="UIKitApplication:$bundle" 'index($3, id) == 1 { found = 1 } END { exit !found }'; then
             echo "::error::The Release build quit within 5 seconds of launching."
             exit 1
           fi
@@ -436,7 +456,7 @@ jobs:
   platforms:
     name: Build for ${{ matrix.platform }}
     needs: changes
-    if: needs.changes.outputs.full == 'true'
+    if: needs.changes.outputs.full == 'true' && !contains(fromJSON(needs.changes.outputs.local), 'platforms')
     runs-on: xcode-27
     timeout-minutes: 30
     strategy:
@@ -463,7 +483,7 @@ jobs:
   catalyst:
     name: Build the example for Mac Catalyst
     needs: changes
-    if: needs.changes.outputs.full == 'true'
+    if: needs.changes.outputs.full == 'true' && !contains(fromJSON(needs.changes.outputs.local), 'catalyst')
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -509,7 +529,7 @@ jobs:
   swift-simulator:
     name: Swift tests on a simulator
     needs: changes
-    if: needs.changes.outputs.full == 'true'
+    if: needs.changes.outputs.full == 'true' && !contains(fromJSON(needs.changes.outputs.local), 'swift-simulator')
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -548,7 +568,7 @@ jobs:
   ui-tests:
     name: ${{ matrix.shard == 'duo' && 'UI tests on iPhone Duo' || matrix.shard == 'ipad' && 'UI tests on iPad' || format('UI tests {0} of 3', matrix.shard) }}
     needs: changes
-    if: needs.changes.outputs.ui == 'true'
+    if: needs.changes.outputs.ui == 'true' && !contains(fromJSON(needs.changes.outputs.local), 'ui-tests')
     runs-on: xcode-27
     timeout-minutes: 100
     strategy:
@@ -640,6 +660,17 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: .github/workflows
+
+      - name: Note the macOS jobs that ran locally
+        if: fromJSON(needs.changes.outputs.local || '[]')[0]
+        env:
+          LOCAL: ${{ needs.changes.outputs.local }}
+        run: |
+          {
+            echo "macOS jobs ran locally (local-ci/macos by firatciftci)"
+            echo
+            jq -r 'join(", ")' <<< "$LOCAL"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check that this job waits for every other job
         run: |
