@@ -188,7 +188,7 @@ export default antfu({
     rules: { "unicorn/no-global-object-property-assignment": "off" },
   },
   {
-    files: ["src/host.ts", "src/devtools/app.ts"],
+    files: ["src/host.ts", "src/devtools/app.ts", "test/devtools-app.test.ts"],
     rules: { "no-console": "off", "ts/no-unnecessary-condition": "off" },
   },
   {
