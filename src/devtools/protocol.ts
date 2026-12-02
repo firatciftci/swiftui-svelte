@@ -19,13 +19,19 @@ export const nativeOps = [
   "swipe",
   "layout",
   "environment",
+  "prefer",
 ] as const;
 
 export const errorCodes = [
   "no_app",
+  "unauthorized",
   "timeout",
   "not_found",
   "ambiguous",
+  "disabled",
+  "inert",
+  "covered",
+  "offscreen",
   "unsupported",
   "invalid",
   "failed",
@@ -45,9 +51,13 @@ export type ErrorCode = (typeof errorCodes)[number];
 
 export type DevtoolsError = { code: ErrorCode; message: string };
 
-export type ReplyEnvelope =
-  | { id: number; ok: true; result: unknown }
-  | { id: number; ok: false; error: DevtoolsError };
+export type Outcome =
+  | { ok: true; result: unknown }
+  | { ok: false; error: DevtoolsError };
+
+export type ReplyEnvelope = Outcome & { id: number };
+
+export type DevtoolsCall = { id: number; token: string; op: Op };
 
 export type RecordingHeader = {
   format: typeof devtoolsRecordingFormat;
@@ -63,3 +73,13 @@ export type RecordingEntry = {
   result?: unknown;
   error?: DevtoolsError;
 };
+
+export function isJSONRequest(contentType = ""): boolean {
+  return (
+    contentType.split(";", 1)[0]?.trim().toLowerCase() === "application/json"
+  );
+}
+
+export function timeoutFor(op: Op): number {
+  return op.op === "screenshot" ? 20_000 : 15_000;
+}

@@ -1,117 +1,90 @@
+import type { Buffer } from "node:buffer";
 import type { Server } from "node:http";
-import { Buffer } from "node:buffer";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type {
-  DevtoolsError,
   Op,
+  Outcome,
   ReplyEnvelope,
 } from "@sveltenative/swiftui/devtools/protocol";
 import { createBroker } from "@sveltenative/swiftui/devtools/broker";
-import { serveDevtools } from "@sveltenative/swiftui/devtools/mcp";
-import {
-  devtoolsCallPath,
-  devtoolsReplyPath,
-} from "@sveltenative/swiftui/devtools/protocol";
 import { parseOp } from "@sveltenative/swiftui/devtools/schema";
+import {
+  createDevtoolsServer,
+  devtoolsRoutes,
+  discoveryFile,
+} from "@sveltenative/swiftui/devtools/server";
 import {
   createSession,
   discover,
 } from "@sveltenative/swiftui/devtools/session";
-import { verify } from "@sveltenative/swiftui/devtools/verify";
-
-type Outcome =
-  | { ok: true; result: unknown }
-  | { ok: false; error: DevtoolsError };
+import { runSteps } from "@sveltenative/swiftui/devtools/steps";
+import { serve } from "@sveltenative/swiftui/mcp";
 
 type Answer = (op: Op) => Outcome | Promise<Outcome>;
 
-function fakeApp(answer: Answer) {
+type DevServer = {
+  url: string;
+  root: string;
+  disconnect: () => void;
+  close: () => void;
+};
+
+async function devServer(answer: Answer): Promise<DevServer> {
+  const root = mkdtempSync(path.join(tmpdir(), "sveltenative-devtools-"));
   let isConnected = true;
-  const broker = createBroker({
+  let base = "";
+  const devtools = createDevtoolsServer({
     hasApp: () => isConnected,
     send: (call) => {
-      void Promise.resolve(answer(call.op)).then((outcome) => {
-        broker.reply({ id: call.id, ...outcome });
-      });
+      void Promise.resolve(answer(call.op)).then(async (outcome) =>
+        fetch(`${base}/devtools/reply`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ id: call.id, token: call.token, ...outcome }),
+        }),
+      );
     },
+    outFile: path.join(root, "app.js"),
+    root,
   });
+  const server: Server = createServer((request, response) => {
+    const route = (request.url ?? "").replace("/@sveltenative", "");
+    if (request.method === "POST" && devtoolsRoutes.has(route)) {
+      void devtools.handle(route, request, response);
+      return;
+    }
+    response.statusCode = 404;
+    response.end();
+  });
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const address = server.address();
+  const port =
+    typeof address === "object" && address != null ? address.port : 0;
+  base = `http://127.0.0.1:${port}/@sveltenative`;
+  await devtools.publish(base);
   return {
-    broker,
+    url: base,
+    root,
     disconnect: () => {
       isConnected = false;
     },
+    close: () => server.close(),
   };
-}
-
-async function devServer(
-  app: ReturnType<typeof fakeApp>,
-): Promise<{ url: string; close: () => void }> {
-  return new Promise((resolve) => {
-    const server: Server = createServer((request, response) => {
-      const chunks: Array<Buffer> = [];
-      request.on("data", (chunk: Buffer) => {
-        chunks.push(chunk);
-      });
-      request.on("end", () => {
-        const body: unknown = JSON.parse(
-          Buffer.concat(chunks).toString() || "{}",
-        );
-        const route = (request.url ?? "").replace("/@sveltenative", "");
-        const reply = (value: unknown) => {
-          response.setHeader("content-type", "application/json");
-          response.end(JSON.stringify(value));
-        };
-        if (route === devtoolsCallPath) {
-          const op = parseOp((body as { op: unknown }).op);
-          if (op == null)
-            return reply({
-              id: 0,
-              ok: false,
-              error: { code: "invalid", message: "bad op" },
-            });
-          void app.broker.call(op, 2000).then(reply);
-          return;
-        }
-        if (route === devtoolsReplyPath) {
-          app.broker.reply(body as ReplyEnvelope);
-          return reply({});
-        }
-        response.statusCode = 404;
-        response.end();
-      });
-    });
-    server.listen(0, "127.0.0.1", () => {
-      const address = server.address();
-      const port =
-        typeof address === "object" && address != null ? address.port : 0;
-      resolve({
-        url: `http://127.0.0.1:${port}/@sveltenative`,
-        close: () => server.close(),
-      });
-    });
-  });
-}
-
-async function workspace(url: string): Promise<string> {
-  const root = mkdtempSync(path.join(tmpdir(), "sveltenative-devtools-"));
-  mkdirSync(path.join(root, "node_modules", ".sveltenative"), {
-    recursive: true,
-  });
-  writeFileSync(
-    path.join(root, "node_modules", ".sveltenative", "devtools.json"),
-    JSON.stringify({ url }),
-  );
-  return root;
 }
 
 const tapped: Outcome = {
   ok: true,
-  result: { path: "handler", node: { id: 7, name: "btn", kind: "element" } },
+  result: {
+    path: "accessibility",
+    node: { id: 7, name: "btn", kind: "element" },
+  },
 };
 
 describe("the devtools protocol", () => {
@@ -123,6 +96,11 @@ describe("the devtools protocol", () => {
     expect(parseOp({ op: "tap" })).toBeNull();
     expect(parseOp({ op: "explode" })).toBeNull();
     expect(parseOp({ op: "clock", action: "warp" })).toBeNull();
+    expect(parseOp({ op: "prefer", textSize: "accessibility5" })).toEqual({
+      op: "prefer",
+      textSize: "accessibility5",
+    });
+    expect(parseOp({ op: "prefer", appearance: "sepia" })).toBeNull();
   });
 });
 
@@ -138,16 +116,115 @@ describe("the broker", () => {
     const reply = await broker.call({ op: "tree" }, 20);
     expect(reply).toMatchObject({ ok: false, error: { code: "timeout" } });
   });
+
+  it("accepts a reply only with the token sent with its call", async () => {
+    let sent = { id: 0, token: "" };
+    const broker = createBroker({
+      hasApp: () => true,
+      send: (call) => {
+        sent = call;
+      },
+    });
+    const pending = broker.call({ op: "perf" }, 1000);
+    const forged: ReplyEnvelope = { id: sent.id, ok: true, result: "forged" };
+    expect(broker.reply(forged, "0".repeat(sent.token.length))).toBe(false);
+    expect(broker.reply({ id: sent.id, ok: true, result: 1 }, sent.token)).toBe(
+      true,
+    );
+    expect(await pending).toEqual({ id: sent.id, ok: true, result: 1 });
+  });
+});
+
+describe("the devtools routes", () => {
+  let server: DevServer;
+
+  beforeAll(async () => {
+    server = await devServer(() => ({ ok: true, result: { nodes: 1 } }));
+  });
+
+  afterAll(() => {
+    server.close();
+  });
+
+  const post = async (
+    route: string,
+    headers: Record<string, string>,
+    body: unknown,
+  ): Promise<{ status: number; body: unknown }> => {
+    const response = await fetch(`${server.url}${route}`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+    });
+    return { status: response.status, body: await response.json() };
+  };
+
+  it("writes a discovery file that only its owner can read", async () => {
+    const file = discoveryFile(server.root);
+    expect(statSync(file).mode & 0o777).toBe(0o600);
+    const { url, token } = await discover(server.root);
+    expect(url).toBe(server.url);
+    expect(token).toMatch(/^[\w-]{43}$/);
+  });
+
+  it("refuses calls without the session token", async () => {
+    const reply = await post(
+      "/devtools",
+      { "content-type": "application/json" },
+      { op: { op: "perf" } },
+    );
+    expect(reply).toMatchObject({
+      status: 401,
+      body: { ok: false, error: { code: "unauthorized" } },
+    });
+    const wrong = await post(
+      "/devtools",
+      { "content-type": "application/json", authorization: "Bearer nope" },
+      { op: { op: "perf" } },
+    );
+    expect(wrong.status).toBe(401);
+  });
+
+  it("refuses requests that aren't JSON, as a cross-site form would send", async () => {
+    const { token } = await discover(server.root);
+    const call = await post(
+      "/devtools",
+      { "content-type": "text/plain", authorization: `Bearer ${token}` },
+      { op: { op: "perf" } },
+    );
+    expect(call.status).toBe(415);
+    const reply = await post(
+      "/devtools/reply",
+      { "content-type": "text/plain" },
+      { id: 1, token: "x", ok: true, result: 1 },
+    );
+    expect(reply.status).toBe(415);
+  });
+
+  it("refuses a reply that doesn't match a pending call", async () => {
+    const reply = await post(
+      "/devtools/reply",
+      { "content-type": "application/json" },
+      { id: 1, token: "guess", ok: true, result: "forged" },
+    );
+    expect(reply).toMatchObject({
+      status: 403,
+      body: { error: { code: "unauthorized" } },
+    });
+  });
+
+  it("answers a call that carries the token", async () => {
+    const reply = await createSession(server.root).run({ op: "perf" });
+    expect(reply).toMatchObject({ ok: true, result: { nodes: 1 } });
+  });
 });
 
 describe("a session against a running app", () => {
-  let server: { url: string; close: () => void };
-  let cwd: string;
-  let app: ReturnType<typeof fakeApp>;
+  let server: DevServer;
   let findCalls = 0;
 
   beforeAll(async () => {
-    app = fakeApp(async (op) => {
+    server = await devServer((op) => {
       if (op.op === "find") {
         findCalls += 1;
         if (findCalls < 3) return { ok: true, result: { matches: [] } };
@@ -177,29 +254,23 @@ describe("a session against a running app", () => {
         error: { code: "unsupported", message: `${op.op} isn't in this fake` },
       };
     });
-    server = await devServer(app);
-    cwd = await workspace(server.url);
   });
 
   afterAll(() => {
     server.close();
   });
 
-  it("finds the app's URL from the discovery file", async () => {
-    expect(await discover(cwd)).toBe(server.url);
-  });
-
   it("runs a tap and returns the host's result", async () => {
-    const session = createSession(cwd);
-    const reply = await session.run({ op: "tap", target: { testid: "save" } });
-    expect(reply.id).toBeTypeOf("number");
+    const reply = await createSession(server.root).run({
+      op: "tap",
+      target: { testid: "save" },
+    });
     expect(reply).toEqual({ id: reply.id, ...tapped });
   });
 
   it("polls find until the node appears", async () => {
     findCalls = 0;
-    const session = createSession(cwd);
-    const reply = await session.run({
+    const reply = await createSession(server.root).run({
       op: "find",
       selector: { testid: "save" },
       timeoutMs: 2000,
@@ -209,8 +280,8 @@ describe("a session against a running app", () => {
   });
 
   it("records a run and replays it without differences", async () => {
-    const file = path.join(cwd, "run.ndjson");
-    const session = createSession(cwd);
+    const file = path.join(server.root, "run.ndjson");
+    const session = createSession(server.root);
     await session.startRecording(file);
     await session.run({ op: "tap", target: { testid: "save" } });
     await session.run({ op: "screenshot" });
@@ -221,12 +292,11 @@ describe("a session against a running app", () => {
       version: 1,
       environment: { platform: "ios" },
     });
-    const report = await session.replay(file);
-    expect(report).toEqual({ steps: 2, mismatches: [] });
+    expect(await session.replay(file)).toEqual({ steps: 2, mismatches: [] });
   });
 
   it("reports a replay mismatch when the app's answer changed", async () => {
-    const file = path.join(cwd, "changed.ndjson");
+    const file = path.join(server.root, "changed.ndjson");
     writeFileSync(
       file,
       `${[
@@ -240,26 +310,26 @@ describe("a session against a running app", () => {
           seq: 1,
           op: { op: "tap", target: { testid: "save" } },
           ok: true,
-          result: { path: "binding" },
+          result: { path: "handler" },
         }),
       ].join("\n")}\n`,
     );
-    const report = await createSession(cwd).replay(file);
+    const report = await createSession(server.root).replay(file);
     expect(report.mismatches).toHaveLength(1);
     expect(report.mismatches[0]).toMatchObject({ seq: 1, op: "tap" });
   });
 
   it("rejects a file that isn't a recording of this version", async () => {
-    const file = path.join(cwd, "bad.ndjson");
+    const file = path.join(server.root, "bad.ndjson");
     writeFileSync(file, `${JSON.stringify({ format: "other", version: 9 })}\n`);
-    await expect(createSession(cwd).replay(file)).rejects.toThrow(
+    await expect(createSession(server.root).replay(file)).rejects.toThrow(
       "isn't a version 1 devtools recording",
     );
   });
 
   it("reports the app as absent when the dev server's app disconnects", async () => {
-    app.disconnect();
-    const reply = await createSession(cwd).run({
+    server.disconnect();
+    const reply = await createSession(server.root).run({
       op: "tap",
       target: { id: 7 },
     });
@@ -272,7 +342,7 @@ describe("a session against a running app", () => {
   });
 });
 
-describe("verify", () => {
+describe("run_steps", () => {
   const session = {
     run: async (op: Op): Promise<ReplyEnvelope> => {
       if (op.op === "find")
@@ -296,22 +366,20 @@ describe("verify", () => {
       return {
         id: 3,
         ok: false,
-        error: { code: "not_found", message: "missing" },
+        error: { code: "covered", message: "covered by an alert" },
       };
     },
-    startRecording: async () => ({ file: "" }),
-    stopRecording: () => null,
-    replay: async () => ({ steps: 0, mismatches: [] }),
   };
 
   it("passes steps whose assertions hold", async () => {
-    const report = await verify(session, [
+    const report = await runSteps(session, [
       {
         name: "count shows one",
         op: { op: "find", selector: { testid: "count" } },
         expect: [
           { path: "matches.0.text", equals: "Count: 1" },
           { path: "matches.0.id", exists: true },
+          { path: "matches.0.text", includes: "Count" },
         ],
       },
     ]);
@@ -320,7 +388,7 @@ describe("verify", () => {
   });
 
   it("fails a step with a screenshot and stops by default", async () => {
-    const report = await verify(session, [
+    const report = await runSteps(session, [
       {
         op: { op: "find", selector: { testid: "count" } },
         expect: [{ path: "matches.0.text", equals: "Count: 2" }],
@@ -333,11 +401,27 @@ describe("verify", () => {
     expect(report.screenshots).toEqual([{ step: 0, data: "QQ==" }]);
   });
 
-  it("accepts an expected error code", async () => {
-    const report = await verify(session, [
-      { op: { op: "tap", target: { id: 9 } }, expectError: "not_found" },
+  it("keeps going past a failure when asked", async () => {
+    const report = await runSteps(
+      session,
+      [
+        { op: { op: "tap", target: { id: 9 } } },
+        { op: { op: "find", selector: { testid: "count" } } },
+      ],
+      { stopOnFailure: false },
+    );
+    expect(report).toMatchObject({ pass: false, passed: 1, failed: 1 });
+  });
+
+  it("accepts an expected error code and fails on another", async () => {
+    const covered = await runSteps(session, [
+      { op: { op: "tap", target: { id: 9 } }, expectError: "covered" },
     ]);
-    expect(report.pass).toBe(true);
+    expect(covered.pass).toBe(true);
+    const disabled = await runSteps(session, [
+      { op: { op: "tap", target: { id: 9 } }, expectError: "disabled" },
+    ]);
+    expect(disabled.steps[0]?.failures[0]).toContain("not disabled");
   });
 });
 
@@ -347,33 +431,25 @@ async function exchange(
 ): Promise<Array<Record<string, unknown>>> {
   const input = new PassThrough();
   const output = new PassThrough();
-  const lines: Array<Record<string, unknown>> = [];
   let buffer = "";
   output.on("data", (chunk: Buffer) => {
     buffer += chunk.toString();
   });
-  const done = serveDevtools({ version: "0.0.0", input, output, cwd });
+  const done = serve({ version: "0.0.0", input, output, cwd });
   for (const request of requests) input.write(`${JSON.stringify(request)}\n`);
   input.end();
   await done;
+  const lines: Array<Record<string, unknown>> = [];
   for (const line of buffer.split("\n"))
     if (line.trim() !== "")
       lines.push(JSON.parse(line) as Record<string, unknown>);
   return lines;
 }
 
-describe("the MCP server", () => {
-  it("lists the typed tools and their input schemas", async () => {
-    const [, list] = await exchange(
-      [
-        {
-          jsonrpc: "2.0",
-          id: 1,
-          method: "initialize",
-          params: { protocolVersion: "2025-06-18" },
-        },
-        { jsonrpc: "2.0", id: 2, method: "tools/list" },
-      ],
+describe("the devtools tools in sveltenative mcp", () => {
+  it("lists the tools next to the autofixer with their input schemas", async () => {
+    const [list] = await exchange(
+      [{ jsonrpc: "2.0", id: 1, method: "tools/list" }],
       "/nonexistent",
     );
     const tools = (
@@ -384,25 +460,38 @@ describe("the MCP server", () => {
         }>;
       }
     ).tools;
-    const names = tools.map((tool) => tool.name);
-    expect(names).toEqual(
-      expect.arrayContaining([
-        "tree",
-        "find",
-        "tap",
-        "type_text",
-        "press_key",
-        "clock",
-        "record_start",
-        "replay",
-        "verify",
-      ]),
-    );
+    expect(tools.map((tool) => tool.name)).toEqual([
+      "sveltenative-autofixer",
+      "tree",
+      "find",
+      "screenshot",
+      "tap",
+      "type_text",
+      "press_key",
+      "scroll",
+      "swipe",
+      "layout",
+      "environment",
+      "prefer",
+      "logs",
+      "clock",
+      "perf",
+      "record_start",
+      "record_stop",
+      "replay",
+      "run_steps",
+    ]);
     expect(
       Object.keys(
         tools.find((tool) => tool.name === "tap")?.inputSchema.properties ?? {},
       ),
     ).toEqual(["target"]);
+    expect(
+      Object.keys(
+        tools.find((tool) => tool.name === "prefer")?.inputSchema.properties ??
+          {},
+      ),
+    ).toEqual(["appearance", "textSize", "locale"]);
   });
 
   it("answers a tool call with an error when the arguments are wrong", async () => {
@@ -436,9 +525,7 @@ describe("the MCP server", () => {
   });
 
   it("drives the running app through a tool call", async () => {
-    const app = fakeApp(async () => tapped);
-    const server = await devServer(app);
-    const cwd = await workspace(server.url);
+    const server = await devServer(() => tapped);
     try {
       const [reply] = await exchange(
         [
@@ -449,9 +536,38 @@ describe("the MCP server", () => {
             params: { name: "tap", arguments: { target: { testid: "save" } } },
           },
         ],
-        cwd,
+        server.root,
       );
       expect(reply?.result).toMatchObject({ structuredContent: tapped.result });
+    } finally {
+      server.close();
+    }
+  });
+
+  it("returns a screenshot as image content", async () => {
+    const server = await devServer(() => ({
+      ok: true,
+      result: { format: "png", width: 1, height: 1, scale: 1, data: "QQ==" },
+    }));
+    try {
+      const [reply] = await exchange(
+        [
+          {
+            jsonrpc: "2.0",
+            id: 6,
+            method: "tools/call",
+            params: { name: "screenshot", arguments: {} },
+          },
+        ],
+        server.root,
+      );
+      expect(reply?.result).toMatchObject({
+        content: [
+          { type: "text" },
+          { type: "image", data: "QQ==", mimeType: "image/png" },
+        ],
+        structuredContent: { format: "png", width: 1 },
+      });
     } finally {
       server.close();
     }

@@ -1,12 +1,13 @@
 import type { ViteDevServer } from "vite";
 import { Buffer } from "node:buffer";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { createServer } from "vite";
-import { tools } from "../src/devtools/mcp.ts";
-import { discover } from "../src/devtools/session.ts";
+import type { Tool, ToolResult } from "../src/mcp.ts";
+import { createSession } from "../src/devtools/session.ts";
+import { devtoolsTools } from "../src/devtools/tools.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const hostRoot = path.join(root, "example/ios");
@@ -33,19 +34,8 @@ async function sleep(milliseconds: number): Promise<void> {
 
 async function isReachable(): Promise<boolean> {
   try {
-    const response = await fetch(`${await discover(root)}/devtools`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ op: { op: "environment" } }),
-      signal: AbortSignal.timeout(2000),
-    });
-    const reply: unknown = await response.json();
-    return (
-      typeof reply === "object" &&
-      reply != null &&
-      "ok" in reply &&
-      reply.ok === true
-    );
+    const reply = await createSession(root).run({ op: "environment" });
+    return reply.ok;
   } catch {
     return false;
   }
@@ -100,12 +90,134 @@ async function freshLaunch(udid: string): Promise<void> {
   );
 }
 
+function save(name: string, value: unknown): void {
+  writeFileSync(path.join(artifacts, name), JSON.stringify(value, null, 2));
+}
+
+async function scenario(udid: string): Promise<void> {
+  const byName = new Map(
+    devtoolsTools(root).map((tool): [string, Tool] => [tool.name, tool]),
+  );
+  const call = async (
+    name: string,
+    args: Record<string, unknown>,
+  ): Promise<ToolResult> => {
+    const tool = byName.get(name);
+    if (tool == null) throw new Error(`There's no tool named ${name}.`);
+    return tool.run(args);
+  };
+  const steps = async (
+    name: string,
+    list: Array<Record<string, unknown>>,
+  ): Promise<void> => {
+    const report = await call("run_steps", { steps: list });
+    save(`${name}.json`, report.structuredContent);
+    if (report.isError === true)
+      throw new Error(`The ${name} steps failed. See ${name}.json.`);
+  };
+  const recording = path.join(artifacts, "session.ndjson");
+  await call("record_start", { file: recording });
+  await call("clock", { action: "pause" });
+  await steps("ready", [
+    {
+      name: "the to-do field is on screen",
+      op: { op: "find", selector: { testid: "new-todo" }, timeoutMs: 20_000 },
+      expect: [{ path: "matches.0.id", exists: true }],
+    },
+  ]);
+  await steps("add", [
+    {
+      name: "typing goes through the text field",
+      op: { op: "type", target: { testid: "new-todo" }, text: "Buy milk" },
+      expect: [{ path: "path", equals: "keyboard" }],
+    },
+    {
+      name: "Add is activated as a control",
+      op: { op: "tap", target: { label: "Add" } },
+      expect: [{ path: "path", equals: "accessibility" }],
+    },
+    { op: { op: "clock", action: "step", ms: 500 } },
+    {
+      name: "the new to-do is listed",
+      op: { op: "find", selector: { text: "Buy milk" }, timeoutMs: 5000 },
+      expect: [{ path: "matches.0.text", equals: "Buy milk" }],
+    },
+    {
+      name: "the to-do's toggle is a native control",
+      op: { op: "tap", target: { text: "Buy milk" } },
+      expect: [{ path: "path", equals: "accessibility" }],
+    },
+    { op: { op: "clock", action: "step", ms: 500 } },
+  ]);
+  await steps("clear", [
+    {
+      name: "Clear done opens the alert",
+      op: { op: "tap", target: { label: "Clear done" } },
+      expect: [{ path: "path", equals: "accessibility" }],
+    },
+    { op: { op: "clock", action: "step", ms: 500 } },
+    {
+      name: "the alert covers Add",
+      op: { op: "tap", target: { label: "Add" } },
+      expectError: "covered",
+    },
+    {
+      name: "the alert's button is reached by its label",
+      op: { op: "tap", target: { label: "Clear" } },
+      expect: [{ path: "path", equals: "accessibility" }],
+    },
+    { op: { op: "clock", action: "step", ms: 500 } },
+    {
+      name: "the finished to-dos are gone",
+      op: { op: "find", selector: { text: "Buy milk" } },
+      expect: [{ path: "matches.0", exists: false }],
+    },
+  ]);
+  await steps("appearance", [
+    {
+      name: "the app sees dark mode",
+      op: { op: "prefer", appearance: "dark", textSize: "accessibility3" },
+      expect: [
+        { path: "colorScheme", equals: "dark" },
+        { path: "dynamicTypeSize", equals: "accessibility3" },
+      ],
+    },
+  ]);
+  const shot = await call("screenshot", {});
+  const image = shot.content.find((part) => part.type === "image");
+  if (shot.isError === true || image?.type !== "image")
+    throw new Error("The screenshot failed.");
+  writeFileSync(
+    path.join(artifacts, "dark.png"),
+    Buffer.from(image.data, "base64"),
+  );
+  await steps("system", [
+    {
+      op: { op: "prefer", appearance: "system", textSize: "system" },
+      expect: [{ path: "colorScheme", equals: "light" }],
+    },
+  ]);
+  const layout = await call("layout", { target: { label: "Add" } });
+  save("layout.json", layout.structuredContent);
+  await call("record_stop", {});
+  await freshLaunch(udid);
+  const replayed = await call("replay", { file: recording });
+  save("replay.json", replayed.structuredContent);
+  const mismatches = (
+    replayed.structuredContent as { mismatches?: Array<unknown> }
+  ).mismatches;
+  if (replayed.isError === true || (mismatches?.length ?? 1) > 0)
+    throw new Error("The replay differs from the recording.");
+}
+
 async function main(): Promise<void> {
   const udid = process.env.SIMULATOR_UDID;
   if (udid == null || udid === "")
     throw new Error("Set SIMULATOR_UDID to a simulator booted for this run.");
+  rmSync(artifacts, { recursive: true, force: true });
   mkdirSync(artifacts, { recursive: true });
-  if (!existsSync(project)) run("nr", ["ios:project"]);
+  if (!existsSync(project))
+    run("xcodegen", ["generate", "--spec", "example/ios/project.yml"]);
   const server = await startDevServer();
   try {
     run("xcodebuild", [
@@ -125,98 +237,15 @@ async function main(): Promise<void> {
     ]);
     await freshLaunch(udid);
     try {
-      await scenario(artifacts, udid);
+      await scenario(udid);
     } catch (error: unknown) {
-      const tree = await tools(root)
-        .find((tool) => tool.name === "tree")
-        ?.run({});
-      writeFileSync(
-        path.join(artifacts, "failure-tree.json"),
-        JSON.stringify(tree?.structuredContent ?? null, null, 2),
-      );
+      const tree = await createSession(root).run({ op: "tree" });
+      save("failure-tree.json", tree);
       throw error;
     }
   } finally {
     await server?.close();
   }
-}
-
-async function scenario(directory: string, udid: string): Promise<void> {
-  const byName = new Map(tools(root).map((tool) => [tool.name, tool]));
-  const call = async (name: string, args: Record<string, unknown>) => {
-    const tool = byName.get(name);
-    if (tool == null) throw new Error(`There's no tool named ${name}.`);
-    return tool.run(args);
-  };
-  const recording = path.join(directory, "session.ndjson");
-  await call("clock", { action: "pause" });
-  await call("record_start", { file: recording });
-  const ready = await call("verify", {
-    steps: [
-      {
-        name: "the to-do field is on screen",
-        op: { op: "find", selector: { testid: "new-todo" }, timeoutMs: 20_000 },
-        expect: [{ path: "matches.0.id", exists: true }],
-      },
-      {
-        name: "the Add button is on screen",
-        op: { op: "find", selector: { label: "Add" }, timeoutMs: 5000 },
-        expect: [{ path: "matches.0.id", exists: true }],
-      },
-    ],
-  });
-  writeFileSync(
-    path.join(directory, "verify-ready.json"),
-    JSON.stringify(ready.structuredContent, null, 2),
-  );
-  if (ready.isError === true)
-    throw new Error("The to-do screen didn't show its field and Add button.");
-  const typed = await call("type_text", {
-    target: { testid: "new-todo" },
-    text: "Buy milk",
-  });
-  if (typed.isError === true)
-    throw new Error("Typing into the to-do field failed.");
-  const tapped = await call("tap", { target: { label: "Add" } });
-  if (tapped.isError === true) throw new Error("Tapping Add failed.");
-  await call("clock", { action: "step", ms: 500 });
-  const added = await call("verify", {
-    steps: [
-      {
-        name: "the new to-do is listed",
-        op: { op: "find", selector: { text: "Buy milk" }, timeoutMs: 5000 },
-        expect: [{ path: "matches.0.text", equals: "Buy milk" }],
-      },
-    ],
-  });
-  writeFileSync(
-    path.join(directory, "verify-added.json"),
-    JSON.stringify(added.structuredContent, null, 2),
-  );
-  if (added.isError === true)
-    throw new Error("The new to-do didn't appear after Add.");
-  const layout = await call("layout", { target: { label: "Add" } });
-  writeFileSync(
-    path.join(directory, "layout.json"),
-    JSON.stringify(layout.structuredContent, null, 2),
-  );
-  const shot = await call("screenshot", {});
-  const image = shot.content.find((part) => part.type === "image");
-  if (shot.isError === true || image?.type !== "image")
-    throw new Error("The screenshot failed.");
-  writeFileSync(
-    path.join(directory, "after-add.png"),
-    Buffer.from(image.data, "base64"),
-  );
-  await call("record_stop", {});
-  await freshLaunch(udid);
-  const replayed = await call("replay", { file: recording });
-  writeFileSync(
-    path.join(directory, "replay.json"),
-    JSON.stringify(replayed.structuredContent, null, 2),
-  );
-  if (replayed.isError === true)
-    throw new Error("The replay differs from the recording.");
 }
 
 try {

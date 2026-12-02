@@ -12,16 +12,12 @@ import type {
   ViteDevServer,
 } from "vite";
 import { existsSync, readFileSync, utimesSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { networkInterfaces } from "node:os";
 import path from "node:path";
 import { build, DevEnvironment } from "vite";
-import type { ReplyEnvelope } from "./devtools/protocol.ts";
-import { createBroker, devtoolsMessage } from "./devtools/broker.ts";
-import { devtoolsCallPath, devtoolsReplyPath } from "./devtools/protocol.ts";
-import { parseOp } from "./devtools/schema.ts";
-import { mapLogsReply } from "./devtools/sourcemap.ts";
+import { devtoolsMessage } from "./devtools/broker.ts";
+import { createDevtoolsServer, devtoolsRoutes } from "./devtools/server.ts";
 import { routesModuleId } from "./routes.ts";
 
 export const nativeEnvironment = "native";
@@ -287,10 +283,10 @@ export function devtoolsBridgePlugin(): Plugin {
   };
 }
 
-async function body(request: IncomingMessage): Promise<unknown> {
+async function body(request: IncomingMessage): Promise<HotPayload> {
   let text = "";
   for await (const chunk of request) text += String(chunk);
-  return JSON.parse(text);
+  return JSON.parse(text) as HotPayload;
 }
 
 function isClientRequest(payload: HotPayload, base: string): boolean {
@@ -392,20 +388,6 @@ function bootstrapPlugin(code: string): Plugin {
   };
 }
 
-const devtoolsTimeout = 15_000;
-
-async function writeDevtoolsDiscovery(
-  root: string,
-  url: string,
-): Promise<void> {
-  const directory = path.join(root, "node_modules", ".sveltenative");
-  await mkdir(directory, { recursive: true });
-  await writeFile(
-    path.join(directory, "devtools.json"),
-    `${JSON.stringify({ url: `${url}${endpointPath}` })}\n`,
-  );
-}
-
 export function serveNative({
   server,
   native,
@@ -420,11 +402,13 @@ export function serveNative({
   const environment = server.environments[nativeEnvironment];
   if (!(environment instanceof DevEnvironment)) return;
   const { config } = server;
-  const broker = createBroker({
+  const devtools = createDevtoolsServer({
     send: (call) => {
       native.broadcast(devtoolsMessage(call));
     },
     hasApp: native.hasClients,
+    outFile,
+    root: config.root,
   });
   const answer = async (
     route: string,
@@ -434,30 +418,9 @@ export function serveNative({
       native.channel.reload();
       return {};
     }
-    const raw = await body(request);
-    const payload = raw as HotPayload;
+    const payload = await body(request);
     if (route === "/send") {
       if (payload.type === "custom") native.emit(payload.event, payload.data);
-      return {};
-    }
-    if (route === devtoolsCallPath) {
-      const op = parseOp((raw as { op?: unknown }).op);
-      if (op == null) {
-        return {
-          ok: false,
-          error: {
-            code: "invalid",
-            message: "The operation doesn't match the devtools protocol.",
-          },
-        };
-      }
-      const reply = await broker.call(op, devtoolsTimeout);
-      return op.op === "logs"
-        ? mapLogsReply(reply, { outFile, root: config.root })
-        : reply;
-    }
-    if (route === devtoolsReplyPath) {
-      broker.reply(raw as ReplyEnvelope);
       return {};
     }
     return isClientRequest(payload, config.base)
@@ -502,15 +465,19 @@ export function serveNative({
       native.connect(response);
       return;
     }
+    if (request.method === "POST" && devtoolsRoutes.has(route)) {
+      void (async () => {
+        try {
+          await devtools.handle(route, request, response);
+        } catch (error) {
+          next(error);
+        }
+      })();
+      return;
+    }
     if (
       request.method !== "POST" ||
-      ![
-        "/invoke",
-        "/reload",
-        "/send",
-        devtoolsCallPath,
-        devtoolsReplyPath,
-      ].includes(route)
+      !["/invoke", "/reload", "/send"].includes(route)
     ) {
       next();
       return;
@@ -519,6 +486,6 @@ export function serveNative({
   });
   server.httpServer?.once("listening", () => {
     void bundle();
-    void writeDevtoolsDiscovery(config.root, origin(server));
+    void devtools.publish(`${origin(server)}${endpointPath}`);
   });
 }

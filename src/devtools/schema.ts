@@ -21,16 +21,33 @@ const selectorSchema = z
     "Finds a node. Every key given must match. Use id from a tree or find result when you have it.",
   );
 
-const screenshotOptions = z.object({
-  target: selectorSchema.optional(),
-  scale: z.number().positive().max(3).optional(),
-});
+const textSizes = [
+  "xSmall",
+  "small",
+  "medium",
+  "large",
+  "xLarge",
+  "xxLarge",
+  "xxxLarge",
+  "accessibility1",
+  "accessibility2",
+  "accessibility3",
+  "accessibility4",
+  "accessibility5",
+  "system",
+] as const;
 
 export const opSchemas = {
   tree: z.object({
     op: z.literal("tree"),
     root: selectorSchema.optional(),
     depth: z.number().int().positive().optional(),
+    full: z
+      .boolean()
+      .optional()
+      .describe(
+        "Return every node with its attributes. By default the tree keeps only text and the nodes that a user can see and act on.",
+      ),
   }),
   find: z.object({
     op: z.literal("find"),
@@ -38,7 +55,11 @@ export const opSchemas = {
     all: z.boolean().optional(),
     timeoutMs: z.number().int().nonnegative().max(30_000).optional(),
   }),
-  screenshot: screenshotOptions.extend({ op: z.literal("screenshot") }),
+  screenshot: z.object({
+    op: z.literal("screenshot"),
+    target: selectorSchema.optional(),
+    scale: z.number().positive().max(3).optional(),
+  }),
   tap: z.object({ op: z.literal("tap"), target: selectorSchema }),
   type: z.object({
     op: z.literal("type"),
@@ -58,9 +79,7 @@ export const opSchemas = {
   scroll: z.object({
     op: z.literal("scroll"),
     target: selectorSchema,
-    dx: z.number().optional(),
-    dy: z.number().optional(),
-    to: z.enum(["top", "bottom"]).optional(),
+    to: z.enum(["top", "bottom"]),
   }),
   swipe: z.object({
     op: z.literal("swipe"),
@@ -70,6 +89,20 @@ export const opSchemas = {
   }),
   layout: z.object({ op: z.literal("layout"), target: selectorSchema }),
   environment: z.object({ op: z.literal("environment") }),
+  prefer: z.object({
+    op: z.literal("prefer"),
+    appearance: z.enum(["light", "dark", "system"]).optional(),
+    textSize: z
+      .enum(textSizes)
+      .optional()
+      .describe(
+        "A dynamic type size, from xSmall to accessibility5, or system.",
+      ),
+    locale: z
+      .string()
+      .optional()
+      .describe("A BCP 47 locale, such as fr-FR or ar, or system."),
+  }),
   logs: z.object({
     op: z.literal("logs"),
     since: z.number().int().nonnegative().optional(),
@@ -99,6 +132,7 @@ export const opUnion = z.discriminatedUnion("op", [
   opSchemas.swipe,
   opSchemas.layout,
   opSchemas.environment,
+  opSchemas.prefer,
   opSchemas.logs,
   opSchemas.clock,
   opSchemas.perf,

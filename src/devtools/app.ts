@@ -1,8 +1,7 @@
-import type { ErrorCode, LogEntry, ReplyEnvelope } from "./protocol.ts";
+import type { LogEntry, Outcome } from "./protocol.ts";
 import type { Op } from "./schema.ts";
 import {
   clockStatus,
-  installClock,
   pauseClock,
   resumeClock,
   setClock,
@@ -14,26 +13,10 @@ type Frame = NonNullable<LogEntry["stack"]>[number];
 
 const logLimit = 1000;
 const logs: Array<LogEntry> = [];
-const state = { nextLogSeq: 1, replyURL: "" };
+const answers = new Map<number, (outcome: Outcome) => void>();
+const state = { nextLogSeq: 1, nextNativeID: 1, replyURL: "" };
 const levels = ["debug", "info", "log", "warn", "error"] as const;
 const locationPattern = /:(\d+):(\d+)\)?$/;
-
-function failure(id: number, code: ErrorCode, message: string): ReplyEnvelope {
-  return { id, ok: false, error: { code, message } };
-}
-
-function success(id: number, result: unknown): ReplyEnvelope {
-  return { id, ok: true, result };
-}
-
-function post(reply: ReplyEnvelope): void {
-  if (state.replyURL === "") return;
-  void fetch(state.replyURL, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(reply),
-  }).catch(() => {});
-}
 
 function describe(value: unknown): string {
   if (typeof value === "string") return value;
@@ -104,31 +87,71 @@ function captureConsole(): void {
   }
 }
 
-function localReply(op: Op): unknown {
+function failure(message: string): Outcome {
+  return { ok: false, error: { code: "failed", message } };
+}
+
+async function askHost(op: unknown): Promise<Outcome> {
+  if (typeof __nativeInspect !== "function")
+    return {
+      ok: false,
+      error: {
+        code: "unsupported",
+        message:
+          "This host doesn't answer devtools operations. Run a debug build.",
+      },
+    };
+  const id = state.nextNativeID++;
+  return new Promise((resolve) => {
+    answers.set(id, resolve);
+    __nativeInspect(id, JSON.stringify(op));
+  });
+}
+
+async function runClock(op: Extract<Op, { op: "clock" }>): Promise<Outcome> {
+  const before = clockStatus().mode;
+  let fired: number | undefined;
+  try {
+    switch (op.action) {
+      case "pause": {
+        pauseClock();
+        break;
+      }
+      case "resume": {
+        resumeClock();
+        break;
+      }
+      case "step": {
+        fired = await stepClock(op.ms ?? 1000 / 60);
+        break;
+      }
+      case "set": {
+        setClock(op.time ?? clockStatus().now);
+        break;
+      }
+      default: {
+        break;
+      }
+    }
+  } catch (error) {
+    return failure(error instanceof Error ? error.message : String(error));
+  }
+  const status = clockStatus();
+  if (status.mode !== before) {
+    const host = await askHost({
+      op: "animations",
+      enabled: status.mode === "real",
+    });
+    if (!host.ok && host.error.code !== "unsupported") return host;
+  }
+  return { ok: true, result: { ...status, ...(fired != null && { fired }) } };
+}
+
+async function answer(op: Op): Promise<Outcome> {
+  if ((nativeOps as ReadonlyArray<string>).includes(op.op)) return askHost(op);
   switch (op.op) {
     case "clock": {
-      switch (op.action) {
-        case "pause": {
-          pauseClock();
-          break;
-        }
-        case "resume": {
-          resumeClock();
-          break;
-        }
-        case "step": {
-          stepClock(op.ms ?? 1000 / 60);
-          break;
-        }
-        case "set": {
-          setClock(op.time ?? clockStatus().now);
-          break;
-        }
-        default: {
-          break;
-        }
-      }
-      return clockStatus();
+      return runClock(op);
     }
     case "logs": {
       const since = op.since ?? 0;
@@ -136,55 +159,56 @@ function localReply(op: Op): unknown {
         (entry) =>
           entry.seq > since && (op.level == null || entry.level === op.level),
       );
-      return { next: state.nextLogSeq, entries };
+      return { ok: true, result: { next: state.nextLogSeq, entries } };
     }
     case "perf": {
-      return typeof __nativeStats === "function"
-        ? __nativeStats()
-        : { nodes: 0, maxFrameGapMs: 0, applyMs: 0 };
+      return {
+        ok: true,
+        result:
+          typeof __nativeStats === "function"
+            ? __nativeStats()
+            : { nodes: 0, maxFrameGapMs: 0, applyMs: 0 },
+      };
     }
     default: {
-      return undefined;
+      return {
+        ok: false,
+        error: { code: "invalid", message: `${op.op} isn't an operation.` },
+      };
     }
   }
 }
 
-function isLocal(op: Op): boolean {
-  return !(nativeOps as ReadonlyArray<string>).includes(op.op);
+function field(value: unknown, name: string): unknown {
+  return typeof value === "object" && value != null
+    ? (Reflect.get(value, name) as unknown)
+    : undefined;
 }
 
 export function installDevtools(endpoint: string): void {
   state.replyURL = `${endpoint}${devtoolsReplyPath}`;
-  installClock();
   captureConsole();
   Object.assign(globalThis, {
     __svelteInspectReply: (id: number, json: string): void => {
-      const outcome = JSON.parse(json) as Omit<ReplyEnvelope, "id">;
-      post({ ...outcome, id } as ReplyEnvelope);
+      const resolve = answers.get(id);
+      if (resolve == null) return;
+      answers.delete(id);
+      resolve(JSON.parse(json) as Outcome);
     },
   });
 }
 
-export function handleDevtoolsEvent(data: unknown): void {
-  const id =
-    typeof data === "object" && data != null && "id" in data ? data.id : null;
-  if (typeof id !== "number") return;
-  const request =
-    typeof data === "object" && data != null && "op" in data ? data.op : null;
-  const op = request as Op;
-  if (isLocal(op)) {
-    post(success(id, localReply(op)));
-    return;
-  }
-  if (typeof __nativeInspect !== "function") {
-    post(
-      failure(
-        id,
-        "unsupported",
-        `This host doesn't answer ${op.op}. Run a debug build.`,
-      ),
-    );
-    return;
-  }
-  __nativeInspect(id, JSON.stringify(op));
+export async function handleDevtoolsEvent(data: unknown): Promise<void> {
+  const id = field(data, "id");
+  const token = field(data, "token");
+  const op = field(data, "op");
+  if (typeof id !== "number" || typeof token !== "string" || op == null) return;
+  const outcome = await answer(op as Op);
+  try {
+    await fetch(state.replyURL, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id, token, ...outcome }),
+    });
+  } catch {}
 }

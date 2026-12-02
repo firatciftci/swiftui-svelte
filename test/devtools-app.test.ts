@@ -1,10 +1,19 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import {
   handleDevtoolsEvent,
   installDevtools,
 } from "@sveltenative/swiftui/devtools/app";
 
 const posts: Array<{ url: string; body: unknown }> = [];
+const hostCalls: Array<unknown> = [];
 
 beforeAll(() => {
   vi.stubGlobal(
@@ -21,50 +30,86 @@ afterAll(() => {
   vi.unstubAllGlobals();
 });
 
+function answerNatively(result: unknown): void {
+  Object.assign(globalThis, {
+    __nativeInspect: (id: number, json: string): void => {
+      hostCalls.push(JSON.parse(json));
+      queueMicrotask(() => {
+        globalThis.__svelteInspectReply?.(
+          id,
+          JSON.stringify({ ok: true, result }),
+        );
+      });
+    },
+  });
+}
+
 describe("the devtools app", () => {
-  it("posts replies to the reply route under the dev server", () => {
-    handleDevtoolsEvent({ id: 1, op: { op: "perf" } });
-    expect(posts.at(-1)?.url).toBe(
-      "http://127.0.0.1:9/@sveltenative/devtools/reply",
-    );
+  beforeEach(() => {
+    hostCalls.length = 0;
+    Reflect.deleteProperty(globalThis, "__nativeInspect");
   });
 
-  it("answers perf with zeroed counters when the host has no stats", () => {
-    handleDevtoolsEvent({ id: 2, op: { op: "perf" } });
-    expect(posts.at(-1)?.body).toEqual({
-      id: 2,
-      ok: true,
-      result: { nodes: 0, maxFrameGapMs: 0, applyMs: 0 },
+  it("posts replies with the call's token to the reply route", async () => {
+    await handleDevtoolsEvent({ id: 1, token: "abc", op: { op: "perf" } });
+    expect(posts.at(-1)).toEqual({
+      url: "http://127.0.0.1:9/@sveltenative/devtools/reply",
+      body: {
+        id: 1,
+        token: "abc",
+        ok: true,
+        result: { nodes: 0, maxFrameGapMs: 0, applyMs: 0 },
+      },
     });
   });
 
-  it("drives the virtual clock from clock requests", () => {
-    handleDevtoolsEvent({ id: 3, op: { op: "clock", action: "pause" } });
-    handleDevtoolsEvent({
+  it("drives the virtual clock and freezes native animations while paused", async () => {
+    answerNatively(null);
+    await handleDevtoolsEvent({
+      id: 3,
+      token: "t",
+      op: { op: "clock", action: "pause" },
+    });
+    expect(hostCalls).toEqual([{ op: "animations", enabled: false }]);
+    await handleDevtoolsEvent({
       id: 4,
+      token: "t",
       op: { op: "clock", action: "step", ms: 250 },
     });
-    handleDevtoolsEvent({
+    expect(posts.at(-1)?.body).toMatchObject({
+      id: 4,
+      result: { mode: "virtual", fired: 0 },
+    });
+    await handleDevtoolsEvent({
       id: 5,
+      token: "t",
       op: { op: "clock", action: "set", time: 1000 },
     });
-    handleDevtoolsEvent({ id: 6, op: { op: "clock", action: "status" } });
     expect(posts.at(-1)?.body).toEqual({
-      id: 6,
+      id: 5,
+      token: "t",
       ok: true,
       result: { mode: "virtual", now: 1000 },
     });
-    handleDevtoolsEvent({ id: 7, op: { op: "clock", action: "resume" } });
-    handleDevtoolsEvent({ id: 8, op: { op: "clock", action: "status" } });
-    expect(posts.at(-1)?.body).toMatchObject({
-      id: 8,
-      result: { mode: "real" },
+    await handleDevtoolsEvent({
+      id: 6,
+      token: "t",
+      op: { op: "clock", action: "resume" },
     });
+    expect(hostCalls).toEqual([
+      { op: "animations", enabled: false },
+      { op: "animations", enabled: true },
+    ]);
+    expect(posts.at(-1)?.body).toMatchObject({ result: { mode: "real" } });
   });
 
-  it("captures console output with the level and message", () => {
+  it("captures console output with the level and message", async () => {
     console.log("hello from the app", 42);
-    handleDevtoolsEvent({ id: 9, op: { op: "logs", since: 0 } });
+    await handleDevtoolsEvent({
+      id: 9,
+      token: "t",
+      op: { op: "logs", since: 0 },
+    });
     expect(posts.at(-1)?.body).toMatchObject({
       id: 9,
       ok: true,
@@ -79,9 +124,13 @@ describe("the devtools app", () => {
     });
   });
 
-  it("keeps the frames of an error logged to the console", () => {
+  it("keeps the frames of an error logged to the console", async () => {
     console.error(new Error("boom"));
-    handleDevtoolsEvent({ id: 10, op: { op: "logs", level: "error" } });
+    await handleDevtoolsEvent({
+      id: 10,
+      token: "t",
+      op: { op: "logs", level: "error" },
+    });
     expect(posts.at(-1)?.body).toMatchObject({
       id: 10,
       result: {
@@ -98,41 +147,31 @@ describe("the devtools app", () => {
     });
   });
 
-  it("refuses native operations when no host can answer them", () => {
-    handleDevtoolsEvent({ id: 11, op: { op: "tree" } });
-    expect(posts.at(-1)?.body).toEqual({
+  it("refuses native operations when no host can answer them", async () => {
+    await handleDevtoolsEvent({ id: 11, token: "t", op: { op: "tree" } });
+    expect(posts.at(-1)?.body).toMatchObject({
       id: 11,
       ok: false,
-      error: {
-        code: "unsupported",
-        message: "This host doesn't answer tree. Run a debug build.",
-      },
+      error: { code: "unsupported" },
     });
   });
 
-  it("hands native operations to the host and posts its answer with the request id", () => {
-    const calls: Array<{ id: number; json: string }> = [];
-    Object.assign(globalThis, {
-      __nativeInspect: (id: number, json: string): void => {
-        calls.push({ id, json });
-        globalThis.__svelteInspectReply?.(
-          id,
-          JSON.stringify({ ok: true, result: { roots: [] } }),
-        );
-      },
-    });
-    handleDevtoolsEvent({ id: 12, op: { op: "tree" } });
-    expect(calls).toEqual([{ id: 12, json: '{"op":"tree"}' }]);
+  it("waits for the host's asynchronous answer to a native operation", async () => {
+    answerNatively({ roots: [] });
+    await handleDevtoolsEvent({ id: 12, token: "t", op: { op: "tree" } });
+    expect(hostCalls).toEqual([{ op: "tree" }]);
     expect(posts.at(-1)?.body).toEqual({
       id: 12,
+      token: "t",
       ok: true,
       result: { roots: [] },
     });
   });
 
-  it("ignores events that carry no request id", () => {
+  it("ignores events without a request id or token", async () => {
     const before = posts.length;
-    handleDevtoolsEvent({ op: { op: "perf" } });
+    await handleDevtoolsEvent({ op: { op: "perf" } });
+    await handleDevtoolsEvent({ id: 13, op: { op: "perf" } });
     expect(posts).toHaveLength(before);
   });
 });

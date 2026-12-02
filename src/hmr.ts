@@ -250,7 +250,7 @@ export async function startRunner({
           events.addEventListener("message", (event) => {
             const payload = JSON.parse(String(event.data)) as HotPayload;
             if (payload.type === "custom" && payload.event === devtoolsEvent) {
-              handleDevtoolsEvent(payload.data);
+              void handleDevtoolsEvent(payload.data);
               return;
             }
             if (!isStarted && payload.type === "update") {

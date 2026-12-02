@@ -3,6 +3,7 @@ import process from "node:process";
 import { createInterface } from "node:readline";
 import type { AutofixInput } from "./autofix.ts";
 import { autofix } from "./autofix.ts";
+import { devtoolsTools } from "./devtools/tools.ts";
 
 type Message = {
   jsonrpc?: unknown;
@@ -11,7 +12,26 @@ type Message = {
   params?: unknown;
 };
 
-const toolName = "sveltenative-autofixer";
+export type Content =
+  | { type: "text"; text: string }
+  | { type: "image"; data: string; mimeType: "image/png" };
+
+export type ToolResult = {
+  content: Array<Content>;
+  structuredContent?: unknown;
+  isError?: boolean;
+};
+
+export type Tool = {
+  name: string;
+  title?: string;
+  description: string;
+  inputSchema: Record<string, unknown>;
+  outputSchema?: Record<string, unknown>;
+  run: (args: unknown) => Promise<ToolResult>;
+};
+
+const autofixerName = "sveltenative-autofixer";
 
 const resultSchema = {
   type: "object",
@@ -23,8 +43,8 @@ const resultSchema = {
   required: ["issues", "suggestions", "require_another_tool_call_after_fixing"],
 };
 
-const tool = {
-  name: toolName,
+const autofixerTool = {
+  name: autofixerName,
   title: "Svelte Native autofixer",
   description:
     "Checks a Svelte component or module in a Svelte Native app and returns issues and suggestions to fix. Use it instead of svelte-autofixer for files in a Svelte Native app: it runs the app's svelte.config.js preprocessors (so bind: on native elements compiles), compiles with the app's compilerOptions, runs Svelte's own autofixer checks when @sveltejs/mcp is installed, runs the app's ESLint config, and checks element names, attributes, and attribute values against Svelte Native's elements. Lines and columns are 1-based and point into the original file. Call it again after fixing until require_another_tool_call_after_fixing is false.",
@@ -76,34 +96,33 @@ function isInput(value: unknown): value is AutofixInput {
   );
 }
 
-function failed(text: string): unknown {
+function failed(text: string): ToolResult {
   return { content: [{ type: "text", text }], isError: true };
 }
 
-async function call(params: unknown, cwd: string): Promise<unknown> {
-  const name = field(params, "name");
-  if (name !== toolName)
-    return failed(`There's no tool named ${String(name)}.`);
-  const input = field(params, "arguments");
-  if (!isInput(input))
-    return failed(
-      "Pass code as a string, and async, filename, and desired_svelte_version only with their documented types.",
-    );
-  try {
-    const result = await autofix(input, cwd);
-    return {
-      content: [{ type: "text", text: JSON.stringify(result) }],
-      structuredContent: result,
-    };
-  } catch (error) {
-    return failed(error instanceof Error ? error.message : String(error));
-  }
+function autofixer(cwd: string): Tool {
+  return {
+    ...autofixerTool,
+    run: async (input) => {
+      if (!isInput(input))
+        return failed(
+          "Pass code as a string, and async, filename, and desired_svelte_version only with their documented types.",
+        );
+      const result = await autofix(input, cwd);
+      return {
+        content: [{ type: "text", text: JSON.stringify(result) }],
+        structuredContent: result,
+      };
+    },
+  };
 }
+
+const instructions = `Call ${autofixerName} on every Svelte component or module you write or change in this Svelte Native app, and fix what it reports until require_another_tool_call_after_fixing is false. While the app runs with sveltenative ios, the other tools inspect and drive it: start with tree or find, act with tap, type_text, press_key, scroll, or swipe, and check the result with find, layout, or screenshot. Use run_steps to prove a screen works and record_start to keep a run you can replay. Pause the clock before a screenshot you compare.`;
 
 async function answer(
   message: Message,
   version: string,
-  cwd: string,
+  tools: Array<Tool>,
 ): Promise<{ result: unknown } | { error: { code: number; message: string } }> {
   switch (message.method) {
     case "initialize": {
@@ -114,7 +133,7 @@ async function answer(
             typeof requested === "string" ? requested : "2025-06-18",
           capabilities: { tools: {} },
           serverInfo: { name: "sveltenative", version },
-          instructions: `Call ${toolName} on every Svelte component or module you write or change in this Svelte Native app, and fix what it reports until require_another_tool_call_after_fixing is false.`,
+          instructions,
         },
       };
     }
@@ -122,10 +141,34 @@ async function answer(
       return { result: {} };
     }
     case "tools/list": {
-      return { result: { tools: [tool] } };
+      return {
+        result: {
+          tools: tools.map(
+            ({ name, title, description, inputSchema, outputSchema }) => ({
+              name,
+              title,
+              description,
+              inputSchema,
+              outputSchema,
+            }),
+          ),
+        },
+      };
     }
     case "tools/call": {
-      return { result: await call(message.params, cwd) };
+      const name = field(message.params, "name");
+      const tool = tools.find((candidate) => candidate.name === name);
+      if (tool == null)
+        return { result: failed(`There's no tool named ${String(name)}.`) };
+      try {
+        return { result: await tool.run(field(message.params, "arguments")) };
+      } catch (error) {
+        return {
+          result: failed(
+            error instanceof Error ? error.message : String(error),
+          ),
+        };
+      }
     }
     default: {
       return {
@@ -163,11 +206,12 @@ export async function serve({
   const send = (reply: Record<string, unknown>): void => {
     output.write(`${JSON.stringify({ jsonrpc: "2.0", ...reply })}\n`);
   };
+  const tools = [autofixer(cwd), ...devtoolsTools(cwd)];
   const respond = async (
     message: Message,
     id: string | number,
   ): Promise<void> => {
-    send({ id, ...(await answer(message, version, cwd)) });
+    send({ id, ...(await answer(message, version, tools)) });
   };
   const pending: Array<Promise<void>> = [];
   const lines = createInterface({ input });

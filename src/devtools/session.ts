@@ -1,5 +1,4 @@
 import { appendFile, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import type {
   DevtoolsError,
@@ -12,12 +11,19 @@ import {
   devtoolsCallPath,
   devtoolsRecordingFormat,
   devtoolsVersion,
+  timeoutFor,
 } from "./protocol.ts";
 import { parseOp } from "./schema.ts";
+import { discoveryFile } from "./server.ts";
 
-const defaultTimeout = 10_000;
-const timeouts: Partial<Record<Op["op"], number>> = { screenshot: 20_000 };
-const volatileKeys = new Set(["data", "time", "now", "next", "elapsedMs"]);
+const volatileKeys = new Set([
+  "data",
+  "time",
+  "now",
+  "next",
+  "elapsedMs",
+  "frame",
+]);
 const pollInterval = 100;
 
 type Recording = { file: string; count: number };
@@ -52,51 +58,44 @@ function transportFailure(
   return { id, ok: false, error: failure };
 }
 
-export async function discover(cwd: string): Promise<string> {
-  const file = path.join(cwd, "node_modules", ".sveltenative", "devtools.json");
-  let text: string | null;
+type Endpoint = { url: string; token: string };
+
+function field(value: unknown, name: string): unknown {
+  return typeof value === "object" && value != null
+    ? (Reflect.get(value, name) as unknown)
+    : undefined;
+}
+
+export async function discover(cwd: string): Promise<Endpoint> {
+  let text: string;
   try {
-    text = await readFile(file, "utf8");
+    text = await readFile(discoveryFile(cwd), "utf8");
   } catch {
-    text = null;
-  }
-  if (text == null)
     throw new Error(
       `No running dev server was found in ${cwd}. Run sveltenative ios (or the dev server) in the app's folder first.`,
     );
+  }
   const parsed: unknown = JSON.parse(text);
-  if (
-    typeof parsed !== "object" ||
-    parsed == null ||
-    !("url" in parsed) ||
-    typeof parsed.url !== "string"
-  )
-    throw new Error(`The devtools discovery file in ${cwd} is malformed.`);
-  return parsed.url;
-}
-
-async function post(
-  url: string,
-  body: unknown,
-  timeout: number,
-): Promise<ReplyEnvelope> {
-  const response = await fetch(`${url}${devtoolsCallPath}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(timeout + 5000),
-  });
-  return (await response.json()) as ReplyEnvelope;
-}
-
-function timeoutFor(op: Op): number {
-  return timeouts[op.op] ?? defaultTimeout;
+  const url = field(parsed, "url");
+  const token = field(parsed, "token");
+  if (typeof url !== "string" || typeof token !== "string")
+    throw new TypeError(`The devtools discovery file in ${cwd} is malformed.`);
+  return { url, token };
 }
 
 async function once(cwd: string, op: Op): Promise<ReplyEnvelope> {
-  const url = await discover(cwd);
+  const { url, token } = await discover(cwd);
   try {
-    return await post(url, { op }, timeoutFor(op));
+    const response = await fetch(`${url}${devtoolsCallPath}`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ op }),
+      signal: AbortSignal.timeout(timeoutFor(op) + 5000),
+    });
+    return (await response.json()) as ReplyEnvelope;
   } catch (error) {
     return transportFailure(0, url, error);
   }

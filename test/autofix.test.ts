@@ -277,9 +277,9 @@ describe("sveltenative mcp", () => {
       capabilities: { tools: {} },
       serverInfo: { name: "sveltenative", version: "9.9.9" },
     });
-    expect(byId.get(2)?.result).toMatchObject({
-      tools: [{ name: "sveltenative-autofixer" }],
-    });
+    expect(
+      (byId.get(2)?.result?.tools as Array<{ name: string }>)[0],
+    ).toMatchObject({ name: "sveltenative-autofixer" });
     expect(byId.get(3)?.result).toMatchObject({
       structuredContent: {
         issues: [

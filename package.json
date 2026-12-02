@@ -265,8 +265,7 @@
     "vite": "8.4.0",
     "vitest": "^5.1.1",
     "ws": "^8.23.0",
-    "wuchale": "^0.26.7",
-    "zod": "^4.6.7"
+    "wuchale": "^0.26.7"
   },
   "packageManager": "pnpm@12.23.0",
   "dependencies": {
@@ -274,6 +273,7 @@
     "devalue": "^5.9.4",
     "magic-string": "^1.4.5",
     "source-map-js": "1.2.4",
-    "web-streams-polyfill": "^4.5.1"
+    "web-streams-polyfill": "^4.5.1",
+    "zod": "^4.6.7"
   }
 }

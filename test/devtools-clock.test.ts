@@ -1,17 +1,23 @@
 import { describe, expect, it } from "vitest";
 import {
   clockStatus,
-  installClock,
   pauseClock,
   resumeClock,
   setClock,
   stepClock,
 } from "@sveltenative/swiftui/devtools/clock";
 
-installClock();
-
 describe("the devtools clock", () => {
-  it("fires timers only when stepped while paused", () => {
+  it("leaves the timer globals alone until an agent first pauses it", () => {
+    const original = setTimeout;
+    expect(clockStatus().mode).toBe("real");
+    expect(setTimeout).toBe(original);
+    pauseClock();
+    expect(setTimeout).not.toBe(original);
+    resumeClock();
+  });
+
+  it("fires timers only when stepped while paused", async () => {
     pauseClock();
     const fired: Array<string> = [];
     setTimeout(() => {
@@ -20,62 +26,122 @@ describe("the devtools clock", () => {
     setTimeout(() => {
       fired.push("early");
     }, 100);
-    stepClock(99);
+    expect(await stepClock(99)).toBe(0);
     expect(fired).toEqual([]);
-    stepClock(1);
+    expect(await stepClock(1)).toBe(1);
     expect(fired).toEqual(["early"]);
-    stepClock(400);
+    await stepClock(400);
     expect(fired).toEqual(["early", "late"]);
     resumeClock();
   });
 
-  it("freezes Date.now and performance.now while paused", () => {
+  it("settles promises before the step and between timers", async () => {
     pauseClock();
-    const before = Date.now();
-    const perf = performance.now();
-    stepClock(250);
-    expect(Date.now() - before).toBe(250);
-    expect(performance.now() - perf).toBe(250);
-    expect(Date.now()).toBe(Date.now());
+    const order: Array<string> = [];
+    queueMicrotask(() => {
+      setTimeout(() => {
+        order.push("scheduled from a promise");
+      }, 10);
+    });
+    setTimeout(() => {
+      order.push("first");
+      queueMicrotask(() => {
+        order.push("its promise");
+      });
+    }, 5);
+    await stepClock(20);
+    expect(order).toEqual(["first", "its promise", "scheduled from a promise"]);
     resumeClock();
   });
 
-  it("runs animation frames on the stepped clock", () => {
+  it("stops a step that would run too many timers and says why", async () => {
+    pauseClock();
+    let count = 0;
+    const id = setInterval(() => {
+      count += 1;
+    }, 1);
+    await expect(stepClock(20_000)).rejects.toThrow("ran 10000 timers");
+    expect(count).toBe(10_000);
+    clearInterval(id);
+    resumeClock();
+  });
+
+  it("clamps deeply nested timers to 4 ms, as browsers do", async () => {
+    pauseClock();
+    let depth = 0;
+    const nest = (): void => {
+      depth += 1;
+      setTimeout(nest, 0);
+    };
+    setTimeout(nest, 0);
+    await stepClock(0);
+    expect(depth).toBe(5);
+    await stepClock(8);
+    expect(depth).toBe(7);
+    resumeClock();
+  });
+
+  it("freezes Date.now and performance.now while paused", async () => {
+    pauseClock();
+    const before = Date.now();
+    const perf = performance.now();
+    await stepClock(250);
+    expect(Date.now() - before).toBe(250);
+    expect(performance.now() - perf).toBe(250);
+    expect(new Date().toISOString()).toBe(new Date(Date.now()).toISOString());
+    resumeClock();
+  });
+
+  it("runs animation frames on the stepped clock", async () => {
     pauseClock();
     const stamps: Array<number> = [];
     requestAnimationFrame((time) => {
       stamps.push(time);
     });
-    stepClock(10);
+    await stepClock(10);
     expect(stamps).toEqual([]);
-    stepClock(10);
+    await stepClock(10);
     expect(stamps).toHaveLength(1);
     resumeClock();
   });
 
-  it("repeats intervals each step and stops when cleared", () => {
+  it("repeats intervals each step and stops when cleared", async () => {
     pauseClock();
     let count = 0;
     const id = setInterval(() => {
       count += 1;
     }, 100);
-    stepClock(350);
+    await stepClock(350);
     expect(count).toBe(3);
     clearInterval(id);
-    stepClock(1000);
+    await stepClock(1000);
     expect(count).toBe(3);
     resumeClock();
   });
 
-  it("cancels a paused timer", () => {
+  it("cancels a paused timer", async () => {
     pauseClock();
     let isFired = false;
     const id = setTimeout(() => {
       isFired = true;
     }, 50);
     clearTimeout(id);
-    stepClock(100);
+    await stepClock(100);
     expect(isFired).toBe(false);
+    resumeClock();
+  });
+
+  it("keeps a pending timer's delay when the time is set", async () => {
+    pauseClock();
+    let isFired = false;
+    setTimeout(() => {
+      isFired = true;
+    }, 100);
+    setClock(5000);
+    await stepClock(99);
+    expect(isFired).toBe(false);
+    await stepClock(1);
+    expect(isFired).toBe(true);
     resumeClock();
   });
 

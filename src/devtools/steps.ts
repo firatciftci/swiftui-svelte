@@ -25,7 +25,7 @@ type StepReport = {
   elapsedMs: number;
 };
 
-export type VerifyReport = {
+export type StepsReport = {
   pass: boolean;
   passed: number;
   failed: number;
@@ -88,11 +88,11 @@ function failuresOf(step: Step, reply: ReplyEnvelope): Array<string> {
   return checks.filter((failure) => failure != null);
 }
 
-export async function verify(
-  session: Session,
+export async function runSteps(
+  session: Pick<Session, "run">,
   steps: Array<Step>,
   { stopOnFailure = true }: { stopOnFailure?: boolean } = {},
-): Promise<VerifyReport> {
+): Promise<StepsReport> {
   const reports: Array<StepReport> = [];
   const screenshots: Array<{ step: number; data: string }> = [];
   for (const [index, step] of steps.entries()) {
