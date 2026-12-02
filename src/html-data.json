@@ -3985,39 +3985,6 @@
           }
         },
         {
-          "name": "contenttype",
-          "description": {
-            "kind": "markdown",
-            "value": "What the text is, such as `email`, `username`, `password`, or `oneTimeCode`, so iOS can offer AutoFill and saved passwords."
-          },
-          "values": [
-            { "name": "email" },
-            { "name": "password" },
-            { "name": "url" },
-            { "name": "phone" },
-            { "name": "name" },
-            { "name": "givenName" },
-            { "name": "middleName" },
-            { "name": "familyName" },
-            { "name": "nickname" },
-            { "name": "jobTitle" },
-            { "name": "organization" },
-            { "name": "username" },
-            { "name": "newPassword" },
-            { "name": "oneTimeCode" },
-            { "name": "streetAddress" },
-            { "name": "addressLine1" },
-            { "name": "addressLine2" },
-            { "name": "city" },
-            { "name": "state" },
-            { "name": "postalCode" },
-            { "name": "country" },
-            { "name": "creditCardNumber" },
-            { "name": "location" },
-            { "name": "birthdate" }
-          ]
-        },
-        {
           "name": "debounce",
           "description": {
             "kind": "markdown",
@@ -4651,6 +4618,4723 @@
           ]
         }
       ]
+    },
+    {
+      "name": "a",
+      "description": {
+        "kind": "markdown",
+        "value": "A link inside text opens `href`, but inside an `svg` it's a group."
+      },
+      "attributes": [
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "display",
+          "description": {
+            "kind": "markdown",
+            "value": "`none` hides the element and its children."
+          },
+          "values": [{ "name": "none" }, { "name": "inline" }]
+        },
+        {
+          "name": "dominant-baseline",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `y`."
+          },
+          "values": [
+            { "name": "auto" },
+            { "name": "middle" },
+            { "name": "alphabetic" },
+            { "name": "central" },
+            { "name": "hanging" },
+            { "name": "text-before-edge" }
+          ]
+        },
+        {
+          "name": "fill",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint inside a shape. Defaults to black."
+          }
+        },
+        {
+          "name": "fill-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the fill, from 0 to 1."
+          }
+        },
+        {
+          "name": "fill-rule",
+          "description": {
+            "kind": "markdown",
+            "value": "How a path that crosses itself is filled: `nonzero` or `evenodd`."
+          },
+          "values": [{ "name": "nonzero" }, { "name": "evenodd" }]
+        },
+        {
+          "name": "font-family",
+          "description": {
+            "kind": "markdown",
+            "value": "The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font."
+          }
+        },
+        {
+          "name": "font-size",
+          "description": {
+            "kind": "markdown",
+            "value": "The size of `text`, in points or `em`. Defaults to 16."
+          }
+        },
+        {
+          "name": "font-weight",
+          "description": {
+            "kind": "markdown",
+            "value": "The weight of `text`: `normal`, `bold`, or a number from 100 to 900."
+          }
+        },
+        {
+          "name": "href",
+          "description": {
+            "kind": "markdown",
+            "value": "The URL that the link opens. A route path, such as `/items/1`, pushes its screen inside a `sn-stack`."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "onclick",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the user taps the link, before it opens or pushes its screen."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "stroke",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint along a shape's outline. Defaults to none."
+          }
+        },
+        {
+          "name": "stroke-dasharray",
+          "description": {
+            "kind": "markdown",
+            "value": "The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`."
+          }
+        },
+        {
+          "name": "stroke-dashoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "How far into the dash pattern the stroke starts."
+          }
+        },
+        {
+          "name": "stroke-linecap",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's ends: `butt`, `round`, or `square`."
+          },
+          "values": [
+            { "name": "butt" },
+            { "name": "round" },
+            { "name": "square" }
+          ]
+        },
+        {
+          "name": "stroke-linejoin",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's corners: `miter`, `round`, or `bevel`."
+          },
+          "values": [
+            { "name": "round" },
+            { "name": "miter" },
+            { "name": "bevel" }
+          ]
+        },
+        {
+          "name": "stroke-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the stroke, from 0 to 1."
+          }
+        },
+        {
+          "name": "stroke-width",
+          "description": {
+            "kind": "markdown",
+            "value": "The width of the stroke. Defaults to 1."
+          }
+        },
+        {
+          "name": "text-anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `x`: `start`, `middle`, or `end`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "end" },
+            { "name": "middle" }
+          ]
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "transform",
+          "description": {
+            "kind": "markdown",
+            "value": "An SVG transform list, such as `translate(10 20) rotate(45)`."
+          }
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        },
+        {
+          "name": "visibility",
+          "description": {
+            "kind": "markdown",
+            "value": "`hidden` hides the element and its children."
+          },
+          "values": [{ "name": "hidden" }, { "name": "visible" }]
+        }
+      ]
+    },
+    {
+      "name": "b",
+      "description": { "kind": "markdown", "value": "Bold text." },
+      "attributes": [
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blockquote",
+      "description": {
+        "kind": "markdown",
+        "value": "A quotation, indented with a bar beside it."
+      },
+      "attributes": [
+        {
+          "name": "alignment",
+          "description": {
+            "kind": "markdown",
+            "value": "The alignment of wrapped lines: `leading`, `center`, or `trailing`."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "leading" },
+            { "name": "trailing" }
+          ]
+        },
+        {
+          "name": "balanced",
+          "description": {
+            "kind": "markdown",
+            "value": "Balances the lines of the text, so they come out an even width. The text-balance class sets this."
+          }
+        },
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "lines",
+          "description": {
+            "kind": "markdown",
+            "value": "The maximum number of lines. Leave it out for no limit."
+          }
+        },
+        {
+          "name": "linespacing",
+          "description": {
+            "kind": "markdown",
+            "value": "The extra space between lines, in points."
+          }
+        },
+        {
+          "name": "markdown",
+          "description": {
+            "kind": "markdown",
+            "value": "Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source."
+          }
+        },
+        {
+          "name": "minscale",
+          "description": {
+            "kind": "markdown",
+            "value": "The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "selectable",
+          "description": {
+            "kind": "markdown",
+            "value": "Lets the user select and copy the text."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "textreveal",
+          "description": {
+            "kind": "markdown",
+            "value": "Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "truncation",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`."
+          },
+          "values": [
+            { "name": "middle" },
+            { "name": "head" },
+            { "name": "tail" }
+          ]
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        },
+        {
+          "name": "whitespace",
+          "description": {
+            "kind": "markdown",
+            "value": "How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space."
+          },
+          "values": [
+            { "name": "normal" },
+            { "name": "pre-line" },
+            { "name": "pre" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "br",
+      "description": {
+        "kind": "markdown",
+        "value": "A line break inside text."
+      },
+      "attributes": []
+    },
+    {
+      "name": "code",
+      "description": { "kind": "markdown", "value": "Monospaced text." },
+      "attributes": [
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "del",
+      "description": { "kind": "markdown", "value": "Struck-through text." },
+      "attributes": [
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "em",
+      "description": { "kind": "markdown", "value": "Italic text." },
+      "attributes": [
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "h1",
+      "description": {
+        "kind": "markdown",
+        "value": "A heading in the `title` text style."
+      },
+      "attributes": [
+        {
+          "name": "alignment",
+          "description": {
+            "kind": "markdown",
+            "value": "The alignment of wrapped lines: `leading`, `center`, or `trailing`."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "leading" },
+            { "name": "trailing" }
+          ]
+        },
+        {
+          "name": "balanced",
+          "description": {
+            "kind": "markdown",
+            "value": "Balances the lines of the text, so they come out an even width. The text-balance class sets this."
+          }
+        },
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "lines",
+          "description": {
+            "kind": "markdown",
+            "value": "The maximum number of lines. Leave it out for no limit."
+          }
+        },
+        {
+          "name": "linespacing",
+          "description": {
+            "kind": "markdown",
+            "value": "The extra space between lines, in points."
+          }
+        },
+        {
+          "name": "markdown",
+          "description": {
+            "kind": "markdown",
+            "value": "Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source."
+          }
+        },
+        {
+          "name": "minscale",
+          "description": {
+            "kind": "markdown",
+            "value": "The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "selectable",
+          "description": {
+            "kind": "markdown",
+            "value": "Lets the user select and copy the text."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "textreveal",
+          "description": {
+            "kind": "markdown",
+            "value": "Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "truncation",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`."
+          },
+          "values": [
+            { "name": "middle" },
+            { "name": "head" },
+            { "name": "tail" }
+          ]
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        },
+        {
+          "name": "whitespace",
+          "description": {
+            "kind": "markdown",
+            "value": "How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space."
+          },
+          "values": [
+            { "name": "normal" },
+            { "name": "pre-line" },
+            { "name": "pre" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "h2",
+      "description": {
+        "kind": "markdown",
+        "value": "A heading in the `title2` text style."
+      },
+      "attributes": [
+        {
+          "name": "alignment",
+          "description": {
+            "kind": "markdown",
+            "value": "The alignment of wrapped lines: `leading`, `center`, or `trailing`."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "leading" },
+            { "name": "trailing" }
+          ]
+        },
+        {
+          "name": "balanced",
+          "description": {
+            "kind": "markdown",
+            "value": "Balances the lines of the text, so they come out an even width. The text-balance class sets this."
+          }
+        },
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "lines",
+          "description": {
+            "kind": "markdown",
+            "value": "The maximum number of lines. Leave it out for no limit."
+          }
+        },
+        {
+          "name": "linespacing",
+          "description": {
+            "kind": "markdown",
+            "value": "The extra space between lines, in points."
+          }
+        },
+        {
+          "name": "markdown",
+          "description": {
+            "kind": "markdown",
+            "value": "Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source."
+          }
+        },
+        {
+          "name": "minscale",
+          "description": {
+            "kind": "markdown",
+            "value": "The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "selectable",
+          "description": {
+            "kind": "markdown",
+            "value": "Lets the user select and copy the text."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "textreveal",
+          "description": {
+            "kind": "markdown",
+            "value": "Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "truncation",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`."
+          },
+          "values": [
+            { "name": "middle" },
+            { "name": "head" },
+            { "name": "tail" }
+          ]
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        },
+        {
+          "name": "whitespace",
+          "description": {
+            "kind": "markdown",
+            "value": "How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space."
+          },
+          "values": [
+            { "name": "normal" },
+            { "name": "pre-line" },
+            { "name": "pre" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "h3",
+      "description": {
+        "kind": "markdown",
+        "value": "A heading in the `title3` text style."
+      },
+      "attributes": [
+        {
+          "name": "alignment",
+          "description": {
+            "kind": "markdown",
+            "value": "The alignment of wrapped lines: `leading`, `center`, or `trailing`."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "leading" },
+            { "name": "trailing" }
+          ]
+        },
+        {
+          "name": "balanced",
+          "description": {
+            "kind": "markdown",
+            "value": "Balances the lines of the text, so they come out an even width. The text-balance class sets this."
+          }
+        },
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "lines",
+          "description": {
+            "kind": "markdown",
+            "value": "The maximum number of lines. Leave it out for no limit."
+          }
+        },
+        {
+          "name": "linespacing",
+          "description": {
+            "kind": "markdown",
+            "value": "The extra space between lines, in points."
+          }
+        },
+        {
+          "name": "markdown",
+          "description": {
+            "kind": "markdown",
+            "value": "Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source."
+          }
+        },
+        {
+          "name": "minscale",
+          "description": {
+            "kind": "markdown",
+            "value": "The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "selectable",
+          "description": {
+            "kind": "markdown",
+            "value": "Lets the user select and copy the text."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "textreveal",
+          "description": {
+            "kind": "markdown",
+            "value": "Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "truncation",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`."
+          },
+          "values": [
+            { "name": "middle" },
+            { "name": "head" },
+            { "name": "tail" }
+          ]
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        },
+        {
+          "name": "whitespace",
+          "description": {
+            "kind": "markdown",
+            "value": "How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space."
+          },
+          "values": [
+            { "name": "normal" },
+            { "name": "pre-line" },
+            { "name": "pre" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "h4",
+      "description": {
+        "kind": "markdown",
+        "value": "A heading in the `headline` text style."
+      },
+      "attributes": [
+        {
+          "name": "alignment",
+          "description": {
+            "kind": "markdown",
+            "value": "The alignment of wrapped lines: `leading`, `center`, or `trailing`."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "leading" },
+            { "name": "trailing" }
+          ]
+        },
+        {
+          "name": "balanced",
+          "description": {
+            "kind": "markdown",
+            "value": "Balances the lines of the text, so they come out an even width. The text-balance class sets this."
+          }
+        },
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "lines",
+          "description": {
+            "kind": "markdown",
+            "value": "The maximum number of lines. Leave it out for no limit."
+          }
+        },
+        {
+          "name": "linespacing",
+          "description": {
+            "kind": "markdown",
+            "value": "The extra space between lines, in points."
+          }
+        },
+        {
+          "name": "markdown",
+          "description": {
+            "kind": "markdown",
+            "value": "Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source."
+          }
+        },
+        {
+          "name": "minscale",
+          "description": {
+            "kind": "markdown",
+            "value": "The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "selectable",
+          "description": {
+            "kind": "markdown",
+            "value": "Lets the user select and copy the text."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "textreveal",
+          "description": {
+            "kind": "markdown",
+            "value": "Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "truncation",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`."
+          },
+          "values": [
+            { "name": "middle" },
+            { "name": "head" },
+            { "name": "tail" }
+          ]
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        },
+        {
+          "name": "whitespace",
+          "description": {
+            "kind": "markdown",
+            "value": "How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space."
+          },
+          "values": [
+            { "name": "normal" },
+            { "name": "pre-line" },
+            { "name": "pre" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "h5",
+      "description": {
+        "kind": "markdown",
+        "value": "A heading in the `subheadline` text style."
+      },
+      "attributes": [
+        {
+          "name": "alignment",
+          "description": {
+            "kind": "markdown",
+            "value": "The alignment of wrapped lines: `leading`, `center`, or `trailing`."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "leading" },
+            { "name": "trailing" }
+          ]
+        },
+        {
+          "name": "balanced",
+          "description": {
+            "kind": "markdown",
+            "value": "Balances the lines of the text, so they come out an even width. The text-balance class sets this."
+          }
+        },
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "lines",
+          "description": {
+            "kind": "markdown",
+            "value": "The maximum number of lines. Leave it out for no limit."
+          }
+        },
+        {
+          "name": "linespacing",
+          "description": {
+            "kind": "markdown",
+            "value": "The extra space between lines, in points."
+          }
+        },
+        {
+          "name": "markdown",
+          "description": {
+            "kind": "markdown",
+            "value": "Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source."
+          }
+        },
+        {
+          "name": "minscale",
+          "description": {
+            "kind": "markdown",
+            "value": "The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "selectable",
+          "description": {
+            "kind": "markdown",
+            "value": "Lets the user select and copy the text."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "textreveal",
+          "description": {
+            "kind": "markdown",
+            "value": "Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "truncation",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`."
+          },
+          "values": [
+            { "name": "middle" },
+            { "name": "head" },
+            { "name": "tail" }
+          ]
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        },
+        {
+          "name": "whitespace",
+          "description": {
+            "kind": "markdown",
+            "value": "How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space."
+          },
+          "values": [
+            { "name": "normal" },
+            { "name": "pre-line" },
+            { "name": "pre" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "h6",
+      "description": {
+        "kind": "markdown",
+        "value": "A heading in the `footnote` text style."
+      },
+      "attributes": [
+        {
+          "name": "alignment",
+          "description": {
+            "kind": "markdown",
+            "value": "The alignment of wrapped lines: `leading`, `center`, or `trailing`."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "leading" },
+            { "name": "trailing" }
+          ]
+        },
+        {
+          "name": "balanced",
+          "description": {
+            "kind": "markdown",
+            "value": "Balances the lines of the text, so they come out an even width. The text-balance class sets this."
+          }
+        },
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "lines",
+          "description": {
+            "kind": "markdown",
+            "value": "The maximum number of lines. Leave it out for no limit."
+          }
+        },
+        {
+          "name": "linespacing",
+          "description": {
+            "kind": "markdown",
+            "value": "The extra space between lines, in points."
+          }
+        },
+        {
+          "name": "markdown",
+          "description": {
+            "kind": "markdown",
+            "value": "Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source."
+          }
+        },
+        {
+          "name": "minscale",
+          "description": {
+            "kind": "markdown",
+            "value": "The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "selectable",
+          "description": {
+            "kind": "markdown",
+            "value": "Lets the user select and copy the text."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "textreveal",
+          "description": {
+            "kind": "markdown",
+            "value": "Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "truncation",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`."
+          },
+          "values": [
+            { "name": "middle" },
+            { "name": "head" },
+            { "name": "tail" }
+          ]
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        },
+        {
+          "name": "whitespace",
+          "description": {
+            "kind": "markdown",
+            "value": "How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space."
+          },
+          "values": [
+            { "name": "normal" },
+            { "name": "pre-line" },
+            { "name": "pre" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hr",
+      "description": { "kind": "markdown", "value": "A divider." },
+      "attributes": []
+    },
+    {
+      "name": "i",
+      "description": { "kind": "markdown", "value": "Italic text." },
+      "attributes": [
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "img",
+      "description": {
+        "kind": "markdown",
+        "value": "An image from the app bundle, the asset catalog, or a URL, drawn in its frame, or as an inline image when it sits inside text."
+      },
+      "attributes": [
+        {
+          "name": "alt",
+          "description": {
+            "kind": "markdown",
+            "value": "The label that VoiceOver reads for the image. An empty `alt` marks the image as decorative."
+          }
+        },
+        {
+          "name": "asset",
+          "description": {
+            "kind": "markdown",
+            "value": "The name of an image in the asset catalog."
+          }
+        },
+        {
+          "name": "cache",
+          "description": {
+            "kind": "markdown",
+            "value": "How the image is cached. `default` uses the shared URL cache, which follows the server's caching headers. `memory` also keeps the decoded image in memory, so it shows right away when the same `src` appears again. `none` loads it every time."
+          },
+          "values": [
+            { "name": "default" },
+            { "name": "none" },
+            { "name": "memory" }
+          ]
+        },
+        {
+          "name": "downsample",
+          "description": {
+            "kind": "markdown",
+            "value": "Decodes the image so its longest side is at most this many points, at the screen's pixel density. Use it for large photos shown small, so a 6000 by 4000 pixel photo in a 120-point row takes the memory of a thumbnail."
+          }
+        },
+        {
+          "name": "fit",
+          "description": {
+            "kind": "markdown",
+            "value": "Scales the image: `fit` keeps its proportions inside the frame, `fill` covers the frame, `stretch` fills it exactly, and `tile` repeats it. Defaults to `fit`."
+          },
+          "values": [
+            { "name": "stretch" },
+            { "name": "fill" },
+            { "name": "fit" },
+            { "name": "tile" }
+          ]
+        },
+        {
+          "name": "interpolation",
+          "description": {
+            "kind": "markdown",
+            "value": "How smoothly the image is scaled: `none`, `low`, `medium`, or `high`. Use `high` for logos and other raster art drawn much smaller than its pixel size."
+          },
+          "values": [
+            { "name": "medium" },
+            { "name": "none" },
+            { "name": "low" },
+            { "name": "high" }
+          ]
+        },
+        {
+          "name": "loading",
+          "description": {
+            "kind": "markdown",
+            "value": "When to load a remote image: `eager` loads it right away, and `lazy` waits until it's near the screen."
+          },
+          "values": [{ "name": "eager" }, { "name": "lazy" }]
+        },
+        {
+          "name": "onerror",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs once when the image can't be loaded, with the error message, and again only when the request changes."
+          }
+        },
+        {
+          "name": "onload",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs once when the image has loaded and appears, and again only when `src` or another request attribute changes."
+          }
+        },
+        {
+          "name": "renderingmode",
+          "description": {
+            "kind": "markdown",
+            "value": "`template` draws the image in the foreground color, and `original` draws it as it is."
+          },
+          "values": [{ "name": "original" }, { "name": "template" }]
+        },
+        {
+          "name": "src",
+          "description": {
+            "kind": "markdown",
+            "value": "The path of an image in the app bundle, such as `photos/beach.jpg`, or the URL of an image, such as `https://example.com/beach.jpg`."
+          }
+        }
+      ]
+    },
+    {
+      "name": "ins",
+      "description": { "kind": "markdown", "value": "Underlined text." },
+      "attributes": [
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "kbd",
+      "description": {
+        "kind": "markdown",
+        "value": "Monospaced text, for keys."
+      },
+      "attributes": [
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "li",
+      "description": {
+        "kind": "markdown",
+        "value": "An item of a `ul` or `ol`."
+      },
+      "attributes": [
+        {
+          "name": "alignment",
+          "description": {
+            "kind": "markdown",
+            "value": "The alignment of wrapped lines: `leading`, `center`, or `trailing`."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "leading" },
+            { "name": "trailing" }
+          ]
+        },
+        {
+          "name": "balanced",
+          "description": {
+            "kind": "markdown",
+            "value": "Balances the lines of the text, so they come out an even width. The text-balance class sets this."
+          }
+        },
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "lines",
+          "description": {
+            "kind": "markdown",
+            "value": "The maximum number of lines. Leave it out for no limit."
+          }
+        },
+        {
+          "name": "linespacing",
+          "description": {
+            "kind": "markdown",
+            "value": "The extra space between lines, in points."
+          }
+        },
+        {
+          "name": "markdown",
+          "description": {
+            "kind": "markdown",
+            "value": "Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source."
+          }
+        },
+        {
+          "name": "minscale",
+          "description": {
+            "kind": "markdown",
+            "value": "The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "selectable",
+          "description": {
+            "kind": "markdown",
+            "value": "Lets the user select and copy the text."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "textreveal",
+          "description": {
+            "kind": "markdown",
+            "value": "Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "truncation",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`."
+          },
+          "values": [
+            { "name": "middle" },
+            { "name": "head" },
+            { "name": "tail" }
+          ]
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        },
+        {
+          "name": "whitespace",
+          "description": {
+            "kind": "markdown",
+            "value": "How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space."
+          },
+          "values": [
+            { "name": "normal" },
+            { "name": "pre-line" },
+            { "name": "pre" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mark",
+      "description": {
+        "kind": "markdown",
+        "value": "Text with a yellow background."
+      },
+      "attributes": [
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ol",
+      "description": { "kind": "markdown", "value": "A numbered list." },
+      "attributes": [
+        {
+          "name": "start",
+          "description": {
+            "kind": "markdown",
+            "value": "The number of the first item. Defaults to 1."
+          }
+        }
+      ]
+    },
+    {
+      "name": "p",
+      "description": { "kind": "markdown", "value": "A paragraph." },
+      "attributes": [
+        {
+          "name": "alignment",
+          "description": {
+            "kind": "markdown",
+            "value": "The alignment of wrapped lines: `leading`, `center`, or `trailing`."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "leading" },
+            { "name": "trailing" }
+          ]
+        },
+        {
+          "name": "balanced",
+          "description": {
+            "kind": "markdown",
+            "value": "Balances the lines of the text, so they come out an even width. The text-balance class sets this."
+          }
+        },
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "lines",
+          "description": {
+            "kind": "markdown",
+            "value": "The maximum number of lines. Leave it out for no limit."
+          }
+        },
+        {
+          "name": "linespacing",
+          "description": {
+            "kind": "markdown",
+            "value": "The extra space between lines, in points."
+          }
+        },
+        {
+          "name": "markdown",
+          "description": {
+            "kind": "markdown",
+            "value": "Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source."
+          }
+        },
+        {
+          "name": "minscale",
+          "description": {
+            "kind": "markdown",
+            "value": "The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "selectable",
+          "description": {
+            "kind": "markdown",
+            "value": "Lets the user select and copy the text."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "textreveal",
+          "description": {
+            "kind": "markdown",
+            "value": "Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "truncation",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`."
+          },
+          "values": [
+            { "name": "middle" },
+            { "name": "head" },
+            { "name": "tail" }
+          ]
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        },
+        {
+          "name": "whitespace",
+          "description": {
+            "kind": "markdown",
+            "value": "How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space."
+          },
+          "values": [
+            { "name": "normal" },
+            { "name": "pre-line" },
+            { "name": "pre" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pre",
+      "description": {
+        "kind": "markdown",
+        "value": "Preformatted text, monospaced and kept as written, which scrolls sideways."
+      },
+      "attributes": [
+        {
+          "name": "alignment",
+          "description": {
+            "kind": "markdown",
+            "value": "The alignment of wrapped lines: `leading`, `center`, or `trailing`."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "leading" },
+            { "name": "trailing" }
+          ]
+        },
+        {
+          "name": "balanced",
+          "description": {
+            "kind": "markdown",
+            "value": "Balances the lines of the text, so they come out an even width. The text-balance class sets this."
+          }
+        },
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "lines",
+          "description": {
+            "kind": "markdown",
+            "value": "The maximum number of lines. Leave it out for no limit."
+          }
+        },
+        {
+          "name": "linespacing",
+          "description": {
+            "kind": "markdown",
+            "value": "The extra space between lines, in points."
+          }
+        },
+        {
+          "name": "markdown",
+          "description": {
+            "kind": "markdown",
+            "value": "Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source."
+          }
+        },
+        {
+          "name": "minscale",
+          "description": {
+            "kind": "markdown",
+            "value": "The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "selectable",
+          "description": {
+            "kind": "markdown",
+            "value": "Lets the user select and copy the text."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "textreveal",
+          "description": {
+            "kind": "markdown",
+            "value": "Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "truncation",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`."
+          },
+          "values": [
+            { "name": "middle" },
+            { "name": "head" },
+            { "name": "tail" }
+          ]
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        },
+        {
+          "name": "whitespace",
+          "description": {
+            "kind": "markdown",
+            "value": "How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space."
+          },
+          "values": [
+            { "name": "normal" },
+            { "name": "pre-line" },
+            { "name": "pre" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s",
+      "description": { "kind": "markdown", "value": "Struck-through text." },
+      "attributes": [
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "span",
+      "description": {
+        "kind": "markdown",
+        "value": "Text with no style of its own."
+      },
+      "attributes": [
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "strong",
+      "description": { "kind": "markdown", "value": "Bold text." },
+      "attributes": [
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sub",
+      "description": { "kind": "markdown", "value": "Subscript text." },
+      "attributes": [
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sup",
+      "description": { "kind": "markdown", "value": "Superscript text." },
+      "attributes": [
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "description": {
+        "kind": "markdown",
+        "value": "A table of `tr` rows, or of `thead`, `tbody`, and `tfoot` sections. A `thead` has a divider below it."
+      },
+      "attributes": []
+    },
+    {
+      "name": "tbody",
+      "description": { "kind": "markdown", "value": "A section of a `table`." },
+      "attributes": []
+    },
+    {
+      "name": "td",
+      "description": { "kind": "markdown", "value": "A cell of a `tr`." },
+      "attributes": [
+        {
+          "name": "alignment",
+          "description": {
+            "kind": "markdown",
+            "value": "The alignment of wrapped lines: `leading`, `center`, or `trailing`."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "leading" },
+            { "name": "trailing" }
+          ]
+        },
+        {
+          "name": "balanced",
+          "description": {
+            "kind": "markdown",
+            "value": "Balances the lines of the text, so they come out an even width. The text-balance class sets this."
+          }
+        },
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "lines",
+          "description": {
+            "kind": "markdown",
+            "value": "The maximum number of lines. Leave it out for no limit."
+          }
+        },
+        {
+          "name": "linespacing",
+          "description": {
+            "kind": "markdown",
+            "value": "The extra space between lines, in points."
+          }
+        },
+        {
+          "name": "markdown",
+          "description": {
+            "kind": "markdown",
+            "value": "Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source."
+          }
+        },
+        {
+          "name": "minscale",
+          "description": {
+            "kind": "markdown",
+            "value": "The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "selectable",
+          "description": {
+            "kind": "markdown",
+            "value": "Lets the user select and copy the text."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "textreveal",
+          "description": {
+            "kind": "markdown",
+            "value": "Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "truncation",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`."
+          },
+          "values": [
+            { "name": "middle" },
+            { "name": "head" },
+            { "name": "tail" }
+          ]
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        },
+        {
+          "name": "whitespace",
+          "description": {
+            "kind": "markdown",
+            "value": "How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space."
+          },
+          "values": [
+            { "name": "normal" },
+            { "name": "pre-line" },
+            { "name": "pre" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tfoot",
+      "description": { "kind": "markdown", "value": "A section of a `table`." },
+      "attributes": []
+    },
+    {
+      "name": "th",
+      "description": {
+        "kind": "markdown",
+        "value": "A header cell of a `tr`, in bold."
+      },
+      "attributes": [
+        {
+          "name": "alignment",
+          "description": {
+            "kind": "markdown",
+            "value": "The alignment of wrapped lines: `leading`, `center`, or `trailing`."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "leading" },
+            { "name": "trailing" }
+          ]
+        },
+        {
+          "name": "balanced",
+          "description": {
+            "kind": "markdown",
+            "value": "Balances the lines of the text, so they come out an even width. The text-balance class sets this."
+          }
+        },
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "lines",
+          "description": {
+            "kind": "markdown",
+            "value": "The maximum number of lines. Leave it out for no limit."
+          }
+        },
+        {
+          "name": "linespacing",
+          "description": {
+            "kind": "markdown",
+            "value": "The extra space between lines, in points."
+          }
+        },
+        {
+          "name": "markdown",
+          "description": {
+            "kind": "markdown",
+            "value": "Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source."
+          }
+        },
+        {
+          "name": "minscale",
+          "description": {
+            "kind": "markdown",
+            "value": "The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "selectable",
+          "description": {
+            "kind": "markdown",
+            "value": "Lets the user select and copy the text."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "textreveal",
+          "description": {
+            "kind": "markdown",
+            "value": "Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "truncation",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`."
+          },
+          "values": [
+            { "name": "middle" },
+            { "name": "head" },
+            { "name": "tail" }
+          ]
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        },
+        {
+          "name": "whitespace",
+          "description": {
+            "kind": "markdown",
+            "value": "How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space."
+          },
+          "values": [
+            { "name": "normal" },
+            { "name": "pre-line" },
+            { "name": "pre" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "thead",
+      "description": {
+        "kind": "markdown",
+        "value": "The header section of a `table`."
+      },
+      "attributes": []
+    },
+    {
+      "name": "tr",
+      "description": { "kind": "markdown", "value": "A row of a `table`." },
+      "attributes": []
+    },
+    {
+      "name": "u",
+      "description": { "kind": "markdown", "value": "Underlined text." },
+      "attributes": [
+        {
+          "name": "baselineoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it."
+          }
+        },
+        {
+          "name": "monospaceddigit",
+          "description": {
+            "kind": "markdown",
+            "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "strikethrough",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws a line through the text."
+          }
+        },
+        {
+          "name": "tracking",
+          "description": {
+            "kind": "markdown",
+            "value": "Adjusts the tracking of the text, which is the space between letters, in points."
+          }
+        },
+        {
+          "name": "underline",
+          "description": { "kind": "markdown", "value": "Underlines the text." }
+        },
+        {
+          "name": "underlinecolor",
+          "description": {
+            "kind": "markdown",
+            "value": "The color of the underline. Applies when `underline` is set."
+          }
+        },
+        {
+          "name": "underlinestyle",
+          "description": {
+            "kind": "markdown",
+            "value": "The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set."
+          },
+          "values": [
+            { "name": "solid" },
+            { "name": "dotted" },
+            { "name": "dashed" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ul",
+      "description": { "kind": "markdown", "value": "A bulleted list." },
+      "attributes": []
+    },
+    {
+      "name": "svg",
+      "description": {
+        "kind": "markdown",
+        "value": "A vector graphic, drawn natively. Without `width` or `height`, it fills the width it's offered at the aspect ratio of its `viewBox`."
+      },
+      "attributes": [
+        {
+          "name": "aria-hidden",
+          "description": {
+            "kind": "markdown",
+            "value": "Hides the drawing from VoiceOver."
+          },
+          "values": [{ "name": "true" }, { "name": "false" }]
+        },
+        {
+          "name": "aria-label",
+          "description": {
+            "kind": "markdown",
+            "value": "The label that VoiceOver reads for the drawing. Defaults to the text of its `title`."
+          }
+        },
+        {
+          "name": "dominant-baseline",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `y`."
+          },
+          "values": [
+            { "name": "auto" },
+            { "name": "middle" },
+            { "name": "alphabetic" },
+            { "name": "central" },
+            { "name": "hanging" },
+            { "name": "text-before-edge" }
+          ]
+        },
+        {
+          "name": "fill",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint inside a shape. Defaults to black."
+          }
+        },
+        {
+          "name": "fill-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the fill, from 0 to 1."
+          }
+        },
+        {
+          "name": "fill-rule",
+          "description": {
+            "kind": "markdown",
+            "value": "How a path that crosses itself is filled: `nonzero` or `evenodd`."
+          },
+          "values": [{ "name": "nonzero" }, { "name": "evenodd" }]
+        },
+        {
+          "name": "font-family",
+          "description": {
+            "kind": "markdown",
+            "value": "The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font."
+          }
+        },
+        {
+          "name": "font-size",
+          "description": {
+            "kind": "markdown",
+            "value": "The size of `text`, in points or `em`. Defaults to 16."
+          }
+        },
+        {
+          "name": "font-weight",
+          "description": {
+            "kind": "markdown",
+            "value": "The weight of `text`: `normal`, `bold`, or a number from 100 to 900."
+          }
+        },
+        {
+          "name": "overflow",
+          "description": {
+            "kind": "markdown",
+            "value": "`visible` lets a nested `svg` draw outside its `x`, `y`, `width`, and `height`. By default it clips to them, as in a browser."
+          },
+          "values": [{ "name": "hidden" }, { "name": "visible" }]
+        },
+        {
+          "name": "preserveAspectRatio",
+          "description": {
+            "kind": "markdown",
+            "value": "`none` stretches the drawing to the frame. Otherwise it keeps its aspect ratio, centered."
+          },
+          "values": [
+            { "name": "none" },
+            { "name": "xMidYMid" },
+            { "name": "xMidYMid meet" }
+          ]
+        },
+        {
+          "name": "stroke",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint along a shape's outline. Defaults to none."
+          }
+        },
+        {
+          "name": "stroke-dasharray",
+          "description": {
+            "kind": "markdown",
+            "value": "The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`."
+          }
+        },
+        {
+          "name": "stroke-dashoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "How far into the dash pattern the stroke starts."
+          }
+        },
+        {
+          "name": "stroke-linecap",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's ends: `butt`, `round`, or `square`."
+          },
+          "values": [
+            { "name": "butt" },
+            { "name": "round" },
+            { "name": "square" }
+          ]
+        },
+        {
+          "name": "stroke-linejoin",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's corners: `miter`, `round`, or `bevel`."
+          },
+          "values": [
+            { "name": "round" },
+            { "name": "miter" },
+            { "name": "bevel" }
+          ]
+        },
+        {
+          "name": "stroke-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the stroke, from 0 to 1."
+          }
+        },
+        {
+          "name": "stroke-width",
+          "description": {
+            "kind": "markdown",
+            "value": "The width of the stroke. Defaults to 1."
+          }
+        },
+        {
+          "name": "text-anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `x`: `start`, `middle`, or `end`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "end" },
+            { "name": "middle" }
+          ]
+        },
+        {
+          "name": "viewBox",
+          "description": {
+            "kind": "markdown",
+            "value": "The coordinates of the drawing, such as `0 0 24 24`, which scale to fit the frame."
+          }
+        },
+        {
+          "name": "x",
+          "description": {
+            "kind": "markdown",
+            "value": "Where a `svg` nested in another `svg` starts, from the left of the outer drawing's coordinates, as a number or a percentage. The outermost `svg` ignores it."
+          }
+        },
+        {
+          "name": "y",
+          "description": {
+            "kind": "markdown",
+            "value": "Where a `svg` nested in another `svg` starts, from the top of the outer drawing's coordinates, as a number or a percentage. The outermost `svg` ignores it."
+          }
+        }
+      ]
+    },
+    {
+      "name": "g",
+      "description": {
+        "kind": "markdown",
+        "value": "A group, which passes its presentation attributes down to its children."
+      },
+      "attributes": [
+        {
+          "name": "display",
+          "description": {
+            "kind": "markdown",
+            "value": "`none` hides the element and its children."
+          },
+          "values": [{ "name": "none" }, { "name": "inline" }]
+        },
+        {
+          "name": "dominant-baseline",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `y`."
+          },
+          "values": [
+            { "name": "auto" },
+            { "name": "middle" },
+            { "name": "alphabetic" },
+            { "name": "central" },
+            { "name": "hanging" },
+            { "name": "text-before-edge" }
+          ]
+        },
+        {
+          "name": "fill",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint inside a shape. Defaults to black."
+          }
+        },
+        {
+          "name": "fill-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the fill, from 0 to 1."
+          }
+        },
+        {
+          "name": "fill-rule",
+          "description": {
+            "kind": "markdown",
+            "value": "How a path that crosses itself is filled: `nonzero` or `evenodd`."
+          },
+          "values": [{ "name": "nonzero" }, { "name": "evenodd" }]
+        },
+        {
+          "name": "font-family",
+          "description": {
+            "kind": "markdown",
+            "value": "The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font."
+          }
+        },
+        {
+          "name": "font-size",
+          "description": {
+            "kind": "markdown",
+            "value": "The size of `text`, in points or `em`. Defaults to 16."
+          }
+        },
+        {
+          "name": "font-weight",
+          "description": {
+            "kind": "markdown",
+            "value": "The weight of `text`: `normal`, `bold`, or a number from 100 to 900."
+          }
+        },
+        {
+          "name": "stroke",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint along a shape's outline. Defaults to none."
+          }
+        },
+        {
+          "name": "stroke-dasharray",
+          "description": {
+            "kind": "markdown",
+            "value": "The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`."
+          }
+        },
+        {
+          "name": "stroke-dashoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "How far into the dash pattern the stroke starts."
+          }
+        },
+        {
+          "name": "stroke-linecap",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's ends: `butt`, `round`, or `square`."
+          },
+          "values": [
+            { "name": "butt" },
+            { "name": "round" },
+            { "name": "square" }
+          ]
+        },
+        {
+          "name": "stroke-linejoin",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's corners: `miter`, `round`, or `bevel`."
+          },
+          "values": [
+            { "name": "round" },
+            { "name": "miter" },
+            { "name": "bevel" }
+          ]
+        },
+        {
+          "name": "stroke-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the stroke, from 0 to 1."
+          }
+        },
+        {
+          "name": "stroke-width",
+          "description": {
+            "kind": "markdown",
+            "value": "The width of the stroke. Defaults to 1."
+          }
+        },
+        {
+          "name": "text-anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `x`: `start`, `middle`, or `end`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "end" },
+            { "name": "middle" }
+          ]
+        },
+        {
+          "name": "transform",
+          "description": {
+            "kind": "markdown",
+            "value": "An SVG transform list, such as `translate(10 20) rotate(45)`."
+          }
+        },
+        {
+          "name": "visibility",
+          "description": {
+            "kind": "markdown",
+            "value": "`hidden` hides the element and its children."
+          },
+          "values": [{ "name": "hidden" }, { "name": "visible" }]
+        }
+      ]
+    },
+    {
+      "name": "path",
+      "description": {
+        "kind": "markdown",
+        "value": "A path from SVG path data."
+      },
+      "attributes": [
+        {
+          "name": "d",
+          "description": {
+            "kind": "markdown",
+            "value": "The path data. Every path command is supported, including arcs."
+          }
+        },
+        {
+          "name": "display",
+          "description": {
+            "kind": "markdown",
+            "value": "`none` hides the element and its children."
+          },
+          "values": [{ "name": "none" }, { "name": "inline" }]
+        },
+        {
+          "name": "dominant-baseline",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `y`."
+          },
+          "values": [
+            { "name": "auto" },
+            { "name": "middle" },
+            { "name": "alphabetic" },
+            { "name": "central" },
+            { "name": "hanging" },
+            { "name": "text-before-edge" }
+          ]
+        },
+        {
+          "name": "fill",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint inside a shape. Defaults to black."
+          }
+        },
+        {
+          "name": "fill-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the fill, from 0 to 1."
+          }
+        },
+        {
+          "name": "fill-rule",
+          "description": {
+            "kind": "markdown",
+            "value": "How a path that crosses itself is filled: `nonzero` or `evenodd`."
+          },
+          "values": [{ "name": "nonzero" }, { "name": "evenodd" }]
+        },
+        {
+          "name": "font-family",
+          "description": {
+            "kind": "markdown",
+            "value": "The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font."
+          }
+        },
+        {
+          "name": "font-size",
+          "description": {
+            "kind": "markdown",
+            "value": "The size of `text`, in points or `em`. Defaults to 16."
+          }
+        },
+        {
+          "name": "font-weight",
+          "description": {
+            "kind": "markdown",
+            "value": "The weight of `text`: `normal`, `bold`, or a number from 100 to 900."
+          }
+        },
+        {
+          "name": "stroke",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint along a shape's outline. Defaults to none."
+          }
+        },
+        {
+          "name": "stroke-dasharray",
+          "description": {
+            "kind": "markdown",
+            "value": "The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`."
+          }
+        },
+        {
+          "name": "stroke-dashoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "How far into the dash pattern the stroke starts."
+          }
+        },
+        {
+          "name": "stroke-linecap",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's ends: `butt`, `round`, or `square`."
+          },
+          "values": [
+            { "name": "butt" },
+            { "name": "round" },
+            { "name": "square" }
+          ]
+        },
+        {
+          "name": "stroke-linejoin",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's corners: `miter`, `round`, or `bevel`."
+          },
+          "values": [
+            { "name": "round" },
+            { "name": "miter" },
+            { "name": "bevel" }
+          ]
+        },
+        {
+          "name": "stroke-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the stroke, from 0 to 1."
+          }
+        },
+        {
+          "name": "stroke-width",
+          "description": {
+            "kind": "markdown",
+            "value": "The width of the stroke. Defaults to 1."
+          }
+        },
+        {
+          "name": "text-anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `x`: `start`, `middle`, or `end`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "end" },
+            { "name": "middle" }
+          ]
+        },
+        {
+          "name": "transform",
+          "description": {
+            "kind": "markdown",
+            "value": "An SVG transform list, such as `translate(10 20) rotate(45)`."
+          }
+        },
+        {
+          "name": "visibility",
+          "description": {
+            "kind": "markdown",
+            "value": "`hidden` hides the element and its children."
+          },
+          "values": [{ "name": "hidden" }, { "name": "visible" }]
+        }
+      ]
+    },
+    {
+      "name": "rect",
+      "description": {
+        "kind": "markdown",
+        "value": "A rectangle, with rounded corners when `rx` or `ry` is set."
+      },
+      "attributes": [
+        {
+          "name": "display",
+          "description": {
+            "kind": "markdown",
+            "value": "`none` hides the element and its children."
+          },
+          "values": [{ "name": "none" }, { "name": "inline" }]
+        },
+        {
+          "name": "dominant-baseline",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `y`."
+          },
+          "values": [
+            { "name": "auto" },
+            { "name": "middle" },
+            { "name": "alphabetic" },
+            { "name": "central" },
+            { "name": "hanging" },
+            { "name": "text-before-edge" }
+          ]
+        },
+        {
+          "name": "fill",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint inside a shape. Defaults to black."
+          }
+        },
+        {
+          "name": "fill-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the fill, from 0 to 1."
+          }
+        },
+        {
+          "name": "fill-rule",
+          "description": {
+            "kind": "markdown",
+            "value": "How a path that crosses itself is filled: `nonzero` or `evenodd`."
+          },
+          "values": [{ "name": "nonzero" }, { "name": "evenodd" }]
+        },
+        {
+          "name": "font-family",
+          "description": {
+            "kind": "markdown",
+            "value": "The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font."
+          }
+        },
+        {
+          "name": "font-size",
+          "description": {
+            "kind": "markdown",
+            "value": "The size of `text`, in points or `em`. Defaults to 16."
+          }
+        },
+        {
+          "name": "font-weight",
+          "description": {
+            "kind": "markdown",
+            "value": "The weight of `text`: `normal`, `bold`, or a number from 100 to 900."
+          }
+        },
+        {
+          "name": "rx",
+          "description": {
+            "kind": "markdown",
+            "value": "The horizontal corner radius. Defaults to `ry`."
+          }
+        },
+        {
+          "name": "ry",
+          "description": {
+            "kind": "markdown",
+            "value": "The vertical corner radius. Defaults to `rx`."
+          }
+        },
+        {
+          "name": "stroke",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint along a shape's outline. Defaults to none."
+          }
+        },
+        {
+          "name": "stroke-dasharray",
+          "description": {
+            "kind": "markdown",
+            "value": "The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`."
+          }
+        },
+        {
+          "name": "stroke-dashoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "How far into the dash pattern the stroke starts."
+          }
+        },
+        {
+          "name": "stroke-linecap",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's ends: `butt`, `round`, or `square`."
+          },
+          "values": [
+            { "name": "butt" },
+            { "name": "round" },
+            { "name": "square" }
+          ]
+        },
+        {
+          "name": "stroke-linejoin",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's corners: `miter`, `round`, or `bevel`."
+          },
+          "values": [
+            { "name": "round" },
+            { "name": "miter" },
+            { "name": "bevel" }
+          ]
+        },
+        {
+          "name": "stroke-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the stroke, from 0 to 1."
+          }
+        },
+        {
+          "name": "stroke-width",
+          "description": {
+            "kind": "markdown",
+            "value": "The width of the stroke. Defaults to 1."
+          }
+        },
+        {
+          "name": "text-anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `x`: `start`, `middle`, or `end`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "end" },
+            { "name": "middle" }
+          ]
+        },
+        {
+          "name": "transform",
+          "description": {
+            "kind": "markdown",
+            "value": "An SVG transform list, such as `translate(10 20) rotate(45)`."
+          }
+        },
+        {
+          "name": "visibility",
+          "description": {
+            "kind": "markdown",
+            "value": "`hidden` hides the element and its children."
+          },
+          "values": [{ "name": "hidden" }, { "name": "visible" }]
+        },
+        {
+          "name": "x",
+          "description": { "kind": "markdown", "value": "The x coordinate." }
+        },
+        {
+          "name": "y",
+          "description": { "kind": "markdown", "value": "The y coordinate." }
+        }
+      ]
+    },
+    {
+      "name": "circle",
+      "description": {
+        "kind": "markdown",
+        "value": "A circle around `cx` and `cy`."
+      },
+      "attributes": [
+        {
+          "name": "cx",
+          "description": {
+            "kind": "markdown",
+            "value": "The x coordinate of the center."
+          }
+        },
+        {
+          "name": "cy",
+          "description": {
+            "kind": "markdown",
+            "value": "The y coordinate of the center."
+          }
+        },
+        {
+          "name": "display",
+          "description": {
+            "kind": "markdown",
+            "value": "`none` hides the element and its children."
+          },
+          "values": [{ "name": "none" }, { "name": "inline" }]
+        },
+        {
+          "name": "dominant-baseline",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `y`."
+          },
+          "values": [
+            { "name": "auto" },
+            { "name": "middle" },
+            { "name": "alphabetic" },
+            { "name": "central" },
+            { "name": "hanging" },
+            { "name": "text-before-edge" }
+          ]
+        },
+        {
+          "name": "fill",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint inside a shape. Defaults to black."
+          }
+        },
+        {
+          "name": "fill-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the fill, from 0 to 1."
+          }
+        },
+        {
+          "name": "fill-rule",
+          "description": {
+            "kind": "markdown",
+            "value": "How a path that crosses itself is filled: `nonzero` or `evenodd`."
+          },
+          "values": [{ "name": "nonzero" }, { "name": "evenodd" }]
+        },
+        {
+          "name": "font-family",
+          "description": {
+            "kind": "markdown",
+            "value": "The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font."
+          }
+        },
+        {
+          "name": "font-size",
+          "description": {
+            "kind": "markdown",
+            "value": "The size of `text`, in points or `em`. Defaults to 16."
+          }
+        },
+        {
+          "name": "font-weight",
+          "description": {
+            "kind": "markdown",
+            "value": "The weight of `text`: `normal`, `bold`, or a number from 100 to 900."
+          }
+        },
+        {
+          "name": "r",
+          "description": { "kind": "markdown", "value": "The radius." }
+        },
+        {
+          "name": "stroke",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint along a shape's outline. Defaults to none."
+          }
+        },
+        {
+          "name": "stroke-dasharray",
+          "description": {
+            "kind": "markdown",
+            "value": "The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`."
+          }
+        },
+        {
+          "name": "stroke-dashoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "How far into the dash pattern the stroke starts."
+          }
+        },
+        {
+          "name": "stroke-linecap",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's ends: `butt`, `round`, or `square`."
+          },
+          "values": [
+            { "name": "butt" },
+            { "name": "round" },
+            { "name": "square" }
+          ]
+        },
+        {
+          "name": "stroke-linejoin",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's corners: `miter`, `round`, or `bevel`."
+          },
+          "values": [
+            { "name": "round" },
+            { "name": "miter" },
+            { "name": "bevel" }
+          ]
+        },
+        {
+          "name": "stroke-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the stroke, from 0 to 1."
+          }
+        },
+        {
+          "name": "stroke-width",
+          "description": {
+            "kind": "markdown",
+            "value": "The width of the stroke. Defaults to 1."
+          }
+        },
+        {
+          "name": "text-anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `x`: `start`, `middle`, or `end`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "end" },
+            { "name": "middle" }
+          ]
+        },
+        {
+          "name": "transform",
+          "description": {
+            "kind": "markdown",
+            "value": "An SVG transform list, such as `translate(10 20) rotate(45)`."
+          }
+        },
+        {
+          "name": "visibility",
+          "description": {
+            "kind": "markdown",
+            "value": "`hidden` hides the element and its children."
+          },
+          "values": [{ "name": "hidden" }, { "name": "visible" }]
+        }
+      ]
+    },
+    {
+      "name": "ellipse",
+      "description": {
+        "kind": "markdown",
+        "value": "An ellipse around `cx` and `cy`."
+      },
+      "attributes": [
+        {
+          "name": "cx",
+          "description": {
+            "kind": "markdown",
+            "value": "The x coordinate of the center."
+          }
+        },
+        {
+          "name": "cy",
+          "description": {
+            "kind": "markdown",
+            "value": "The y coordinate of the center."
+          }
+        },
+        {
+          "name": "display",
+          "description": {
+            "kind": "markdown",
+            "value": "`none` hides the element and its children."
+          },
+          "values": [{ "name": "none" }, { "name": "inline" }]
+        },
+        {
+          "name": "dominant-baseline",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `y`."
+          },
+          "values": [
+            { "name": "auto" },
+            { "name": "middle" },
+            { "name": "alphabetic" },
+            { "name": "central" },
+            { "name": "hanging" },
+            { "name": "text-before-edge" }
+          ]
+        },
+        {
+          "name": "fill",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint inside a shape. Defaults to black."
+          }
+        },
+        {
+          "name": "fill-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the fill, from 0 to 1."
+          }
+        },
+        {
+          "name": "fill-rule",
+          "description": {
+            "kind": "markdown",
+            "value": "How a path that crosses itself is filled: `nonzero` or `evenodd`."
+          },
+          "values": [{ "name": "nonzero" }, { "name": "evenodd" }]
+        },
+        {
+          "name": "font-family",
+          "description": {
+            "kind": "markdown",
+            "value": "The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font."
+          }
+        },
+        {
+          "name": "font-size",
+          "description": {
+            "kind": "markdown",
+            "value": "The size of `text`, in points or `em`. Defaults to 16."
+          }
+        },
+        {
+          "name": "font-weight",
+          "description": {
+            "kind": "markdown",
+            "value": "The weight of `text`: `normal`, `bold`, or a number from 100 to 900."
+          }
+        },
+        {
+          "name": "rx",
+          "description": {
+            "kind": "markdown",
+            "value": "The horizontal radius."
+          }
+        },
+        {
+          "name": "ry",
+          "description": { "kind": "markdown", "value": "The vertical radius." }
+        },
+        {
+          "name": "stroke",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint along a shape's outline. Defaults to none."
+          }
+        },
+        {
+          "name": "stroke-dasharray",
+          "description": {
+            "kind": "markdown",
+            "value": "The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`."
+          }
+        },
+        {
+          "name": "stroke-dashoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "How far into the dash pattern the stroke starts."
+          }
+        },
+        {
+          "name": "stroke-linecap",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's ends: `butt`, `round`, or `square`."
+          },
+          "values": [
+            { "name": "butt" },
+            { "name": "round" },
+            { "name": "square" }
+          ]
+        },
+        {
+          "name": "stroke-linejoin",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's corners: `miter`, `round`, or `bevel`."
+          },
+          "values": [
+            { "name": "round" },
+            { "name": "miter" },
+            { "name": "bevel" }
+          ]
+        },
+        {
+          "name": "stroke-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the stroke, from 0 to 1."
+          }
+        },
+        {
+          "name": "stroke-width",
+          "description": {
+            "kind": "markdown",
+            "value": "The width of the stroke. Defaults to 1."
+          }
+        },
+        {
+          "name": "text-anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `x`: `start`, `middle`, or `end`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "end" },
+            { "name": "middle" }
+          ]
+        },
+        {
+          "name": "transform",
+          "description": {
+            "kind": "markdown",
+            "value": "An SVG transform list, such as `translate(10 20) rotate(45)`."
+          }
+        },
+        {
+          "name": "visibility",
+          "description": {
+            "kind": "markdown",
+            "value": "`hidden` hides the element and its children."
+          },
+          "values": [{ "name": "hidden" }, { "name": "visible" }]
+        }
+      ]
+    },
+    {
+      "name": "line",
+      "description": {
+        "kind": "markdown",
+        "value": "A line from `x1`, `y1` to `x2`, `y2`."
+      },
+      "attributes": [
+        {
+          "name": "display",
+          "description": {
+            "kind": "markdown",
+            "value": "`none` hides the element and its children."
+          },
+          "values": [{ "name": "none" }, { "name": "inline" }]
+        },
+        {
+          "name": "dominant-baseline",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `y`."
+          },
+          "values": [
+            { "name": "auto" },
+            { "name": "middle" },
+            { "name": "alphabetic" },
+            { "name": "central" },
+            { "name": "hanging" },
+            { "name": "text-before-edge" }
+          ]
+        },
+        {
+          "name": "fill",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint inside a shape. Defaults to black."
+          }
+        },
+        {
+          "name": "fill-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the fill, from 0 to 1."
+          }
+        },
+        {
+          "name": "fill-rule",
+          "description": {
+            "kind": "markdown",
+            "value": "How a path that crosses itself is filled: `nonzero` or `evenodd`."
+          },
+          "values": [{ "name": "nonzero" }, { "name": "evenodd" }]
+        },
+        {
+          "name": "font-family",
+          "description": {
+            "kind": "markdown",
+            "value": "The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font."
+          }
+        },
+        {
+          "name": "font-size",
+          "description": {
+            "kind": "markdown",
+            "value": "The size of `text`, in points or `em`. Defaults to 16."
+          }
+        },
+        {
+          "name": "font-weight",
+          "description": {
+            "kind": "markdown",
+            "value": "The weight of `text`: `normal`, `bold`, or a number from 100 to 900."
+          }
+        },
+        {
+          "name": "stroke",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint along a shape's outline. Defaults to none."
+          }
+        },
+        {
+          "name": "stroke-dasharray",
+          "description": {
+            "kind": "markdown",
+            "value": "The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`."
+          }
+        },
+        {
+          "name": "stroke-dashoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "How far into the dash pattern the stroke starts."
+          }
+        },
+        {
+          "name": "stroke-linecap",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's ends: `butt`, `round`, or `square`."
+          },
+          "values": [
+            { "name": "butt" },
+            { "name": "round" },
+            { "name": "square" }
+          ]
+        },
+        {
+          "name": "stroke-linejoin",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's corners: `miter`, `round`, or `bevel`."
+          },
+          "values": [
+            { "name": "round" },
+            { "name": "miter" },
+            { "name": "bevel" }
+          ]
+        },
+        {
+          "name": "stroke-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the stroke, from 0 to 1."
+          }
+        },
+        {
+          "name": "stroke-width",
+          "description": {
+            "kind": "markdown",
+            "value": "The width of the stroke. Defaults to 1."
+          }
+        },
+        {
+          "name": "text-anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `x`: `start`, `middle`, or `end`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "end" },
+            { "name": "middle" }
+          ]
+        },
+        {
+          "name": "transform",
+          "description": {
+            "kind": "markdown",
+            "value": "An SVG transform list, such as `translate(10 20) rotate(45)`."
+          }
+        },
+        {
+          "name": "visibility",
+          "description": {
+            "kind": "markdown",
+            "value": "`hidden` hides the element and its children."
+          },
+          "values": [{ "name": "hidden" }, { "name": "visible" }]
+        },
+        {
+          "name": "x1",
+          "description": {
+            "kind": "markdown",
+            "value": "The x coordinate of the start."
+          }
+        },
+        {
+          "name": "x2",
+          "description": {
+            "kind": "markdown",
+            "value": "The x coordinate of the end."
+          }
+        },
+        {
+          "name": "y1",
+          "description": {
+            "kind": "markdown",
+            "value": "The y coordinate of the start."
+          }
+        },
+        {
+          "name": "y2",
+          "description": {
+            "kind": "markdown",
+            "value": "The y coordinate of the end."
+          }
+        }
+      ]
+    },
+    {
+      "name": "polyline",
+      "description": {
+        "kind": "markdown",
+        "value": "Connected lines through `points`, such as `0,0 10,5 20,0`."
+      },
+      "attributes": [
+        {
+          "name": "display",
+          "description": {
+            "kind": "markdown",
+            "value": "`none` hides the element and its children."
+          },
+          "values": [{ "name": "none" }, { "name": "inline" }]
+        },
+        {
+          "name": "dominant-baseline",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `y`."
+          },
+          "values": [
+            { "name": "auto" },
+            { "name": "middle" },
+            { "name": "alphabetic" },
+            { "name": "central" },
+            { "name": "hanging" },
+            { "name": "text-before-edge" }
+          ]
+        },
+        {
+          "name": "fill",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint inside a shape. Defaults to black."
+          }
+        },
+        {
+          "name": "fill-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the fill, from 0 to 1."
+          }
+        },
+        {
+          "name": "fill-rule",
+          "description": {
+            "kind": "markdown",
+            "value": "How a path that crosses itself is filled: `nonzero` or `evenodd`."
+          },
+          "values": [{ "name": "nonzero" }, { "name": "evenodd" }]
+        },
+        {
+          "name": "font-family",
+          "description": {
+            "kind": "markdown",
+            "value": "The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font."
+          }
+        },
+        {
+          "name": "font-size",
+          "description": {
+            "kind": "markdown",
+            "value": "The size of `text`, in points or `em`. Defaults to 16."
+          }
+        },
+        {
+          "name": "font-weight",
+          "description": {
+            "kind": "markdown",
+            "value": "The weight of `text`: `normal`, `bold`, or a number from 100 to 900."
+          }
+        },
+        { "name": "points" },
+        {
+          "name": "stroke",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint along a shape's outline. Defaults to none."
+          }
+        },
+        {
+          "name": "stroke-dasharray",
+          "description": {
+            "kind": "markdown",
+            "value": "The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`."
+          }
+        },
+        {
+          "name": "stroke-dashoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "How far into the dash pattern the stroke starts."
+          }
+        },
+        {
+          "name": "stroke-linecap",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's ends: `butt`, `round`, or `square`."
+          },
+          "values": [
+            { "name": "butt" },
+            { "name": "round" },
+            { "name": "square" }
+          ]
+        },
+        {
+          "name": "stroke-linejoin",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's corners: `miter`, `round`, or `bevel`."
+          },
+          "values": [
+            { "name": "round" },
+            { "name": "miter" },
+            { "name": "bevel" }
+          ]
+        },
+        {
+          "name": "stroke-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the stroke, from 0 to 1."
+          }
+        },
+        {
+          "name": "stroke-width",
+          "description": {
+            "kind": "markdown",
+            "value": "The width of the stroke. Defaults to 1."
+          }
+        },
+        {
+          "name": "text-anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `x`: `start`, `middle`, or `end`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "end" },
+            { "name": "middle" }
+          ]
+        },
+        {
+          "name": "transform",
+          "description": {
+            "kind": "markdown",
+            "value": "An SVG transform list, such as `translate(10 20) rotate(45)`."
+          }
+        },
+        {
+          "name": "visibility",
+          "description": {
+            "kind": "markdown",
+            "value": "`hidden` hides the element and its children."
+          },
+          "values": [{ "name": "hidden" }, { "name": "visible" }]
+        }
+      ]
+    },
+    {
+      "name": "polygon",
+      "description": {
+        "kind": "markdown",
+        "value": "A closed shape through `points`."
+      },
+      "attributes": [
+        {
+          "name": "display",
+          "description": {
+            "kind": "markdown",
+            "value": "`none` hides the element and its children."
+          },
+          "values": [{ "name": "none" }, { "name": "inline" }]
+        },
+        {
+          "name": "dominant-baseline",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `y`."
+          },
+          "values": [
+            { "name": "auto" },
+            { "name": "middle" },
+            { "name": "alphabetic" },
+            { "name": "central" },
+            { "name": "hanging" },
+            { "name": "text-before-edge" }
+          ]
+        },
+        {
+          "name": "fill",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint inside a shape. Defaults to black."
+          }
+        },
+        {
+          "name": "fill-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the fill, from 0 to 1."
+          }
+        },
+        {
+          "name": "fill-rule",
+          "description": {
+            "kind": "markdown",
+            "value": "How a path that crosses itself is filled: `nonzero` or `evenodd`."
+          },
+          "values": [{ "name": "nonzero" }, { "name": "evenodd" }]
+        },
+        {
+          "name": "font-family",
+          "description": {
+            "kind": "markdown",
+            "value": "The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font."
+          }
+        },
+        {
+          "name": "font-size",
+          "description": {
+            "kind": "markdown",
+            "value": "The size of `text`, in points or `em`. Defaults to 16."
+          }
+        },
+        {
+          "name": "font-weight",
+          "description": {
+            "kind": "markdown",
+            "value": "The weight of `text`: `normal`, `bold`, or a number from 100 to 900."
+          }
+        },
+        { "name": "points" },
+        {
+          "name": "stroke",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint along a shape's outline. Defaults to none."
+          }
+        },
+        {
+          "name": "stroke-dasharray",
+          "description": {
+            "kind": "markdown",
+            "value": "The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`."
+          }
+        },
+        {
+          "name": "stroke-dashoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "How far into the dash pattern the stroke starts."
+          }
+        },
+        {
+          "name": "stroke-linecap",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's ends: `butt`, `round`, or `square`."
+          },
+          "values": [
+            { "name": "butt" },
+            { "name": "round" },
+            { "name": "square" }
+          ]
+        },
+        {
+          "name": "stroke-linejoin",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's corners: `miter`, `round`, or `bevel`."
+          },
+          "values": [
+            { "name": "round" },
+            { "name": "miter" },
+            { "name": "bevel" }
+          ]
+        },
+        {
+          "name": "stroke-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the stroke, from 0 to 1."
+          }
+        },
+        {
+          "name": "stroke-width",
+          "description": {
+            "kind": "markdown",
+            "value": "The width of the stroke. Defaults to 1."
+          }
+        },
+        {
+          "name": "text-anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `x`: `start`, `middle`, or `end`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "end" },
+            { "name": "middle" }
+          ]
+        },
+        {
+          "name": "transform",
+          "description": {
+            "kind": "markdown",
+            "value": "An SVG transform list, such as `translate(10 20) rotate(45)`."
+          }
+        },
+        {
+          "name": "visibility",
+          "description": {
+            "kind": "markdown",
+            "value": "`hidden` hides the element and its children."
+          },
+          "values": [{ "name": "hidden" }, { "name": "visible" }]
+        }
+      ]
+    },
+    {
+      "name": "text",
+      "description": {
+        "kind": "markdown",
+        "value": "Text at `x` and `y`, moved by `dx` and `dy`."
+      },
+      "attributes": [
+        {
+          "name": "display",
+          "description": {
+            "kind": "markdown",
+            "value": "`none` hides the element and its children."
+          },
+          "values": [{ "name": "none" }, { "name": "inline" }]
+        },
+        {
+          "name": "dominant-baseline",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `y`."
+          },
+          "values": [
+            { "name": "auto" },
+            { "name": "middle" },
+            { "name": "alphabetic" },
+            { "name": "central" },
+            { "name": "hanging" },
+            { "name": "text-before-edge" }
+          ]
+        },
+        {
+          "name": "dx",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text right, in points or `em`."
+          }
+        },
+        {
+          "name": "dy",
+          "description": {
+            "kind": "markdown",
+            "value": "Moves the text down, in points or `em`."
+          }
+        },
+        {
+          "name": "fill",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint inside a shape. Defaults to black."
+          }
+        },
+        {
+          "name": "fill-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the fill, from 0 to 1."
+          }
+        },
+        {
+          "name": "fill-rule",
+          "description": {
+            "kind": "markdown",
+            "value": "How a path that crosses itself is filled: `nonzero` or `evenodd`."
+          },
+          "values": [{ "name": "nonzero" }, { "name": "evenodd" }]
+        },
+        {
+          "name": "font-family",
+          "description": {
+            "kind": "markdown",
+            "value": "The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font."
+          }
+        },
+        {
+          "name": "font-size",
+          "description": {
+            "kind": "markdown",
+            "value": "The size of `text`, in points or `em`. Defaults to 16."
+          }
+        },
+        {
+          "name": "font-weight",
+          "description": {
+            "kind": "markdown",
+            "value": "The weight of `text`: `normal`, `bold`, or a number from 100 to 900."
+          }
+        },
+        {
+          "name": "stroke",
+          "description": {
+            "kind": "markdown",
+            "value": "The paint along a shape's outline. Defaults to none."
+          }
+        },
+        {
+          "name": "stroke-dasharray",
+          "description": {
+            "kind": "markdown",
+            "value": "The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`."
+          }
+        },
+        {
+          "name": "stroke-dashoffset",
+          "description": {
+            "kind": "markdown",
+            "value": "How far into the dash pattern the stroke starts."
+          }
+        },
+        {
+          "name": "stroke-linecap",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's ends: `butt`, `round`, or `square`."
+          },
+          "values": [
+            { "name": "butt" },
+            { "name": "round" },
+            { "name": "square" }
+          ]
+        },
+        {
+          "name": "stroke-linejoin",
+          "description": {
+            "kind": "markdown",
+            "value": "The shape of the stroke's corners: `miter`, `round`, or `bevel`."
+          },
+          "values": [
+            { "name": "round" },
+            { "name": "miter" },
+            { "name": "bevel" }
+          ]
+        },
+        {
+          "name": "stroke-opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "The opacity of the stroke, from 0 to 1."
+          }
+        },
+        {
+          "name": "stroke-width",
+          "description": {
+            "kind": "markdown",
+            "value": "The width of the stroke. Defaults to 1."
+          }
+        },
+        {
+          "name": "text-anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `text` sits relative to its `x`: `start`, `middle`, or `end`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "end" },
+            { "name": "middle" }
+          ]
+        },
+        {
+          "name": "transform",
+          "description": {
+            "kind": "markdown",
+            "value": "An SVG transform list, such as `translate(10 20) rotate(45)`."
+          }
+        },
+        {
+          "name": "visibility",
+          "description": {
+            "kind": "markdown",
+            "value": "`hidden` hides the element and its children."
+          },
+          "values": [{ "name": "hidden" }, { "name": "visible" }]
+        },
+        {
+          "name": "x",
+          "description": { "kind": "markdown", "value": "The x coordinate." }
+        },
+        {
+          "name": "y",
+          "description": { "kind": "markdown", "value": "The y coordinate." }
+        }
+      ]
+    },
+    {
+      "name": "tspan",
+      "description": {
+        "kind": "markdown",
+        "value": "Text inside a `text`, which draws in the style of its `text`."
+      },
+      "attributes": []
+    },
+    {
+      "name": "title",
+      "description": {
+        "kind": "markdown",
+        "value": "The label that VoiceOver reads for the `svg` it's in."
+      },
+      "attributes": []
     }
   ],
   "globalAttributes": [

@@ -696,32 +696,6 @@ type TextInput = Modifiers & {
     | "twitter"
     | "webSearch"
     | "asciiNumber";
-  /** What the text is, such as `email`, `username`, `password`, or `oneTimeCode`, so iOS can offer AutoFill and saved passwords. @platform ios */
-  contenttype?:
-    | "name"
-    | "givenName"
-    | "middleName"
-    | "familyName"
-    | "nickname"
-    | "jobTitle"
-    | "organization"
-    | "email"
-    | "phone"
-    | "url"
-    | "username"
-    | "password"
-    | "newPassword"
-    | "oneTimeCode"
-    | "streetAddress"
-    | "addressLine1"
-    | "addressLine2"
-    | "city"
-    | "state"
-    | "postalCode"
-    | "country"
-    | "creditCardNumber"
-    | "location"
-    | "birthdate";
   /** How the text is capitalized: `never`, `words`, `sentences`, or `characters`. */
   autocapitalize?: "never" | "words" | "sentences" | "characters";
   /** Whether autocorrection is on. Set it to `false` to turn it off. */
@@ -1648,9 +1622,24 @@ export interface NativeElements {
           /** Whether autocorrection is on: `on` or `off`. */
           autocorrect?: "on" | "off";
           /** The keyboard to show: `none`, `text`, `decimal`, `numeric`, `tel`, `search`, `email`, or `url`. The `type` already picks a keyboard, so set this only to override it. */
-          inputmode?: "none" | "text" | "decimal" | "numeric" | "tel" | "search" | "email" | "url";
+          inputmode?:
+            | "none"
+            | "text"
+            | "decimal"
+            | "numeric"
+            | "tel"
+            | "search"
+            | "email"
+            | "url";
           /** The label on the Return key: `enter`, `done`, `go`, `next`, `previous`, `search`, or `send`. */
-          enterkeyhint?: "enter" | "done" | "go" | "next" | "previous" | "search" | "send";
+          enterkeyhint?:
+            | "enter"
+            | "done"
+            | "go"
+            | "next"
+            | "previous"
+            | "search"
+            | "send";
           /** The fewest characters the text can have to pass validation. */
           minlength?: number;
           /** The most characters the text can have. */
@@ -1776,7 +1765,13 @@ export interface NativeElements {
         /** Keeps your state in sync with `value`, in both directions. @bind change */
         "bind:value"?: string | number;
         /** The look of the picker: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside a `sn-stack`. */
-        variant?: "automatic" | "menu" | "segmented" | "wheel" | "inline" | "navigation";
+        variant?:
+          | "automatic"
+          | "menu"
+          | "segmented"
+          | "wheel"
+          | "inline"
+          | "navigation";
         /** Runs on each change, with the new `value`. */
         oninput?: (value: string | number) => void;
         /** Runs when the user picks an option, with the new `value`. */
@@ -2893,8 +2888,6 @@ export interface MarkupElements {
       y?: SVGLength | `${number}%`;
       /** `visible` lets a nested `svg` draw outside its `x`, `y`, `width`, and `height`. By default it clips to them, as in a browser. */
       overflow?: "hidden" | "visible";
-      /** The SVG namespace, which the host doesn't need. */
-      xmlns?: "http://www.w3.org/2000/svg";
       /** Hides the drawing from VoiceOver. */
       "aria-hidden"?: boolean | "true" | "false";
       /** The label that VoiceOver reads for the drawing. Defaults to the text of its `title`. */

@@ -24,7 +24,7 @@ A form in Svelte Native is a `formview`, the grouped look of the Settings app, w
       <sn-section header="About you">
         <textfield
           placeholder="Name"
-          contenttype="name"
+          autocomplete="name"
           submitlabel="next"
           bind:value={name}
           onsubmit={() => emailField.focus()}
@@ -33,7 +33,7 @@ A form in Svelte Native is a `formview`, the grouped look of the Settings app, w
           {@attach emailField}
           placeholder="Email"
           keyboard="email"
-          contenttype="email"
+          autocomplete="email"
           autocapitalize="never"
           autocorrect={false}
           submitlabel="done"
@@ -74,7 +74,7 @@ Elements are controlled. A control shows the value from your state, and when the
 ## Text fields and keyboards
 
 - `keyboard` picks the keyboard, such as `email`, `number`, `decimal`, `phone`, or `url`.
-- `contenttype` tells iOS what the field holds, such as `email`, `username`, `password`, `newPassword`, or `oneTimeCode`, so it can offer AutoFill and saved passwords.
+- `autocomplete` tells the system what the field holds, such as `email`, `username`, `current-password`, `new-password`, or `one-time-code`, so it can offer autofill and saved passwords.
 - `submitlabel` sets the label on the Return key, such as `next`, `done`, `go`, or `send`, and `onsubmit` runs when the user presses it.
 - `autocapitalize` and `autocorrect` turn off capitalization and autocorrection, which you'll want for email addresses and user names.
 - `debounce` waits until the user stops typing before `oninput` runs, which helps when each change starts a search.
