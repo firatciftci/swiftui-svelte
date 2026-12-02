@@ -5,6 +5,8 @@ included:
   - example/ios/SvelteHost
   - example/ios/SvelteHostTests
   - example/ios/SvelteHostUITests
+  - bench/ios/tests/BenchUITests
+  - bench/ios/host/BenchHost
   - template/ios/__APP_NAME__
 excluded:
   - .build

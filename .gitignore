@@ -5,6 +5,9 @@ dist
 .swiftpm
 example/ios/build
 example/ios/SvelteHost.xcodeproj
+bench/**/*.xcodeproj
+bench/ios/host/BenchHost/JavaScript/app.js
+bench/ios/host/BenchHost/JavaScript/app.js.map
 example/ios/SvelteHost/Resources/app.js
 example/ios/SvelteHost/Resources/app.js.map
 example/ios/Local.xcconfig

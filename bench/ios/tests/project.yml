@@ -1,0 +1,20 @@
+name: BenchTests
+options:
+  bundleIdPrefix: dev.sveltenative.bench
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+targets:
+  BenchUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: BenchUITests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+        PRODUCT_BUNDLE_IDENTIFIER: dev.sveltenative.bench.UITests
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
