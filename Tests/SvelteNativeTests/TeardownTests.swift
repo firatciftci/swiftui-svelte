@@ -72,7 +72,7 @@ struct TeardownTests {
 
     @Test func startsAgainWhenAStoppedRuntimeMounts() throws {
         let runtime = try runtime(
-            #"globalThis.__svelteMount = (id) => __nativeCommit(JSON.stringify([0, 1, 4, id, 7, "txt", 1, 1, 0, 2, 0, 0, 0]));"#)
+            #"globalThis.__svelteMount = (id) => __nativeCommit(JSON.stringify([0, 1, 5, id, 7, "txt", 1, 1, 0, 2, 0, 0, 0]));"#)
         runtime.stop()
         let id = runtime.mount("default", props: "{}", actions: [:])
         runtime.settle()

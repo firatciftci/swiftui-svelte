@@ -27,7 +27,7 @@
         const commit = () => __nativeCommit(JSON.stringify(ops.splice(0)));
         globalThis.change = (attribute, value) => { ops.push(4, 2, name(attribute), value); commit(); };
         globalThis.__svelteMount = (id) => {
-          ops.push(0, 1, 4, id);
+          ops.push(0, 1, 5, id);
           ops.push(1, 1, 0, 2, name("dial"), 3, name("value"), 0.5, name("label"), "Fuel", name("color"), "dashboardAmber", 0);
           commit();
         };

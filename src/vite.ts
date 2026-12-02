@@ -12,6 +12,7 @@ import {
 import path from "node:path";
 import process from "node:process";
 import { build } from "vite";
+import type { PrerenderOptions } from "./prerender.ts";
 import { annotate } from "./locations.ts";
 import {
   bootstrapName,
@@ -24,6 +25,7 @@ import {
   sharedModulesPlugin,
 } from "./native-environment.ts";
 import { syncNativeTypes } from "./native-types.ts";
+import { prerender } from "./prerender.ts";
 import {
   appAliases,
   loadLibrary,
@@ -32,8 +34,6 @@ import {
   routesWatchPaths,
   syncRoutes,
 } from "./routes.ts";
-import type { PrerenderOptions } from "./prerender.ts";
-import { prerender } from "./prerender.ts";
 import { formatSnapshot } from "./snapshot.ts";
 import { fixSvelte } from "./svelte-fixes.ts";
 import { styles } from "./tailwind/styles.ts";
@@ -220,9 +220,14 @@ export function svelteNative({
       const chunk = bundle[name];
       const file = snapshotFile(path.resolve(root, outFile));
       rmSync(file, { force: true });
-      if (snapshot === false || isDevelopment || chunk?.type !== "chunk") return;
-      const result = await prerender(chunk.code, snapshot === true ? {} : snapshot);
-      for (const warning of result.warnings) logger?.warn(`svelteNative(): ${warning}`);
+      if (snapshot === false || isDevelopment || chunk?.type !== "chunk")
+        return;
+      const result = await prerender(
+        chunk.code,
+        snapshot === true ? {} : snapshot,
+      );
+      for (const warning of result.warnings)
+        logger?.warn(`svelteNative(): ${warning}`);
       if (result.snapshot != null)
         writeFileSync(file, formatSnapshot(result.snapshot));
     },
