@@ -158,7 +158,7 @@ export function svelteNative({
           },
         }),
         build: {
-          target: "es2023",
+          target: "es2017",
           outDir: slash === -1 ? "." : outFile.slice(0, slash),
           emptyOutDir: false,
           minify: user.build?.minify ?? !isDevelopment,

@@ -1,0 +1,26 @@
+if (!Reflect.has(ArrayBuffer.prototype, "transfer")) {
+  Object.defineProperty(ArrayBuffer.prototype, "transfer", {
+    value: function transfer(this: ArrayBuffer, length?: number): ArrayBuffer {
+      const copy = new ArrayBuffer(length ?? this.byteLength);
+      new Uint8Array(copy).set(
+        new Uint8Array(this, 0, Math.min(this.byteLength, copy.byteLength)),
+      );
+      return copy;
+    },
+    writable: true,
+    configurable: true,
+  });
+}
+
+if (!Reflect.has(Array.prototype, "toSorted")) {
+  Object.defineProperty(Array.prototype, "toSorted", {
+    value: function toSorted<T>(
+      this: Array<T>,
+      compare?: (a: T, b: T) => number,
+    ): Array<T> {
+      return [...this].sort(compare);
+    },
+    writable: true,
+    configurable: true,
+  });
+}
