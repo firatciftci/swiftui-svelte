@@ -451,7 +451,7 @@ Dragged values travel as the `dev.sveltenative.value` type, which conforms to JS
 
 ## Transitions and animation
 
-Svelte's `transition:`, `in:`, and `out:` directives work with `fade`, `fly`, `scale`, `slide`, and `blur` from `svelte/transition`, and `animate:flip` works in a keyed `{#each}` block. `svelteNativePreprocess()` turns them into the attributes below, as [Svelte features](svelte-features.md#what-swiftuipreprocess-translates) explains. The `transition`, `in`, and `out` attributes give you all of SwiftUI's transitions, and they work on any element:
+Svelte's `transition:`, `in:`, and `out:` directives work with `fade`, `fly`, `scale`, `slide`, and `blur` from `svelte/transition`, and `animate:flip` works in a keyed `{#each}` block. `svelteNativePreprocess()` turns them into the attributes below, as [Svelte features](svelte-features.md#what-sveltenativepreprocess-translates) explains. The `transition`, `in`, and `out` attributes give you all of SwiftUI's transitions, and they work on any element:
 
 ```svelte
 {#if saved}
