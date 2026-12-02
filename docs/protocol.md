@@ -606,7 +606,7 @@ Failures reach the caller as a `TypeError` with the message `fetch failed`. The 
 
 ### 8.2 Streams and blobs
 
-Response bodies are byte streams fed by `onData`, and streamed request bodies are pulled by the host through `pull`. Blobs and files live only in the bundle, and the host never receives a blob handle. Bytes cross the boundary only in `__nativeFetch` and the WebSocket send call.
+Response bodies are byte streams fed by `onData`, and streamed request bodies are pulled by the host through `pull`. A `Blob` that the bundle builds from strings or bytes keeps its bytes in the bundle until the host needs them. A file that the host makes, such as one from a file picker, keeps its bytes in the host, and the bundle holds a token for it. Blobs and files cross the boundary through the file calls in Section 8.11. Bytes also cross in `__nativeFetch`, in the WebSocket send call, and in `__nativeIndexedDB` (Section 8.6).
 
 ### 8.3 WebSocket
 
@@ -658,6 +658,18 @@ A value that is not valid JSON, or that is not a JSON object of strings, is trea
 
 App state restoration uses `localStorage`. Each restorable value is stored under the key prefix `sveltenative.restorable.`, as JSON. A host gets no separate restoration call.
 
+#### 8.6.1 IndexedDB
+
+```text
+__nativeIndexedDB(sql, parameters) -> rows
+```
+
+The bundle implements IndexedDB on top of a SQLite database, and the host only runs the statements that the bundle sends. Each call passes `sql`, one SQLite statement, together with `parameters`, an array that the host binds in order to the statement's `?` placeholders. A parameter can be `null`, a number, a string, or a `Uint8Array`. The host binds a number that is an integer with a magnitude below 2^53 as an SQLite integer and any other number as a real, a string as UTF-8 text, and a `Uint8Array` as a blob. The call returns an array with one array per result row (each row holds its column values in order: integers and reals as numbers, text as strings, blobs as `Uint8Array`, and NULL as `null`), and it returns an empty array when the statement returns no rows. When SQLite reports an error, the host throws an `Error` with SQLite's message, and the bundle reports it to the app as an `UnknownError`.
+
+Before its first query, the bundle creates its own tables with `CREATE TABLE IF NOT EXISTS` statements, and it sends `BEGIN`, `COMMIT`, and `ROLLBACK` through the same call. It runs one transaction at a time, so the host needs one SQLite connection per engine and may cache prepared statements by their SQL text. The host must keep one database file for each storage name, in the same durable, per-app place as `localStorage`. Several engines can share a storage, so the host should give SQLite a busy timeout, which makes one engine wait for another's transaction instead of failing. The iOS host keeps the file at `SvelteNative/IndexedDB/<name>.sqlite` in the app's Library folder, or in the app group's container when the storage has a group, and it opens the database in WAL mode with a busy timeout of five seconds.
+
+The bundle installs IndexedDB only when `__nativeIndexedDB` is defined.
+
 ### 8.7 Timers and clocks
 
 The host provides `setTimeout`, `setInterval`, `clearTimeout`, and `clearInterval`. Each timer ID is an integer. Delays are milliseconds, converted the way WebIDL converts a `long`: the value wraps to a signed 32-bit integer, and a negative result counts as 0, so `Infinity` and `2 ** 32` run right away, as they do in browsers. After its first run, an interval runs no more often than once every 4 milliseconds. A timer set from inside another timer's callback waits at least 4 milliseconds when it is more than five levels deep, as in the HTML spec. A callback that isn't a function throws a `TypeError`. Clearing an unknown ID is a no-op.
@@ -696,6 +708,29 @@ In development builds, every element also has a `data-loc` attribute that holds 
 `URL` lowercases a domain that is all ASCII in the bundle and passes any other domain to `__nativeDomainToASCII(domain)`. The host runs [UTS #46](https://www.unicode.org/reports/tr46/) ToASCII on it with nontransitional processing and the options that the URL Standard's domain to ASCII sets, with CheckBidi and CheckJoiners on and CheckHyphens, UseSTD3ASCIIRules, VerifyDnsLength, and IgnoreInvalidPunycode off. The host returns the ASCII domain, or `null` when ToASCII fails, which makes the bundle treat the URL as invalid. Without this call, no URL with a domain that isn't ASCII parses.
 
 The Apple host keeps the cost out of the bundle and startup by shipping [tr46](https://github.com/jsdom/tr46) as a compressed resource and running it in a separate JavaScriptCore context the first time an app calls `__nativeDomainToASCII`. A host on another platform can use that platform's UTS #46 implementation, such as `android.icu.text.IDNA`.
+
+### 8.11 Files and blob URLs
+
+```text
+__nativeFileStore(bytes, type) -> token
+__nativeFileRead(token, start, end) -> bytes | null
+__nativeFileRetain(token)
+__nativeFileRelease(token)
+__nativeObjectURL(token) -> url
+__nativeRevokeObjectURL(url)
+```
+
+A token is a positive integer that names a file the host keeps, and the host must not reuse a token while its file exists.
+
+- `__nativeFileStore(bytes, type)` saves a `Uint8Array` as a new file and returns its token; if the host can't save the file, it throws. `type` is the blob's MIME type, which the host may use to choose a file extension.
+- `__nativeFileRead(token, start, end)` returns the file's bytes from offset `start` up to, but not including, `end`, as a `Uint8Array`, which has fewer bytes when the file is shorter. It returns an empty array when `end` isn't greater than `start`; when the token is unknown or the file can't be read, it returns `null`, and the bundle then throws a `DOMException` named `NotReadableError`.
+- `__nativeFileRetain(token)` and `__nativeFileRelease(token)` count holds on a file: the bundle retains a token once for each `Blob` that refers to the file, and it releases the token when the engine garbage-collects that `Blob`. When a release brings the count to zero, the host deletes the file and forgets the token; a file starts with no holds, so the host must keep it until the first release.
+- `__nativeObjectURL(token)` returns an empty string for an unknown token, and for any other token it returns a new `blob:` URL that holds the file until the URL is revoked. Each URL must be unique, and the host must resolve it to the file wherever it loads a URL, such as in images; the iOS host's URLs start with `blob:sveltenative/`.
+- `__nativeRevokeObjectURL(url)` drops the URL and its hold on the file; the host ignores a URL that it doesn't know.
+
+The bundle installs its file support and makes all six calls above only when `__nativeFileRead` is defined. When it does, it defines `__svelteNativeFile(info)`, which turns `{ token, name, type, size, lastModified }` into a `File`. The host calls it for each file that it gives to the bundle, for example in a module result. Going the other way, the bundle sends a `Blob` or `File` in module arguments and attributes as `{ "$blob": token, "type", "name"? }`; for an in-memory blob, it first stores the bytes with `__nativeFileStore`.
+
+The host deletes every file it keeps when the app next launches, and a host may keep those files in a temporary folder.
 
 ## 9. Element vocabulary
 

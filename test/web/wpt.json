@@ -4,28 +4,42 @@
     "dom/abort",
     "dom/events",
     "encoding",
+    "eventsource",
+    "fetch/api/abort",
+    "fetch/api/basic",
     "fetch/api/body",
     "fetch/api/headers",
+    "fetch/api/redirect",
     "fetch/api/request",
     "fetch/api/response",
     "FileAPI",
     "html/webappapis/microtask-queuing",
     "html/webappapis/structured-clone",
     "html/webappapis/timers",
+    "IndexedDB",
     "streams",
-    "url"
+    "url",
+    "WebCryptoAPI",
+    "websockets"
   ],
   "support": ["common", "fetch/api/resources"],
   "skip": [
     {
       "issue": 3,
-      "reason": "These tests need a page origin to resolve relative URLs, or WPT's Python handlers and proxy.",
+      "reason": "These tests need a page, with its origin, referrer, document, windows, or non-secure context, or parts of WPT's server that the test server doesn't have: its Python handlers, a second host name, HTTPS, or HTTP/2.",
       "files": [
         "FileAPI/file/send-file-formdata-controls.any.js",
         "FileAPI/file/send-file-formdata-punctuation.any.js",
         "FileAPI/file/send-file-formdata-utf-8.any.js",
         "FileAPI/file/send-file-formdata.any.js",
+        "eventsource/request-cache-control.any.js",
+        "fetch/api/basic/keepalive.any.js",
+        "fetch/api/basic/request-upload.h2.any.js",
+        "fetch/api/basic/status.h2.any.js",
         "fetch/api/headers/header-values-last-event-id.any.js",
+        "fetch/api/redirect/redirect-keepalive.any.js",
+        "fetch/api/redirect/redirect-keepalive.https.any.js",
+        "fetch/api/redirect/redirect-upload.h2.any.js",
         "fetch/api/request/request-cache-default-conditional.any.js",
         "fetch/api/request/request-cache-default.any.js",
         "fetch/api/request/request-cache-force-cache.any.js",
@@ -40,84 +54,228 @@
         "fetch/api/request/request-init-priority.any.js",
         "fetch/api/request/request-init-stream.any.js",
         "fetch/api/request/request-keepalive.any.js",
-        "fetch/api/request/request-structure.any.js"
+        "fetch/api/request/request-structure.any.js",
+        "websockets/?wpt_flags=h2",
+        "websockets/?wss"
       ]
     },
     {
       "issue": 4,
-      "reason": "These tests use APIs Svelte Native doesn't ship, such as XMLHttpRequest, MessageChannel, OffscreenCanvas, windows, string timer handlers, and tentative owning streams.",
+      "reason": "These tests use APIs Svelte Native doesn't ship, such as XMLHttpRequest, MessageChannel, workers, the Cache API, DOMMatrix, subresource integrity, Local Network Access, OffscreenCanvas, string timer handlers, and tentative owning streams.",
       "files": [
         "FileAPI/blob/Blob-constructor-detached-buffer.any.js",
         "FileAPI/url/url-with-xhr.any.js",
+        "IndexedDB/storage-buckets.https.any.js",
+        "IndexedDB/structured-clone.any.js",
+        "WebCryptoAPI/modern-algos/",
         "encoding/replacement-encodings.any.js",
         "encoding/unsupported-encodings.any.js",
+        "fetch/api/abort/cache.https.any.js",
         "fetch/api/headers/header-values-normalize.any.js",
         "fetch/api/headers/header-values.any.js",
         "fetch/api/response/response-blob-realm.any.js",
         "html/webappapis/timers/evil-spec-example.any.js",
         "streams/readable-streams/owning-type-message-port.tentative.any.js",
         "streams/readable-streams/owning-type-video-frame.tentative.any.js",
-        "streams/readable-streams/owning-type.tentative.any.js"
+        "streams/readable-streams/owning-type.tentative.any.js",
+        "websockets/?wpt_flags=h2",
+        "websockets/?wss",
+        "websockets/Create-on-worker-shutdown.any.js",
+        "websockets/stream/"
       ]
     },
     {
       "issue": 5,
-      "reason": "These tests check CORS and forbidden headers, which don't apply to native apps.",
+      "reason": "These tests check CORS, request modes, opaque responses, forbidden headers, and a page's Origin header, which don't apply to native apps. The app sends its own Origin.",
       "files": [
+        "fetch/api/basic/request-forbidden-headers.any.js",
         "fetch/api/headers/header-forbidden-compression-dictionary.tentative.any.js",
         "fetch/api/headers/headers-forbidden-override.any.js",
         "fetch/api/headers/headers-no-cors.any.js"
+      ]
+    },
+    {
+      "issue": 191,
+      "reason": "CryptoKit, CommonCrypto, and the Security framework are narrower than the spec here, and JavaScriptCore turns off SharedArrayBuffer.",
+      "files": ["WebCryptoAPI/secure-curves/"]
+    },
+    {
+      "issue": 192,
+      "reason": "IndexedDB misses getAllRecords(), some exception orders, metadata reverts on abort, and transaction timing details. The skipped files time out.",
+      "files": [
+        "IndexedDB/abort-in-initial-upgradeneeded.any.js",
+        "IndexedDB/event-dispatch-active-flag.any.js",
+        "IndexedDB/interleaved-cursors-large.any.js",
+        "IndexedDB/open-request-queue.any.js",
+        "IndexedDB/transaction-deactivation-timing.any.js",
+        "IndexedDB/transaction-scheduling-across-databases.any.js",
+        "IndexedDB/transaction-scheduling-within-database.any.js"
       ]
     }
   ],
   "fail": [
     {
       "issue": 3,
-      "reason": "These tests need a page origin to resolve relative URLs, or WPT's Python handlers and proxy.",
+      "reason": "These tests need a page, with its origin, referrer, document, windows, or non-secure context, or parts of WPT's server that the test server doesn't have: its Python handlers, a second host name, HTTPS, or HTTP/2.",
       "tests": {
+        "WebCryptoAPI/historical.any.js": [
+          "Non-secure context window does not have access to crypto.subtle"
+        ],
+        "fetch/api/basic/conditional-get.any.js": [
+          "Testing conditional GET with ETags"
+        ],
+        "fetch/api/basic/error-after-response.any.js": [
+          "Response reader closed promise should reject after a network error happening after resolving fetch promise",
+          "Response reader read() promise should reject after a network error happening after resolving fetch promise"
+        ],
+        "fetch/api/basic/header-value-null-byte.any.js": [
+          "Ensure fetch() rejects null bytes in headers"
+        ],
+        "fetch/api/basic/http-response-code.any.js": [
+          "Fetch on 425 response should not be retried for non TLS early data."
+        ],
+        "fetch/api/basic/referrer.any.js": [
+          "Referrer with credentials should be stripped",
+          "Referrer with fragment ID should be stripped",
+          "origin-when-cross-origin policy on a cross-origin URL",
+          "origin-when-cross-origin policy on a cross-origin URL after same-origin redirection",
+          "origin-when-cross-origin policy on a same-origin URL",
+          "origin-when-cross-origin policy on a same-origin URL after cross-origin redirection"
+        ],
+        "fetch/api/basic/request-headers-case.any.js": [
+          "Multiple headers with the same name, different case (THIS-IS-A-TEST first)",
+          "Multiple headers with the same name, different case (THIS-is-A-test first)"
+        ],
+        "fetch/api/basic/request-referrer.any.js": [
+          "about:client referrer",
+          "url referrer"
+        ],
+        "fetch/api/basic/request-upload-421.any.js": [
+          "Fetch with POST with text body on 421 response should be retried once on new connection."
+        ],
+        "fetch/api/redirect/redirect-referrer-override.any.js": [
+          "Cross origin redirection, no-referrer-when-downgrade init, no-referrer-when-downgrade redirect header ",
+          "Cross origin redirection, no-referrer-when-downgrade init, origin redirect header ",
+          "Cross origin redirection, no-referrer-when-downgrade init, origin-when-cross-origin redirect header ",
+          "Cross origin redirection, no-referrer-when-downgrade init, strict-origin redirect header ",
+          "Cross origin redirection, no-referrer-when-downgrade init, strict-origin-when-cross-origin redirect header ",
+          "Cross origin redirection, no-referrer-when-downgrade init, unsafe-url redirect header ",
+          "Cross origin redirection, origin init, no-referrer-when-downgrade redirect header ",
+          "Cross origin redirection, origin init, origin redirect header ",
+          "Cross origin redirection, origin init, origin-when-cross-origin redirect header ",
+          "Cross origin redirection, origin init, strict-origin redirect header ",
+          "Cross origin redirection, origin init, strict-origin-when-cross-origin redirect header ",
+          "Cross origin redirection, origin init, unsafe-url redirect header ",
+          "Cross origin redirection, origin-when-cross-origin init, no-referrer-when-downgrade redirect header ",
+          "Cross origin redirection, origin-when-cross-origin init, origin redirect header ",
+          "Cross origin redirection, origin-when-cross-origin init, origin-when-cross-origin redirect header ",
+          "Cross origin redirection, origin-when-cross-origin init, strict-origin redirect header ",
+          "Cross origin redirection, origin-when-cross-origin init, strict-origin-when-cross-origin redirect header ",
+          "Cross origin redirection, origin-when-cross-origin init, unsafe-url redirect header ",
+          "Cross origin redirection, same-origin init, no-referrer-when-downgrade redirect header ",
+          "Cross origin redirection, same-origin init, origin redirect header ",
+          "Cross origin redirection, same-origin init, origin-when-cross-origin redirect header ",
+          "Cross origin redirection, same-origin init, strict-origin redirect header ",
+          "Cross origin redirection, same-origin init, strict-origin-when-cross-origin redirect header ",
+          "Cross origin redirection, same-origin init, unsafe-url redirect header ",
+          "Cross origin redirection, strict-origin init, no-referrer-when-downgrade redirect header ",
+          "Cross origin redirection, strict-origin init, origin redirect header ",
+          "Cross origin redirection, strict-origin init, origin-when-cross-origin redirect header ",
+          "Cross origin redirection, strict-origin init, strict-origin redirect header ",
+          "Cross origin redirection, strict-origin init, strict-origin-when-cross-origin redirect header ",
+          "Cross origin redirection, strict-origin init, unsafe-url redirect header ",
+          "Cross origin redirection, strict-origin-when-cross-origin init, no-referrer-when-downgrade redirect header ",
+          "Cross origin redirection, strict-origin-when-cross-origin init, origin redirect header ",
+          "Cross origin redirection, strict-origin-when-cross-origin init, origin-when-cross-origin redirect header ",
+          "Cross origin redirection, strict-origin-when-cross-origin init, strict-origin redirect header ",
+          "Cross origin redirection, strict-origin-when-cross-origin init, strict-origin-when-cross-origin redirect header ",
+          "Cross origin redirection, strict-origin-when-cross-origin init, unsafe-url redirect header ",
+          "Cross origin redirection, unsafe-url init, no-referrer-when-downgrade redirect header ",
+          "Cross origin redirection, unsafe-url init, origin redirect header ",
+          "Cross origin redirection, unsafe-url init, origin-when-cross-origin redirect header ",
+          "Cross origin redirection, unsafe-url init, strict-origin redirect header ",
+          "Cross origin redirection, unsafe-url init, strict-origin-when-cross-origin redirect header ",
+          "Cross origin redirection, unsafe-url init, unsafe-url redirect header ",
+          "Same origin redirection, no-referrer-when-downgrade init, no-referrer-when-downgrade redirect header ",
+          "Same origin redirection, no-referrer-when-downgrade init, origin redirect header ",
+          "Same origin redirection, no-referrer-when-downgrade init, origin-when-cross-origin redirect header ",
+          "Same origin redirection, no-referrer-when-downgrade init, same-origin redirect header ",
+          "Same origin redirection, no-referrer-when-downgrade init, strict-origin redirect header ",
+          "Same origin redirection, no-referrer-when-downgrade init, strict-origin-when-cross-origin redirect header ",
+          "Same origin redirection, no-referrer-when-downgrade init, unsafe-url redirect header ",
+          "Same origin redirection, origin init, no-referrer-when-downgrade redirect header ",
+          "Same origin redirection, origin init, origin redirect header ",
+          "Same origin redirection, origin init, origin-when-cross-origin redirect header ",
+          "Same origin redirection, origin init, same-origin redirect header ",
+          "Same origin redirection, origin init, strict-origin redirect header ",
+          "Same origin redirection, origin init, strict-origin-when-cross-origin redirect header ",
+          "Same origin redirection, origin init, unsafe-url redirect header ",
+          "Same origin redirection, origin-when-cross-origin init, no-referrer-when-downgrade redirect header ",
+          "Same origin redirection, origin-when-cross-origin init, origin redirect header ",
+          "Same origin redirection, origin-when-cross-origin init, origin-when-cross-origin redirect header ",
+          "Same origin redirection, origin-when-cross-origin init, same-origin redirect header ",
+          "Same origin redirection, origin-when-cross-origin init, strict-origin redirect header ",
+          "Same origin redirection, origin-when-cross-origin init, strict-origin-when-cross-origin redirect header ",
+          "Same origin redirection, origin-when-cross-origin init, unsafe-url redirect header ",
+          "Same origin redirection, same-origin init, no-referrer-when-downgrade redirect header ",
+          "Same origin redirection, same-origin init, origin redirect header ",
+          "Same origin redirection, same-origin init, origin-when-cross-origin redirect header ",
+          "Same origin redirection, same-origin init, same-origin redirect header ",
+          "Same origin redirection, same-origin init, strict-origin redirect header ",
+          "Same origin redirection, same-origin init, strict-origin-when-cross-origin redirect header ",
+          "Same origin redirection, same-origin init, unsafe-url redirect header ",
+          "Same origin redirection, strict-origin init, no-referrer-when-downgrade redirect header ",
+          "Same origin redirection, strict-origin init, origin redirect header ",
+          "Same origin redirection, strict-origin init, origin-when-cross-origin redirect header ",
+          "Same origin redirection, strict-origin init, same-origin redirect header ",
+          "Same origin redirection, strict-origin init, strict-origin redirect header ",
+          "Same origin redirection, strict-origin init, strict-origin-when-cross-origin redirect header ",
+          "Same origin redirection, strict-origin init, unsafe-url redirect header ",
+          "Same origin redirection, strict-origin-when-cross-origin init, no-referrer-when-downgrade redirect header ",
+          "Same origin redirection, strict-origin-when-cross-origin init, origin redirect header ",
+          "Same origin redirection, strict-origin-when-cross-origin init, origin-when-cross-origin redirect header ",
+          "Same origin redirection, strict-origin-when-cross-origin init, same-origin redirect header ",
+          "Same origin redirection, strict-origin-when-cross-origin init, strict-origin redirect header ",
+          "Same origin redirection, strict-origin-when-cross-origin init, strict-origin-when-cross-origin redirect header ",
+          "Same origin redirection, strict-origin-when-cross-origin init, unsafe-url redirect header ",
+          "Same origin redirection, unsafe-url init, no-referrer-when-downgrade redirect header ",
+          "Same origin redirection, unsafe-url init, origin redirect header ",
+          "Same origin redirection, unsafe-url init, origin-when-cross-origin redirect header ",
+          "Same origin redirection, unsafe-url init, same-origin redirect header ",
+          "Same origin redirection, unsafe-url init, strict-origin redirect header ",
+          "Same origin redirection, unsafe-url init, strict-origin-when-cross-origin redirect header ",
+          "Same origin redirection, unsafe-url init, unsafe-url redirect header "
+        ],
+        "fetch/api/redirect/redirect-referrer.any.js": [
+          "Cross origin redirection, empty init, no-referrer-when-downgrade redirect header ",
+          "Cross origin redirection, empty init, origin redirect header ",
+          "Cross origin redirection, empty init, origin-when-cross-origin redirect header ",
+          "Cross origin redirection, empty init, strict-origin redirect header ",
+          "Cross origin redirection, empty init, strict-origin-when-cross-origin redirect header ",
+          "Cross origin redirection, empty init, unsafe-url redirect header ",
+          "Cross origin redirection, empty redirect header, no-referrer-when-downgrade init ",
+          "Cross origin redirection, empty redirect header, origin init ",
+          "Cross origin redirection, empty redirect header, origin-when-cross-origin init ",
+          "Cross origin redirection, empty redirect header, strict-origin init ",
+          "Cross origin redirection, empty redirect header, strict-origin-when-cross-origin init ",
+          "Cross origin redirection, empty redirect header, unsafe-url init ",
+          "Same origin redirection, empty init, no-referrer-when-downgrade redirect header ",
+          "Same origin redirection, empty init, origin redirect header ",
+          "Same origin redirection, empty init, origin-when-cross-origin redirect header ",
+          "Same origin redirection, empty init, same-origin redirect header ",
+          "Same origin redirection, empty init, strict-origin redirect header ",
+          "Same origin redirection, empty init, strict-origin-when-cross-origin redirect header ",
+          "Same origin redirection, empty init, unsafe-url redirect header ",
+          "Same origin redirection, empty redirect header, no-referrer-when-downgrade init ",
+          "Same origin redirection, empty redirect header, origin init ",
+          "Same origin redirection, empty redirect header, origin-when-cross-origin init ",
+          "Same origin redirection, empty redirect header, same-origin init ",
+          "Same origin redirection, empty redirect header, strict-origin init ",
+          "Same origin redirection, empty redirect header, strict-origin-when-cross-origin init ",
+          "Same origin redirection, empty redirect header, unsafe-url init "
+        ],
         "fetch/api/request/request-bad-port.any.js": [
           "Request on a port that is not bad should succeed through the proxy."
-        ],
-        "fetch/api/request/request-consume.any.js": [
-          "Consume ArrayBuffer request's body as JSON",
-          "Consume ArrayBuffer request's body as arrayBuffer",
-          "Consume ArrayBuffer request's body as blob",
-          "Consume ArrayBuffer request's body as bytes",
-          "Consume ArrayBuffer request's body as text",
-          "Consume DataView request's body as JSON",
-          "Consume DataView request's body as arrayBuffer",
-          "Consume DataView request's body as blob",
-          "Consume DataView request's body as bytes",
-          "Consume DataView request's body as text",
-          "Consume Float32Array request's body as JSON",
-          "Consume Float32Array request's body as arrayBuffer",
-          "Consume Float32Array request's body as blob",
-          "Consume Float32Array request's body as bytes",
-          "Consume Float32Array request's body as text",
-          "Consume FormData request's body as FormData",
-          "Consume Int8Array request's body as JSON",
-          "Consume Int8Array request's body as arrayBuffer",
-          "Consume Int8Array request's body as blob",
-          "Consume Int8Array request's body as bytes",
-          "Consume Int8Array request's body as text",
-          "Consume JSON from text: '\"1\"'",
-          "Consume JSON from text: '\"\\\"string\\\"\"'",
-          "Consume JSON from text: '\"null\"'",
-          "Consume JSON from text: '\"true\"'",
-          "Consume String request's body as JSON",
-          "Consume String request's body as arrayBuffer",
-          "Consume String request's body as blob",
-          "Consume String request's body as bytes",
-          "Consume String request's body as text",
-          "Consume Uint8Array request's body as JSON",
-          "Consume Uint8Array request's body as arrayBuffer",
-          "Consume Uint8Array request's body as blob",
-          "Consume Uint8Array request's body as bytes",
-          "Consume Uint8Array request's body as text",
-          "Trying to consume bad JSON text as JSON: '['",
-          "Trying to consume bad JSON text as JSON: 'a'",
-          "Trying to consume bad JSON text as JSON: 'undefined'",
-          "Trying to consume bad JSON text as JSON: '{'"
         ],
         "fetch/api/response/response-consume-stream.any.js": [
           "Getting a redirect Response stream"
@@ -126,10 +284,36 @@
     },
     {
       "issue": 4,
-      "reason": "These tests use APIs Svelte Native doesn't ship, such as XMLHttpRequest, MessageChannel, OffscreenCanvas, windows, string timer handlers, and tentative owning streams.",
+      "reason": "These tests use APIs Svelte Native doesn't ship, such as XMLHttpRequest, MessageChannel, workers, the Cache API, DOMMatrix, subresource integrity, Local Network Access, OffscreenCanvas, string timer handlers, and tentative owning streams.",
       "tests": {
+        "IndexedDB/blob-contenttype.any.js": [
+          "Ensure that content type round trips when reading blob data"
+        ],
+        "IndexedDB/idb-binary-key-detached.any.js": [
+          "Detached ArrayBuffers must throw DataError when used as a key",
+          "Detached TypedArrays must throw DataError when used as a key"
+        ],
+        "IndexedDB/idbindex_getAll.any.js": [
+          "Get all values with invalid query keys"
+        ],
+        "IndexedDB/idbindex_getAllKeys.any.js": [
+          "Get all keys with invalid query keys"
+        ],
+        "IndexedDB/idbobjectstore_getAll.any.js": [
+          "Get all values with invalid query keys"
+        ],
+        "IndexedDB/idbobjectstore_getAllKeys.any.js": [
+          "Get all keys with invalid query keys"
+        ],
         "encoding/single-byte-decoder.any.js?XMLHttpRequest": [
           "IBM866: 866 (XMLHttpRequest)"
+        ],
+        "fetch/api/basic/integrity.sub.any.js": [
+          "CORS invalid integrity",
+          "Empty string integrity for opaque response",
+          "Invalid integrity",
+          "Multiple integrities: both are invalid",
+          "Multiple integrities: invalid stronger than valid"
         ],
         "html/webappapis/structured-clone/structured-clone.any.js": [
           "A detached platform object cannot be transferred",
@@ -139,6 +323,107 @@
           "ImageBitmap",
           "MessagePort",
           "OffscreenCanvas"
+        ],
+        "websockets/bufferedAmount-unchanged-by-sync-xhr.any.js?default": [
+          "bufferedAmount should not be updated during a sync XHR"
+        ],
+        "websockets/constructor/target-address-space.any.js?default": [
+          "WebSocket constructor with mismatched targetAddressSpace 'local' fails connection",
+          "WebSocket constructor with mismatched targetAddressSpace 'public' fails connection"
+        ]
+      }
+    },
+    {
+      "issue": 5,
+      "reason": "These tests check CORS, request modes, opaque responses, forbidden headers, and a page's Origin header, which don't apply to native apps. The app sends its own Origin.",
+      "tests": {
+        "fetch/api/basic/mode-no-cors.sub.any.js": [
+          "(harness)",
+          "Fetch ../resources/top.txt with no-cors mode",
+          "Fetch http://localhost:{port}/fetch/api/resources/top.txt with no-cors mode",
+          "Fetch https://localhost:{{ports[https][0]}}/fetch/api/resources/top.txt with no-cors mode"
+        ],
+        "fetch/api/basic/mode-same-origin.any.js": [
+          "Fetch /fetch/api/basic/../resources/redirect.py?location=http://127.0.0.1:{port}/fetch/api/resources/top.txt with same-origin mode",
+          "Fetch http://127.0.0.1:{port}/fetch/api/resources/top.txt with same-origin mode"
+        ],
+        "fetch/api/basic/request-headers.any.js": [
+          "Fetch with Chicken",
+          "Fetch with Chicken with body",
+          "Fetch with POST and mode \"no-cors\" needs an Origin header",
+          "Fetch with POST and mode \"same-origin\" needs an Origin header",
+          "Fetch with POST with ArrayBuffer body",
+          "Fetch with POST with Blob body",
+          "Fetch with POST with Blob body with mime type",
+          "Fetch with POST with DataView body",
+          "Fetch with POST with Float16Array body",
+          "Fetch with POST with Float32Array body",
+          "Fetch with POST with Float64Array body",
+          "Fetch with POST with FormData body",
+          "Fetch with POST with Int8Array body",
+          "Fetch with POST with URLSearchParams body",
+          "Fetch with POST with Uint8Array body",
+          "Fetch with POST with text body",
+          "Fetch with POST without body",
+          "Fetch with PUT and mode \"same-origin\" needs an Origin header",
+          "Fetch with PUT with body",
+          "Fetch with PUT without body",
+          "Fetch with TacO and mode \"cors\" needs an Origin header",
+          "Fetch with TacO and mode \"same-origin\" needs an Origin header"
+        ],
+        "fetch/api/redirect/redirect-back-to-original-origin.any.js": [
+          "original => remote => original with mode: \"cors\"",
+          "original => remote => original with mode: \"no-cors\""
+        ],
+        "fetch/api/redirect/redirect-mode.any.js": [
+          "cross-origin redirect 301 in follow redirect and no-cors mode",
+          "cross-origin redirect 301 in manual redirect and no-cors mode",
+          "cross-origin redirect 302 in follow redirect and no-cors mode",
+          "cross-origin redirect 302 in manual redirect and no-cors mode",
+          "cross-origin redirect 303 in follow redirect and no-cors mode",
+          "cross-origin redirect 303 in manual redirect and no-cors mode",
+          "cross-origin redirect 307 in follow redirect and no-cors mode",
+          "cross-origin redirect 307 in manual redirect and no-cors mode",
+          "cross-origin redirect 308 in follow redirect and no-cors mode",
+          "cross-origin redirect 308 in manual redirect and no-cors mode",
+          "manual redirect with a CORS error should be rejected"
+        ],
+        "fetch/api/redirect/redirect-origin.any.js": [
+          "[GET] Redirect 301 Other origin to other origin",
+          "[GET] Redirect 301 Other origin to same origin",
+          "[GET] Redirect 301 Same origin to other origin",
+          "[GET] Redirect 302 Other origin to other origin",
+          "[GET] Redirect 302 Other origin to same origin",
+          "[GET] Redirect 302 Same origin to other origin",
+          "[GET] Redirect 303 Other origin to other origin",
+          "[GET] Redirect 303 Other origin to same origin",
+          "[GET] Redirect 303 Same origin to other origin",
+          "[GET] Redirect 307 Other origin to other origin",
+          "[GET] Redirect 307 Other origin to same origin",
+          "[GET] Redirect 307 Same origin to other origin",
+          "[GET] Redirect 308 Other origin to other origin",
+          "[GET] Redirect 308 Other origin to same origin",
+          "[GET] Redirect 308 Same origin to other origin",
+          "[POST] Redirect 301 Other origin to other origin",
+          "[POST] Redirect 301 Other origin to same origin",
+          "[POST] Redirect 301 Same origin to other origin",
+          "[POST] Redirect 301 Same origin to same origin",
+          "[POST] Redirect 302 Other origin to other origin",
+          "[POST] Redirect 302 Other origin to same origin",
+          "[POST] Redirect 302 Same origin to other origin",
+          "[POST] Redirect 302 Same origin to same origin",
+          "[POST] Redirect 303 Other origin to other origin",
+          "[POST] Redirect 303 Other origin to same origin",
+          "[POST] Redirect 303 Same origin to other origin",
+          "[POST] Redirect 303 Same origin to same origin",
+          "[POST] Redirect 307 Other origin to other origin",
+          "[POST] Redirect 307 Other origin to same origin",
+          "[POST] Redirect 307 Same origin to other origin",
+          "[POST] Redirect 307 Same origin to same origin",
+          "[POST] Redirect 308 Other origin to other origin",
+          "[POST] Redirect 308 Other origin to same origin",
+          "[POST] Redirect 308 Same origin to other origin",
+          "[POST] Redirect 308 Same origin to same origin"
         ]
       }
     },
@@ -164,6 +449,786 @@
         ],
         "streams/readable-streams/async-iterator.any.js": [
           "Async iterator instances should have the correct list of properties"
+        ]
+      }
+    },
+    {
+      "issue": 191,
+      "reason": "CryptoKit, CommonCrypto, and the Security framework are narrower than the spec here, and JavaScriptCore turns off SharedArrayBuffer.",
+      "tests": {
+        "WebCryptoAPI/encrypt_decrypt/rsa_oaep.https.any.js": [
+          "RSA-OAEP with SHA-1 and a label",
+          "RSA-OAEP with SHA-1 and a label decryption",
+          "RSA-OAEP with SHA-1 and a label decryption with altered ciphertext after call",
+          "RSA-OAEP with SHA-1 and a label decryption with altered ciphertext during call",
+          "RSA-OAEP with SHA-1 and a label decryption with transferred ciphertext after call",
+          "RSA-OAEP with SHA-1 and a label decryption with transferred ciphertext during call",
+          "RSA-OAEP with SHA-1 and a label too long plaintext",
+          "RSA-OAEP with SHA-1 and a label with altered plaintext after call",
+          "RSA-OAEP with SHA-1 and a label with altered plaintext during call",
+          "RSA-OAEP with SHA-1 and a label with transferred plaintext after call",
+          "RSA-OAEP with SHA-1 and a label with transferred plaintext during call",
+          "RSA-OAEP with SHA-256 and a label",
+          "RSA-OAEP with SHA-256 and a label decryption",
+          "RSA-OAEP with SHA-256 and a label decryption with altered ciphertext after call",
+          "RSA-OAEP with SHA-256 and a label decryption with altered ciphertext during call",
+          "RSA-OAEP with SHA-256 and a label decryption with transferred ciphertext after call",
+          "RSA-OAEP with SHA-256 and a label decryption with transferred ciphertext during call",
+          "RSA-OAEP with SHA-256 and a label too long plaintext",
+          "RSA-OAEP with SHA-256 and a label with altered plaintext after call",
+          "RSA-OAEP with SHA-256 and a label with altered plaintext during call",
+          "RSA-OAEP with SHA-256 and a label with transferred plaintext after call",
+          "RSA-OAEP with SHA-256 and a label with transferred plaintext during call",
+          "RSA-OAEP with SHA-384 and a label",
+          "RSA-OAEP with SHA-384 and a label decryption",
+          "RSA-OAEP with SHA-384 and a label decryption with altered ciphertext after call",
+          "RSA-OAEP with SHA-384 and a label decryption with altered ciphertext during call",
+          "RSA-OAEP with SHA-384 and a label decryption with transferred ciphertext after call",
+          "RSA-OAEP with SHA-384 and a label decryption with transferred ciphertext during call",
+          "RSA-OAEP with SHA-384 and a label too long plaintext",
+          "RSA-OAEP with SHA-384 and a label with altered plaintext after call",
+          "RSA-OAEP with SHA-384 and a label with altered plaintext during call",
+          "RSA-OAEP with SHA-384 and a label with transferred plaintext after call",
+          "RSA-OAEP with SHA-384 and a label with transferred plaintext during call",
+          "RSA-OAEP with SHA-512 and a label",
+          "RSA-OAEP with SHA-512 and a label decryption",
+          "RSA-OAEP with SHA-512 and a label decryption with altered ciphertext after call",
+          "RSA-OAEP with SHA-512 and a label decryption with altered ciphertext during call",
+          "RSA-OAEP with SHA-512 and a label decryption with transferred ciphertext after call",
+          "RSA-OAEP with SHA-512 and a label decryption with transferred ciphertext during call",
+          "RSA-OAEP with SHA-512 and a label too long plaintext",
+          "RSA-OAEP with SHA-512 and a label with altered plaintext after call",
+          "RSA-OAEP with SHA-512 and a label with altered plaintext during call",
+          "RSA-OAEP with SHA-512 and a label with transferred plaintext after call",
+          "RSA-OAEP with SHA-512 and a label with transferred plaintext during call"
+        ],
+        "WebCryptoAPI/generateKey/failures_RSA-OAEP.https.any.js": [
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [decrypt, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [decrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [encrypt, decrypt, wrapKey, unwrapKey, decrypt, unwrapKey, encrypt, decrypt, wrapKey, unwrapKey])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [unwrapKey, decrypt, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [unwrapKey, decrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [unwrapKey, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [unwrapKey, wrapKey, decrypt, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [unwrapKey, wrapKey, decrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [unwrapKey, wrapKey, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [unwrapKey, wrapKey])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [unwrapKey])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [wrapKey, decrypt, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [wrapKey, decrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [decrypt, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [decrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [encrypt, decrypt, wrapKey, unwrapKey, decrypt, unwrapKey, encrypt, decrypt, wrapKey, unwrapKey])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [unwrapKey, decrypt, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [unwrapKey, decrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [unwrapKey, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [unwrapKey, wrapKey, decrypt, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [unwrapKey, wrapKey, decrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [unwrapKey, wrapKey, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [unwrapKey, wrapKey])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [unwrapKey])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [wrapKey, decrypt, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [wrapKey, decrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, false, [])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, false, [decrypt, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, false, [decrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, false, [encrypt, decrypt, wrapKey, unwrapKey, decrypt, unwrapKey, encrypt, decrypt, wrapKey, unwrapKey])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, false, [unwrapKey, decrypt, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, false, [unwrapKey, decrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, false, [unwrapKey, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, false, [unwrapKey, wrapKey, decrypt, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, false, [unwrapKey, wrapKey, decrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, false, [unwrapKey, wrapKey, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, false, [unwrapKey, wrapKey])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, false, [unwrapKey])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, false, [wrapKey, decrypt, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, false, [wrapKey, decrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, true, [])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, true, [decrypt, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, true, [decrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, true, [encrypt, decrypt, wrapKey, unwrapKey, decrypt, unwrapKey, encrypt, decrypt, wrapKey, unwrapKey])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, true, [unwrapKey, decrypt, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, true, [unwrapKey, decrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, true, [unwrapKey, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, true, [unwrapKey, wrapKey, decrypt, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, true, [unwrapKey, wrapKey, decrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, true, [unwrapKey, wrapKey, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, true, [unwrapKey, wrapKey])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, true, [unwrapKey])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, true, [wrapKey, decrypt, encrypt])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-OAEP, publicExponent: {0: 1}}, true, [wrapKey, decrypt])"
+        ],
+        "WebCryptoAPI/generateKey/failures_RSA-PSS.https.any.js": [
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-PSS, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-PSS, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [sign, verify, sign, sign, verify])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-PSS, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [sign])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-PSS, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [verify, sign])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-PSS, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-PSS, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [sign, verify, sign, sign, verify])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-PSS, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [sign])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-PSS, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [verify, sign])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-PSS, publicExponent: {0: 1}}, false, [])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-PSS, publicExponent: {0: 1}}, false, [sign, verify, sign, sign, verify])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-PSS, publicExponent: {0: 1}}, false, [sign])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-PSS, publicExponent: {0: 1}}, false, [verify, sign])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-PSS, publicExponent: {0: 1}}, true, [])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-PSS, publicExponent: {0: 1}}, true, [sign, verify, sign, sign, verify])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-PSS, publicExponent: {0: 1}}, true, [sign])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSA-PSS, publicExponent: {0: 1}}, true, [verify, sign])"
+        ],
+        "WebCryptoAPI/generateKey/failures_RSASSA-PKCS1-v1_5.https.any.js": [
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSASSA-PKCS1-v1_5, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSASSA-PKCS1-v1_5, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [sign, verify, sign, sign, verify])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSASSA-PKCS1-v1_5, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [sign])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSASSA-PKCS1-v1_5, publicExponent: {0: 1, 1: 0, 2: 0}}, false, [verify, sign])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSASSA-PKCS1-v1_5, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSASSA-PKCS1-v1_5, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [sign, verify, sign, sign, verify])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSASSA-PKCS1-v1_5, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [sign])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSASSA-PKCS1-v1_5, publicExponent: {0: 1, 1: 0, 2: 0}}, true, [verify, sign])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSASSA-PKCS1-v1_5, publicExponent: {0: 1}}, false, [])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSASSA-PKCS1-v1_5, publicExponent: {0: 1}}, false, [sign, verify, sign, sign, verify])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSASSA-PKCS1-v1_5, publicExponent: {0: 1}}, false, [sign])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSASSA-PKCS1-v1_5, publicExponent: {0: 1}}, false, [verify, sign])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSASSA-PKCS1-v1_5, publicExponent: {0: 1}}, true, [])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSASSA-PKCS1-v1_5, publicExponent: {0: 1}}, true, [sign, verify, sign, sign, verify])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSASSA-PKCS1-v1_5, publicExponent: {0: 1}}, true, [sign])",
+          "Bad algorithm property: generateKey({hash: SHA-256, modulusLength: 1024, name: RSASSA-PKCS1-v1_5, publicExponent: {0: 1}}, true, [verify, sign])"
+        ],
+        "WebCryptoAPI/import_export/ec_importKey.https.any.js": [
+          "Good parameters: P-256 bits (spki, buffer(59, compressed), {name: ECDH, namedCurve: P-256}, false, [])",
+          "Good parameters: P-256 bits (spki, buffer(59, compressed), {name: ECDH, namedCurve: P-256}, true, [])",
+          "Good parameters: P-256 bits (spki, buffer(59, compressed), {name: ECDSA, namedCurve: P-256}, false, [])",
+          "Good parameters: P-256 bits (spki, buffer(59, compressed), {name: ECDSA, namedCurve: P-256}, false, [verify, verify])",
+          "Good parameters: P-256 bits (spki, buffer(59, compressed), {name: ECDSA, namedCurve: P-256}, false, [verify])",
+          "Good parameters: P-256 bits (spki, buffer(59, compressed), {name: ECDSA, namedCurve: P-256}, true, [])",
+          "Good parameters: P-256 bits (spki, buffer(59, compressed), {name: ECDSA, namedCurve: P-256}, true, [verify, verify])",
+          "Good parameters: P-256 bits (spki, buffer(59, compressed), {name: ECDSA, namedCurve: P-256}, true, [verify])",
+          "Good parameters: P-384 bits (spki, buffer(72, compressed), {name: ECDH, namedCurve: P-384}, false, [])",
+          "Good parameters: P-384 bits (spki, buffer(72, compressed), {name: ECDH, namedCurve: P-384}, true, [])",
+          "Good parameters: P-384 bits (spki, buffer(72, compressed), {name: ECDSA, namedCurve: P-384}, false, [])",
+          "Good parameters: P-384 bits (spki, buffer(72, compressed), {name: ECDSA, namedCurve: P-384}, false, [verify, verify])",
+          "Good parameters: P-384 bits (spki, buffer(72, compressed), {name: ECDSA, namedCurve: P-384}, false, [verify])",
+          "Good parameters: P-384 bits (spki, buffer(72, compressed), {name: ECDSA, namedCurve: P-384}, true, [])",
+          "Good parameters: P-384 bits (spki, buffer(72, compressed), {name: ECDSA, namedCurve: P-384}, true, [verify, verify])",
+          "Good parameters: P-384 bits (spki, buffer(72, compressed), {name: ECDSA, namedCurve: P-384}, true, [verify])",
+          "Good parameters: P-521 bits (spki, buffer(90, compressed), {name: ECDH, namedCurve: P-521}, false, [])",
+          "Good parameters: P-521 bits (spki, buffer(90, compressed), {name: ECDH, namedCurve: P-521}, true, [])",
+          "Good parameters: P-521 bits (spki, buffer(90, compressed), {name: ECDSA, namedCurve: P-521}, false, [])",
+          "Good parameters: P-521 bits (spki, buffer(90, compressed), {name: ECDSA, namedCurve: P-521}, false, [verify, verify])",
+          "Good parameters: P-521 bits (spki, buffer(90, compressed), {name: ECDSA, namedCurve: P-521}, false, [verify])",
+          "Good parameters: P-521 bits (spki, buffer(90, compressed), {name: ECDSA, namedCurve: P-521}, true, [])",
+          "Good parameters: P-521 bits (spki, buffer(90, compressed), {name: ECDSA, namedCurve: P-521}, true, [verify, verify])",
+          "Good parameters: P-521 bits (spki, buffer(90, compressed), {name: ECDSA, namedCurve: P-521}, true, [verify])"
+        ],
+        "WebCryptoAPI/sharedarraybuffer.https.any.js": [
+          "digest() data is a SharedArrayBuffer",
+          "digest() data is a Uint8Array(SharedArrayBuffer)",
+          "encrypt() AesGcmParams.additionalData is a SharedArrayBuffer",
+          "encrypt() AesGcmParams.additionalData is a Uint8Array(SharedArrayBuffer)",
+          "encrypt() AesGcmParams.iv is a SharedArrayBuffer",
+          "encrypt() AesGcmParams.iv is a Uint8Array(SharedArrayBuffer)",
+          "encrypt() data is a SharedArrayBuffer",
+          "encrypt() data is a Uint8Array(SharedArrayBuffer)"
+        ],
+        "WebCryptoAPI/sign_verify/eddsa_small_order_points.https.any.js": [
+          "Ed25519 Verification checks with small-order key of order - Test 0",
+          "Ed25519 Verification checks with small-order key of order - Test 1",
+          "Ed25519 Verification checks with small-order key of order - Test 12",
+          "Ed25519 Verification checks with small-order key of order - Test 13",
+          "Ed25519 Verification checks with small-order key of order - Test 2"
+        ],
+        "WebCryptoAPI/sign_verify/rsa_pss.https.any.js": [
+          "RSA-PSS with SHA-1 and no salt round trip",
+          "RSA-PSS with SHA-1 and no salt verification",
+          "RSA-PSS with SHA-1 and no salt verification failure with altered plaintext",
+          "RSA-PSS with SHA-1 and no salt verification failure with altered signature",
+          "RSA-PSS with SHA-1 and no salt verification failure with wrong saltLength",
+          "RSA-PSS with SHA-1 and no salt verification with altered signature after call",
+          "RSA-PSS with SHA-1 and no salt verification with altered signature during call",
+          "RSA-PSS with SHA-1 and no salt verification with transferred signature after call",
+          "RSA-PSS with SHA-1 and no salt verification with transferred signature during call",
+          "RSA-PSS with SHA-1 and no salt with altered plaintext after call",
+          "RSA-PSS with SHA-1 and no salt with altered plaintext during call",
+          "RSA-PSS with SHA-1 and no salt with transferred plaintext after call",
+          "RSA-PSS with SHA-1 and no salt with transferred plaintext during call",
+          "RSA-PSS with SHA-1, salted verification failure with wrong saltLength",
+          "RSA-PSS with SHA-256 and no salt round trip",
+          "RSA-PSS with SHA-256 and no salt verification",
+          "RSA-PSS with SHA-256 and no salt verification failure with altered plaintext",
+          "RSA-PSS with SHA-256 and no salt verification failure with altered signature",
+          "RSA-PSS with SHA-256 and no salt verification with altered signature after call",
+          "RSA-PSS with SHA-256 and no salt verification with altered signature during call",
+          "RSA-PSS with SHA-256 and no salt verification with transferred signature after call",
+          "RSA-PSS with SHA-256 and no salt verification with transferred signature during call",
+          "RSA-PSS with SHA-256 and no salt with altered plaintext after call",
+          "RSA-PSS with SHA-256 and no salt with altered plaintext during call",
+          "RSA-PSS with SHA-256 and no salt with transferred plaintext after call",
+          "RSA-PSS with SHA-256 and no salt with transferred plaintext during call",
+          "RSA-PSS with SHA-256, salted verification failure with wrong saltLength",
+          "RSA-PSS with SHA-384 and no salt round trip",
+          "RSA-PSS with SHA-384 and no salt verification",
+          "RSA-PSS with SHA-384 and no salt verification failure with altered plaintext",
+          "RSA-PSS with SHA-384 and no salt verification failure with altered signature",
+          "RSA-PSS with SHA-384 and no salt verification failure with wrong saltLength",
+          "RSA-PSS with SHA-384 and no salt verification with altered signature after call",
+          "RSA-PSS with SHA-384 and no salt verification with altered signature during call",
+          "RSA-PSS with SHA-384 and no salt verification with transferred signature after call",
+          "RSA-PSS with SHA-384 and no salt verification with transferred signature during call",
+          "RSA-PSS with SHA-384 and no salt with altered plaintext after call",
+          "RSA-PSS with SHA-384 and no salt with altered plaintext during call",
+          "RSA-PSS with SHA-384 and no salt with transferred plaintext after call",
+          "RSA-PSS with SHA-384 and no salt with transferred plaintext during call",
+          "RSA-PSS with SHA-384, salted verification failure with wrong saltLength",
+          "RSA-PSS with SHA-512 and no salt round trip",
+          "RSA-PSS with SHA-512 and no salt verification",
+          "RSA-PSS with SHA-512 and no salt verification failure with altered plaintext",
+          "RSA-PSS with SHA-512 and no salt verification failure with altered signature",
+          "RSA-PSS with SHA-512 and no salt verification failure with wrong saltLength",
+          "RSA-PSS with SHA-512 and no salt verification with altered signature after call",
+          "RSA-PSS with SHA-512 and no salt verification with altered signature during call",
+          "RSA-PSS with SHA-512 and no salt verification with transferred signature after call",
+          "RSA-PSS with SHA-512 and no salt verification with transferred signature during call",
+          "RSA-PSS with SHA-512 and no salt with altered plaintext after call",
+          "RSA-PSS with SHA-512 and no salt with altered plaintext during call",
+          "RSA-PSS with SHA-512 and no salt with transferred plaintext after call",
+          "RSA-PSS with SHA-512 and no salt with transferred plaintext during call",
+          "RSA-PSS with SHA-512, salted verification failure with wrong saltLength"
+        ],
+        "WebCryptoAPI/wrapKey_unwrapKey/wrapKey_unwrapKey.https.any.js": [
+          "Can unwrap AES-CBC non-extractable keys using jwk and RSA-OAEP",
+          "Can unwrap AES-CTR non-extractable keys using jwk and RSA-OAEP",
+          "Can unwrap AES-GCM non-extractable keys using jwk and RSA-OAEP",
+          "Can unwrap AES-KW non-extractable keys using jwk and RSA-OAEP",
+          "Can unwrap ECDH private key non-extractable keys using jwk and RSA-OAEP",
+          "Can unwrap ECDSA private key non-extractable keys using jwk and RSA-OAEP",
+          "Can unwrap Ed25519 private key non-extractable keys using jwk and RSA-OAEP",
+          "Can unwrap HMAC non-extractable keys using jwk and RSA-OAEP",
+          "Can unwrap RSA-OAEP private key non-extractable keys using jwk and AES-CBC",
+          "Can unwrap RSA-OAEP private key non-extractable keys using jwk and AES-CTR",
+          "Can unwrap RSA-OAEP private key non-extractable keys using jwk and AES-GCM",
+          "Can unwrap X25519 private key non-extractable keys using jwk and RSA-OAEP",
+          "Can wrap and unwrap AES-CBC keys as non-extractable using jwk and RSA-OAEP",
+          "Can wrap and unwrap AES-CBC keys as non-extractable using raw and RSA-OAEP",
+          "Can wrap and unwrap AES-CBC keys using jwk and RSA-OAEP",
+          "Can wrap and unwrap AES-CBC keys using raw and RSA-OAEP",
+          "Can wrap and unwrap AES-CTR keys as non-extractable using jwk and RSA-OAEP",
+          "Can wrap and unwrap AES-CTR keys as non-extractable using raw and RSA-OAEP",
+          "Can wrap and unwrap AES-CTR keys using jwk and RSA-OAEP",
+          "Can wrap and unwrap AES-CTR keys using raw and RSA-OAEP",
+          "Can wrap and unwrap AES-GCM keys as non-extractable using jwk and RSA-OAEP",
+          "Can wrap and unwrap AES-GCM keys as non-extractable using raw and RSA-OAEP",
+          "Can wrap and unwrap AES-GCM keys using jwk and RSA-OAEP",
+          "Can wrap and unwrap AES-GCM keys using raw and RSA-OAEP",
+          "Can wrap and unwrap AES-KW keys as non-extractable using jwk and RSA-OAEP",
+          "Can wrap and unwrap AES-KW keys as non-extractable using raw and RSA-OAEP",
+          "Can wrap and unwrap AES-KW keys using jwk and RSA-OAEP",
+          "Can wrap and unwrap AES-KW keys using raw and RSA-OAEP",
+          "Can wrap and unwrap ECDH private key keys as non-extractable using jwk and RSA-OAEP",
+          "Can wrap and unwrap ECDH private key keys as non-extractable using pkcs8 and RSA-OAEP",
+          "Can wrap and unwrap ECDH private key keys using jwk and RSA-OAEP",
+          "Can wrap and unwrap ECDH private key keys using pkcs8 and RSA-OAEP",
+          "Can wrap and unwrap ECDH public key keys using jwk and RSA-OAEP",
+          "Can wrap and unwrap ECDH public key keys using spki and RSA-OAEP",
+          "Can wrap and unwrap ECDSA private key keys as non-extractable using jwk and RSA-OAEP",
+          "Can wrap and unwrap ECDSA private key keys as non-extractable using pkcs8 and RSA-OAEP",
+          "Can wrap and unwrap ECDSA private key keys using jwk and RSA-OAEP",
+          "Can wrap and unwrap ECDSA private key keys using pkcs8 and RSA-OAEP",
+          "Can wrap and unwrap ECDSA public key keys using jwk and RSA-OAEP",
+          "Can wrap and unwrap ECDSA public key keys using spki and RSA-OAEP",
+          "Can wrap and unwrap Ed25519 private key keys as non-extractable using jwk and RSA-OAEP",
+          "Can wrap and unwrap Ed25519 private key keys as non-extractable using pkcs8 and RSA-OAEP",
+          "Can wrap and unwrap Ed25519 private key keys using jwk and RSA-OAEP",
+          "Can wrap and unwrap Ed25519 private key keys using pkcs8 and RSA-OAEP",
+          "Can wrap and unwrap Ed25519 public key keys using jwk and RSA-OAEP",
+          "Can wrap and unwrap Ed25519 public key keys using spki and RSA-OAEP",
+          "Can wrap and unwrap HMAC keys as non-extractable using jwk and RSA-OAEP",
+          "Can wrap and unwrap HMAC keys as non-extractable using raw and RSA-OAEP",
+          "Can wrap and unwrap HMAC keys using jwk and RSA-OAEP",
+          "Can wrap and unwrap HMAC keys using raw and RSA-OAEP",
+          "Can wrap and unwrap RSA-OAEP private key keys as non-extractable using jwk and AES-CBC",
+          "Can wrap and unwrap RSA-OAEP private key keys as non-extractable using jwk and AES-CTR",
+          "Can wrap and unwrap RSA-OAEP private key keys as non-extractable using jwk and AES-GCM",
+          "Can wrap and unwrap RSA-OAEP private key keys as non-extractable using pkcs8 and AES-CBC",
+          "Can wrap and unwrap RSA-OAEP private key keys as non-extractable using pkcs8 and AES-CTR",
+          "Can wrap and unwrap RSA-OAEP private key keys as non-extractable using pkcs8 and AES-GCM",
+          "Can wrap and unwrap RSA-OAEP public key keys using jwk and RSA-OAEP",
+          "Can wrap and unwrap RSA-OAEP public key keys using spki and RSA-OAEP",
+          "Can wrap and unwrap RSA-PSS public key keys using jwk and RSA-OAEP",
+          "Can wrap and unwrap RSA-PSS public key keys using spki and RSA-OAEP",
+          "Can wrap and unwrap RSASSA-PKCS1-v1_5 public key keys using jwk and RSA-OAEP",
+          "Can wrap and unwrap RSASSA-PKCS1-v1_5 public key keys using spki and RSA-OAEP",
+          "Can wrap and unwrap X25519 private key keys as non-extractable using jwk and RSA-OAEP",
+          "Can wrap and unwrap X25519 private key keys as non-extractable using pkcs8 and RSA-OAEP",
+          "Can wrap and unwrap X25519 private key keys using jwk and RSA-OAEP",
+          "Can wrap and unwrap X25519 private key keys using pkcs8 and RSA-OAEP",
+          "Can wrap and unwrap X25519 public key keys using jwk and RSA-OAEP",
+          "Can wrap and unwrap X25519 public key keys using spki and RSA-OAEP"
+        ]
+      }
+    },
+    {
+      "issue": 192,
+      "reason": "IndexedDB misses getAllRecords(), some exception orders, metadata reverts on abort, and transaction timing details. The skipped files time out.",
+      "tests": {
+        "IndexedDB/bindings-inject-keys-bypass.any.js": [
+          "Returning keys to script should bypass prototype setters"
+        ],
+        "IndexedDB/clone-before-keypath-eval.any.js": [
+          "Cursor update checks and keypath evaluations operate on a clone"
+        ],
+        "IndexedDB/get-databases.any.js": [
+          "Ensure that databases() doesn't pick up changes that haven't commited."
+        ],
+        "IndexedDB/idb-explicit-commit-throw.any.js": [
+          "Any errors in callbacks that run after an explicit commit will not stop the commit from being processed."
+        ],
+        "IndexedDB/idb-explicit-commit.any.js": [
+          "(harness)",
+          "Calling txn.commit() when txn is inactive should throw.",
+          "Transactions that explicitly commit and have errors should abort.",
+          "Transactions that handle all errors properly should behave as expected when an explicit commit is called in an onerror handler.",
+          "Transactions with same scope should stay in program order, even if one calls commit."
+        ],
+        "IndexedDB/idbcursor-advance-exception-order.any.js": [
+          "IDBCursor.advance exception order: TransactionInactiveError vs. InvalidStateError #1",
+          "IDBCursor.advance exception order: TransactionInactiveError vs. InvalidStateError #2"
+        ],
+        "IndexedDB/idbcursor-continue-exception-order.any.js": [
+          "IDBCursor.continue exception order: TransactionInactiveError vs. DataError"
+        ],
+        "IndexedDB/idbcursor-continuePrimaryKey-exception-order.any.js": [
+          "TransactionInactiveError v.s. InvalidStateError(deleted index)"
+        ],
+        "IndexedDB/idbcursor-delete-exception-order.any.js": [
+          "IDBCursor.delete exception order: TransactionInactiveError vs. ReadOnlyError"
+        ],
+        "IndexedDB/idbcursor-update-exception-order.any.js": [
+          "IDBCursor.update exception order: TransactionInactiveError vs. ReadOnlyError"
+        ],
+        "IndexedDB/idbcursor_advance_index.any.js": [
+          "Calling advance() should throws an exception TransactionInactiveError when the transaction is not active."
+        ],
+        "IndexedDB/idbcursor_continue_index.any.js": [
+          "Calling continue() should throw an exception TransactionInactiveError when the transaction is not active."
+        ],
+        "IndexedDB/idbcursor_update_index.any.js": ["No argument"],
+        "IndexedDB/idbcursor_update_objectstore.any.js": ["No argument"],
+        "IndexedDB/idbdatabase-createObjectStore-exception-order.any.js": [
+          "IDBDatabase.createObjectStore exception order: TransactionInactiveError vs. SyntaxError"
+        ],
+        "IndexedDB/idbdatabase-deleteObjectStore-exception-order.any.js": [
+          "IDBDatabase.deleteObjectStore exception order: TransactionInactiveError vs. NotFoundError"
+        ],
+        "IndexedDB/idbdatabase_deleteObjectStore.any.js": [
+          "Attempting to access an index that was deleted as part of object store deletion and then recreated using the same object store name should throw a NotFoundError",
+          "Deleted object store's name should be removed from database's list. Attempting to use a deleted IDBObjectStore should throw an InvalidStateError"
+        ],
+        "IndexedDB/idbindex-rename-abort.any.js": [
+          "IndexedDB index rename in aborted transaction"
+        ],
+        "IndexedDB/idbindex-rename-errors.any.js": [
+          "IndexedDB deleted index rename throws",
+          "IndexedDB index rename handles exceptions when stringifying names"
+        ],
+        "IndexedDB/idbindex-rename.any.js": [
+          "IndexedDB index rename stringifies non-string names"
+        ],
+        "IndexedDB/idbindex_getAll-options.any.js": [
+          "Direction and query",
+          "Direction, query and count",
+          "Direction: next",
+          "Direction: nextunique",
+          "Direction: nextunique with duplicate index keys",
+          "Direction: nextunique with multi-entry index",
+          "Direction: prev",
+          "Direction: prevunique",
+          "Direction: prevunique with duplicate index keys",
+          "Direction: prevunique with multi-entry index",
+          "Empty object store",
+          "Get all",
+          "Get all values with both options and count",
+          "Get all values with invalid query keys",
+          "Get all with generated keys",
+          "Get all with large values",
+          "Get bound range",
+          "Get bound range (generated) with maxCount",
+          "Get bound range with maxCount",
+          "Get lower excluded",
+          "Get upper excluded",
+          "Max value count",
+          "Non existent key",
+          "Query with empty range where  first key < upperBound",
+          "Query with empty range where lowerBound < last key",
+          "Retrieve multiEntry key",
+          "Retrieve one key multiple values",
+          "Single item get",
+          "maxCount=0",
+          "maxCount=10"
+        ],
+        "IndexedDB/idbindex_getAllKeys-options.any.js": [
+          "Direction and query",
+          "Direction, query and count",
+          "Direction: next",
+          "Direction: nextunique",
+          "Direction: nextunique with duplicate index keys",
+          "Direction: nextunique with multi-entry index",
+          "Direction: prev",
+          "Direction: prevunique",
+          "Direction: prevunique with duplicate index keys",
+          "Direction: prevunique with multi-entry index",
+          "Empty object store",
+          "Get all generated keys",
+          "Get all keys",
+          "Get all keys with both options and count",
+          "Get all keys with invalid query keys",
+          "Get bound range",
+          "Get bound range (generated) with maxCount",
+          "Get bound range with maxCount",
+          "Get lower excluded",
+          "Get upper excluded",
+          "Max value count",
+          "Non existent key",
+          "Query with empty range where  first key < upperBound",
+          "Query with empty range where lowerBound < last key",
+          "Retrieve multiEntry key",
+          "Retrieve one key multiple values",
+          "Single item get",
+          "maxCount=0",
+          "maxCount=10"
+        ],
+        "IndexedDB/idbindex_getAllRecords.any.js": [
+          "Count",
+          "Direction and query",
+          "Direction, query and count",
+          "Direction: next",
+          "Direction: nextunique",
+          "Direction: nextunique with duplicate index keys",
+          "Direction: nextunique with multi-entry index",
+          "Direction: prev",
+          "Direction: prevunique",
+          "Direction: prevunique with duplicate index keys",
+          "Direction: prevunique with multi-entry index",
+          "Empty index",
+          "Get all records",
+          "Get all records with empty options",
+          "Get all records with invalid query keys",
+          "Get all records with large value",
+          "Max value count",
+          "Query index key that matches multiple records",
+          "Query with Nonexistent key",
+          "Query with bound range",
+          "Query with bound range and count",
+          "Query with bound range and count for generated keys",
+          "Query with empty range where first key < upperBound",
+          "Query with empty range where lowerBound < last key",
+          "Query with lower excluded bound range",
+          "Query with multiEntry index",
+          "Query with upper excluded bound range",
+          "Single item",
+          "Zero count"
+        ],
+        "IndexedDB/idbindex_keyPath.any.js": [
+          "IDBIndex's keyPath attribute returns the same object."
+        ],
+        "IndexedDB/idbkeyrange-includes.any.js": [
+          "IDBKeyRange.includes() with invalid input"
+        ],
+        "IndexedDB/idbkeyrange_incorrect.any.js": [
+          "IDBKeyRange.bound() - bound requires more than 0 arguments."
+        ],
+        "IndexedDB/idbobjectstore-deleteIndex-exception-order.any.js": [
+          "IDBObjectStore.deleteIndex exception order: TransactionInactiveError vs. NotFoundError"
+        ],
+        "IndexedDB/idbobjectstore-rename-abort.any.js": [
+          "IndexedDB object store creation and rename in an aborted transaction",
+          "IndexedDB object store rename in aborted transaction"
+        ],
+        "IndexedDB/idbobjectstore-rename-errors.any.js": [
+          "IndexedDB object store rename handles exceptions when stringifying names"
+        ],
+        "IndexedDB/idbobjectstore-rename-store.any.js": [
+          "IndexedDB object store rename stringifies non-string names"
+        ],
+        "IndexedDB/idbobjectstore_createIndex.any.js": [
+          "Attempt to create an index that requires unique values on an object store already contains duplicates",
+          "Event order when unique constraint is triggered",
+          "Event ordering for a later deleted index"
+        ],
+        "IndexedDB/idbobjectstore_getAll-options.any.js": [
+          "Direction and query",
+          "Direction, query and count",
+          "Direction: next",
+          "Direction: nextunique",
+          "Direction: prev",
+          "Direction: prevunique",
+          "Get all values",
+          "Get all values with both options and count",
+          "Get all values with invalid query keys",
+          "Get all with large values",
+          "Get bound range",
+          "Get bound range (generated) with maxCount",
+          "Get bound range with maxCount",
+          "Get lower excluded",
+          "Get upper excluded",
+          "Max value count",
+          "Non existent key",
+          "Query with empty range where  first key < upperBound",
+          "Query with empty range where lowerBound < last key",
+          "Single item get",
+          "Single item get (generated key)",
+          "Test maxCount",
+          "getAll on empty object store",
+          "zero maxCount"
+        ],
+        "IndexedDB/idbobjectstore_getAllKeys-options.any.js": [
+          "Direction and query",
+          "Direction, query and count",
+          "Direction: next",
+          "Direction: nextunique",
+          "Direction: prev",
+          "Direction: prevunique",
+          "Get all keys with both options and count",
+          "Get all keys with invalid query keys",
+          "Get bound range",
+          "Get bound range (generated) with maxCount",
+          "Get bound range with maxCount",
+          "Get lower excluded",
+          "Get upper excluded",
+          "Max value count",
+          "Non existent key",
+          "Query with empty range where  first key < upperBound",
+          "Query with empty range where lowerBound < last key",
+          "Single item get",
+          "Single item get (generated key)",
+          "Test maxCount",
+          "zero maxCount"
+        ],
+        "IndexedDB/idbobjectstore_getAllRecords.any.js": [
+          "Count",
+          "Direction and query",
+          "Direction, query and count",
+          "Direction: next",
+          "Direction: nextunique",
+          "Direction: prev",
+          "Direction: prevunique",
+          "Empty object store",
+          "Get all records",
+          "Get all records with empty options",
+          "Get all records with invalid query keys",
+          "Get all records with large values",
+          "Get all records with transaction.commit()",
+          "Max value count",
+          "Query with bound range",
+          "Query with bound range and count",
+          "Query with bound range and count for generated keys",
+          "Query with empty range where first key < upperBound",
+          "Query with empty range where lowerBound < last key",
+          "Query with lower excluded bound range",
+          "Query with nonexistent key",
+          "Query with upper excluded bound range",
+          "Single item",
+          "Single item with generated key",
+          "Zero count"
+        ],
+        "IndexedDB/idbobjectstore_getKey.any.js": [
+          "IDBObjectStore.getKey() - invalid parameters"
+        ],
+        "IndexedDB/idbobjectstore_keyPath.any.js": [
+          "IDBObjectStore's keyPath attribute returns the same object."
+        ],
+        "IndexedDB/idbtransaction_abort.any.js": [
+          "(harness)",
+          "Abort during auto-committing should throw InvalidStateError.",
+          "Abort event should fire during transaction",
+          "Abort on completed transaction should throw InvalidStateError."
+        ],
+        "IndexedDB/idbtransaction_objectStoreNames.any.js": [
+          "IDBTransaction.objectStoreNames - unusual names"
+        ],
+        "IndexedDB/key_invalid.any.js": ["Invalid key - proxy of an array"],
+        "IndexedDB/keygenerator.any.js": [
+          "Key generator vs. explicit key 53 bits",
+          "Key generator vs. explicit key 63 bits",
+          "Key generator vs. explicit key 64 bits",
+          "Key generator vs. explicit key equal to Infinity",
+          "Key generator vs. explicit key greater than 53 bits, less than 64 bits",
+          "Key generator vs. explicit key greater than 64 bits, but still finite"
+        ],
+        "IndexedDB/keypath.any.js": [
+          "Key path conversion: a self-referential array exhausts the stack"
+        ],
+        "IndexedDB/list_ordering.any.js": [
+          "Validate ObjectStoreNames and indexNames list order - numbers",
+          "Validate ObjectStoreNames and indexNames list order - numbers 'overflow'"
+        ],
+        "IndexedDB/request-event-ordering-large-mixed-with-small-values.any.js": [
+          "large values mixed with small values"
+        ],
+        "IndexedDB/request-event-ordering-large-then-small-values.any.js": [
+          "large value followed by small values"
+        ],
+        "IndexedDB/request-event-ordering-small-values.any.js": [
+          "small values"
+        ],
+        "IndexedDB/structured-clone-transaction-state.any.js": [
+          "Transaction inactive during structured clone in IDBCursor.update()",
+          "Transaction inactive during structured clone in IDBObjectStore.add()",
+          "Transaction inactive during structured clone in IDBObjectStore.put()"
+        ],
+        "IndexedDB/transaction-abort-index-metadata-revert.any.js": [
+          "Created indexes get marked as deleted after their transaction aborts",
+          "Created stores get their indexes marked as deleted after the transaction that created them aborts",
+          "Created+deleted stores still have their indexes marked as deleted after the transaction aborts",
+          "Deleted indexes get marked as not-deleted after the transaction aborts",
+          "Deleted stores get their indexes marked as not-deleted after the transaction that deleted them aborts"
+        ],
+        "IndexedDB/transaction-abort-multiple-metadata-revert.any.js": [
+          "Deleted indexes in created+deleted stores are still marked as deleted after their transaction aborts",
+          "Deleted indexes in deleted stores are still marked as not-deleted after the transaction aborts",
+          "Deleted indexes in newly created stores are still marked as deleted after the transaction aborts"
+        ],
+        "IndexedDB/transaction-abort-object-store-metadata-revert.any.js": [
+          "Deleted stores get marked as not-deleted after the transaction aborts"
+        ],
+        "IndexedDB/transaction-relaxed-durability.any.js": [
+          "Committed data can be read back out: case 3",
+          "Committed data can be read back out: case 4",
+          "Invalid durability option throws a TypeError"
+        ],
+        "IndexedDB/upgrade-transaction-deactivation-timing.any.js": [
+          "Upgrade transactions are deactivated before next task"
+        ],
+        "IndexedDB/upgrade-transaction-lifecycle-user-aborted.any.js": [
+          "in a promise microtask after abort() is called, before the transaction abort event is fired",
+          "synchronously after abort() is called"
+        ]
+      }
+    },
+    {
+      "issue": 193,
+      "reason": "URLSession handles some redirects, headers, and uploads differently from browsers, and the fetch and WebSocket shims miss a few checks.",
+      "tests": {
+        "eventsource/eventsource-cross-origin-redirect-origin.any.js": [
+          "MessageEvent.origin is the origin of the final URL after a cross-origin redirect"
+        ],
+        "fetch/api/basic/header-value-combining.any.js": [
+          "response.headers.get('content-length') expects 0",
+          "response.headers.get('content-length') expects 0, 0",
+          "response.headers.get('double-trouble') expects , ",
+          "response.headers.get('foo-test') expects 1, 2, 3",
+          "response.headers.get('heya') expects , \u000b\f, 1, , , 2",
+          "response.headers.get('www-authenticate') expects 1, 2, 3, 4"
+        ],
+        "fetch/api/basic/request-upload.any.js": [
+          "Streaming upload shouldn't work on Http/1.1."
+        ],
+        "fetch/api/basic/scheme-blob.sub.any.js": [
+          "Fetching URL.createObjectURL(invalid_type_blob) is OK"
+        ],
+        "fetch/api/basic/stream-response.any.js": [
+          "Stream response's body when content-type is not present"
+        ],
+        "fetch/api/basic/stream-safe-creation.any.js": [
+          "(harness)",
+          "Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'consumeEmptyRequest'",
+          "Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'consumeEmptyResponse'",
+          "Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'",
+          "Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'consumeNonEmptyResponse'",
+          "Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'fetch'",
+          "Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'request'",
+          "Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'response'",
+          "Object.prototype.size accessor returning invalid value should not affect stream creation by 'consumeEmptyRequest'",
+          "Object.prototype.size accessor returning invalid value should not affect stream creation by 'consumeEmptyResponse'",
+          "Object.prototype.size accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'",
+          "Object.prototype.size accessor returning invalid value should not affect stream creation by 'consumeNonEmptyResponse'",
+          "Object.prototype.size accessor returning invalid value should not affect stream creation by 'fetch'",
+          "Object.prototype.size accessor returning invalid value should not affect stream creation by 'request'",
+          "Object.prototype.size accessor returning invalid value should not affect stream creation by 'response'",
+          "Object.prototype.start accessor returning invalid value should not affect stream creation by 'consumeEmptyRequest'",
+          "Object.prototype.start accessor returning invalid value should not affect stream creation by 'consumeEmptyResponse'",
+          "Object.prototype.start accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'",
+          "Object.prototype.start accessor returning invalid value should not affect stream creation by 'consumeNonEmptyResponse'",
+          "Object.prototype.start accessor returning invalid value should not affect stream creation by 'request'",
+          "Object.prototype.start accessor returning invalid value should not affect stream creation by 'response'",
+          "Object.prototype.start function which errors the stream should not affect stream creation by 'consumeEmptyRequest'",
+          "Object.prototype.start function which errors the stream should not affect stream creation by 'consumeEmptyResponse'",
+          "Object.prototype.start function which errors the stream should not affect stream creation by 'consumeNonEmptyRequest'",
+          "Object.prototype.start function which errors the stream should not affect stream creation by 'consumeNonEmptyResponse'",
+          "Object.prototype.start function which errors the stream should not affect stream creation by 'fetch'",
+          "Object.prototype.start function which errors the stream should not affect stream creation by 'request'",
+          "Object.prototype.start function which errors the stream should not affect stream creation by 'response'",
+          "Object.prototype.type accessor returning invalid value should not affect stream creation by 'consumeEmptyRequest'",
+          "Object.prototype.type accessor returning invalid value should not affect stream creation by 'consumeEmptyResponse'",
+          "Object.prototype.type accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'",
+          "Object.prototype.type accessor returning invalid value should not affect stream creation by 'consumeNonEmptyResponse'",
+          "Object.prototype.type accessor returning invalid value should not affect stream creation by 'fetch'",
+          "Object.prototype.type accessor returning invalid value should not affect stream creation by 'request'",
+          "Object.prototype.type accessor returning invalid value should not affect stream creation by 'response'",
+          "throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'consumeEmptyRequest'",
+          "throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'consumeEmptyResponse'",
+          "throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'consumeNonEmptyRequest'",
+          "throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'consumeNonEmptyResponse'",
+          "throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'fetch'",
+          "throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'request'",
+          "throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'response'",
+          "throwing Object.prototype.size accessor should not affect stream creation by 'consumeEmptyRequest'",
+          "throwing Object.prototype.size accessor should not affect stream creation by 'consumeEmptyResponse'",
+          "throwing Object.prototype.size accessor should not affect stream creation by 'consumeNonEmptyRequest'",
+          "throwing Object.prototype.size accessor should not affect stream creation by 'consumeNonEmptyResponse'",
+          "throwing Object.prototype.size accessor should not affect stream creation by 'fetch'",
+          "throwing Object.prototype.size accessor should not affect stream creation by 'request'",
+          "throwing Object.prototype.size accessor should not affect stream creation by 'response'",
+          "throwing Object.prototype.start accessor should not affect stream creation by 'consumeEmptyRequest'",
+          "throwing Object.prototype.start accessor should not affect stream creation by 'consumeEmptyResponse'",
+          "throwing Object.prototype.start accessor should not affect stream creation by 'consumeNonEmptyRequest'",
+          "throwing Object.prototype.start accessor should not affect stream creation by 'consumeNonEmptyResponse'",
+          "throwing Object.prototype.start accessor should not affect stream creation by 'request'",
+          "throwing Object.prototype.start accessor should not affect stream creation by 'response'",
+          "throwing Object.prototype.type accessor should not affect stream creation by 'consumeEmptyRequest'",
+          "throwing Object.prototype.type accessor should not affect stream creation by 'consumeEmptyResponse'",
+          "throwing Object.prototype.type accessor should not affect stream creation by 'consumeNonEmptyRequest'",
+          "throwing Object.prototype.type accessor should not affect stream creation by 'consumeNonEmptyResponse'",
+          "throwing Object.prototype.type accessor should not affect stream creation by 'fetch'",
+          "throwing Object.prototype.type accessor should not affect stream creation by 'request'",
+          "throwing Object.prototype.type accessor should not affect stream creation by 'response'"
+        ],
+        "fetch/api/redirect/redirect-empty-location.any.js": [
+          "301 redirect response with empty Location, error mode",
+          "301 redirect response with empty Location, follow mode",
+          "302 redirect response with empty Location, error mode",
+          "302 redirect response with empty Location, follow mode",
+          "303 redirect response with empty Location, error mode",
+          "303 redirect response with empty Location, follow mode",
+          "307 redirect response with empty Location, error mode",
+          "307 redirect response with empty Location, follow mode",
+          "308 redirect response with empty Location, error mode",
+          "308 redirect response with empty Location, follow mode",
+          "redirect response with empty Location, manual mode"
+        ],
+        "fetch/api/redirect/redirect-location-escape.tentative.any.js": [
+          "Escaping produces double-percent",
+          "Redirect to escaped and unescaped UTF-8",
+          "Redirect to invalid UTF-8",
+          "Redirect to unescaped UTF-8"
+        ],
+        "fetch/api/redirect/redirect-location.any.js": [
+          "Redirect 301 in \"manual\" mode without location",
+          "Redirect 302 in \"manual\" mode without location",
+          "Redirect 303 in \"manual\" mode without location",
+          "Redirect 307 in \"manual\" mode without location",
+          "Redirect 308 in \"manual\" mode without location"
+        ],
+        "fetch/api/redirect/redirect-method.any.js": [
+          "Redirect 307 with POST (blob body)"
+        ],
+        "websockets/Close-delayed.any.js?default": [
+          "Create WebSocket - Close the Connection - close should not emit until handshake completes - Connection should be closed"
+        ],
+        "websockets/Create-blocked-port.any.js": ["Basic check"],
+        "websockets/mixed-content.https.any.js": [
+          "opening an insecure WebSocket in a secure context should fail"
         ]
       }
     }

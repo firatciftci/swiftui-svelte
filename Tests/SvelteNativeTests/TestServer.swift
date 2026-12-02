@@ -11,6 +11,7 @@ nonisolated final class TestServer: @unchecked Sendable {
     private var sockets = 0
     private var log: Array<String> = []
     private var bodyBytes = 0
+    private let stash = WPTStash()
 
     var openSockets: Int { queue.sync { sockets } }
     var transferredBodyBytes: Int { queue.sync { bodyBytes } }
@@ -44,7 +45,7 @@ nonisolated final class TestServer: @unchecked Sendable {
                     connection: connection, queue: queue, files: { [weak self] in self?.files[$0] },
                     onSocket: { [weak self] change in self?.sockets += change },
                     onRequest: { [weak self] request in self?.log.append(request) },
-                    onBody: { [weak self] count in self?.bodyBytes += count }
+                    onBody: { [weak self] count in self?.bodyBytes += count }, stash: stash
                 ).start()
             }
             listener.start(queue: queue)
@@ -64,9 +65,10 @@ nonisolated final class TestServer: @unchecked Sendable {
     }
 }
 
-nonisolated private final class ServerConnection: @unchecked Sendable {
-    private let connection: NWConnection
-    private let queue: DispatchQueue
+nonisolated final class ServerConnection: @unchecked Sendable {
+    let connection: NWConnection
+    let queue: DispatchQueue
+    let stash: WPTStash
     private let files: (String) -> String?
     private let onSocket: (Int) -> Void
     private let onRequest: (String) -> Void
@@ -76,6 +78,7 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
     private var message = Data()
     private var messageOpcode: UInt8 = 0
     private var isClosing = false
+    private var socketPath = "/ws"
     private var upload: Upload?
 
     private struct Upload {
@@ -90,9 +93,11 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
 
     init(
         connection: NWConnection, queue: DispatchQueue, files: @escaping (String) -> String?,
-        onSocket: @escaping (Int) -> Void, onRequest: @escaping (String) -> Void, onBody: @escaping (Int) -> Void
+        onSocket: @escaping (Int) -> Void, onRequest: @escaping (String) -> Void, onBody: @escaping (Int) -> Void,
+        stash: WPTStash
     ) {
         self.connection = connection
+        self.stash = stash
         self.queue = queue
         self.files = files
         self.onSocket = onSocket
@@ -130,7 +135,7 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
     private func readRequest() {
         let separator = Data("\r\n\r\n".utf8)
         guard let end = buffer.range(of: separator) else { return }
-        let head = (String(bytes: buffer[buffer.startIndex..<end.lowerBound], encoding: .utf8) ?? "")
+        let head = String(buffer[buffer.startIndex..<end.lowerBound].map { Character(Unicode.Scalar($0)) })
         var lines = head.components(separatedBy: "\r\n")
         let requestLine = lines.removeFirst().split(separator: " ")
         guard requestLine.count >= 2 else { return }
@@ -191,9 +196,11 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
         let path = components?.path ?? "/"
         let query = Dictionary(
             (components?.queryItems ?? []).map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { first, _ in first })
+        if headers["upgrade"]?.lowercased() == "websocket" {
+            upgrade(headers: headers, path: path)
+            return
+        }
         switch path {
-        case "/ws" where headers["upgrade"]?.lowercased() == "websocket":
-            upgrade(headers: headers)
         case "/json":
             respond(200, ["content-type": "application/json"], Data(#"{"ok":true,"list":[1,2,3]}"#.utf8))
         case "/echo":
@@ -222,7 +229,7 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
         case "/download":
             let total = Int(query["n"] ?? "0") ?? 0
             let headers = ["content-type": "application/octet-stream", "content-length": String(total), "connection": "close"]
-            connection.send(content: Data(head(200, headers).utf8), completion: .idempotent)
+            connection.send(content: head(200, headers), completion: .idempotent)
             download(remaining: total)
         case "/upload":
             let digest = upload ?? (body.count, SHA256.hash(data: body).map { String(format: "%02x", $0) }.joined())
@@ -249,23 +256,29 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
             let status = Int(path.dropFirst(8)) ?? 500
             respond(status, [:], status == 204 || status == 304 ? Data() : Data("status \(status)".utf8))
         case let path where files(path) != nil:
-            let body = Data((files(path) ?? "").utf8)
-            let tag = "\"" + SHA256.hash(data: body).prefix(8).map { String(format: "%02x", $0) }.joined() + "\""
-            let isPlain = path.hasPrefix("/plain/")
-            let isDated = path.hasPrefix("/dated/")
-            let modified = Self.httpDate(body)
-            if method == "HEAD", isPlain {
-                respond(405, [:], Data())
-            } else if isDated, headers["if-modified-since"] == modified {
-                respond(304, ["last-modified": modified], Data())
-            } else if !isPlain, !isDated, headers["if-none-match"] == tag {
-                respond(304, ["etag": tag], Data())
-            } else {
-                let validators = isPlain ? [:] : isDated ? ["last-modified": modified] : ["etag": tag]
-                respond(200, validators.merging(["content-type": "text/javascript"]) { $1 }, body, sendsBody: method != "HEAD")
-            }
+            respondWithFile(path, method: method, headers: headers)
         default:
-            if !respondAsLibrary(path) { respond(404, [:], Data("not found".utf8)) }
+            if !respondAsLibrary(path), !respondAsWPT(method: method, target: target, headers: headers, body: body) {
+                respond(404, [:], Data("not found".utf8))
+            }
+        }
+    }
+
+    private func respondWithFile(_ path: String, method: String, headers: [String: String]) {
+        let body = Data((files(path) ?? "").utf8)
+        let tag = "\"" + SHA256.hash(data: body).prefix(8).map { String(format: "%02x", $0) }.joined() + "\""
+        let isPlain = path.hasPrefix("/plain/")
+        let isDated = path.hasPrefix("/dated/")
+        let modified = Self.httpDate(body)
+        if method == "HEAD", isPlain {
+            respond(405, [:], Data())
+        } else if isDated, headers["if-modified-since"] == modified {
+            respond(304, ["last-modified": modified], Data())
+        } else if !isPlain, !isDated, headers["if-none-match"] == tag {
+            respond(304, ["etag": tag], Data())
+        } else {
+            let validators = isPlain ? [:] : isDated ? ["last-modified": modified] : ["etag": tag]
+            respond(200, validators.merging(["content-type": "text/javascript"]) { $1 }, body, sendsBody: method != "HEAD")
         }
     }
 
@@ -301,35 +314,43 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
             })
     }
 
-    private func head(_ status: Int, _ headers: [String: String]) -> String {
-        var text = "HTTP/1.1 \(status) \(HTTPURLResponse.localizedString(forStatusCode: status).capitalized)\r\n"
+    func head(_ status: Int, _ headers: [String: String], reason: String? = nil) -> Data {
+        var text = "HTTP/1.1 \(status) \(reason ?? HTTPURLResponse.localizedString(forStatusCode: status).capitalized)\r\n"
         for (name, value) in headers.sorted(by: { $0.key < $1.key }) { text += "\(name): \(value)\r\n" }
-        return text + "\r\n"
+        return Self.bytes(text + "\r\n")
     }
 
-    private func respond(_ status: Int, _ headers: [String: String], _ body: Data, sendsBody: Bool = true) {
+    static func bytes(_ text: String) -> Data {
+        Data(text.unicodeScalars.map { UInt8(truncatingIfNeeded: $0.value) })
+    }
+
+    func respond(_ status: Int, _ headers: [String: String], _ body: Data, sendsBody: Bool = true, reason: String? = nil) {
         var headers = headers
         headers["connection"] = "close"
         if status != 204, status != 304 { headers["content-length"] = String(body.count) }
-        var data = Data(head(status, headers).utf8)
+        var data = head(status, headers, reason: reason)
         if sendsBody { data.append(body) }
         connection.send(content: data, completion: .contentProcessed { [connection] _ in connection.cancel() })
     }
 
-    private func stream(
+    func stream(
         _ chunks: Array<String>, delay: Double, headers: [String: String] = ["content-type": "text/event-stream"]
     ) {
+        stream(chunks.map { Data($0.utf8) }, delay: delay, headers: headers)
+    }
+
+    func stream(_ chunks: Array<Data>, delay: Double, headers: [String: String]) {
         let headers = headers.merging(["transfer-encoding": "chunked", "connection": "close"]) { $1 }
-        connection.send(content: Data(head(200, headers).utf8), completion: .idempotent)
+        connection.send(content: head(200, headers), completion: .idempotent)
         send(chunks, from: 0, delay: delay)
     }
 
-    private func send(_ chunks: Array<String>, from index: Int, delay: Double) {
+    private func send(_ chunks: Array<Data>, from index: Int, delay: Double) {
         guard index < chunks.count else {
             connection.send(content: Data("0\r\n\r\n".utf8), completion: .contentProcessed { [connection] _ in connection.cancel() })
             return
         }
-        let chunk = Data(chunks[index].utf8)
+        let chunk = chunks[index]
         var data = Data((String(chunk.count, radix: 16) + "\r\n").utf8)
         data.append(chunk)
         data.append(Data("\r\n".utf8))
@@ -337,18 +358,24 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
         queue.asyncAfter(deadline: .now() + delay) { [self] in send(chunks, from: index + 1, delay: delay) }
     }
 
-    private func upgrade(headers: [String: String]) {
+    private func upgrade(headers: [String: String], path: String) {
         let key = headers["sec-websocket-key"] ?? ""
         let accept = Data(Insecure.SHA1.hash(data: Data((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").utf8)))
             .base64EncodedString()
         var response = "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
         response += "Sec-WebSocket-Accept: \(accept)\r\n"
-        if let first = headers["sec-websocket-protocol"]?.split(separator: ",").first {
-            response += "Sec-WebSocket-Protocol: \(first.trimmingCharacters(in: .whitespaces))\r\n"
+        let requested = (headers["sec-websocket-protocol"] ?? "").split(separator: ",").map {
+            $0.trimmingCharacters(in: .whitespaces)
         }
+        let choosesFirst = path == "/ws" || path == "/protocol_array"
+        let chosen = choosesFirst ? requested.first : requested.first(where: { $0 == "echo" })
+        if let chosen { response += "Sec-WebSocket-Protocol: \(chosen)\r\n" }
         connection.send(content: Data((response + "\r\n").utf8), completion: .idempotent)
         isWebSocket = true
+        socketPath = path
         onSocket(1)
+        if path == "/referrer" { send(opcode: 0x1, payload: Data((headers["referer"] ?? "MISSING AS PER FETCH").utf8)) }
+        if path == "/protocol_array" { send(opcode: 0x1, payload: Data((chosen ?? "").utf8)) }
         readFrames()
     }
 
@@ -392,7 +419,9 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
             let data = message
             message = Data()
             let text = messageOpcode == 0x1 ? String(bytes: data, encoding: .utf8) ?? "" : ""
-            if text.hasPrefix("big "), let count = Int(text.dropFirst(4)) {
+            if socketPath != "/ws" {
+                answerWPT(opcode: messageOpcode, data: data, text: text)
+            } else if text.hasPrefix("big "), let count = Int(text.dropFirst(4)) {
                 send(opcode: 0x1, payload: Data(repeating: 0x61, count: count))
             } else if text == "close" {
                 isClosing = true
@@ -416,7 +445,22 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
         }
     }
 
-    private func send(opcode: UInt8, payload: Data, then done: (@Sendable () -> Void)? = nil) {
+    private func answerWPT(opcode: UInt8, data: Data, text: String) {
+        switch socketPath {
+        case "/handshake_no_extensions", "/referrer":
+            break
+        case "/receive-many-with-backpressure":
+            send(opcode: 0x1, payload: Data(String(data.count).utf8))
+        default:
+            send(opcode: opcode, payload: data)
+            if opcode == 0x1, text == "Goodbye" {
+                isClosing = true
+                send(opcode: 0x8, payload: Data([0x03, 0xE8]))
+            }
+        }
+    }
+
+    func send(opcode: UInt8, payload: Data, then done: (@Sendable () -> Void)? = nil) {
         var frame = Data([0x80 | opcode])
         if payload.count < 126 {
             frame.append(UInt8(payload.count))

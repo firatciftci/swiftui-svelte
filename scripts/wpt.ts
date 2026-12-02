@@ -68,7 +68,7 @@ function dependencies(file: string): Array<string> {
       `${file} needs ${missing.join(", ")}; add it to "support".`,
     );
   const data = Array.from(
-    source.matchAll(/["'`]([\w./-]+\.json)["'`]/g),
+    source.matchAll(/["'`]([\w./-]+\.(?:json|txt))["'`]/g),
     ([, reference = ""]) => resolve(file, reference),
   ).filter((resource) => existsSync(path.join(checkout, resource)));
   return [...scripts, ...data];
@@ -101,11 +101,17 @@ try {
     config.commit,
   );
   git("checkout", "--quiet", "FETCH_HEAD");
-  const skipped = new Set(config.skip.flatMap((group) => group.files));
+  const skipped = config.skip
+    .flatMap((group) => group.files)
+    .filter((entry) => !entry.includes("?"));
+  const isSkipped = (test: string): boolean =>
+    skipped.some((entry) =>
+      entry.endsWith("/") ? test.startsWith(entry) : test === entry,
+    );
   const files = new Set(["LICENSE.md", "resources/testharness.js"]);
   const tests = config.tests.flatMap((directory) => testsIn(directory));
   for (const test of tests) {
-    if (skipped.has(test)) continue;
+    if (isSkipped(test)) continue;
     files.add(test);
     for (const dependency of dependencies(test)) files.add(dependency);
   }
