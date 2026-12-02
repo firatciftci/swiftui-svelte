@@ -3,6 +3,15 @@ import { createStorage } from "@sveltenative/swiftui/web/storage";
 import { installBridge } from "./bridge.ts";
 
 installBridge();
+Object.assign(globalThis, {
+  __sveltenativeIcons: new Proxy<Record<string, { name: string }>>(
+    {},
+    {
+      get: (_, key) =>
+        typeof key === "string" ? { name: key.replace(/^sf:/, "") } : undefined,
+    },
+  ),
+});
 Object.assign(globalThis, { localStorage: createStorage([]) });
 
 function orNull<Result>(run: () => Result): Result | null {

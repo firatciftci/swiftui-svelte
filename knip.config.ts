@@ -23,6 +23,7 @@ const config: KnipConfig = {
         "test/hmr/src/**/*.{svelte,ts}",
         "test/mapped/**/*.{svelte,ts}",
         "test/markup/*.svelte",
+        "test/icons/fixtures/Sample.svelte",
       ],
       ignore: [
         "example/src/paraglide/**",
@@ -30,6 +31,9 @@ const config: KnipConfig = {
         "template/**",
       ],
       ignoreDependencies: [
+        "@iconify-json/hugeicons",
+        "@iconify-json/lucide",
+        "@iconify-json/material-symbols",
         "typescript-eslint",
         "@sveltejs/mcp",
         "daisyui",

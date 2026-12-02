@@ -1,17 +1,17 @@
 <script lang="ts">
-  const symbols = [
-    "sun.max",
-    "moon",
-    "cloud",
-    "cloud.rain",
-    "snowflake",
-    "wind",
-    "bolt",
-    "rainbow",
-    "tornado",
-    "thermometer.sun",
-    "umbrella",
-    "drop",
+  const symbols: Array<`sf:${string}`> = [
+    "sf:sun.max",
+    "sf:moon",
+    "sf:cloud",
+    "sf:cloud.rain",
+    "sf:snowflake",
+    "sf:wind",
+    "sf:bolt",
+    "sf:rainbow",
+    "sf:tornado",
+    "sf:thermometer.sun",
+    "sf:umbrella",
+    "sf:drop",
   ];
 </script>
 

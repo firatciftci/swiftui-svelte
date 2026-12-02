@@ -10,10 +10,10 @@
   glasseffect={{ tint: "purple" }}
   background="regularMaterial"
 >
-  <sn-icon name="sparkles" font="title3" color="purple"></sn-icon>
+  <sn-icon name="sf:sparkles" font="title3" color="purple"></sn-icon>
   <txt font="headline">{title}</txt>
   <spacer minlength={0}></spacer>
   <button variant="plain" onclick={closeToast}>
-    <sn-icon name="xmark" font="footnote" weight="semibold"></sn-icon>
+    <sn-icon name="sf:xmark" font="footnote" weight="semibold"></sn-icon>
   </button>
 </hstack>

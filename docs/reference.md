@@ -330,7 +330,7 @@ This element doesn't take modifiers.
   </sn-tab>
   <ios:tab-accessory onplacementchange={(value) => (placement = value)}>
     <hstack spacing={8}>
-      <sn-icon name="play.fill" />
+      <sn-icon name="sf:play.fill" />
       <txt>Track 1</txt>
       {#if placement === "expanded"}
         <txt color="secondary">The Catalog Band</txt>
@@ -388,7 +388,7 @@ This element doesn't take modifiers.
   <txt font="largeTitle" weight="bold">{count}</txt>
   <sn-toolbar>
     <button onclick={() => count++}>
-      <sn-icon name="plus" label="Add one" />
+      <sn-icon name="sf:plus" label="Add one" />
     </button>
   </sn-toolbar>
   <sn-toolbar placement="bottom">
@@ -421,12 +421,12 @@ This element doesn't take modifiers.
 <vstack>
   <txt color="secondary">The bottom toolbar has two groups.</txt>
   <sn-toolbar placement="bottom">
-    <button><sn-icon name="square.and.arrow.up" label="Share" /></button>
+    <button><sn-icon name="sf:square.and.arrow.up" label="Share" /></button>
   </sn-toolbar>
   <sn-toolbar-spacer placement="bottom" />
   <sn-toolbar placement="bottom">
-    <button><sn-icon name="heart" label="Like" /></button>
-    <button><sn-icon name="bookmark" label="Save" /></button>
+    <button><sn-icon name="sf:heart" label="Like" /></button>
+    <button><sn-icon name="sf:bookmark" label="Save" /></button>
   </sn-toolbar>
 </vstack>
 ```
@@ -1020,7 +1020,7 @@ This element doesn't take modifiers.
 </script>
 
 <hstack spacing={8} padding background="secondarySystemBackground" radius={12}>
-  <sn-icon name={pinned ? "pin.fill" : "doc"} color="accent" />
+  <sn-icon name={pinned ? "sf:pin.fill" : "sf:doc"} color="accent" />
   <txt>Quarterly report</txt>
   <contextmenu>
     <button onclick={() => (pinned = !pinned)}>
@@ -1052,7 +1052,7 @@ This element doesn't take modifiers.
     {#each [1, 2, 3, 4, 5] as star (star)}
       <button onclick={() => (rating = star)}>
         <sn-icon
-          name={star <= rating ? "star.fill" : "star"}
+          name={star <= rating ? "sf:star.fill" : "sf:star"}
           label="Star {star}"
           color="orange"
           font="title2"
@@ -1091,7 +1091,7 @@ This element doesn't take modifiers.
     </button>
     <preview>
       <vstack spacing={8} padding={24} width={260}>
-        <sn-icon name="photo" font="largeTitle" color="accent" />
+        <sn-icon name="sf:photo" font="largeTitle" color="accent" />
         <txt font="headline">Beach.jpg</txt>
       </vstack>
     </preview>
@@ -1122,7 +1122,7 @@ This element doesn't take modifiers.
     radius={8}
     draggable="Ticket 42"
   >
-    <sn-icon name="ticket" />
+    <sn-icon name="sf:ticket" />
     <txt>Ticket 42</txt>
     <dragpreview>
       <sn-label
@@ -1715,9 +1715,9 @@ This element doesn't take modifiers.
 <ios:arrangement variant="overlay" maxheight={320} padding>
   <primary overlayedge="bottom">
     <hstack spacing={24} padding background="regularMaterial" radius={16}>
-      <sn-icon name="backward.fill" />
-      <sn-icon name="pause.fill" font="title" />
-      <sn-icon name="forward.fill" />
+      <sn-icon name="sf:backward.fill" />
+      <sn-icon name="sf:pause.fill" font="title" />
+      <sn-icon name="sf:forward.fill" />
     </hstack>
   </primary>
   <secondary overlayedge="top" fixedsize="vertical">
@@ -1923,19 +1923,19 @@ A `LazyVGrid`: a grid of columns that creates its children as they scroll into v
 
 ```svelte
 <script lang="ts">
-  const symbols = [
-    "sun.max",
-    "moon",
-    "cloud",
-    "cloud.rain",
-    "snowflake",
-    "wind",
-    "bolt",
-    "rainbow",
-    "tornado",
-    "thermometer.sun",
-    "umbrella",
-    "drop",
+  const symbols: Array<`sf:${string}`> = [
+    "sf:sun.max",
+    "sf:moon",
+    "sf:cloud",
+    "sf:cloud.rain",
+    "sf:snowflake",
+    "sf:wind",
+    "sf:bolt",
+    "sf:rainbow",
+    "sf:tornado",
+    "sf:thermometer.sun",
+    "sf:umbrella",
+    "sf:drop",
   ];
 </script>
 
@@ -2262,7 +2262,7 @@ This element doesn't take modifiers.
       <txt>{message}</txt>
       {#if flagged.includes(message)}
         <spacer />
-        <sn-icon name="flag.fill" color="orange" label="Flagged" />
+        <sn-icon name="sf:flag.fill" color="orange" label="Flagged" />
       {/if}
       <sn-swipe-actions fullswipe={false}>
         <button
@@ -2463,10 +2463,10 @@ A `ControlGroup`: joins its controls, such as buttons, into one control.
 <vstack spacing={12}>
   <sn-control-group title="Zoom">
     <button onclick={() => (zoom -= 10)}>
-      <sn-icon name="minus.magnifyingglass" label="Zoom out" />
+      <sn-icon name="sf:minus.magnifyingglass" label="Zoom out" />
     </button>
     <button onclick={() => (zoom += 10)}>
-      <sn-icon name="plus.magnifyingglass" label="Zoom in" />
+      <sn-icon name="sf:plus.magnifyingglass" label="Zoom in" />
     </button>
   </sn-control-group>
   <txt color="secondary">{zoom}%</txt>
@@ -2669,11 +2669,16 @@ A `TimelineView`: redraws its children on a schedule that runs in Swift, so a cl
 
 ### `sn-icon`
 
-An SF Symbol, rendered as an `Image(systemName:)`. _iOS-specific._
+An icon from an icon set: an SF Symbol on Apple platforms, or a vector icon drawn as a native path.
 
 | Attribute     | Type                                                                                                                | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | ------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`        | `string`                                                                                                            | The SF Symbol name, such as `trash` or `wifi`.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `size`        | `number`                                                                                                            | A font size in points. Without `fontname`, it's a fixed size, like `.system(size:)`, and it doesn't follow Dynamic Type. When an element has both, it replaces `font`, and development builds warn. With `fontname` and `font`, it's the base size that scales with Dynamic Type relative to that text style. The side length in points. An SF Symbol uses it as its font size, and a vector icon uses it as its frame.                                          |
+| `name`        | `IconName`                                                                                                          | The icon, as `set:name` such as `lucide:heart`, `sf:heart.fill`, or `app:logo`, or an alias such as `favorite`. A name without a set uses the platform's default set.                                                                                                                                                                                                                                                                                            |
+| `ios`         | `IconName`                                                                                                          | The icon on iOS, when it differs from `name`, such as `sf:heart.fill`.                                                                                                                                                                                                                                                                                                                                                                                           |
+| `android`     | `IconName`                                                                                                          | The icon on Android, when it differs from `name`, such as `material-symbols:favorite`.                                                                                                                                                                                                                                                                                                                                                                           |
+| `web`         | `IconName`                                                                                                          | The icon on the web, when it differs from `name`, such as `lucide:heart`.                                                                                                                                                                                                                                                                                                                                                                                        |
+| `strokewidth` | `number`                                                                                                            | The stroke width of a vector icon, in the icon's own units, where most sets use 24. A smaller value draws a lighter line. SF Symbols ignore it.                                                                                                                                                                                                                                                                                                                  |
 | `label`       | `string`                                                                                                            | The accessibility label that VoiceOver reads, such as `Delete to-do`. Without it, VoiceOver reads the symbol's built-in description.                                                                                                                                                                                                                                                                                                                             |
 | `value`       | `number`                                                                                                            | A value from 0 to 1 that fills a variable symbol, such as `wifi`, part of the way.                                                                                                                                                                                                                                                                                                                                                                               |
 | `variant`     | `SymbolVariant \| `${SymbolVariant} ${SymbolVariant}``                                                              | Symbol variants: `fill`, `slash`, `circle`, `square`, or `rectangle`. Combine them with a space, such as `circle fill`.                                                                                                                                                                                                                                                                                                                                          |
@@ -2692,19 +2697,51 @@ An SF Symbol, rendered as an `Image(systemName:)`. _iOS-specific._
 
 <vstack alignment="leading" spacing={20}>
   <hstack spacing={20} font="largeTitle">
-    <sn-icon name="heart" variant="circle fill" color="pink" />
-    <sn-icon name="wifi" value={0.5} label="Wi-Fi at half strength" />
+    <sn-icon name="sf:heart" variant="circle fill" color="pink" />
+    <sn-icon name="sf:wifi" value={0.5} label="Wi-Fi at half strength" />
     <sn-icon
-      name="cloud.sun.rain"
+      name="sf:cloud.sun.rain"
       rendering="palette"
       colors={["gray", "yellow", "blue"]}
     />
     <button onclick={() => rings++}>
-      <sn-icon name="bell" effect="bounce" trigger={rings} label="Ring" />
+      <sn-icon name="sf:bell" effect="bounce" trigger={rings} label="Ring" />
     </button>
     <button onclick={() => rings++}>
-      <sn-icon name="star" effect="scale" trigger={rings} label="Grow" />
+      <sn-icon name="sf:star" effect="scale" trigger={rings} label="Grow" />
     </button>
+  </hstack>
+  <txt font="headline">Icon sets</txt>
+  <hstack spacing={20} font="largeTitle">
+    <sn-icon name="favorite" label="Favorite" />
+    <sn-icon name="lucide:heart" size={34} color="pink" label="Lucide heart" />
+    <sn-icon
+      name="lucide:star"
+      size={34}
+      strokewidth={1}
+      color="orange"
+      label="Lucide star, thin"
+    />
+    <sn-icon
+      name="hugeicons:favourite"
+      size={34}
+      color="red"
+      label="Hugeicons heart"
+    />
+    <sn-icon
+      name="material-symbols:favorite"
+      size={34}
+      color="pink"
+      label="Material Symbols heart"
+    />
+    <sn-icon name="app:logo" size={34} color="indigo" label="App logo" />
+    <sn-icon
+      name="lucide:heart"
+      ios="sf:heart.fill"
+      size={34}
+      color="pink"
+      label="Heart, with an SF Symbol on iOS"
+    />
   </hstack>
   <hstack spacing={20}>
     <button testid="appear-toggle" onclick={() => (shown = !shown)}
@@ -2712,7 +2749,7 @@ An SF Symbol, rendered as an `Image(systemName:)`. _iOS-specific._
     >
     <sn-icon
       testid="appear-symbol"
-      name="sparkles"
+      name="sf:sparkles"
       font="largeTitle"
       color="#ff0000"
       effect="appear"
@@ -2721,7 +2758,7 @@ An SF Symbol, rendered as an `Image(systemName:)`. _iOS-specific._
     />
     <button onclick={() => rings++}>
       <sn-icon
-        name="square.stack.3d.up"
+        name="sf:square.stack.3d.up"
         font="largeTitle"
         effect="bounce"
         effectscope="byLayer"
@@ -2862,7 +2899,7 @@ An `AsyncImage`: loads an image from `src` and shows it in the element's frame.
         <failure>
           <sn-icon
             testid="image-failure"
-            name="photo.badge.exclamationmark"
+            name="sf:photo.badge.exclamationmark"
             label="No image"
           />
         </failure>
@@ -2981,7 +3018,7 @@ This element doesn't take modifiers.
   <failure>
     <vstack spacing={4}>
       <sn-icon
-        name="photo.badge.exclamationmark"
+        name="sf:photo.badge.exclamationmark"
         font="title"
         color="secondary"
       />
@@ -3088,7 +3125,7 @@ A `Button`: runs `onclick` when tapped.
         hovered={{ lighten: 0.125 }}
       >
         <txt color="black" pressed={{ color: "red" }}>Nested press</txt>
-        <sn-icon name="arrow.right" hovered={{ offset: { x: 2 } }} />
+        <sn-icon name="sf:arrow.right" hovered={{ offset: { x: 2 } }} />
       </hstack>
       <rectangle
         background="clear"
@@ -4131,7 +4168,7 @@ This element doesn't take modifiers.
   height={120}
 >
   <maskview>
-    <sn-icon name="heart.fill" size={110} />
+    <sn-icon name="sf:heart.fill" size={110} />
   </maskview>
 </rectangle>
 ```
@@ -4157,21 +4194,21 @@ A `GlassEffectContainer`: renders the Liquid Glass of its children together on i
   <ios:glass-effect spacing={24}>
     <hstack spacing={24}>
       <sn-icon
-        name="scribble.variable"
+        name="sf:scribble.variable"
         font="title"
         width={64}
         height={64}
         glasseffect
       />
       <sn-icon
-        name="eraser.fill"
+        name="sf:eraser.fill"
         font="title"
         width={64}
         height={64}
         glasseffect
       />
       <sn-icon
-        name="paintbrush.fill"
+        name="sf:paintbrush.fill"
         font="title"
         width={64}
         height={64}
@@ -5708,7 +5745,7 @@ Every element takes these attributes, except the few whose entries say they don'
     <button variant="bordered" onclick={() => count++}>+</button>
     <button onclick={() => (liked = !liked)}>
       <sn-icon
-        name={liked ? "heart.fill" : "heart"}
+        name={liked ? "sf:heart.fill" : "sf:heart"}
         label={liked ? "Unlike" : "Like"}
         color="pink"
         font="title2"
@@ -5789,7 +5826,7 @@ Every element takes these attributes, except the few whose entries say they don'
       radius={16}
       matchedtransitionsource="trip"
     >
-      <sn-icon name="airplane" font="title2" color="white"></sn-icon>
+      <sn-icon name="sf:airplane" font="title2" color="white"></sn-icon>
       <txt font="headline" color="white">Zoom into a sheet</txt>
     </hstack>
   </button>
@@ -5799,7 +5836,7 @@ Every element takes these attributes, except the few whose entries say they don'
       onpresentedchange={() => (zoomed = false)}
     >
       <vstack spacing={12} padding>
-        <sn-icon name="airplane" font="largeTitle" color="indigo"></sn-icon>
+        <sn-icon name="sf:airplane" font="largeTitle" color="indigo"></sn-icon>
         <txt font="title">Zoomed in</txt>
         <button variant="bordered" onclick={() => (zoomed = false)}
           >Close</button
@@ -6162,7 +6199,7 @@ Every element takes these attributes, except the few whose entries say they don'
       if (targeted) highlights += 1;
     }}
   >
-    <sn-icon name="basket" font="largeTitle" color="secondary" />
+    <sn-icon name="sf:basket" font="largeTitle" color="secondary" />
     <txt testid="basket-contents"
       >{basket.length === 0 ? "The basket is empty" : basket.join(", ")}</txt
     >
@@ -6473,7 +6510,10 @@ Every element takes these attributes, except the few whose entries say they don'
       ))}
   >
     {#each [1, 2, 3, 4, 5] as star (star)}
-      <sn-icon name={star <= rating ? "star.fill" : "star"} color="yellow" />
+      <sn-icon
+        name={star <= rating ? "sf:star.fill" : "sf:star"}
+        color="yellow"
+      />
     {/each}
   </hstack>
   <hstack
@@ -6488,11 +6528,11 @@ Every element takes these attributes, except the few whose entries say they don'
     ona11yactivate={() => (favorite = !favorite)}
     ontap={() => (favorite = !favorite)}
   >
-    <sn-icon name={favorite ? "heart.fill" : "heart"} color="pink" />
+    <sn-icon name={favorite ? "sf:heart.fill" : "sf:heart"} color="pink" />
     <txt>Favorite</txt>
   </hstack>
   <txt a11ysortpriority={1}>VoiceOver reads this line first.</txt>
-  <sn-icon name="sparkles" a11yhidden />
+  <sn-icon name="sf:sparkles" a11yhidden />
   <button variant="bordered" onclick={() => (isSummaryFocused = true)}>
     Read the summary
   </button>
@@ -6756,7 +6796,7 @@ Every element takes these attributes, except the few whose entries say they don'
       <hstack spacing={20}>
         <button onclick={() => (expanded = !expanded)}>
           <sn-icon
-            name="paintbrush.fill"
+            name="sf:paintbrush.fill"
             font="title"
             width={56}
             height={56}
@@ -6766,7 +6806,7 @@ Every element takes these attributes, except the few whose entries say they don'
         </button>
         {#if expanded}
           <sn-icon
-            name="eraser.fill"
+            name="sf:eraser.fill"
             font="title"
             width={56}
             height={56}
@@ -6774,7 +6814,7 @@ Every element takes these attributes, except the few whose entries say they don'
             glassid="eraser"
           />
           <sn-icon
-            name="scissors"
+            name="sf:scissors"
             font="title"
             width={56}
             height={56}
@@ -6782,7 +6822,7 @@ Every element takes these attributes, except the few whose entries say they don'
             glassunion="tools"
           />
           <sn-icon
-            name="ruler"
+            name="sf:ruler"
             font="title"
             width={56}
             height={56}
@@ -6842,7 +6882,7 @@ Every element takes these attributes, except the few whose entries say they don'
   </vstack>
   <hstack spacing={8}>
     <sn-icon
-      name="heart.fill"
+      name="sf:heart.fill"
       color="pink"
       font="title"
       label="Heart"
@@ -6959,7 +6999,7 @@ Every element takes these attributes, except the few whose entries say they don'
   <txt testid="text-style">Style: {style}</txt>
   <sn-toolbar visibilitypriority="high">
     <button onclick={() => count++}>
-      <sn-icon name="plus" label="Add one"></sn-icon>
+      <sn-icon name="sf:plus" label="Add one"></sn-icon>
     </button>
   </sn-toolbar>
   <sn-toolbar placement="secondaryAction" customizationid="catalog-formatting">
@@ -7087,7 +7127,7 @@ Every element takes these attributes, except the few whose entries say they don'
     onclick={() => {}}
   >
     <sn-icon
-      name="plus.diamond"
+      name="sf:plus.diamond"
       size={20}
       weight="semibold"
       label="yeni sözcük öner"
@@ -7098,7 +7138,7 @@ Every element takes these attributes, except the few whose entries say they don'
     onclick={() => {}}
   >
     <sn-icon
-      name="envelope"
+      name="sf:envelope"
       size={20}
       weight="semibold"
       label="iletişime geç"
@@ -7203,7 +7243,7 @@ Every element takes these attributes, except the few whose entries say they don'
       class="cursor-pointer rounded-full bg-brand-500 p-2 text-white elevation-md ripple-brand-500"
       onclick={() => {}}
     >
-      <sn-icon name="star.fill" size={16} label="favorite" />
+      <sn-icon name="sf:star.fill" size={16} label="favorite" />
     </button>
     <txt color={theme.colorBrand600}>Brand color from the theme</txt>
   </hstack>

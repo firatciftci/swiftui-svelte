@@ -35,7 +35,7 @@
         <failure>
           <sn-icon
             testid="image-failure"
-            name="photo.badge.exclamationmark"
+            name="sf:photo.badge.exclamationmark"
             label="No image"
           />
         </failure>

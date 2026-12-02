@@ -6,7 +6,7 @@
     </button>
     <preview>
       <vstack spacing={8} padding={24} width={260}>
-        <sn-icon name="photo" font="largeTitle" color="accent" />
+        <sn-icon name="sf:photo" font="largeTitle" color="accent" />
         <txt font="headline">Beach.jpg</txt>
       </vstack>
     </preview>

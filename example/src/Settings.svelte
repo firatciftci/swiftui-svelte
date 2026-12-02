@@ -100,11 +100,11 @@
 
       <sn-section header={m.sound_header()}>
         <hstack spacing={12}>
-          <sn-icon name="speaker.fill" color="secondary" />
+          <sn-icon name="sf:speaker.fill" color="secondary" />
           <slider bind:value={volume}>
             <txt>{m.volume()}</txt>
           </slider>
-          <sn-icon name="speaker.wave.3.fill" color="secondary" />
+          <sn-icon name="sf:speaker.wave.3.fill" color="secondary" />
         </hstack>
         <picker label={m.tone()} variant="navigation" bind:value={tone}>
           <choice value="chime" symbol="bell">{m.tone_chime()}</choice>
@@ -116,7 +116,7 @@
       <sn-section footer={m.device_footer()}>
         <header>
           <hstack spacing={6}>
-            <sn-icon name="iphone" />
+            <sn-icon name="sf:iphone" />
             <txt>{m.device_header()}</txt>
           </hstack>
         </header>

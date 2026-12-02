@@ -36,7 +36,7 @@
   </vstack>
   <hstack spacing={8}>
     <sn-icon
-      name="heart.fill"
+      name="sf:heart.fill"
       color="pink"
       font="title"
       label="Heart"

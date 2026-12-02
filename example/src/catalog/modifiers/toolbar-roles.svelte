@@ -8,7 +8,7 @@
   <txt testid="text-style">Style: {style}</txt>
   <sn-toolbar visibilitypriority="high">
     <button onclick={() => count++}>
-      <sn-icon name="plus" label="Add one"></sn-icon>
+      <sn-icon name="sf:plus" label="Add one"></sn-icon>
     </button>
   </sn-toolbar>
   <sn-toolbar placement="secondaryAction" customizationid="catalog-formatting">

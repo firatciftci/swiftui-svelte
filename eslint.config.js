@@ -142,6 +142,8 @@ export default antfu({
       "test/naming.test.ts",
       "test/native-types.test.ts",
       "test/parity.test.ts",
+      "test/icons.test.ts",
+      "test/icons/fixtures/Sample.svelte",
       "test/shadcn.test.ts",
       "test/ui-kits.test.ts",
       "test/styles.test.ts",

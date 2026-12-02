@@ -4,7 +4,7 @@
     onclick={() => {}}
   >
     <sn-icon
-      name="plus.diamond"
+      name="sf:plus.diamond"
       size={20}
       weight="semibold"
       label="yeni sözcük öner"
@@ -15,7 +15,7 @@
     onclick={() => {}}
   >
     <sn-icon
-      name="envelope"
+      name="sf:envelope"
       size={20}
       weight="semibold"
       label="iletişime geç"

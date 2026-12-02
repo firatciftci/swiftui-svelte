@@ -21,6 +21,7 @@
     "rootDirs": [".", "./.sveltenative/types"],
     "paths": {
       "@sveltenative/swiftui": ["./src/index.ts"],
+      "@sveltenative/swiftui/icons": ["./src/icons/index.ts"],
       "@sveltenative/swiftui/kit": ["./src/kit/index.ts"],
       "@sveltenative/swiftui/present": ["./src/present/index.ts"],
       "@sveltenative/swiftui/sonner": ["./src/sonner/index.ts"],

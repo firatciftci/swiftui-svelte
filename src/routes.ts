@@ -533,7 +533,8 @@ function typesFile(
   return `${lines.join("\n")}\n`;
 }
 
-const ambient = `declare module "virtual:sveltenative/routes" {
+const ambient = `/// <reference path="icons.d.ts" />
+declare module "virtual:sveltenative/routes" {
   import type { Definitions } from "@sveltenative/swiftui/kit";
   export const root: Definitions["root"];
   export const routes: Definitions["routes"];

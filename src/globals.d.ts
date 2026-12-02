@@ -20,6 +20,9 @@ declare var __nativeRecovered: (() => void) | undefined;
 declare var __sveltenativeRoutes:
   | { table?: import("./kit/types.ts").Definitions; update?: () => void }
   | undefined;
+declare var __sveltenativeIcons:
+  | Record<string, { name: string } | { vector: string }>
+  | undefined;
 declare function __nativeStats(): {
   nodes: number;
   maxFrameGapMs: number;

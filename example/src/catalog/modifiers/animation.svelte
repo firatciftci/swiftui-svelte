@@ -115,7 +115,7 @@
     <button variant="bordered" onclick={() => count++}>+</button>
     <button onclick={() => (liked = !liked)}>
       <sn-icon
-        name={liked ? "heart.fill" : "heart"}
+        name={liked ? "sf:heart.fill" : "sf:heart"}
         label={liked ? "Unlike" : "Like"}
         color="pink"
         font="title2"
@@ -196,7 +196,7 @@
       radius={16}
       matchedtransitionsource="trip"
     >
-      <sn-icon name="airplane" font="title2" color="white"></sn-icon>
+      <sn-icon name="sf:airplane" font="title2" color="white"></sn-icon>
       <txt font="headline" color="white">Zoom into a sheet</txt>
     </hstack>
   </button>
@@ -206,7 +206,7 @@
       onpresentedchange={() => (zoomed = false)}
     >
       <vstack spacing={12} padding>
-        <sn-icon name="airplane" font="largeTitle" color="indigo"></sn-icon>
+        <sn-icon name="sf:airplane" font="largeTitle" color="indigo"></sn-icon>
         <txt font="title">Zoomed in</txt>
         <button variant="bordered" onclick={() => (zoomed = false)}
           >Close</button

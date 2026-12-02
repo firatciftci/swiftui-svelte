@@ -3,7 +3,7 @@
 </script>
 
 <hstack spacing={8} padding background="secondarySystemBackground" radius={12}>
-  <sn-icon name={pinned ? "pin.fill" : "doc"} color="accent" />
+  <sn-icon name={pinned ? "sf:pin.fill" : "sf:doc"} color="accent" />
   <txt>Quarterly report</txt>
   <contextmenu>
     <button onclick={() => (pinned = !pinned)}>

@@ -5,14 +5,21 @@ struct Symbol: View {
 
     var body: some View {
         let attributes = node.attributes
-        let name = attributes["name"]?.string ?? "questionmark"
-        let image = Image(systemName: name, variableValue: attributes["value"]?.number)
-        image
-            .symbolVariant(Self.variants(attributes["variant"]?.string))
-            .ifLet(Self.rendering(attributes["rendering"]?.string)) { $0.symbolRenderingMode($1) }
-            .modifier(SymbolPalette(colors: Self.colors(attributes["colors"])))
-            .modifier(SymbolEffects(effect: attributes["effect"]?.string, trigger: attributes["trigger"], attributes: attributes))
-            .ifLet(attributes["label"]?.string) { $0.accessibilityLabel($1) }
+        if let icon = attributes["vector"]?.string.flatMap(VectorIcon.decode) {
+            VectorIconView(icon: icon, size: attributes["size"]?.number.map { CGFloat($0) }, strokeWidth: attributes["strokewidth"]?.number)
+                .ifLet(attributes["label"]?.string) { $0.accessibilityLabel($1) }
+                .gated(attributes["label"]?.string == nil) { $0.accessibilityHidden(true) }
+        } else {
+            let name = attributes["name"]?.string ?? "questionmark"
+            let image = Image(systemName: name, variableValue: attributes["value"]?.number)
+            image
+                .symbolVariant(Self.variants(attributes["variant"]?.string))
+                .ifLet(Self.rendering(attributes["rendering"]?.string)) { $0.symbolRenderingMode($1) }
+                .modifier(SymbolPalette(colors: Self.colors(attributes["colors"])))
+                .modifier(SymbolEffects(effect: attributes["effect"]?.string, trigger: attributes["trigger"], attributes: attributes))
+                .ifLet(attributes["label"]?.string) { $0.accessibilityLabel($1) }
+                .ifLet(attributes["size"]?.number.map { CGFloat($0) }) { $0.font(.system(size: $1)) }
+        }
     }
 
     static func variants(_ value: String?) -> SymbolVariants {

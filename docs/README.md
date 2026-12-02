@@ -6,6 +6,7 @@
 - [Coming from React Native and Expo](coming-from-react-native.md): components, hooks, Expo Router, and Expo modules with their Svelte Native equivalents, and layout without flexbox.
 - [Element reference](reference.md): every element and modifier, with the type of each attribute and an example.
 - [Elements](elements.md): how the elements behave, from rich text, colors, and shapes to bindable components, refs and focus, transitions, presentations, and accessibility.
+- [Icons](icons.md): the icon sets, how to name an icon, aliases, and how icons draw on each platform.
 - [Svelte features](svelte-features.md): which Svelte features work, how transitions and `animate:flip` become native animations, and what to use instead of the features that need the DOM.
 - [Svelte versions](svelte-versions.md): which Svelte releases Svelte Native supports, how upcoming ones are tested, and what happens when the custom renderer API changes.
 - [Routing](routing.md): file-based routes, load functions, errors, redirects, and deep links.

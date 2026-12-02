@@ -15,7 +15,7 @@
       <txt>{message}</txt>
       {#if flagged.includes(message)}
         <spacer />
-        <sn-icon name="flag.fill" color="orange" label="Flagged" />
+        <sn-icon name="sf:flag.fill" color="orange" label="Flagged" />
       {/if}
       <sn-swipe-actions fullswipe={false}>
         <button

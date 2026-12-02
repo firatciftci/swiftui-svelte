@@ -25,7 +25,7 @@
       <hstack spacing={20}>
         <button onclick={() => (expanded = !expanded)}>
           <sn-icon
-            name="paintbrush.fill"
+            name="sf:paintbrush.fill"
             font="title"
             width={56}
             height={56}
@@ -35,7 +35,7 @@
         </button>
         {#if expanded}
           <sn-icon
-            name="eraser.fill"
+            name="sf:eraser.fill"
             font="title"
             width={56}
             height={56}
@@ -43,7 +43,7 @@
             glassid="eraser"
           />
           <sn-icon
-            name="scissors"
+            name="sf:scissors"
             font="title"
             width={56}
             height={56}
@@ -51,7 +51,7 @@
             glassunion="tools"
           />
           <sn-icon
-            name="ruler"
+            name="sf:ruler"
             font="title"
             width={56}
             height={56}

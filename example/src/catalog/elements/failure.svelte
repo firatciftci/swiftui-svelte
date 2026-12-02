@@ -2,7 +2,7 @@
   <failure>
     <vstack spacing={4}>
       <sn-icon
-        name="photo.badge.exclamationmark"
+        name="sf:photo.badge.exclamationmark"
         font="title"
         color="secondary"
       />

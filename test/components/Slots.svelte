@@ -3,7 +3,7 @@
 </script>
 
 {#snippet heading(text: string)}
-  <hstack><sn-icon name="leaf" /><txt>{text}</txt></hstack>
+  <hstack><sn-icon name="sf:leaf" /><txt>{text}</txt></hstack>
 {/snippet}
 
 <sn-section>
@@ -17,6 +17,6 @@
 </picker>
 <txt>
   Badge
-  <overlay alignment="topTrailing"><sn-icon name="circle.fill" /></overlay>
+  <overlay alignment="topTrailing"><sn-icon name="sf:circle.fill" /></overlay>
   <background><zstack /></background>
 </txt>

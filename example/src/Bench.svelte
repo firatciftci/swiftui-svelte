@@ -155,7 +155,7 @@
               <txt font="headline">{entry.title}</txt>
               <txt color="secondary">{entry.body}</txt>
               <hstack spacing={6}>
-                <sn-icon name="book" />
+                <sn-icon name="sf:book" />
                 <txt font="caption">Source {entry.id}</txt>
               </hstack>
             </vstack>

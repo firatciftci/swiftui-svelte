@@ -20,7 +20,7 @@
       class="cursor-pointer rounded-full bg-brand-500 p-2 text-white elevation-md ripple-brand-500"
       onclick={() => {}}
     >
-      <sn-icon name="star.fill" size={16} label="favorite" />
+      <sn-icon name="sf:star.fill" size={16} label="favorite" />
     </button>
     <txt color={theme.colorBrand600}>Brand color from the theme</txt>
   </hstack>

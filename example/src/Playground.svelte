@@ -258,11 +258,15 @@
         <txt font="headline">Counter</txt>
         <hstack spacing={16}>
           <button onclick={() => withAnimation(() => count--, "bouncy")}>
-            <sn-icon name="minus.circle.fill" label="Decrease" font="title" />
+            <sn-icon
+              name="sf:minus.circle.fill"
+              label="Decrease"
+              font="title"
+            />
           </button>
           <txt size={34} design="rounded" weight="heavy">{count}</txt>
           <button onclick={() => withAnimation(() => count++, "bouncy")}>
-            <sn-icon name="plus.circle.fill" label="Increase" font="title" />
+            <sn-icon name="sf:plus.circle.fill" label="Increase" font="title" />
           </button>
         </hstack>
         <progress value={Math.min(Math.max(count, 0), 10)} max={10} />
@@ -307,7 +311,7 @@
         >
           <overlay alignment="bottomTrailing">
             <sn-icon
-              name="checkmark.seal.fill"
+              name="sf:checkmark.seal.fill"
               label="Verified"
               color="accent"
               background="white"
@@ -336,7 +340,7 @@
         </vstack>
         <spacer />
         <button variant="borderless" onclick={() => loadStars()}>
-          <sn-icon name="arrow.clockwise" label="Refresh" />
+          <sn-icon name="sf:arrow.clockwise" label="Refresh" />
         </button>
       </hstack>
 
@@ -465,7 +469,7 @@
             width={32}
             height={32}
           >
-            <maskview><sn-icon name="heart.fill" size={28} /></maskview>
+            <maskview><sn-icon name="sf:heart.fill" size={28} /></maskview>
           </rectangle>
         </hstack>
         <hstack spacing={12}>
@@ -555,27 +559,27 @@
             decorative
           />
           <sn-icon
-            name="wifi"
+            name="sf:wifi"
             value={0.5}
             font="title"
             label="Wi-Fi at half strength"
           />
           <sn-icon
-            name="heart"
+            name="sf:heart"
             variant="circle fill"
             rendering="palette"
             colors={["white", "pink"]}
             font="title"
           />
           <sn-icon
-            name="bell"
+            name="sf:bell"
             effect="bounce"
             trigger={bells}
             font="title"
             label="Bell"
           />
           <sn-icon
-            name="waveform"
+            name="sf:waveform"
             effect="variableColor"
             font="title"
             color="accent"
@@ -600,7 +604,7 @@
           >
             <failure>
               <sn-icon
-                name="photo.badge.exclamationmark"
+                name="sf:photo.badge.exclamationmark"
                 color="red"
                 font="title"
                 label="Image failed to load"
@@ -627,7 +631,7 @@
             controlsize="large"
             testid="favorite-shape"
           >
-            <sn-icon name="heart.fill" label="Heart" />
+            <sn-icon name="sf:heart.fill" label="Heart" />
           </button>
         </hstack>
         <hstack spacing={12}>
@@ -750,7 +754,7 @@
             testid="actions-menu"
           >
             <button onclick={() => (lastAction = "Copy")}>
-              <sn-icon name="doc.on.doc" /><txt>Copy</txt>
+              <sn-icon name="sf:doc.on.doc" /><txt>Copy</txt>
             </button>
             <button onclick={() => (lastAction = "Duplicate")}>Duplicate</button
             >
@@ -845,7 +849,7 @@
 
         <fullscreencover bind:presented={showsCover}>
           <vstack spacing={16} padding>
-            <sn-icon name="rectangle.inset.filled" font="largeTitle" />
+            <sn-icon name="sf:rectangle.inset.filled" font="largeTitle" />
             <txt font="title2" weight="semibold">A full-screen cover</txt>
             <txt color="secondary" alignment="center">
               It covers the whole screen and doesn't close with a swipe.
@@ -931,7 +935,7 @@
               testid="star-{star}"
             >
               <sn-icon
-                name={star <= rating ? "star.fill" : "star"}
+                name={star <= rating ? "sf:star.fill" : "sf:star"}
                 color="yellow"
               />
             </button>
@@ -975,14 +979,14 @@
         <ios:glass-effect spacing={24}>
           <hstack spacing={24} padding={8}>
             <sn-icon
-              name="scribble.variable"
+              name="sf:scribble.variable"
               font="title"
               width={64}
               height={64}
               glasseffect
             />
             <sn-icon
-              name="eraser.fill"
+              name="sf:eraser.fill"
               testid="glass-eraser"
               font="title"
               width={64}
@@ -990,7 +994,7 @@
               glasseffect={{ tint: "blue", interactive: true }}
             />
             <sn-icon
-              name="paintbrush.fill"
+              name="sf:paintbrush.fill"
               font="title"
               width={64}
               height={64}
@@ -1139,7 +1143,7 @@
     </sn-inspector>
     <sheet detents={["medium", "large"]} bind:presented={showSheet}>
       <vstack spacing={16} padding>
-        <sn-icon name="sparkles" font="largeTitle" color="accent" />
+        <sn-icon name="sf:sparkles" font="largeTitle" color="accent" />
         <txt font="title2" weight="semibold">Hello from a sheet</txt>
         <txt color="secondary">
           The counter is at <txt weight="bold" color="primary">{count}</txt>.
@@ -1154,7 +1158,7 @@
         </button>
         {#if celebrating}
           <sn-icon
-            name="party.popper.fill"
+            name="sf:party.popper.fill"
             label="Party popper"
             font="largeTitle"
             color="orange"
@@ -1204,7 +1208,7 @@
       </sn-toolbar>
       <sn-toolbar placement="bottom">
         <button onclick={() => (page = Math.max(page - 1, 1))}>
-          <sn-icon name="chevron.backward" label="Previous page" />
+          <sn-icon name="sf:chevron.backward" label="Previous page" />
         </button>
       </sn-toolbar>
       <sn-toolbar-spacer placement="bottom" />
@@ -1214,7 +1218,7 @@
       <sn-toolbar-spacer placement="bottom" />
       <sn-toolbar placement="bottom">
         <button onclick={() => (page = Math.min(page + 1, 3))}>
-          <sn-icon name="chevron.forward" label="Next page" />
+          <sn-icon name="sf:chevron.forward" label="Next page" />
         </button>
       </sn-toolbar>
     </sn-screen>

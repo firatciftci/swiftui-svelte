@@ -5,19 +5,51 @@
 
 <vstack alignment="leading" spacing={20}>
   <hstack spacing={20} font="largeTitle">
-    <sn-icon name="heart" variant="circle fill" color="pink" />
-    <sn-icon name="wifi" value={0.5} label="Wi-Fi at half strength" />
+    <sn-icon name="sf:heart" variant="circle fill" color="pink" />
+    <sn-icon name="sf:wifi" value={0.5} label="Wi-Fi at half strength" />
     <sn-icon
-      name="cloud.sun.rain"
+      name="sf:cloud.sun.rain"
       rendering="palette"
       colors={["gray", "yellow", "blue"]}
     />
     <button onclick={() => rings++}>
-      <sn-icon name="bell" effect="bounce" trigger={rings} label="Ring" />
+      <sn-icon name="sf:bell" effect="bounce" trigger={rings} label="Ring" />
     </button>
     <button onclick={() => rings++}>
-      <sn-icon name="star" effect="scale" trigger={rings} label="Grow" />
+      <sn-icon name="sf:star" effect="scale" trigger={rings} label="Grow" />
     </button>
+  </hstack>
+  <txt font="headline">Icon sets</txt>
+  <hstack spacing={20} font="largeTitle">
+    <sn-icon name="favorite" label="Favorite" />
+    <sn-icon name="lucide:heart" size={34} color="pink" label="Lucide heart" />
+    <sn-icon
+      name="lucide:star"
+      size={34}
+      strokewidth={1}
+      color="orange"
+      label="Lucide star, thin"
+    />
+    <sn-icon
+      name="hugeicons:favourite"
+      size={34}
+      color="red"
+      label="Hugeicons heart"
+    />
+    <sn-icon
+      name="material-symbols:favorite"
+      size={34}
+      color="pink"
+      label="Material Symbols heart"
+    />
+    <sn-icon name="app:logo" size={34} color="indigo" label="App logo" />
+    <sn-icon
+      name="lucide:heart"
+      ios="sf:heart.fill"
+      size={34}
+      color="pink"
+      label="Heart, with an SF Symbol on iOS"
+    />
   </hstack>
   <hstack spacing={20}>
     <button testid="appear-toggle" onclick={() => (shown = !shown)}
@@ -25,7 +57,7 @@
     >
     <sn-icon
       testid="appear-symbol"
-      name="sparkles"
+      name="sf:sparkles"
       font="largeTitle"
       color="#ff0000"
       effect="appear"
@@ -34,7 +66,7 @@
     />
     <button onclick={() => rings++}>
       <sn-icon
-        name="square.stack.3d.up"
+        name="sf:square.stack.3d.up"
         font="largeTitle"
         effect="bounce"
         effectscope="byLayer"

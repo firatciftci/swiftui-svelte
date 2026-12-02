@@ -16,7 +16,7 @@
   </sn-tab>
   <ios:tab-accessory onplacementchange={(value) => (placement = value)}>
     <hstack spacing={8}>
-      <sn-icon name="play.fill" />
+      <sn-icon name="sf:play.fill" />
       <txt>Track 1</txt>
       {#if placement === "expanded"}
         <txt color="secondary">The Catalog Band</txt>

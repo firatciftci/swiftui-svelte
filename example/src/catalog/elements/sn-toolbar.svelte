@@ -6,7 +6,7 @@
   <txt font="largeTitle" weight="bold">{count}</txt>
   <sn-toolbar>
     <button onclick={() => count++}>
-      <sn-icon name="plus" label="Add one" />
+      <sn-icon name="sf:plus" label="Add one" />
     </button>
   </sn-toolbar>
   <sn-toolbar placement="bottom">
