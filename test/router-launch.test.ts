@@ -23,7 +23,7 @@ async function tick(): Promise<void> {
 }
 
 function titles(): Array<unknown> {
-  return findAll("screen").map((screen) => screen.attributes.get("title"));
+  return findAll("sn-screen").map((screen) => screen.attributes.get("title"));
 }
 
 it("opens a cold-start link on top of the root instead of the restored screens", async () => {

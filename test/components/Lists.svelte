@@ -7,8 +7,8 @@
   let moves = $state(0);
 </script>
 
-<list testid="rows" bind:selection={picked} bind:editing>
-  <sectionview
+<sn-list testid="rows" bind:selection={picked} bind:editing>
+  <sn-section
     testid="section"
     indexlabel="R"
     ondelete={(indices) => {
@@ -24,26 +24,26 @@
     {#each rows as row (row)}
       <txt tag={row} rowseparator="hidden">{row}</txt>
     {/each}
-  </sectionview>
+  </sn-section>
   <txt testid="picked"
     >{picked ?? "none"} {editing ? "editing" : "done"} {moves}</txt
   >
-</list>
-<list
+</sn-list>
+<sn-list
   testid="locked"
   selection="A"
   onselectionchange={() => {}}
   editing={false}
   oneditingchange={() => {}}
 />
-<list testid="plain" />
-<list>
-  <sectionview testid="collapsible" onexpandedchange={() => {}} />
-</list>
-<tableview testid="sortable" onsortchange={() => {}}>
-  <tablecolumn title="Name" />
-</tableview>
-<tipview
+<sn-list testid="plain" />
+<sn-list>
+  <sn-section testid="collapsible" onexpandedchange={() => {}} />
+</sn-list>
+<sn-table testid="sortable" onsortchange={() => {}}>
+  <sn-table-column title="Name" />
+</sn-table>
+<ios:tip
   testid="tip"
   tip={{ id: "lists", title: "Lists" }}
   ontipaction={() => {}}

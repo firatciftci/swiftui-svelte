@@ -52,10 +52,10 @@ This stack has no padding. The order of classes in the string doesn't matter, as
 - `dark:` applies when the app's color scheme is dark. The app follows the device's Dark Mode setting unless you choose a mode with `ModeWatcher`, in which case the choice wins.
 - `sm:`, `md:`, `lg:`, and the other width variants apply when the window is at least that wide. Widths are in points, and they use Tailwind's default breakpoints. The window width changes when the user opens or closes an iPhone Duo, or resizes the app's window on iPad or Mac.
 - `@sm:`, `@md:`, `@max-xs:`, and the other container variants apply based on the width of a container. See [Container queries](#container-queries).
-- `hover:` applies while the pointer is over the element, and `active:` applies while the element is pressed. They map to the `hovered` and `pressed` states. `hover:` works on any element. `active:` works on a `btn`, on an element with an `ontap`, `onlongpress`, or `ondrag` handler, and on anything inside one of those.
+- `hover:` applies while the pointer is over the element, and `active:` applies while the element is pressed. They map to the `hovered` and `pressed` states. `hover:` works on any element. `active:` works on a `button`, on an element with an `ontap`, `onlongpress`, or `ondrag` handler, and on anything inside one of those.
 - `disabled:` applies while the element is disabled.
 - `motion-safe:` and `motion-reduce:` follow the Reduce Motion setting.
-- `group-hover:` and `group-active:` follow the hovered and pressed states of the nearest `btn` or element with an `ontap`, `onlongpress`, or `ondrag` handler around them.
+- `group-hover:` and `group-active:` follow the hovered and pressed states of the nearest `button` or element with an `ontap`, `onlongpress`, or `ondrag` handler around them.
 - `focus:` and `focus-visible:` have no effect. SwiftUI draws the focus ring for you, so these classes are accepted without a warning and do nothing.
 - Variants that depend on the document have no effect, and the build warns about each class that uses one. These include sibling and parent states such as `peer-checked:` and `has-[…]:`, `aria-*:` and `data-*:`, structural states such as `first:`, `last:`, `odd:`, and `not-last:`, form states such as `open:`, `invalid:`, and `required:`, pseudo-elements such as `placeholder:`, and selectors that style other elements, such as `*:` and `[&_svg]:`. A class only styles the element it's on, so a class like `[&_svg]:size-4` never resizes the element itself.
 
@@ -357,7 +357,7 @@ shadcn's base layer colors every border with `* { border-color: var(--border) }`
 Add daisyUI with `@plugin "daisyui";`, or Skeleton with `@import "@skeletonlabs/skeleton";` and a theme such as `@import "@skeletonlabs/skeleton/themes/cerberus";`, after `@import "tailwindcss";`. Their button, card, and input classes keep their sizes, padding, radius, text styles, colors, and borders in both color schemes:
 
 ```svelte
-<btn class="btn btn-primary">Save</btn>
+<button class="btn btn-primary">Save</button>
 <vstack class="card bg-base-100 shadow-sm">
   <vstack class="card-body">
     <txt class="card-title">Card title</txt>
@@ -366,11 +366,11 @@ Add daisyUI with `@plugin "daisyui";`, or Skeleton with `@import "@skeletonlabs/
 <textfield class="input" placeholder="Name" />
 ```
 
-daisyUI's modifier classes, such as `btn-primary`, `btn-sm`, and `btn-outline`, set CSS variables that `btn` reads. The build applies the variables of every class on an element, so `btn btn-outline btn-secondary` draws an outlined button in the secondary color. When you add more than one modifier with conditions, as in `cn()`, write each combination as one string.
+daisyUI's modifier classes, such as `btn-primary`, `btn-sm`, and `btn-outline`, set CSS variables that `button` reads. The build applies the variables of every class on an element, so `btn btn-outline btn-secondary` draws an outlined button in the secondary color. When you add more than one modifier with conditions, as in `cn()`, write each combination as one string.
 
 Skeleton's themes set their variables on `[data-theme="cerberus"]`. When the stylesheet has one such theme, the build applies it like `:root`. `light-dark()` colors take their first value in light mode and their second in Dark Mode.
 
-The build warns about the parts that have no native equivalent: `:disabled` and `[disabled]` styles, `::before` and `::after`, the styles that daisyUI's `card-body` and Skeleton's `btn` give their children, and `text-shadow`.
+The build warns about the parts that have no native equivalent: `:disabled` and `[disabled]` styles, `::before` and `::after`, the styles that daisyUI's `card-body` and Skeleton's `button` give their children, and `text-shadow`.
 
 ## Performance
 

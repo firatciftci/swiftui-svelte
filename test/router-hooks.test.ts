@@ -52,7 +52,7 @@ async function tick(): Promise<void> {
 }
 
 function titles(): Array<unknown> {
-  return findAll("screen").map((screen) => screen.attributes.get("title"));
+  return findAll("sn-screen").map((screen) => screen.attributes.get("title"));
 }
 
 it("waits for init before it loads the first screen", async () => {

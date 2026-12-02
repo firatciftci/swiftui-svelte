@@ -152,9 +152,9 @@
           background={env.liquidGlass ? undefined : "regularMaterial"}
         >
           {#if toast.type === "loading"}
-            <progressview></progressview>
+            <progress></progress>
           {:else if icon != null}
-            <sfsymbol name={icon} font="title3"></sfsymbol>
+            <sn-icon name={icon} font="title3"></sn-icon>
           {/if}
           <vstack alignment="leading" spacing={2}>
             {#if toast.title != null}
@@ -166,20 +166,19 @@
           </vstack>
           <spacer minlength={0}></spacer>
           {#if action != null}
-            <btn variant="borderless" onclick={() => runAction(action)}>
+            <button variant="borderless" onclick={() => runAction(action)}>
               {action.label}
-            </btn>
+            </button>
           {/if}
           {#if cancel != null}
-            <btn variant="borderless" onclick={() => runAction(cancel)}>
+            <button variant="borderless" onclick={() => runAction(cancel)}>
               {cancel.label}
-            </btn>
+            </button>
           {/if}
           {#if hasClose}
-            <btn variant="plain" onclick={close}>
-              <sfsymbol name="xmark" font="footnote" weight="semibold"
-              ></sfsymbol>
-            </btn>
+            <button variant="plain" onclick={close}>
+              <sn-icon name="xmark" font="footnote" weight="semibold"></sn-icon>
+            </button>
           {/if}
         </hstack>
       </hstack>

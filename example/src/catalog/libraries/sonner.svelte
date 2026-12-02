@@ -8,11 +8,13 @@
 
 <zstack>
   <vstack spacing={12} padding>
-    <btn variant="bordered" onclick={() => toast("Link copied")}> Message </btn>
-    <btn variant="prominent" onclick={() => toast.success("Saved")}>
+    <button variant="bordered" onclick={() => toast("Link copied")}>
+      Message
+    </button>
+    <button variant="prominent" onclick={() => toast.success("Saved")}>
       Success
-    </btn>
-    <btn
+    </button>
+    <button
       variant="bordered"
       onclick={() =>
         toast.error("Could not save", {
@@ -20,8 +22,8 @@
         })}
     >
       Error
-    </btn>
-    <btn
+    </button>
+    <button
       variant="bordered"
       onclick={() =>
         toast("Word deleted", {
@@ -29,8 +31,8 @@
         })}
     >
       Action
-    </btn>
-    <btn
+    </button>
+    <button
       variant="bordered"
       onclick={() =>
         toast.promise(delay(1_500), {
@@ -40,8 +42,8 @@
         })}
     >
       Promise
-    </btn>
-    <btn
+    </button>
+    <button
       variant="bordered"
       onclick={() =>
         toast.promise(
@@ -50,8 +52,8 @@
         )}
     >
       Promise error
-    </btn>
-    <btn
+    </button>
+    <button
       variant="bordered"
       onclick={() =>
         toast.custom(CustomToast, {
@@ -59,10 +61,10 @@
         })}
     >
       Custom
-    </btn>
-    <btn variant="borderless" role="cancel" onclick={() => toast.dismiss()}>
+    </button>
+    <button variant="borderless" role="cancel" onclick={() => toast.dismiss()}>
       Dismiss all
-    </btn>
+    </button>
   </vstack>
   <Toaster richColors closeButton />
 </zstack>

@@ -19,11 +19,11 @@ async function tick(): Promise<void> {
 }
 
 function titles(): Array<unknown> {
-  return findAll("screen").map((screen) => screen.attributes.get("title"));
+  return findAll("sn-screen").map((screen) => screen.attributes.get("title"));
 }
 
 function link(label: string): MirrorNode {
-  const found = findAll("btn").find((node) =>
+  const found = findAll("button").find((node) =>
     node.children.some((child) => child.text === label),
   );
   if (found == null) throw new Error(`no link ${label}`);

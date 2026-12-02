@@ -38,7 +38,7 @@ describe("development checks", () => {
 
   it("leaves known attributes, native components, and distant names alone", () => {
     checkAttribute("txt", "weight");
-    checkAttribute("btn", "onclick");
+    checkAttribute("button", "onclick");
     checkAttribute("textfield", "debounce");
     checkAttribute("textfield", "axis");
     checkAttribute("mapview", "latitude");
@@ -193,7 +193,7 @@ describe("development checks", () => {
 
   it("knows every element and modifier in elements.ts", () => {
     expect(modifiers.has("padding")).toBe(true);
-    expect(elements.btn).toContain("onclick");
+    expect(elements.button).toContain("onclick");
     expect(Object.keys(elements).length).toBeGreaterThan(70);
   });
 });

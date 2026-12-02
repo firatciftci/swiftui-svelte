@@ -62,13 +62,13 @@ function target(node: NativeNode): { node: NativeNode; type: string } {
     current = current.parent
   ) {
     if (current.kind !== "element") continue;
-    if (current.name === "btn") return { node: current, type: "click" };
+    if (current.name === "button") return { node: current, type: "click" };
     const listens = current.attributes.get("listens");
     if (Array.isArray(listens) && listens.includes("tap"))
       return { node: current, type: "tap" };
   }
   throw new Error(
-    `tap() needs a btn or an element with ontap, but <${node.name}> isn't inside one.`,
+    `tap() needs a button or an element with ontap, but <${node.name}> isn't inside one.`,
   );
 }
 

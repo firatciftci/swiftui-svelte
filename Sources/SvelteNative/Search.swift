@@ -42,7 +42,7 @@ struct SearchToken: Identifiable, Hashable {
     static func problems(in attributes: [String: JSONValue]) -> Array<String> {
         ["tokens", "suggestedtokens"].flatMap { name in
             duplicates(attributes[name]).map { id in
-                "<searchable> \(name) has more than one token with the id \"\(id)\", so it shows only the first one. Give each token its own id."
+                "<sn-search> \(name) has more than one token with the id \"\(id)\", so it shows only the first one. Give each token its own id."
             }
         }
     }

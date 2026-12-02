@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Keys {
-    static let inputs: Set<String> = ["textfield", "securefield", "texteditor", "searchable"]
+    static let inputs: Set<String> = ["textfield", "securefield", "textarea", "sn-search"]
 
     private static let named: Array<(name: String, key: KeyEquivalent)> = [
         ("return", .return), ("escape", .escape), ("delete", .delete), ("deleteforward", .deleteForward), ("tab", .tab),

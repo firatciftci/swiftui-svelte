@@ -21,7 +21,7 @@ extension SvelteHostUITests {
 
     func testScrollsAListToABoundRow() {
         app.terminate()
-        app.launchArguments = ["-catalog", "list"]
+        app.launchArguments = ["-catalog", "sn-list"]
         app.launch()
         let result = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Top: ")).firstMatch
         waitFor(app.staticTexts["Write"])

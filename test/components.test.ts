@@ -73,7 +73,7 @@ describe("bind: on elements", () => {
     await update(() =>
       edit(byTestId("split"), "compactcolumnchange", "compactcolumn", "detail"),
     );
-    const search = find("searchable");
+    const search = find("sn-search");
     await update(() => edit(search, "input", "value", "app"));
     await update(() => edit(search, "presentedchange", "presented", true));
     await update(() => edit(search, "tokenschange", "tokens", []));
@@ -132,7 +132,7 @@ describe("bind: on elements", () => {
     expect(byTestId("color")?.attributes.get("value")).toBe("#FF0000");
     expect(byTestId("split")?.attributes.get("visibility")).toBe("all");
     expect(byTestId("split")?.attributes.get("compactcolumn")).toBe("sidebar");
-    const search = find("searchable");
+    const search = find("sn-search");
     expect(search?.attributes.get("tokens")).toEqual([
       { id: 1, label: "Fruit" },
     ]);
@@ -205,7 +205,7 @@ describe("bind: on elements", () => {
   });
 
   it("turns a scene accessory on and off and reports when it can show", async () => {
-    const accessory = find("sceneaccessory");
+    const accessory = find("ios:scene-accessory");
     expect(accessory?.attributes.get("variant")).toBe("external");
     expect(accessory?.attributes.get("enabled")).toBe(true);
     await update(() => dispatch(accessory, "availabilitychange", true));
@@ -221,7 +221,7 @@ describe("bind: on elements", () => {
       "alert",
       "fullscreencover",
       "popover",
-      "inspector",
+      "sn-inspector",
       "confirmationdialog",
     ];
     for (const name of names) expect(find(name)).toBeUndefined();
@@ -232,7 +232,7 @@ describe("bind: on elements", () => {
       { fraction: 0.3 },
       { points: 200 },
     ]);
-    expect(find("inspector")?.attributes.get("columnwidth")).toEqual({
+    expect(find("sn-inspector")?.attributes.get("columnwidth")).toEqual({
       ideal: 300,
     });
     for (const name of names)

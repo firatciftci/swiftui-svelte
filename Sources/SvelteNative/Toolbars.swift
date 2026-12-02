@@ -2,7 +2,7 @@ import SwiftUI
 
 extension Node {
     var hasToolbarItems: Bool {
-        children.contains { $0.name == "toolbar" || $0.name == "toolbarspacer" }
+        children.contains { $0.name == "sn-toolbar" || $0.name == "sn-toolbar-spacer" }
     }
 }
 
@@ -10,12 +10,12 @@ struct Toolbars: ViewModifier {
     let node: Node
 
     func body(content: Content) -> some View {
-        let items = node.children.filter { $0.name == "toolbar" || $0.name == "toolbarspacer" }
+        let items = node.children.filter { $0.name == "sn-toolbar" || $0.name == "sn-toolbar-spacer" }
         let id = items.lazy.compactMap { $0.attributes["customizationid"]?.string }.first
         content
             .toolbar {
                 ForEach(items.filter { id == nil || $0.attributes["customizationid"]?.string != id }) { item in
-                    if item.name == "toolbarspacer" {
+                    if item.name == "sn-toolbar-spacer" {
                         ToolbarGap(node: item)
                     } else {
                         PrioritizedGroup(node: item)
@@ -38,7 +38,7 @@ private struct ToolbarChild: View {
     let node: Node
 
     var body: some View {
-        if node.name == "btn" {
+        if node.name == "button" {
             ActionButton(node: node)
         } else {
             NodeView(node: node)

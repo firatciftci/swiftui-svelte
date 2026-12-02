@@ -21,7 +21,7 @@ extension SvelteHostUITests {
 
     private func openShareSheet(_ identifier: String) {
         app.terminate()
-        app.launchArguments = ["-catalog", "sharelink"]
+        app.launchArguments = ["-catalog", "sn-share"]
         app.launch()
         let share = app.buttons[identifier]
         waitFor(share)

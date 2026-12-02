@@ -18,13 +18,13 @@ The app draws SwiftUI views, so there's no `<div>`, `<button>`, or `<input>`. Us
 | ----------------------------------- | --------------------------------------------------------- |
 | `<div>` for layout                  | `<vstack>`, `<hstack>`, or `<zstack>`                     |
 | `<p>`, `<h1>`, `<span>`, `<strong>` | The same tags, which draw text, or `<txt>`                |
-| `<button onclick>`                  | `<btn onclick>`                                           |
+| `<button onclick>`                  | `<button onclick>`                                        |
 | `<a href="/todos/2">`               | `<Link href="/todos/2">` from `@sveltenative/swiftui/kit` |
 | `<input>`                           | `<textfield>`, `<securefield>`, `<toggle>`, or `<slider>` |
-| `<textarea>`                        | `<texteditor>`                                            |
+| `<textarea>`                        | `<textarea>`                                              |
 | `<select>` and `<option>`           | `<picker>` and `<choice>`                                 |
 | `<form>`                            | `<formview>`, a settings-style form                       |
-| A long `<ul>`                       | `<list>`                                                  |
+| A long `<ul>`                       | `<sn-list>`                                               |
 | `<img src>`                         | `<img src>`, which loads the image like an `asyncimage`   |
 | `{@html}`                           | `<txt markdown>`                                          |
 

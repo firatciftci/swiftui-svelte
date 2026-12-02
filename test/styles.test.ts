@@ -298,7 +298,7 @@ describe("compileStylesheet", () => {
       `txt.title.svelte-x { font-weight: bold }
        .list.svelte-x > .row:where(.svelte-x):active { opacity: 0.5 }
        .card.svelte-x txt:where(.svelte-x) { color: red }
-       btn.svelte-x:disabled { opacity: 0.4 } btn.svelte-x:enabled { opacity: 1 }
+       button.svelte-x:disabled { opacity: 0.4 } button.svelte-x:enabled { opacity: 1 }
        .a.svelte-x { color: red !important }
        @media (prefers-reduced-motion: reduce) { .a.svelte-x { opacity: 1 } }
        @media (orientation: landscape) and (min-width: 600px) { .a.svelte-x { opacity: 0.9 } }

@@ -22,7 +22,7 @@
 </script>
 
 <formview>
-  <sectionview>
+  <sn-section>
     <textfield
       placeholder="Name"
       bind:value={$form.name}
@@ -39,14 +39,14 @@
     {#if $errors.email}
       <txt color="red" font="footnote">{$errors.email[0]}</txt>
     {/if}
-  </sectionview>
-  <sectionview>
-    <btn onclick={createAccount}>Create account</btn>
+  </sn-section>
+  <sn-section>
+    <button onclick={createAccount}>Create account</button>
     {#if created !== ""}
       <txt>Account created for {created}.</txt>
     {/if}
-  </sectionview>
-  <sectionview>
+  </sn-section>
+  <sn-section>
     <SuperDebug data={$form} />
-  </sectionview>
+  </sn-section>
 </formview>

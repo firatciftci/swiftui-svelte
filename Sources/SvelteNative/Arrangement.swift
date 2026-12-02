@@ -1,8 +1,8 @@
 import SwiftUI
 
 enum Arrangement {
-    static let unsupportedAncestors: Set<String> = ["list", "scrollview", "formview"]
-    static let unsupportedDescendants: Set<String> = ["navstack", "navsplitview", "tabview"]
+    static let unsupportedAncestors: Set<String> = ["sn-list", "scrollview", "formview"]
+    static let unsupportedDescendants: Set<String> = ["sn-stack", "sn-split", "sn-tabs"]
 
     static func isOverlay(_ value: JSONValue?) -> Bool {
         value?.string == "overlay"
@@ -56,7 +56,7 @@ enum Arrangement {
         while let id = parentID, let parent = store.node(id) {
             if unsupportedAncestors.contains(parent.name) {
                 problems.append(
-                    "An <arrangementview> is inside a <\(parent.name)>, which SwiftUI doesn't support, so it can't size its two parts. Put it outside the <\(parent.name)>, and put the <\(parent.name)> inside a <primary> or <secondary> instead."
+                    "An <ios:arrangement> is inside a <\(parent.name)>, which SwiftUI doesn't support, so it can't size its two parts. Put it outside the <\(parent.name)>, and put the <\(parent.name)> inside a <primary> or <secondary> instead."
                 )
                 break
             }
@@ -66,7 +66,7 @@ enum Arrangement {
         while let child = pending.popLast() {
             if unsupportedDescendants.contains(child.name) {
                 problems.append(
-                    "An <arrangementview> contains a <\(child.name)>, which SwiftUI doesn't support. Put the <arrangementview> inside the <\(child.name)>'s screen instead."
+                    "An <ios:arrangement> contains a <\(child.name)>, which SwiftUI doesn't support. Put the <ios:arrangement> inside the <\(child.name)>'s screen instead."
                 )
                 break
             }

@@ -1,6 +1,6 @@
 # Forms
 
-A form in Svelte Native is a `formview`, the grouped look of the Settings app, with its rows grouped into `sectionview` elements. The controls are SwiftUI's own, so they handle Dynamic Type, VoiceOver, AutoFill, and the keyboard for you.
+A form in Svelte Native is a `formview`, the grouped look of the Settings app, with its rows grouped into `sn-section` elements. The controls are SwiftUI's own, so they handle Dynamic Type, VoiceOver, AutoFill, and the keyboard for you.
 
 ## A sign-up form
 
@@ -18,10 +18,10 @@ A form in Svelte Native is a `formview`, the grouped look of the Settings app, w
   const valid = $derived(name.trim() !== "" && email.includes("@"));
 </script>
 
-<navstack>
-  <screen title="Sign up">
+<sn-stack>
+  <sn-screen title="Sign up">
     <formview>
-      <sectionview header="About you">
+      <sn-section header="About you">
         <textfield
           placeholder="Name"
           contenttype="name"
@@ -39,30 +39,30 @@ A form in Svelte Native is a `formview`, the grouped look of the Settings app, w
           submitlabel="done"
           bind:value={email}
         ></textfield>
-      </sectionview>
-      <sectionview header="Plan" footer="You can change your plan at any time.">
+      </sn-section>
+      <sn-section header="Plan" footer="You can change your plan at any time.">
         <picker label="Plan" bind:value={plan}>
           <choice value="free">Free</choice>
           <choice value="pro">Pro</choice>
         </picker>
         <toggle bind:checked={newsletter}>Send me the newsletter</toggle>
-      </sectionview>
-      <sectionview>
-        <btn disabled={!valid} onclick={() => (submitted = true)}
-          >Create account</btn
+      </sn-section>
+      <sn-section>
+        <button disabled={!valid} onclick={() => (submitted = true)}
+          >Create account</button
         >
-      </sectionview>
+      </sn-section>
     </formview>
     {#if submitted}
       <alert
         title="Welcome, {name}!"
         onpresentedchange={() => (submitted = false)}
       >
-        <btn role="cancel">OK</btn>
+        <button role="cancel">OK</button>
       </alert>
     {/if}
-  </screen>
-</navstack>
+  </sn-screen>
+</sn-stack>
 ```
 
 ## Binding values
@@ -78,7 +78,7 @@ Elements are controlled. A control shows the value from your state, and when the
 - `submitlabel` sets the label on the Return key, such as `next`, `done`, `go`, or `send`, and `onsubmit` runs when the user presses it.
 - `autocapitalize` and `autocorrect` turn off capitalization and autocorrection, which you'll want for email addresses and user names.
 - `debounce` waits until the user stops typing before `oninput` runs, which helps when each change starts a search.
-- `axis="vertical"` lets a field grow as the user types more lines, and `texteditor` edits longer text.
+- `axis="vertical"` lets a field grow as the user types more lines, and `textarea` edits longer text.
 - A `securefield` hides what the user types.
 
 ## Numbers and dates
@@ -93,7 +93,7 @@ A `stepper` and a `slider` edit numbers with buttons and a track, and a `datepic
 
 `ref()` gives you an element's methods, so `field.focus()` moves the cursor to a field and `field.blur()` hides the keyboard. Calling `focus()` in the previous field's `onsubmit`, as in the form above, lets the user move from field to field with the Return key. To track focus in your state instead, use `bind:focused`: it becomes true when the field gains focus and false when it loses it, and setting it moves focus to the field or away from it.
 
-To add a Done button above the keyboard, set `donelabel` on the field, such as `donelabel="Done"`. The button shows only while that field has focus, and tapping it hides the keyboard. For other buttons above the keyboard, put a `toolbar` with `placement="keyboard"` on the screen. To let the user hide the keyboard by scrolling, set `scrolldismisseskeyboard="interactively"` on the `formview`.
+To add a Done button above the keyboard, set `donelabel` on the field, such as `donelabel="Done"`. The button shows only while that field has focus, and tapping it hides the keyboard. For other buttons above the keyboard, put an `sn-toolbar` with `placement="keyboard"` on the screen. To let the user hide the keyboard by scrolling, set `scrolldismisseskeyboard="interactively"` on the `formview`.
 
 ## Validation
 

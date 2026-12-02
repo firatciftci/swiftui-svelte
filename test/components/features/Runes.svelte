@@ -12,4 +12,4 @@
 </script>
 
 <txt testid="pre">pre {history.join(",")}</txt>
-<btn testid="add" onclick={() => count++}>Add</btn>
+<button testid="add" onclick={() => count++}>Add</button>

@@ -4,7 +4,7 @@
 </script>
 
 <vstack spacing={12}>
-  <btn variant="bordered" onclick={() => (open = true)}>
+  <button variant="bordered" onclick={() => (open = true)}>
     Change the photo
     {#if open}
       <confirmationdialog
@@ -12,13 +12,13 @@
         titlevisibility="visible"
         onpresentedchange={() => (open = false)}
       >
-        <btn onclick={() => (source = "the camera")}>Take a photo</btn>
-        <btn onclick={() => (source = "the library")}
-          >Choose from the library</btn
+        <button onclick={() => (source = "the camera")}>Take a photo</button>
+        <button onclick={() => (source = "the library")}
+          >Choose from the library</button
         >
-        <btn role="cancel">Cancel</btn>
+        <button role="cancel">Cancel</button>
       </confirmationdialog>
     {/if}
-  </btn>
+  </button>
   <txt color="secondary">Picked {source}</txt>
 </vstack>

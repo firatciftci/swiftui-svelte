@@ -51,8 +51,8 @@ it("records op logs that the Swift tests replay", async () => {
 
   await step("Counter: mount", () => (unmount = mountComponent(Counter)));
   await step("Counter: click twice", () => {
-    dispatch(find("btn"), "click");
-    dispatch(find("btn"), "click");
+    dispatch(find("button"), "click");
+    dispatch(find("button"), "click");
   });
   await step("Counter: type a name", () =>
     dispatch(find("textfield"), "input", 'Ada "Lovelace" ✨'),

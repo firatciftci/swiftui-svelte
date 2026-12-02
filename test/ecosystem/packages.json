@@ -43,7 +43,7 @@
     },
     "@iconify/tailwind4": {
       "status": "none",
-      "note": "Its icons are CSS masks, which the host doesn't draw. Use `sfsymbol`, or an SVG icon package such as `@lucide/svelte`."
+      "note": "Its icons are CSS masks, which the host doesn't draw. Use `sn-icon`, or an SVG icon package such as `@lucide/svelte`."
     },
     "@inlang/paraglide-js": {
       "status": "setup",
@@ -159,11 +159,11 @@
     },
     "@tanstack/svelte-table": {
       "status": "works",
-      "note": "Rows render in your own markup, such as a `list`, and sort when the column's sorting changes."
+      "note": "Rows render in your own markup, such as a `sn-list`, and sort when the column's sorting changes."
     },
     "@tanstack/svelte-virtual": {
       "status": "none",
-      "note": "It measures scroll containers in the DOM. Use `list` or `lazyvstack`, which only build the rows on screen."
+      "note": "It measures scroll containers in the DOM. Use `sn-list` or `lazyvstack`, which only build the rows on screen."
     },
     "@testing-library/svelte": {
       "status": "none",
@@ -179,7 +179,7 @@
     },
     "@unocss/preset-icons": {
       "status": "none",
-      "note": "Its icons are CSS masks, which the host doesn't draw. Use `sfsymbol`, or an SVG icon package such as `@lucide/svelte`."
+      "note": "Its icons are CSS masks, which the host doesn't draw. Use `sn-icon`, or an SVG icon package such as `@lucide/svelte`."
     },
     "@unpic/svelte": {
       "status": "partial",
@@ -215,7 +215,7 @@
     },
     "bits-ui": {
       "status": "none",
-      "note": "Its components render HTML elements and measure them in the DOM. Use native elements such as `menuview`, `popover`, and `sheet` instead."
+      "note": "Its components render HTML elements and measure them in the DOM. Use native elements such as `sn-menu`, `popover`, and `sheet` instead."
     },
     "carbon-components-svelte": {
       "status": "none",
@@ -223,7 +223,7 @@
     },
     "carta-md": {
       "status": "none",
-      "note": "The editor is a `textarea` that it measures in the DOM. Use `texteditor` to edit, and svelte-exmarkdown to preview."
+      "note": "The editor is a `textarea` that it measures in the DOM. Use `textarea` to edit, and svelte-exmarkdown to preview."
     },
     "daisyui": {
       "status": "partial",
@@ -295,7 +295,7 @@
     },
     "prosekit": {
       "status": "none",
-      "note": "Its editors are built on ProseMirror, which edits the DOM. Use `texteditor` instead."
+      "note": "Its editors are built on ProseMirror, which edits the DOM. Use `textarea` instead."
     },
     "rollup-plugin-svelte": {
       "status": "server",
@@ -327,11 +327,11 @@
     },
     "svead": {
       "status": "works",
-      "note": "It renders nothing, because an app has no document head. Set a screen's title with `<screen title>`."
+      "note": "It renders nothing, because an app has no document head. Set a screen's title with `<sn-screen title>`."
     },
     "svedit": {
       "status": "none",
-      "note": "It edits the DOM through `contenteditable`. Use `texteditor` instead."
+      "note": "It edits the DOM through `contenteditable`. Use `textarea` instead."
     },
     "svelte-awesome": {
       "status": "unchecked",
@@ -363,7 +363,7 @@
     },
     "svelte-lexical": {
       "status": "none",
-      "note": "Lexical edits the DOM through `contenteditable`. Use `texteditor` instead."
+      "note": "Lexical edits the DOM through `contenteditable`. Use `textarea` instead."
     },
     "svelte-loader": {
       "status": "server",
@@ -383,7 +383,7 @@
     },
     "svelte-meta-tags": {
       "status": "partial",
-      "note": "`MetaTags`, imported from `svelte-meta-tags/MetaTags.svelte`, renders nothing, because an app has no document head. Importing from `svelte-meta-tags` fails, since `JsonLd` uses `{@html}`. Set a screen's title with `<screen title>`."
+      "note": "`MetaTags`, imported from `svelte-meta-tags/MetaTags.svelte`, renders nothing, because an app has no document head. Importing from `svelte-meta-tags` fails, since `JsonLd` uses `{@html}`. Set a screen's title with `<sn-screen title>`."
     },
     "svelte-motion": {
       "status": "none",
@@ -403,7 +403,7 @@
     },
     "svelte-seo": {
       "status": "works",
-      "note": "It renders nothing, because an app has no document head. Set a screen's title with `<screen title>`."
+      "note": "It renders nothing, because an app has no document head. Set a screen's title with `<sn-screen title>`."
     },
     "svelte-session-manager": {
       "status": "unchecked",
@@ -431,7 +431,7 @@
     },
     "typewriter-editor": {
       "status": "none",
-      "note": "It edits the DOM through `contenteditable`. Use `texteditor` instead."
+      "note": "It edits the DOM through `contenteditable`. Use `textarea` instead."
     },
     "universal-router": {
       "status": "works",
@@ -447,7 +447,7 @@
     },
     "virtua": {
       "status": "none",
-      "note": "It measures scroll containers in the DOM. Use `list` or `lazyvstack`, which only build the rows on screen."
+      "note": "It measures scroll containers in the DOM. Use `sn-list` or `lazyvstack`, which only build the rows on screen."
     },
     "vitest": {
       "status": "setup",

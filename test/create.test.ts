@@ -49,7 +49,7 @@ function screenTitle(source: string): string {
   const { fragment } = parse(source, { modern: true });
   const root = fragment.nodes.find((node) => node.type === "RegularElement");
   const screen = root?.fragment.nodes.find(
-    (node) => node.type === "RegularElement" && node.name === "screen",
+    (node) => node.type === "RegularElement" && node.name === "sn-screen",
   );
   if (screen?.type !== "RegularElement") return "";
   const title = screen.attributes.find(
@@ -218,7 +218,7 @@ describe("the app template", () => {
     expect(project).toContain(
       "PRODUCT_BUNDLE_IDENTIFIER = com.example.weatherapp;",
     );
-    expect(read(directory, "src/App.svelte")).toContain("<navstack>");
+    expect(read(directory, "src/App.svelte")).toContain("<sn-stack>");
     const manifest = JSON.parse(read(directory, "package.json")) as {
       name: string;
       scripts: Record<string, string>;
@@ -287,7 +287,7 @@ describe("the app template", () => {
   it("writes the chosen root layout and test setup", () => {
     const tabs = temporary("tabs");
     create(tabs, { layout: "tabs", hasTests: true });
-    expect(read(tabs, "src/App.svelte")).toContain("<tabview>");
+    expect(read(tabs, "src/App.svelte")).toContain("<sn-tabs>");
     expect(files(tabs)).toEqual(
       expect.arrayContaining(["src/App.test.ts", "src/lib/taps.test.ts"]),
     );
@@ -304,7 +304,7 @@ describe("the app template", () => {
     expect(manifest.devDependencies.vitest).toMatch(/^\^\d/);
     const split = temporary("split");
     create(split, { layout: "split", hasTests: true });
-    expect(read(split, "src/App.svelte")).toContain("<navsplitview>");
+    expect(read(split, "src/App.svelte")).toContain("<sn-split>");
     expect(read(split, "src/App.test.ts")).toContain('"selectionchange"');
     expect(files(split).some((file) => file.startsWith("_"))).toBe(false);
     const stack = temporary("stack");
@@ -416,7 +416,7 @@ describe("sveltenative create", () => {
     expect(printed).toContain(`Created Sözlük in ${directory}.`);
     expect(printed).toContain("Run npm test to run the tests.");
     expect(printed).toContain("  npm install\n  npm run ios\n");
-    expect(read(directory, "src/App.svelte")).toContain("<navsplitview>");
+    expect(read(directory, "src/App.svelte")).toContain("<sn-split>");
     expect(read(directory, "ios/Sozluk/Info.plist")).toContain(
       "<string>Sözlük</string>",
     );
@@ -448,7 +448,7 @@ describe("sveltenative create in a terminal", () => {
     expect(asked).toContain(`Created Sözlük in ${directory}.`);
     expect(asked).toContain("  pnpm install\n  pnpm ios\n");
     expect(asked).toContain("Run pnpm test to run the tests.");
-    expect(read(directory, "src/App.svelte")).toContain("<tabview>");
+    expect(read(directory, "src/App.svelte")).toContain("<sn-tabs>");
     expect(files(directory)).toContain("src/lib/taps.test.ts");
     expect(read(directory, "ios/Sozluk.xcodeproj/project.pbxproj")).toContain(
       "PRODUCT_BUNDLE_IDENTIFIER = net.sozluk.app;",
@@ -505,7 +505,7 @@ describe("sveltenative create in a terminal", () => {
       }),
     );
     expect(piped.transcript()).toMatch(/^Created Piped in /);
-    expect(read(other, "src/App.svelte")).toContain("<navstack>");
+    expect(read(other, "src/App.svelte")).toContain("<sn-stack>");
   });
 });
 

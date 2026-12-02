@@ -42,7 +42,7 @@
     value={bio}
     oninput={(value) => (bio = value)}
   />
-  <btn onclick={() => (saved = bio)}>Save bio</btn>
+  <button onclick={() => (saved = bio)}>Save bio</button>
   <txt>Saved bio: {saved}</txt>
   <textfield
     testid="amount"

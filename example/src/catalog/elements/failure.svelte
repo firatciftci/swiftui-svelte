@@ -1,7 +1,7 @@
 <asyncimage src="https://example.invalid/photo.jpg" width={120} height={120}>
   <failure>
     <vstack spacing={4}>
-      <sfsymbol
+      <sn-icon
         name="photo.badge.exclamationmark"
         font="title"
         color="secondary"

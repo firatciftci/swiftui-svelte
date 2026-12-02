@@ -1,0 +1,25 @@
+<script lang="ts">
+  let action = $state("none");
+  let saved = $state(false);
+</script>
+
+<vstack spacing={16} padding alignment="leading">
+  <ios:tip
+    testid="favorites-tip"
+    tip={{
+      id: "catalog-favorites",
+      title: "Save favorites",
+      message: "Tap the star to keep a page at the top of your list.",
+      symbol: "star",
+      actions: [{ id: "learn", title: "Learn more" }],
+      invalidated: saved,
+    }}
+    ontipaction={(id) => (action = id)}
+  />
+  <button variant="bordered" onclick={() => (saved = true)}>
+    <sn-label title="Save to favorites" symbol="star"></sn-label>
+  </button>
+  <txt testid="tip-action" font="footnote" color="secondary"
+    >Action: {action}</txt
+  >
+</vstack>

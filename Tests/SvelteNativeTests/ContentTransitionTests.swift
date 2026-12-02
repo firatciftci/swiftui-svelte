@@ -30,7 +30,7 @@ struct ContentTransitionTests {
 
     @Test func watchesTheTextAndTheSymbolNameOfTheElement() {
         #expect(ContentTransitions.content(of: text("42")) == "42")
-        let symbol = Node(id: 3, kind: .element, name: "sfsymbol", text: "")
+        let symbol = Node(id: 3, kind: .element, name: "sn-icon", text: "")
         symbol.setOwnAttributes(["name": .string("star")])
         #expect(ContentTransitions.content(of: symbol) == "star")
     }

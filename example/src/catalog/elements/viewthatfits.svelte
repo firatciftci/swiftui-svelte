@@ -1,10 +1,10 @@
 <viewthatfits axes="horizontal" padding>
   <hstack>
-    <btn variant="bordered">Save the draft</btn>
-    <btn variant="prominent">Publish it now</btn>
+    <button variant="bordered">Save the draft</button>
+    <button variant="prominent">Publish it now</button>
   </hstack>
   <vstack>
-    <btn variant="bordered">Save the draft</btn>
-    <btn variant="prominent">Publish it now</btn>
+    <button variant="bordered">Save the draft</button>
+    <button variant="prominent">Publish it now</button>
   </vstack>
 </viewthatfits>

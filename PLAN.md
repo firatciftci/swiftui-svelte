@@ -91,57 +91,57 @@ Every element is typed in `elements.ts`, rendered in Swift, shown in the example
 
 ### Layout
 
-- [x] `vstack`, `hstack`, `zstack`, `spacer`, `divider`, `scrollview`, and `list`
+- [x] `vstack`, `hstack`, `zstack`, `spacer`, `hr`, `scrollview`, and `sn-list`
 - [x] Full parameters for `vstack`, `hstack`, and `zstack`: `alignment` for every alignment guide, and `spacing`
 - [x] `lazyvstack` and `lazyhstack`, with pinned section headers
 - [x] `lazyvgrid` and `lazyhgrid`, with fixed, flexible, and adaptive columns
 - [x] `grid` and `gridrow`, with cell spans and alignment
 - [x] `viewthatfits`
-- [x] `group`, `groupbox`, `controlgroup`, and `disclosuregroup` (with `expanded` and `ontoggle`)
+- [x] `group`, `groupbox`, `sn-control-group`, and `disclosuregroup` (with `expanded` and `ontoggle`)
 - [x] `scrollview` axes, indicators, scroll position, `onscroll`, paging, and `scrollTo`
 - [x] `spacer` `minlength`
 - [x] An `onresize` event that reports an element's size, in place of `GeometryReader`
 
 ### Text and images
 
-- [x] `txt` with `lines` and `align`, `sfsymbol`, and `asyncimage`
+- [x] `txt` with `lines` and `align`, `sn-icon`, and `asyncimage`
 - [x] `txt` styles: size, design (`rounded`, `serif`, and `monospaced`), italic, underline, strikethrough, kerning, line spacing, truncation mode, minimum scale factor, and `selectable`
 - [x] `txt` collapses whitespace the way browsers do, and `whitespace` keeps line breaks (`pre-line`) or every space (`pre`)
 - [x] `label` (a title plus a symbol)
 - [x] `image` from the asset catalog and from bundle files, with resizing, rendering mode, and symbol variants and effects
 - [x] `asyncimage` phases: placeholder and failure snippets
-- [x] `link` and `sharelink`
+- [x] `link` and `sn-share`
 - [x] Shapes: `rectangle`, `roundedrectangle`, `circle`, `capsule`, `ellipse`, `unevenroundedrectangle`, and `path` from an SVG path string, with fill and stroke
 - [x] Colors: hex, RGB, opacity, semantic system colors, linear, radial, and angular gradients, and materials
 
 ### Controls
 
-- [x] `btn`, `textfield`, `toggle`, `picker`, `slider`, `stepper`, `datepicker`, and `progressview`
-- [x] `btn` styles: `plain` and `glass`, control size, button border shape, and `repeat`
+- [x] `button`, `textfield`, `toggle`, `picker`, `slider`, `stepper`, `datepicker`, and `progress`
+- [x] `button` styles: `plain` and `glass`, control size, button border shape, and `repeat`
 - [x] `textfield` options: keyboard type, content type, autocapitalization, autocorrection, submit label, `axis` for multiline input, and number formats
-- [x] `securefield` and `texteditor`
+- [x] `securefield` and `textarea`
 - [x] `toggle` styles (`switch` and `button`)
 - [x] `picker` with multiple selection in lists
-- [x] `multidatepicker` and `colorpicker`
-- [x] `gauge`
+- [x] `sn-date-picker` and `colorpicker`
+- [x] `meter`
 - [x] `menu`, with nested sections, buttons, toggles, and pickers, and a primary action
-- [x] `contentunavailableview`
+- [x] `sn-empty`
 - [x] `labeledcontent`
 
 ### Navigation and presentation
 
-- [x] `navstack` with a Svelte-owned path, `screen`, `tabview`, `tab`, `sheet`, `alert`, `toolbar`, and `swipeactions`
-- [x] `navsplitview` with two and three columns and column visibility
-- [x] `tabview` selection, badges, `page` style, tab sections, and the sidebar-adaptable style
-- [x] `screen` title display mode, toolbar visibility, a hidden back button, toolbar background, and subtitle
-- [x] `fullscreencover`, `popover`, and `inspector`
+- [x] `sn-stack` with a Svelte-owned path, `sn-screen`, `sn-tabs`, `sn-tab`, `sheet`, `alert`, `sn-toolbar`, and `sn-swipe-actions`
+- [x] `sn-split` with two and three columns and column visibility
+- [x] `sn-tabs` selection, badges, `page` style, tab sections, and the sidebar-adaptable style
+- [x] `sn-screen` title display mode, toolbar visibility, a hidden back button, toolbar background, and subtitle
+- [x] `fullscreencover`, `popover`, and `sn-inspector`
 - [x] `confirmationdialog`
 - [x] `sheet` detents (fractions and heights), drag indicator, locked interactive dismissal, and background interaction
-- [x] `toolbar` items in every placement, menus in toolbars, and `toolbaritemgroup` spacing
-- [x] `searchable`, with tokens, suggestions, scopes, and `onsubmit`
+- [x] `sn-toolbar` items in every placement, menus in toolbars, and `toolbaritemgroup` spacing
+- [x] `sn-search`, with tokens, suggestions, scopes, and `onsubmit`
 - [x] `refreshable`, with an async handler that SwiftUI awaits
 - [x] `contextmenu`, with a preview
-- [x] `list` selection, edit mode, `onmove`, `ondelete`, list styles, row insets, separators, row background, and section index
+- [x] `sn-list` selection, edit mode, `onmove`, `ondelete`, list styles, row insets, separators, row background, and section index
 - [x] Deep links: open URL events and helpers for restoring navigation
 
 ### Modifiers
@@ -159,7 +159,7 @@ Every element is typed in `elements.ts`, rendered in Swift, shown in the example
 - [x] `sensoryfeedback` (haptics)
 - [x] `scrolldismisseskeyboard` and a keyboard toolbar
 - [x] `preferredcolorscheme` and `environment` overrides (font, tint, and locale)
-- [x] Glass effects on iOS 26: `glasseffect` and `glasseffectcontainer`
+- [x] Glass effects on iOS 26: `glasseffect` and `ios:glass-effect`
 
 ## M5. Native extensibility
 

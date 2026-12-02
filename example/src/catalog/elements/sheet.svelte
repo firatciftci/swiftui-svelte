@@ -2,7 +2,7 @@
   let open = $state(false);
 </script>
 
-<btn variant="bordered" onclick={() => (open = true)}>Show the sheet</btn>
+<button variant="bordered" onclick={() => (open = true)}>Show the sheet</button>
 {#if open}
   <sheet
     detents={["medium", "large"]}
@@ -13,7 +13,7 @@
     <vstack spacing={12} padding>
       <txt font="title2" weight="semibold">A sheet</txt>
       <txt color="secondary">Drag it up, or swipe it away.</txt>
-      <btn onclick={() => (open = false)}>Done</btn>
+      <button onclick={() => (open = false)}>Done</button>
     </vstack>
   </sheet>
 {/if}

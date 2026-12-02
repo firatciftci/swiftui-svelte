@@ -21,10 +21,10 @@
     }}
     radius={24}
   >
-    <glasseffectcontainer spacing={20}>
+    <ios:glass-effect spacing={20}>
       <hstack spacing={20}>
-        <btn onclick={() => (expanded = !expanded)}>
-          <sfsymbol
+        <button onclick={() => (expanded = !expanded)}>
+          <sn-icon
             name="paintbrush.fill"
             font="title"
             width={56}
@@ -32,9 +32,9 @@
             glasseffect={{ interactive: true }}
             glassid="brush"
           />
-        </btn>
+        </button>
         {#if expanded}
-          <sfsymbol
+          <sn-icon
             name="eraser.fill"
             font="title"
             width={56}
@@ -42,7 +42,7 @@
             glasseffect
             glassid="eraser"
           />
-          <sfsymbol
+          <sn-icon
             name="scissors"
             font="title"
             width={56}
@@ -50,7 +50,7 @@
             glasseffect="clear"
             glassunion="tools"
           />
-          <sfsymbol
+          <sn-icon
             name="ruler"
             font="title"
             width={56}
@@ -60,6 +60,6 @@
           />
         {/if}
       </hstack>
-    </glasseffectcontainer>
+    </ios:glass-effect>
   </zstack>
 </vstack>

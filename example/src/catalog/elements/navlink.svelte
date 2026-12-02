@@ -3,26 +3,26 @@
   let path: Array<string | number> = $state([]);
 </script>
 
-<navstack bind:path>
-  <screen title="Files">
-    <list>
+<sn-stack bind:path>
+  <sn-screen title="Files">
+    <sn-list>
       {#each folders as folder (folder)}
         <navlink value={folder}>{folder}</navlink>
       {/each}
-    </list>
-  </screen>
+    </sn-list>
+  </sn-screen>
   {#each path as folder, depth (depth)}
-    <screen title={String(folder)}>
+    <sn-screen title={String(folder)}>
       {#if depth === 0}
-        <list>
+        <sn-list>
           <navlink value={`${folder} archive`}>Archive</navlink>
-        </list>
+        </sn-list>
       {:else}
         <txt padding
           >Each link you follow adds a level to the path, so you can go as deep
           as you like.</txt
         >
       {/if}
-    </screen>
+    </sn-screen>
   {/each}
-</navstack>
+</sn-stack>

@@ -3,7 +3,7 @@ import XCTest
 extension SvelteHostUITests {
     func testPushesAndPopsScreensFromLinkRows() {
         app.terminate()
-        app.launchArguments = ["-catalog", "navstack"]
+        app.launchArguments = ["-catalog", "sn-stack"]
         app.launch()
         let pears = app.buttons["Pears"]
         waitFor(pears)

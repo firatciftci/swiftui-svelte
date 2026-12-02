@@ -13,7 +13,7 @@ Svelte Native compiles components with Svelte's custom renderer, so most of Svel
 | `await` in components                                                                        | Turn on Svelte's async mode, then a boundary's `pending` snippet shows until the awaited values arrive. See [Async components](#async-components). |
 | `{@attach}`                                                                                  | Attachments get the element's native node. `ref()` from `@sveltenative/swiftui` is an attachment for focus, scrolling, and measuring.              |
 | `use:` actions                                                                               | Actions run with the element's native node, which isn't a DOM element, so actions from npm that change the DOM don't work.                         |
-| `<svelte:element this={tag}>`                                                                | Renders the native element that `tag` names, such as `labelview`.                                                                                  |
+| `<svelte:element this={tag}>`                                                                | Renders the native element that `tag` names, such as `sn-label`.                                                                                   |
 | Component bindings and `bind:` on elements                                                   | `bind:` on an element covers the attributes that element can bind, as [Elements](elements.md) lists.                                               |
 | `class` and `class:`                                                                         | With the [Tailwind CSS](tailwind.md) plugin, utility classes become native attributes.                                                             |
 
@@ -68,9 +68,9 @@ Any other transition or animation fails the build. That includes `draw` and `cro
 />
 ```
 
-`bind:innerWidth` and `bind:innerHeight` hold the view's size in points, the same values as `env.viewportWidth` and `env.viewportHeight`, and `onresize` runs when either one changes. `bind:online` follows the network, and `bind:devicePixelRatio` holds the screen's pixels per point. `onkeydown` and `onkeyup` get every key pressed on a hardware keyboard, whichever element has focus. The event has `key`, `code`, and the modifier keys. `code` names the physical key, and for character keys `key` follows a US keyboard layout. A key held down sends one `keydown` and doesn't repeat. Scroll events and bindings fail the build, and so does any other attribute. To follow scrolling, use `onscrollphase` or `bind:scrollid` on a `scrollview` or `list`.
+`bind:innerWidth` and `bind:innerHeight` hold the view's size in points, the same values as `env.viewportWidth` and `env.viewportHeight`, and `onresize` runs when either one changes. `bind:online` follows the network, and `bind:devicePixelRatio` holds the screen's pixels per point. `onkeydown` and `onkeyup` get every key pressed on a hardware keyboard, whichever element has focus. The event has `key`, `code`, and the modifier keys. `code` names the physical key, and for character keys `key` follows a US keyboard layout. A key held down sends one `keydown` and doesn't repeat. Scroll events and bindings fail the build, and so does any other attribute. To follow scrolling, use `onscrollphase` or `bind:scrollid` on a `scrollview` or `sn-list`.
 
-`<svelte:head>` renders nothing, because an app has no document head, so packages that write meta tags still compile. The build notes it once for each of your own files that has one. To set a screen's title, use `<screen title>` or `useScreen()` from `@sveltenative/swiftui/kit`.
+`<svelte:head>` renders nothing, because an app has no document head, so packages that write meta tags still compile. The build notes it once for each of your own files that has one. To set a screen's title, use `<sn-screen title>` or `useScreen()` from `@sveltenative/swiftui/kit`.
 
 ## What needs the DOM
 
@@ -108,7 +108,7 @@ Put the component that awaits inside a `<svelte:boundary>` with a `pending` snip
 <svelte:boundary>
   <txt>{await loadGreeting()}</txt>
   {#snippet pending()}
-    <progressview />
+    <progress />
   {/snippet}
   {#snippet failed(error)}
     <txt>Couldn't load the greeting.</txt>

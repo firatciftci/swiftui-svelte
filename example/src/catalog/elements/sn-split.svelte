@@ -1,0 +1,17 @@
+<script lang="ts">
+  const folders = ["Inbox", "Drafts", "Sent"];
+  let folder = $state<string | number | null>("Inbox");
+</script>
+
+<sn-split>
+  <sn-screen title="Mail">
+    <sn-list selection={folder} onselectionchange={(tag) => (folder = tag)}>
+      {#each folders as name (name)}
+        <sn-label tag={name} title={name} symbol="folder" />
+      {/each}
+    </sn-list>
+  </sn-screen>
+  <sn-screen title={String(folder ?? "Mail")}>
+    <txt color="secondary">No messages</txt>
+  </sn-screen>
+</sn-split>

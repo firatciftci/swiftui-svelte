@@ -16,7 +16,7 @@
 
 <zstack maxwidth="infinity" maxheight="infinity" alignment="top">
   <vstack spacing={12} padding>
-    <btn
+    <button
       variant="bordered"
       onclick={() =>
         present(discard, {
@@ -24,8 +24,8 @@
         })}
     >
       Discard the draft
-    </btn>
-    <btn
+    </button>
+    <button
       variant="bordered"
       onclick={() =>
         present(rename, {
@@ -34,7 +34,7 @@
         })}
     >
       Rename the list
-    </btn>
+    </button>
     <txt testid="present-status">{status}</txt>
     <txt font="footnote" color="secondary"
       >A dialog opened with present() closes when you tap outside it, unless it

@@ -3,7 +3,7 @@ import XCTest
 extension SvelteHostUITests {
     func testSwipesFromBothEdgesAndRevealsWithoutAFullSwipe() {
         app.terminate()
-        app.launchArguments = ["-catalog", "swipeactions"]
+        app.launchArguments = ["-catalog", "sn-swipe-actions"]
         app.launch()
         let row = app.staticTexts["Lunch?"]
         waitFor(row)
@@ -36,7 +36,7 @@ extension SvelteHostUITests {
 
     func testAddsFromSectionActions() {
         app.terminate()
-        app.launchArguments = ["-catalog", "sectionactions"]
+        app.launchArguments = ["-catalog", "sn-section-actions"]
         app.launch()
         let add = app.buttons["Add a vegetable"]
         waitFor(add)
@@ -47,7 +47,7 @@ extension SvelteHostUITests {
     func testRunsATabSectionActionFromTheSidebar() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "the sidebar only shows on iPad")
         app.terminate()
-        app.launchArguments = ["-catalog", "tabsection"]
+        app.launchArguments = ["-catalog", "sn-tab-group"]
         app.launch()
         let added = app.staticTexts["collections-added"]
         waitFor(added)

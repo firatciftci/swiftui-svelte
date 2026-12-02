@@ -10,11 +10,11 @@
   );
 </script>
 
-<list>
+<sn-list>
   <txt color="secondary">Type a letter to see suggestions.</txt>
-</list>
-<searchable value={query} oninput={(value) => (query = value)} prompt="Cities">
+</sn-list>
+<sn-search value={query} oninput={(value) => (query = value)} prompt="Cities">
   {#each suggestions as city (city)}
-    <labelview title={city} symbol="building.2" completion={city} />
+    <sn-label title={city} symbol="building.2" completion={city} />
   {/each}
-</searchable>
+</sn-search>

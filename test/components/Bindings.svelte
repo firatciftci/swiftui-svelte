@@ -49,18 +49,18 @@
   oninput={() => (echoed = name)}
   onsubmit={() => submitted++}
 ></textfield>
-<btn testid="blur" onclick={() => (isNameFocused = false)}>Done</btn>
+<button testid="blur" onclick={() => (isNameFocused = false)}>Done</button>
 <textfield
   testid="short"
   bind:value={() => short, (next) => (short = next.slice(0, 3))}
 ></textfield>
 <securefield testid="password" bind:value={password} contenttype="password"
 ></securefield>
-<texteditor testid="notes" bind:value={notes} bind:selection={notesSelection}
-></texteditor>
-<btn
+<textarea testid="notes" bind:value={notes} bind:selection={notesSelection}
+></textarea>
+<button
   testid="select-notes"
-  onclick={() => (notesSelection = { start: 0, end: 2 })}>Select</btn
+  onclick={() => (notesSelection = { start: 0, end: 2 })}>Select</button
 >
 <textfield testid="price" bind:value={price} format={{ currency: "USD" }}
 ></textfield>
@@ -68,7 +68,7 @@
   <choice value="cheese">Cheese</choice>
   <choice value="olives">Olives</choice>
 </picker>
-<multidatepicker testid="days" bind:value={days}>Days</multidatepicker>
+<sn-date-picker testid="days" bind:value={days}>Days</sn-date-picker>
 <colorpicker testid="color" bind:value={color}>Color</colorpicker>
 <toggle testid="on" bind:checked={isOn} onchange={() => changes++}>Wi-Fi</toggle
 >
@@ -79,13 +79,13 @@
 <slider testid="volume" bind:value={volume}></slider>
 <stepper testid="count" bind:value={count} min={0} max={3}>Count</stepper>
 <datepicker testid="date" bind:value={date}></datepicker>
-<navsplitview testid="split" bind:visibility bind:compactcolumn={column}>
-  <screen title="Sidebar" />
-  <screen title="Content" />
-  <screen title="Detail" />
-</navsplitview>
+<sn-split testid="split" bind:visibility bind:compactcolumn={column}>
+  <sn-screen title="Sidebar" />
+  <sn-screen title="Content" />
+  <sn-screen title="Detail" />
+</sn-split>
 <vstack>
-  <searchable
+  <sn-search
     bind:value={query}
     bind:presented={isSearching}
     bind:tokens
@@ -94,13 +94,13 @@
     onsubmit={() => searches++}
   >
     <txt completion="Apple">Apple</txt>
-  </searchable>
+  </sn-search>
 </vstack>
-<tabview testid="tabs" bind:selection={tab}>
-  <tab title="Home" value="home"><txt>Home</txt></tab>
-  <tab title="Settings" value="settings"><txt>Settings</txt></tab>
-</tabview>
-<btn
+<sn-tabs testid="tabs" bind:selection={tab}>
+  <sn-tab title="Home" value="home"><txt>Home</txt></sn-tab>
+  <sn-tab title="Settings" value="settings"><txt>Settings</txt></sn-tab>
+</sn-tabs>
+<button
   testid="open"
   onclick={() => {
     isSheetPresented = true;
@@ -109,13 +109,15 @@
     isPopoverPresented = true;
     isInspectorPresented = true;
     isDialogPresented = true;
-  }}>Open</btn
+  }}>Open</button
 >
 <disclosuregroup testid="more" title="More" bind:expanded={isExpanded}>
   <txt>Details</txt>
 </disclosuregroup>
 <sheet bind:presented={isSheetPresented}><txt>In a sheet</txt></sheet>
-<alert bind:presented={isAlertPresented} title="Saved"><btn>OK</btn></alert>
+<alert bind:presented={isAlertPresented} title="Saved"
+  ><button>OK</button></alert
+>
 <fullscreencover bind:presented={isCoverPresented}
   ><txt>Cover</txt></fullscreencover
 >
@@ -126,24 +128,28 @@
 >
   <txt>Popover</txt>
 </popover>
-<inspector bind:presented={isInspectorPresented} columnwidth={{ ideal: 300 }}>
+<sn-inspector
+  bind:presented={isInspectorPresented}
+  columnwidth={{ ideal: 300 }}
+>
   <txt>Inspector</txt>
-</inspector>
+</sn-inspector>
 <confirmationdialog bind:presented={isDialogPresented} title="Delete?">
-  <btn role="destructive">Delete</btn>
+  <button role="destructive">Delete</button>
 </confirmationdialog>
 <chart testid="chart" bind:xselection={picked}></chart>
 <vstack>
-  <sceneaccessory
+  <ios:scene-accessory
     variant="external"
     bind:enabled={isAccessoryEnabled}
     onavailabilitychange={(available) => (isAccessoryAvailable = available)}
   >
     <txt>On the big screen</txt>
-  </sceneaccessory>
+  </ios:scene-accessory>
 </vstack>
 <txt testid="total" bind:a11yfocused={isTotalFocused}>Total</txt>
-<btn testid="read-total" onclick={() => (isTotalFocused = true)}>Read</btn>
+<button testid="read-total" onclick={() => (isTotalFocused = true)}>Read</button
+>
 <txt testid="state"
   >{JSON.stringify({
     isTotalFocused,

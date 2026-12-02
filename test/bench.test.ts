@@ -47,7 +47,7 @@ const rowBudgets: Record<string, number> = {
   props: 3680,
   "hover-plain": 4180,
   hover: 5200,
-  btn: 2100,
+  button: 2100,
   table: 4160,
 };
 

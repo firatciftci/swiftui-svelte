@@ -20,7 +20,11 @@
 </script>
 
 <vstack spacing={12} alignment="leading">
-  <btn testid="pick-photos" variant="bordered" onclick={() => (picking = true)}>
+  <button
+    testid="pick-photos"
+    variant="bordered"
+    onclick={() => (picking = true)}
+  >
     Choose up to three photos
     <photospicker
       bind:presented={picking}
@@ -29,7 +33,7 @@
       encoding="compatible"
       onpick={show}
     />
-  </btn>
+  </button>
   <hstack spacing={8}>
     {#each photos as photo (photo.url)}
       <asyncimage

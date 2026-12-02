@@ -3,7 +3,7 @@ import XCTest
 extension SvelteHostUITests {
     func testSelectsAndSortsTheRowsOfATable() {
         app.terminate()
-        app.launchArguments = ["-catalog", "tableview"]
+        app.launchArguments = ["-catalog", "sn-table"]
         app.launch()
         let status = app.staticTexts["table-status"]
         waitFor(status)

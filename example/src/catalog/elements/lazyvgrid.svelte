@@ -18,7 +18,7 @@
 <scrollview>
   <lazyvgrid columns={[{ adaptive: 80 }]} spacing={12} padding>
     {#each symbols as name (name)}
-      <sfsymbol
+      <sn-icon
         {name}
         font="title"
         width={80}

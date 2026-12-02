@@ -53,13 +53,15 @@ describe("catalog", () => {
     "renders the %s example with known attributes only",
     async (name) => {
       const component =
-        examples[`../example/src/catalog/elements/${name}.svelte`];
+        examples[
+          `../example/src/catalog/elements/${name.replace(":", "-")}.svelte`
+        ];
       if (component == null) throw new Error(`There's no ${name} example.`);
       const stop = mountComponent(component);
       flushSync();
       await settle();
       if (find(name) == null) {
-        dispatch(find("btn"), "click");
+        dispatch(find("button"), "click");
         flushSync();
         await settle();
       }

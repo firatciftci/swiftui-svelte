@@ -32,7 +32,7 @@
       ))}
   >
     {#each [1, 2, 3, 4, 5] as star (star)}
-      <sfsymbol name={star <= rating ? "star.fill" : "star"} color="yellow" />
+      <sn-icon name={star <= rating ? "star.fill" : "star"} color="yellow" />
     {/each}
   </hstack>
   <hstack
@@ -47,14 +47,14 @@
     ona11yactivate={() => (favorite = !favorite)}
     ontap={() => (favorite = !favorite)}
   >
-    <sfsymbol name={favorite ? "heart.fill" : "heart"} color="pink" />
+    <sn-icon name={favorite ? "heart.fill" : "heart"} color="pink" />
     <txt>Favorite</txt>
   </hstack>
   <txt a11ysortpriority={1}>VoiceOver reads this line first.</txt>
-  <sfsymbol name="sparkles" a11yhidden />
-  <btn variant="bordered" onclick={() => (isSummaryFocused = true)}>
+  <sn-icon name="sparkles" a11yhidden />
+  <button variant="bordered" onclick={() => (isSummaryFocused = true)}>
     Read the summary
-  </btn>
+  </button>
   <txt
     testid="summary"
     a11yfocused={isSummaryFocused}
