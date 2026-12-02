@@ -70,6 +70,16 @@ nonisolated enum HashName: String, Sendable, CaseIterable {
         }
     }
 
+    func isValidAuthenticationCode(_ code: Data, for data: Data, key: Data) -> Bool {
+        let key = SymmetricKey(data: key)
+        return switch self {
+        case .sha1: HMAC<Insecure.SHA1>.isValidAuthenticationCode(code, authenticating: data, using: key)
+        case .sha256: HMAC<SHA256>.isValidAuthenticationCode(code, authenticating: data, using: key)
+        case .sha384: HMAC<SHA384>.isValidAuthenticationCode(code, authenticating: data, using: key)
+        case .sha512: HMAC<SHA512>.isValidAuthenticationCode(code, authenticating: data, using: key)
+        }
+    }
+
     func expand(_ secret: Data, salt: Data, info: Data, count: Int) -> Data {
         let secret = SymmetricKey(data: secret)
         let key =
@@ -162,7 +172,10 @@ nonisolated struct WebKey: Sendable {
         case `private`
     }
 
-    static let usageOrder = ["encrypt", "decrypt", "sign", "verify", "deriveKey", "deriveBits", "wrapKey", "unwrapKey"]
+    static let usageOrder = [
+        "encrypt", "decrypt", "sign", "verify", "deriveKey", "deriveBits", "wrapKey", "unwrapKey", "encapsulateKey",
+        "encapsulateBits", "decapsulateKey", "decapsulateBits",
+    ]
 
     var kind: Kind
     var extractable = false

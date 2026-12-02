@@ -223,6 +223,34 @@ test("crypto.subtle encrypts with AES-GCM vectors", async (web) => {
   );
 });
 
+test("crypto.subtle takes long AES-GCM ivs and short tags", async (web) => {
+  const { subtle } = web.crypto;
+  const key = await subtle.importKey(
+    "raw",
+    Uint8Array.from({ length: 16 }, (_, index) => index),
+    "AES-GCM",
+    false,
+    ["encrypt", "decrypt"],
+  );
+  const message = utf8(web, "hello, world");
+  const additionalData = utf8(web, "ad");
+  for (const [ivLength, tagLength, expected] of [
+    [12, 96, "c775b0e19f24fdf0990eedbc1183c29887afe90fcd2f2526"],
+    [16, 128, "a5206b6e773d01fadb7b00df674fbb033bd31884e518bbd649f2c1c8"],
+    [60, 32, "2203f059a615faa8288a525c7db0501f"],
+  ] as const) {
+    const iv = Uint8Array.from({ length: ivLength }, (_, index) => 255 - index);
+    const params = { name: "AES-GCM", iv, tagLength, additionalData };
+    const sealed = await subtle.encrypt(params, key, message);
+    equal(hex(sealed), expected, `a ${String(ivLength)}-byte iv`);
+    deep(new Uint8Array(await subtle.decrypt(params, key, sealed)), message);
+    await rejects(
+      subtle.decrypt(params, key, flipped(sealed, sealed.byteLength - 1)),
+      "OperationError",
+    );
+  }
+});
+
 test("crypto.subtle encrypts with AES-CBC and AES-CTR vectors", async (web) => {
   const { subtle } = web.crypto;
   const raw = bytes("2b7e151628aed2a6abf7158809cf4f3c");

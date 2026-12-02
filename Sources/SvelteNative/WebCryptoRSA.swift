@@ -121,9 +121,11 @@ nonisolated enum RSAKeys: CryptoFamily {
 
     static func generate(_ params: Params, extractable: Bool, usages: Array<String>) throws -> CryptoResult {
         let name = params.name
-        try WebKey.check(usages, allowed: allowed(name, .private).union(allowed(name, .public)))
         let hash = try params.hash()
-        let modulusLength = try params.integer("modulusLength")
+        guard let modulusLength = try params.integer("modulusLength", upTo: 0xFFFF_FFFF) else {
+            throw CryptoFailure.type("The \(name) algorithm needs modulusLength.")
+        }
+        try WebKey.check(usages, allowed: allowed(name, .private).union(allowed(name, .public)))
         guard Data(try params.bytes("publicExponent").drop { $0 == 0 }) == Data([1, 0, 1]) else {
             throw CryptoFailure.notSupported("RSA keys support only the public exponent 65537.")
         }
