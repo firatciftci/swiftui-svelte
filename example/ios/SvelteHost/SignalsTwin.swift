@@ -1,10 +1,8 @@
 import SwiftUI
 
 struct SignalsTwin: View {
-    @State private var tab = "catalog"
-
     var body: some View {
-        TabView(selection: $tab) {
+        TabView(selection: .constant("catalog")) {
             Tab("Todos", systemImage: "checklist", value: "todos") { Color.clear }
             TabSection("Examples") {
                 Tab("Catalog", systemImage: "square.grid.2x2", value: "catalog") {
@@ -27,12 +25,11 @@ private struct SignalsTwinPage: View {
     @State private var scrolled: CGFloat = 0
     @State private var moved: CGSize = .zero
     @State private var swipes = 0
-    @State private var mode = "native"
 
     var body: some View {
         VStack(spacing: 0) {
             VStack(spacing: 8) {
-                Picker("Mode", selection: $mode) {
+                Picker("Mode", selection: .constant("native")) {
                     Text("Native signals").tag("native")
                     Text("Event handlers").tag("events")
                 }

@@ -1,5 +1,3 @@
-import Foundation
-
 nonisolated struct SignalBinding: Equatable, Sendable {
     indirect enum Param: Equatable, Sendable {
         case value(JSONValue)

@@ -132,12 +132,16 @@ private final class Recorder {
     let signals = Signals(diagnostics: Diagnostics())
     var writes: Array<JSONValue> = []
     var sent: Array<String> = []
+    var sentValues: Array<JSONValue> = []
 
     var last: JSONValue? { writes.last }
 
     init() {
         signals.write = { [weak self] _, value in self?.writes.append(value ?? .null) }
-        signals.send = { [weak self] id, _, phase, waits in self?.sent.append("\(id):\(phase):\(waits)") }
+        signals.send = { [weak self] id, values, phase, waits in
+            self?.sent.append("\(id):\(phase):\(waits)")
+            self?.sentValues.append(values)
+        }
     }
 }
 
@@ -166,16 +170,18 @@ struct SignalGraphTests {
         #expect(signals.apply(rotation, 45) == 45)
         signals.update(1, dragged(x: 100))
         #expect(recorder.writes.isEmpty)
-        #expect(signals.count.bindings == 0)
     }
 
     @Test func forgetsTheBindingsAndSourcesOfARemovedNode() {
-        let signals = Recorder().signals
-        signals.register(7, [["id": 1, "kind": "drag"]])
+        let recorder = Recorder()
+        let signals = recorder.signals
+        signals.register(7, [["id": 1, "kind": "drag", "live": true]])
         _ = signals.apply(rotation, binding)
         signals.forget(7)
-        #expect(signals.count.sources == 0)
-        #expect(signals.count.bindings == 0)
+        signals.update(1, dragged(x: 100))
+        signals.end(1, with: dragged(x: 100, isActive: false))
+        #expect(recorder.writes.isEmpty)
+        #expect(recorder.sent.isEmpty)
     }
 
     @Test func coalescesTheValuesALiveSourceSendsToJavaScript() async throws {
@@ -197,7 +203,6 @@ struct SignalGraphTests {
         signals.end(1, with: dragged(x: 210, isActive: false))
         #expect(recorder.sent == ["1:end:true"])
         #expect(recorder.last == 0)
-        #expect(signals.values(of: 1) == SignalSource.Kind.drag.rest)
         signals.end(1, with: dragged(x: 0, isActive: false))
         #expect(recorder.sent.count == 1)
     }
@@ -209,7 +214,7 @@ struct SignalGraphTests {
         signals.update(1, dragged(x: 50))
         signals.cancel(1)
         #expect(recorder.sent == ["1:end:false"])
-        #expect(signals.values(of: 1)?["active"] == false)
+        #expect(recorder.sentValues.last?["active"] == false)
     }
 
     @Test func settlesAScrollWhenItStops() {
@@ -259,7 +264,7 @@ struct SignalRuntimeTests {
         let id = runtime.mount("SignalCard", props: "{}", actions: [:])
         runtime.settle()
         let card = try #require(find("card", in: runtime.store.root(for: id)))
-        let source = try #require(runtime.store.signals.source(.drag, on: card.id))
+        let source = try #require(SignalSource.all(in: card.attributes["signals"]).first { $0.kind == .drag })
         #expect(!source.isLive)
         let before = counts(runtime)
         for frame in 0...120 {
@@ -297,7 +302,7 @@ struct SignalRuntimeTests {
         runtime.settle()
         let root = runtime.store.root(for: id)
         let card = try #require(find("card", in: root))
-        let source = try #require(runtime.store.signals.source(.drag, on: card.id))
+        let source = try #require(SignalSource.all(in: card.attributes["signals"]).first { $0.kind == .drag })
         runtime.store.signals.update(source.id, dragged(x: 200))
         runtime.store.signals.end(source.id, with: dragged(x: 200, isActive: false))
         runtime.settle()
@@ -312,7 +317,7 @@ struct SignalRuntimeTests {
         runtime.settle()
         let root = runtime.store.root(for: id)
         let card = try #require(find("card", in: root))
-        let source = try #require(runtime.store.signals.source(.drag, on: card.id))
+        let source = try #require(SignalSource.all(in: card.attributes["signals"]).first { $0.kind == .drag })
         #expect(source.isLive)
         runtime.store.signals.update(source.id, dragged(x: 42))
         #expect(card.attributes["rotation"] == .number(4.2))
@@ -326,10 +331,14 @@ struct SignalRuntimeTests {
         let runtime = try fixture()
         let id = runtime.mount("SignalCard", props: "{}", actions: [:])
         runtime.settle()
-        #expect(runtime.store.signals.count.sources == 2)
+        let card = try #require(find("card", in: runtime.store.root(for: id)))
+        let source = try #require(SignalSource.all(in: card.attributes["signals"]).first { $0.kind == .drag })
         runtime.unmount(id)
         runtime.settle()
-        #expect(runtime.store.signals.count.sources == 0)
-        #expect(runtime.store.signals.count.bindings == 0)
+        let before = counts(runtime)
+        runtime.store.signals.update(source.id, dragged(x: 200))
+        runtime.store.signals.end(source.id, with: dragged(x: 200, isActive: false))
+        runtime.settle()
+        #expect(counts(runtime).calls == before.calls)
     }
 }

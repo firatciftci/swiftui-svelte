@@ -83,8 +83,6 @@ final class Signals {
         frames.stop()
     }
 
-    var count: (sources: Int, bindings: Int) { (sources.count, bindings.count) }
-
     func reset() {
         sources = [:]
         bindings = [:]
@@ -93,14 +91,6 @@ final class Signals {
         byTime = []
         changed = []
         frames.stop()
-    }
-
-    func values(of id: Int) -> JSONValue? {
-        sources[id]?.values
-    }
-
-    func source(_ kind: SignalSource.Kind, on node: Int) -> SignalSource? {
-        sources.values.first { $0.node == node && $0.source.kind == kind }?.source
     }
 
     func apply(_ key: Key, _ value: JSONValue?) -> JSONValue? {
@@ -229,8 +219,9 @@ final class Signals {
     }
 
     private func evaluate(_ key: Key, _ bound: Bound) -> JSONValue? {
+        let sources = sources
         let inputs = SignalInputs(
-            source: { [sources] id in sources[id]?.values }, environment: environment,
+            source: { id in sources[id]?.values }, environment: environment,
             time: (ContinuousClock.now - origin).milliseconds / 1000)
         do {
             let value = try bound.binding.value(inputs)
