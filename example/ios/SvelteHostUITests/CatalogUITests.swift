@@ -62,12 +62,17 @@ extension SvelteHostUITests {
     private func visibleCatalogRows() -> Array<String> {
         guard let root = try? app.snapshot() else { return [] }
         var rows: Array<(identifier: String, frame: CGRect)> = []
-        var bars: Array<CGRect> = []
+        var top = root.frame.minY
+        var bottom = root.frame.maxY
         var pending = [root]
         while let node = pending.popLast() {
             switch node.elementType {
             case .navigationBar, .tabBar:
-                bars.append(node.frame)
+                if node.frame.midY < root.frame.midY {
+                    top = max(top, node.frame.maxY)
+                } else {
+                    bottom = min(bottom, node.frame.minY)
+                }
             case .button where node.identifier.hasPrefix("catalog-") && node.identifier != "catalog-close":
                 rows.append((node.identifier, node.frame))
             default:
@@ -77,7 +82,7 @@ extension SvelteHostUITests {
         }
         return
             rows
-            .filter { row in root.frame.contains(row.frame) && !bars.contains { $0.intersects(row.frame) } }
+            .filter { $0.frame.minY >= top && $0.frame.maxY <= bottom }
             .sorted { $0.frame.minY < $1.frame.minY }
             .map(\.identifier)
     }
