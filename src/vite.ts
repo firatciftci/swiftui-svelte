@@ -69,7 +69,7 @@ export function svelteNative({
   entry = "src/main.ts",
   outFile,
   swift,
-  snapshot = false,
+  snapshot = true,
 }: {
   entry?: string;
   outFile: string;

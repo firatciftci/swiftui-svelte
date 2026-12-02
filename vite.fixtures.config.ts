@@ -20,12 +20,13 @@ export default defineConfig(({ mode }) => ({
       ? [wuchale({ configPath: "./test/ecosystem/wuchale/wuchale.config.ts" })]
       : []),
     svelte(),
-    svelteNative(
-      bundles.get(mode) ?? {
+    svelteNative({
+      ...(bundles.get(mode) ?? {
         entry: "test/native.ts",
         outFile: `${fixtures}/app.js`,
-      },
-    ),
+      }),
+      snapshot: false,
+    }),
   ],
   build: { minify: true, sourcemap: false },
   resolve: {

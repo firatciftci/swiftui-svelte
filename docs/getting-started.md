@@ -93,7 +93,7 @@ import App from "./App.svelte";
 mountApp(App);
 ```
 
-Finally, add `"@sveltenative/swiftui/elements"` to `compilerOptions.types` in `tsconfig.json`, so `svelte-check` can find the elements and their attributes. Run `vite build` to write `app.js`, minified, with `app.js.map` beside it. `vite build --watch` and `--mode development` skip the minification, so the code stays readable in Safari's Web Inspector. To choose for yourself, set `build.minify` in your Vite config.
+Finally, add `"@sveltenative/swiftui/elements"` to `compilerOptions.types` in `tsconfig.json`, so `svelte-check` can find the elements and their attributes. Run `vite build` to write `app.js` minified, with its source map `app.js.map` and the prerendered first screen `app.snapshot` beside it, and then add all three to your app target. `vite build --watch` and `--mode development` skip the minification and the snapshot, so the code stays readable in Safari's Web Inspector. If you want to choose for yourself, set `build.minify` in your Vite config; [The first frame](performance.md#the-first-frame) explains the snapshot.
 
 The package also has presets for TypeScript and ESLint. To start from compiler options that match the iOS runtime, extend the TypeScript preset in `tsconfig.json`. It already includes the element types and Vite's `import.meta.env` types. `rootDirs` and the `.sveltenative/types` entry let routes import their generated `./$types`, and they supply types for the `$app/*` modules:
 

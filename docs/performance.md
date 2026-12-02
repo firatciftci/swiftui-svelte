@@ -65,7 +65,7 @@ struct MyApp: App {
 }
 ```
 
-`start()` loads and runs the bundle on the JavaScript thread right away, so by the time the view appears, only the mount is left. Calling it again does nothing.
+`start()` loads and runs the bundle on the JavaScript thread right away, so by the time the view appears, only the mount is left. When the build wrote a snapshot that fits, `start()` reads the snapshot instead, as [The first frame](#the-first-frame) describes; calling it again does nothing.
 
 The example app does this. In an iPhone 18 Pro simulator with a Release build and the JIT off, over five cold launches each, the time from launch until the first screen appeared went from a median of 544ms (513–577ms) with `SvelteView(source:)` to 508ms (502–575ms) with `start()` in the app's `init`. With the JIT on, it went from 534ms to 508ms. A typical launch with the JIT off spent its time this way:
 
@@ -81,6 +81,23 @@ The example app does this. In an iPhone 18 Pro simulator with a Release build an
 The first row was measured under Instruments, which slows it down. With `start()` in `init`, the context and the bundle are ready before the first scene is, so only the last three rows remain after the view appears.
 
 To see these steps in your own app, record it with the Points of Interest instrument in Instruments. Svelte Native marks each step under the `dev.sveltenative` subsystem: `Load bundle`, `Evaluate bundle`, `Call` (each call into JavaScript, such as `__svelteMount` or an event, with the function's name), `Apply batch`, and a `Show component` event when a mounted component first appears.
+
+### The first frame
+
+`vite build` prerenders the app's first screen, and the `svelteNative()` plugin writes it next to the bundle as a snapshot named after `outFile` with the extension `.snapshot`. Keep it in the same folder as the bundle, the way the template does. When the app starts from a bundle file, Svelte Native draws the snapshot before it loads the bundle, so the app runs no JavaScript before its first frame, and it loads the bundle once that frame has been drawn. Taps and typing that arrive before then reach the app once it has, and the bundle takes over the views on screen without building them again.
+
+The app skips the snapshot and starts as it would without one when:
+
+- The source is a dev server or a remote bundle, the runtime is starting again, or more than one view uses the runtime.
+- The bundle isn't the one that the snapshot came from.
+- A storage key that the first screen reads holds a value that the build didn't see, which happens once the user changes the data that the screen shows.
+- No variant fits the device's settings, for example when the device uses a language that isn't in `locales`.
+
+The build writes no snapshot, and prints a warning that names the reason, when the first screen depends on something it can't know ahead of time: the clock, `Math.random()`, the window size, the safe area, the pixel ratio, the time zone, or the preferred languages. Read those after the first frame, for example in an `$effect`, or show them on a later screen. When the screen changes with the color scheme, the localization, the Dynamic Type size, the size classes, the idiom, or an accessibility setting, the build writes a variant for each value, up to 32 variants.
+
+Pass `snapshot: false` to the plugin to turn snapshots off, or pass an object to set what the build prerenders: `locales` lists the app's localizations, with the default first, and `component` and `props` name the mount, which are `"default"` and `{}` unless you set them.
+
+In the example app, on an iPhone 18 Pro simulator with a Release build, the process retired a median of 29.3e9 instructions before its first frame with the snapshot, 31.2e9 without it, and 26.5e9 for a SwiftUI version of the same screen, over ten cold launches each. [The decision note](decisions/zero-javascript-first-frame.md) has the details.
 
 ### One runtime or several
 

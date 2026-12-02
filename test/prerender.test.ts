@@ -137,7 +137,7 @@ describe("prerender", () => {
 });
 
 describe("the snapshot option", () => {
-  it("writes app.snapshot beside the bundle and removes it when the option is off", async () => {
+  it("writes app.snapshot beside the bundle by default and removes it when the option is off", async () => {
     const outDir = mkdtempSync(path.join(tmpdir(), "sveltenative-snapshot-"));
     const outFile = path.join(outDir, "app.js");
     const run = async (isSnapshotted: boolean): Promise<void> => {
@@ -146,7 +146,11 @@ describe("the snapshot option", () => {
         logLevel: "silent",
         plugins: [
           svelte(),
-          svelteNative({ entry, outFile, snapshot: isSnapshotted }),
+          svelteNative({
+            entry,
+            outFile,
+            ...(!isSnapshotted && { snapshot: false }),
+          }),
         ],
         resolve: { alias },
       });

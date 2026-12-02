@@ -53,5 +53,5 @@ The first frame still costs about 10% more than the SwiftUI version, 2.82e9 inst
 Other limits of the prototype:
 
 - The host uses a snapshot only for a bundle that it loads from a file, on the first start of the engine, with at most one mount.
-- When the user's data differs from the data at build time, the host skips the snapshot, and snapshots written at runtime for the next launch are part of #147.
+- When the user's data differs from the data at build time, the host skips the snapshot, and #204 tracks recording snapshots at runtime for the next launch.
 - The Android host doesn't implement protocol 5 yet (#201).
