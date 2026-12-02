@@ -5,7 +5,7 @@
   <sn-tab title="Settings" symbol="gearshape">
     <txt>Settings</txt>
   </sn-tab>
-  <sidebarbottombar>
+  <ios:sidebar-bottom-bar>
     <sn-label title="Signed in as Sam" symbol="person.crop.circle" />
-  </sidebarbottombar>
+  </ios:sidebar-bottom-bar>
 </sn-tabs>

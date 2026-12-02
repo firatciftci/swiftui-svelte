@@ -200,7 +200,7 @@ final class Node: Identifiable {
         "popover": ["dismissalconfirmation"], "sn-section": ["header", "footer", "sn-section-actions"],
         "sn-tab-group": ["sn-section-actions"],
         "sheet": ["dismissalconfirmation"],
-        "sn-tabs": ["ios:tab-accessory", "sidebarbottombar"],
+        "sn-tabs": ["ios:tab-accessory", "ios:sidebar-bottom-bar"],
     ]
     static let childOnly = Set(slots.values.joined()).union(["choice", "sn-tab-group", "sn-table-column", "sn-table-row"])
 

@@ -6,7 +6,7 @@ Every element also takes the [modifiers](#modifiers), unless its entry says it d
 
 Descriptions that end in _iOS-specific_ use iOS names or features, so a host for another platform might not support them.
 
-- [Navigation](#navigation): [`sn-stack`](#sn-stack), [`navlink`](#navlink), [`sn-screen`](#sn-screen), [`sn-split`](#sn-split), [`sn-tabs`](#sn-tabs), [`sn-tab`](#sn-tab), [`sn-tab-group`](#sn-tab-group), [`ios:tab-accessory`](#ios:tab-accessory), [`sidebarbottombar`](#sidebarbottombar)
+- [Navigation](#navigation): [`sn-stack`](#sn-stack), [`navlink`](#navlink), [`sn-screen`](#sn-screen), [`sn-split`](#sn-split), [`sn-tabs`](#sn-tabs), [`sn-tab`](#sn-tab), [`sn-tab-group`](#sn-tab-group), [`ios:tab-accessory`](#ios:tab-accessory), [`ios:sidebar-bottom-bar`](#ios:sidebar-bottom-bar)
 - [Toolbars and search](#toolbars-and-search): [`sn-toolbar`](#sn-toolbar), [`sn-toolbar-spacer`](#sn-toolbar-spacer), [`sn-search`](#sn-search)
 - [Presentations](#presentations): [`sheet`](#sheet), [`dismissalconfirmation`](#dismissalconfirmation), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`sn-inspector`](#sn-inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`a11yrepresentation`](#a11yrepresentation), [`preview`](#preview), [`dragpreview`](#dragpreview), [`ios:scene-accessory`](#ios:scene-accessory)
 - [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`hr`](#hr), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout), [`ios:arrangement`](#ios:arrangement), [`primary`](#primary), [`secondary`](#secondary)
@@ -271,7 +271,7 @@ This element doesn't take modifiers.
 <sn-tabs
   variant="sidebarAdaptable"
   defaultplacement="sidebar"
-  customizationid="catalog-tabsection"
+  customizationid="catalog-tab-group"
 >
   <sn-tab title="Home" symbol="house" value="home" customization="disabled">
     <txt>Home</txt>
@@ -343,7 +343,7 @@ This element doesn't take modifiers.
 </sn-tabs>
 ```
 
-### `sidebarbottombar`
+### `ios:sidebar-bottom-bar`
 
 A `.tabViewSidebarBottomBar`: content pinned to the bottom of a `sn-tabs`'s sidebar on iPad, such as an account button. Its children are its content.
 
@@ -359,9 +359,9 @@ This element doesn't take modifiers.
   <sn-tab title="Settings" symbol="gearshape">
     <txt>Settings</txt>
   </sn-tab>
-  <sidebarbottombar>
+  <ios:sidebar-bottom-bar>
     <sn-label title="Signed in as Sam" symbol="person.crop.circle" />
-  </sidebarbottombar>
+  </ios:sidebar-bottom-bar>
 </sn-tabs>
 ```
 
@@ -433,7 +433,7 @@ This element doesn't take modifiers.
 
 ### `sn-search`
 
-A `.searchable` search field, added to the navigation bar of the nearest screen.
+A `sn-search` search field, added to the navigation bar of the nearest screen.
 
 | Attribute           | Type                                                             | Description                                                                                                                                                                                                                              |
 | ------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -3381,7 +3381,7 @@ A `ProgressView`: shows a bar filled to `value` out of `max`, or a spinner when 
 
 ### `meter`
 
-A `Gauge`: shows a value between `min` and `max` on a circular or linear scale.
+A `meter` shows a value between `min` and `max` on a circular or linear scale.
 
 | Attribute  | Type                                                                              | Description                                                                                  |
 | ---------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -3389,9 +3389,9 @@ A `Gauge`: shows a value between `min` and `max` on a circular or linear scale.
 | `min`      | `number`                                                                          | The lowest value. Defaults to 0.                                                             |
 | `max`      | `number`                                                                          | The highest value. Defaults to 1.                                                            |
 | `current`  | `string`                                                                          | Short text shown for the current value.                                                      |
-| `minlabel` | `string`                                                                          | Short text shown at the low end of the gauge.                                                |
-| `maxlabel` | `string`                                                                          | Short text shown at the high end of the gauge.                                               |
-| `variant`  | `"automatic" \| "circular" \| "circularCapacity" \| "linear" \| "linearCapacity"` | The gauge style: `automatic`, `circular`, `circularCapacity`, `linear`, or `linearCapacity`. |
+| `minlabel` | `string`                                                                          | Short text that appears at the low end of the meter.                                         |
+| `maxlabel` | `string`                                                                          | Short text that appears at the high end of the meter.                                        |
+| `variant`  | `"automatic" \| "circular" \| "circularCapacity" \| "linear" \| "linearCapacity"` | The meter style: `automatic`, `circular`, `circularCapacity`, `linear`, or `linearCapacity`. |
 
 ```svelte
 <hstack spacing={24} padding>
