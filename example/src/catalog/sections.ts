@@ -15,7 +15,7 @@ export const sections: Array<{
       "sn-tab",
       "sn-tab-group",
       "ios:tab-accessory",
-      "sidebarbottombar",
+      "ios:sidebar-bottom-bar",
     ],
   },
   {

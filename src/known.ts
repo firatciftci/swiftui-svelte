@@ -306,7 +306,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "variant",
   ],
   "ios:tab-accessory": ["onplacementchange"],
-  sidebarbottombar: [],
+  "ios:sidebar-bottom-bar": [],
   "sn-tab-group": ["customization", "title"],
   "sn-tab": [
     "badge",
@@ -642,7 +642,7 @@ export const elementNames: ReadonlySet<string> = new Set([
   "sn-toolbar-spacer",
   "sn-tabs",
   "ios:tab-accessory",
-  "sidebarbottombar",
+  "ios:sidebar-bottom-bar",
   "sn-tab-group",
   "sn-tab",
   "sn-swipe-actions",

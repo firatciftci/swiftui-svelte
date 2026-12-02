@@ -164,7 +164,7 @@ A word in a class string isn't a class that Tailwind generates. Check its spelli
 
 ### A list is slow to scroll
 
-Give each `{#each}` a key, and put long lists in an `sn-list` or a lazy stack. [Performance](performance.md) has more.
+Give each `{#each}` a key, and put long lists in an `sn-list` or a lazy stack; there is more in [Performance](performance.md).
 
 ### The simulator is fast but the device is slow
 
@@ -184,4 +184,4 @@ In Svelte 5.59, reversing a keyed `{#each}` takes time proportional to the squar
 
 ### Removal transitions in lists
 
-Inside an `sn-list` row, the row resizes on its own when an element leaves, so a removal transition there can look abrupt.
+Inside an `sn-list` row, the row resizes by itself when an element leaves, which means a removal transition there can look abrupt.

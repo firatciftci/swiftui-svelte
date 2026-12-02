@@ -83,7 +83,7 @@ ScrollView {
 }
 ```
 
-A component in `.content` mode needs a height of its own. An `sn-tabs` or an `sn-stack` at its root takes whatever height it's offered, so it has no height of its own and collapses.
+In `.content` mode a component needs a height of its own; an `sn-tabs` or an `sn-stack` at its root takes whatever height it's offered, so it collapses.
 
 ## Reporting errors
 
