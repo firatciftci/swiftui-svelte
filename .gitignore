@@ -7,6 +7,9 @@ example/ios/build
 example/ios/SvelteHost.xcodeproj
 example/ios/SvelteHost/Resources/app.js
 example/ios/SvelteHost/Resources/app.js.map
+Tests/SvelteNativeTests/Fixtures/app.js
+Tests/SvelteNativeTests/Fixtures/web.js
+Tests/SvelteNativeTests/Fixtures/ecosystem.js
 example/ios/Local.xcconfig
 example/project.inlang/cache/
 /build
