@@ -1,5 +1,4 @@
 import Foundation
-import JavaScriptCore
 
 public nonisolated struct ScriptError: Error, Equatable, Sendable, CustomStringConvertible {
     nonisolated public enum Kind: Sendable {
@@ -36,13 +35,22 @@ nonisolated extension ScriptError {
         { file in file == source.absoluteString || file == source.path(percentEncoded: false) ? map : modules(file) }
     }
 
-    init(exception: JSValue, kind: Kind = .script, maps: SourceMaps) {
-        let stack = exception.objectForKeyedSubscript("stack")
-        let lines = stack?.isString == true ? stack?.toString().split(separator: "\n").map(String.init) ?? [] : []
+    init(exception: any ScriptValue, kind: Kind = .script, maps: SourceMaps) {
+        let stack = exception.property("stack")
+        let lines = stack.isString ? (stack.toString() ?? "").split(separator: "\n").map(String.init) : []
         self.init(
             kind: kind,
             message: exception.toString() ?? "Unknown error",
-            frames: lines.compactMap { Self.frame($0, maps: maps) })
+            frames: lines.compactMap { Self.frame(Self.safariStyle($0), maps: maps) })
+    }
+
+    private static func safariStyle(_ line: String) -> String {
+        let trimmed = line.drop { $0 == " " }
+        guard trimmed.hasPrefix("at ") else { return line }
+        let body = trimmed.dropFirst(3)
+        guard body.hasSuffix(")"), let open = body.lastIndex(of: "(") else { return "@\(body)" }
+        let name = body[..<open].dropLast()
+        return "\(name)@\(body[body.index(after: open)...].dropLast())"
     }
 
     static func frame(_ line: String, maps: SourceMaps) -> Frame? {

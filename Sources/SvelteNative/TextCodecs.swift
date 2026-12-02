@@ -1,5 +1,4 @@
 import Foundation
-import JavaScriptCore
 
 nonisolated enum TextCodec {
     private static let whitespace = Array("\t\n\u{C}\r ".utf8)
@@ -51,44 +50,45 @@ nonisolated enum TextCodec {
 
     private static func base64(
         _ convert: @escaping (UnsafeBufferPointer<UInt16>) -> CFString?
-    ) -> @convention(block) (JSValue) -> JSValue {
-        { value in
-            guard let text = value.withUTF16(convert).flatMap(\.self) else { return JSValue(nullIn: value.context) }
-            return value.context.string(text)
+    ) -> ScriptFunction {
+        { context, arguments in
+            let value = arguments.first ?? context.undefined()
+            guard let text = value.withUTF16(convert).flatMap(\.self) else { return context.null() }
+            return context.string(text as String)
         }
     }
 
-    static func install(into context: JSContext) {
-        let textDecoder: @convention(block) (String, Bool) -> JSValue = { label, isFatal in
-            let context = JSContext.current()
-            guard let context, let decoder = NativeTextDecoder(label: label, isFatal: isFatal),
-                let object = JSValue(newObjectIn: context)
-            else { return JSValue(nullIn: context) }
-            let decode: @convention(block) (JSValue, Bool) -> JSValue = { bytes, isStream in
+    static func install(into context: any ScriptContext) {
+        let textDecoder = context.function { context, arguments in
+            let label = arguments.first?.toString() ?? ""
+            let isFatal = arguments.count > 1 && arguments[1].toString() == "true"
+            guard let decoder = NativeTextDecoder(label: label, isFatal: isFatal) else { return context.null() }
+            let object = context.object()
+            let decode = context.function { context, arguments in
+                let bytes = arguments.first ?? context.undefined()
+                let isStream = arguments.count > 1 && arguments[1].toString() == "true"
                 let text =
                     bytes.withBytes { decoder.decode(UnsafeRawBufferPointer($0), isStream: isStream) }
                     ?? decoder.decode(UnsafeRawBufferPointer(start: nil, count: 0), isStream: isStream)
-                guard var text else { return JSValue(nullIn: bytes.context) }
+                guard var text else { return context.null() }
                 return text.withUTF8 { utf8 in
-                    string(utf8: UnsafeRawBufferPointer(utf8)).map(bytes.context.string) ?? JSValue(nullIn: bytes.context)
+                    string(utf8: UnsafeRawBufferPointer(utf8)).map { context.string($0 as String) } ?? context.null()
                 }
             }
-            object.setValue(decoder.encoding, forProperty: "encoding")
-            object.setValue(decode, forProperty: "decode")
+            object.setProperty("encoding", context.string(decoder.encoding))
+            object.setProperty("decode", decode)
             return object
         }
-        let encodeUTF8: @convention(block) (JSValue) -> JSValue = { value in
+        let encodeUTF8 = context.function { context, arguments in
+            let value = arguments.first ?? context.undefined()
             var text = value.withUTF16 { String(decoding: $0, as: UTF16.self) } ?? ""
             return text.withUTF8 { utf8 in
-                value.context.bytes(count: utf8.count) { $0.copyMemory(from: UnsafeRawBufferPointer(utf8)) }
+                context.bytes(count: utf8.count) { $0.copyMemory(from: UnsafeRawBufferPointer(utf8)) }
             }
         }
-        let globals: [String: Any] = [
-            "__nativeTextDecoder": textDecoder,
-            "__nativeUTF8Encode": encodeUTF8,
-            "__nativeAtob": base64(atob),
-            "__nativeBtoa": base64(btoa),
-        ]
-        for (name, value) in globals { context.globalObject.setValue(value, forProperty: name) }
+        context.setGlobal("__nativeTextDecoder", textDecoder)
+        context.setGlobal("__nativeUTF8Encode", encodeUTF8)
+        context.setGlobal("__nativeAtob", context.function(base64(atob)))
+        context.setGlobal("__nativeBtoa", context.function(base64(btoa)))
     }
 }

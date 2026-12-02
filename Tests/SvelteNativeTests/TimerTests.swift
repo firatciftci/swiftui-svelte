@@ -1,5 +1,4 @@
 import Foundation
-import JavaScriptCore
 import Testing
 
 @testable import SvelteNative
@@ -85,7 +84,7 @@ struct TimerTests {
         }
         let released = ContinuousClock.now + .seconds(30)
         while runtime.engine.sync({ $0.timers.count }) - before >= 100, ContinuousClock.now < released {
-            runtime.evaluate { context in JSGarbageCollect(context.jsGlobalContextRef) }
+            runtime.evaluate { $0.collectGarbage() }
             try await Task.sleep(for: .milliseconds(20))
         }
         #expect(runtime.engine.sync { $0.timers.count } - before < 100)
@@ -96,7 +95,7 @@ struct TimerTests {
                 AbortSignal.timeout(1).addEventListener("abort", (event) => heard.push(event.target.reason.message));
                 AbortSignal.timeout(1).onabort = () => heard.push("onabort");
                 """)
-            JSGarbageCollect(context.jsGlobalContextRef)
+            context.collectGarbage()
             return true
         }
         #expect(heard == true)
@@ -104,8 +103,10 @@ struct TimerTests {
         var messages: Array<String> = []
         while messages.count < 2, ContinuousClock.now < deadline {
             pumpRunLoop()
-            runtime.evaluate { context in JSGarbageCollect(context.jsGlobalContextRef) }
-            messages = runtime.evaluate { $0.evaluateScript("heard")?.toArray() as? Array<String> }.flatMap(\.self) ?? []
+            runtime.evaluate { $0.collectGarbage() }
+            messages =
+                runtime.evaluate { $0.evaluateScript("heard.join('|')")?.toString() }.flatMap(\.self)?.split(separator: "|").map(
+                    String.init) ?? []
         }
         #expect(Set(messages) == ["The operation timed out.", "onabort"])
     }

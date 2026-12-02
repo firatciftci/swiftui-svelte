@@ -1,6 +1,5 @@
 import Foundation
 import GameController
-import JavaScriptCore
 import Testing
 
 @testable import SvelteNative

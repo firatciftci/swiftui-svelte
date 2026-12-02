@@ -1,6 +1,5 @@
 import CryptoKit
 import Foundation
-import JavaScriptCore
 import Synchronization
 import Testing
 
@@ -22,19 +21,24 @@ struct WebAPITests {
         runtime.evaluate { $0.evaluateScript(script)?.toString() }.flatMap(\.self)
     }
 
-    @Test func passesTheSharedWebSuiteInJavaScriptCore() async throws {
+    @Test func passesTheSharedWebSuite() async throws {
         let server = try TestServer()
         let port = try await server.start()
         defer { server.stop() }
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
-        let runtime = SvelteRuntime(source: .bundle(url))
+        let runtime = SvelteRuntime(source: .bundle(url), engine: testEngine)
         runtime.start()
         let report = Mutex<String?>(nil)
-        let callback: @convention(block) @Sendable (String) -> Void = { json in report.withLock { $0 = json } }
+        let callback: @Sendable (String) -> Void = { json in report.withLock { $0 = json } }
         let endpoints = #"{"http":"http://127.0.0.1:\#(port)","ws":"ws://127.0.0.1:\#(port)","skip":\#(skippedCases)}"#
         runtime.evaluate { context in
-            context.globalObject.setValue(callback, forProperty: "__nativeReport")
-            context.objectForKeyedSubscript("__runWebSuite")?.call(withArguments: [endpoints])
+            context.setGlobal(
+                "__nativeReport",
+                context.function { context, arguments in
+                    callback(arguments.argument(0, in: context).toString() ?? "")
+                    return context.undefined()
+                })
+            _ = context.global.property("__runWebSuite").call([context.string(endpoints)])
         }
         let deadline = ContinuousClock.now + .seconds(90)
         while report.withLock({ $0 }) == nil, ContinuousClock.now < deadline {

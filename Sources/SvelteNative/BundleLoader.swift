@@ -18,7 +18,7 @@ import Foundation
 
 nonisolated enum BundleLoader {
     struct Bundle: Sendable {
-        let script: String
+        let program: ScriptProgram
         let map: Data?
         let version: String?
     }
@@ -31,7 +31,18 @@ nonisolated enum BundleLoader {
         .cannotConnectToHost, .cannotFindHost, .timedOut, .networkConnectionLost, .notConnectedToInternet,
     ]
 
-    static func load(_ source: URL) -> Result<Bundle, Failure> {
+    static func bundleURL(for source: URL, engine: JavaScriptEngine) -> URL {
+        engine == .hermes ? source.deletingPathExtension().appendingPathExtension("hbc") : source
+    }
+
+    static func program(_ data: Data, engine: JavaScriptEngine) -> ScriptProgram? {
+        switch engine {
+        case .javaScriptCore: String(bytes: data, encoding: .utf8).map(ScriptProgram.source)
+        case .hermes: .bytecode(data)
+        }
+    }
+
+    static func load(_ source: URL, engine: JavaScriptEngine) -> Result<Bundle, Failure> {
         guard source.isFileURL else {
             return .failure(
                 Failure(
@@ -39,27 +50,29 @@ nonisolated enum BundleLoader {
                         "Couldn't load \(source.absoluteString): a bundle source must be a file in the app. Load a bundle from a server with .devServer, which only debug builds have."
                 ))
         }
-        guard let script = try? String(contentsOf: source, encoding: .utf8) else {
-            return .failure(Failure(message: "Couldn't load \(source.path(percentEncoded: false))."))
+        let url = bundleURL(for: source, engine: engine)
+        guard let data = try? Data(contentsOf: url), let program = program(data, engine: engine) else {
+            return .failure(Failure(message: "Couldn't load \(url.path(percentEncoded: false))."))
         }
         let map = try? Data(contentsOf: source.appendingPathExtension("map"))
-        return .success(Bundle(script: script, map: map, version: fileVersion(of: source)))
+        return .success(Bundle(program: program, map: map, version: fileVersion(of: url)))
     }
 
     static let devServerHint = " Check that the dev server is running, with npm run dev, then tap Reload."
 
-    static func download(_ source: URL, hint: String = devServerHint) async -> Result<Bundle, Failure> {
+    static func download(_ source: URL, engine: JavaScriptEngine, hint: String = devServerHint) async -> Result<Bundle, Failure> {
         do {
-            let (data, response) = try await fetch(source)
+            let url = bundleURL(for: source, engine: engine)
+            let (data, response) = try await fetch(url)
             guard response.statusCode == 200 else {
-                return .failure(Failure(message: "Couldn't load \(source.absoluteString): the server answered \(response.statusCode)."))
+                return .failure(Failure(message: "Couldn't load \(url.absoluteString): the server answered \(response.statusCode)."))
             }
-            guard let script = String(bytes: data, encoding: .utf8) else {
-                return .failure(Failure(message: "Couldn't load \(source.absoluteString): it isn't UTF-8 text."))
+            guard let program = program(data, engine: engine) else {
+                return .failure(Failure(message: "Couldn't load \(url.absoluteString): the bundle isn't valid for \(engine)."))
             }
             let map = try? await fetch(source.appendingPathExtension("map"))
             return .success(
-                Bundle(script: script, map: map?.1.statusCode == 200 ? map?.0 : nil, version: version(of: response, body: data)))
+                Bundle(program: program, map: map?.1.statusCode == 200 ? map?.0 : nil, version: version(of: response, body: data)))
         } catch {
             let suffix = unreachable.contains((error as? URLError)?.code ?? .unknown) ? hint : ""
             return .failure(Failure(message: "Couldn't load \(source.absoluteString): \(error.localizedDescription)\(suffix)"))
