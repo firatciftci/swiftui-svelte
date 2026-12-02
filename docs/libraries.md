@@ -153,21 +153,22 @@ See [Origins and CORS](web-apis.md#origins-and-cors) for when the host sends `Or
   <sn-screen title="Sign in">
     <sn-list>
       {#if $session.data}
-        <txt>Signed in as {$session.data.user.email}</txt>
+        <p>Signed in as {$session.data.user.email}</p>
       {:else}
-        <textfield
+        <input
           placeholder="Email"
           value={email}
           oninput={(value) => (email = value)}
         />
-        <securefield
+        <input
+          type="password"
           placeholder="Password"
           value={password}
           oninput={(value) => (password = value)}
         />
         <button variant="prominent" onclick={signIn}>Sign in</button>
         {#if failure != null}
-          <txt>{failure}</txt>
+          <p>{failure}</p>
         {/if}
       {/if}
     </sn-list>
@@ -280,13 +281,13 @@ zod runs unchanged, and the client side of [Superforms](https://superforms.rocks
   }
 </script>
 
-<formview>
-  <textfield placeholder="Name" bind:value={$form.name}></textfield>
-  {#if $errors.name}<txt color="red">{$errors.name[0]}</txt>{/if}
-  <textfield placeholder="Email" bind:value={$form.email}></textfield>
-  {#if $errors.email}<txt color="red">{$errors.email[0]}</txt>{/if}
+<form>
+  <input placeholder="Name" bind:value={$form.name} />
+  {#if $errors.name}<p color="red">{$errors.name[0]}</p>{/if}
+  <input placeholder="Email" bind:value={$form.email} />
+  {#if $errors.email}<p color="red">{$errors.email[0]}</p>{/if}
   <button onclick={save}>Sign up</button>
-</formview>
+</form>
 ```
 
 Errors update as the fields change, the way they do on the web. The app has no `<form>` element, so `use:enhance`, `submit()`, and `onUpdate` don't run. Call `validateForm()` and send the valid data yourself, for example with a tRPC or oRPC client. Import the adapter from its own path, such as `sveltekit-superforms/adapters/zod4`. Importing from `sveltekit-superforms/adapters` bundles the other adapters too. That adds about 15 KB.
@@ -311,13 +312,13 @@ The Vite plugin swaps Superforms' `SuperDebug` for a native view that shows the 
 </script>
 
 {#each chat.messages as message (message.id)}
-  <txt>
+  <p>
     {#each message.parts as part, index (index)}
       {#if part.type === "text"}{part.text}{/if}
     {/each}
-  </txt>
+  </p>
 {/each}
-<textfield bind:value={text} />
+<input bind:value={text} />
 <button
   onclick={() => {
     chat.sendMessage({ text });
@@ -373,7 +374,7 @@ The dev server writes a `.po` file for each locale to `src/locales`, along with 
 </script>
 
 {#await loadLocale(locale) then}
-  <txt>Hello!</txt>
+  <p>Hello!</p>
 {/await}
 ```
 

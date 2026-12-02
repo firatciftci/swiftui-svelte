@@ -76,7 +76,7 @@ To show your own indicator, pass `progress={false}` to `<Router>` and read `navi
 {#if navigating.to != null}
   <hstack spacing={8} padding>
     <progress></progress>
-    <txt color="secondary">Loading…</txt>
+    <p color="secondary">Loading…</p>
   </hstack>
 {/if}
 ```

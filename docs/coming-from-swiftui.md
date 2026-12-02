@@ -42,7 +42,9 @@ The same screen in Svelte Native:
   <sn-screen title="To-dos">
     <sn-list>
       {#each todos as todo (todo.id)}
-        <toggle bind:checked={todo.done}>{todo.title}</toggle>
+        <label
+          ><input type="checkbox" bind:checked={todo.done} />{todo.title}</label
+        >
       {/each}
     </sn-list>
     <sn-toolbar>
@@ -63,28 +65,28 @@ Modifiers that attach something to a view, such as `.toolbar` and `.sheet`, beco
 
 ## Views and modifiers
 
-| SwiftUI                                                         | Svelte Native                                             |
-| --------------------------------------------------------------- | --------------------------------------------------------- |
-| `VStack(alignment: .leading, spacing: 8)`                       | `<vstack alignment="leading" spacing={8}>`                |
-| `HStack`, `ZStack`, `Spacer()`                                  | `<hstack>`, `<zstack>`, `<spacer />`                      |
-| `Text("Hi").font(.headline)`                                    | `<txt font="headline">Hi</txt>`                           |
-| `.font(.system(size: 17, weight: .semibold, design: .rounded))` | `size={17} weight="semibold" design="rounded"`            |
-| `.foregroundStyle(.secondary)`                                  | `color="secondary"`                                       |
-| `.padding()`, `.padding(.horizontal, 20)`                       | `padding`, `padding={{ horizontal: 20 }}`                 |
-| `.frame(width: 120, height: 44)`                                | `width={120} height={44}`                                 |
-| `.frame(maxWidth: .infinity)`                                   | `maxwidth="infinity"`                                     |
-| `.background(.yellow).clipShape(.rect(cornerRadius: 8))`        | `background="yellow" radius={8}`                          |
-| `Image(systemName: "star")`                                     | `<sn-icon name="star" />`                                 |
-| `Label("Inbox", systemImage: "tray")`                           | `<sn-label title="Inbox" symbol="tray" />`                |
-| `Button("Save") { save() }`                                     | `<button onclick={save}>Save</button>`                    |
-| `TextField("Name", text: $name)`                                | `<textfield placeholder="Name" bind:value={name} />`      |
-| `Toggle("Wi-Fi", isOn: $isOn)`                                  | `<toggle bind:checked={isOn}>Wi-Fi</toggle>`              |
-| `List`, `ScrollView`, `Form`, `Section`                         | `<sn-list>`, `<scrollview>`, `<formview>`, `<sn-section>` |
-| `NavigationStack` and `.navigationTitle("Inbox")`               | `<sn-stack>` and `<sn-screen title="Inbox">`              |
-| `NavigationLink(value: id)`                                     | `<navlink value={id}>`                                    |
-| `.onTapGesture`, `.onAppear`, `.task`                           | `ontap`, `onappear`, `ontask`                             |
-| `GeometryReader`, `.onGeometryChange`                           | `onresize`, which receives `{ width, height }`            |
-| `withAnimation(.spring) { expanded = true }`                    | `withAnimation(() => (expanded = true), "spring")`        |
+| SwiftUI                                                         | Svelte Native                                                       |
+| --------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `VStack(alignment: .leading, spacing: 8)`                       | `<vstack alignment="leading" spacing={8}>`                          |
+| `HStack`, `ZStack`, `Spacer()`                                  | `<hstack>`, `<zstack>`, `<spacer />`                                |
+| `Text("Hi").font(.headline)`                                    | `<p font="headline">Hi</p>`                                         |
+| `.font(.system(size: 17, weight: .semibold, design: .rounded))` | `size={17} weight="semibold" design="rounded"`                      |
+| `.foregroundStyle(.secondary)`                                  | `color="secondary"`                                                 |
+| `.padding()`, `.padding(.horizontal, 20)`                       | `padding`, `padding={{ horizontal: 20 }}`                           |
+| `.frame(width: 120, height: 44)`                                | `width={120} height={44}`                                           |
+| `.frame(maxWidth: .infinity)`                                   | `maxwidth="infinity"`                                               |
+| `.background(.yellow).clipShape(.rect(cornerRadius: 8))`        | `background="yellow" radius={8}`                                    |
+| `Image(systemName: "star")`                                     | `<sn-icon name="star" />`                                           |
+| `Label("Inbox", systemImage: "tray")`                           | `<sn-label title="Inbox" symbol="tray" />`                          |
+| `Button("Save") { save() }`                                     | `<button onclick={save}>Save</button>`                              |
+| `TextField("Name", text: $name)`                                | `<input placeholder="Name" bind:value={name} />`                    |
+| `Toggle("Wi-Fi", isOn: $isOn)`                                  | `<label><input type="checkbox" bind:checked={isOn} />Wi-Fi</label>` |
+| `List`, `ScrollView`, `Form`, `Section`                         | `<sn-list>`, `<scrollview>`, `<form>`, `<sn-section>`               |
+| `NavigationStack` and `.navigationTitle("Inbox")`               | `<sn-stack>` and `<sn-screen title="Inbox">`                        |
+| `NavigationLink(value: id)`                                     | `<navlink value={id}>`                                              |
+| `.onTapGesture`, `.onAppear`, `.task`                           | `ontap`, `onappear`, `ontask`                                       |
+| `GeometryReader`, `.onGeometryChange`                           | `onresize`, which receives `{ width, height }`                      |
+| `withAnimation(.spring) { expanded = true }`                    | `withAnimation(() => (expanded = true), "spring")`                  |
 
 The [element reference](reference.md) lists every element with the SwiftUI view it draws, and [Elements](elements.md) covers the modifiers in depth.
 
@@ -106,7 +108,7 @@ The [element reference](reference.md) lists every element with the SwiftUI view 
 
 ## What's different
 
-- **Modifier order is fixed.** In SwiftUI, each modifier wraps the view, so the order you write them in changes the result. In Svelte Native, attributes apply in the same order no matter how you write them: the frame from `width` and `height`, then `padding` and `border`, then `background` and the `radius` clip, then effects such as shadows, transforms, and `opacity` last. So `<txt padding background="yellow" radius={8}>` is `.padding().background(.yellow).clipShape(...)`, and `width={160} padding={16}` is 192 points wide, as `.frame(width: 160).padding(16)` would be. For a different order, wrap the element in another one, such as a `group` or a `vstack`, and put the outer modifiers on the wrapper. To draw a view behind or in front of an element, use a `<background>` or `<overlay>` child.
+- **Modifier order is fixed.** In SwiftUI, each modifier wraps the view, so the order you write them in changes the result. In Svelte Native, attributes apply in the same order no matter how you write them: the frame from `width` and `height`, then `padding` and `border`, then `background` and the `radius` clip, then effects such as shadows, transforms, and `opacity` last. So `<p padding background="yellow" radius={8}>` is `.padding().background(.yellow).clipShape(...)`, and `width={160} padding={16}` is 192 points wide, as `.frame(width: 160).padding(16)` would be. For a different order, wrap the element in another one, such as a `group` or a `vstack`, and put the outer modifiers on the wrapper. To draw a view behind or in front of an element, use a `<background>` or `<overlay>` child.
 - **Controls are controlled.** A control shows the value from your state. When the user changes it, the element reports the change through `oninput` or `onchange`, and `bind:` updates your state for you. If your state ends up different from what the user entered, the control changes back to match. See [Forms](forms.md).
 - **Styles are CSS.** A `<style>` block, the `style` attribute, and [Tailwind](tailwind.md) classes all compile to the same modifier attributes at build time. See [Styling](styling.md).
 - **Layout without `GeometryReader`.** Read an element's size with `onresize`, size it relative to its container with `containerrelativeframe`, and see [Layouts](layouts.md) for the rest.

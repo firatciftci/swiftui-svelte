@@ -39,7 +39,7 @@ When an attribute appears in both the `class` and the element itself, the elemen
 
 ```svelte
 <vstack class="p-4" padding={0}>
-  <txt>No padding</txt>
+  <p>No padding</p>
 </vstack>
 ```
 
@@ -183,7 +183,7 @@ Container queries apply a class based on the width of an enclosing element, not 
 ```svelte
 <vstack class="@container">
   <hstack class="@sm:flex-row flex-col">
-    <txt>Wide enough for a row</txt>
+    <p>Wide enough for a row</p>
   </hstack>
 </vstack>
 ```
@@ -213,7 +213,7 @@ In SwiftUI, content already sits inside the safe area. An element reaches the ed
 
 ```svelte
 <vstack ignoressafearea class="pt-safe pb-safe-or-4">
-  <txt>Clear of the notch and the home indicator</txt>
+  <p>Clear of the notch and the home indicator</p>
 </vstack>
 ```
 
@@ -298,7 +298,7 @@ The plugin writes the variables from your `@theme` blocks to both files whenever
   import { theme } from "./theme.ts";
 </script>
 
-<txt color={theme.colorPrimary}>Saved</txt>
+<p color={theme.colorPrimary}>Saved</p>
 ```
 
 ```swift
@@ -360,10 +360,10 @@ Add daisyUI with `@plugin "daisyui";`, or Skeleton with `@import "@skeletonlabs/
 <button class="btn btn-primary">Save</button>
 <vstack class="card bg-base-100 shadow-sm">
   <vstack class="card-body">
-    <txt class="card-title">Card title</txt>
+    <p class="card-title">Card title</p>
   </vstack>
 </vstack>
-<textfield class="input" placeholder="Name" />
+<input class="input" placeholder="Name" />
 ```
 
 daisyUI's modifier classes, such as `btn-primary`, `btn-sm`, and `btn-outline`, set CSS variables that `button` reads. The build applies the variables of every class on an element, so `btn btn-outline btn-secondary` draws an outlined button in the secondary color. When you add more than one modifier with conditions, as in `cn()`, write each combination as one string.
