@@ -44,7 +44,7 @@ describe("docs", () => {
     const [, after = ""] = text.split("## Binding values", 2);
     const [section = ""] = after.split("\n## ", 1);
     const rows = section.matchAll(
-      /^\|\s*(`[^|]+`)\s*\|\s*(`[^|]+`)\s*\|\s*$/gm,
+      /^\|([^|]+)\|\s*(`[^|]+`)\s*\|\s*$/gm,
     );
     const listed: Record<string, Array<string>> = {};
     for (const [, names = "", bound = ""] of rows) {
@@ -53,7 +53,9 @@ describe("docs", () => {
         ([, name = ""]) => name,
       ).toSorted((a, b) => a.localeCompare(b));
       for (const [, name = ""] of names.matchAll(/`([\w:-]+)`/g))
-        listed[name] = attributes;
+        listed[name] = [
+          ...new Set([...(listed[name] ?? []), ...attributes]),
+        ].toSorted((a, b) => a.localeCompare(b));
     }
     const known = Object.fromEntries(
       Object.entries(bindings).map(([name, attributes]) => [
