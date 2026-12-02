@@ -12,14 +12,14 @@
           "name": "columnwidth",
           "description": {
             "kind": "markdown",
-            "value": "The width of the stack when it's a column of a `sn-split`, in points, or `{ min, ideal, max }`."
+            "value": "The width of the stack when it's a column of an `sn-split`, in points, or `{ min, ideal, max }`."
           }
         },
         {
           "name": "containerbackground",
           "description": {
             "kind": "markdown",
-            "value": "The `containerbackground` for every screen in the stack. A `sn-screen` with its own `containerbackground` uses that instead."
+            "value": "The `containerbackground` for every screen in the stack. An `sn-screen` with its own `containerbackground` uses that instead."
           }
         },
         {
@@ -40,7 +40,7 @@
           "name": "path",
           "description": {
             "kind": "markdown",
-            "value": "The values of the pushed screens, one for each `sn-screen` after the first. Render a `sn-screen` for each value. A `navlink` with a `value` adds to the path, and going back removes values from the end."
+            "value": "The values of the pushed screens, one for each `sn-screen` after the first. Render an `sn-screen` for each value. A `navlink` with a `value` adds to the path, and going back removes values from the end."
           }
         }
       ]
@@ -49,7 +49,7 @@
       "name": "navlink",
       "description": {
         "kind": "markdown",
-        "value": "A `NavigationLink`: a row that pushes a screen, with the disclosure chevron. Inside a `sn-stack`, tapping it adds `value` to the stack's `path` and runs `onclick`. Outside a `sn-stack`, it's a plain button that runs `onclick`."
+        "value": "A `NavigationLink`: a row that pushes a screen, with the disclosure chevron. Inside an `sn-stack`, tapping it adds `value` to the stack's `path` and runs `onclick`. Outside an `sn-stack`, it's a plain button that runs `onclick`."
       },
       "attributes": [
         {
@@ -146,14 +146,14 @@
           "name": "columnwidth",
           "description": {
             "kind": "markdown",
-            "value": "The width of the screen when it's a column of a `sn-split`, in points, or `{ min, ideal, max }`."
+            "value": "The width of the screen when it's a column of an `sn-split`, in points, or `{ min, ideal, max }`."
           }
         },
         {
           "name": "containerbackground",
           "description": {
             "kind": "markdown",
-            "value": "Fills the navigation container behind the screen's content, including under the bars, with a color, a gradient, or a material, like SwiftUI's `containerBackground(_:for: .navigation)`. A `sn-list` or `formview` draws its own background over it unless you set `scrollcontentbackground=\"hidden\"` on it. iOS only."
+            "value": "Fills the navigation container behind the screen's content, including under the bars, with a color, a gradient, or a material, like SwiftUI's `containerBackground(_:for: .navigation)`. An `sn-list` or `formview` draws its own background over it unless you set `scrollcontentbackground=\"hidden\"` on it. iOS only."
           }
         },
         {
@@ -808,7 +808,7 @@
       "name": "sn-search",
       "description": {
         "kind": "markdown",
-        "value": "A `sn-search` search field, added to the navigation bar of the nearest screen."
+        "value": "An `sn-search` search field, added to the navigation bar of the nearest screen."
       },
       "attributes": [
         {
@@ -1111,7 +1111,7 @@
       "name": "ios:tab-accessory",
       "description": {
         "kind": "markdown",
-        "value": "A `.tabViewBottomAccessory` on iOS 26: a bar above the tab bar, such as a now-playing control, that moves into the tab bar when the tab bar shrinks. Put it inside a `sn-tabs`. Its children are its content, and it shows for as long as it's rendered."
+        "value": "A `.tabViewBottomAccessory` on iOS 26: a bar above the tab bar, such as a now-playing control, that moves into the tab bar when the tab bar shrinks. Put it inside an `sn-tabs`. Its children are its content, and it shows for as long as it's rendered."
       },
       "attributes": [
         {
@@ -1127,7 +1127,7 @@
       "name": "ios:sidebar-bottom-bar",
       "description": {
         "kind": "markdown",
-        "value": "A `.tabViewSidebarBottomBar`: content pinned to the bottom of a `sn-tabs`'s sidebar on iPad, such as an account button. Its children are its content."
+        "value": "A `.tabViewSidebarBottomBar`: content pinned to the bottom of an `sn-tabs`'s sidebar on iPad, such as an account button. Its children are its content."
       },
       "attributes": []
     },
@@ -1256,7 +1256,7 @@
       "name": "sn-section-actions",
       "description": {
         "kind": "markdown",
-        "value": "Buttons for a `sn-section` or `sn-tab-group`, like SwiftUI's `sectionActions`. Its `button` children appear after the section's rows on iOS, and when the pointer is over the section on macOS."
+        "value": "Buttons for an `sn-section` or `sn-tab-group`, like SwiftUI's `sectionActions`. Its `button` children appear after the section's rows on iOS, and when the pointer is over the section on macOS."
       },
       "attributes": []
     },
@@ -1519,7 +1519,7 @@
       "name": "ios:arrangement",
       "description": {
         "kind": "markdown",
-        "value": "An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside a `sn-list`, `scrollview`, or `formview`, or around a `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them."
+        "value": "An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside an `sn-list`, `scrollview`, or `formview`, or around an `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them."
       },
       "attributes": [
         {
@@ -2821,7 +2821,7 @@
           "name": "scrollid",
           "description": {
             "kind": "markdown",
-            "value": "The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of a `sn-list`."
+            "value": "The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of an `sn-list`."
           }
         },
         {
@@ -2984,7 +2984,7 @@
           "name": "scrollid",
           "description": {
             "kind": "markdown",
-            "value": "The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of a `sn-list`."
+            "value": "The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of an `sn-list`."
           }
         },
         {
@@ -3071,7 +3071,7 @@
       "name": "sn-table-column",
       "description": {
         "kind": "markdown",
-        "value": "A `TableColumn` in a `sn-table`: a column with a header. Each row's child elements fill the columns in order."
+        "value": "A `TableColumn` in an `sn-table`: a column with a header. Each row's child elements fill the columns in order."
       },
       "attributes": [
         {
@@ -3087,7 +3087,7 @@
       "name": "sn-table-row",
       "description": {
         "kind": "markdown",
-        "value": "A `TableRow` in a `sn-table`. Its child elements are its cells, one for each `sn-table-column` in order."
+        "value": "A `TableRow` in an `sn-table`. Its child elements are its cells, one for each `sn-table-column` in order."
       },
       "attributes": []
     },
@@ -3108,7 +3108,7 @@
       "name": "sn-edit-button",
       "description": {
         "kind": "markdown",
-        "value": "An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in a `sn-toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. iOS only."
+        "value": "An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in an `sn-toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. iOS only."
       },
       "attributes": []
     },
@@ -3613,7 +3613,7 @@
       "name": "icon",
       "description": {
         "kind": "markdown",
-        "value": "The icon of a `sn-label`. Its children are the icon."
+        "value": "The icon of an `sn-label`. Its children are the icon."
       },
       "attributes": []
     },
@@ -4393,7 +4393,7 @@
       "name": "sn-section",
       "description": {
         "kind": "markdown",
-        "value": "A `Section`: groups rows under an optional `header` and `footer`, in a `formview` or a `sn-list`."
+        "value": "A `Section`: groups rows under an optional `header` and `footer`, in a `formview` or an `sn-list`."
       },
       "attributes": [
         {
@@ -4709,7 +4709,7 @@
           "name": "variant",
           "description": {
             "kind": "markdown",
-            "value": "The picker style: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside a `sn-stack`."
+            "value": "The picker style: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside an `sn-stack`."
           },
           "values": [
             { "name": "automatic" },
@@ -5089,7 +5089,7 @@
       "name": "datetext",
       "description": {
         "kind": "markdown",
-        "value": "A `Text` that shows a date, formatted for the user's locale and time zone. Inside a `sn-timeline`, it shows the time of each tick unless `value` is set."
+        "value": "A `Text` that shows a date, formatted for the user's locale and time zone. Inside an `sn-timeline`, it shows the time of each tick unless `value` is set."
       },
       "attributes": [
         {
@@ -5130,7 +5130,7 @@
           "name": "value",
           "description": {
             "kind": "markdown",
-            "value": "The date to show, as a `Date` or an ISO 8601 string. Without it, the element shows the timeline's tick, or the time it was drawn outside a `sn-timeline`."
+            "value": "The date to show, as a `Date` or an ISO 8601 string. Without it, the element shows the timeline's tick, or the time it was drawn outside an `sn-timeline`."
           }
         }
       ]
@@ -5653,7 +5653,7 @@
       "name": "completion",
       "description": {
         "kind": "markdown",
-        "value": "The text that fills the search field when the user taps this suggestion inside a `sn-search`."
+        "value": "The text that fills the search field when the user taps this suggestion inside an `sn-search`."
       }
     },
     {
@@ -5960,14 +5960,14 @@
       "name": "glassid",
       "description": {
         "kind": "markdown",
-        "value": "Identifies a glass shape inside a `ios:glass-effect`, so one shape can morph into another as elements appear and disappear."
+        "value": "Identifies a glass shape inside an `ios:glass-effect`, so one shape can morph into another as elements appear and disappear."
       }
     },
     {
       "name": "glassunion",
       "description": {
         "kind": "markdown",
-        "value": "Groups elements inside a `ios:glass-effect` so that they share one glass shape."
+        "value": "Groups elements inside an `ios:glass-effect` so that they share one glass shape."
       }
     },
     {
@@ -6035,7 +6035,7 @@
       "name": "id",
       "description": {
         "kind": "markdown",
-        "value": "Identifies the element as an item of a `sn-toolbar` with a `customizationid`, so the user's customization stays with it."
+        "value": "Identifies the element as an item of an `sn-toolbar` with a `customizationid`, so the user's customization stays with it."
       }
     },
     {
@@ -6197,7 +6197,7 @@
       "name": "matchedtransitionsource",
       "description": {
         "kind": "markdown",
-        "value": "Marks this element as the source of a zoom transition, like SwiftUI's `matchedTransitionSource`. A `sn-screen`, `sheet`, or `fullscreencover` with `navigationtransition={{ zoom }}` set to the same ID zooms out of this element when it appears, and back into it when it goes away. The zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID."
+        "value": "Marks this element as the source of a zoom transition, like SwiftUI's `matchedTransitionSource`. An `sn-screen`, `sheet`, or `fullscreencover` with `navigationtransition={{ zoom }}` set to the same ID zooms out of this element when it appears, and back into it when it goes away. The zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID."
       }
     },
     {

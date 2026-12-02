@@ -159,7 +159,7 @@
     },
     "@tanstack/svelte-table": {
       "status": "works",
-      "note": "Rows render in your own markup, such as a `sn-list`, and sort when the column's sorting changes."
+      "note": "Rows render in your own markup, such as an `sn-list`, and sort when the column's sorting changes."
     },
     "@tanstack/svelte-virtual": {
       "status": "none",

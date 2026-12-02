@@ -29,14 +29,14 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 
 A `NavigationStack`: the root of a navigation hierarchy, where each `sn-screen` after the first is pushed on top of the stack.
 
-| Attribute             | Type                                      | Description                                                                                                                                                                                               |
-| --------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onpop`               | `(depth: number) => void`                 | Runs when the user pops a screen, with the number of pushed screens that are left, so you can trim your state to match.                                                                                   |
-| `path`                | `Array<string \| number>`                 | The values of the pushed screens, one for each `sn-screen` after the first. Render a `sn-screen` for each value. A `navlink` with a `value` adds to the path, and going back removes values from the end. |
-| `onpathchange`        | `(path: Array<string \| number>) => void` | Runs when a `navlink` pushes a screen or the user goes back, with the new path.                                                                                                                           |
-| `bind:path`           | `Array<string \| number>`                 | Keeps your state in sync with `path`, in both directions.                                                                                                                                                 |
-| `columnwidth`         | `ColumnWidth`                             | The width of the stack when it's a column of a `sn-split`, in points, or `{ min, ideal, max }`.                                                                                                           |
-| `containerbackground` | `ShapeStyle`                              | The `containerbackground` for every screen in the stack. A `sn-screen` with its own `containerbackground` uses that instead.                                                                              |
+| Attribute             | Type                                      | Description                                                                                                                                                                                                |
+| --------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onpop`               | `(depth: number) => void`                 | Runs when the user pops a screen, with the number of pushed screens that are left, so you can trim your state to match.                                                                                    |
+| `path`                | `Array<string \| number>`                 | The values of the pushed screens, one for each `sn-screen` after the first. Render an `sn-screen` for each value. A `navlink` with a `value` adds to the path, and going back removes values from the end. |
+| `onpathchange`        | `(path: Array<string \| number>) => void` | Runs when a `navlink` pushes a screen or the user goes back, with the new path.                                                                                                                            |
+| `bind:path`           | `Array<string \| number>`                 | Keeps your state in sync with `path`, in both directions.                                                                                                                                                  |
+| `columnwidth`         | `ColumnWidth`                             | The width of the stack when it's a column of an `sn-split`, in points, or `{ min, ideal, max }`.                                                                                                           |
+| `containerbackground` | `ShapeStyle`                              | The `containerbackground` for every screen in the stack. An `sn-screen` with its own `containerbackground` uses that instead.                                                                              |
 
 ```svelte
 <script lang="ts">
@@ -62,7 +62,7 @@ A `NavigationStack`: the root of a navigation hierarchy, where each `sn-screen` 
 
 ### `navlink`
 
-A `NavigationLink`: a row that pushes a screen, with the disclosure chevron. Inside a `sn-stack`, tapping it adds `value` to the stack's `path` and runs `onclick`. Outside a `sn-stack`, it's a plain button that runs `onclick`.
+A `NavigationLink`: a row that pushes a screen, with the disclosure chevron. Inside an `sn-stack`, tapping it adds `value` to the stack's `path` and runs `onclick`. Outside an `sn-stack`, it's a plain button that runs `onclick`.
 
 | Attribute | Type               | Description                                                                             |
 | --------- | ------------------ | --------------------------------------------------------------------------------------- |
@@ -104,18 +104,18 @@ A `NavigationLink`: a row that pushes a screen, with the disclosure chevron. Ins
 
 A screen in a navigation stack, a tab, or a split view column, with options for its title and bars.
 
-| Attribute              | Type                                 | Description                                                                                                                                                                                                                                                                                                            |
-| ---------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `columnwidth`          | `ColumnWidth`                        | The width of the screen when it's a column of a `sn-split`, in points, or `{ min, ideal, max }`.                                                                                                                                                                                                                       |
-| `title`                | `string`                             | The title in the navigation bar.                                                                                                                                                                                                                                                                                       |
-| `subtitle`             | `string`                             | A line under the title, shown on iOS 26 and later.                                                                                                                                                                                                                                                                     |
-| `titledisplaymode`     | `"automatic" \| "inline" \| "large"` | How the title is displayed: `automatic`, `inline`, or `large`.                                                                                                                                                                                                                                                         |
-| `backbuttonhidden`     | `boolean`                            | Hides the back button.                                                                                                                                                                                                                                                                                                 |
-| `navbarvisibility`     | `BarVisibility`                      | Shows, hides, or automates the navigation bar: `visible`, `hidden`, or `automatic`.                                                                                                                                                                                                                                    |
-| `tabbarvisibility`     | `BarVisibility`                      | Shows, hides, or automates the tab bar: `visible`, `hidden`, or `automatic`.                                                                                                                                                                                                                                           |
-| `navbarbackground`     | `ShapeStyle`                         | Fills the navigation bar with a color or a material.                                                                                                                                                                                                                                                                   |
-| `containerbackground`  | `ShapeStyle`                         | Fills the navigation container behind the screen's content, including under the bars, with a color, a gradient, or a material, like SwiftUI's `containerBackground(_:for: .navigation)`. A `sn-list` or `formview` draws its own background over it unless you set `scrollcontentbackground="hidden"` on it. iOS only. |
-| `navigationtransition` | `NavigationTransition`               | How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition.                                                                                    |
+| Attribute              | Type                                 | Description                                                                                                                                                                                                                                                                                                             |
+| ---------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `columnwidth`          | `ColumnWidth`                        | The width of the screen when it's a column of an `sn-split`, in points, or `{ min, ideal, max }`.                                                                                                                                                                                                                       |
+| `title`                | `string`                             | The title in the navigation bar.                                                                                                                                                                                                                                                                                        |
+| `subtitle`             | `string`                             | A line under the title, shown on iOS 26 and later.                                                                                                                                                                                                                                                                      |
+| `titledisplaymode`     | `"automatic" \| "inline" \| "large"` | How the title is displayed: `automatic`, `inline`, or `large`.                                                                                                                                                                                                                                                          |
+| `backbuttonhidden`     | `boolean`                            | Hides the back button.                                                                                                                                                                                                                                                                                                  |
+| `navbarvisibility`     | `BarVisibility`                      | Shows, hides, or automates the navigation bar: `visible`, `hidden`, or `automatic`.                                                                                                                                                                                                                                     |
+| `tabbarvisibility`     | `BarVisibility`                      | Shows, hides, or automates the tab bar: `visible`, `hidden`, or `automatic`.                                                                                                                                                                                                                                            |
+| `navbarbackground`     | `ShapeStyle`                         | Fills the navigation bar with a color or a material.                                                                                                                                                                                                                                                                    |
+| `containerbackground`  | `ShapeStyle`                         | Fills the navigation container behind the screen's content, including under the bars, with a color, a gradient, or a material, like SwiftUI's `containerBackground(_:for: .navigation)`. An `sn-list` or `formview` draws its own background over it unless you set `scrollcontentbackground="hidden"` on it. iOS only. |
+| `navigationtransition` | `NavigationTransition`               | How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition.                                                                                     |
 
 ```svelte
 <sn-stack>
@@ -303,7 +303,7 @@ This element doesn't take modifiers.
 
 ### `ios:tab-accessory`
 
-A `.tabViewBottomAccessory` on iOS 26: a bar above the tab bar, such as a now-playing control, that moves into the tab bar when the tab bar shrinks. Put it inside a `sn-tabs`. Its children are its content, and it shows for as long as it's rendered. _iOS-specific._
+A `.tabViewBottomAccessory` on iOS 26: a bar above the tab bar, such as a now-playing control, that moves into the tab bar when the tab bar shrinks. Put it inside an `sn-tabs`. Its children are its content, and it shows for as long as it's rendered. _iOS-specific._
 
 | Attribute           | Type                                          | Description                                                                                                                                           |
 | ------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -345,7 +345,7 @@ This element doesn't take modifiers.
 
 ### `ios:sidebar-bottom-bar`
 
-A `.tabViewSidebarBottomBar`: content pinned to the bottom of a `sn-tabs`'s sidebar on iPad, such as an account button. Its children are its content.
+A `.tabViewSidebarBottomBar`: content pinned to the bottom of an `sn-tabs`'s sidebar on iPad, such as an account button. Its children are its content.
 
 This element has no attributes of its own.
 
@@ -433,7 +433,7 @@ This element doesn't take modifiers.
 
 ### `sn-search`
 
-A `sn-search` search field, added to the navigation bar of the nearest screen.
+An `sn-search` search field, added to the navigation bar of the nearest screen.
 
 | Attribute           | Type                                                             | Description                                                                                                                                                                                                                              |
 | ------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1580,7 +1580,7 @@ An `AnyLayout`: lays out its children as a `vstack`, `hstack`, `zstack`, or `flo
 
 ### `ios:arrangement`
 
-An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside a `sn-list`, `scrollview`, or `formview`, or around a `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them.
+An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside an `sn-list`, `scrollview`, or `formview`, or around an `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them.
 
 | Attribute | Type                   | Description                                                                                                                                                                                                                                   |
 | --------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1747,7 +1747,7 @@ A `ScrollView`: scrolls its children, vertically by default.
 | `onscroll`         | `(scroll: ScrollGeometry) => void`                           | Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame. |
 | `onrefresh`        | `(signal: AbortSignal) => Promise<unknown> \| void`          | Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request.                                 |
 | `scrolldisabled`   | `boolean`                                                    | Stops the content from scrolling, and keeps it in place.                                                                                                                                                                                                       |
-| `scrollid`         | `string \| number \| null`                                   | The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of a `sn-list`.     |
+| `scrollid`         | `string \| number \| null`                                   | The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of an `sn-list`.    |
 | `bind:scrollid`    | `string \| number \| null`                                   | Keeps your state in sync with `scrollid`, in both directions.                                                                                                                                                                                                  |
 | `onscrollidchange` | `(scrollid: string \| number \| null) => void`               | Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there.                                                                                                                             |
 | `onscrollphase`    | `(event: ScrollPhaseValue) => void`                          | Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`.                                                                                                              |
@@ -1994,7 +1994,7 @@ A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
 | `onscroll`                | `(scroll: ScrollGeometry) => void`                                                                  | Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame. |
 | `onrefresh`               | `(signal: AbortSignal) => Promise<unknown> \| void`                                                 | Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request.                                 |
 | `scrolldisabled`          | `boolean`                                                                                           | Stops the content from scrolling, and keeps it in place.                                                                                                                                                                                                       |
-| `scrollid`                | `string \| number \| null`                                                                          | The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of a `sn-list`.     |
+| `scrollid`                | `string \| number \| null`                                                                          | The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of an `sn-list`.    |
 | `bind:scrollid`           | `string \| number \| null`                                                                          | Keeps your state in sync with `scrollid`, in both directions.                                                                                                                                                                                                  |
 | `onscrollidchange`        | `(scrollid: string \| number \| null) => void`                                                      | Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there.                                                                                                                             |
 | `onscrollphase`           | `(event: ScrollPhaseValue) => void`                                                                 | Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`.                                                                                                              |
@@ -2120,7 +2120,7 @@ A `Table`: rows of data in columns with headers, which the user can select and s
 
 ### `sn-table-column`
 
-A `TableColumn` in a `sn-table`: a column with a header. Each row's child elements fill the columns in order.
+A `TableColumn` in an `sn-table`: a column with a header. Each row's child elements fill the columns in order.
 
 | Attribute | Type                                                        | Description                                                                                                     |
 | --------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -2147,7 +2147,7 @@ This element doesn't take modifiers.
 
 ### `sn-table-row`
 
-A `TableRow` in a `sn-table`. Its child elements are its cells, one for each `sn-table-column` in order.
+A `TableRow` in an `sn-table`. Its child elements are its cells, one for each `sn-table-column` in order.
 
 | Attribute | Type               | Description                                                        |
 | --------- | ------------------ | ------------------------------------------------------------------ |
@@ -2174,7 +2174,7 @@ This element doesn't take modifiers.
 
 ### `sn-edit-button`
 
-An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in a `sn-toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. iOS only.
+An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in an `sn-toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. iOS only.
 
 This element has no attributes of its own.
 
@@ -2205,7 +2205,7 @@ This element has no attributes of its own.
 
 ### `sn-section`
 
-A `Section`: groups rows under an optional `header` and `footer`, in a `formview` or a `sn-list`.
+A `Section`: groups rows under an optional `header` and `footer`, in a `formview` or an `sn-list`.
 
 | Attribute          | Type                               | Description                                                                                                                                                                                                                                                           |
 | ------------------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -2285,7 +2285,7 @@ This element doesn't take modifiers.
 
 ### `sn-section-actions`
 
-Buttons for a `sn-section` or `sn-tab-group`, like SwiftUI's `sectionActions`. Its `button` children appear after the section's rows on iOS, and when the pointer is over the section on macOS.
+Buttons for an `sn-section` or `sn-tab-group`, like SwiftUI's `sectionActions`. Its `button` children appear after the section's rows on iOS, and when the pointer is over the section on macOS.
 
 This element has no attributes of its own.
 
@@ -2600,12 +2600,12 @@ A `Text`: displays text. Its `txt` children style spans of it, and it can render
 
 ### `datetext`
 
-A `Text` that shows a date, formatted for the user's locale and time zone. Inside a `sn-timeline`, it shows the time of each tick unless `value` is set.
+A `Text` that shows a date, formatted for the user's locale and time zone. Inside an `sn-timeline`, it shows the time of each tick unless `value` is set.
 
 | Attribute         | Type                                                              | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ----------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `style`           | `string`                                                          | CSS declarations, such as `padding: 8px; background-color: #eee`, that set this element's attributes. A fixed string compiles at build time, and a value that changes, such as `style="width: {w}px"` or a `style:` directive, maps at run time. Explicit attributes on the element take precedence, and declarations without a native equivalent produce a warning. See [Styling](styling.md). Shows the date in one of SwiftUI's styles: `time`, `date`, `relative` (such as 2 minutes ago), `offset` (such as +2 minutes), or `timer` (a running count, such as 2:05). The `relative`, `offset`, and `timer` styles update by themselves. It overrides `date` and `time`. |
-| `value`           | `Date \| string`                                                  | The date to show, as a `Date` or an ISO 8601 string. Without it, the element shows the timeline's tick, or the time it was drawn outside a `sn-timeline`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `value`           | `Date \| string`                                                  | The date to show, as a `Date` or an ISO 8601 string. Without it, the element shows the timeline's tick, or the time it was drawn outside an `sn-timeline`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `date`            | `"numeric" \| "abbreviated" \| "long" \| "complete" \| "omitted"` | How the date part is written: `numeric`, `abbreviated`, `long`, `complete`, or `omitted`. Defaults to `numeric`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `time`            | `"shortened" \| "standard" \| "complete" \| "omitted"`            | How the time part is written: `shortened`, `standard`, `complete`, or `omitted`. Defaults to `shortened`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `monospaceddigit` | `boolean`                                                         | Uses digits of equal width, so the text doesn't shift as the time changes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -2754,7 +2754,7 @@ A `Label`: shows a title with an icon.
 
 ### `icon`
 
-The icon of a `sn-label`. Its children are the icon.
+The icon of an `sn-label`. Its children are the icon.
 
 This element has no attributes of its own.
 
@@ -3633,14 +3633,14 @@ A `TextEditor`: an editable area for many lines of text that scrolls. Give it a 
 
 A `Picker`: lets the user choose one option, or several with `multiple`, from its `choice` children.
 
-| Attribute    | Type                                                                                | Description                                                                                                                                                                                                                                                         |
-| ------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `multiple`   | `false \| true`                                                                     | Leave it out, or set it to `false`, to let the user choose one option. Set it to `true` to let the user choose several options.                                                                                                                                     |
-| `label`      | `string`                                                                            | The label of the picker, shown next to the picked value. Use a `label` child for a custom label. The label of the picker, shown next to the picked values. Use a `label` child for a custom label.                                                                  |
-| `value`      | `string \| number \| Array<string \| number>`                                       | The `value` of the selected `choice`. The `value`s of the selected `choice`s, in the order of the choices.                                                                                                                                                          |
-| `variant`    | `"automatic" \| "menu" \| "segmented" \| "wheel" \| "inline" \| "navigation"`       | The picker style: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside a `sn-stack`. The picker style for several options: `inline`, `menu`, or `navigation`. |
-| `onchange`   | `((value: string \| number) => void) \| ((value: Array<string \| number>) => void)` | Runs when the user picks an option, with the option's `value`. Runs when the selection changes, with the new array of values.                                                                                                                                       |
-| `bind:value` | `string \| number \| Array<string \| number>`                                       | Keeps your state in sync with `value`, in both directions.                                                                                                                                                                                                          |
+| Attribute    | Type                                                                                | Description                                                                                                                                                                                                                                                          |
+| ------------ | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `multiple`   | `false \| true`                                                                     | Leave it out, or set it to `false`, to let the user choose one option. Set it to `true` to let the user choose several options.                                                                                                                                      |
+| `label`      | `string`                                                                            | The label of the picker, shown next to the picked value. Use a `label` child for a custom label. The label of the picker, shown next to the picked values. Use a `label` child for a custom label.                                                                   |
+| `value`      | `string \| number \| Array<string \| number>`                                       | The `value` of the selected `choice`. The `value`s of the selected `choice`s, in the order of the choices.                                                                                                                                                           |
+| `variant`    | `"automatic" \| "menu" \| "segmented" \| "wheel" \| "inline" \| "navigation"`       | The picker style: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside an `sn-stack`. The picker style for several options: `inline`, `menu`, or `navigation`. |
+| `onchange`   | `((value: string \| number) => void) \| ((value: Array<string \| number>) => void)` | Runs when the user picks an option, with the option's `value`. Runs when the selection changes, with the new array of values.                                                                                                                                        |
+| `bind:value` | `string \| number \| Array<string \| number>`                                       | Keeps your state in sync with `value`, in both directions.                                                                                                                                                                                                           |
 
 ```svelte
 <script lang="ts">
@@ -5582,7 +5582,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `contenttransition`       | `"identity" \| "opacity" \| "interpolate" \| "numeric" \| "symbol"` | How text and symbols inside the element change, like SwiftUI's `contentTransition`. `numeric` rolls the digits of a counter up or down, `symbol` replaces an `sn-icon` with its replace effect, `interpolate` blends the glyphs, `opacity` crossfades, and `identity` switches at once. The element animates its own content changes with its `animation` curve, so you don't need `withAnimation`. |
 | `namespace`               | `boolean`                                                           | Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other.                                                                                                                                                                                                                         |
 | `matchedid`               | `string`                                                            | Matches this element with the element that has the same `matchedid` in the same namespace, so the two animate between their positions when one replaces the other.                                                                                                                                                                                                                                  |
-| `matchedtransitionsource` | `string \| number`                                                  | Marks this element as the source of a zoom transition, like SwiftUI's `matchedTransitionSource`. A `sn-screen`, `sheet`, or `fullscreencover` with `navigationtransition={{ zoom }}` set to the same ID zooms out of this element when it appears, and back into it when it goes away. The zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID.          |
+| `matchedtransitionsource` | `string \| number`                                                  | Marks this element as the source of a zoom transition, like SwiftUI's `matchedTransitionSource`. An `sn-screen`, `sheet`, or `fullscreencover` with `navigationtransition={{ zoom }}` set to the same ID zooms out of this element when it appears, and back into it when it goes away. The zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID.         |
 | `geometrygroup`           | `boolean`                                                           | Animates the element's position and size as one unit, like SwiftUI's `geometryGroup`, so its children are laid out inside its current animated frame. A child that appears while the element grows then moves with it, instead of jumping to where it ends up.                                                                                                                                      |
 | `transition`              | `Transition`                                                        | The transition that plays when the element is added and removed: a part such as `scale`, or an array of parts that play together, such as `[{ move: "top" }, "opacity"]`.                                                                                                                                                                                                                           |
 | `in`                      | `Transition`                                                        | The transition that plays only when the element is added.                                                                                                                                                                                                                                                                                                                                           |
@@ -6724,8 +6724,8 @@ Every element takes these attributes, except the few whose entries say they don'
 | Attribute                   | Type                                                                                                                                                         | Description                                                                                                                                                                                                                                                                   |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `glasseffect`               | `boolean \| "regular" \| "clear" \| "identity" \| { variant?: "regular" \| "clear" \| "identity"; tint?: Color; interactive?: boolean; shape?: ClipShape; }` | Draws Liquid Glass behind the element on iOS 26 and later, in a capsule unless a `shape` is set. Earlier versions draw the element without glass. _iOS-specific._                                                                                                             |
-| `glassid`                   | `string \| number`                                                                                                                                           | Identifies a glass shape inside a `ios:glass-effect`, so one shape can morph into another as elements appear and disappear. _iOS-specific._                                                                                                                                   |
-| `glassunion`                | `string \| number`                                                                                                                                           | Groups elements inside a `ios:glass-effect` so that they share one glass shape. _iOS-specific._                                                                                                                                                                               |
+| `glassid`                   | `string \| number`                                                                                                                                           | Identifies a glass shape inside an `ios:glass-effect`, so one shape can morph into another as elements appear and disappear. _iOS-specific._                                                                                                                                  |
+| `glassunion`                | `string \| number`                                                                                                                                           | Groups elements inside an `ios:glass-effect` so that they share one glass shape. _iOS-specific._                                                                                                                                                                              |
 | `backgroundextensioneffect` | `boolean`                                                                                                                                                    | Extends the element into the safe area around it on iOS 26 and later, with a mirrored, blurred copy of the element, like SwiftUI's `backgroundExtensionEffect`. Use it on a hero image under a sidebar or a navigation bar. Earlier iOS versions draw the element without it. |
 
 ```svelte
@@ -6946,7 +6946,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | Attribute     | Type                                                        | Description                                                                                                                                                                                   |
 | ------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `toolbarrole` | `"automatic" \| "navigationStack" \| "browser" \| "editor"` | The role of the toolbar in the screen that contains this element: `automatic`, `navigationStack`, `browser`, or `editor`. On iPad, `browser` and `editor` move the title to the leading edge. |
-| `id`          | `string \| number`                                          | Identifies the element as an item of a `sn-toolbar` with a `customizationid`, so the user's customization stays with it.                                                                      |
+| `id`          | `string \| number`                                          | Identifies the element as an item of an `sn-toolbar` with a `customizationid`, so the user's customization stays with it.                                                                     |
 
 ```svelte
 <script lang="ts">
@@ -6978,9 +6978,9 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ### Search suggestions
 
-| Attribute    | Type     | Description                                                                                   |
-| ------------ | -------- | --------------------------------------------------------------------------------------------- |
-| `completion` | `string` | The text that fills the search field when the user taps this suggestion inside a `sn-search`. |
+| Attribute    | Type     | Description                                                                                    |
+| ------------ | -------- | ---------------------------------------------------------------------------------------------- |
+| `completion` | `string` | The text that fills the search field when the user taps this suggestion inside an `sn-search`. |
 
 ```svelte
 <script lang="ts">
@@ -8261,7 +8261,7 @@ type ScrollRange = [number, number] | [number, number, number];
 
 ### `SearchScope`
 
-A scope button for a `sn-search` field: a string, or an object with a `value` and an optional `title`.
+A scope button for an `sn-search` field: a string, or an object with a `value` and an optional `title`.
 
 ```ts
 type SearchScope =
@@ -8276,7 +8276,7 @@ type SearchScope =
 
 ### `SearchToken`
 
-A token in a `sn-search` field: a plain string, or an object with a `label`, and optionally an `id` and `symbol`.
+A token in an `sn-search` field: a plain string, or an object with a `label`, and optionally an `id` and `symbol`.
 
 ```ts
 type SearchToken =
@@ -8499,7 +8499,7 @@ type SystemColor =
 
 ### `TableSort`
 
-The column a `sn-table` is sorted by: the column's `id`, or its position when it has none, and the direction.
+The column an `sn-table` is sorted by: the column's `id`, or its position when it has none, and the direction.
 
 ```ts
 type TableSort = {
@@ -8552,7 +8552,7 @@ type Tip = {
   symbol?: string;
   /** Buttons at the bottom of the tip. Each one runs `ontipaction` with its `id`, or with its `title` when it has no `id`. */
   actions?: Array<{ id?: string; title: string }>;
-  /** The edge the tip's arrow points from: `top`, `bottom`, `leading`, or `trailing`. A `popovertip` points from the top by default, and a `ios:tip` shows an arrow only when `edge` is set. */
+  /** The edge the tip's arrow points from: `top`, `bottom`, `leading`, or `trailing`. A `popovertip` points from the top by default, and an `ios:tip` shows an arrow only when `edge` is set. */
   edge?: "top" | "bottom" | "leading" | "trailing";
   /** Set to `true` once the user does what the tip suggests. TipKit then hides the tip for good. */
   invalidated?: boolean;
