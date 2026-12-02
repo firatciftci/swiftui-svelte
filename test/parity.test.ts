@@ -26,7 +26,11 @@ const files = readdirSync(directory)
   }));
 const swift = files.map(({ text }) => text).join("\n");
 const quoted = new Set(captures(swift, /"([a-z][\w-]*)"/gi));
-const typed = new Set([...modifiers, ...Object.values(elements).flat()]);
+const typed = new Set([
+  ...modifiers,
+  ...Object.values(elements).flat(),
+  ...Object.values(markupAttributes()).flat(),
+]);
 const resolvedInJavaScript = new Set(["class", "style"]);
 const readByTheParent = new Set(["selfalign", "completion", "id"]);
 const readByStateFeedback = new Set(["pressed", "hovered"]);
@@ -99,8 +103,12 @@ describe("the element schema and the Swift host", () => {
     );
     expect(
       captures(styles, /"([a-z]+)"/g).toSorted((a, b) => a.localeCompare(b)),
-    ).toEqual(colorAttributes().filter((name) => name !== "value"));
-    expect(checks).toContain('name == "value" && node.name == "colorpicker"');
+    ).toEqual(
+      colorAttributes().filter(
+        (name) => name !== "value" && !name.startsWith("bind:"),
+      ),
+    );
+    expect(checks).toContain('name == "value" && node.name == "input"');
   });
 
   it("tells Swift about every event that turns on a ModifierSet group", () => {
@@ -133,12 +141,7 @@ describe("the markup subset and the Swift host", () => {
       captures(text, /(?:attributes\[|value\(|first\(|offset\()\s*"([\w-]+)"/g),
     ),
   );
-  const inherited = new Set([
-    ...modifiers,
-    ...(elements.txt ?? []),
-    ...(elements.asyncimage ?? []),
-  ]);
-  const accepted = new Set(["xmlns"]);
+  const inherited = new Set(modifiers);
   const own = new Set(
     Object.values(markupAttributes())
       .flat()
@@ -147,7 +150,9 @@ describe("the markup subset and the Swift host", () => {
 
   it("has a Swift reader for every attribute the markup types add", () => {
     expect(
-      [...own].filter((name) => !quoted.has(name) && !accepted.has(name)),
+      [...own].filter(
+        (name) => !quoted.has(name.startsWith("on") ? name.slice(2) : name),
+      ),
     ).toEqual([]);
   });
 
