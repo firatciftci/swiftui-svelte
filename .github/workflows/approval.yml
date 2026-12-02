@@ -52,15 +52,23 @@ jobs:
             author=$(jq -r .user.login <<< "$pr")
             head=$(jq -r .head.sha <<< "$pr")
             if [ "$author" = "$MAINTAINER" ]; then
-              report "$head" success "Opened by @$MAINTAINER."
-              return
+              outside=""
+              for ref in $(jq -r '"\(.title)\n\(.body // "")"' <<< "$pr" | grep -oE "(#|github\.com/$REPO/(issues|pull)/)[0-9]+" | grep -oE '[0-9]+$' | sort -un); do
+                by=$(gh api "repos/$REPO/issues/$ref" --jq .user.login 2>/dev/null || true)
+                if [ -n "$by" ] && [ "$by" != "$MAINTAINER" ]; then outside="$outside #$ref"; fi
+              done
+              if [ -z "$outside" ]; then
+                report "$head" success "Opened by @$MAINTAINER."
+                return
+              fi
+              echo "References work opened by others:$outside"
             fi
             verdict=$(gh api --paginate "repos/$REPO/pulls/$1/reviews" \
               --jq ".[] | select(.user.login == \"$MAINTAINER\" and (.state == \"APPROVED\" or .state == \"CHANGES_REQUESTED\" or .state == \"DISMISSED\")) | \"\(.state) \(.commit_id)\"" | tail -n 1)
             if [ "$verdict" = "APPROVED $head" ]; then
               report "$head" success "@$MAINTAINER approved ${head:0:7}."
             else
-              report "$head" failure "Pull requests from anyone but @$MAINTAINER need @$MAINTAINER's approval of their latest commit (${head:0:7})."
+              report "$head" failure "Pull requests from anyone but @$MAINTAINER, and pull requests that reference issues or pull requests opened by others, need @$MAINTAINER's approval of their latest commit (${head:0:7})."
             fi
           }
           case "$EVENT" in
