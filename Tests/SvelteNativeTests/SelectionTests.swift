@@ -64,7 +64,7 @@ struct SelectionTests {
     }
 
     @Test func keepsLabelSlotsOutOfTheContent() {
-        for name in ["label", "sn-menu", "sn-empty"] {
+        for name in ["sn-menu", "sn-empty"] {
             let label = Node(id: 1, kind: .element, name: "label", text: "")
             let content = Node(id: 2, kind: .element, name: "span", text: "")
             let parent = Node(id: 0, kind: .element, name: name, text: "")

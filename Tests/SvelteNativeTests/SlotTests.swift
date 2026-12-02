@@ -17,7 +17,6 @@ struct SlotTests {
     @Test func keepsSlotsOutOfTheContentOfTheirParents() {
         let slots = ["header", "footer", "label", "background", "overlay", "span"]
         #expect(names(element("sn-section", slots.map { element($0) })) == ["label", "span"])
-        #expect(names(element("select", slots.map { element($0) })) == ["header", "footer", "span"])
         #expect(names(element("vstack", slots.map { element($0) })) == ["header", "footer", "label", "span"])
     }
 

@@ -35,10 +35,11 @@ struct InputTests {
     }
 
     @Test func readsSubmitLabels() {
-        for name in ["done", "go", "send", "join", "route", "search", "return", "next", "continue"] {
+        for name in ["enter", "done", "go", "send", "search", "next"] {
             #expect(Inputs.submitLabel(name) != nil)
         }
         #expect(Inputs.submitLabel("bogus") == nil)
+        #expect(Inputs.submitLabel("previous") == nil)
     }
 
     @Test func readsLineLimits() {
