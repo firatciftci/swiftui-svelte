@@ -55,6 +55,15 @@ enum AttributeChecks {
             checkShader(value, on: node, diagnostics: diagnostics)
             return
         }
+        if name == "format", node.name == "input", node.attributes["type"]?.string == "number" {
+            let unsupported = NumberField.unsupportedOptions(value)
+            if !unsupported.isEmpty {
+                report(
+                    "has options this host doesn't support, so they have no effect. Use style (decimal, percent, or currency), currency, minimumFractionDigits, or maximumFractionDigits.",
+                    name, unsupported.joined(separator: ", "), on: node, diagnostics: diagnostics)
+            }
+            return
+        }
         if let structure = structured[name] {
             guard !structure.isValid(value) else { return }
             let encoder = JSONEncoder()

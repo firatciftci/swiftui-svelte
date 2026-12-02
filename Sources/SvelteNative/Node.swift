@@ -23,6 +23,7 @@ final class Node: Identifiable {
         var focusRequest = FocusRequest()
         var frame: CGRect?
         var isFocused = false
+        var isBadInput = false
         var reportedRequest: AnyHashable?
     }
 
@@ -146,6 +147,10 @@ final class Node: Identifiable {
     @ObservationIgnored var isFocused: Bool {
         get { extras?.isFocused ?? false }
         set { if newValue || extras != nil { extended().isFocused = newValue } }
+    }
+    @ObservationIgnored var isBadInput: Bool {
+        get { extras?.isBadInput ?? false }
+        set { if newValue || extras != nil { extended().isBadInput = newValue } }
     }
     @ObservationIgnored var reportedRequest: AnyHashable? {
         get { extras?.reportedRequest }

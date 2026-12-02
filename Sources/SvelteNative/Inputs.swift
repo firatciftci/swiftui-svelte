@@ -292,7 +292,7 @@ struct NumberInputControl: View {
 
     var body: some View {
         let attributes = node.attributes
-        let format = NumberField(locale: locale)
+        let format = NumberField(locale: locale, format: attributes["format"])
         let lower = attributes["min"]?.number ?? -.infinity
         HStack {
             TextField(attributes["placeholder"]?.string ?? "", text: $draft)
@@ -330,13 +330,15 @@ struct NumberInputControl: View {
         let current = node.attributes["value"]
         switch format.commit(draft) {
         case let .value(value):
+            node.isBadInput = false
             draft = format.string(value)
             runtime.commit(node, "value", to: value)
         case .cleared:
+            node.isBadInput = false
             draft = ""
             if current != nil, current != .null { runtime.commit(node, "value", to: .null) }
         case .rejected:
-            draft = format.string(current)
+            node.isBadInput = true
         }
     }
 }

@@ -111,7 +111,7 @@ enum Forms {
                 let group = all.filter { $0.attributes["type"]?.string == "radio" && $0.attributes["name"] == attributes["name"] }
                 return group.contains { $0.attributes["checked"]?.isTrue == true } ? nil : "Select one of these options."
             case "number", "range":
-                return numberProblem(value, attributes, required: required)
+                return control.isBadInput ? badInput : numberProblem(value, attributes, required: required)
             case "email", "url", "text", "search", "tel", "password", nil:
                 return textProblem(text, attributes, required: required, type: attributes["type"]?.string)
             case "color":
@@ -147,6 +147,8 @@ enum Forms {
             return nil
         }
     }
+
+    private static let badInput = "Enter a valid number."
 
     private static func numberProblem(_ value: JSONValue, _ attributes: [String: JSONValue], required: Bool) -> String? {
         guard let number = value.number else { return required ? missing : nil }
