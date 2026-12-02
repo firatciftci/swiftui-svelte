@@ -1,12 +1,32 @@
 import { JSDOM } from "jsdom";
 import { is_boolean_attribute } from "svelte/src/utils.js";
 import type { NodeRecord, Op } from "../../src/test-host.ts";
-import { commitNow } from "../../src/renderer.ts";
 import { decode, installBridge } from "../../src/test-host.ts";
 
 const dom = new JSDOM("<!doctype html><html><head></head><body></body></html>");
 export const window = dom.window;
 const { document } = window;
+
+const queue = queueMicrotask;
+const commits = new Set<VoidFunction>();
+
+Reflect.set(globalThis, "queueMicrotask", (callback: VoidFunction) => {
+  if (callback.name !== "commit") {
+    queue(callback);
+    return;
+  }
+  commits.add(callback);
+  queue(() => {
+    if (commits.delete(callback)) callback();
+  });
+});
+
+export function commit(): void {
+  for (const callback of commits) {
+    commits.delete(callback);
+    callback();
+  }
+}
 
 const nodes = new Map<number, Node>();
 const ids = new WeakMap<Node, number>();
@@ -177,7 +197,7 @@ function forward(node: Node, type: string): void {
 const reading = { isApplying: false };
 
 function current(): void {
-  if (!reading.isApplying) commitNow();
+  if (!reading.isApplying) commit();
 }
 
 const reads: Array<[prototype: object, names: Array<string>]> = [

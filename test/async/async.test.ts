@@ -7,6 +7,7 @@ import {
   settle,
 } from "@sveltenative/swiftui/test-host";
 import Loader from "./Loader.svelte";
+import Skipped from "./Skipped.svelte";
 
 let unmount: (() => void) | undefined;
 
@@ -44,4 +45,17 @@ it("shows a boundary's failed snippet when an await in markup rejects", async ()
   unmount = mountComponent(Loader, { fails: true });
   await wait();
   expect(text("failed")).toBe("Offline");
+});
+
+it("keeps a branch that a pending batch skips after its anchor is removed", async () => {
+  unmount = mountComponent(Skipped);
+  flushSync();
+  await settle();
+  const count = byTestId("count");
+  flushSync(() => dispatch(byTestId("show"), "click"));
+  await settle();
+  expect(text("count")).toBe("0");
+  flushSync(() => dispatch(count, "click"));
+  await settle();
+  expect(text("count")).toBe("1");
 });

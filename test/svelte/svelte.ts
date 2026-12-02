@@ -1,16 +1,16 @@
 import { flushSync as flush, tick as wait } from "svelte";
-import { commitNow } from "../../src/renderer.ts";
+import { commit } from "./host.ts";
 
 export * from "svelte";
 
 export function drain(): void {
   flush();
-  commitNow();
+  commit();
 }
 
 export function flushSync<T = void>(fn?: () => T): T {
   const result = flush(fn);
-  commitNow();
+  commit();
   return result;
 }
 
