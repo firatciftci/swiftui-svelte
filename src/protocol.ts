@@ -1,4 +1,4 @@
-export const protocol = 4;
+export const protocol = 5;
 
 export const version = "0.0.0";
 
@@ -11,4 +11,5 @@ export const opcodes = {
   unattr: 5,
   text: 6,
   name: 7,
+  adopt: 8,
 } as const;

@@ -423,11 +423,37 @@ function forgetNames(count: number): void {
   for (const [name, ref] of names) if (ref >= count) names.delete(name);
 }
 
+function flushAdoptions(
+  inserted: Array<ChildNode>,
+  adopted: Array<Hydration>,
+): void {
+  for (const hydration of hydrations.splice(0)) {
+    const { mountId, entry } = hydration;
+    if (mounted.get(mountId) !== entry) continue;
+    const { target } = entry;
+    target.state = State.Native;
+    adopted.push(hydration);
+    send(opcodes.root, target.id, protocol, mountId);
+    for (let child = target.first; child != null; child = child.next) {
+      if (!isMaterial(child)) continue;
+      const record: Array<unknown> = [];
+      const encoded: Array<ChildNode> = [];
+      encode(child, record, encoded);
+      for (const node of encoded) node.state = State.Native;
+      for (const node of encoded) inserted.push(node);
+      send(opcodes.adopt, target.id, 0);
+      for (const token of record) batch.push(token);
+    }
+  }
+}
+
 function serializeBatch(): string | null {
   const nameCount = names.size;
   const inserted: Array<ChildNode> = [];
+  const adopted: Array<Hydration> = [];
   try {
     if (contextualElements.dirty) reapplyContextual();
+    flushAdoptions(inserted, adopted);
     flushAttributes();
     flushTexts();
     flushInserts(inserted);
@@ -435,6 +461,10 @@ function serializeBatch(): string | null {
   } catch (error) {
     forgetNames(nameCount);
     for (const node of inserted) node.state = State.Local;
+    for (const hydration of adopted) {
+      hydration.entry.target.state = State.Local;
+      hydrations.push(hydration);
+    }
     changedAttributes.clear();
     changedTexts.clear();
     report(error);
@@ -1441,9 +1471,23 @@ type Mounted = {
   props: SvelteMap<string, unknown>;
   actions: Set<string>;
 };
+type Hydration = { mountId: number; entry: Mounted };
 
 const components = new Map<string, Component<never>>();
 const mounted = new Map<number, Mounted>();
+const hydrations: Array<Hydration> = [];
+
+function snapshotRoot(value: unknown): number | null {
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0
+    ? value
+    : null;
+}
+
+function hydrate(mountId: number, entry: Mounted): void {
+  if (mounted.get(mountId) !== entry) return;
+  hydrations.push({ mountId, entry });
+  schedule();
+}
 
 function reactiveProps(
   values: SvelteMap<string, unknown>,
@@ -1482,10 +1526,17 @@ globalThis.__svelteMount = (mountId, name, json) => {
   if (component == null) {
     throw new Error(`No component named "${name}". Pass it to mountApp().`);
   }
-  const { props: values, actions } = JSON.parse(json) as {
+  const {
+    props: values,
+    actions,
+    hydrate: hydrated,
+  } = JSON.parse(json) as {
     props: Record<string, unknown>;
     actions: Array<string>;
+    hydrate?: unknown;
   };
+  const root = snapshotRoot(hydrated);
+  if (root != null && root > scheduler.nextId) scheduler.nextId = root;
   const entry: Mounted = {
     instance: {},
     target: renderer.createFragment(),
@@ -1494,10 +1545,12 @@ globalThis.__svelteMount = (mountId, name, json) => {
   };
   setActions(mountId, entry, actions);
   update(entry, values);
-  entry.target.state = State.Native;
-  send(opcodes.root, entry.target.id, protocol, mountId);
   const hosted =
     typeof __nativeProtocol === "undefined" ? protocol : __nativeProtocol;
+  if (root == null || hosted !== protocol) {
+    entry.target.state = State.Native;
+    send(opcodes.root, entry.target.id, protocol, mountId);
+  }
   if (hosted !== protocol) {
     console.warn(
       `This bundle uses bridge protocol ${protocol}, but the app's SvelteNative package uses protocol ${hosted}. Install the same release of @sveltenative/swiftui from npm and SvelteNative from Swift Package Manager, then rebuild the bundle.`,
@@ -1510,6 +1563,7 @@ globalThis.__svelteMount = (mountId, name, json) => {
     props: reactiveProps(entry.props),
   });
   mounted.set(mountId, entry);
+  if (root != null) setTimeout(() => hydrate(mountId, entry), 0);
 };
 
 function setActions(
