@@ -165,7 +165,7 @@ struct HostState {
 extern "C" {
 
 SNHRuntime *snh_runtime_create(void) {
-    ::hermes::vm::RuntimeConfig config = ::hermes::vm::RuntimeConfig::Builder().withEnableJIT(false).withIntl(true).withMicrotaskQueue(true).build();
+    ::hermes::vm::RuntimeConfig config = ::hermes::vm::RuntimeConfig::Builder().withEnableJIT(false).withIntl(true).withMicrotaskQueue(true).withES6BlockScoping(true).build();
     return new SNHRuntime{makeHermesRuntime(config)};
 }
 

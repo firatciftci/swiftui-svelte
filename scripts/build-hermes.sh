@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 
+# Pinned to 25ea3a77. Per-iteration let/const bindings need ES6 block scoping, enabled at runtime in HermesShim (withES6BlockScoping) and for hermesc with -Xes6-block-scoping; this commit supports both.
 commit=25ea3a77c9422c3449aa129f2b7c539aadee6dcc
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 cache="${SVELTE_NATIVE_CACHE:-$HOME/Library/Caches/SvelteNative}/hermes-$commit"
