@@ -6,7 +6,7 @@ on:
     types: [opened, synchronize, reopened, labeled]
   merge_group:
   schedule:
-    - cron: "0 6 * * 1"
+    - cron: "0 6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -25,6 +25,8 @@ jobs:
       code: ${{ steps.diff.outputs.code }}
       apple: ${{ steps.diff.outputs.apple }}
       full: ${{ steps.diff.outputs.full }}
+      template-devices: ${{ steps.diff.outputs.template-devices }}
+      ui-shards: ${{ steps.diff.outputs.ui-shards }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,6 +65,16 @@ jobs:
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "apple=$apple" >> "$GITHUB_OUTPUT"
           echo "full=$full" >> "$GITHUB_OUTPUT"
+          case "$EVENT" in
+            schedule | workflow_dispatch)
+              echo 'template-devices=["iPhone", "iPad", "iPhone Duo"]' >> "$GITHUB_OUTPUT"
+              echo 'ui-shards=["1", "2", "3", "duo", "ipad"]' >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo 'template-devices=["iPhone"]' >> "$GITHUB_OUTPUT"
+              echo 'ui-shards=["1", "2", "3"]' >> "$GITHUB_OUTPUT"
+              ;;
+          esac
 
   checks:
     name: Checks
@@ -279,7 +291,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [iPhone, iPad, iPhone Duo]
+        device: ${{ fromJSON(needs.changes.outputs.template-devices) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -535,7 +547,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ["1", "2", "3", duo, ipad]
+        shard: ${{ fromJSON(needs.changes.outputs.ui-shards) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -612,6 +624,9 @@ jobs:
       - ui-tests
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -636,3 +651,11 @@ jobs:
             echo "$failed"
             exit 1
           fi
+
+      - name: Open an issue when the daily run fails
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "CI: the daily full run failed" --body "The daily run, which also covers iPad and iPhone Duo, failed on main: $RUN_URL"
