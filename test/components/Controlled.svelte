@@ -18,6 +18,7 @@
     throw new Error("rejected input");
   }}
 />
+<textfield testid="bare" value={rejected} />
 <toggle testid="locked" checked={locked} onchange={() => {}} />
 <toggle testid="free" checked={free} onchange={(value) => (free = value)} />
 <tabview testid="pinned" selection="first" onselectionchange={() => {}}>
