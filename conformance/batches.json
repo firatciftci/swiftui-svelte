@@ -172,6 +172,90 @@
       "tree": "#fragment\n  <vstack>\n    #text \"a\""
     },
     {
+      "label": "rejects operands with no comma between them",
+      "rule": "3.7",
+      "batches": [
+        {
+          "commit": "[7,\"vstack\",7,\"txt\",7,\"padding\",0,1,4,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "result": "applied"
+        },
+        { "commit": "[4,2,2 8]", "result": "malformed" }
+      ],
+      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+    },
+    {
+      "label": "rejects a trailing comma",
+      "rule": "3.7",
+      "batches": [
+        {
+          "commit": "[7,\"vstack\",7,\"txt\",7,\"padding\",0,1,4,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "result": "applied"
+        },
+        { "commit": "[4,2,2,8,]", "result": "malformed" }
+      ],
+      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+    },
+    {
+      "label": "rejects a number with a leading zero",
+      "rule": "3.7",
+      "batches": [
+        {
+          "commit": "[7,\"vstack\",7,\"txt\",7,\"padding\",0,1,4,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "result": "applied"
+        },
+        { "commit": "[4,2,2,08]", "result": "malformed" }
+      ],
+      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+    },
+    {
+      "label": "rejects a number with a plus sign",
+      "rule": "3.7",
+      "batches": [
+        {
+          "commit": "[7,\"vstack\",7,\"txt\",7,\"padding\",0,1,4,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "result": "applied"
+        },
+        { "commit": "[4,2,2,+8]", "result": "malformed" }
+      ],
+      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+    },
+    {
+      "label": "rejects a raw control character in a string",
+      "rule": "3.7",
+      "batches": [
+        {
+          "commit": "[7,\"vstack\",7,\"txt\",7,\"padding\",0,1,4,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "result": "applied"
+        },
+        { "commit": "[6,3,\"a\nb\"]", "result": "malformed" }
+      ],
+      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+    },
+    {
+      "label": "rejects an integer operand outside the safe integer range",
+      "rule": "3.7",
+      "batches": [
+        {
+          "commit": "[7,\"vstack\",7,\"txt\",7,\"padding\",0,1,4,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "result": "applied"
+        },
+        { "commit": "[4,2,2,8,3,9007199254740992]", "result": "malformed" }
+      ],
+      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+    },
+    {
+      "label": "rejects an integer operand too large for 64 bits",
+      "rule": "3.7",
+      "batches": [
+        {
+          "commit": "[7,\"vstack\",7,\"txt\",7,\"padding\",0,1,4,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "result": "applied"
+        },
+        { "commit": "[4,99999999999999999999,2,8]", "result": "malformed" }
+      ],
+      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+    },
+    {
       "label": "rejects an operand of the wrong type",
       "rule": "3.7",
       "batches": [

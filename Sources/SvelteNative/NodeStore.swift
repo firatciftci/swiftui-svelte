@@ -63,21 +63,22 @@ final class NodeStore {
             defer { ended?() }
             return commit(json)
         }
+        let isInstant = value == .bool(false)
         var transaction = Transaction(animation: MotionCurve(value)?.animation)
-        transaction.disablesAnimations = value == .bool(false)
+        transaction.disablesAnimations = isInstant
         if let ended { transaction.addAnimationCompletion(criteria: .logicallyComplete, ended) }
-        return withTransaction(transaction) { commit(json) }
+        return withTransaction(transaction) { commit(json, isInstant: isInstant) }
     }
 
     private func end(_ epoch: Int, _ report: (NodeStore) -> Void) {
         if epoch == resets { report(self) }
     }
 
-    private func commit(_ json: String) -> Bool {
-        Diagnostics.signposter.withIntervalSignpost("Apply batch") { applyBatch(json) }
+    private func commit(_ json: String, isInstant: Bool = false) -> Bool {
+        Diagnostics.signposter.withIntervalSignpost("Apply batch") { applyBatch(json, isInstant: isInstant) }
     }
 
-    private func applyBatch(_ json: String) -> Bool {
+    private func applyBatch(_ json: String, isInstant: Bool) -> Bool {
         let batch: Batch
         switch decode(json) {
         case let .failure(failure):
@@ -103,7 +104,7 @@ final class NodeStore {
             guard let parent = nodes[id] else { continue }
             let children = children(of: parent)
             let ends = transitionEnds.removeValue(forKey: id) ?? []
-            if let curve = transitions[id] {
+            if let curve = transitions[id], !isInstant {
                 withAnimation(curve.animation, completionCriteria: .logicallyComplete) {
                     parent.children = children
                 } completion: { [weak self, epoch = resets] in

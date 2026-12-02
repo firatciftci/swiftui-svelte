@@ -126,6 +126,14 @@ struct NativeTests {
         #expect(try await code(4) == "unknownModule")
     }
 
+    @Test func queuesRepliesInsteadOfWaitingForTheJavaScriptThread() async throws {
+        let runtime = try runtime(mount, modules: [])
+        runtime.callModule(NativeRequest(id: 7, module: "missing", method: "run", json: "[]", buffers: []))
+        #expect(runtime.queuedCalls.map(\.function) == ["__svelteNativeReply"])
+        #expect(runtime.store.node(2)?.attributes["reply7"] == nil)
+        #expect(try await error(runtime, 7)?["code"] == .string("unknownModule"))
+    }
+
     @Test func emitsModuleEventsToJavaScript() throws {
         let runtime = try runtime(mount, modules: [])
         runtime.emit("moved", from: "geometry", Point(x: 1, y: 2))

@@ -18,6 +18,7 @@ nonisolated final class JavaScriptThread: SerialExecutor {
     }
 
     private let runLoop = Mutex<CFRunLoop?>(nil)
+    private let stopped = DispatchQueue(label: "SvelteNative.JavaScript.stopped", attributes: .initiallyInactive)
 
     init(name: String) {
         let ready = DispatchSemaphore(value: 0)
@@ -69,15 +70,20 @@ nonisolated final class JavaScriptThread: SerialExecutor {
     func stop() {
         runLoop.withLock { loop in
             guard let current = loop else { return }
-            CFRunLoopStop(current)
             loop = nil
+            CFRunLoopPerformBlock(current, CFRunLoopMode.commonModes.rawValue) { [stopped] in
+                CFRunLoopStop(current)
+                stopped.activate()
+            }
+            CFRunLoopWakeUp(current)
         }
     }
 
     func enqueue(_ job: consuming ExecutorJob) {
         let job = UnownedJob(job)
         let executor = asUnownedSerialExecutor()
-        perform { job.runSynchronously(on: executor) }
+        guard !perform({ job.runSynchronously(on: executor) }) else { return }
+        stopped.async { job.runSynchronously(on: executor) }
     }
 
     func checkIsolated() {

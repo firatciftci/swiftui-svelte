@@ -47,6 +47,7 @@ enum AttributeChecks {
     ]
 
     private static var knownSymbols: Set<String> = []
+    private(set) static var knownStyles: Set<String> = []
     private static var knownFonts: Set<String> = []
 
     static func check(_ name: String, _ value: JSONValue, on node: Node, diagnostics: Diagnostics) {
@@ -73,7 +74,7 @@ enum AttributeChecks {
             return
         }
         if styles.contains(name) || (name == "value" && node.name == "colorpicker") {
-            guard Palette.style(value) == nil else { return }
+            guard !isStyle(text) else { return }
             report(
                 "isn't a color or style, so it has no effect. Use a color name such as \"blue\", a system color such as \"systemGray4\", or a CSS color such as \"#3366ff\" or \"rgb(51 102 255)\".",
                 name, text, on: node, diagnostics: diagnostics)
@@ -110,6 +111,14 @@ enum AttributeChecks {
         diagnostics.report(
             "<\(node.name)> \(attribute)=\"\(value)\" \(problem)", element: node.name, attribute: attribute, value: value,
             location: node.location)
+    }
+
+    private static func isStyle(_ text: String) -> Bool {
+        if knownStyles.contains(text) { return true }
+        guard Palette.style(.string(text)) != nil else { return false }
+        if knownStyles.count >= 1024 { knownStyles.removeAll() }
+        knownStyles.insert(text)
+        return true
     }
 
     private static func isSymbol(_ name: String) -> Bool {

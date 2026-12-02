@@ -93,6 +93,8 @@ struct DiagnosticsTests {
             ),
         ]
         try await eventually { runtime.diagnostics == expected }
+        #expect(AttributeChecks.knownStyles.isSuperset(of: ["blue", "ultraThinMaterial", "rgb(51 102 255)"]))
+        #expect(!AttributeChecks.knownStyles.contains("chartreuse-ish"))
     }
 
     @MainActor @Test func reportsShadersThatCannotRun() async throws {
