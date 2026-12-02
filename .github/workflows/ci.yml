@@ -23,6 +23,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       code: ${{ steps.diff.outputs.code }}
+      apple: ${{ steps.diff.outputs.apple }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,13 +45,18 @@ jobs:
           esac
           if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
             code=true
-          elif git diff --name-only "$base" HEAD | grep -qvE '^(docs/|[^/]+\.md$)'; then
-            code=true
+            apple=true
           else
+            changed=$(git diff --name-only "$base" HEAD)
             code=false
+            apple=false
+            if printf '%s\n' "$changed" | grep -qvE '^(docs/|[^/]+\.md$)'; then code=true; fi
+            if printf '%s\n' "$changed" | grep -qvE '^(docs/|[^/]+\.md$|android/|src/dom/|test/dom/|\.github/assets/|scripts/hero\.ts$)'; then apple=true; fi
           fi
           echo "Code changed: $code"
+          echo "Apple platforms affected: $apple"
           echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "apple=$apple" >> "$GITHUB_OUTPUT"
 
   checks:
     name: Checks
@@ -261,7 +267,7 @@ jobs:
   template:
     name: App template on ${{ matrix.device }}
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.apple == 'true'
     runs-on: xcode-27
     timeout-minutes: 40
     strategy:
@@ -405,7 +411,7 @@ jobs:
   platforms:
     name: Build for ${{ matrix.platform }}
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.apple == 'true'
     runs-on: xcode-27
     timeout-minutes: 30
     strategy:
@@ -432,7 +438,7 @@ jobs:
   catalyst:
     name: Build the example for Mac Catalyst
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.apple == 'true'
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -478,7 +484,7 @@ jobs:
   swift-simulator:
     name: Swift tests on a simulator
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.apple == 'true'
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -517,7 +523,7 @@ jobs:
   ui-tests:
     name: ${{ matrix.shard == 'duo' && 'UI tests on iPhone Duo' || matrix.shard == 'ipad' && 'UI tests on iPad' || format('UI tests {0} of 3', matrix.shard) }}
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.apple == 'true'
     runs-on: xcode-27
     timeout-minutes: 75
     strategy:
