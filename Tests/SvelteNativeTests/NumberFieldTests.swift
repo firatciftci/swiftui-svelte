@@ -24,4 +24,15 @@ struct NumberFieldTests {
         #expect(text.string(.number(1234.5)) == "1.234,5")
         #expect(text.commit("1.234,5") == .value(.number(1234.5)))
     }
+
+    @Test func aRejectedDraftFailsSubmitWithTheNumberMessage() {
+        let form = Node(id: 0, kind: .element, name: "form", text: "")
+        let input = Node(id: 1, kind: .element, name: "input", text: "")
+        input.setOwnAttributes(["type": .string("number"), "name": .string("amount"), "value": .string("abc")])
+        input.isBadInput = true
+        form.children = [input]
+        let invalid = Forms.firstInvalid(in: form)
+        #expect(invalid?.control === input)
+        #expect(invalid?.message == "Enter a valid number.")
+    }
 }
