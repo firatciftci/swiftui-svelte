@@ -28,6 +28,7 @@ export default defineConfig({
     svelteNative({
       entry: "example/src/main.ts",
       outFile: "example/ios/SvelteHost/Resources/app.js",
+      snapshot: { locales: ["en", "ar"] },
     }),
   ],
   resolve: {
