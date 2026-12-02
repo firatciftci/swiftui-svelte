@@ -40,7 +40,7 @@ npx sveltenative fix src/App.svelte src/lib/counter.svelte.ts
 
 ## Driving a running app
 
-`sveltenative mcp` also has tools that inspect and drive an app while its dev server runs, once you start the app with `sveltenative ios`. When it starts, the dev server writes its address and a session token to `node_modules/.sveltenative/devtools.json`, which only your user can read, and the tools send that token with each call, so other web pages and programs on the machine can't drive the app. When no app is connected, each tool returns an error that says so.
+`sveltenative mcp` also has tools that inspect and drive an app while its dev server runs, once you start the app with `sveltenative ios`. When it starts, the dev server writes its address and a session token to `node_modules/.sveltenative/devtools.json`, which only your user can read, and the tools send that token with each call, so other web pages and programs on the machine can't drive the app. The tools reach only apps that run on the same Mac as the dev server, such as an app in the simulator, so an app on a device or anyone else on the network never sees a call, even when the server runs with `vite --host`. When no app is connected, each tool returns an error that says so.
 
 The tools are:
 

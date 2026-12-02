@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { randomBytes } from "node:crypto";
 import { chmod, mkdir, writeFile } from "node:fs/promises";
+import { networkInterfaces } from "node:os";
 import path from "node:path";
 import type { DevtoolsCall, DevtoolsError, ReplyEnvelope } from "./protocol.ts";
 import { createBroker, isSameSecret } from "./broker.ts";
@@ -22,6 +23,16 @@ export function discoveryFile(root: string): string {
   return path.join(root, "node_modules", ".sveltenative", "devtools.json");
 }
 
+export function isSameHost(address: string | undefined): boolean {
+  if (address == null) return false;
+  const plain = address.replace(/^::ffff:/, "");
+  if (plain === "::1" || plain.startsWith("127.")) return true;
+  const addresses = Object.values(networkInterfaces()).flatMap(
+    (entries) => entries ?? [],
+  );
+  return addresses.some((entry) => entry.address === plain);
+}
+
 class RequestError extends Error {
   readonly status: number;
   readonly error: DevtoolsError;
@@ -35,6 +46,7 @@ class RequestError extends Error {
 
 async function readJSON(request: IncomingMessage): Promise<unknown> {
   let text = "";
+  request.setEncoding("utf8");
   for await (const chunk of request) {
     text += String(chunk);
     if (text.length > bodyLimit)
@@ -98,6 +110,12 @@ export function createDevtoolsServer({
     route: string,
     request: IncomingMessage,
   ): Promise<unknown> => {
+    if (!isSameHost(request.socket.remoteAddress))
+      throw new RequestError(403, {
+        code: "unauthorized",
+        message:
+          "Devtools only answer requests from the machine that runs the dev server.",
+      });
     if (!isJSONRequest(request.headers["content-type"]))
       throw new RequestError(415, {
         code: "invalid",

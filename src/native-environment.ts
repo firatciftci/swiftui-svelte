@@ -17,7 +17,11 @@ import { networkInterfaces } from "node:os";
 import path from "node:path";
 import { build, DevEnvironment } from "vite";
 import { devtoolsMessage } from "./devtools/broker.ts";
-import { createDevtoolsServer, devtoolsRoutes } from "./devtools/server.ts";
+import {
+  createDevtoolsServer,
+  devtoolsRoutes,
+  isSameHost,
+} from "./devtools/server.ts";
 import { routesModuleId } from "./routes.ts";
 
 export const nativeEnvironment = "native";
@@ -38,10 +42,10 @@ const nodeOnly = new Set([
 
 type NativeChannel = {
   channel: HotChannel & { reload: () => void };
-  connect: (response: ServerResponse) => void;
+  connect: (response: ServerResponse, isSameHost: boolean) => void;
   emit: (event: string, data: unknown) => void;
-  broadcast: (payload: HotPayload) => void;
-  hasClients: () => boolean;
+  sendSameHost: (payload: HotPayload) => void;
+  hasSameHostClients: () => boolean;
 };
 
 function runtimeExports(
@@ -81,12 +85,14 @@ export function sharedSpecifiers(root: string): Array<string> {
 }
 
 export function createNativeChannel(outFile: () => string): NativeChannel {
-  const clients = new Set<ServerResponse>();
+  const clients = new Map<ServerResponse, boolean>();
   const listeners = new Map<string, Set<HotChannelListener>>();
-  const broadcast = (payload: HotPayload): void => {
+  const write = (payload: HotPayload, isSameHostOnly: boolean): void => {
     const message = `data: ${JSON.stringify(payload)}\n\n`;
-    for (const client of clients) client.write(message);
+    for (const [client, isSameHost] of clients)
+      if (isSameHost || !isSameHostOnly) client.write(message);
   };
+  const broadcast = (payload: HotPayload): void => write(payload, false);
   const client: HotChannelClient = { send: broadcast };
   const emit = (event: string, data: unknown): void => {
     const registered = listeners.get(event) ?? [];
@@ -113,18 +119,18 @@ export function createNativeChannel(outFile: () => string): NativeChannel {
       listeners.get(event)?.delete(listener);
     },
     close() {
-      for (const response of clients) response.end();
+      for (const response of clients.keys()) response.end();
       clients.clear();
     },
   };
-  const connect = (response: ServerResponse): void => {
+  const connect = (response: ServerResponse, isSameHost: boolean): void => {
     response.writeHead(200, {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",
       Connection: "keep-alive",
     });
     response.write(`data: ${JSON.stringify({ type: "connected" })}\n\n`);
-    clients.add(response);
+    clients.set(response, isSameHost);
     response.on("close", () => clients.delete(response));
     emit("connection", undefined);
   };
@@ -132,8 +138,11 @@ export function createNativeChannel(outFile: () => string): NativeChannel {
     channel,
     connect,
     emit,
-    broadcast,
-    hasClients: () => clients.size > 0,
+    sendSameHost: (payload) => write(payload, true),
+    hasSameHostClients: () => {
+      for (const isSameHost of clients.values()) if (isSameHost) return true;
+      return false;
+    },
   };
 }
 
@@ -404,9 +413,9 @@ export function serveNative({
   const { config } = server;
   const devtools = createDevtoolsServer({
     send: (call) => {
-      native.broadcast(devtoolsMessage(call));
+      native.sendSameHost(devtoolsMessage(call));
     },
-    hasApp: native.hasClients,
+    hasApp: native.hasSameHostClients,
     outFile,
     root: config.root,
   });
@@ -462,7 +471,7 @@ export function serveNative({
   server.middlewares.use(endpointPath, (request, response, next) => {
     const route = request.url?.split("?", 1)[0] ?? "";
     if (route === "/events" && request.method === "GET") {
-      native.connect(response);
+      native.connect(response, isSameHost(request.socket.remoteAddress));
       return;
     }
     if (request.method === "POST" && devtoolsRoutes.has(route)) {
