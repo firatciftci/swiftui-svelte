@@ -88,7 +88,7 @@ const configNames = [
 
 const positioned = / at line (\d+), column (\d+)$/;
 
-const compilerLink = "https://svelte.dev/e/";
+const compilerLink = /\bhttps:\/\/svelte\.dev\/e\/\w/u;
 
 const missingConfig = /could(?:n't| not) find (?:a |the )?config/i;
 
@@ -519,7 +519,7 @@ function adopt(
 ): string | null {
   const match = positioned.exec(text);
   if (match == null) return text;
-  const isCompiler = text.includes(compilerLink);
+  const isCompiler = compilerLink.test(text);
   if (isCompiler ? source.isComponent : isLinted) return null;
   const reported = {
     line: Number(match[1]),
