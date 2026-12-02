@@ -18,6 +18,7 @@ nonisolated final class JavaScriptThread: SerialExecutor {
     }
 
     private let runLoop = Mutex<CFRunLoop?>(nil)
+    let waits = Atomic(0)
 
     init(name: String) {
         let ready = DispatchSemaphore(value: 0)
@@ -50,6 +51,7 @@ nonisolated final class JavaScriptThread: SerialExecutor {
 
     func performAndWait<T: Sendable>(_ body: @Sendable () -> T) -> T {
         if isCurrent { return body() }
+        waits.add(1, ordering: .relaxed)
         return withoutActuallyEscaping(body) { body in
             let call = Call(body)
             let done = DispatchSemaphore(value: 0)

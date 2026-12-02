@@ -10,6 +10,12 @@ private func milliseconds(_ body: () -> Void) -> Double {
     return (CACurrentMediaTime() - start) * 1000
 }
 
+private func waits(on runtime: SvelteRuntime, during body: () -> Void) -> Int {
+    let before = runtime.engine.thread.waits.load(ordering: .relaxed)
+    body()
+    return runtime.engine.thread.waits.load(ordering: .relaxed) - before
+}
+
 private let busy = "const busy = (ms) => { const end = Date.now() + ms; while (Date.now() < end) {} };\n"
 
 struct MainThreadTests {
@@ -17,8 +23,9 @@ struct MainThreadTests {
         let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
         try (busy + "busy(300);\n" + mountScript).write(to: url, atomically: true, encoding: .utf8)
         let runtime = SvelteRuntime(source: .bundle(url))
-        let blocked = milliseconds { _ = runtime.mount("default", props: "{}", actions: [:]) }
-        #expect(blocked < 100, "start blocked the main thread for \(blocked)ms")
+        let waited = waits(on: runtime) { _ = runtime.mount("default", props: "{}", actions: [:]) }
+        #expect(waited == 0)
+        #expect(runtime.loads == 0)
         #expect(runtime.store.node(2) == nil)
         try await eventually { runtime.store.node(2) != nil && runtime.loads == 1 }
     }
@@ -29,11 +36,11 @@ struct MainThreadTests {
                 globalThis.__svelteDispatch = (id, type) => { busy(100); attr(id, type, true); };
                 """)
         let node = try #require(runtime.store.node(2))
-        let blocked = milliseconds {
+        let waited = waits(on: runtime) {
             runtime.dispatch(2, "appear")
             runtime.dispatch(2, "disappear")
         }
-        #expect(blocked < 50, "appear and disappear blocked the main thread for \(blocked)ms")
+        #expect(waited == 0)
         try await eventually { node.attributes["appear"] == .bool(true) && node.attributes["disappear"] == .bool(true) }
     }
 
@@ -102,16 +109,16 @@ struct MainThreadTests {
     }
 }
 
-@Suite(.enabled(if: ProcessInfo.processInfo.environment["CI"] == nil, "Main-thread timings are recorded on a laptop"))
 struct MainThreadBenchmarks {
     @Test func recordsMainThreadTimeToStartTheFixtureApp() async throws {
         let url = try #require(Bundle.module.url(forResource: "app", withExtension: "js", subdirectory: "Fixtures"))
         let runtime = SvelteRuntime(source: .bundle(url))
         var id = 0
-        let blocked = milliseconds { id = runtime.mount("Table", props: "{}", actions: [:]) }
+        var waited = 0
+        let blocked = milliseconds { waited = waits(on: runtime) { id = runtime.mount("Table", props: "{}", actions: [:]) } }
         try await eventually { runtime.store.root(for: id) != nil }
         print("main thread blocked \(String(format: "%.1f", blocked))ms starting the fixture app")
-        #expect(blocked < 20)
+        #expect(waited == 0)
     }
 
     @Test func recordsMainThreadTimeForAThousandAppearEvents() throws {
@@ -120,21 +127,28 @@ struct MainThreadBenchmarks {
         let id = runtime.mount("Table", props: "{}", actions: [:])
         runtime.settle()
         let root = try #require(runtime.store.root(for: id))
+        var waited = 0
         let blocked = milliseconds {
-            for _ in 0..<1000 { runtime.dispatch(root.id, "appear") }
+            waited = waits(on: runtime) {
+                for _ in 0..<1000 { runtime.dispatch(root.id, "appear") }
+            }
         }
         runtime.settle()
         print("main thread blocked \(String(format: "%.1f", blocked))ms dispatching 1,000 appear events")
-        #expect(blocked < 5)
+        #expect(waited == 0)
     }
 
     @Test func recordsMainThreadTimeForAThousandEditsThatWait() throws {
         let runtime = try runtime(mountScript)
         let node = try #require(runtime.store.node(2))
+        var waited = 0
         let blocked = milliseconds {
-            for index in 0..<1000 { runtime.edit(node, "value", to: .number(Double(index)), event: "input") }
+            waited = waits(on: runtime) {
+                for index in 0..<1000 { runtime.edit(node, "value", to: .number(Double(index)), event: "input") }
+            }
         }
         print("main thread blocked \(String(format: "%.1f", blocked))ms for 1,000 edits that wait")
+        #expect(waited == 1000)
         #expect(node.attributes["input"] == .number(999))
     }
 }
