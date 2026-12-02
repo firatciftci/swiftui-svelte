@@ -29,7 +29,12 @@ class Failure extends Error {
   }
 }
 
-type Lowered = { ir: unknown; sources: Array<string>; params: Array<string> };
+type Lowered = {
+  ir: unknown;
+  sources: Array<string>;
+  params: Array<string>;
+  isFallible: boolean;
+};
 
 type Site =
   | { kind: "script" }
@@ -723,6 +728,7 @@ class Placement {
   environment: string | null = null;
   readonly sources = new Map<string, Source>();
   readonly deriveds = new Map<string, Derived>();
+  readonly lazy = new Set<string>();
   readonly functions = new Map<string, Node>();
   readonly lowered = new Map<string, Lowered | Failure>();
   readonly touches = new Map<string, Set<string>>();
@@ -856,7 +862,12 @@ class Placement {
     shadow: ReadonlySet<string>,
     visiting = new Set<string>(),
   ): Lowered | Failure {
-    const lowered: Lowered = { ir: null, sources: [], params: [] };
+    const lowered: Lowered = {
+      ir: null,
+      sources: [],
+      params: [],
+      isFallible: false,
+    };
     try {
       lowered.ir = new Lowering(this, shadow, lowered, visiting).node(
         expression,
@@ -907,6 +918,13 @@ class Lowering {
     }
   }
 
+  fallible(isFallible: boolean, text: string): void {
+    if (!isFallible) return;
+    if (this.isGuarded)
+      throw new Failure(`it computes ${text} in a branch that might not run`);
+    this.lowered.isFallible = true;
+  }
+
   param(text: string): unknown {
     const index = this.lowered.params.indexOf(text);
     if (index !== -1) return ["p", index];
@@ -931,10 +949,12 @@ class Lowering {
     if (!this.placement.isNative(node, this.shadow)) {
       const fixed = constant(node, this.shadow);
       if (fixed !== notConstant) return fixed;
-      if (this.isGuarded && node.type !== "Identifier")
-        throw new Failure(
-          `it computes ${this.placement.text(raw)} in a branch that might not run`,
-        );
+      const name = nameOf(node);
+      this.fallible(
+        name == null ||
+          (this.placement.lazy.has(name) && !this.shadow.has(name)),
+        this.placement.text(raw),
+      );
       return this.param(this.placement.text(raw));
     }
     switch (node.type) {
@@ -981,6 +1001,7 @@ class Lowering {
     if (this.placement.deriveds.has(name)) {
       const result = this.placement.lowerDerived(name, this.visiting);
       if (result instanceof Failure) throw result;
+      this.fallible(result.isFallible, name);
       this.placement.emitted.add(name);
       return this.param(`__sveltenativeDerived_${name}`);
     }
@@ -1161,10 +1182,15 @@ function collectDeclarator(
   statement: Node,
   declarator: Node,
 ): void {
-  const name = nameOf(field(declarator, "id"));
+  const id = field(declarator, "id");
+  const name = nameOf(id);
   const init = field(declarator, "init");
-  if (name == null || init == null) return;
+  if (init == null) return;
   const value = unwrap(init);
+  const expression =
+    value.type === "CallExpression" ? derivedExpression(value) : undefined;
+  if (expression !== undefined) patternNames(id, placement.lazy);
+  if (name == null) return;
   const isConstant = statement.kind === "const";
   if (isConstant && functionTypes.has(value.type))
     placement.functions.set(name, value);
@@ -1174,7 +1200,6 @@ function collectDeclarator(
     placement.sources.set(name, { name, kind, call: value, isLive: false });
     return;
   }
-  const expression = derivedExpression(value);
   if (expression !== undefined)
     placement.deriveds.set(name, {
       statement,

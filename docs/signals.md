@@ -81,7 +81,7 @@ An attribute expression or a `$derived` runs in Swift when it's built from:
 - the `Math` constants and `Math.abs`, `acos`, `acosh`, `asin`, `asinh`, `atan`, `atan2`, `atanh`, `cbrt`, `ceil`, `cos`, `cosh`, `exp`, `expm1`, `floor`, `hypot`, `log`, `log10`, `log1p`, `log2`, `max`, `min`, `pow`, `round`, `sign`, `sin`, `sinh`, `sqrt`, `tan`, `tanh`, and `trunc`;
 - `clamp` and `interpolate` from `@sveltenative/swiftui/signals`;
 - fields of `env`, which Swift reads from the device the same way the bundle does; and
-- any other value in the component, such as `$state` or a prop, which JavaScript sends to Swift whenever it changes; inside a branch of the conditional operator, `&&`, `||`, or `??`, that value has to be a plain name, because JavaScript computes every value up front and a branch might guard against an error, as `item && item.width` does.
+- any other value in the component, such as `$state` or a prop, which JavaScript sends to Swift whenever it changes; inside a branch of the conditional operator, `&&`, `||`, or `??`, that value has to be a plain name and not a `$derived` that runs JavaScript when it's read, because JavaScript computes every value up front, and a branch might guard against an error, as `item && item.width` does.
 
 Swift follows JavaScript's rules, so a string never turns into a number, and a join of text and a value with `+` stays in JavaScript, because each platform turns numbers into text differently.
 

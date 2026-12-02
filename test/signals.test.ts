@@ -172,6 +172,28 @@ describe("the placement pass", () => {
     );
   });
 
+  it("passes a lowered $derived of plain names in a branch", () => {
+    const { code, warnings } = place(
+      "  const x = $derived(card.translation.x * k);\n",
+      "<zstack {@attach card} rotation={card.active ? x : 0}></zstack>",
+    );
+    expect(warnings).toEqual([]);
+    expect(code).toContain(
+      'rotation={__sveltenativeBound(["?",["s",0,"active"],["p",0],0], [card], [__sveltenativeDerived_x])}',
+    );
+  });
+
+  it("keeps a $derived out of a branch when it computes a value in JavaScript", () => {
+    const { code, warnings } = place(
+      "  let item = $state<{ width: number } | null>(null);\n  const x = $derived(card.translation.x / item!.width);\n",
+      "<zstack {@attach card} opacity={item != null && card.active ? x : 0}></zstack>",
+    );
+    expect(code).toContain("const card = drag();");
+    expect(warnings[0]).toContain(
+      "it computes x in a branch that might not run",
+    );
+  });
+
   it("expands a shorthand attribute", () => {
     const { code } = place(
       "  const opacity = $derived(card.active ? 0.5 : 1);\n",
@@ -277,6 +299,12 @@ describe("the placement pass", () => {
       "  const item = $state({ width: 1 });\n",
       "<zstack {@attach card} width={card.active && item.width}></zstack>",
       "it computes item.width in a branch that might not run",
+    ],
+    [
+      "a $derived in a branch",
+      "  let item = $state<{ width: number } | null>(null);\n  const { width } = $derived(item ?? { width: 0 });\n",
+      "<zstack {@attach card} width={item != null && card.active ? width : 0}></zstack>",
+      "it computes width in a branch that might not run",
     ],
     [
       "text around an expression",
