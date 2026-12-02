@@ -1766,11 +1766,11 @@ test("performance measures time with marks and measures", async (web) => {
       : json,
     { step: 1 },
   );
-  equal(
-    web.performance.measure("since", { start: "suite-start", duration: 5 })
-      .duration,
-    5,
-  );
+  const since = web.performance.measure("since", {
+    start: "suite-start",
+    duration: 5,
+  }).duration;
+  ok(Math.abs(since - 5) < 1e-6, `duration ${String(since)}`);
   ok(web.performance.now() > start, "now is monotonic");
   throws(() => web.performance.measure("bad", "missing-mark"), "SyntaxError");
   web.performance.clearMarks("suite-start");

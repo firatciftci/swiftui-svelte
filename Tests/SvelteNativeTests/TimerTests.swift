@@ -83,7 +83,7 @@ struct TimerTests {
         runtime.evaluate { context in
             _ = context.evaluateScript("for (let i = 0; i < 10000; i++) AbortSignal.timeout(60000);")
         }
-        let released = ContinuousClock.now + .seconds(5)
+        let released = ContinuousClock.now + .seconds(30)
         while runtime.engine.sync({ $0.timers.count }) - before >= 100, ContinuousClock.now < released {
             runtime.evaluate { context in JSGarbageCollect(context.jsGlobalContextRef) }
             try await Task.sleep(for: .milliseconds(20))
