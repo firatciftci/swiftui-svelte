@@ -216,6 +216,96 @@ describe("features that work", () => {
     ]);
   });
 
+  it("keeps {@html} whitespace between inline tags but not between blocks", () => {
+    expect(parseHtml("<b>Hello</b> <i>world</i>")).toEqual([
+      { tag: "b", attributes: {}, children: ["Hello"] },
+      " ",
+      { tag: "i", attributes: {}, children: ["world"] },
+    ]);
+    expect(parseHtml("<p>One</p>\n<p>Two</p>\n")).toEqual([
+      { tag: "p", attributes: {}, children: ["One"] },
+      { tag: "p", attributes: {}, children: ["Two"] },
+    ]);
+  });
+
+  it("removes {@html} URLs whose scheme hides behind control characters", () => {
+    expect(
+      parseHtml(
+        '<a href="java&#9;script:alert(1)">a</a><a href="&#1;javascript:alert(1)">b</a><a href=" JaVa\nScRiPt:alert(1)">c</a><img src="data:image/png;base64,AA">',
+      ),
+    ).toEqual([
+      { tag: "a", attributes: {}, children: ["a"] },
+      { tag: "a", attributes: {}, children: ["b"] },
+      { tag: "a", attributes: {}, children: ["c"] },
+      { tag: "img", attributes: {}, children: [] },
+    ]);
+    expect(
+      parseHtml('<a href="myapp://item/1">a</a><a href="other:x">b</a>', {
+        schemes: ["MyApp"],
+      }),
+    ).toEqual([
+      { tag: "a", attributes: { href: "myapp://item/1" }, children: ["a"] },
+      { tag: "a", attributes: {}, children: ["b"] },
+    ]);
+    expect(
+      rewriteMarkup("<vstack>{@html body}</vstack>", "A.svelte", {
+        htmlSchemes: ["myapp"],
+      })?.code,
+    ).toContain('<SvelteNativeHtml html={body} schemes={["myapp"]} />');
+  });
+
+  it("decodes {@html} entities in attribute values as browsers do", () => {
+    expect(
+      parseHtml(
+        '<a href="?a=1&copy=2&amp;b=3&ampc" title="&copy 2026 &copyx">&copy 2026 &copyright &hellip &hellip;</a>',
+      ),
+    ).toEqual([
+      {
+        tag: "a",
+        attributes: { href: "?a=1&copy=2&b=3&ampc", title: "© 2026 &copyx" },
+        children: ["© 2026 ©right &hellip …"],
+      },
+    ]);
+  });
+
+  it("keeps the title of an {@html} SVG and drops the document title", () => {
+    expect(
+      parseHtml(
+        '<title>Page</title><svg viewBox="0 0 8 8"><title>Logo</title><circle r="4"/></svg>',
+      ),
+    ).toEqual([
+      {
+        tag: "svg",
+        attributes: { viewBox: "0 0 8 8" },
+        children: [
+          { tag: "title", attributes: {}, children: ["Logo"] },
+          { tag: "circle", attributes: { r: "4" }, children: [] },
+        ],
+      },
+    ]);
+  });
+
+  it("drops {@html} style properties that would position content over the screen", () => {
+    expect(
+      parseHtml(
+        String.raw`<p style="color: red; position: fixed; Z-Index: 9; inset: 0; top: 0; inset-inline-start: 0; posit\69 on: fixed; posi/**/tion: absolute; font-weight: bold">x</p>`,
+      ),
+    ).toEqual([
+      {
+        tag: "p",
+        attributes: { style: "color: red;font-weight: bold" },
+        children: ["x"],
+      },
+    ]);
+  });
+
+  it("parses {@html} strings with many dropped tags in linear time", () => {
+    const html = "<button>Buy</button>".repeat(50_000);
+    const start = performance.now();
+    expect(parseHtml(html)).toEqual([]);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
   it("renders {@html} through the markup tags the host draws", async () => {
     await mount(HtmlString, {
       html: "<h2>Title</h2><p>Some <strong>bold</strong> text.</p><ul><li>One</li></ul>",

@@ -371,9 +371,16 @@ function rewriteTransition(
   );
 }
 
+function htmlTag(expression: string, schemes: ReadonlyArray<string>): string {
+  const attribute =
+    schemes.length > 0 ? ` schemes={${JSON.stringify(schemes)}}` : "";
+  return `<${htmlHelper} html={${expression}}${attribute} />`;
+}
+
 export function rewriteMarkup(
   content: string,
   filename?: string,
+  { htmlSchemes = [] }: { htmlSchemes?: ReadonlyArray<string> } = {},
 ): { code: string; map: ReturnType<MagicString["generateMap"]> } | null {
   if (triggers.every((trigger) => !content.includes(trigger))) return null;
   const root = parse(content, { modern: true, filename });
@@ -403,7 +410,7 @@ export function rewriteMarkup(
       code.overwrite(
         node.start,
         node.end,
-        `<${htmlHelper} html={${content.slice(expression.start, expression.end)}} />`,
+        htmlTag(content.slice(expression.start, expression.end), htmlSchemes),
       );
       return;
     }
@@ -460,11 +467,13 @@ export function rewriteMarkup(
   };
 }
 
-export function svelteNativePreprocess(): PreprocessorGroup {
+export function svelteNativePreprocess(
+  options: { htmlSchemes?: ReadonlyArray<string> } = {},
+): PreprocessorGroup {
   return {
     name: "sveltenative",
     markup: ({ content, filename }) =>
-      rewriteMarkup(content, filename) ?? {
+      rewriteMarkup(content, filename, options) ?? {
         code: content,
         map: new MagicString(content).generateMap({
           hires: "boundary",

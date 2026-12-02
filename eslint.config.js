@@ -252,6 +252,10 @@ export default antfu({
     rules: { "no-restricted-imports": "off" },
   },
   {
+    files: ["src/html/Nodes.svelte"],
+    rules: { "svelte/require-each-key": "off" },
+  },
+  {
     files: ["src/kit/environment.ts", "test/router/src/params/digits.ts"],
     rules: { "unicorn/consistent-boolean-name": "off" },
   },

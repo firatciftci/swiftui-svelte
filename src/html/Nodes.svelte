@@ -5,7 +5,7 @@
   const { nodes }: { nodes: Array<HtmlNode> } = $props();
 </script>
 
-{#each nodes as node, index (index)}
+{#each nodes as node}
   {#if typeof node === "string"}
     {node}
   {:else if node.children.length === 0}

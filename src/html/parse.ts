@@ -18,6 +18,9 @@ const dropped = new Set(
     " ",
   ),
 );
+const inlineTags = new Set(
+  "a b br code del em i img ins kbd mark s span strong sub sup u".split(" "),
+);
 const blocks = new Set(
   "address article aside blockquote details div dl fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hr main nav ol p pre section table ul".split(
     " ",
@@ -104,36 +107,129 @@ const named: Readonly<Record<string, string>> = {
   star: "☆",
 };
 
-function decodeEntities(text: string): string {
+const legacy = new Set(
+  "amp lt gt quot nbsp shy laquo raquo middot copy reg deg plusmn times divide frac12 frac14 frac34 sup1 sup2 sup3 micro para sect pound yen cent curren iexcl iquest".split(
+    " ",
+  ),
+);
+const entityPattern = /&(?:#(?:x([\da-f]+)|(\d+));?|([a-z][a-z\d]*)(;?))/gi;
+const defaultSchemes = ["http", "https", "mailto", "tel", "sms"];
+const positioning =
+  /^(?:position|z-index|inset(?:-.*)?|top|right|bottom|left)$/;
+
+function decodeNumber(digits: string, radix: number): string {
+  const code = Number.parseInt(digits, radix);
+  return code > 0 && code <= 0x10_ff_ff && (code < 0xd8_00 || code > 0xdf_ff)
+    ? String.fromCodePoint(code)
+    : "\u{FFFD}";
+}
+
+function legacyPrefix(name: string): string | null {
+  for (let length = Math.min(name.length, 6); length > 1; length--) {
+    const prefix = name.slice(0, length);
+    if (legacy.has(prefix)) return prefix;
+  }
+  return null;
+}
+
+function decodeEntities(text: string, isAttribute: boolean): string {
   if (!text.includes("&")) return text;
   return text.replaceAll(
-    /&(#x[\da-f]{1,6}|#\d{1,7}|[a-z][a-z\d]{1,31});?/gi,
-    (entity, body: string) => {
-      if (body.startsWith("#")) {
-        const isHex = body[1] === "x" || body[1] === "X";
-        const code = Number.parseInt(
-          body.slice(isHex ? 2 : 1),
-          isHex ? 16 : 10,
-        );
-        return code > 0 &&
-          code <= 0x10_ff_ff &&
-          (code < 0xd8_00 || code > 0xdf_ff)
-          ? String.fromCodePoint(code)
-          : "�";
-      }
-      return named[body] ?? entity;
+    entityPattern,
+    (
+      entity: string,
+      hex: string | undefined,
+      decimal: string | undefined,
+      name: string | undefined,
+      semicolon: string | undefined,
+      offset: number,
+    ) => {
+      if (hex != null) return decodeNumber(hex, 16);
+      if (decimal != null) return decodeNumber(decimal, 10);
+      if (name == null) return entity;
+      const value = named[name];
+      if (semicolon === ";" && value != null) return value;
+      const prefix = legacyPrefix(name);
+      if (prefix == null) return entity;
+      if (
+        isAttribute &&
+        (prefix !== name || text[offset + entity.length] === "=")
+      )
+        return entity;
+      return `${named[prefix] ?? ""}${entity.slice(prefix.length + 1)}`;
     },
   );
 }
 
-function isSafeUrl(value: string): boolean {
-  const scheme = /^\s*([a-z][a-z\d+.-]*):/i.exec(value)?.[1]?.toLowerCase();
-  return (
-    scheme == null || ["http", "https", "mailto", "tel", "sms"].includes(scheme)
-  );
+function isSafeUrl(value: string, schemes: ReadonlySet<string>): boolean {
+  let start = 0;
+  while (start < value.length && (value.codePointAt(start) ?? 0x21) <= 0x20)
+    start++;
+  const url = value.slice(start).replaceAll(/[\t\n\r]/g, "");
+  const scheme = /^([a-z][a-z\d+.-]*):/i.exec(url)?.[1]?.toLowerCase();
+  return scheme == null || schemes.has(scheme);
 }
 
-function readAttributes(source: string): Record<string, string> {
+function declarationsOf(style: string): Array<string> {
+  const declarations: Array<string> = [];
+  let current = "";
+  let quote: string | null = null;
+  let depth = 0;
+  for (const character of style.replaceAll(/\/\*[\s\S]*?(?:\*\/|$)/g, "")) {
+    if (quote != null) {
+      if (character === quote || "\n\r\f".includes(character)) quote = null;
+      current += character;
+      continue;
+    }
+    switch (character) {
+      case '"':
+      case "'": {
+        quote = character;
+        break;
+      }
+      case "(": {
+        depth++;
+        break;
+      }
+      case ")": {
+        depth = Math.max(0, depth - 1);
+        break;
+      }
+      case ";": {
+        if (depth === 0) {
+          declarations.push(current);
+          current = "";
+          continue;
+        }
+        break;
+      }
+    }
+    current += character;
+  }
+  declarations.push(current);
+  return declarations;
+}
+
+function safeStyle(style: string): string {
+  const kept: Array<string> = [];
+  for (const declaration of declarationsOf(style)) {
+    const colon = declaration.indexOf(":");
+    const name = declaration.slice(0, colon).trim().toLowerCase();
+    if (
+      colon !== -1 &&
+      !declaration.includes(";") &&
+      /^(?:--|-?[a-z])[a-z\d-]*$/.test(name) &&
+      !positioning.test(name)
+    )
+      kept.push(`${name}:${declaration.slice(colon + 1)}`);
+  }
+  return kept.join(";");
+}
+
+function readAttributes(
+  source: string,
+  schemes: ReadonlySet<string>,
+): Record<string, string> {
   const attributes: Record<string, string> = {};
   const pattern =
     /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
@@ -146,9 +242,9 @@ function readAttributes(source: string): Record<string, string> {
       Object.hasOwn(attributes, name)
     )
       continue;
-    const value = decodeEntities(match[2] ?? match[3] ?? match[4] ?? "");
-    if (urlAttributes.has(name) && !isSafeUrl(value)) continue;
-    attributes[name] = value;
+    const value = decodeEntities(match[2] ?? match[3] ?? match[4] ?? "", true);
+    if (urlAttributes.has(name) && !isSafeUrl(value, schemes)) continue;
+    attributes[name] = name === "style" ? safeStyle(value) : value;
   }
   return attributes;
 }
@@ -186,14 +282,20 @@ function skipped(html: string, start: number): number | null {
 
 class Tree {
   private readonly open: Array<HtmlElement>;
+  private readonly schemes: ReadonlySet<string>;
   readonly root: HtmlElement = { tag: "", attributes: {}, children: [] };
 
-  constructor() {
+  constructor(schemes: ReadonlySet<string>) {
     this.open = [this.root];
+    this.schemes = schemes;
   }
 
   get current(): HtmlElement {
     return this.open.at(-1) ?? this.root;
+  }
+
+  get isInSvg(): boolean {
+    return this.open.some((element) => element.tag === "svg");
   }
 
   close(tag: string): void {
@@ -206,7 +308,7 @@ class Tree {
     if (!markupTags.has(name)) return;
     const element: HtmlElement = {
       tag: name,
-      attributes: readAttributes(rest),
+      attributes: readAttributes(rest, this.schemes),
       children: [],
     };
     this.current.children.push(element);
@@ -215,25 +317,46 @@ class Tree {
   }
 
   text(source: string): void {
-    const parent = this.current;
-    const text = decodeEntities(source);
-    if (!textContainers.has(parent.tag) && text.trim() === "") return;
-    const last = parent.children.at(-1);
-    if (typeof last === "string")
-      parent.children[parent.children.length - 1] = last + text;
-    else parent.children.push(text);
+    const { children } = this.current;
+    const text = decodeEntities(source, false);
+    const last = children.at(-1);
+    if (typeof last === "string") children[children.length - 1] = last + text;
+    else children.push(text);
   }
 }
 
-function skipDropped(html: string, tag: Tag): number {
+function isInline(node: HtmlNode | undefined): boolean {
+  return typeof node === "string" || (node != null && inlineTags.has(node.tag));
+}
+
+function collapseWhitespace(element: HtmlElement, isInSvg: boolean): void {
+  const isTextContainer = textContainers.has(element.tag);
+  element.children = element.children.filter(
+    (child, index, children) =>
+      typeof child !== "string" ||
+      isTextContainer ||
+      child.trim() !== "" ||
+      (!isInSvg &&
+        isInline(children[index - 1]) &&
+        isInline(children[index + 1])),
+  );
+  for (const child of element.children)
+    if (typeof child !== "string")
+      collapseWhitespace(child, isInSvg || child.tag === "svg");
+}
+
+type Source = { html: string; lower: string; tree: Tree };
+
+function skipDropped({ html, lower }: Source, tag: Tag): number {
   if (voids.has(tag.name) || tag.rest.trimEnd().endsWith("/")) return tag.end;
-  const close = html.toLowerCase().indexOf(`</${tag.name}`, tag.end);
+  const close = lower.indexOf(`</${tag.name}`, tag.end);
   return close === -1
     ? html.length
     : (readTag(html, close)?.end ?? html.length);
 }
 
-function step(html: string, index: number, tree: Tree): number {
+function step(source: Source, index: number): number {
+  const { html, tree } = source;
   const next = html.indexOf("<", index);
   if (next !== index) {
     const end = next === -1 ? html.length : next;
@@ -248,14 +371,29 @@ function step(html: string, index: number, tree: Tree): number {
     return index + 1;
   }
   if (tag.isEnd) tree.close(tag.name);
-  else if (dropped.has(tag.name)) return skipDropped(html, tag);
+  else if (dropped.has(tag.name) && !(tag.name === "title" && tree.isInSvg))
+    return skipDropped(source, tag);
   else tree.start(tag);
   return tag.end;
 }
 
-export function parseHtml(html: string): Array<HtmlNode> {
-  const tree = new Tree();
+export function parseHtml(
+  html: string,
+  { schemes = [] }: { schemes?: ReadonlyArray<string> } = {},
+): Array<HtmlNode> {
+  const tree = new Tree(
+    new Set([
+      ...defaultSchemes,
+      ...schemes.map((scheme) => scheme.toLowerCase()),
+    ]),
+  );
+  const source: Source = {
+    html,
+    lower: html.replaceAll(/[A-Z]+/g, (letters) => letters.toLowerCase()),
+    tree,
+  };
   let index = 0;
-  while (index < html.length) index = step(html, index, tree);
+  while (index < html.length) index = step(source, index);
+  collapseWhitespace(tree.root, false);
   return tree.root.children;
 }
