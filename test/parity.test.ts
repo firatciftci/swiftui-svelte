@@ -321,7 +321,7 @@ it("keeps the bridge protocol frozen at the version that 1.0 ships", () => {
   );
   const spec = readRepoFile("docs/protocol.md");
   expect({ protocol, opcodes }).toEqual({
-    protocol: 4,
+    protocol: 5,
     opcodes: {
       root: 0,
       insert: 1,
@@ -331,6 +331,7 @@ it("keeps the bridge protocol frozen at the version that 1.0 ships", () => {
       unattr: 5,
       text: 6,
       name: 7,
+      adopt: 8,
     },
   });
   expect(Number(swift)).toBe(protocol);
