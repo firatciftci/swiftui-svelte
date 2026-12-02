@@ -1,6 +1,6 @@
 import type { ViteDevServer } from "vite";
 import { Buffer } from "node:buffer";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -86,8 +86,12 @@ async function freshLaunch(udid: string): Promise<void> {
     "-",
     path.join(app, "Info.plist"),
   ]).trim();
-  run("xcrun", ["simctl", "terminate", udid, bundle]);
-  run("xcrun", ["simctl", "uninstall", udid, bundle]);
+  spawnSync("xcrun", ["simctl", "terminate", udid, bundle], {
+    stdio: "ignore",
+  });
+  spawnSync("xcrun", ["simctl", "uninstall", udid, bundle], {
+    stdio: "ignore",
+  });
   run("xcrun", ["simctl", "install", udid, app]);
   run("xcrun", ["simctl", "launch", udid, bundle]);
   await waitFor(
