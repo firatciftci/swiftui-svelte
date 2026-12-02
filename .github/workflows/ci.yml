@@ -671,6 +671,7 @@ jobs:
           ./gradlew --no-daemon :example:connectedDebugAndroidTest
           status=$?
           adb logcat -d -s SvelteBench:I > benchmarks.log
+          adb logcat -d > logcat.txt
           adb emu kill
           exit $status
 
@@ -698,4 +699,5 @@ jobs:
           path: |
             android/**/build/reports/androidTests
             android/benchmarks.log
+            android/logcat.txt
             ${{ runner.temp }}/emulator.log
