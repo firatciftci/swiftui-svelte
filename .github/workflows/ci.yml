@@ -5,6 +5,8 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened, labeled]
   merge_group:
+  push:
+    branches: [main]
   schedule:
     - cron: "0 6 * * *"
   workflow_dispatch:
@@ -14,7 +16,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
   changes:
@@ -25,6 +27,7 @@ jobs:
       code: ${{ steps.diff.outputs.code }}
       apple: ${{ steps.diff.outputs.apple }}
       full: ${{ steps.diff.outputs.full }}
+      ui: ${{ steps.diff.outputs.ui }}
       template-devices: ${{ steps.diff.outputs.template-devices }}
       ui-shards: ${{ steps.diff.outputs.ui-shards }}
     steps:
@@ -59,12 +62,16 @@ jobs:
           fi
           full=$apple
           if [ "$EVENT" = pull_request ] && [ "$FULL_LABEL" != true ]; then full=false; fi
+          ui=$full
+          if [ "$EVENT" = merge_group ]; then ui=false; fi
           echo "Code changed: $code"
           echo "Apple platforms affected: $apple"
           echo "Full Apple suite: $full"
+          echo "UI tests and the app template: $ui"
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "apple=$apple" >> "$GITHUB_OUTPUT"
           echo "full=$full" >> "$GITHUB_OUTPUT"
+          echo "ui=$ui" >> "$GITHUB_OUTPUT"
           case "$EVENT" in
             schedule | workflow_dispatch)
               echo 'template-devices=["iPhone", "iPad", "iPhone Duo"]' >> "$GITHUB_OUTPUT"
@@ -285,7 +292,7 @@ jobs:
   template:
     name: App template on ${{ matrix.device }}
     needs: changes
-    if: needs.changes.outputs.full == 'true'
+    if: needs.changes.outputs.ui == 'true'
     runs-on: xcode-27
     timeout-minutes: 40
     strategy:
@@ -541,7 +548,7 @@ jobs:
   ui-tests:
     name: ${{ matrix.shard == 'duo' && 'UI tests on iPhone Duo' || matrix.shard == 'ipad' && 'UI tests on iPad' || format('UI tests {0} of 3', matrix.shard) }}
     needs: changes
-    if: needs.changes.outputs.full == 'true'
+    if: needs.changes.outputs.ui == 'true'
     runs-on: xcode-27
     timeout-minutes: 100
     strategy:
@@ -652,10 +659,15 @@ jobs:
             exit 1
           fi
 
-      - name: Open an issue when the daily run fails
-        if: failure() && github.event_name == 'schedule'
+      - name: Open an issue when a run on main fails
+        if: failure() && (github.event_name == 'schedule' || github.event_name == 'push')
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          gh issue create --repo "$GITHUB_REPOSITORY" --title "CI: the daily full run failed" --body "The daily run, which also covers iPad and iPhone Duo, failed on main: $RUN_URL"
+          if [ "$EVENT" = schedule ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "CI: the daily full run failed" --body "The daily run, which also covers iPad and iPhone Duo, failed on main: $RUN_URL"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "CI: the UI tests failed on main at ${GITHUB_SHA::8}" --body "The run after a merge, which adds the UI tests and the app template that the merge queue skips, failed on main: $RUN_URL"
+          fi
