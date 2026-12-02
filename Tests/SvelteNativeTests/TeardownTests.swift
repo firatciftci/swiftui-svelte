@@ -78,4 +78,27 @@ struct TeardownTests {
         runtime.settle()
         #expect(runtime.store.root(for: id)?.children.first?.name == "txt")
     }
+
+    @Test(.timeLimit(.minutes(1))) func runsJobsThatArriveAfterTheJavaScriptThreadStops() async {
+        let thread = JavaScriptThread(name: "SvelteNative.Test")
+        let bound = ThreadBound(thread)
+        thread.stop()
+        #expect(await bound.value() == 42)
+    }
+}
+
+private actor ThreadBound {
+    let thread: JavaScriptThread
+
+    init(_ thread: JavaScriptThread) {
+        self.thread = thread
+    }
+
+    nonisolated var unownedExecutor: UnownedSerialExecutor {
+        thread.asUnownedSerialExecutor()
+    }
+
+    func value() -> Int {
+        42
+    }
 }

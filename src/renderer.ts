@@ -162,6 +162,13 @@ const replies = new Map<number, (rect: Rect | null) => void>();
 const completions = new Map<number, () => void>();
 const outros = new Map<number, Array<Handler>>();
 
+const controlledNames = new Set([
+  "value",
+  "checked",
+  ...Object.keys(sharedBindings),
+  ...Object.values(bindings).flatMap((attributes) => Object.keys(attributes)),
+]);
+
 const wireForm = Symbol.for("sveltenative.wire");
 
 function isWired(value: object): boolean {
@@ -182,20 +189,46 @@ function wire(_key: string, value: unknown): unknown {
   return value;
 }
 
-function requiresWire(value: unknown): boolean {
+const maximumDepth = 512;
+
+function requiresWire(value: unknown, depth: number): boolean {
   if (typeof value === "bigint") return true;
   if (typeof value !== "object" || value == null) return false;
-  if (value instanceof Map || value instanceof Set || isWired(value))
+  if (depth > maximumDepth)
+    throw new RangeError(`nested more than ${maximumDepth} levels deep`);
+  if (
+    value instanceof Map ||
+    value instanceof Set ||
+    isWired(value) ||
+    typeof Reflect.get(value, "toJSON") === "function"
+  )
     return true;
   const items = Array.isArray(value) ? value : Object.values(value);
-  return items.some((item) => requiresWire(item));
+  return items.some((item) => requiresWire(item, depth + 1));
 }
 
-function sendable(value: unknown): unknown {
+function sendable(element: ElementNode, name: string, value: unknown): unknown {
   if (typeof value !== "object" && typeof value !== "bigint") return value;
-  if (!requiresWire(value)) return value;
-  const plain: unknown = JSON.parse(JSON.stringify(value, wire));
-  return plain;
+  try {
+    if (!requiresWire(value, 1)) return value;
+    const json = JSON.stringify(value, wire) as string | undefined;
+    if (json === undefined) return undefined;
+    const plain: unknown = JSON.parse(json);
+    requiresWire(plain, 1);
+    return plain;
+  } catch {
+    if (isDevelopment)
+      warnOnce(
+        `<${element.name}> ${name} unsendable`,
+        `<${element.name}> ${name} isn't sent to the app, so the element renders without it. The value refers to itself, nests arrays or objects more than ${maximumDepth} levels deep, or can't be converted to JSON. Pass a plain value instead.`,
+        {
+          element: element.name,
+          attribute: name,
+          location: locationOf(element),
+        },
+      );
+    return undefined;
+  }
 }
 
 function schedule(): void {
@@ -246,7 +279,7 @@ function encodeAttributes(node: ElementNode, record: Array<unknown>): void {
   const attributes = node.attributes ?? noAttributes;
   for (const [name, value] of Object.entries(attributes)) {
     if (typeof value === "function") continue;
-    record.push(nameRef(name), value === undefined ? null : sendable(value));
+    record.push(nameRef(name), sendable(node, name, value) ?? null);
     (record[count] as number)++;
   }
   const derived = node.classes?.derived ?? noAttributes;
@@ -259,7 +292,7 @@ function encodeAttributes(node: ElementNode, record: Array<unknown>): void {
   node.declared = null;
   for (const [name, value] of Object.entries(derived)) {
     if (!isSent(value) || hasOwnAttribute(node, name)) continue;
-    record.push(nameRef(name), sendable(value));
+    record.push(nameRef(name), sendable(node, name, value) ?? null);
     (record[count] as number)++;
   }
   if (!isDevelopment) return;
@@ -282,8 +315,12 @@ function checkFonts(element: ElementNode): void {
   );
 }
 
-function encode(node: ChildNode, record: Array<unknown>): void {
-  node.state = State.Native;
+function encode(
+  node: ChildNode,
+  record: Array<unknown>,
+  encoded: Array<ChildNode>,
+): void {
+  encoded.push(node);
   if (node.kind !== "element") {
     record.push(-node.id, node.data);
     return;
@@ -294,7 +331,7 @@ function encode(node: ChildNode, record: Array<unknown>): void {
   record.push(0);
   for (let child = node.first; child != null; child = child.next) {
     if (!isMaterial(child)) continue;
-    encode(child, record);
+    encode(child, record, encoded);
     (record[childCount] as number)++;
   }
 }
@@ -320,12 +357,12 @@ function flushAttributes(): void {
   for (const [element, changed] of changedAttributes) {
     if (element.state !== State.Native) continue;
     for (const name of changed) {
-      const value = effective(element, name);
+      const value = sendable(element, name, effective(element, name));
       const ref = nameRef(name);
       if (!isSent(value)) {
         send(opcodes.unattr, element.id, ref);
       } else {
-        send(opcodes.attr, element.id, ref, sendable(value));
+        send(opcodes.attr, element.id, ref, value);
       }
     }
     if (isDevelopment && (changed.has("font") || changed.has("size")))
@@ -348,7 +385,7 @@ function hasSameAnchor(previous: ChildNode | null, node: ChildNode): boolean {
   return next === node;
 }
 
-function flushInserts(): void {
+function flushInserts(inserted: Array<ChildNode>): void {
   let previous: ChildNode | null = null;
   let anchor = 0;
   for (const node of pending) {
@@ -362,44 +399,64 @@ function flushInserts(): void {
       continue;
     }
     const record: Array<unknown> = [];
-    encode(node, record);
+    const encoded: Array<ChildNode> = [];
+    encode(node, record, encoded);
+    for (const child of encoded) child.state = State.Native;
+    for (const child of encoded) inserted.push(child);
     send(opcodes.insert, node.parent.id, anchor);
     for (const token of record) batch.push(token);
   }
-  pending.length = 0;
 }
 
 function flushInvocations(): void {
-  const waiting: typeof invocations = [];
-  for (const invocation of invocations) {
-    const [element, method, options] = invocation;
+  for (const [element, method, options] of invocations) {
     if (method === "settled" || element.state === State.Native) {
       __nativeInvoke(element.id, method, JSON.stringify(options));
-    } else if (element.state === State.Pending) {
-      waiting.push(invocation);
     } else if (typeof options.request === "number") {
       settle(options.request, null);
     }
   }
   invocations.length = 0;
-  for (const invocation of waiting) invocations.push(invocation);
+}
+
+function forgetNames(count: number): void {
+  for (const [name, ref] of names) if (ref >= count) names.delete(name);
+}
+
+function serializeBatch(): string | null {
+  const nameCount = names.size;
+  const inserted: Array<ChildNode> = [];
+  try {
+    if (contextualElements.dirty) reapplyContextual();
+    flushAttributes();
+    flushTexts();
+    flushInserts(inserted);
+    return batch.length === 0 ? null : JSON.stringify(batch);
+  } catch (error) {
+    forgetNames(nameCount);
+    for (const node of inserted) node.state = State.Local;
+    changedAttributes.clear();
+    changedTexts.clear();
+    report(error);
+    return null;
+  } finally {
+    for (const node of pending)
+      if (node.state === State.Pending) node.state = State.Local;
+    pending.length = 0;
+    batch.length = 0;
+  }
 }
 
 function commit(animation?: AnimationOptions, oncomplete?: () => void): void {
   scheduler.isScheduled = false;
   const start = __nativeNow();
-  if (contextualElements.dirty) reapplyContextual();
-  flushAttributes();
-  flushTexts();
-  flushInserts();
-  if (batch.length === 0) {
+  const json = serializeBatch();
+  if (json == null) {
     flushInvocations();
     if (oncomplete != null)
       queueMicrotask(() => run([oncomplete], undefined, undefined));
     return;
   }
-  const json = JSON.stringify(batch);
-  batch.length = 0;
   const serialized = __nativeNow();
   if (animation === undefined) __nativeCommit(json);
   else if (oncomplete == null) __nativeCommit(json, JSON.stringify(animation));
@@ -1179,7 +1236,7 @@ const renderer = createRenderer<{
       checkAttribute(element.name, name, locationOf(element));
       checkValue(element.name, name, value, locationOf(element));
     }
-    if (name === "container") index(element);
+    if (name === "container" || controlledNames.has(name)) index(element);
     setOwnAttribute(element, name, value);
     changeAttribute(element, name);
     if (name === "disabled" && element.classes?.reactive === true)
@@ -1355,16 +1412,19 @@ globalThis.__svelteDispatch = (id, type, payload, request) => {
   )
     containerResized(element, payload);
   const handlers = element == null ? [] : handlersOf(element, type);
-  if (element == null || handlers.length === 0) {
-    if (request != null) {
-      __nativeInvoke(id, "settled", JSON.stringify({ request }));
-    }
-    return;
+  if (request != null && handlers.length === 0)
+    __nativeInvoke(id, "settled", JSON.stringify({ request }));
+  if (element == null) return;
+  if (handlers.length > 0) {
+    const argument =
+      type === "task" || type === "refresh" ? startTask(request) : payload;
+    const results = run(handlers, argument, request);
+    if (request != null) awaitHandlers(element, request, results);
   }
-  const argument =
-    type === "task" || type === "refresh" ? startTask(request) : payload;
-  const results = run(handlers, argument, request);
-  if (request != null) awaitHandlers(element, request, results);
+  resendControlled(element, type);
+};
+
+function resendControlled(element: ElementNode, type: string): void {
   const name =
     controlledAttributes.get(element.name)?.[type] ??
     sharedControlledAttributes[type] ??
@@ -1373,7 +1433,7 @@ globalThis.__svelteDispatch = (id, type, payload, request) => {
   if (name === "checked" || hasOwnAttribute(element, name)) {
     changeAttribute(element, name);
   }
-};
+}
 
 type Mounted = {
   instance: Record<string, unknown>;

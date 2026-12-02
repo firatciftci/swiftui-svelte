@@ -104,4 +104,25 @@ struct BridgeFuzzTests {
         }
         #expect(rejected > 300)
     }
+
+    @Test(arguments: [
+        "[1 2]", "[1,]", "[,1]", "[1,,2]", "01", "-01", "+1", "1.", ".5", "1e", "1e+", "-", "\"a\u{0A}b\"", "\"a\u{09}b\"",
+        #"{"a":1,}"#, #"{"a":1 "b":2}"#, #"{"a" 1}"#, "[1]]", "nul", "[true false]",
+    ])
+    func refusesTextThatIsNotJSON(text: String) {
+        #expect(throws: BridgeError.self) { try JSONValue(parsing: text) }
+    }
+
+    @Test func readsJSON() throws {
+        let value = try JSONValue(parsing: #" [ 0 , -0.5e+2 , 1E3 , "aé\n" , { "k" : [ true , null ] , "e" : { } } , [ ] ] "#)
+        #expect(value == [0, -50, 1000, "a\u{E9}\n", ["k": [true, .null], "e": [:]], []])
+    }
+
+    @Test func refusesIntegersThatJavaScriptCantRepresentExactly() {
+        let store = NodeStore()
+        #expect(store.apply("[0,1,4,0,3,9007199254740991]"))
+        #expect(!store.apply("[3,9007199254740992]"))
+        #expect(!store.apply("[3,-9223372036854775808]"))
+        #expect(!store.apply("[3,99999999999999999999]"))
+    }
 }

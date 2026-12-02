@@ -6,7 +6,9 @@ struct BridgeReader {
     private let bytes: UnsafeBufferPointer<UInt8>
     private var index = 0
     private var depth = 0
+    private var isFirst = true
     static let maximumDepth = 512
+    static let maximumInteger = (1 << 53) - 1
 
     init(_ bytes: UnsafeBufferPointer<UInt8>) {
         self.bytes = bytes
@@ -27,6 +29,10 @@ struct BridgeReader {
         index < bytes.count ? bytes[index] : nil
     }
 
+    private var isDigit: Bool {
+        current.map { (0x30...0x39).contains($0) } ?? false
+    }
+
     private mutating func skipWhitespace() {
         while let byte = current, byte == 0x20 || byte == 0x0A || byte == 0x0D || byte == 0x09 {
             index += 1
@@ -39,20 +45,22 @@ struct BridgeReader {
         index += 1
     }
 
-    private mutating func separator() {
-        skipWhitespace()
-        if current == UInt8(ascii: ",") {
-            index += 1
-            skipWhitespace()
+    private mutating func element() throws(BridgeError) {
+        if isFirst {
+            isFirst = false
+        } else {
+            try expect(UInt8(ascii: ","))
         }
+        skipWhitespace()
     }
 
     mutating func open() throws(BridgeError) {
         try expect(UInt8(ascii: "["))
+        isFirst = true
     }
 
     mutating func isAtEnd() throws(BridgeError) -> Bool {
-        separator()
+        skipWhitespace()
         guard let byte = current else { throw fail("Unterminated batch") }
         guard byte == UInt8(ascii: "]") else { return false }
         index += 1
@@ -60,25 +68,34 @@ struct BridgeReader {
     }
 
     mutating func int() throws(BridgeError) -> Int {
-        separator()
+        try element()
         let isNegative = current == UInt8(ascii: "-")
         if isNegative { index += 1 }
-        let start = index
+        guard isDigit else { throw fail("Expected an integer") }
+        if current == UInt8(ascii: "0") {
+            index += 1
+            guard !isDigit else { throw fail("Leading zero in an integer") }
+            return 0
+        }
         var value = 0
-        while let byte = current, byte >= 0x30, byte <= 0x39 {
-            value = value &* 10 &+ Int(byte &- 0x30)
+        while let byte = current, (0x30...0x39).contains(byte) {
+            value = value * 10 + Int(byte - 0x30)
+            guard value <= Self.maximumInteger else { throw fail("Integer out of range") }
             index += 1
         }
-        guard index > start else { throw fail("Expected an integer") }
         return isNegative ? -value : value
     }
 
     mutating func string() throws(BridgeError) -> String {
-        separator()
+        try element()
+        return try rawString()
+    }
+
+    private mutating func rawString() throws(BridgeError) -> String {
         guard current == UInt8(ascii: "\"") else { throw fail("Expected a string") }
         index += 1
         let start = index
-        while let byte = current, byte != UInt8(ascii: "\""), byte != UInt8(ascii: "\\") {
+        while let byte = current, byte != UInt8(ascii: "\""), byte != UInt8(ascii: "\\"), byte >= 0x20 {
             index += 1
         }
         guard let byte = current else { throw fail("Unterminated string") }
@@ -90,6 +107,7 @@ struct BridgeReader {
         var runStart = start
         while true {
             guard let byte = current else { throw fail("Unterminated string") }
+            guard byte >= 0x20 else { throw fail("Control character in a string") }
             if byte == UInt8(ascii: "\"") || byte == UInt8(ascii: "\\") {
                 if runStart < index {
                     scalars.append(
@@ -166,25 +184,44 @@ struct BridgeReader {
         return value
     }
 
+    private mutating func digits() throws(BridgeError) {
+        guard isDigit else { throw fail("Invalid number") }
+        while isDigit { index += 1 }
+    }
+
     private mutating func number() throws(BridgeError) -> JSONValue {
         let start = index
-        while let byte = current,
-            (0x30...0x39).contains(byte) || byte == UInt8(ascii: "-") || byte == UInt8(ascii: "+")
-                || byte == UInt8(ascii: ".") || byte == UInt8(ascii: "e") || byte == UInt8(ascii: "E")
-        {
+        if current == UInt8(ascii: "-") { index += 1 }
+        if current == UInt8(ascii: "0") {
             index += 1
+            guard !isDigit else { throw fail("Leading zero in a number") }
+        } else {
+            try digits()
         }
-        let text = text(start..<index)
-        guard let value = Double(text) else { throw fail("Invalid number") }
+        if current == UInt8(ascii: ".") {
+            index += 1
+            try digits()
+        }
+        if current == UInt8(ascii: "e") || current == UInt8(ascii: "E") {
+            index += 1
+            if current == UInt8(ascii: "+") || current == UInt8(ascii: "-") { index += 1 }
+            try digits()
+        }
+        guard let value = Double(text(start..<index)) else { throw fail("Invalid number") }
         return .number(value)
     }
 
     mutating func value() throws(BridgeError) -> JSONValue {
-        separator()
+        try element()
+        return try rawValue()
+    }
+
+    private mutating func rawValue() throws(BridgeError) -> JSONValue {
+        skipWhitespace()
         guard let byte = current else { throw fail("Expected a value") }
         switch byte {
         case UInt8(ascii: "\""):
-            return .string(try string())
+            return .string(try rawString())
         case UInt8(ascii: "n"):
             return try literal("null", .null)
         case UInt8(ascii: "t"):
@@ -192,27 +229,46 @@ struct BridgeReader {
         case UInt8(ascii: "f"):
             return try literal("false", .bool(false))
         case UInt8(ascii: "["):
-            try nest()
-            var values: Array<JSONValue> = []
-            while try !isAtEnd() { values.append(try value()) }
-            depth -= 1
-            return .array(values)
+            return try array()
         case UInt8(ascii: "{"):
-            try nest()
-            var values: [String: JSONValue] = [:]
-            while true {
-                separator()
-                if current == UInt8(ascii: "}") {
-                    index += 1
-                    depth -= 1
-                    return .object(values)
-                }
-                let key = try string()
-                try expect(UInt8(ascii: ":"))
-                values[key] = try value()
-            }
+            return try object()
         default:
             return try number()
+        }
+    }
+
+    private mutating func array() throws(BridgeError) -> JSONValue {
+        try nest()
+        let outer = isFirst
+        isFirst = true
+        var values: Array<JSONValue> = []
+        while try !isAtEnd() { values.append(try value()) }
+        isFirst = outer
+        depth -= 1
+        return .array(values)
+    }
+
+    private mutating func object() throws(BridgeError) -> JSONValue {
+        try nest()
+        var values: [String: JSONValue] = [:]
+        skipWhitespace()
+        if current == UInt8(ascii: "}") {
+            index += 1
+            depth -= 1
+            return .object(values)
+        }
+        while true {
+            skipWhitespace()
+            let key = try rawString()
+            try expect(UInt8(ascii: ":"))
+            values[key] = try rawValue()
+            skipWhitespace()
+            if current == UInt8(ascii: "}") {
+                index += 1
+                depth -= 1
+                return .object(values)
+            }
+            try expect(UInt8(ascii: ","))
         }
     }
 
