@@ -322,6 +322,9 @@ importers:
       eslint-plugin-svelte:
         specifier: ^3.24.1
         version: 3.24.1(eslint@10.15.0(jiti@2.7.0)(supports-color@7.2.0))(svelte@5.59.2(@typescript-eslint/types@8.74.0))
+      hermes-compiler:
+        specifier: 260318099.0.8
+        version: 260318099.0.8
       idb:
         specifier: 8.0.4
         version: 8.0.4
@@ -3155,6 +3158,9 @@ packages:
   hashery@1.5.1:
     resolution: {integrity: sha512-iZyKG96/JwPz1N55vj2Ie2vXbhu440zfUfJvSwEqEbeLluk7NnapfGqa7LH0mOsnDxTF85Mx8/dyR6HfqcbmbQ==}
     engines: {node: '>=20'}
+
+  hermes-compiler@260318099.0.8:
+    resolution: {integrity: sha512-gRG9IqjGkWs6QRdIUurtRUbB3M+RboPRcYtsu03EOSypzQZwusYoZK7F2YdAXPowNUU3Ur3xRlvdjA1tukRbQg==}
 
   highlight.js@10.7.3:
     resolution: {integrity: sha512-tzcUFauisWKNHaRkN4Wjl/ZA07gENAjFl3J/c480dprkGTg5EQstgaNFqBfUqCq54kZRIEcreTsAgF/m2quD7A==}
@@ -7186,6 +7192,8 @@ snapshots:
   hashery@1.5.1:
     dependencies:
       hookified: 1.15.1
+
+  hermes-compiler@260318099.0.8: {}
 
   highlight.js@10.7.3: {}
 

@@ -1,23 +1,8 @@
 // swift-tools-version: 6.2
-import Foundation
 import PackageDescription
 
-let hermesFramework = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "Hermes/hermesvm.xcframework")
-let usesHermes =
-    FileManager.default.fileExists(atPath: hermesFramework.path(percentEncoded: false))
-    || ProcessInfo.processInfo.environment["SVELTE_NATIVE_HERMES"] == "1"
-
-let hermesTargets: Array<Target> = [
-    .binaryTarget(name: "hermesvm", path: "Hermes/hermesvm.xcframework"),
-    .target(
-        name: "HermesShim",
-        dependencies: ["hermesvm"],
-        path: "Sources/HermesShim",
-        publicHeadersPath: "include",
-        cxxSettings: [.headerSearchPath("../../Hermes/include")],
-        linkerSettings: [.linkedLibrary("c++")]
-    ),
-]
+let hermesVersion = "260318099.0.8"
+let hermesChecksum = "cefc6576c4c38609a1439e099b5b62614699f9395773cd08d8a2e76b0b4611dc"
 
 let package = Package(
     name: "SvelteNative",
@@ -28,12 +13,25 @@ let package = Package(
         .library(name: "SvelteNativeMaps", targets: ["SvelteNativeMaps"]),
         .library(name: "SvelteNativeNotifications", targets: ["SvelteNativeNotifications"]),
     ],
-    targets: (usesHermes ? hermesTargets : []) + [
+    traits: [.trait(name: "Hermes", description: "Adds the Hermes JavaScript engine beside JavaScriptCore.")],
+    targets: [
+        .binaryTarget(
+            name: "hermesvm",
+            url: "https://github.com/sveltenative/sveltenative/releases/download/hermes-v\(hermesVersion)/hermesvm.xcframework.zip",
+            checksum: hermesChecksum
+        ),
+        .target(
+            name: "HermesShim",
+            dependencies: ["hermesvm"],
+            linkerSettings: [.linkedLibrary("c++")]
+        ),
         .target(
             name: "SvelteNative",
-            dependencies: usesHermes ? ["HermesShim"] : [],
+            dependencies: [.target(name: "HermesShim", condition: .when(traits: ["Hermes"]))],
             resources: [.copy("PrivacyInfo.xcprivacy"), .copy("TextEncodings.bin")],
-            swiftSettings: [.defaultIsolation(MainActor.self)] + (usesHermes ? [.define("SVELTE_NATIVE_HERMES")] : [])
+            swiftSettings: [
+                .defaultIsolation(MainActor.self), .define("SVELTE_NATIVE_HERMES", .when(traits: ["Hermes"])),
+            ]
         ),
         .target(
             name: "SvelteNativeCharts",

@@ -16,4 +16,5 @@ example/project.inlang/cache/
 test/ecosystem/wuchale/locales/.wuchale
 /timings
 .claude/
-/Hermes
+/Tests/SvelteNativeTests/Fixtures/*.hbc
+/Tests/SvelteNativeTests/Fixtures/*.hbc.map
