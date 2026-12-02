@@ -1,5 +1,4 @@
 import Foundation
-import JavaScriptCore
 
 nonisolated struct WebCryptoJob: Sendable {
     let method: String
@@ -31,30 +30,36 @@ nonisolated struct WebCryptoJob: Sendable {
 
 nonisolated final class WebCrypto {
     weak var engine: ScriptEngine?
-    private var pending: [Int: JSValue] = [:]
+    private var pending: [Int: (done: any ScriptValue, context: any ScriptContext)] = [:]
     private var nextID = 0
     private let queue = DispatchQueue(label: "SvelteNative.WebCrypto", qos: .userInitiated, attributes: .concurrent)
 
-    func install(into context: JSContext) {
-        let subtle: @convention(block) (String, JSValue, JSValue, JSValue) -> Void = { [weak self] request, buffers, materials, done in
-            self?.start(request, buffers: Self.bytes(buffers), materials: Self.bytes(materials), done: done)
+    func install(into context: any ScriptContext) {
+        let subtle = context.function { [weak self] context, arguments in
+            self?.start(
+                arguments.argument(0, in: context).toString() ?? "", buffers: Self.bytes(arguments.argument(1, in: context)),
+                materials: Self.bytes(arguments.argument(2, in: context)), done: arguments.argument(3, in: context),
+                context: context)
+            return context.undefined()
         }
-        context.globalObject.setValue(subtle, forProperty: "__nativeSubtle")
+        context.setGlobal("__nativeSubtle", subtle)
     }
 
     func reset() {
         pending = [:]
     }
 
-    private static func bytes(_ array: JSValue) -> Array<Data> {
-        let count = Int(array.forProperty("length")?.toInt32() ?? 0)
-        return (0..<count).map { array.atIndex($0)?.bytes ?? Data() }
+    private static func bytes(_ array: any ScriptValue) -> Array<Data> {
+        let count = Int(array.property("length").toInt32())
+        return (0..<count).map { array.element(at: $0).bytes ?? Data() }
     }
 
-    private func start(_ request: String, buffers: Array<Data>, materials: Array<Data>, done: JSValue) {
+    private func start(
+        _ request: String, buffers: Array<Data>, materials: Array<Data>, done: any ScriptValue, context: any ScriptContext
+    ) {
         nextID += 1
         let id = nextID
-        pending[id] = done
+        pending[id] = (done, context)
         let job: WebCryptoJob
         do {
             job = try WebCryptoJob(json: request, buffers: buffers, materials: materials)
@@ -70,17 +75,19 @@ nonisolated final class WebCrypto {
     }
 
     private func finish(_ id: Int, _ outcome: Result<CryptoResult, CryptoFailure>) {
-        guard let done = pending.removeValue(forKey: id), let context = done.context else { return }
+        guard let entry = pending.removeValue(forKey: id) else { return }
+        let done = entry.done
+        let context = entry.context
         let encoder = BridgeJSON.encoder()
         switch outcome {
         case let .success(result):
             let (value, outputs) = result.encoded()
             let json = (try? encoder.encode(value)).flatMap { String(data: $0, encoding: .utf8) } ?? "null"
-            done.call(withArguments: [NSNull(), json, outputs.map { context.bytes($0) }])
+            _ = done.call([context.null(), context.string(json), context.array(outputs.map(context.bytes))])
         case let .failure(failure):
             let error: JSONValue = ["name": .string(failure.name), "message": .string(failure.message)]
             let json = (try? encoder.encode(error)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
-            done.call(withArguments: [json, NSNull(), Array<JSValue>()])
+            _ = done.call([context.string(json), context.null(), context.array([])])
         }
     }
 }

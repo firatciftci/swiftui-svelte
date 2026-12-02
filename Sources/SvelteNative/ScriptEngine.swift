@@ -1,5 +1,4 @@
 import Foundation
-import JavaScriptCore
 import Synchronization
 
 nonisolated enum ScriptArgument: Sendable {
@@ -8,15 +7,16 @@ nonisolated enum ScriptArgument: Sendable {
     case buffers(Array<Data>)
     case files(Array<NativeFileInfo>)
 
-    func bridged(in context: JSContext) -> Any {
+    func bridged(in context: any ScriptContext) -> any ScriptValue {
         switch self {
-        case let .json(value): value.object
-        case let .date(date): date
-        case let .buffers(buffers): buffers.map { context.bytes($0) }
+        case let .json(value): context.json(value)
+        case let .date(date): context.number(date.timeIntervalSince1970 * 1000)
+        case let .buffers(buffers): context.array(buffers.map(context.bytes))
         case let .files(files):
-            files.compactMap { file in
-                context.objectForKeyedSubscript("__svelteNativeFile")?.call(withArguments: [file.json.object])
-            }
+            context.array(
+                files.map { file in
+                    context.global.property("__svelteNativeFile").call([context.json(file.json)]) ?? context.undefined()
+                })
         }
     }
 }
@@ -55,8 +55,8 @@ actor ScriptEngine {
 
     struct ScheduledTimer {
         let timer: Foundation.Timer
-        let callback: JSValue
-        let arguments: Array<JSValue>
+        let callback: any ScriptValue
+        let arguments: Array<any ScriptValue>
         let repeats: Bool
         let nesting: Int
     }
@@ -71,28 +71,33 @@ actor ScriptEngine {
 
     private nonisolated let outbox = Mutex(Outbox())
     private nonisolated let deliver = Mutex<(@Sendable () -> Void)?>(nil)
-    private(set) var context: JSContext?
-    private(set) var timers: [Int: ScheduledTimer] = [:]
-    private var timerNesting = 0
+    private(set) var context: (any ScriptContext)?
+    var timers: [Int: ScheduledTimer] = [:]
+    var timerNesting = 0
     private nonisolated let modulesByURL = Mutex<[String: String]>([:])
-    private var nextTimerID = 1
-    private var environment = "{}"
-    private let modules: String
+    var nextTimerID = 1
+    var environment = "{}"
+    let modules: String
     let network: NetworkClient
     let crypto: WebCrypto
     nonisolated let fetchFlow = FetchFlow()
-    private let storage: LocalStorage
-    private let indexedDB: IndexedDBStore
+    let storage: LocalStorage
+    let indexedDB: IndexedDBStore
     private nonisolated let diagnostics: Diagnostics
     private nonisolated let isReportingException = Atomic(false)
+    let engine: JavaScriptEngine
 
     nonisolated var unownedExecutor: UnownedSerialExecutor { thread.asUnownedSerialExecutor() }
 
-    init(storage: sending LocalStorage, diagnostics: Diagnostics = Diagnostics(), modules: String = "{}") {
+    init(
+        storage: sending LocalStorage, diagnostics: Diagnostics = Diagnostics(), modules: String = "{}",
+        engine: JavaScriptEngine = .javaScriptCore
+    ) {
         indexedDB = IndexedDBStore(name: storage.name, group: storage.group)
         self.storage = storage
         self.diagnostics = diagnostics
         self.modules = modules
+        self.engine = engine
         network = NetworkClient(flow: fetchFlow)
         let crypto = WebCrypto()
         self.crypto = crypto
@@ -139,7 +144,9 @@ actor ScriptEngine {
     ) {
         stop()
         outbox.withLock { $0.generation = generation }
-        switch downloaded ?? Diagnostics.signposter.withIntervalSignpost("Load bundle", around: { BundleLoader.load(source) }) {
+        switch downloaded
+            ?? Diagnostics.signposter.withIntervalSignpost("Load bundle", around: { BundleLoader.load(source, engine: engine) })
+        {
         case let .success(bundle):
             post(.loaded(evaluate(bundle, source: source, environment: environment, mounts: mounts)))
         case let .failure(failure):
@@ -153,39 +160,47 @@ actor ScriptEngine {
         self.environment = environment
         network.origin = NetworkClient.origin(of: source)
         let map = bundle.map.flatMap { try? SourceMap(json: $0) }
-        guard let context = JSContext() else {
+        guard let context = makeContext() else {
             post(.error(ScriptError(message: "Couldn't create a JavaScript context.", frames: [])))
             return nil
         }
-        #if DEBUG
-            context.isInspectable = true
-        #endif
-        context.name = "Svelte"
         modulesByURL.withLock { $0 = [:] }
         let maps = ScriptError.maps(bundle: source, map: map) { [weak self] file in
             self?.modulesByURL.withLock { $0[file] }.flatMap(SourceMap.init(inlinedIn:))
         }
-        context.exceptionHandler = { [weak self] context, exception in
-            guard let self, let exception else { return }
-            let report = context?.objectForKeyedSubscript("reportError")
-            guard report?.isObject == true,
+        context.exceptionHandler = { [weak self, weak context] exception in
+            guard let self, let owner = context else { return }
+            nonisolated(unsafe) let context = owner
+            let report = context.global.property("reportError")
+            guard report.isObject,
                 isReportingException.compareExchange(expected: false, desired: true, ordering: .relaxed).exchanged
             else {
                 post(.error(ScriptError(exception: exception, maps: maps)))
                 return
             }
-            report?.call(withArguments: [exception])
+            _ = report.call([exception])
             isReportingException.store(false, ordering: .relaxed)
         }
         install(into: context, maps: maps)
         installErrorReporting(into: context, maps: maps)
         self.context = context
+        network.context = context
         Diagnostics.signposter.withIntervalSignpost("Evaluate bundle") {
-            _ = context.evaluateScript(bundle.script, withSourceURL: source)
+            _ = context.evaluate(bundle.program, url: source)
         }
-        let identity = BundleIdentity(context.objectForKeyedSubscript("__svelteBundle"))
+        let identity = BundleIdentity(context.global.property("__svelteBundle"))
         for mount in mounts { call("__svelteMount", mount) }
         return identity
+    }
+
+    private func makeContext() -> (any ScriptContext)? {
+        switch engine {
+        case .javaScriptCore:
+            if let context = JavaScriptCoreContext() { return context }
+            return nil
+        case .hermes:
+            return nil
+        }
     }
 
     func stop() {
@@ -198,259 +213,181 @@ actor ScriptEngine {
     }
 
     func collectGarbage() {
-        if let context { JSGarbageCollect(context.jsGlobalContextRef) }
+        context?.collectGarbage()
     }
 
     func call(_ function: String, _ arguments: Array<ScriptArgument>) {
-        guard let context, let callee = context.objectForKeyedSubscript(function), !callee.isUndefined else { return }
+        guard let context else { return }
+        let callee = context.global.property(function)
+        guard callee.isFunction else { return }
         let interval = Diagnostics.signposter.beginInterval("Call", "\(function, privacy: .public)")
-        callee.call(withArguments: arguments.map { $0.bridged(in: context) })
+        _ = callee.call(arguments.map { $0.bridged(in: context) })
         Diagnostics.signposter.endInterval("Call", interval)
     }
 
-    private func install(into context: JSContext, maps: @escaping ScriptError.SourceMaps) {
-        let commit: @convention(block) (JSValue, JSValue, JSValue) -> Void = { [weak self] json, animation, completion in
-            self?.post(
-                .commit(
-                    json.utf8String ?? "", animation.isString ? animation.toString() : nil,
-                    completion.isNumber ? Int(completion.toInt32()) : nil))
+    func install(into context: any ScriptContext, maps: @escaping ScriptError.SourceMaps) {
+        for (name, value) in bridgeGlobals(in: context) + callGlobals(in: context) + runtimeGlobals(in: context, maps: maps) {
+            context.setGlobal(name, value)
         }
-        let log: @convention(block) (String, String) -> Void = { level, message in
-            Diagnostics.log(ScriptError.symbolicate(message, maps: maps), level: level)
-        }
-        let evaluate: @convention(block) (String, String) -> JSValue? = { [weak self, weak context] code, url in
-            self?.modulesByURL.withLock { $0[url] = code }
-            return context?.evaluateScript(code, withSourceURL: URL(string: url))
-        }
-        let diagnostics = diagnostics
-        let diagnostic: @convention(block) (String) -> Void = { diagnostics.report(json: $0) }
-        let origin = origin
-        let now: @convention(block) () -> Double = { (ContinuousClock.now - origin).milliseconds }
-        let action: @convention(block) (Int, String, String) -> Void = { [weak self] mount, name, json in
-            self?.post(.action(mount, name, json))
-        }
-        let invoke: @convention(block) (Int, String, String) -> Void = { [weak self] id, method, json in
-            self?.post(.invoke(id, method, json))
-        }
-        typealias NativeCallBlock = @convention(block) (Int, String, String, String, JSValue) -> Void
-        let nativeCall: NativeCallBlock = { [weak self] id, module, method, json, buffers in
-            let count = buffers.isArray ? Int(buffers.forProperty("length")?.toInt32() ?? 0) : 0
-            let data = (0..<count).map { buffers.atIndex($0)?.bytes ?? Data() }
-            self?.post(.nativeCall(NativeRequest(id: id, module: module, method: method, json: json, buffers: data)))
-        }
-        let cancelCall: @convention(block) (Int) -> Void = { [weak self] id in self?.post(.cancelCall(id)) }
-        let pullStream: @convention(block) (Int) -> Void = { [weak self] id in self?.post(.pullStream(id)) }
-        let releaseHandle: @convention(block) (Int) -> Void = { [weak self] id in self?.post(.releaseHandle(id)) }
-        let requestFrame: @convention(block) () -> Void = { [weak self] in
-            self?.post(.requestFrame)
-        }
-        let collectGarbage: @convention(block) () -> Void = { [weak context] in
-            if let context { JSGarbageCollect(context.jsGlobalContextRef) }
-        }
-        let watchFrames: @convention(block) (Double) -> Void = { [weak self] milliseconds in
-            self?.post(.watchFrames(milliseconds))
-        }
-        let recovered: @convention(block) () -> Void = { [weak self] in
-            self?.post(.recovered)
-        }
-        let stats: @convention(block) () -> [String: Double] = { [weak self] in
-            guard let self else { return [:] }
-            return self.stats.withLock { stats in
-                defer {
-                    stats.maxFrameGap = 0
-                    stats.applyTime = 0
-                }
-                return ["nodes": Double(stats.nodes), "maxFrameGapMs": stats.maxFrameGap, "applyMs": stats.applyTime]
-            }
-        }
-        let globals: [String: Any] = [
-            "__nativeCommit": commit,
-            "__nativeInvoke": invoke,
-            "__nativeCall": nativeCall,
-            "__nativeCancel": cancelCall,
-            "__nativePull": pullStream,
-            "__nativeRelease": releaseHandle,
-            "__nativeLog": log,
-            "__nativeEvaluate": evaluate,
-            "__nativeDiagnostic": diagnostic,
-            "__nativeNow": now,
-            "__nativeTimeOrigin": Date().timeIntervalSince1970 * 1000 - (ContinuousClock.now - origin).milliseconds,
-            "__nativeGC": collectGarbage,
-            "__nativeRequestFrame": requestFrame,
-            "__nativeAction": action,
-            "__nativeStats": stats,
-            "__nativeWatchFrames": watchFrames,
-            "__nativeRecovered": recovered,
-            "__nativeProtocol": NodeStore.protocolVersion,
-        ]
-        for (name, value) in globals { context.globalObject.setValue(value, forProperty: name) }
         installTimers(into: context)
         installStorage(into: context)
         NativeFiles.shared.install(into: context)
         installHostAPIs(into: context)
     }
 
-    private func installErrorReporting(into context: JSContext, maps: @escaping ScriptError.SourceMaps) {
-        let reportError: @convention(block) (JSValue) -> Void = { [weak self] error in
-            self?.post(.error(ScriptError(exception: error, maps: maps)))
+    private func bridgeGlobals(in context: any ScriptContext) -> Array<(String, any ScriptValue)> {
+        let commit = context.function { [weak self] context, arguments in
+            let animation = arguments.argument(1, in: context)
+            let completion = arguments.argument(2, in: context)
+            self?.post(
+                .commit(
+                    arguments.argument(0, in: context).toString() ?? "",
+                    animation.isString ? animation.toString() : nil,
+                    completion.isNumber ? Int(completion.toInt32()) : nil))
+            return context.undefined()
         }
-        context.globalObject.setValue(reportError, forProperty: "__nativeReportError")
-        #if DEBUG
-            showUnhandledRejections(in: context, maps: maps)
-        #endif
+        let requestFrame = context.function { [weak self] context, _ in
+            self?.post(.requestFrame)
+            return context.undefined()
+        }
+        let collectGarbage = context.function { context, _ in
+            context.collectGarbage()
+            return context.undefined()
+        }
+        let watchFrames = context.function { [weak self] context, arguments in
+            self?.post(.watchFrames(arguments.argument(0, in: context).toDouble()))
+            return context.undefined()
+        }
+        let recovered = context.function { [weak self] context, _ in
+            self?.post(.recovered)
+            return context.undefined()
+        }
+        return [
+            ("__nativeCommit", commit),
+            ("__nativeGC", collectGarbage),
+            ("__nativeRequestFrame", requestFrame),
+            ("__nativeStats", statsFunction(in: context)),
+            ("__nativeWatchFrames", watchFrames),
+            ("__nativeRecovered", recovered),
+        ]
     }
 
-    #if DEBUG
-        private func showUnhandledRejections(in context: JSContext, maps: @escaping ScriptError.SourceMaps) {
-            typealias SetCallback = @convention(c) (JSGlobalContextRef, JSObjectRef, UnsafeMutablePointer<JSValueRef?>?) -> Void
-            let everyLoadedImage = UnsafeMutableRawPointer(bitPattern: -2)
-            guard let symbol = dlsym(everyLoadedImage, "JSGlobalContextSetUnhandledRejectionCallback") else { return }
-            let rejected: @convention(block) (JSValue, JSValue) -> Void = { [weak self] _, reason in
+    private func statsFunction(in context: any ScriptContext) -> any ScriptValue {
+        context.function { [weak self] context, _ in
+            let object = context.object()
+            guard let self else { return object }
+            let values = self.stats.withLock { stats in
+                defer {
+                    stats.maxFrameGap = 0
+                    stats.applyTime = 0
+                }
+                return [("nodes", Double(stats.nodes)), ("maxFrameGapMs", stats.maxFrameGap), ("applyMs", stats.applyTime)]
+            }
+            for (name, value) in values { object.setProperty(name, context.number(value)) }
+            return object
+        }
+    }
+
+    private func callGlobals(in context: any ScriptContext) -> Array<(String, any ScriptValue)> {
+        let action = context.function { [weak self] context, arguments in
+            self?.post(
+                .action(
+                    Int(arguments.argument(0, in: context).toInt32()), arguments.argument(1, in: context).toString() ?? "",
+                    arguments.argument(2, in: context).toString() ?? ""))
+            return context.undefined()
+        }
+        let invoke = context.function { [weak self] context, arguments in
+            self?.post(
+                .invoke(
+                    Int(arguments.argument(0, in: context).toInt32()), arguments.argument(1, in: context).toString() ?? "",
+                    arguments.argument(2, in: context).toString() ?? ""))
+            return context.undefined()
+        }
+        let nativeCall = context.function { [weak self] context, arguments in
+            let buffers = arguments.argument(4, in: context)
+            let count = buffers.isArray ? Int(buffers.property("length").toInt32()) : 0
+            let data = (0..<count).map { buffers.element(at: $0).bytes ?? Data() }
+            self?.post(
+                .nativeCall(
+                    NativeRequest(
+                        id: Int(arguments.argument(0, in: context).toInt32()),
+                        module: arguments.argument(1, in: context).toString() ?? "",
+                        method: arguments.argument(2, in: context).toString() ?? "",
+                        json: arguments.argument(3, in: context).toString() ?? "", buffers: data)))
+            return context.undefined()
+        }
+        let cancelCall = context.function { [weak self] context, arguments in
+            self?.post(.cancelCall(Int(arguments.argument(0, in: context).toInt32())))
+            return context.undefined()
+        }
+        let pullStream = context.function { [weak self] context, arguments in
+            self?.post(.pullStream(Int(arguments.argument(0, in: context).toInt32())))
+            return context.undefined()
+        }
+        let releaseHandle = context.function { [weak self] context, arguments in
+            self?.post(.releaseHandle(Int(arguments.argument(0, in: context).toInt32())))
+            return context.undefined()
+        }
+        return [
+            ("__nativeInvoke", invoke),
+            ("__nativeCall", nativeCall),
+            ("__nativeCancel", cancelCall),
+            ("__nativePull", pullStream),
+            ("__nativeRelease", releaseHandle),
+            ("__nativeAction", action),
+        ]
+    }
+
+    private func runtimeGlobals(in context: any ScriptContext, maps: @escaping ScriptError.SourceMaps) -> Array<(String, any ScriptValue)> {
+        let log = context.function { context, arguments in
+            Diagnostics.log(
+                ScriptError.symbolicate(arguments.argument(1, in: context).toString() ?? "", maps: maps),
+                level: arguments.argument(0, in: context).toString() ?? "")
+            return context.undefined()
+        }
+        let evaluate = context.function { [weak self] context, arguments in
+            let code = arguments.argument(0, in: context).toString() ?? ""
+            let url = arguments.argument(1, in: context).toString() ?? ""
+            self?.modulesByURL.withLock { $0[url] = code }
+            return context.evaluate(.source(code), url: URL(string: url)) ?? context.undefined()
+        }
+        let diagnostic = context.function { [weak self] context, arguments in
+            self?.diagnostics.report(json: arguments.argument(0, in: context).toString() ?? "")
+            return context.undefined()
+        }
+        let origin = origin
+        let now = context.function { context, _ in
+            context.number((ContinuousClock.now - origin).milliseconds)
+        }
+        return [
+            ("__nativeLog", log),
+            ("__nativeEvaluate", evaluate),
+            ("__nativeDiagnostic", diagnostic),
+            ("__nativeNow", now),
+            ("__nativeTimeOrigin", context.number(Date().timeIntervalSince1970 * 1000 - (ContinuousClock.now - origin).milliseconds)),
+            ("__nativeProtocol", context.number(Double(NodeStore.protocolVersion))),
+        ]
+    }
+
+    private func installErrorReporting(into context: any ScriptContext, maps: @escaping ScriptError.SourceMaps) {
+        let reportError = context.function { [weak self] context, arguments in
+            self?.post(.error(ScriptError(exception: arguments.argument(0, in: context), maps: maps)))
+            return context.undefined()
+        }
+        context.setGlobal("__nativeReportError", reportError)
+        #if DEBUG
+            (context as? JavaScriptCoreContext)?.observeUnhandledRejections { [weak self] reason in
                 self?.post(.error(ScriptError(exception: reason, maps: maps)))
             }
-            guard let function = JSValue(object: rejected, in: context),
-                let callback = JSValueToObject(context.jsGlobalContextRef, function.jsValueRef, nil)
-            else { return }
-            unsafeBitCast(symbol, to: SetCallback.self)(context.jsGlobalContextRef, callback, nil)
-        }
-    #endif
-
-    private func installTimers(into context: JSContext) {
-        let setTimeout: @convention(block) (JSValue, JSValue) -> Int = { callback, delay in
-            self.schedule(callback, after: delay, repeats: false)
-        }
-        let setInterval: @convention(block) (JSValue, JSValue) -> Int = { callback, delay in
-            self.schedule(callback, after: delay, repeats: true)
-        }
-        let clearTimer: @convention(block) (Int) -> Void = { id in
-            self.timers.removeValue(forKey: id)?.timer.invalidate()
-        }
-        let globals: [String: Any] = [
-            "setTimeout": setTimeout,
-            "setInterval": setInterval,
-            "clearTimeout": clearTimer,
-            "clearInterval": clearTimer,
-        ]
-        for (name, value) in globals { context.globalObject.setValue(value, forProperty: name) }
+        #endif
     }
+}
 
-    private func installStorage(into context: JSContext) {
-        let loadStorage: @convention(block) () -> String = { [weak context] in
-            guard let context, self.context === context else { return "{}" }
-            return self.storage.load()
-        }
-        let saveStorage: @convention(block) (String) -> Void = { [weak context] json in
-            guard let context, self.context === context else { return }
-            self.storage.save(json)
-        }
-        let indexedDB: @convention(block) (String, JSValue) -> JSValue? = { [weak context] sql, parameters in
-            guard let context, self.context === context else { return nil }
-            do {
-                return try self.indexedDB.run(sql, parameters, in: context)
-            } catch {
-                let message = (error as? IndexedDBError)?.message ?? error.localizedDescription
-                context.exception = JSValue(newErrorFromMessage: message, in: context)
-                return nil
-            }
-        }
-        let environment: @convention(block) () -> String = {
-            self.environment
-        }
-        let modules: @convention(block) () -> String = {
-            self.modules
-        }
-        let globals: [String: Any] = [
-            "__nativeStorageLoad": loadStorage,
-            "__nativeStorageSave": saveStorage,
-            "__nativeIndexedDB": indexedDB,
-            "__nativeEnvironment": environment,
-            "__nativeModules": modules,
-        ]
-        for (name, value) in globals { context.globalObject.setValue(value, forProperty: name) }
-    }
+nonisolated struct Unchecked<Value>: @unchecked Sendable {
+    let value: Value
 
-    private func installHostAPIs(into context: JSContext) {
-        typealias Fetch = @convention(block) (Int, String, JSValue, JSValue, JSValue, JSValue) -> Void
-        let fetch: Fetch = { id, json, body, onResponse, onData, onEnd in
-            let callbacks = NetworkClient.FetchCallbacks(onResponse: onResponse, onData: onData, onEnd: onEnd)
-            self.network.fetch(id: id, json: json, body: body, callbacks: callbacks)
-        }
-        let cancelFetch: @convention(block) (Int) -> Void = { id in
-            self.network.cancelFetch(id: id)
-        }
-        let pauseFetch: @convention(block) (Int, Bool) -> Void = { id, isPaused in
-            self.network.pauseFetch(id: id, isPaused: isPaused)
-        }
-        let openSocket: @convention(block) (Int, String, String, JSValue) -> Void = { id, url, protocols, handlers in
-            self.network.openSocket(id: id, url: url, protocols: protocols, handlers: handlers)
-        }
-        let sendSocket: @convention(block) (Int, JSValue) -> Void = { id, data in
-            self.network.send(id: id, data: data)
-        }
-        let closeSocket: @convention(block) (Int, JSValue, String) -> Void = { id, code, reason in
-            self.network.closeSocket(id: id, code: code.isNull ? nil : Int(code.toInt32()), reason: reason)
-        }
-        let randomFill: @convention(block) (JSValue) -> Void = { bytes in
-            guard let context = JSContext.current() else { return }
-            guard bytes.isTypedArray else {
-                context.exception = JSValue(newErrorFromMessage: "The argument must be a TypedArray.", in: context)
-                return
-            }
-            let status =
-                bytes.withBytes { buffer -> OSStatus in
-                    guard let base = buffer.baseAddress else { return errSecSuccess }
-                    return SecRandomCopyBytes(kSecRandomDefault, buffer.count, base)
-                } ?? errSecSuccess
-            if status != errSecSuccess {
-                context.exception = JSValue(newErrorFromMessage: "The platform's random source failed (\(status)).", in: context)
-            }
-        }
-        let globals: [String: Any] = [
-            "__nativeFetch": fetch,
-            "__nativeFetchCancel": cancelFetch,
-            "__nativeFetchPause": pauseFetch,
-            "__nativeWebSocketOpen": openSocket,
-            "__nativeWebSocketSend": sendSocket,
-            "__nativeWebSocketClose": closeSocket,
-            "__nativeRandomFill": randomFill,
-        ]
-        for (name, value) in globals { context.globalObject.setValue(value, forProperty: name) }
-        crypto.install(into: context)
-        TextCodec.install(into: context)
-    }
-
-    private func schedule(_ callback: JSValue, after delay: JSValue, repeats: Bool) -> Int {
-        let context = callback.context.jsGlobalContextRef
-        guard callback.isObject, JSObjectIsFunction(context, JSValueToObject(context, callback.jsValueRef, nil)) else {
-            callback.context.exception = callback.context.objectForKeyedSubscript("TypeError")
-                .construct(withArguments: ["The timer callback must be a function."])
-            return 0
-        }
-        let id = nextTimerID
-        nextTimerID += 1
-        let nesting = timerNesting + 1
-        let requested = Double(max(delay.toInt32(), 0)) / 1000
-        let interval = nesting > 5 ? max(requested, 0.004) : requested
-        let extra = Array((JSContext.currentArguments() as? Array<JSValue> ?? []).dropFirst(2))
-        let timer = Foundation.Timer(
-            fire: Date(timeIntervalSinceNow: interval), interval: max(interval, 0.004), repeats: repeats
-        ) { [weak self] _ in
-            autoreleasepool { self?.assumeIsolated { $0.fire(id) } }
-        }
-        timer.tolerance = 0.001
-        RunLoop.current.add(timer, forMode: .common)
-        timers[id] = ScheduledTimer(
-            timer: timer, callback: callback, arguments: extra, repeats: repeats, nesting: nesting)
-        return id
-    }
-
-    private func fire(_ id: Int) {
-        guard let timer = timers[id] else { return }
-        if !timer.repeats { timers[id] = nil }
-        let outer = timerNesting
-        timerNesting = timer.nesting
-        defer { timerNesting = outer }
-        timer.callback.call(withArguments: timer.arguments)
+    init(_ value: Value) {
+        self.value = value
     }
 }
 
@@ -463,12 +400,12 @@ struct BundleIdentity: Equatable, Sendable {
         self.protocolVersion = protocolVersion
     }
 
-    nonisolated init?(_ value: JSValue?) {
-        guard let value, value.isObject,
-            let version = value.objectForKeyedSubscript("version"), version.isString,
-            let protocolVersion = value.objectForKeyedSubscript("protocol"), protocolVersion.isNumber
-        else { return nil }
-        self.init(version: version.toString(), protocolVersion: Int(protocolVersion.toInt32()))
+    nonisolated init?(_ value: any ScriptValue) {
+        guard value.isObject else { return nil }
+        let version = value.property("version")
+        let protocolVersion = value.property("protocol")
+        guard version.isString, protocolVersion.isNumber else { return nil }
+        self.init(version: version.toString() ?? "", protocolVersion: Int(protocolVersion.toInt32()))
     }
 }
 

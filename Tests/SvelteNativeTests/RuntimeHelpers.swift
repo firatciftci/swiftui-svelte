@@ -1,5 +1,4 @@
 import Foundation
-import JavaScriptCore
 import Synchronization
 import Testing
 
@@ -15,7 +14,7 @@ extension SvelteRuntime {
         }
     }
 
-    func evaluate<Result: Sendable>(_ body: @Sendable (JSContext) -> Result) -> Result? {
+    func evaluate<Result: Sendable>(_ body: @Sendable (any ScriptContext) -> Result) -> Result? {
         sendQueuedCalls()
         let result = engine.sync { $0.context.map(body) }
         drain()
@@ -25,6 +24,15 @@ extension SvelteRuntime {
 
 extension FrameMonitor {
     var isRunning: Bool { link.map { !$0.isPaused } ?? false }
+}
+
+let testEngine: JavaScriptEngine = ProcessInfo.processInfo.environment["SVELTE_NATIVE_ENGINE"] == "hermes" ? .hermes : .javaScriptCore
+
+func makeTestContext() -> (any ScriptContext)? {
+    switch testEngine {
+    case .javaScriptCore: JavaScriptCoreContext()
+    case .hermes: nil
+    }
 }
 
 let mountScript = """
@@ -39,7 +47,7 @@ let mountScript = """
 func runtime(_ script: String, modules: Array<NativeModule> = []) throws -> SvelteRuntime {
     let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
     try script.write(to: url, atomically: true, encoding: .utf8)
-    let runtime = SvelteRuntime(source: .bundle(url), modules: modules)
+    let runtime = SvelteRuntime(source: .bundle(url), modules: modules, engine: testEngine)
     runtime.start()
     runtime.settle()
     return runtime
@@ -60,7 +68,7 @@ func eventually(_ condition: () -> Bool) async throws {
 
 func webRuntime() throws -> SvelteRuntime {
     let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
-    let runtime = SvelteRuntime(source: .bundle(url))
+    let runtime = SvelteRuntime(source: .bundle(url), engine: testEngine)
     runtime.start()
     return runtime
 }
@@ -73,15 +81,25 @@ func runWebScript(
     let runtime = try given ?? webRuntime()
     let report = Mutex<String?>(nil)
     let maximum = Mutex(0)
-    let done: @convention(block) @Sendable (String) -> Void = { json in report.withLock { $0 = json } }
-    let progress: @convention(block) @Sendable (Int) -> Void = { bytes in
+    let done: @Sendable (String) -> Void = { json in report.withLock { $0 = json } }
+    let progress: @Sendable (Int) -> Void = { bytes in
         let ahead = lead(bytes, server.transferredBodyBytes)
         maximum.withLock { $0 = max($0, ahead) }
     }
     runtime.evaluate { context in
-        context.globalObject.setValue(done, forProperty: "__nativeReport")
-        context.globalObject.setValue(progress, forProperty: "__nativeProgress")
-        context.evaluateScript(script)
+        context.setGlobal(
+            "__nativeReport",
+            context.function { context, arguments in
+                done(arguments.argument(0, in: context).toString() ?? "")
+                return context.undefined()
+            })
+        context.setGlobal(
+            "__nativeProgress",
+            context.function { context, arguments in
+                progress(Int(arguments.argument(0, in: context).toInt32()))
+                return context.undefined()
+            })
+        _ = context.evaluateScript(script)
     }
     let deadline = ContinuousClock.now + .seconds(60)
     while report.withLock({ $0 }) == nil, ContinuousClock.now < deadline {

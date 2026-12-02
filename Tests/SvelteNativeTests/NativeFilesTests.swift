@@ -1,5 +1,4 @@
 import Foundation
-import JavaScriptCore
 import Testing
 
 @testable import SvelteNative
@@ -71,11 +70,11 @@ struct NativeFilesTests {
 
     @Test func bridgesFilesIntoJavaScriptAsFileObjects() async throws {
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
-        let runtime = SvelteRuntime(source: .bundle(url))
+        let runtime = SvelteRuntime(source: .bundle(url), engine: testEngine)
         runtime.start()
         let info = try NativeFiles.shared.add(Data("picked".utf8), name: "Picked.txt", type: "text/plain")
         runtime.evaluate { context in
-            context.globalObject.setValue(ScriptArgument.files([info]).bridged(in: context), forProperty: "picked")
+            context.setGlobal("picked", ScriptArgument.files([info]).bridged(in: context))
             context.evaluateScript("picked[0].text().then((text) => { globalThis.pickedText = text; })")
         }
         let deadline = ContinuousClock.now + .seconds(5)

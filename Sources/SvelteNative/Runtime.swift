@@ -28,6 +28,7 @@ public final class SvelteRuntime {
     private(set) var loads = 0
 
     @ObservationIgnored let engine: ScriptEngine
+    @ObservationIgnored private let bundleEngine: JavaScriptEngine
     @ObservationIgnored private var isStarted = false
     @ObservationIgnored private var isFrameRequested = false
     @ObservationIgnored private var inbox: Array<Inbound> = []
@@ -78,6 +79,7 @@ public final class SvelteRuntime {
         appGroup: String? = nil,
         modules: Array<NativeModule> = [],
         components: Array<NativeComponent> = [],
+        engine: JavaScriptEngine = .javaScriptCore,
         onError: (@MainActor (ScriptError) -> Void)? = nil
     ) {
         Self.created += 1
@@ -94,13 +96,14 @@ public final class SvelteRuntime {
         configurationWarnings += registry.warnings
         let diagnostics = Diagnostics()
         store = NodeStore(diagnostics: diagnostics)
-        engine = ScriptEngine(
+        self.bundleEngine = engine
+        self.engine = ScriptEngine(
             storage: LocalStorage(name: storage ?? Self.storageName(for: source), group: group), diagnostics: diagnostics,
-            modules: Self.manifest(of: self.modules))
+            modules: Self.manifest(of: self.modules), engine: engine)
         diagnostics.onReport { [weak self] diagnostic, generation in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.show(diagnostic, from: generation) } }
         }
-        engine.onMessages { [weak self] in
+        self.engine.onMessages { [weak self] in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.drain() } }
         }
         store.onTransitionEnd = { [weak self] id, type in self?.dispatch(id, type) }
@@ -536,7 +539,7 @@ extension SvelteRuntime {
             ? BundleLoader.devServerHint
             : " Check that npm run serve is running and that this device is on the same network as your Mac. The app loads from the server as soon as it answers."
         download = Task {
-            let result = await BundleLoader.download(remote, hint: hint)
+            let result = await BundleLoader.download(remote, engine: bundleEngine, hint: hint)
             guard !Task.isCancelled else { return }
             download = nil
             load(result, from: remote)
