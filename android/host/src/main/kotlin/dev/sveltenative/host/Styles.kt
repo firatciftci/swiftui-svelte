@@ -17,7 +17,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
@@ -38,11 +37,6 @@ internal fun Node.attributeFlag(name: String): Boolean = attributes[name]?.isTru
 internal fun Node.hasAttributeFlag(name: String): Boolean = attributes[name] != null && attributeFlag(name)
 
 internal fun Node.isRemoved(): Boolean = attributeFlag("removed") || attributeFlag("hidden")
-
-internal fun Node.listens(type: String): Boolean {
-    val events = attributes["listens"] as? JsonArray ?: return false
-    return events.any { (it as? JsonPrimitive)?.content == type }
-}
 
 internal fun parseColor(text: String?): Color? {
     if (text == null || !text.startsWith("#")) return null
