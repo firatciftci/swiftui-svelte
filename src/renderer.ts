@@ -415,6 +415,10 @@ function commit(animation?: AnimationOptions, oncomplete?: () => void): void {
   flushInvocations();
 }
 
+export function commitNow(): void {
+  if (scheduler.isScheduled) commit();
+}
+
 function settle(request: number, rect: Rect | null): void {
   const resolve = replies.get(request);
   replies.delete(request);
@@ -1212,7 +1216,8 @@ const renderer = createRenderer<{
     return node.parent;
   },
 
-  insert(parent, node, anchor) {
+  insert(parent: ParentNode | null, node, anchor) {
+    if (parent == null) return;
     if (node.kind !== "fragment") {
       insertChild(parent, node, anchor);
       return;
