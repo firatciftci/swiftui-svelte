@@ -66,6 +66,8 @@ extension SvelteHostUITests {
         app.buttons.matching(NSPredicate(format: "label CONTAINS 'Apple'")).firstMatch.tap()
         app.buttons["Pear"].tap()
         waitFor(app.staticTexts["pear, m, date"])
+        app.buttons["Large"].tap()
+        waitFor(app.staticTexts["pear, m, l, date"])
     }
 
     func testChecksOneRadioOfAGroup() {

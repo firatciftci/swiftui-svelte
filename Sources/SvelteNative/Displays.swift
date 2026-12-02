@@ -30,6 +30,7 @@ struct GaugeElement: View {
 struct FormLabel: View {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
+    @Environment(\.labelsVisibility) private var labelsVisibility
 
     var body: some View {
         let children = node.renderedChildren
@@ -37,6 +38,9 @@ struct FormLabel: View {
         let text = children.filter { $0.id != control?.id }
         if let control, let labeled = Self.labeled(control, by: text) {
             AnyView(NodeShape.view(of: control, rendering: labeled))
+        } else if let control, control.name == "select", SelectControl.listsChoices(control) {
+            if labelsVisibility != .hidden { HStack { NodeList(nodes: text) } }
+            AnyView(Self.content(control, labeledBy: text))
         } else {
             LabeledContent {
                 if let control { AnyView(Self.content(control, labeledBy: text)) }

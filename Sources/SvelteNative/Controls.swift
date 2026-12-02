@@ -8,7 +8,12 @@ struct SelectControl: View {
 
     static func drawsLabel(_ node: Node) -> Bool {
         let variant = node.attributes["variant"]?.string
-        return node.attributes["multiple"]?.isTrue == true ? ["menu", "navigation"].contains(variant) : variant == "navigation"
+        return node.attributes["multiple"]?.isTrue == true
+            ? ["menu", "navigation"].contains(variant) : ["inline", "navigation"].contains(variant)
+    }
+
+    static func listsChoices(_ node: Node) -> Bool {
+        node.attributes["multiple"]?.isTrue == true && !drawsLabel(node)
     }
 
     var body: some View {
