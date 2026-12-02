@@ -4,6 +4,8 @@ const config: KnipConfig = {
   workspaces: {
     ".": {
       entry: [
+        "android/example/svelte/main.ts",
+        "android/example/vite.config.ts",
         "example/src/main.ts",
         "src/superforms/SuperDebug.svelte",
         "src/test-setup.ts",
@@ -35,6 +37,7 @@ const config: KnipConfig = {
         "daisyui",
         "@skeletonlabs/skeleton",
         "svelte-language-server",
+        "hermes-compiler",
       ],
       ignoreBinaries: [
         "sandbox-exec",
@@ -48,6 +51,7 @@ const config: KnipConfig = {
         "changelogithub.config.ts",
         "Tests/SvelteNativeTests/Fixtures/**",
         "test/web/wpt/**",
+        "android/example/svelte/app.css",
         "example/src/app.css",
         "test/jsc/app.css",
         "test/hmr/src/app.css",

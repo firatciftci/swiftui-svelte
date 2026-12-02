@@ -9,6 +9,11 @@ export default antfu({
     "build/**",
     ".build/**",
     "example/ios/**",
+    "android/**/build/**",
+    "android/**/.cxx/**",
+    "android/.gradle/**",
+    "android/**/*.xml",
+    "android/example/svelte/app.css",
     "Tests/SvelteNativeTests/Fixtures/**",
     "test/web/wpt/**",
     "test/web/wpt.json",
@@ -31,6 +36,7 @@ export default antfu({
   svelte: true,
   typescript: {
     tsconfigPath: "tsconfig.json",
+    ignoresTypeAware: ["android/**"],
     erasableOnly: true,
     overrides: {
       "ts/array-type": ["error", { default: "generic" }],
@@ -114,13 +120,16 @@ export default antfu({
   },
 }).append(
   {
-    files: ["example/**", "*.config.ts", "*.config.js"],
+    files: ["example/**", "android/example/**", "*.config.ts", "*.config.js"],
     rules: {
       "no-restricted-imports": "off",
       "ts/explicit-function-return-type": "off",
     },
   },
-  { files: ["example/src/Bench.svelte"], rules: { "no-console": "off" } },
+  {
+    files: ["example/src/Bench.svelte", "android/example/svelte/Bench.svelte"],
+    rules: { "no-console": "off" },
+  },
   {
     files: ["test/components/features/Runes.svelte"],
     rules: { "svelte/no-inspect": "off" },
@@ -166,7 +175,10 @@ export default antfu({
     ],
     rules: { "node/no-process-env": "off" },
   },
-  ...svelteNative.map((config) => ({ ...config, files: ["example/src/**"] })),
+  ...svelteNative.map((config) => ({
+    ...config,
+    files: ["example/src/**", "android/example/svelte/**"],
+  })),
   {
     files: [
       "src/native-environment.ts",
@@ -217,6 +229,7 @@ export default antfu({
     },
   },
   { files: ["src/web/events.ts"], rules: { "no-console": "off" } },
+  { files: ["src/web/es.ts"], rules: { "no-extend-native": "off" } },
   {
     files: ["src/web/indexeddb-keys.ts"],
     rules: { "unicorn/consistent-boolean-name": "off" },

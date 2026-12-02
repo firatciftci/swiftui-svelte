@@ -12,6 +12,7 @@ import {
 import path from "node:path";
 import process from "node:process";
 import { build } from "vite";
+import { compileBytecode } from "./hermes.ts";
 import { annotate } from "./locations.ts";
 import {
   bootstrapName,
@@ -32,7 +33,6 @@ import {
   routesWatchPaths,
   syncRoutes,
 } from "./routes.ts";
-import { compileBytecode } from "./hermes.ts";
 import { fixSvelte } from "./svelte-fixes.ts";
 import { styles } from "./tailwind/styles.ts";
 import { keepRootWatched, watchOutside } from "./tailwind/watch.ts";
@@ -147,6 +147,7 @@ export function svelteNative({
         },
         define: {
           __SVELTENATIVE_DEV__: JSON.stringify(isDevelopment),
+          __SVELTENATIVE_HERMES__: JSON.stringify(hermes != null),
           __SVELTENATIVE_VERSION__: JSON.stringify(version),
           ...(!isTest && {
             "process.env.NODE_ENV": JSON.stringify(
