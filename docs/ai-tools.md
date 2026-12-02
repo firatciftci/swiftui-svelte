@@ -37,3 +37,38 @@ Every line and column points into the original file, and columns count from 1. A
 ```sh
 npx sveltenative fix src/App.svelte src/lib/counter.svelte.ts
 ```
+
+## Driving a running app
+
+`sveltenative devtools` is an MCP server that inspects and drives a Svelte Native app while its dev server runs. Run it in the app's folder, and add it to your agent the same way you add `sveltenative mcp`:
+
+```sh
+npx sveltenative devtools
+```
+
+Start the app first with `sveltenative ios`, after which the server finds the running dev server through `node_modules/.sveltenative/devtools.json`, which the dev server writes when it starts. When no app is connected, each tool returns an error that says so.
+
+The tools are:
+
+- `tree` and `find` locate nodes by id, test id, accessibility label, text, or element name, and each node reports the component file and line that created it, and you can pass `timeoutMs` to `find` to wait for a node to appear.
+- Each of `tap`, `type_text`, `press_key`, `scroll`, and `swipe` acts on a node, and its result says which path ran: `handler` means the node's gesture handler ran with the payload a touch sends, and `binding` means the field's own change path ran. Because SwiftUI doesn't accept injected touches, no operation is a real touch.
+- `screenshot`, `layout`, `environment`, `logs`, and `perf` show what the app displays and why. `layout` reports frames, but not the size proposals that SwiftUI doesn't expose.
+- `clock` pauses timers, animation frames, `Date`, and `performance.now`, and `step` advances them. SwiftUI's own animations keep running, so pause the clock and wait for a screen to settle before you take a screenshot.
+- `record_start`, `record_stop`, and `replay` write every operation and its result to an NDJSON file, and then run the file again and report each result that changed.
+- `verify` runs a list of steps, each with assertions on its result, and returns pass or fail for each step, with a screenshot of every failure.
+
+A `verify` call that checks for a to-do looks like this:
+
+```json
+{
+  "steps": [
+    {
+      "name": "the new to-do is listed",
+      "op": { "op": "find", "selector": { "text": "Buy milk" }, "timeoutMs": 5000 },
+      "expect": [{ "path": "matches.0.text", "equals": "Buy milk" }]
+    }
+  ]
+}
+```
+
+The app's own state can't be read yet, so assert on what the screen shows; the Android host doesn't support these tools yet.
