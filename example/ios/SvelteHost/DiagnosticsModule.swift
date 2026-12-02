@@ -1,6 +1,6 @@
 import Darwin
-import os
 import SvelteNative
+import os
 
 @MainActor
 enum DiagnosticsModule {
