@@ -15,8 +15,7 @@ if [ "${#sha}" -ne 40 ]; then
 fi
 
 if [ -z "${LOCAL_CI_LOCKED:-}" ]; then
-  mkdir -p "$root/build/local-ci"
-  LOCAL_CI_LOCKED=1 exec lockf -t 0 "$root/build/local-ci/lock" "$0" "$@"
+  LOCAL_CI_LOCKED=1 exec lockf -t 0 "$(git -C "$root" rev-parse --path-format=absolute --git-common-dir)/local-ci.lock" "$0" "$@"
 fi
 
 login=$(gh api user --jq .login)
