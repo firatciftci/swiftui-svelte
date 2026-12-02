@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class ZoomUITests: UITestCase {
     func testZoomsASheetOutOfTheCardThatOpensItAndBackIntoIt() {
         app.terminate()
         app.launchArguments = ["-catalog", "animation"]

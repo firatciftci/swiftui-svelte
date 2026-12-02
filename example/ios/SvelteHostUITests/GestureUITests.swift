@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class GestureUITests: UITestCase {
     func testHandlesTapsPressesDragsPinchesAndRotations() {
         tab("Playground")
         let section = app.buttons["Gestures"]

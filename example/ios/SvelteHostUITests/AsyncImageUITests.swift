@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class AsyncImageUITests: UITestCase {
     func testShowsTheFailureContentForAnEmptyImageSource() {
         app.terminate()
         app.launchArguments = ["-catalog", "asyncimage"]

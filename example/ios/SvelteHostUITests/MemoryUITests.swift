@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class MemoryUITests: UITestCase {
     func testLongListsKeepMemoryFlatWhileScrolling() {
         tab("Playground")
         let section = app.buttons["Navigation"]

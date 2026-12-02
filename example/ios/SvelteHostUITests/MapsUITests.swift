@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class MapsUITests: UITestCase {
     func testReportsOneRegionChangePerGestureOnAMapThatFollowsIt() {
         app.terminate()
         app.launchArguments = ["-catalog", "maps"]

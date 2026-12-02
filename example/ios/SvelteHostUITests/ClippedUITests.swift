@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class ClippedUITests: UITestCase {
     func testCutsAScaledCircleAtTheFrameOnlyWhenClipped() throws {
         app.terminate()
         app.launchArguments = ["-catalog", "transforms"]

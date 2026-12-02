@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class EffectsUITests: UITestCase {
     func testAppliesEffectsAndSafeAreaInsets() {
         tab("Playground")
         app.swipeUp()

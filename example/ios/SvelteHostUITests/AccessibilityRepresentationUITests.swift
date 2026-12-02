@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class AccessibilityRepresentationUITests: UITestCase {
     func testExposesACustomControlThroughItsAccessibilityRepresentation() {
         app.terminate()
         app.launchArguments = ["-catalog", "a11yrepresentation"]

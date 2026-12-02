@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class TabAccessoryUITests: UITestCase {
     func testMovesTheBottomAccessoryIntoTheTabBarWhenItShrinks() throws {
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "the tab bar shrinks only on iPhone")
         app.terminate()

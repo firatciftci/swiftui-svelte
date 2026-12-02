@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class BackgroundExtensionUITests: UITestCase {
     func testExtendsTheHeroImageUnderTheBars() throws {
         app.terminate()
         app.launchArguments = ["-catalog", "liquid-glass"]

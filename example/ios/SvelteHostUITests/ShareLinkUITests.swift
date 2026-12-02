@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class ShareLinkUITests: UITestCase {
     func testSharesFilesUnderTheirNamesAndWithAChosenPreview() {
         openShareSheet("share-notes")
         XCTAssertTrue(app.navigationBars["Notes.txt"].appears(timeout: 10), app.debugDescription)

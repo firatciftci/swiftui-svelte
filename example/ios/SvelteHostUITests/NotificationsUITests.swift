@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class NotificationsUITests: UITestCase {
     func testOpensTheRouteOfATappedNotification() {
         app.terminate()
         app.launchArguments = ["-catalog", "notifications"]

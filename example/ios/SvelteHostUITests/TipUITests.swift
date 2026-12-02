@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class TipUITests: UITestCase {
     func testShowsATipUntilTheUserClosesIt() {
         app.terminate()
         app.launchArguments = ["-resetStorage", "-catalog", "tipview"]

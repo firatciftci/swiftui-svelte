@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class ControlledUITests: UITestCase {
     func testSettlesRefusedAndClampedEditsOnTheJavaScriptValue() {
         tab("Playground")
         let inputs = app.buttons["Inputs"]

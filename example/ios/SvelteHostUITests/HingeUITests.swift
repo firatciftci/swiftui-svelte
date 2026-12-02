@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class HingeUITests: UITestCase {
     func testShowsTheHingeOnlyOnAFoldableIPhone() {
         tab("Settings")
         let width = app.staticTexts["Width"]

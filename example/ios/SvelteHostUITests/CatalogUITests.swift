@@ -1,23 +1,31 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class CatalogFirstQuarterUITests: CatalogUITestCase {
     func testOpensTheFirstQuarterOfTheCatalog() {
         openCatalog(from: 0, to: 35)
     }
+}
 
+final class CatalogSecondQuarterUITests: CatalogUITestCase {
     func testOpensTheSecondQuarterOfTheCatalog() {
         openCatalog(from: 35, to: 70)
     }
+}
 
+final class CatalogThirdQuarterUITests: CatalogUITestCase {
     func testOpensTheThirdQuarterOfTheCatalog() {
         openCatalog(from: 70, to: 105)
     }
+}
 
+final class CatalogFourthQuarterUITests: CatalogUITestCase {
     func testOpensTheFourthQuarterOfTheCatalog() {
         openCatalog(from: 105)
     }
+}
 
-    private func openCatalog(from start: Int, to end: Int? = nil) {
+class CatalogUITestCase: UITestCase {
+    func openCatalog(from start: Int, to end: Int? = nil) {
         tab("Catalog")
         waitFor(app.navigationBars["Catalog"])
         let rows = catalogRows()

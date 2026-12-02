@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class TextSpanUITests: UITestCase {
     func testTapsASpanInsideATextAndReportsItsBounds() {
         app.terminate()
         app.launchArguments = ["-catalog", "txt"]

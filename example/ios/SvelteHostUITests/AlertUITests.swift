@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class AlertUITests: UITestCase {
     func testTypesIntoATextFieldInAnAlert() {
         app.terminate()
         app.launchArguments = ["-resetStorage", "-catalog", "alert"]

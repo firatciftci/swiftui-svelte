@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class DiagnosticsUITests: UITestCase {
     func testListsDevelopmentWarningsInATrayUntilDismissed() {
         app.terminate()
         app.launchArguments = ["-catalog", "btn"]

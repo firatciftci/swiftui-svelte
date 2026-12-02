@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class ContainerBackgroundUITests: UITestCase {
     func testFillsTheNavigationContainerBehindTheListAndTheBar() throws {
         app.terminate()
         app.launchArguments = ["-catalog", "screen"]

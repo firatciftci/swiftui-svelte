@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class MeshGradientUITests: UITestCase {
     func testFillsARoundedRectangleWithAMeshGradient() throws {
         app.terminate()
         app.launchArguments = ["-catalog", "roundedrectangle"]

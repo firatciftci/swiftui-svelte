@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class EditButtonUITests: UITestCase {
     func testTurnsEditModeOnAndOffFromTheToolbar() {
         app.terminate()
         app.launchArguments = ["-catalog", "editbutton"]

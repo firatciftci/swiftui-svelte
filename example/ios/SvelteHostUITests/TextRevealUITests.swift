@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class TextRevealUITests: UITestCase {
     private func inkedPixels(of element: XCUIElement) throws -> Int {
         let image = try XCTUnwrap(element.screenshot().image.cgImage)
         var data = Array(repeating: UInt8(0), count: image.width * image.height * 4)

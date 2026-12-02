@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class ModeWatcherUITests: UITestCase {
     func testSystemModeFollowsTheDeviceWhileTheAppOverridesIt() {
         let device = ProcessInfo.processInfo.environment["DEVICE_APPEARANCE"] ?? "light"
         app.terminate()

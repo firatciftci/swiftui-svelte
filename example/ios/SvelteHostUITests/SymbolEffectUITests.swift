@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class SymbolEffectUITests: UITestCase {
     func testDrawsInAnAppearingSymbolAndHidesItWhenInactive() throws {
         app.terminate()
         app.launchArguments = ["-catalog", "sfsymbol"]

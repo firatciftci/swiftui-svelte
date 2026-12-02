@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class WebPageUITests: UITestCase {
     func testLoadsHTMLInAWebPageAndSwapsIt() {
         app.terminate()
         app.launchArguments = ["-catalog", "webpage"]

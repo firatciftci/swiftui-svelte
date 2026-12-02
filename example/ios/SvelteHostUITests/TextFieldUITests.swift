@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class TextFieldUITests: UITestCase {
     func testSavesDebouncedTextTypedJustBeforeATap() {
         app.terminate()
         app.launchArguments = ["-resetStorage", "-catalog", "textfield"]

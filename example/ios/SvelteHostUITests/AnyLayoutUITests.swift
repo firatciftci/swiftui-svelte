@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class AnyLayoutUITests: UITestCase {
     func testMovesTheSameTilesFromAColumnIntoARow() {
         app.terminate()
         app.launchArguments = ["-catalog", "anylayout"]

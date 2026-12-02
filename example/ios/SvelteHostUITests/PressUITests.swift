@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class PressUITests: UITestCase {
     func testPressesATappableElementAndStillTapsIt() {
         app.terminate()
         app.launchArguments = ["-catalog", "gestures"]

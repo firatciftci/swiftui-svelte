@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class ReservedRegionsUITests: UITestCase {
     func testReportsTheCameraOutsideTheSafeArea() throws {
         let isDuo = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] == "iPhone19,4"
         let reportsTheIsland = ProcessInfo.processInfo.isOperatingSystemAtLeast(

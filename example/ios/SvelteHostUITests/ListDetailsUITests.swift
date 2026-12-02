@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class ListDetailsUITests: UITestCase {
     func testSwipesFromBothEdgesAndRevealsWithoutAFullSwipe() {
         app.terminate()
         app.launchArguments = ["-catalog", "swipeactions"]

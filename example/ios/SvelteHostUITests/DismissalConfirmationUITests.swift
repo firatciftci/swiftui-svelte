@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class DismissalConfirmationUITests: UITestCase {
     func testAsksBeforeASwipeDiscardsAnEditedSheet() {
         app.terminate()
         app.launchArguments = ["-catalog", "dismissalconfirmation"]

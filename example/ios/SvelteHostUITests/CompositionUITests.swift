@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class CompositionUITests: UITestCase {
     func testComposesJapaneseInAFieldThatTransformsItsText() {
         let field = openCodeField(keyboards: "(\"ja_JP-Romaji@sw=QWERTY-Japanese;hw=Automatic\")")
         for letter in ["k", "a", "n", "a"] { key(letter).tap() }

@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class DrawingGroupUITests: UITestCase {
     func testCutsOffWhatADrawingGroupDrawsOutsideItsFrame() throws {
         app.terminate()
         app.launchArguments = ["-catalog", "color-and-style"]

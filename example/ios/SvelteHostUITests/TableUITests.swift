@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class TableUITests: UITestCase {
     func testSelectsAndSortsTheRowsOfATable() {
         app.terminate()
         app.launchArguments = ["-catalog", "tableview"]

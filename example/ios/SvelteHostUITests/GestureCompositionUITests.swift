@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class GestureCompositionUITests: UITestCase {
     private func openGestureComposition() {
         app.terminate()
         app.launchArguments = ["-catalog", "gesture-composition"]

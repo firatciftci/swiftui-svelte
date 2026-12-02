@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class NavigationLinkUITests: UITestCase {
     func testPushesAndPopsScreensFromLinkRows() {
         app.terminate()
         app.launchArguments = ["-catalog", "navstack"]

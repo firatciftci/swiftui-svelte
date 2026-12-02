@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class TextSelectionUITests: UITestCase {
     func testReportsAndMovesTheSelectionInATextEditor() {
         app.terminate()
         app.launchArguments = ["-catalog", "texteditor"]
