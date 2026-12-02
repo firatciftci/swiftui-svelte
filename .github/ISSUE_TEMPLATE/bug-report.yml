@@ -1,5 +1,5 @@
 name: Bug report
-description: Something doesn't render or behave the way the README says
+description: Something doesn't render or behave the way the docs say
 labels: [bug]
 body:
   - type: markdown
