@@ -1,4 +1,5 @@
-import type { ErrorCode, LogEntry, Op, ReplyEnvelope } from "./protocol.ts";
+import type { ErrorCode, LogEntry, ReplyEnvelope } from "./protocol.ts";
+import type { Op } from "./schema.ts";
 import {
   clockStatus,
   installClock,
@@ -7,7 +8,7 @@ import {
   setClock,
   stepClock,
 } from "./clock.ts";
-import { devtoolsReplyPath, nativeOps, parseOp } from "./protocol.ts";
+import { devtoolsReplyPath, nativeOps } from "./protocol.ts";
 
 type Frame = NonNullable<LogEntry["stack"]>[number];
 
@@ -170,17 +171,7 @@ export function handleDevtoolsEvent(data: unknown): void {
   if (typeof id !== "number") return;
   const request =
     typeof data === "object" && data != null && "op" in data ? data.op : null;
-  const op = parseOp(request);
-  if (op == null) {
-    post(
-      failure(
-        id,
-        "invalid",
-        "The operation doesn't match the devtools protocol.",
-      ),
-    );
-    return;
-  }
+  const op = request as Op;
   if (isLocal(op)) {
     post(success(id, localReply(op)));
     return;

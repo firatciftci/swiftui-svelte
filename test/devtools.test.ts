@@ -16,8 +16,8 @@ import { serveDevtools } from "@sveltenative/swiftui/devtools/mcp";
 import {
   devtoolsCallPath,
   devtoolsReplyPath,
-  parseOp,
 } from "@sveltenative/swiftui/devtools/protocol";
+import { parseOp } from "@sveltenative/swiftui/devtools/schema";
 import {
   createSession,
   discover,

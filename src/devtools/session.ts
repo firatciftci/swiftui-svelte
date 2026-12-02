@@ -12,8 +12,8 @@ import {
   devtoolsCallPath,
   devtoolsRecordingFormat,
   devtoolsVersion,
-  parseOp,
 } from "./protocol.ts";
+import { parseOp } from "./schema.ts";
 
 const defaultTimeout = 10_000;
 const timeouts: Partial<Record<Op["op"], number>> = { screenshot: 20_000 };
@@ -22,7 +22,7 @@ const pollInterval = 100;
 
 type Recording = { file: string; count: number };
 
-export type ReplayReport = {
+type ReplayReport = {
   steps: number;
   mismatches: Array<{
     seq: number;

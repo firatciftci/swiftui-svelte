@@ -271,7 +271,7 @@ export async function startRunner({
     },
     new SharedEvaluator(modules),
   );
-  installDevtools(endpoint);
+  if (typeof __nativeInspect === "function") installDevtools(endpoint);
   const replay = deferHostCalls();
   try {
     await runner.import(routesModule);

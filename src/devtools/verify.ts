@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import type { ErrorCode, Op, ReplyEnvelope } from "./protocol.ts";
 import type { Session } from "./session.ts";
 
-export type Assertion = {
+type Assertion = {
   path: string;
   exists?: boolean;
   equals?: unknown;
@@ -16,7 +16,7 @@ export type Step = {
   expectError?: ErrorCode;
 };
 
-export type StepReport = {
+type StepReport = {
   index: number;
   name: string;
   op: Op["op"];

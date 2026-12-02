@@ -64,7 +64,11 @@ A `verify` call that checks for a to-do looks like this:
   "steps": [
     {
       "name": "the new to-do is listed",
-      "op": { "op": "find", "selector": { "text": "Buy milk" }, "timeoutMs": 5000 },
+      "op": {
+        "op": "find",
+        "selector": { "text": "Buy milk" },
+        "timeoutMs": 5000
+      },
       "expect": [{ "path": "matches.0.text", "equals": "Buy milk" }]
     }
   ]

@@ -1,4 +1,4 @@
-export type ClockMode = "real" | "virtual";
+type ClockMode = "real" | "virtual";
 
 export type ClockStatus = { mode: ClockMode; now: number };
 
@@ -26,11 +26,11 @@ const timeOrigin = realDateNow() - realPerformanceNow();
 const timers = new Map<number, Timer>();
 const state = { nextID: 1, isVirtual: false, virtualNow: 0 };
 
-export function clockNow(): number {
+function clockNow(): number {
   return state.isVirtual ? state.virtualNow : realDateNow();
 }
 
-export function clockPerformanceNow(): number {
+function clockPerformanceNow(): number {
   return state.isVirtual ? state.virtualNow - timeOrigin : realPerformanceNow();
 }
 

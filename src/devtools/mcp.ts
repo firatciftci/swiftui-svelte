@@ -4,7 +4,8 @@ import { createInterface } from "node:readline";
 import { z } from "zod";
 import type { ReplyEnvelope } from "./protocol.ts";
 import type { Step } from "./verify.ts";
-import { errorCodes, opSchemas, opUnion, parseOp } from "./protocol.ts";
+import { errorCodes } from "./protocol.ts";
+import { opSchemas, opUnion, parseOp } from "./schema.ts";
 import { createSession } from "./session.ts";
 import { verify } from "./verify.ts";
 

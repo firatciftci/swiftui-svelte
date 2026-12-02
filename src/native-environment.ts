@@ -17,9 +17,10 @@ import { createRequire } from "node:module";
 import { networkInterfaces } from "node:os";
 import path from "node:path";
 import { build, DevEnvironment } from "vite";
-import type { Op, ReplyEnvelope } from "./devtools/protocol.ts";
+import type { ReplyEnvelope } from "./devtools/protocol.ts";
 import { createBroker, devtoolsMessage } from "./devtools/broker.ts";
 import { devtoolsCallPath, devtoolsReplyPath } from "./devtools/protocol.ts";
+import { parseOp } from "./devtools/schema.ts";
 import { mapLogsReply } from "./devtools/sourcemap.ts";
 import { routesModuleId } from "./routes.ts";
 
@@ -440,7 +441,16 @@ export function serveNative({
       return {};
     }
     if (route === devtoolsCallPath) {
-      const { op } = raw as { op: Op };
+      const op = parseOp((raw as { op?: unknown }).op);
+      if (op == null) {
+        return {
+          ok: false,
+          error: {
+            code: "invalid",
+            message: "The operation doesn't match the devtools protocol.",
+          },
+        };
+      }
       const reply = await broker.call(op, devtoolsTimeout);
       return op.op === "logs"
         ? mapLogsReply(reply, { outFile, root: config.root })
