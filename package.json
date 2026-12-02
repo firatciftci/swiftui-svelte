@@ -143,6 +143,7 @@
     "build": "vite build",
     "dev": "vite",
     "bench": "vite build --mode bench",
+    "bench:first-frame": "node scripts/bench-first-frame.ts",
     "bench:jsc": "node scripts/jsc-bench.ts",
     "package": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json && publint --strict && attw --pack --profile esm-only --exclude-entrypoints ./kit ./sonner ./mode-watcher ./present ./window ./tailwind/theme.css",
     "prepack": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json",

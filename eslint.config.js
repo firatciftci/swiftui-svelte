@@ -152,6 +152,7 @@ export default antfu({
       "test/tokens.test.ts",
       "test/tooling.test.ts",
       "test/timings/js.spec.ts",
+      "scripts/bench-first-frame.ts",
       "packages/sv/src/index.ts",
     ],
     rules: { "no-restricted-imports": "off" },
@@ -160,6 +161,7 @@ export default antfu({
     files: [
       "test/jsc/run.ts",
       "test/timings/js.spec.ts",
+      "scripts/bench-first-frame.ts",
       "scripts/timings.ts",
       "src/create.ts",
       "src/ios.ts",
