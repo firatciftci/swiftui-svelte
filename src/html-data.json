@@ -1338,6 +1338,22 @@
       },
       "attributes": [
         {
+          "name": "aligncontent",
+          "description": {
+            "kind": "markdown",
+            "value": "Distributes the lines of a wrapping flex container, or the tracks of a grid, along its cross axis, like CSS `align-content`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "center" },
+            { "name": "end" },
+            { "name": "stretch" },
+            { "name": "between" },
+            { "name": "around" },
+            { "name": "evenly" }
+          ]
+        },
+        {
           "name": "alignment",
           "description": {
             "kind": "markdown",
@@ -1350,6 +1366,13 @@
             { "name": "listRowSeparatorLeading" },
             { "name": "listRowSeparatorTrailing" }
           ]
+        },
+        {
+          "name": "columngap",
+          "description": {
+            "kind": "markdown",
+            "value": "The space between columns, in points, like CSS `column-gap`, which in a flex row is the space between items."
+          }
         },
         {
           "name": "css",
@@ -1367,11 +1390,109 @@
           "values": [{ "name": "horizontal" }, { "name": "vertical" }]
         },
         {
+          "name": "grid",
+          "description": {
+            "kind": "markdown",
+            "value": "Lays out the children as a CSS grid, which the grid classes set, using the `gridcolumns` and `gridrows` tracks."
+          }
+        },
+        {
+          "name": "gridautocolumns",
+          "description": {
+            "kind": "markdown",
+            "value": "The size of the implicit columns that a grid creates for items placed past its explicit tracks, written as a CSS `grid-auto-columns` value."
+          }
+        },
+        {
+          "name": "gridautorows",
+          "description": {
+            "kind": "markdown",
+            "value": "The size of the implicit rows that a grid creates for items placed past its explicit tracks, written as a CSS `grid-auto-rows` value."
+          }
+        },
+        {
+          "name": "gridcolumns",
+          "description": {
+            "kind": "markdown",
+            "value": "The column tracks of a grid, written as a CSS `grid-template-columns` value such as `1fr 2fr` or `repeat(3, 1fr)`."
+          }
+        },
+        {
+          "name": "gridflow",
+          "description": {
+            "kind": "markdown",
+            "value": "How a grid fills in items that aren't placed explicitly: `row`, `column`, `row dense`, or `column dense`, the same way CSS `grid-auto-flow` does."
+          },
+          "values": [
+            { "name": "row" },
+            { "name": "column" },
+            { "name": "row dense" },
+            { "name": "column dense" }
+          ]
+        },
+        {
+          "name": "gridrows",
+          "description": {
+            "kind": "markdown",
+            "value": "The row tracks of a grid, written as a CSS `grid-template-rows` value."
+          }
+        },
+        {
+          "name": "justify",
+          "description": {
+            "kind": "markdown",
+            "value": "Distributes a flex container's children along its main axis, like CSS `justify-content`, with one of these values: `start`, `center`, `end`, `between`, `around`, or `evenly`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "center" },
+            { "name": "end" },
+            { "name": "between" },
+            { "name": "around" },
+            { "name": "evenly" }
+          ]
+        },
+        {
+          "name": "justifyitems",
+          "description": {
+            "kind": "markdown",
+            "value": "Aligns each grid item within its cell along the inline axis, like CSS `justify-items`, with one of these values: `start`, `center`, `end`, or `stretch`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "center" },
+            { "name": "end" },
+            { "name": "stretch" }
+          ]
+        },
+        {
+          "name": "reverse",
+          "description": {
+            "kind": "markdown",
+            "value": "Lays out a flex container's children in the opposite direction, the same way CSS `flex-direction: row-reverse` or `column-reverse` does."
+          }
+        },
+        {
+          "name": "rowgap",
+          "description": {
+            "kind": "markdown",
+            "value": "The space between rows, in points, like CSS `row-gap`, which in a flex column is the space between items."
+          }
+        },
+        {
           "name": "spacing",
           "description": {
             "kind": "markdown",
             "value": "The space between children, in points. Leave it out for SwiftUI's default spacing."
           }
+        },
+        {
+          "name": "wrap",
+          "description": {
+            "kind": "markdown",
+            "value": "Wraps a flex container's children onto new lines when they run out of room, the same way CSS `flex-wrap` does, except `reverse` stacks the new lines in the opposite direction."
+          },
+          "values": [{ "name": "wrap" }, { "name": "reverse" }]
         }
       ]
     },
@@ -1382,6 +1503,22 @@
         "value": "An `HStack`: lays out its children in a horizontal row."
       },
       "attributes": [
+        {
+          "name": "aligncontent",
+          "description": {
+            "kind": "markdown",
+            "value": "Distributes the lines of a wrapping flex container, or the tracks of a grid, along its cross axis, like CSS `align-content`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "center" },
+            { "name": "end" },
+            { "name": "stretch" },
+            { "name": "between" },
+            { "name": "around" },
+            { "name": "evenly" }
+          ]
+        },
         {
           "name": "alignment",
           "description": {
@@ -1397,6 +1534,13 @@
           ]
         },
         {
+          "name": "columngap",
+          "description": {
+            "kind": "markdown",
+            "value": "The space between columns, in points, like CSS `column-gap`, which in a flex row is the space between items."
+          }
+        },
+        {
           "name": "css",
           "description": {
             "kind": "markdown",
@@ -1412,11 +1556,109 @@
           "values": [{ "name": "horizontal" }, { "name": "vertical" }]
         },
         {
+          "name": "grid",
+          "description": {
+            "kind": "markdown",
+            "value": "Lays out the children as a CSS grid, which the grid classes set, using the `gridcolumns` and `gridrows` tracks."
+          }
+        },
+        {
+          "name": "gridautocolumns",
+          "description": {
+            "kind": "markdown",
+            "value": "The size of the implicit columns that a grid creates for items placed past its explicit tracks, written as a CSS `grid-auto-columns` value."
+          }
+        },
+        {
+          "name": "gridautorows",
+          "description": {
+            "kind": "markdown",
+            "value": "The size of the implicit rows that a grid creates for items placed past its explicit tracks, written as a CSS `grid-auto-rows` value."
+          }
+        },
+        {
+          "name": "gridcolumns",
+          "description": {
+            "kind": "markdown",
+            "value": "The column tracks of a grid, written as a CSS `grid-template-columns` value such as `1fr 2fr` or `repeat(3, 1fr)`."
+          }
+        },
+        {
+          "name": "gridflow",
+          "description": {
+            "kind": "markdown",
+            "value": "How a grid fills in items that aren't placed explicitly: `row`, `column`, `row dense`, or `column dense`, the same way CSS `grid-auto-flow` does."
+          },
+          "values": [
+            { "name": "row" },
+            { "name": "column" },
+            { "name": "row dense" },
+            { "name": "column dense" }
+          ]
+        },
+        {
+          "name": "gridrows",
+          "description": {
+            "kind": "markdown",
+            "value": "The row tracks of a grid, written as a CSS `grid-template-rows` value."
+          }
+        },
+        {
+          "name": "justify",
+          "description": {
+            "kind": "markdown",
+            "value": "Distributes a flex container's children along its main axis, like CSS `justify-content`, with one of these values: `start`, `center`, `end`, `between`, `around`, or `evenly`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "center" },
+            { "name": "end" },
+            { "name": "between" },
+            { "name": "around" },
+            { "name": "evenly" }
+          ]
+        },
+        {
+          "name": "justifyitems",
+          "description": {
+            "kind": "markdown",
+            "value": "Aligns each grid item within its cell along the inline axis, like CSS `justify-items`, with one of these values: `start`, `center`, `end`, or `stretch`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "center" },
+            { "name": "end" },
+            { "name": "stretch" }
+          ]
+        },
+        {
+          "name": "reverse",
+          "description": {
+            "kind": "markdown",
+            "value": "Lays out a flex container's children in the opposite direction, the same way CSS `flex-direction: row-reverse` or `column-reverse` does."
+          }
+        },
+        {
+          "name": "rowgap",
+          "description": {
+            "kind": "markdown",
+            "value": "The space between rows, in points, like CSS `row-gap`, which in a flex column is the space between items."
+          }
+        },
+        {
           "name": "spacing",
           "description": {
             "kind": "markdown",
             "value": "The space between children, in points. Leave it out for SwiftUI's default spacing."
           }
+        },
+        {
+          "name": "wrap",
+          "description": {
+            "kind": "markdown",
+            "value": "Wraps a flex container's children onto new lines when they run out of room, the same way CSS `flex-wrap` does, except `reverse` stacks the new lines in the opposite direction."
+          },
+          "values": [{ "name": "wrap" }, { "name": "reverse" }]
         }
       ]
     },
@@ -2348,6 +2590,22 @@
       },
       "attributes": [
         {
+          "name": "aligncontent",
+          "description": {
+            "kind": "markdown",
+            "value": "Distributes the lines of a wrapping flex container, or the tracks of a grid, along its cross axis, like CSS `align-content`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "center" },
+            { "name": "end" },
+            { "name": "stretch" },
+            { "name": "between" },
+            { "name": "around" },
+            { "name": "evenly" }
+          ]
+        },
+        {
           "name": "alignment",
           "description": {
             "kind": "markdown",
@@ -2360,6 +2618,13 @@
             { "name": "listRowSeparatorLeading" },
             { "name": "listRowSeparatorTrailing" }
           ]
+        },
+        {
+          "name": "columngap",
+          "description": {
+            "kind": "markdown",
+            "value": "The space between columns, in points, like CSS `column-gap`, which in a flex row is the space between items."
+          }
         },
         {
           "name": "css",
@@ -2377,6 +2642,82 @@
           "values": [{ "name": "horizontal" }, { "name": "vertical" }]
         },
         {
+          "name": "grid",
+          "description": {
+            "kind": "markdown",
+            "value": "Lays out the children as a CSS grid, which the grid classes set, using the `gridcolumns` and `gridrows` tracks."
+          }
+        },
+        {
+          "name": "gridautocolumns",
+          "description": {
+            "kind": "markdown",
+            "value": "The size of the implicit columns that a grid creates for items placed past its explicit tracks, written as a CSS `grid-auto-columns` value."
+          }
+        },
+        {
+          "name": "gridautorows",
+          "description": {
+            "kind": "markdown",
+            "value": "The size of the implicit rows that a grid creates for items placed past its explicit tracks, written as a CSS `grid-auto-rows` value."
+          }
+        },
+        {
+          "name": "gridcolumns",
+          "description": {
+            "kind": "markdown",
+            "value": "The column tracks of a grid, written as a CSS `grid-template-columns` value such as `1fr 2fr` or `repeat(3, 1fr)`."
+          }
+        },
+        {
+          "name": "gridflow",
+          "description": {
+            "kind": "markdown",
+            "value": "How a grid fills in items that aren't placed explicitly: `row`, `column`, `row dense`, or `column dense`, the same way CSS `grid-auto-flow` does."
+          },
+          "values": [
+            { "name": "row" },
+            { "name": "column" },
+            { "name": "row dense" },
+            { "name": "column dense" }
+          ]
+        },
+        {
+          "name": "gridrows",
+          "description": {
+            "kind": "markdown",
+            "value": "The row tracks of a grid, written as a CSS `grid-template-rows` value."
+          }
+        },
+        {
+          "name": "justify",
+          "description": {
+            "kind": "markdown",
+            "value": "Distributes a flex container's children along its main axis, like CSS `justify-content`, with one of these values: `start`, `center`, `end`, `between`, `around`, or `evenly`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "center" },
+            { "name": "end" },
+            { "name": "between" },
+            { "name": "around" },
+            { "name": "evenly" }
+          ]
+        },
+        {
+          "name": "justifyitems",
+          "description": {
+            "kind": "markdown",
+            "value": "Aligns each grid item within its cell along the inline axis, like CSS `justify-items`, with one of these values: `start`, `center`, `end`, or `stretch`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "center" },
+            { "name": "end" },
+            { "name": "stretch" }
+          ]
+        },
+        {
           "name": "pinned",
           "description": {
             "kind": "markdown",
@@ -2389,11 +2730,33 @@
           ]
         },
         {
+          "name": "reverse",
+          "description": {
+            "kind": "markdown",
+            "value": "Lays out a flex container's children in the opposite direction, the same way CSS `flex-direction: row-reverse` or `column-reverse` does."
+          }
+        },
+        {
+          "name": "rowgap",
+          "description": {
+            "kind": "markdown",
+            "value": "The space between rows, in points, like CSS `row-gap`, which in a flex column is the space between items."
+          }
+        },
+        {
           "name": "spacing",
           "description": {
             "kind": "markdown",
             "value": "The space between children, in points. Leave it out for SwiftUI's default spacing."
           }
+        },
+        {
+          "name": "wrap",
+          "description": {
+            "kind": "markdown",
+            "value": "Wraps a flex container's children onto new lines when they run out of room, the same way CSS `flex-wrap` does, except `reverse` stacks the new lines in the opposite direction."
+          },
+          "values": [{ "name": "wrap" }, { "name": "reverse" }]
         }
       ]
     },
@@ -2404,6 +2767,22 @@
         "value": "A `LazyHStack`: a horizontal stack that creates its children as they scroll into view."
       },
       "attributes": [
+        {
+          "name": "aligncontent",
+          "description": {
+            "kind": "markdown",
+            "value": "Distributes the lines of a wrapping flex container, or the tracks of a grid, along its cross axis, like CSS `align-content`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "center" },
+            { "name": "end" },
+            { "name": "stretch" },
+            { "name": "between" },
+            { "name": "around" },
+            { "name": "evenly" }
+          ]
+        },
         {
           "name": "alignment",
           "description": {
@@ -2419,6 +2798,13 @@
           ]
         },
         {
+          "name": "columngap",
+          "description": {
+            "kind": "markdown",
+            "value": "The space between columns, in points, like CSS `column-gap`, which in a flex row is the space between items."
+          }
+        },
+        {
           "name": "css",
           "description": {
             "kind": "markdown",
@@ -2434,6 +2820,82 @@
           "values": [{ "name": "horizontal" }, { "name": "vertical" }]
         },
         {
+          "name": "grid",
+          "description": {
+            "kind": "markdown",
+            "value": "Lays out the children as a CSS grid, which the grid classes set, using the `gridcolumns` and `gridrows` tracks."
+          }
+        },
+        {
+          "name": "gridautocolumns",
+          "description": {
+            "kind": "markdown",
+            "value": "The size of the implicit columns that a grid creates for items placed past its explicit tracks, written as a CSS `grid-auto-columns` value."
+          }
+        },
+        {
+          "name": "gridautorows",
+          "description": {
+            "kind": "markdown",
+            "value": "The size of the implicit rows that a grid creates for items placed past its explicit tracks, written as a CSS `grid-auto-rows` value."
+          }
+        },
+        {
+          "name": "gridcolumns",
+          "description": {
+            "kind": "markdown",
+            "value": "The column tracks of a grid, written as a CSS `grid-template-columns` value such as `1fr 2fr` or `repeat(3, 1fr)`."
+          }
+        },
+        {
+          "name": "gridflow",
+          "description": {
+            "kind": "markdown",
+            "value": "How a grid fills in items that aren't placed explicitly: `row`, `column`, `row dense`, or `column dense`, the same way CSS `grid-auto-flow` does."
+          },
+          "values": [
+            { "name": "row" },
+            { "name": "column" },
+            { "name": "row dense" },
+            { "name": "column dense" }
+          ]
+        },
+        {
+          "name": "gridrows",
+          "description": {
+            "kind": "markdown",
+            "value": "The row tracks of a grid, written as a CSS `grid-template-rows` value."
+          }
+        },
+        {
+          "name": "justify",
+          "description": {
+            "kind": "markdown",
+            "value": "Distributes a flex container's children along its main axis, like CSS `justify-content`, with one of these values: `start`, `center`, `end`, `between`, `around`, or `evenly`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "center" },
+            { "name": "end" },
+            { "name": "between" },
+            { "name": "around" },
+            { "name": "evenly" }
+          ]
+        },
+        {
+          "name": "justifyitems",
+          "description": {
+            "kind": "markdown",
+            "value": "Aligns each grid item within its cell along the inline axis, like CSS `justify-items`, with one of these values: `start`, `center`, `end`, or `stretch`."
+          },
+          "values": [
+            { "name": "start" },
+            { "name": "center" },
+            { "name": "end" },
+            { "name": "stretch" }
+          ]
+        },
+        {
           "name": "pinned",
           "description": {
             "kind": "markdown",
@@ -2446,11 +2908,33 @@
           ]
         },
         {
+          "name": "reverse",
+          "description": {
+            "kind": "markdown",
+            "value": "Lays out a flex container's children in the opposite direction, the same way CSS `flex-direction: row-reverse` or `column-reverse` does."
+          }
+        },
+        {
+          "name": "rowgap",
+          "description": {
+            "kind": "markdown",
+            "value": "The space between rows, in points, like CSS `row-gap`, which in a flex column is the space between items."
+          }
+        },
+        {
           "name": "spacing",
           "description": {
             "kind": "markdown",
             "value": "The space between children, in points. Leave it out for SwiftUI's default spacing."
           }
+        },
+        {
+          "name": "wrap",
+          "description": {
+            "kind": "markdown",
+            "value": "Wraps a flex container's children onto new lines when they run out of room, the same way CSS `flex-wrap` does, except `reverse` stacks the new lines in the opposite direction."
+          },
+          "values": [{ "name": "wrap" }, { "name": "reverse" }]
         }
       ]
     },
@@ -5500,6 +5984,13 @@
       }
     },
     {
+      "name": "basis",
+      "description": {
+        "kind": "markdown",
+        "value": "The size the element starts from along its parent stack's direction, in points, before it grows or shrinks, like CSS `flex-basis`."
+      }
+    },
+    {
       "name": "blendmode",
       "description": {
         "kind": "markdown",
@@ -5986,6 +6477,34 @@
       }
     },
     {
+      "name": "gridcolumnend",
+      "description": {
+        "kind": "markdown",
+        "value": "The column line where a grid item ends, numbered from 1, like CSS `grid-column-end`, which you set on a child of a `grid`."
+      }
+    },
+    {
+      "name": "gridcolumnstart",
+      "description": {
+        "kind": "markdown",
+        "value": "The column line where a grid item starts, numbered from 1, like CSS `grid-column-start`, which you set on a child of a `grid`."
+      }
+    },
+    {
+      "name": "gridrowend",
+      "description": {
+        "kind": "markdown",
+        "value": "The row line where a grid item ends, numbered from 1, like CSS `grid-row-end`, which you set on a child of a `grid`."
+      }
+    },
+    {
+      "name": "gridrowstart",
+      "description": {
+        "kind": "markdown",
+        "value": "The row line where a grid item starts, numbered from 1, like CSS `grid-row-start`, which you set on a child of a `grid`."
+      }
+    },
+    {
       "name": "grow",
       "description": {
         "kind": "markdown",
@@ -6122,6 +6641,19 @@
         "kind": "markdown",
         "value": "Draws the text in italics."
       }
+    },
+    {
+      "name": "justifyself",
+      "description": {
+        "kind": "markdown",
+        "value": "Aligns this element within its grid cell along the inline axis, like CSS `justify-self`, with one of these values: `start`, `center`, `end`, or `stretch`."
+      },
+      "values": [
+        { "name": "start" },
+        { "name": "center" },
+        { "name": "end" },
+        { "name": "stretch" }
+      ]
     },
     {
       "name": "keyframes",

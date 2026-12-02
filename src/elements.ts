@@ -655,6 +655,39 @@ type CSSStack = {
   css?: boolean;
   /** The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this. */
   direction?: "horizontal" | "vertical";
+  /** Lays out the children as a CSS grid, which the grid classes set, using the `gridcolumns` and `gridrows` tracks. */
+  grid?: boolean;
+  /** Lays out a flex container's children in the opposite direction, the same way CSS `flex-direction: row-reverse` or `column-reverse` does. */
+  reverse?: boolean;
+  /** Wraps a flex container's children onto new lines when they run out of room, the same way CSS `flex-wrap` does, except `reverse` stacks the new lines in the opposite direction. */
+  wrap?: "wrap" | "reverse";
+  /** Distributes a flex container's children along its main axis, like CSS `justify-content`, with one of these values: `start`, `center`, `end`, `between`, `around`, or `evenly`. */
+  justify?: "start" | "center" | "end" | "between" | "around" | "evenly";
+  /** Distributes the lines of a wrapping flex container, or the tracks of a grid, along its cross axis, like CSS `align-content`. */
+  aligncontent?:
+    | "stretch"
+    | "start"
+    | "center"
+    | "end"
+    | "between"
+    | "around"
+    | "evenly";
+  /** The space between columns, in points, like CSS `column-gap`, which in a flex row is the space between items. */
+  columngap?: number;
+  /** The space between rows, in points, like CSS `row-gap`, which in a flex column is the space between items. */
+  rowgap?: number;
+  /** The column tracks of a grid, written as a CSS `grid-template-columns` value such as `1fr 2fr` or `repeat(3, 1fr)`. */
+  gridcolumns?: string;
+  /** The row tracks of a grid, written as a CSS `grid-template-rows` value. */
+  gridrows?: string;
+  /** The size of the implicit columns that a grid creates for items placed past its explicit tracks, written as a CSS `grid-auto-columns` value. */
+  gridautocolumns?: string;
+  /** The size of the implicit rows that a grid creates for items placed past its explicit tracks, written as a CSS `grid-auto-rows` value. */
+  gridautorows?: string;
+  /** How a grid fills in items that aren't placed explicitly: `row`, `column`, `row dense`, or `column dense`, the same way CSS `grid-auto-flow` does. */
+  gridflow?: "row" | "column" | "row dense" | "column dense";
+  /** Aligns each grid item within its cell along the inline axis, like CSS `justify-items`, with one of these values: `start`, `center`, `end`, or `stretch`. */
+  justifyitems?: "start" | "center" | "end" | "stretch";
 };
 type MarginEdge = number | "auto";
 type Margin =
@@ -1124,6 +1157,8 @@ type Modifiers = {
   boxsizing?: "content-box" | "border-box";
   /** How this element aligns across its stack: start, center, end, or stretch. The self-* and justify-self-* classes set this. */
   selfalign?: "start" | "center" | "end" | "stretch";
+  /** Aligns this element within its grid cell along the inline axis, like CSS `justify-self`, with one of these values: `start`, `center`, `end`, or `stretch`. */
+  justifyself?: "start" | "center" | "end" | "stretch";
   /** The text style, which follows Dynamic Type, such as `headline` or `caption`. Applies to all the text inside the element. */
   font?: Font;
   /** The PostScript name of a font to use instead of a system font, such as `Georgia-Bold`. With `size`, the font has that fixed size. With `font`, the size scales with Dynamic Type relative to that text style. @platform ios */
@@ -1216,6 +1251,16 @@ type Modifiers = {
   grow?: boolean;
   /** Set to `false` to keep the element at its ideal size along its parent stack's direction, like CSS `flex-shrink: 0`. Tailwind's `shrink-0` sets it. */
   shrink?: boolean;
+  /** The size the element starts from along its parent stack's direction, in points, before it grows or shrinks, like CSS `flex-basis`. */
+  basis?: number | "auto" | `${number}%`;
+  /** The column line where a grid item starts, numbered from 1, like CSS `grid-column-start`, which you set on a child of a `grid`. */
+  gridcolumnstart?: number;
+  /** The column line where a grid item ends, numbered from 1, like CSS `grid-column-end`, which you set on a child of a `grid`. */
+  gridcolumnend?: number;
+  /** The row line where a grid item starts, numbered from 1, like CSS `grid-row-start`, which you set on a child of a `grid`. */
+  gridrowstart?: number;
+  /** The row line where a grid item ends, numbered from 1, like CSS `grid-row-end`, which you set on a child of a `grid`. */
+  gridrowend?: number;
   /** Sets where an alignment falls on this element, like SwiftUI's `alignmentGuide`. The stack around it lines its children up on that point. Pass an array to set up to four guides on each axis. */
   alignmentguide?: AlignmentGuide | Array<AlignmentGuide>;
   /** Sizes the element relative to the nearest container around it, such as a scroll view or the window, like SwiftUI's `containerRelativeFrame`. `true` matches the container's width, and `vertical` or `both` selects the other axes. An object splits the container into columns or scales it by a fraction, such as `{ fraction: 0.8 }` for 80% of the width. The size includes the element's padding and border. */
