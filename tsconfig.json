@@ -35,6 +35,7 @@
     "example/src",
     "test",
     "scripts",
+    "bench",
     "packages/sv",
     ".sveltenative/types",
     "*.ts",

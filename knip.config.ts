@@ -42,6 +42,9 @@ const config: KnipConfig = {
         "xcodegen",
         "ffmpeg",
         "img2webp",
+        "ar",
+        "libtool",
+        "lipo",
       ],
       ignoreUnresolved: [/^\$app\//, /\$types$/],
       ignoreFiles: [
