@@ -302,11 +302,11 @@ final class NodeStore {
             needsHosting = true
         }
         node.declare(record.declared)
+        if let declared = record.attributes["signals"] { signals.register(record.id, declared) }
         var attributes = record.attributes
         for (attribute, value) in record.attributes where SignalBinding.isBinding(value) {
             attributes[attribute] = signals.apply(Signals.Key(node: record.id, attribute: attribute), value)
         }
-        if let declared = attributes["signals"] { signals.register(record.id, declared) }
         node.setOwnAttributes(attributes)
         for (attribute, value) in attributes {
             AttributeChecks.check(attribute, value, on: node, diagnostics: diagnostics)

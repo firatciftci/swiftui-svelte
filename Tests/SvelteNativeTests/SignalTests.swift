@@ -162,6 +162,21 @@ struct SignalGraphTests {
         #expect(recorder.sent.isEmpty)
     }
 
+    @Test func readsTheSourceThatTheSameInsertDeclares() throws {
+        let store = NodeStore()
+        let tokens: Array<Any> = [
+            0, 1, NodeStore.protocolVersion, 0, 7, "zstack", 7, "signals", 7, "offset",
+            1, 1, 0, 2, 0, 2,
+            1, [["id": 1, "kind": "drag", "live": false]],
+            2, ["$derive": ["??", ["s", 0, "translation"], 5], "sources": [1], "params": []],
+            0,
+        ]
+        let data = try JSONSerialization.data(withJSONObject: tokens)
+        store.apply(try #require(String(bytes: data, encoding: .utf8)))
+        #expect(store.error == nil)
+        #expect(store.node(2)?.attributes["offset"] == ["x": 0, "y": 0])
+    }
+
     @Test func letsALaterPlainValueReplaceTheBinding() {
         let recorder = Recorder()
         let signals = recorder.signals
