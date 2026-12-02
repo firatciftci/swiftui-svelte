@@ -858,30 +858,6 @@ export type TableSort = {
   order: "forward" | "reverse";
 };
 type FieldVariant = "automatic" | "plain" | "roundedBorder";
-/** How a number field shows its value: `number`, `integer`, `percent`, or `{ currency }` with an ISO currency code. With `percent`, the value is a fraction, so `0.5` shows as 50%. */
-export type NumberFormat =
-  | "number"
-  | "integer"
-  | "percent"
-  | {
-      /** An ISO 4217 currency code, such as `EUR`. */
-      currency: string;
-    };
-/** A person's name split into its parts, as a `name` field reads and shows it. Every part is optional. */
-export type PersonName = {
-  /** A title before the name, such as `Dr.` */
-  namePrefix?: string;
-  /** The first name, such as `Grace`. */
-  givenName?: string;
-  /** The middle name, such as `Brewster`. */
-  middleName?: string;
-  /** The last name, such as `Hopper`. */
-  familyName?: string;
-  /** A suffix after the name, such as `Jr.` */
-  nameSuffix?: string;
-  /** A nickname, such as `Amazing Grace`. */
-  nickname?: string;
-};
 type ClipShape =
   | "rectangle"
   | "circle"
