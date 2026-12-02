@@ -4,6 +4,6 @@
   height={120}
 >
   <maskview>
-    <sn-icon name="heart.fill" size={110} />
+    <sn-icon name="sf:heart.fill" size={110} />
   </maskview>
 </rectangle>

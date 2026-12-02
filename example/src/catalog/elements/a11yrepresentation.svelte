@@ -7,7 +7,7 @@
     {#each [1, 2, 3, 4, 5] as star (star)}
       <button onclick={() => (rating = star)}>
         <sn-icon
-          name={star <= rating ? "star.fill" : "star"}
+          name={star <= rating ? "sf:star.fill" : "sf:star"}
           label="Star {star}"
           color="orange"
           font="title2"

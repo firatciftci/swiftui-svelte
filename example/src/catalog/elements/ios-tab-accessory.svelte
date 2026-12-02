@@ -18,7 +18,7 @@
     onplacementchange={({ detail: value }) => (placement = value)}
   >
     <hstack spacing={8}>
-      <sn-icon name="play.fill" />
+      <sn-icon name="sf:play.fill" />
       <p>Track 1</p>
       {#if placement === "expanded"}
         <p color="secondary">The Catalog Band</p>

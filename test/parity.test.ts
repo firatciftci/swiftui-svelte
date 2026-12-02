@@ -33,7 +33,13 @@ const typed = new Set([
   ...Object.values(elements).flat(),
   ...Object.values(markupAttributes()).flat(),
 ]);
-const resolvedInJavaScript = new Set(["class", "style"]);
+const resolvedInJavaScript = new Set([
+  "android",
+  "class",
+  "ios",
+  "style",
+  "web",
+]);
 const readInJavaScript = new Set(["href", "data-sveltekit-replacestate"]);
 const readByTheParent = new Set(["completion", "id"]);
 const readByStateFeedback = new Set(["pressed", "hovered"]);
@@ -42,7 +48,7 @@ const dispatchedByTheStore = new Set(["onintroend", "onoutroend"]);
 const dispatchedInJavaScript = new Set(["onfocusin", "onfocusout"]);
 const bubbledToForms = new Set(["oninput", "onchange"]);
 const htmlAndSvgReaders = new Set(["Markup.swift", "Vector.swift"]);
-const internal = new Set(["listens", "signals", "boxstyle"]);
+const internal = new Set(["listens", "signals", "boxstyle", "vector"]);
 const stampedInDevelopment = new Set(["data-loc"]);
 
 function stringEnd(text: string, start: number): number {

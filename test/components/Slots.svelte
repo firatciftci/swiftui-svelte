@@ -4,7 +4,7 @@
 
 {#snippet heading(text: string)}
   <hstack
-    ><sn-icon name="leaf" />
+    ><sn-icon name="sf:leaf" />
     <p>{text}</p></hstack
   >
 {/snippet}
@@ -20,6 +20,6 @@
 </select>
 <p>
   Badge
-  <overlay alignment="topTrailing"><sn-icon name="circle.fill" /></overlay>
+  <overlay alignment="topTrailing"><sn-icon name="sf:circle.fill" /></overlay>
   <background><zstack /></background>
 </p>

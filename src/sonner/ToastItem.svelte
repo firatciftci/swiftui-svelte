@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Color, DragValue } from "@sveltenative/swiftui/elements";
+  import type { IconName } from "@sveltenative/swiftui/icons";
   import { env } from "@sveltenative/swiftui/env";
   import { withAnimation } from "@sveltenative/swiftui/renderer";
   import type { Position, ToastT, ToastType } from "./types.ts";
@@ -27,11 +28,11 @@
     warning: "orange",
     info: "blue",
   };
-  const ICONS: Partial<Record<ToastType, string>> = {
-    success: "checkmark.circle.fill",
-    error: "xmark.octagon.fill",
-    warning: "exclamationmark.triangle.fill",
-    info: "info.circle.fill",
+  const ICONS: Partial<Record<ToastType, IconName>> = {
+    success: "sf:checkmark.circle.fill",
+    error: "sf:xmark.octagon.fill",
+    warning: "sf:exclamationmark.triangle.fill",
+    info: "sf:info.circle.fill",
   };
 
   const isBottom = $derived(!position.startsWith("top"));
@@ -177,7 +178,8 @@
           {/if}
           {#if hasClose}
             <button variant="plain" onclick={close}>
-              <sn-icon name="xmark" font="footnote" weight="semibold"></sn-icon>
+              <sn-icon name="sf:xmark" font="footnote" weight="semibold"
+              ></sn-icon>
             </button>
           {/if}
         </hstack>

@@ -18,7 +18,7 @@
   ona11yadjust={({ detail: direction }) =>
     (rating += direction === "increment" ? 1 : -1)}
 >
-  <sn-icon name="star.fill" />
+  <sn-icon name="sf:star.fill" />
   <p>{rating}</p>
 </hstack>
 <p testid="title" a11yheading={1} a11ysortpriority={2}>Ratings</p>

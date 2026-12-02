@@ -4048,7 +4048,7 @@
       "name": "sn-icon",
       "description": {
         "kind": "markdown",
-        "value": "An SF Symbol, rendered as an `Image(systemName:)`."
+        "value": "An icon from an icon set: an SF Symbol on Apple platforms, or a vector icon drawn as a native path."
       },
       "attributes": [
         {
@@ -4056,6 +4056,13 @@
           "description": {
             "kind": "markdown",
             "value": "Whether a repeating `effect` runs. Defaults to `true`. With `appear`, the symbol shows while `active` is `true`, and with `disappear`, it's hidden while `active` is `true`."
+          }
+        },
+        {
+          "name": "android",
+          "description": {
+            "kind": "markdown",
+            "value": "The icon on Android, when it differs from `name`, such as `material-symbols:favorite`."
           }
         },
         {
@@ -4092,6 +4099,13 @@
           "values": [{ "name": "byLayer" }, { "name": "wholeSymbol" }]
         },
         {
+          "name": "ios",
+          "description": {
+            "kind": "markdown",
+            "value": "The icon on iOS, when it differs from `name`, such as `sf:heart.fill`."
+          }
+        },
+        {
           "name": "label",
           "description": {
             "kind": "markdown",
@@ -4102,7 +4116,7 @@
           "name": "name",
           "description": {
             "kind": "markdown",
-            "value": "The SF Symbol name, such as `trash` or `wifi`."
+            "value": "The icon, as `set:name` such as `lucide:heart`, `sf:heart.fill`, or `app:logo`, or an alias such as `favorite`. A name without a set uses the platform's default set."
           }
         },
         {
@@ -4117,6 +4131,13 @@
             { "name": "palette" },
             { "name": "multicolor" }
           ]
+        },
+        {
+          "name": "strokewidth",
+          "description": {
+            "kind": "markdown",
+            "value": "The stroke width of a vector icon, in the icon's own units, where most sets use 24. A smaller value draws a lighter line. SF Symbols ignore it."
+          }
         },
         {
           "name": "trigger",
@@ -4170,6 +4191,13 @@
             { "name": "slash fill" },
             { "name": "slash slash" }
           ]
+        },
+        {
+          "name": "web",
+          "description": {
+            "kind": "markdown",
+            "value": "The icon on the web, when it differs from `name`, such as `lucide:heart`."
+          }
         }
       ]
     },

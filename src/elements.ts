@@ -1,4 +1,5 @@
 import type { FullAutoFill, SvelteHTMLElements } from "svelte/elements";
+import type { IconName } from "./icons/types.ts";
 import type { HostEnvironment, ReservedRegion } from "./web/environment.ts";
 
 export type { SvelteHTMLElements } from "svelte/elements";
@@ -2588,10 +2589,20 @@ export interface NativeElements {
     /** Runs when the button is tapped. */
     onclick?: EventHandler<PointerEvent, ButtonElement>;
   };
-  /** An SF Symbol, rendered as an `Image(systemName:)`. @platform ios */
+  /** An icon from an icon set: an SF Symbol on Apple platforms, or a vector icon drawn as a native path. */
   "sn-icon": Modifiers & {
-    /** The SF Symbol name, such as `trash` or `wifi`. */
-    name: string;
+    /** The icon, as `set:name` such as `lucide:heart`, `sf:heart.fill`, or `app:logo`, or an alias such as `favorite`. A name without a set uses the platform's default set. */
+    name: IconName;
+    /** The icon on iOS, when it differs from `name`, such as `sf:heart.fill`. */
+    ios?: IconName;
+    /** The icon on Android, when it differs from `name`, such as `material-symbols:favorite`. */
+    android?: IconName;
+    /** The icon on the web, when it differs from `name`, such as `lucide:heart`. */
+    web?: IconName;
+    /** The side length in points. An SF Symbol uses it as its font size, and a vector icon uses it as its frame. */
+    size?: number;
+    /** The stroke width of a vector icon, in the icon's own units, where most sets use 24. A smaller value draws a lighter line. SF Symbols ignore it. */
+    strokewidth?: number;
     /** The accessibility label that VoiceOver reads, such as `Delete to-do`. Without it, VoiceOver reads the symbol's built-in description. */
     label?: string;
     /** A value from 0 to 1 that fills a variable symbol, such as `wifi`, part of the way. */

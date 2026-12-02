@@ -10,21 +10,21 @@
   <ios:glass-effect spacing={24}>
     <hstack spacing={24}>
       <sn-icon
-        name="scribble.variable"
+        name="sf:scribble.variable"
         font="title"
         width={64}
         height={64}
         glasseffect
       />
       <sn-icon
-        name="eraser.fill"
+        name="sf:eraser.fill"
         font="title"
         width={64}
         height={64}
         glasseffect
       />
       <sn-icon
-        name="paintbrush.fill"
+        name="sf:paintbrush.fill"
         font="title"
         width={64}
         height={64}

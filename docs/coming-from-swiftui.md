@@ -76,7 +76,7 @@ Modifiers that attach something to a view, such as `.toolbar` and `.sheet`, beco
 | `.frame(width: 120, height: 44)`                                | `width={120} height={44}`                                           |
 | `.frame(maxWidth: .infinity)`                                   | `maxwidth="infinity"`                                               |
 | `.background(.yellow).clipShape(.rect(cornerRadius: 8))`        | `background="yellow" radius={8}`                                    |
-| `Image(systemName: "star")`                                     | `<sn-icon name="star" />`                                           |
+| `Image(systemName: "star")`                                     | `<sn-icon name="sf:star" />`                                        |
 | `Label("Inbox", systemImage: "tray")`                           | `<sn-label title="Inbox" symbol="tray" />`                          |
 | `Button("Save") { save() }`                                     | `<button onclick={save}>Save</button>`                              |
 | `TextField("Name", text: $name)`                                | `<input placeholder="Name" bind:value={name} />`                    |

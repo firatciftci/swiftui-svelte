@@ -170,7 +170,7 @@
               <p font="headline">{entry.title}</p>
               <p color="secondary">{entry.body}</p>
               <hstack spacing={6}>
-                <sn-icon name="book" />
+                <sn-icon name="sf:book" />
                 <p font="caption">Source {entry.id}</p>
               </hstack>
             </vstack>

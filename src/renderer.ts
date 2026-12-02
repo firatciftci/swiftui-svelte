@@ -326,15 +326,58 @@ function isSent(value: unknown): boolean {
   return value !== undefined && typeof value !== "function";
 }
 
+const iconKeys: ReadonlySet<string> = new Set([
+  "name",
+  "ios",
+  "android",
+  "web",
+]);
+
+function iconValues(element: ElementNode): {
+  name: string | undefined;
+  vector: string | undefined;
+} {
+  const key =
+    effective(element, globalThis.__sveltenativeIconPlatform ?? "ios") ??
+    effective(element, "name");
+  if (typeof key !== "string") return { name: undefined, vector: undefined };
+  const entry = globalThis.__sveltenativeIcons?.[key];
+  if (entry == null) {
+    if (isDevelopment)
+      console.warn(
+        `sn-icon: "${key}" isn't in the icon table. Add it to \`icons.include\` in the Vite plugin when it's computed at run time.`,
+      );
+    return { name: undefined, vector: undefined };
+  }
+  return "name" in entry
+    ? { name: entry.name, vector: undefined }
+    : { name: undefined, vector: entry.vector };
+}
+
+function encodeIconValues(
+  node: ElementNode,
+  record: Array<unknown>,
+  count: number,
+): void {
+  const icon = iconValues(node);
+  for (const [name, value] of Object.entries(icon)) {
+    if (value == null) continue;
+    record.push(nameRef(name), value);
+    (record[count] as number)++;
+  }
+}
+
 function encodeAttributes(node: ElementNode, record: Array<unknown>): void {
   const count = record.length;
   record.push(0);
   const attributes = node.attributes ?? noAttributes;
+  const isIcon = node.name === "sn-icon";
   for (const [name, value] of Object.entries(attributes)) {
-    if (typeof value === "function") continue;
+    if (typeof value === "function" || (isIcon && iconKeys.has(name))) continue;
     record.push(nameRef(name), sendable(node, name, value) ?? null);
     (record[count] as number)++;
   }
+  if (isIcon) encodeIconValues(node, record, count);
   const derived = node.classes?.derived ?? noAttributes;
   const declared = node.declared ?? [];
   for (const name of declared) {
@@ -406,17 +449,37 @@ function effective(element: ElementNode, name: string): unknown {
     : derivedAttribute(element, name);
 }
 
+function sendAttribute(
+  element: ElementNode,
+  name: string,
+  value: unknown,
+): void {
+  const sent = sendable(element, name, value);
+  const ref = nameRef(name);
+  if (!isSent(sent)) {
+    send(opcodes.unattr, element.id, ref);
+  } else {
+    send(opcodes.attr, element.id, ref, sent);
+  }
+}
+
+function hasIconKey(changed: Set<string>): boolean {
+  for (const key of changed) if (iconKeys.has(key)) return true;
+  return false;
+}
+
 function flushAttributes(): void {
   for (const [element, changed] of changedAttributes) {
     if (element.state !== State.Native) continue;
+    const isIcon = element.name === "sn-icon";
+    if (isIcon && hasIconKey(changed)) {
+      const icon = iconValues(element);
+      sendAttribute(element, "name", icon.name);
+      sendAttribute(element, "vector", icon.vector);
+    }
     for (const name of changed) {
-      const value = sendable(element, name, effective(element, name));
-      const ref = nameRef(name);
-      if (!isSent(value)) {
-        send(opcodes.unattr, element.id, ref);
-      } else {
-        send(opcodes.attr, element.id, ref, value);
-      }
+      if (isIcon && iconKeys.has(name)) continue;
+      sendAttribute(element, name, effective(element, name));
     }
     if (isDevelopment && (changed.has("font") || changed.has("size")))
       checkFonts(element);

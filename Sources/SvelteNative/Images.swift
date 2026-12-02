@@ -9,6 +9,12 @@ struct Symbol: View {
 
     private var symbol: any View {
         let attributes = node.attributes
+        if let icon = attributes["vector"]?.string.flatMap(VectorIcon.decode) {
+            let view = VectorIconView(
+                icon: icon, size: attributes["size"]?.number.map { CGFloat($0) }, strokeWidth: attributes["strokewidth"]?.number)
+            if let label = attributes["label"]?.string { return Self.labeled(view, label) }
+            return view.accessibilityHidden(true)
+        }
         let name = attributes["name"]?.string ?? "questionmark"
         var view: any View = Image(systemName: name, variableValue: attributes["value"]?.number)
             .symbolVariant(Self.variants(attributes["variant"]?.string))
@@ -24,6 +30,7 @@ struct Symbol: View {
         if SymbolAnimation(effect) != nil {
             view = view.applying(SymbolEffects(effect: effect, trigger: attributes["trigger"], attributes: attributes))
         }
+        if let size = attributes["size"]?.number { view = view.font(.system(size: CGFloat(size))) }
         if let label = attributes["label"]?.string { view = Self.labeled(view, label) }
         return view
     }

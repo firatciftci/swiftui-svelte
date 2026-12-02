@@ -12,9 +12,20 @@ import {
 import path from "node:path";
 import process from "node:process";
 import { build } from "vite";
+import type { IconsOptions } from "./icons/types.ts";
 import type { Platform } from "./platform.ts";
 import type { PrerenderOptions } from "./prerender.ts";
 import { bytecodeFile, compileBytecode } from "./hermes.ts";
+import {
+  iconContext,
+  iconProblems,
+  iconRegistry,
+  iconsModule,
+  iconTypes,
+  includedUses,
+  scanIconUses,
+} from "./icons/resolve.ts";
+import { materialSymbols, sf } from "./icons/sets.ts";
 import { annotate } from "./locations.ts";
 import {
   bootstrapName,
@@ -72,6 +83,8 @@ function sibling(name: string): string {
   );
 }
 
+const iconsId = "virtual:sveltenative/icons";
+
 export function svelteNative({
   entry = "src/main.ts",
   outFile,
@@ -79,6 +92,7 @@ export function svelteNative({
   snapshot = false,
   hermes = false,
   platform = "ios",
+  icons,
 }: {
   entry?: string;
   outFile: string;
@@ -86,6 +100,7 @@ export function svelteNative({
   snapshot?: boolean | Omit<PrerenderOptions, "maximumVariants">;
   hermes?: boolean;
   platform?: Platform;
+  icons?: IconsOptions;
 }): Array<Plugin> {
   if (!outFile.endsWith(".js")) {
     throw new Error(
@@ -106,9 +121,33 @@ export function svelteNative({
     swift == null
       ? appFolders(root, outFile)
       : [swift].flat().map((folder) => path.resolve(root, folder));
+  const iconOptions: IconsOptions = icons ?? {
+    sets: [sf(), materialSymbols()],
+    default: { [platform]: platform === "ios" ? "sf" : "material-symbols" },
+  };
+  const iconSets = iconContext(iconOptions);
+  const iconsTable = (): { code: string; problems: Array<string> } => {
+    const uses = [
+      ...scanIconUses(source(), root),
+      ...includedUses(iconOptions.include ?? []),
+    ];
+    return {
+      code: iconsModule(
+        iconRegistry(iconSets, uses, iconOptions.include ?? [], platform),
+        platform,
+      ),
+      problems: iconProblems(iconSets, uses),
+    };
+  };
   const reported = { warnings: "" };
   const syncTypes = (logger?: Logger): Array<string> => {
     syncRoutes(root, source());
+    const types = path.join(root, ".sveltenative", "types");
+    mkdirSync(types, { recursive: true });
+    writeFileSync(
+      path.join(types, "icons.d.ts"),
+      iconTypes(iconSets, iconOptions.include ?? []),
+    );
     const folders = swiftFolders();
     const warnings = folders.length === 0 ? [] : syncNativeTypes(root, folders);
     const text = warnings.join("\n");
@@ -208,7 +247,7 @@ export function svelteNative({
       handler(code, id) {
         if (id.split("?", 1)[0] === entryId)
           return {
-            code: `import "@sveltenative/swiftui/renderer";\n${code}`,
+            code: `import "@sveltenative/swiftui/renderer";\nimport "${iconsId}";\n${code}`,
             map: null,
           };
         if (id.endsWith(".svelte")) {
@@ -250,9 +289,16 @@ export function svelteNative({
       if (result.snapshot != null)
         writeFileSync(file, formatSnapshot(result.snapshot));
     },
-    resolveId: (id) =>
-      id === routesModuleId ? `\0${routesModuleId}` : undefined,
+    resolveId: (id) => {
+      if (id === iconsId) return `\0${iconsId}`;
+      return id === routesModuleId ? `\0${routesModuleId}` : undefined;
+    },
     load(id) {
+      if (id === `\0${iconsId}`) {
+        const { code, problems } = iconsTable();
+        if (problems.length > 0) throw new Error(problems.join("\n"));
+        return code;
+      }
       if (id !== `\0${routesModuleId}`) return loadLibrary(id);
       if (this.environment.mode === "build") {
         for (const folder of routesWatchPaths(source()))
@@ -356,6 +402,7 @@ export function svelteNative({
         }
       };
       let current = table();
+      let currentIcons = iconsTable().code;
       watchOutside(server.watcher, server.config.root, [...routes, ...folders]);
       server.watcher.on("all", (_event, file) => {
         if (
@@ -379,6 +426,19 @@ export function svelteNative({
           folders.some((folder) => file.startsWith(`${folder}${path.sep}`))
         )
           syncTypes(server.config.logger);
+        if (!file.endsWith(".svelte") || !file.startsWith(source())) return;
+        const { code, problems } = iconsTable();
+        const graph = server.environments[nativeEnvironment]?.moduleGraph;
+        const module = graph?.getModuleById(`\0${iconsId}`);
+        if (problems.length > 0) {
+          server.config.logger.error(problems.join("\n"));
+        } else {
+          if (module != null && code !== currentIcons) {
+            graph?.invalidateModule(module);
+            native.channel.reload();
+          }
+          currentIcons = code;
+        }
       });
       if (Object.hasOwn(server.environments, nativeEnvironment)) {
         serveNative({ server, native, entry: path.resolve(root, entry) });

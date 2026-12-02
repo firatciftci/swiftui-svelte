@@ -83,12 +83,12 @@
           {todo.title}
         </label>
         <button onclick={() => void goto(`/todos/${todo.id}`)}>
-          <sn-icon name="chevron.right" label="Details" color="secondary"
+          <sn-icon name="sf:chevron.right" label="Details" color="secondary"
           ></sn-icon>
         </button>
         <sn-swipe-actions>
           <button role="destructive" onclick={() => removeTodo(todo.id)}>
-            <sn-icon name="trash" label="Delete"></sn-icon>
+            <sn-icon name="sf:trash" label="Delete"></sn-icon>
           </button>
         </sn-swipe-actions>
         <contextmenu>

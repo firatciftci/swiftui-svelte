@@ -12,7 +12,7 @@
     radius={8}
     draggable="Ticket 42"
   >
-    <sn-icon name="ticket" />
+    <sn-icon name="sf:ticket" />
     <p>Ticket 42</p>
     <dragpreview>
       <sn-label

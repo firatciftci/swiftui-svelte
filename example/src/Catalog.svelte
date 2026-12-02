@@ -160,8 +160,8 @@
                 <spacer />
                 <sn-icon
                   name={group.fullscreen
-                    ? "arrow.up.left.and.arrow.down.right"
-                    : "chevron.right"}
+                    ? "sf:arrow.up.left.and.arrow.down.right"
+                    : "sf:chevron.right"}
                   font="footnote"
                   weight="semibold"
                   color="tertiaryLabel"

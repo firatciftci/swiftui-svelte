@@ -4,7 +4,7 @@
     onclick={() => {}}
   >
     <sn-icon
-      name="plus.diamond"
+      name="sf:plus.diamond"
       size={20}
       weight="semibold"
       label="Suggest a word"
@@ -14,7 +14,12 @@
     class="cursor-pointer p-2 text-neutral-800 opacity-80 transition-opacity hover:opacity-100 active:opacity-100 dark:text-neutral-50"
     onclick={() => {}}
   >
-    <sn-icon name="envelope" size={20} weight="semibold" label="Contact us" />
+    <sn-icon
+      name="sf:envelope"
+      size={20}
+      weight="semibold"
+      label="Contact us"
+    />
   </button>
 </hstack>
 <vstack

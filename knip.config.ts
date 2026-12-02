@@ -34,6 +34,7 @@ const config: KnipConfig = {
         "test/dom/vite.config.ts",
         "test/dom/src/main.ts",
         "test/dom/src/routes/**/*.{svelte,ts}",
+        "test/icons/fixtures/Sample.svelte",
       ],
       ignore: [
         "example/src/paraglide/**",
@@ -41,6 +42,9 @@ const config: KnipConfig = {
         "template/**",
       ],
       ignoreDependencies: [
+        "@iconify-json/hugeicons",
+        "@iconify-json/lucide",
+        "@iconify-json/material-symbols",
         "typescript-eslint",
         "@sveltejs/mcp",
         "daisyui",

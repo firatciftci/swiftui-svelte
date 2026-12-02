@@ -57,7 +57,7 @@
         hovered={{ lighten: 0.125 }}
       >
         <p color="black" pressed={{ color: "red" }}>Nested press</p>
-        <sn-icon name="arrow.right" hovered={{ offset: { x: 2 } }} />
+        <sn-icon name="sf:arrow.right" hovered={{ offset: { x: 2 } }} />
       </hstack>
       <rectangle
         background="clear"

@@ -906,7 +906,7 @@ The SwiftUI host builds for iOS, Mac Catalyst, macOS, and visionOS, and on visio
 
 Every host that does not have these concepts must document them as iOS-only, or give them a documented fallback:
 
-- SF Symbols: the `sn-icon` element, and every attribute that takes a symbol name (tab icons, labels, search tokens, empty states, and menus). The symbol names are Apple's, so a Compose host has to map them to its own icon set and report the names it cannot map.
+- SF Symbols: an `sn-icon` from the `sf` set and every attribute that takes a symbol name (tab icons, labels, search tokens, empty states, and menus). The symbol names are Apple's, so a Compose host must map them to its own icon set and report the names it cannot map. An `sn-icon` from any other set arrives as `vector` (Section 9.9), which every host can draw.
 - Liquid Glass: glass material, glass effect elements, and glass button styles.
 - **VoiceOver-only traits and gestures.** Traits such as `allowsDirectInteraction` and `causesPageTurn`, the escape and magic-tap gestures, and Voice Control labels.
 - **Haptics.** Sensory feedback is modeled on the UIKit feedback generators.
@@ -926,6 +926,18 @@ Each of these must be a documented no-op or fallback, not a failure.
 - `ref` is not an attribute. It is a bundle-side handle that uses invocations (Section 4).
 - `format` on a text field selects a field that parses its text into a number, a web address, or a person's name, and `multiple` on a picker selects the multiple-selection style. The host must honor both.
 - `animation` accepts a curve name, an object, `true`, or `false`. `true` uses the default curve, and `false` turns the animation off. When the attribute is absent, `animated` and `transition` use the default curve, and images apply no animation.
+
+### 9.9 Vector icons
+
+The bundle resolves every `sn-icon` before it sends the element, so the host never sees the set prefix, the platform overrides (`ios`, `android`, and `web`), or an alias. An SF Symbol arrives as `name`, and an icon from any other set arrives as the `vector` attribute, whose value is a JSON string with this shape:
+
+```text
+{ "viewBox": [x, y, width, height], "shapes": [shape, ...] }
+```
+
+Each shape has `d` (SVG path data), `fill` and `stroke`, `strokeWidth`, `lineCap` (`butt`, `round`, or `square`), `lineJoin` (`miter`, `round`, or `bevel`), `fillRule` (`nonzero` or `evenodd`), `opacity`, and `transform` (an SVG matrix `[a, b, c, d, e, f]`). A paint that starts with `#` is that color, `none` draws nothing, and any other paint, such as `currentColor`, uses the element's foreground color.
+
+The host draws the shapes in order and scales the view box to fit a square of `size` points, or to 17 points scaled with Dynamic Type when `size` is missing. `strokewidth` on the element replaces the `strokeWidth` of every shape, in view box units, and an icon without a `label` must be hidden from assistive technologies.
 
 ## 10. Versioning
 
