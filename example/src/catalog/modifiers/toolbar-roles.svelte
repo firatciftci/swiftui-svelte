@@ -4,8 +4,8 @@
 </script>
 
 <vstack toolbarrole="editor" spacing={8}>
-  <txt font="largeTitle" weight="bold">{count}</txt>
-  <txt testid="text-style">Style: {style}</txt>
+  <p font="largeTitle" weight="bold">{count}</p>
+  <p testid="text-style">Style: {style}</p>
   <sn-toolbar visibilitypriority="high">
     <button onclick={() => count++}>
       <sn-icon name="plus" label="Add one"></sn-icon>

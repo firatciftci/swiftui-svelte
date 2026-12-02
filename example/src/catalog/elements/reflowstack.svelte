@@ -1,30 +1,30 @@
 <vstack spacing={16} alignment="leading">
   <reflowstack spacing={8}>
-    <txt
+    <p
       padding={{ horizontal: 10, vertical: 6 }}
       background="blue"
       color="white"
-      radius={8}>Fits</txt
+      radius={8}>Fits</p
     >
-    <txt
+    <p
       padding={{ horizontal: 10, vertical: 6 }}
       background="blue"
       color="white"
-      radius={8}>in a row</txt
+      radius={8}>in a row</p
     >
   </reflowstack>
   <reflowstack spacing={8} alignment="leading">
-    <txt
+    <p
       padding={{ horizontal: 10, vertical: 6 }}
       background="teal"
       color="white"
-      radius={8}>A label that is too long to share a row</txt
+      radius={8}>A label that is too long to share a row</p
     >
-    <txt
+    <p
       padding={{ horizontal: 10, vertical: 6 }}
       background="teal"
       color="white"
-      radius={8}>so the stack becomes a column</txt
+      radius={8}>so the stack becomes a column</p
     >
   </reflowstack>
 </vstack>

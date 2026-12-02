@@ -4,8 +4,8 @@
 </script>
 
 <vstack spacing={0}>
-  <txt testid="edit-status" padding font="footnote" color="secondary"
-    >{editing ? "Editing" : "Not editing"}</txt
+  <p testid="edit-status" padding font="footnote" color="secondary"
+    >{editing ? "Editing" : "Not editing"}</p
   >
   <sn-list
     bind:editing
@@ -13,7 +13,7 @@
       (books = books.filter((_, index) => !indices.includes(index)))}
   >
     {#each books as book (book)}
-      <txt>{book}</txt>
+      <p>{book}</p>
     {/each}
   </sn-list>
 </vstack>

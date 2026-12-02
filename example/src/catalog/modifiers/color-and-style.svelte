@@ -1,52 +1,52 @@
 <scrollview>
   <vstack spacing={16} padding>
-    <txt
+    <p
       font="title"
       weight="bold"
       color={{ linear: ["pink", "purple"], start: "leading", end: "trailing" }}
     >
       Gradient text
-    </txt>
-    <txt
+    </p>
+    <p
       padding
       background="yellow"
       radius={8}
-      border={{ color: "orange", width: 2 }}>Bordered</txt
+      border={{ color: "orange", width: 2 }}>Bordered</p
     >
-    <txt
+    <p
       padding
       background="systemBackground"
       radius={12}
-      shadow={{ color: "#00000033", radius: 8, y: 4 }}>Shadow</txt
+      shadow={{ color: "#00000033", radius: 8, y: 4 }}>Shadow</p
     >
     <hstack spacing={16}>
-      <txt padding background="yellow" radius={16} cornerstyle="continuous"
-        >Continuous</txt
+      <p padding background="yellow" radius={16} cornerstyle="continuous"
+        >Continuous</p
       >
-      <txt padding background="yellow" radius={16} cornerstyle="circular"
-        >Circular</txt
+      <p padding background="yellow" radius={16} cornerstyle="circular"
+        >Circular</p
       >
     </hstack>
     <hstack spacing={16}>
-      <txt opacity={0.4}>Faded</txt>
-      <txt blur={2}>Blurred</txt>
+      <p opacity={0.4}>Faded</p>
+      <p blur={2}>Blurred</p>
     </hstack>
     <hstack spacing={8} font="subheadline">
-      <txt padding={8} background="orange" radius={8} brightness={0.3}
-        >Brighter</txt
+      <p padding={8} background="orange" radius={8} brightness={0.3}
+        >Brighter</p
       >
-      <txt padding={8} background="orange" radius={8} lighten={0.125}
-        >Lightened</txt
+      <p padding={8} background="orange" radius={8} lighten={0.125}
+        >Lightened</p
       >
-      <txt padding={8} background="orange" radius={8} colormultiply="blue"
-        >Tinted</txt
+      <p padding={8} background="orange" radius={8} colormultiply="blue"
+        >Tinted</p
       >
-      <txt
+      <p
         padding={8}
         background="white"
         radius={8}
         blendmode="multiply"
-        color="red">Multiplied</txt
+        color="red">Multiplied</p
       >
     </hstack>
     <hstack spacing={12} alignment="top">
@@ -61,7 +61,7 @@
             end: "bottomTrailing",
           }}
         />
-        <txt font="caption2">Original</txt>
+        <p font="caption2">Original</p>
       </vstack>
       <vstack spacing={4}>
         <rectangle
@@ -75,7 +75,7 @@
           }}
           grayscale
         />
-        <txt font="caption2">Grayscale</txt>
+        <p font="caption2">Grayscale</p>
       </vstack>
       <vstack spacing={4}>
         <rectangle
@@ -89,7 +89,7 @@
           }}
           saturation={1.8}
         />
-        <txt font="caption2">Saturated</txt>
+        <p font="caption2">Saturated</p>
       </vstack>
       <vstack spacing={4}>
         <rectangle
@@ -103,7 +103,7 @@
           }}
           contrast={0.5}
         />
-        <txt font="caption2">Low contrast</txt>
+        <p font="caption2">Low contrast</p>
       </vstack>
     </hstack>
     <hstack spacing={12} alignment="top">
@@ -119,7 +119,7 @@
           }}
           huerotation={120}
         />
-        <txt font="caption2">Hue +120°</txt>
+        <p font="caption2">Hue +120°</p>
       </vstack>
       <vstack spacing={4}>
         <rectangle
@@ -133,7 +133,7 @@
           }}
           colorinvert
         />
-        <txt font="caption2">Inverted</txt>
+        <p font="caption2">Inverted</p>
       </vstack>
       <vstack spacing={4}>
         <rectangle
@@ -147,7 +147,7 @@
           }}
           luminancetoalpha
         />
-        <txt font="caption2">Luminance</txt>
+        <p font="caption2">Luminance</p>
       </vstack>
     </hstack>
     <hstack
@@ -157,7 +157,7 @@
       radius={12}
       hovered={{ lighten: 0.125 }}
     >
-      <txt>Lightened on hover</txt>
+      <p>Lightened on hover</p>
       <rectangle
         fill="clear"
         radius={12}
@@ -169,16 +169,16 @@
         }}
       />
     </hstack>
-    <txt
+    <p
       padding
       background="white"
       radius={12}
       boxshadow={[
         { y: 4, blur: 6, spread: -1, color: "#0000001a" },
         { y: 2, blur: 4, spread: -2, color: "#0000001a" },
-      ]}>Two-layer box shadow</txt
+      ]}>Two-layer box shadow</p
     >
-    <txt ring={{ width: 2, color: "orange" }} radius={8} padding={8}>Ringed</txt
+    <p ring={{ width: 2, color: "orange" }} radius={8} padding={8}>Ringed</p
     >
     <zstack drawinggroup width={160} height={60}>
       {#each Array.from({ length: 24 }, (_, index) => index) as index (index)}
@@ -202,13 +202,13 @@
       >
         <rectangle width={40} height={40} fill="red" offset={{ x: 30, y: 0 }} />
       </zstack>
-      <txt font="footnote" color="secondary"
-        >A drawing group cuts off what's outside its frame</txt
+      <p font="footnote" color="secondary"
+        >A drawing group cuts off what's outside its frame</p
       >
     </hstack>
-    <txt compositinggroup opacity={0.5}>
-      <txt color="red">Grouped</txt> <txt color="blue">spans</txt>
-    </txt>
+    <hstack compositinggroup opacity={0.5}>
+      <span color="red">Grouped</span> <span color="blue">spans</span>
+    </hstack>
     <button variant="prominent" tint="green" controlsize="large">
       Large green button
     </button>

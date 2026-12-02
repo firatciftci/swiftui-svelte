@@ -20,28 +20,35 @@
 
   const scrollsItself = new Set([
     "anylayout",
+    "a",
+    "iframe",
+    "img",
+    "time",
+    "details",
+    "fieldset",
+    "form",
+    "input-checkbox",
+    "input-color",
+    "input-date",
+    "input-number",
+    "input-text",
+    "label",
+    "select",
     "ios:arrangement",
-    "asyncimage",
     "charts",
     "color-and-style",
-    "colorpicker",
     "d3",
-    "datepicker",
-    "datetext",
-    "disclosuregroup",
     "drag-and-drop",
     "dragpreview",
     "sn-edit-button",
     "environment",
     "exmarkdown",
     "focus",
-    "formview",
     "frame-and-layout",
     "gesture-composition",
     "gestures",
     "icons",
     "keyboard",
-    "labeledcontent",
     "lazyhgrid",
     "lazyhstack",
     "lazyvgrid",
@@ -51,7 +58,6 @@
     "list-rows",
     "mdsvex",
     "sn-date-picker",
-    "picker",
     "present",
     "safeareabar",
     "safeareainset",
@@ -60,20 +66,14 @@
     "sn-search",
     "sn-section-actions",
     "sn-section",
-    "securefield",
     "shaders",
-    "slider",
-    "stepper",
     "superforms",
     "sn-swipe-actions",
     "sn-table-column",
     "sn-table-row",
     "sn-table",
     "textarea",
-    "textfield",
-    "toggle",
     "transforms",
-    "webpage",
   ]);
 
   function entry(key: string, title: string, component?: Component): Entry {
@@ -146,12 +146,12 @@
               }}
             >
               <hstack>
-                <txt
+                <p
                   color="primary"
                   design={item.key === item.title ? "monospaced" : "default"}
                 >
                   {item.title}
-                </txt>
+                </p>
                 <spacer />
                 <sn-icon
                   name={group.fullscreen

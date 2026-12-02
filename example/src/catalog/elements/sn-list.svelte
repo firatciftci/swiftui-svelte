@@ -24,15 +24,15 @@
   onrefresh={() => new Promise((resolve) => setTimeout(resolve, 1000))}
 >
   {#each tasks as task (task)}
-    <txt tag={task}>{task}</txt>
+    <p tag={task}>{task}</p>
   {/each}
   <safeareainset edge="bottom">
     <hstack spacing={12} padding background="thinMaterial">
       <button variant="bordered" onclick={() => (topTask = "Task 25")}
         >Show task 25</button
       >
-      <txt testid="list-top" font="caption" color="secondary"
-        >Top: {topTask ?? "none"}</txt
+      <p testid="list-top" font="caption" color="secondary"
+        >Top: {topTask ?? "none"}</p
       >
     </hstack>
   </safeareainset>

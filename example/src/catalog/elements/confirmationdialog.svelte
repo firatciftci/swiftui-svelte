@@ -20,5 +20,5 @@
       </confirmationdialog>
     {/if}
   </button>
-  <txt color="secondary">Picked {source}</txt>
+  <p color="secondary">Picked {source}</p>
 </vstack>

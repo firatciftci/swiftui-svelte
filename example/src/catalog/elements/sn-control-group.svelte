@@ -11,5 +11,5 @@
       <sn-icon name="plus.magnifyingglass" label="Zoom in" />
     </button>
   </sn-control-group>
-  <txt color="secondary">{zoom}%</txt>
+  <p color="secondary">{zoom}%</p>
 </vstack>

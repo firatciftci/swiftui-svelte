@@ -11,7 +11,7 @@
 
 <scrollview>
   <vstack spacing={20} padding>
-    <txt font="headline">{last}</txt>
+    <p font="headline">{last}</p>
     <vstack
       testid="press-card"
       padding
@@ -22,17 +22,17 @@
       onresize={(size) => (widest = Math.max(widest, Math.round(size.width)))}
       ontap={() => (taps += 1)}
     >
-      <txt>Press the card</txt>
+      <p>Press the card</p>
     </vstack>
-    <txt testid="press-result" font="caption" color="secondary"
-      >Taps: {taps}, widest: {widest}</txt
+    <p testid="press-result" font="caption" color="secondary"
+      >Taps: {taps}, widest: {widest}</p
     >
     <zstack>
-      <txt
+      <p
         padding
         background="yellow"
         radius={8}
-        ontap={() => (last = "Under the cover")}>Tap under the cover</txt
+        ontap={() => (last = "Under the cover")}>Tap under the cover</p
       >
       <rectangle
         fill="red"
@@ -44,7 +44,7 @@
         ontap={() => (last = "Cover")}
       />
     </zstack>
-    <txt
+    <p
       padding
       width={240}
       background="quaternarySystemFill"
@@ -54,22 +54,22 @@
           event.phase === "exit"
             ? "Left the box"
             : `${event.phase} at ${Math.round(event.location?.x ?? 0)}, ${Math.round(event.location?.y ?? 0)}`)}
-      >{hovered}</txt
+      >{hovered}</p
     >
     <hstack spacing={12}>
-      <txt
+      <p
         padding
         background="yellow"
         radius={8}
         tapcount={2}
-        ontap={() => (last = "Double tap")}>Double-tap me</txt
+        ontap={() => (last = "Double tap")}>Double-tap me</p
       >
-      <txt
+      <p
         padding
         background="orange"
         radius={8}
         longpressduration={1000}
-        onlongpress={() => (last = "Long press")}>Hold me</txt
+        onlongpress={() => (last = "Long press")}>Hold me</p
       >
     </hstack>
     <zstack
@@ -104,7 +104,7 @@
     <scrollview axes="horizontal" height={56} indicators={false}>
       <hstack spacing={8} padding>
         {#each Array.from({ length: 12 }, (_, index) => index + 1) as item (item)}
-          <txt
+          <p
             padding
             background="blue"
             color="white"
@@ -112,14 +112,14 @@
             visibilitythreshold={0.5}
             onscrollvisibility={(event) => {
               shown = event.visible ? item : shown;
-            }}>{item}</txt
+            }}>{item}</p
           >
         {/each}
       </hstack>
     </scrollview>
-    <txt font="caption" color="secondary">Last chip seen: {shown}</txt>
+    <p font="caption" color="secondary">Last chip seen: {shown}</p>
     <button pressed={{ scale: 0.95 }} hovered={{ opacity: 0.8 }}>
-      <txt
+      <p
         padding
         background="blue"
         color="white"
@@ -127,7 +127,7 @@
         pressed={{ color: "yellow" }}
       >
         Press or hover
-      </txt>
+      </p>
     </button>
     <hstack spacing={12}>
       <button variant="bordered" hovereffect="lift">Lift</button>

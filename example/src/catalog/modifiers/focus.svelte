@@ -9,16 +9,16 @@
 
 <scrollview>
   <vstack spacing={16} padding alignment="leading">
-    <txt font="headline">Sign up</txt>
+    <p font="headline">Sign up</p>
     <vstack spacing={8} bind:focus={field}>
-      <textfield
+      <input
         testid="email-field"
         focusid="email"
         placeholder="Email"
         bind:value={email}
-        onsubmit={() => (field = "password")}
+        onchange={() => (field = "password")}
       />
-      <securefield
+      <input type="password"
         testid="password-field"
         focusid="password"
         placeholder="Password"
@@ -31,10 +31,10 @@
       >
       <button variant="bordered" onclick={() => (field = null)}>Done</button>
     </hstack>
-    <txt testid="focus-result" font="caption" color="secondary"
-      >Focused: {field ?? "none"}</txt
+    <p testid="focus-result" font="caption" color="secondary"
+      >Focused: {field ?? "none"}</p
     >
-    <txt font="headline">Following focus</txt>
+    <p font="headline">Following focus</p>
     <vstack
       spacing={8}
       focus={null}
@@ -43,15 +43,15 @@
         last = String(value ?? "none");
       }}
     >
-      <textfield
+      <input
         testid="filter-field"
         focusid={1}
         placeholder="Filter"
         bind:value={filter}
       />
     </vstack>
-    <txt testid="follow-result" font="caption" color="secondary"
-      >Focus changes: {moves}, last: {last}</txt
+    <p testid="follow-result" font="caption" color="secondary"
+      >Focus changes: {moves}, last: {last}</p
     >
   </vstack>
 </scrollview>

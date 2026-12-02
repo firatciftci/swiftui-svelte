@@ -3,7 +3,7 @@
 </script>
 
 <vstack spacing={12}>
-  <txt font="largeTitle" weight="bold">{count}</txt>
+  <p font="largeTitle" weight="bold">{count}</p>
   <button variant="prominent" onclick={() => count++}>Add one</button>
   <button
     variant="bordered"
@@ -35,7 +35,7 @@
     }}
     onclick={() => count++}
   >
-    <txt
+    <p
       color="white"
       background="blue"
       radius={8}
@@ -43,7 +43,7 @@
       padding={{ horizontal: 16, vertical: 8 }}
     >
       Press feedback
-    </txt>
+    </p>
   </button>
   <button onclick={() => count++}>
     <zstack>
@@ -56,7 +56,7 @@
         pressed={{ shadow: false }}
         hovered={{ lighten: 0.125 }}
       >
-        <txt color="black" pressed={{ color: "red" }}>Nested press</txt>
+        <p color="black" pressed={{ color: "red" }}>Nested press</p>
         <sn-icon name="arrow.right" hovered={{ offset: { x: 2 } }} />
       </hstack>
       <rectangle
@@ -68,13 +68,13 @@
       />
     </zstack>
   </button>
-  <txt
+  <p
     testid="untracked-press"
     padding
     font="caption"
     color="secondary"
     pressed={{ color: "red" }}
     >This text has pressed styles, but nothing tracks presses on it, so Debug
-    builds show a warning on the left edge of the screen.</txt
+    builds show a warning on the left edge of the screen.</p
   >
 </vstack>

@@ -8,20 +8,20 @@
     }}
     layoutpriority={1}
   >
-    <txt
+    <p
       color="white"
       background="teal"
       radius={12}
       maxwidth="infinity"
-      maxheight="infinity">Chart</txt
+      maxheight="infinity">Chart</p
     >
   </primary>
   <secondary>
-    <txt
+    <p
       background="secondary"
       radius={12}
       maxwidth="infinity"
-      maxheight="infinity">News</txt
+      maxheight="infinity">News</p
     >
   </secondary>
 </ios:arrangement>

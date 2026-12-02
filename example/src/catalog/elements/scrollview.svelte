@@ -36,7 +36,7 @@
       {/each}
     </hstack>
   </scrollview>
-  <txt font="caption" color="secondary">Scrolled {offset} points</txt>
+  <p font="caption" color="secondary">Scrolled {offset} points</p>
   <hstack spacing={12}>
     <button variant="bordered" onclick={() => column.scrollTo({ y: 0 })}
       >Top</button
@@ -53,8 +53,8 @@
   <hstack spacing={12}>
     <button variant="bordered" onclick={() => (topRow = 15)}>Show row 15</button
     >
-    <txt testid="scroll-top" font="caption" color="secondary"
-      >Top row: {topRow ?? "none"}</txt
+    <p testid="scroll-top" font="caption" color="secondary"
+      >Top row: {topRow ?? "none"}</p
     >
   </hstack>
   <scrollview
@@ -67,19 +67,19 @@
   >
     <vstack spacing={8} padding>
       {#each Array.from({ length: 20 }, (_, index) => index + 1) as row (row)}
-        <txt
+        <p
           tag={row}
           padding
           background="secondarySystemBackground"
           radius={8}
           onscrollvisibility={(event) => {
             if (event.visible) lastShown = row;
-          }}>Row {row}</txt
+          }}>Row {row}</p
         >
       {/each}
     </vstack>
   </scrollview>
-  <txt font="caption" color="secondary">
+  <p font="caption" color="secondary">
     Phase: {phase}. Last row shown: {lastShown}.
-  </txt>
+  </p>
 </vstack>

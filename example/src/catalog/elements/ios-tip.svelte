@@ -19,7 +19,7 @@
   <button variant="bordered" onclick={() => (saved = true)}>
     <sn-label title="Save to favorites" symbol="star"></sn-label>
   </button>
-  <txt testid="tip-action" font="footnote" color="secondary"
-    >Action: {action}</txt
+  <p testid="tip-action" font="footnote" color="secondary"
+    >Action: {action}</p
   >
 </vstack>

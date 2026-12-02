@@ -6,7 +6,7 @@
 <sn-tabs>
   {#if hasDrafts}
     <sn-tab title="Drafts" symbol="doc">
-      <txt color="secondary">No drafts</txt>
+      <p color="secondary">No drafts</p>
     </sn-tab>
   {/if}
   <sn-tab title="Inbox" symbol="tray" badge={unread}>
@@ -16,7 +16,7 @@
   </sn-tab>
   <sn-tab title="Archive" symbol="archivebox">
     <vstack spacing={12}>
-      <txt color="secondary">Nothing archived</txt>
+      <p color="secondary">Nothing archived</p>
       {#if !hasDrafts}
         <button variant="bordered" onclick={() => (hasDrafts = true)}>
           Add a Drafts tab
@@ -25,6 +25,6 @@
     </vstack>
   </sn-tab>
   <sn-tab title="Search" symbol="magnifyingglass" role="search">
-    <txt color="secondary">Search your mail</txt>
+    <p color="secondary">Search your mail</p>
   </sn-tab>
 </sn-tabs>

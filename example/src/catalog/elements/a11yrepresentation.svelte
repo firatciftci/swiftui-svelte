@@ -15,15 +15,15 @@
       </button>
     {/each}
     <a11yrepresentation>
-      <slider
+      <input type="range"
         a11ylabel="Rating"
         value={rating}
         min={0}
         max={5}
         step={1}
         oninput={(value) => (rating = value)}
-      ></slider>
+      />
     </a11yrepresentation>
   </hstack>
-  <txt testid="rating-value">{rating} of 5 stars</txt>
+  <p testid="rating-value">{rating} of 5 stars</p>
 </vstack>

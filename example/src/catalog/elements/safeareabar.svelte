@@ -11,7 +11,7 @@
     framealignment="leading"
   >
     {#each rows as row (row)}
-      <txt>Row {row}</txt>
+      <p>Row {row}</p>
     {/each}
   </vstack>
   <safeareabar edge="bottom">

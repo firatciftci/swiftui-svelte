@@ -33,12 +33,12 @@
     {#each files as file (file.name)}
       <sn-table-row tag={file.name}>
         <sn-label title={file.name} symbol="doc"></sn-label>
-        <txt color="secondary">{file.kind}</txt>
-        <txt monospaceddigit>{file.size} KB</txt>
+        <p color="secondary">{file.kind}</p>
+        <p monospaceddigit>{file.size} KB</p>
       </sn-table-row>
     {/each}
   </sn-table>
-  <txt testid="table-status" font="footnote" color="secondary" padding
-    >Selected: {selected ?? "nothing"}, first: {files[0]?.name}</txt
+  <p testid="table-status" font="footnote" color="secondary" padding
+    >Selected: {selected ?? "nothing"}, first: {files[0]?.name}</p
   >
 </vstack>

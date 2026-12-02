@@ -14,11 +14,11 @@
   ona11ymagictap={() => (playing = !playing)}
   ona11yescape={() => (favorite = false)}
 >
-  <txt
+  <p
     font="title2"
     weight="bold"
     a11yheading={1}
-    bind:a11yfocused={isTitleFocused}>Accessibility</txt
+    bind:a11yfocused={isTitleFocused}>Accessibility</p
   >
   <hstack
     font="title"
@@ -48,32 +48,32 @@
     ontap={() => (favorite = !favorite)}
   >
     <sn-icon name={favorite ? "heart.fill" : "heart"} color="pink" />
-    <txt>Favorite</txt>
+    <p>Favorite</p>
   </hstack>
-  <txt a11ysortpriority={1}>VoiceOver reads this line first.</txt>
+  <p a11ysortpriority={1}>VoiceOver reads this line first.</p>
   <sn-icon name="sparkles" a11yhidden />
   <button variant="bordered" onclick={() => (isSummaryFocused = true)}>
     Read the summary
   </button>
-  <txt
+  <p
     testid="summary"
     a11yfocused={isSummaryFocused}
     ona11yfocusedchange={(focused) => (isSummaryFocused = focused)}
-    >3 items, $12.50 in total</txt
+    >3 items, $12.50 in total</p
   >
-  <txt color="secondary">
+  <p color="secondary">
     {playing ? "Playing" : "Paused"}{shared ? ", shared" : ""}
-  </txt>
+  </p>
   <vstack spacing={4} a11yrotors={["Warnings"]}>
-    <txt a11yrotor="Warnings" color="orange">Battery is low</txt>
-    <txt>Backup finished</txt>
-    <txt a11yrotor="Warnings" a11ylabel="Storage almost full" color="orange"
-      >Storage: 95%</txt
+    <p a11yrotor="Warnings" color="orange">Battery is low</p>
+    <p>Backup finished</p>
+    <p a11yrotor="Warnings" a11ylabel="Storage almost full" color="orange"
+      >Storage: 95%</p
     >
   </vstack>
   <hstack spacing={24}>
-    <txt a11ylinkedgroup="total" weight="semibold">Total</txt>
+    <p a11ylinkedgroup="total" weight="semibold">Total</p>
     <spacer></spacer>
-    <txt a11ylinkedgroup="total">$12.50</txt>
+    <p a11ylinkedgroup="total">$12.50</p>
   </hstack>
 </vstack>

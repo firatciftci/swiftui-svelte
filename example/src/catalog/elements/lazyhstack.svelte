@@ -6,7 +6,7 @@
   <lazyhstack spacing={12} padding>
     {#each items as item (item)}
       <zstack width={100} height={100} background="orange.gradient" radius={16}>
-        <txt font="title" weight="bold" color="white">{item}</txt>
+        <p font="title" weight="bold" color="white">{item}</p>
       </zstack>
     {/each}
   </lazyhstack>

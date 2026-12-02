@@ -11,7 +11,7 @@
     Clear history
   </button>
   {#if cleared}
-    <txt color="secondary">History cleared</txt>
+    <p color="secondary">History cleared</p>
   {/if}
   <button
     variant="bordered"
@@ -22,18 +22,18 @@
   >
     Rename album
   </button>
-  <txt color="secondary" testid="album-name">Album: {album}</txt>
+  <p color="secondary" testid="album-name">Album: {album}</p>
 </vstack>
 {#if open}
   <alert title="Clear your history?" onpresentedchange={() => (open = false)}>
-    <txt>This can't be undone.</txt>
+    <p>This can't be undone.</p>
     <button role="cancel">Cancel</button>
     <button role="destructive" onclick={() => (cleared = true)}>Clear</button>
   </alert>
 {/if}
 {#if renaming}
   <alert title="Rename the album" onpresentedchange={() => (renaming = false)}>
-    <textfield placeholder="Album name" bind:value={draft} />
+    <input placeholder="Album name" bind:value={draft} />
     <button role="cancel">Cancel</button>
     <button onclick={() => (album = draft)}>Rename</button>
   </alert>

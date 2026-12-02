@@ -16,7 +16,7 @@
   radius={20}
   shadow={{ radius: 12, y: 4, color: "rgb(0 0 0 / 0.2)" }}
 >
-  <txt font="headline">{title}</txt>
-  <txt font="subheadline" color="secondary" alignment="center">{message}</txt>
+  <p font="headline">{title}</p>
+  <p font="subheadline" color="secondary" alignment="center">{message}</p>
   {@render children()}
 </vstack>

@@ -12,7 +12,7 @@
 >
   {#each pages as title (title)}
     <sn-tab {title} value={title}>
-      <txt font="largeTitle" weight="bold" color="white">{title}</txt>
+      <p font="largeTitle" weight="bold" color="white">{title}</p>
     </sn-tab>
   {/each}
 </sn-tabs>

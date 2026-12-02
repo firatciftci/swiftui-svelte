@@ -1,5 +1,5 @@
 <hstack padding>
-  <txt>Total</txt>
+  <p>Total</p>
   <spacer minlength={20} />
-  <txt weight="semibold">$42.00</txt>
+  <p weight="semibold">$42.00</p>
 </hstack>

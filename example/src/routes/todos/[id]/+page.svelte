@@ -19,14 +19,14 @@
 
 {#if todo}
   <sn-list>
-    <textfield
+    <input
       placeholder="Title"
       value={todo.title}
       oninput={(value) => (todo.title = value)}
-    ></textfield>
-    <toggle checked={todo.done} onchange={(checked) => (todo.done = checked)}>
+    />
+    <label><input type="checkbox" checked={todo.done} onchange={(checked) => (todo.done = checked)}/>
       Done
-    </toggle>
+    </label>
     <button
       variant="automatic"
       role="destructive"

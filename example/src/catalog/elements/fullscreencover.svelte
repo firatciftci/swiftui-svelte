@@ -10,7 +10,7 @@
     onpresentedchange={() => (open = false)}
   >
     <vstack spacing={16} padding>
-      <txt font="title2" weight="semibold">A full-screen cover</txt>
+      <p font="title2" weight="semibold">A full-screen cover</p>
       <button variant="prominent" onclick={() => (open = false)}>Close</button>
     </vstack>
   </fullscreencover>

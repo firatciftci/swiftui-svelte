@@ -32,14 +32,14 @@
   </button>
   {#each files as file (file.name)}
     <vstack spacing={2} alignment="leading">
-      <txt testid="imported-name" font="headline">{file.name}</txt>
-      <txt font="caption" color="secondary">{file.size} bytes</txt>
-      <txt testid="imported-text">{file.text}</txt>
+      <p testid="imported-name" font="headline">{file.name}</p>
+      <p font="caption" color="secondary">{file.size} bytes</p>
+      <p testid="imported-text">{file.text}</p>
     </vstack>
   {:else}
-    <txt color="secondary">No files opened yet</txt>
+    <p color="secondary">No files opened yet</p>
   {/each}
   {#if error != null}
-    <txt color="red">{error}</txt>
+    <p color="red">{error}</p>
   {/if}
 </vstack>

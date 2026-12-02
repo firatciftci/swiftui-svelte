@@ -111,12 +111,12 @@
         symbol="envelope"
         description="Pick a message to read it here."
       />
-      <txt testid="split-state" font="footnote" color="secondary"
-        >{visibility} {column}</txt
+      <p testid="split-state" font="footnote" color="secondary"
+        >{visibility} {column}</p
       >
     {:else}
       <scrollview>
-        <txt testid="message-body" padding>{message.body}</txt>
+        <p testid="message-body" padding>{message.body}</p>
       </scrollview>
     {/if}
   </sn-screen>

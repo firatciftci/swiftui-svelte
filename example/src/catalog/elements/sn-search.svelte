@@ -10,9 +10,9 @@
 </script>
 
 <sn-list>
-  <txt testid="search-count">Searches: {searches}</txt>
+  <p testid="search-count">Searches: {searches}</p>
   {#each matches as fruit (fruit)}
-    <txt>{fruit}</txt>
+    <p>{fruit}</p>
   {/each}
   {#if matches.length === 0}
     <sn-empty variant="search" {query} />

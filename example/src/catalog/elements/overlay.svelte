@@ -1,18 +1,11 @@
-<imageview
-  name="Logo"
-  fit="fit"
-  width={96}
-  height={96}
-  label="Svelte Native logo"
->
-  <overlay alignment="topTrailing">
-    <txt
-      font="caption"
-      weight="bold"
-      color="white"
-      padding={{ horizontal: 6, vertical: 2 }}
-      background="red"
-      clipshape="capsule">3</txt
-    >
-  </overlay>
-</imageview>
+<zstack alignment="topTrailing">
+  <img asset="Logo" fit="fit" width={96} height={96} alt="Svelte Native logo" />
+  <p
+    font="caption"
+    weight="bold"
+    color="white"
+    padding={{ horizontal: 6, vertical: 2 }}
+    background="red"
+    clipshape="capsule">3</p
+  >
+</zstack>

@@ -27,10 +27,10 @@
       {option.label}
     </button>
   {/each}
-  <txt font="footnote" color="secondary">
+  <p font="footnote" color="secondary">
     The app is showing {mode.current ?? "light"} mode.
-  </txt>
-  <txt font="footnote" color="secondary">
+  </p>
+  <p font="footnote" color="secondary">
     The device is set to {systemPrefersMode.current ?? "light"} mode.
-  </txt>
+  </p>
 </vstack>

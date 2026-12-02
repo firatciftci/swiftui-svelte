@@ -3,14 +3,14 @@
 </script>
 
 <vstack spacing={24} maxheight="infinity" framealignment="top">
-  <imageview
-    name="Logo"
+  <img
+    asset="Logo"
     fit="fill"
     maxwidth="infinity"
     height={160}
     clipped
     backgroundextensioneffect
-    label="Svelte Native logo"
+    alt="Svelte Native logo"
   />
   <zstack
     padding={32}

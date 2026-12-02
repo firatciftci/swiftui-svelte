@@ -36,16 +36,16 @@
 
 <sn-list animated {@attach rows}>
   <hstack>
-    <textfield
+    <input
       testid="new-todo"
       {@attach field}
       placeholder="New to-do"
       value={draft}
       oninput={(value) => (draft = value)}
-      onsubmit={() => {
+      onchange={() => {
         if (add()) field.focus();
       }}
-    ></textfield>
+    />
     <button
       variant="prominent"
       onclick={() => {
@@ -69,12 +69,12 @@
   >
     {#each visible as todo (todo.id)}
       <hstack spacing={12} rowbackground={todo.done ? "#34C7591F" : undefined}>
-        <toggle
+        <label><input type="checkbox"
           checked={todo.done}
           onchange={(checked) => (todo.done = checked)}
-        >
+        />
           {todo.title}
-        </toggle>
+        </label>
         <button onclick={() => void goto(`/todos/${todo.id}`)}>
           <sn-icon name="chevron.right" label="Details" color="secondary"
           ></sn-icon>
@@ -102,10 +102,10 @@
           </button>
           <preview>
             <vstack alignment="leading" spacing={6} padding={20}>
-              <txt font="headline">{todo.title}</txt>
-              <txt font="subheadline" color="secondary">
+              <p font="headline">{todo.title}</p>
+              <p font="subheadline" color="secondary">
                 {todo.done ? "Done" : "Not done yet"}
-              </txt>
+              </p>
             </vstack>
           </preview>
         </contextmenu>
@@ -117,9 +117,9 @@
     <sn-empty variant="search" {query}></sn-empty>
   {/if}
 
-  <txt font="footnote" color="secondary">
+  <p font="footnote" color="secondary">
     {remaining === 0 ? "All done" : `${remaining} left`}
-  </txt>
+  </p>
 </sn-list>
 
 <sn-search
@@ -153,8 +153,8 @@
     title="Clear finished to-dos?"
     onpresentedchange={() => (confirming = false)}
   >
-    <txt
-      >{finished === 1 ? "1 to-do" : `${finished} to-dos`} will be removed.</txt
+    <p
+      >{finished === 1 ? "1 to-do" : `${finished} to-dos`} will be removed.</p
     >
     <button role="cancel">Cancel</button>
     <button

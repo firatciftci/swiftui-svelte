@@ -55,7 +55,7 @@
 <vstack spacing={12} padding alignment="leading">
   <button onclick={allow}>Allow notifications</button>
   <button onclick={notify}>Notify me in 2 seconds</button>
-  <txt>Permission: {permission}</txt>
-  <txt>Arrived while open: {arrived.length}</txt>
-  <txt>Last tap: {lastTap}</txt>
+  <p>Permission: {permission}</p>
+  <p>Arrived while open: {arrived.length}</p>
+  <p>Last tap: {lastTap}</p>
 </vstack>

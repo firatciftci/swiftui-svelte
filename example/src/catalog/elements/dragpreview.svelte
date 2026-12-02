@@ -13,7 +13,7 @@
     draggable="Ticket 42"
   >
     <sn-icon name="ticket" />
-    <txt>Ticket 42</txt>
+    <p>Ticket 42</p>
     <dragpreview>
       <sn-label
         title="Moving ticket 42"
@@ -32,6 +32,6 @@
     radius={12}
     ondrop={(drop) => (moved = `Moved ${drop.items.join(", ")} to the board`)}
   >
-    <txt testid="board-status">{moved}</txt>
+    <p testid="board-status">{moved}</p>
   </vstack>
 </vstack>

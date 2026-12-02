@@ -39,7 +39,7 @@
         Scroll through 3,000 rows
       </button>
       <spacer />
-      <txt>{memory === "" ? "Not measured" : memory}</txt>
+      <p>{memory === "" ? "Not measured" : memory}</p>
     </hstack>
   </safeareainset>
 {/snippet}
@@ -48,7 +48,7 @@
   {#if kind === "sn-list"}
     <sn-list onappear={open}>
       {#each rows as row (row)}
-        <txt {@attach row === target ? marker : undefined}>Row {row}</txt>
+        <p {@attach row === target ? marker : undefined}>Row {row}</p>
       {/each}
       {@render controls()}
     </sn-list>
@@ -56,7 +56,7 @@
     <scrollview onappear={open}>
       <lazyvstack alignment="leading" spacing={12} padding>
         {#each rows as row (row)}
-          <txt {@attach row === target ? marker : undefined}>Row {row}</txt>
+          <p {@attach row === target ? marker : undefined}>Row {row}</p>
         {/each}
       </lazyvstack>
       {@render controls()}

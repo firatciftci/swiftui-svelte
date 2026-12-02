@@ -1,5 +1,5 @@
 <vstack alignment="leading" spacing={12} padding>
-  <txt>Above the line</txt>
+  <p>Above the line</p>
   <hr />
-  <txt>Below the line</txt>
+  <p>Below the line</p>
 </vstack>

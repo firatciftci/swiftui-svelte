@@ -15,13 +15,13 @@
   title="Rename the list"
   message="Tapping outside doesn't close this dialog."
 >
-  <textfield
+  <input
     testid="rename-field"
     placeholder="Name"
-    donelabel="Done"
+   
     variant="roundedBorder"
     bind:value={name}
-  ></textfield>
+  />
   <hstack spacing={12}>
     <button variant="bordered" onclick={() => present(confirm)}>Cancel</button>
     <button variant="prominent" onclick={presentation.close}>Save</button>

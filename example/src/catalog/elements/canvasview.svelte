@@ -14,14 +14,14 @@
 </script>
 
 <vstack alignment="leading" spacing={12} padding>
-  <txt font="title" weight="bold">Canvas</txt>
+  <p font="title" weight="bold">Canvas</p>
   <canvasview testid="sunflower-canvas" height={260} viewBox="0 0 260 260">
     <title>A sunflower made of 500 dots</title>
     {#each dots as dot (dot.index)}
       <circle cx={dot.x} cy={dot.y} r={dot.size} fill={dot.color} />
     {/each}
   </canvasview>
-  <txt font="caption" color="secondary"
-    >500 circles, drawn in one pass by a single Canvas.</txt
+  <p font="caption" color="secondary"
+    >500 circles, drawn in one pass by a single Canvas.</p
   >
 </vstack>

@@ -149,14 +149,14 @@
     {#if page}
       <scrollview>
         <vstack alignment="leading" spacing={12} padding>
-          <txt font="headline">{status}</txt>
+          <p font="headline">{status}</p>
           {#each entries as entry (entry.id)}
             <vstack alignment="leading" spacing={4}>
-              <txt font="headline">{entry.title}</txt>
-              <txt color="secondary">{entry.body}</txt>
+              <p font="headline">{entry.title}</p>
+              <p color="secondary">{entry.body}</p>
               <hstack spacing={6}>
                 <sn-icon name="book" />
-                <txt font="caption">Source {entry.id}</txt>
+                <p font="caption">Source {entry.id}</p>
               </hstack>
             </vstack>
           {/each}
@@ -164,8 +164,8 @@
       </scrollview>
     {:else}
       <sn-list>
-        <txt font="headline">{status}</txt>
-        <textfield
+        <p font="headline">{status}</p>
+        <input
           value={text}
           oninput={(value) => (text = value)}
           {@attach (node: { id: number }) => {
@@ -174,12 +174,12 @@
         />
         {#each rows as row (row.id)}
           <hstack>
-            <txt>{row.label}</txt>
+            <p>{row.label}</p>
             <spacer />
-            <toggle
+            <label><input type="checkbox"
               checked={row.done}
               onchange={(checked) => (row.done = checked)}
-            />
+            /></label>
           </hstack>
         {/each}
       </sn-list>

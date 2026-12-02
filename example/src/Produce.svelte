@@ -48,10 +48,10 @@
 
 <sn-screen title="Produce" titledisplaymode="inline">
   <sn-list bind:selection={picked} sectionindex="visible">
-    <txt color="secondary" rowseparator="hidden">
+    <p color="secondary" rowseparator="hidden">
       Type a name, or pick Fruit or Vegetable to filter by kind.
-    </txt>
-    <txt
+    </p>
+    <p
       testid="search-state"
       font="caption"
       color="secondary"
@@ -61,15 +61,15 @@
       {searching ? "Searching" : "Not searching"} · {submitted == null
         ? "No search yet"
         : `Last search: ${submitted}`}
-    </txt>
-    <txt
+    </p>
+    <p
       testid="selected-produce"
       font="caption"
       color="secondary"
       rowinsets={{ top: 2, bottom: 10, horizontal: 20 }}
     >
       {picked == null ? "Tap a row to select it" : `Selected: ${picked}`}
-    </txt>
+    </p>
     {#each letters as letter (letter)}
       <sn-section header={letter} indexlabel={letter}>
         {#each matches.filter( (item) => item.name.startsWith(letter) ) as item (item.name)}

@@ -38,22 +38,24 @@
       />
     {/each}
   </mapview>
-  <txt testid="map-changes" font="caption" color="secondary">
+  <p testid="map-changes" font="caption" color="secondary">
     Region changes: {changes}
-  </txt>
-  <picker
-    label="Style"
-    variant="segmented"
-    value={mapstyle}
-    onchange={(value) => {
-      if (value === "standard" || value === "imagery" || value === "hybrid")
-        mapstyle = value;
-    }}
-  >
-    <choice value="standard">Standard</choice>
-    <choice value="imagery">Imagery</choice>
-    <choice value="hybrid">Hybrid</choice>
-  </picker>
+  </p>
+  <label>
+    Style
+    <select
+      variant="segmented"
+      value={mapstyle}
+      onchange={(value) => {
+        if (value === "standard" || value === "imagery" || value === "hybrid")
+          mapstyle = value;
+      }}
+    >
+      <option value="standard">Standard</option>
+      <option value="imagery">Imagery</option>
+      <option value="hybrid">Hybrid</option>
+    </select>
+  </label>
   <hstack spacing={8}>
     {#each places as place (place.name)}
       <button

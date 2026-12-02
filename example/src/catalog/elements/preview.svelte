@@ -1,5 +1,5 @@
 <vstack padding background="secondarySystemBackground" radius={12}>
-  <txt>Touch and hold for a preview</txt>
+  <p>Touch and hold for a preview</p>
   <contextmenu>
     <button>
       <sn-label title="Open" symbol="arrow.up.forward.app" />
@@ -7,7 +7,7 @@
     <preview>
       <vstack spacing={8} padding={24} width={260}>
         <sn-icon name="photo" font="largeTitle" color="accent" />
-        <txt font="headline">Beach.jpg</txt>
+        <p font="headline">Beach.jpg</p>
       </vstack>
     </preview>
   </contextmenu>

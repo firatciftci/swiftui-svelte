@@ -3,7 +3,7 @@
 </script>
 
 <vstack>
-  <txt font="largeTitle" weight="bold">{count}</txt>
+  <p font="largeTitle" weight="bold">{count}</p>
   <sn-toolbar>
     <button onclick={() => count++}>
       <sn-icon name="plus" label="Add one" />
@@ -12,7 +12,7 @@
   <sn-toolbar placement="bottom">
     <button onclick={() => (count = 0)}>Reset</button>
   </sn-toolbar>
-  <textfield
+  <input
     placeholder="Toolbar above the keyboard"
     value=""
     oninput={() => {}}

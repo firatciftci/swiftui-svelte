@@ -13,16 +13,16 @@
   onmove={({ from, to }) => move(rows, from, to)}
 >
   {#each rows as row (row)}
-    <txt
+    <p
       tag={row}
       deletedisabled={row === "Pinned"}
       selectiondisabled={row === "Pinned"}
       movedisabled={row === "Pinned"}
       rowbackground={row === "Pinned" ? "#FFCC0033" : undefined}
-      rowseparatortint="orange">{row}</txt
+      rowseparatortint="orange">{row}</p
     >
   {/each}
-  <txt
+  <p
     testid="selected"
     color="secondary"
     rowinsets={{ vertical: 16, horizontal: 32 }}
@@ -31,5 +31,5 @@
     movedisabled
   >
     Selected: {selected ?? "nothing"}
-  </txt>
+  </p>
 </sn-list>
