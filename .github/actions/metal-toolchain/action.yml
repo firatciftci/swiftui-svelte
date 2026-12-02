@@ -1,0 +1,35 @@
+name: Metal toolchain
+description: Installs the Metal toolchain from the Actions cache, and downloads it on a miss.
+runs:
+  using: composite
+  steps:
+    - name: Check the Metal toolchain
+      id: metal
+      shell: bash
+      run: |
+        case "$(xcodebuild -showComponent MetalToolchain)" in
+        *"Status: installed"*) echo "installed=true" >> "$GITHUB_OUTPUT" ;;
+        esac
+        echo "build=$(xcodebuild -version | awk '/Build version/ {print $3}')" >> "$GITHUB_OUTPUT"
+
+    - name: Restore the Metal toolchain
+      id: restore
+      if: steps.metal.outputs.installed != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/metal-toolchain
+        key: metal-toolchain-${{ steps.metal.outputs.build }}
+
+    - name: Install the Metal toolchain
+      if: steps.metal.outputs.installed != 'true'
+      shell: bash
+      env:
+        BUNDLES: ${{ runner.temp }}/metal-toolchain
+      run: scripts/ci-metal.sh "$BUNDLES"
+
+    - name: Save the Metal toolchain
+      if: steps.metal.outputs.installed != 'true' && steps.restore.outputs.cache-hit != 'true' && (github.event_name == 'push' || github.event_name == 'schedule')
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/metal-toolchain
+        key: metal-toolchain-${{ steps.metal.outputs.build }}

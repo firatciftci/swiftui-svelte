@@ -106,7 +106,7 @@ jobs:
         run: scripts/install-tools.sh "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
 
       - name: Install the Metal toolchain
-        run: scripts/ci-metal.sh
+        uses: ./.github/actions/metal-toolchain
 
       - name: Show versions
         run: |
@@ -175,6 +175,12 @@ jobs:
       - name: Bundle the example app
         run: pnpm run build
 
+      - name: Restore the Xcode compilation cache
+        uses: ./.github/actions/xcode-cache
+        with:
+          name: checks-example
+          derived-data: build/derived
+
       - name: Build the Swift package and the example app
         run: |
           mkdir -p build
@@ -184,11 +190,19 @@ jobs:
             -scheme SvelteHost \
             -destination "generic/platform=iOS Simulator" \
             -derivedDataPath build/derived \
+            COMPILATION_CACHE_ENABLE_CACHING=YES \
             CODE_SIGNING_ALLOWED=NO > build/xcodebuild.log 2>&1; then
             sed -nE '/(error|warning):/p' build/xcodebuild.log | sort -u
             tail -n 20 build/xcodebuild.log
             exit 1
           fi
+
+      - name: Save the Xcode compilation cache
+        uses: ./.github/actions/xcode-cache
+        with:
+          name: checks-example
+          derived-data: build/derived
+          save: "true"
 
       - name: Analyze the Swift code
         run: swiftlint analyze --strict --quiet --compiler-log-path build/xcodebuild.log
@@ -449,6 +463,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Restore the Xcode compilation cache
+        uses: ./.github/actions/xcode-cache
+        with:
+          name: platform-${{ matrix.platform }}
+          derived-data: build/platform
+
       - name: Build the Swift package for ${{ matrix.platform }}
         env:
           PLATFORM: ${{ matrix.platform }}
@@ -457,8 +477,16 @@ jobs:
             -scheme SvelteNative-Package \
             -destination "generic/platform=$PLATFORM" \
             -derivedDataPath build/platform \
+            COMPILATION_CACHE_ENABLE_CACHING=YES \
             SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
             CODE_SIGNING_ALLOWED=NO
+
+      - name: Save the Xcode compilation cache
+        uses: ./.github/actions/xcode-cache
+        with:
+          name: platform-${{ matrix.platform }}
+          derived-data: build/platform
+          save: "true"
 
   catalyst:
     name: Build the example for Mac Catalyst
@@ -494,7 +522,13 @@ jobs:
         run: pnpm run ios:project
 
       - name: Install the Metal toolchain
-        run: scripts/ci-metal.sh
+        uses: ./.github/actions/metal-toolchain
+
+      - name: Restore the Xcode compilation cache
+        uses: ./.github/actions/xcode-cache
+        with:
+          name: catalyst
+          derived-data: build/catalyst
 
       - name: Build the example app for Mac Catalyst
         run: |
@@ -503,8 +537,16 @@ jobs:
             -scheme SvelteHost \
             -destination "generic/platform=macOS,variant=Mac Catalyst" \
             -derivedDataPath build/catalyst \
+            COMPILATION_CACHE_ENABLE_CACHING=YES \
             SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
             CODE_SIGNING_ALLOWED=NO
+
+      - name: Save the Xcode compilation cache
+        uses: ./.github/actions/xcode-cache
+        with:
+          name: catalyst
+          derived-data: build/catalyst
+          save: "true"
 
   swift-simulator:
     name: Swift tests on a simulator
@@ -522,14 +564,28 @@ jobs:
         run: scripts/ci-simulator.sh start
 
       - name: Install the Metal toolchain
-        run: scripts/ci-metal.sh
+        uses: ./.github/actions/metal-toolchain
+
+      - name: Restore the Xcode compilation cache
+        uses: ./.github/actions/xcode-cache
+        with:
+          name: swift-simulator
+          derived-data: build/package
 
       - name: Build the Swift tests
         run: |
           xcodebuild build-for-testing \
             -scheme SvelteNative-Package \
             -destination "id=$SIMULATOR_UDID" \
-            -derivedDataPath build/package
+            -derivedDataPath build/package \
+            COMPILATION_CACHE_ENABLE_CACHING=YES
+
+      - name: Save the Xcode compilation cache
+        uses: ./.github/actions/xcode-cache
+        with:
+          name: swift-simulator
+          derived-data: build/package
+          save: "true"
 
       - name: Wait for the simulator
         run: scripts/ci-simulator.sh wait
@@ -588,7 +644,13 @@ jobs:
         run: scripts/ci-simulator.sh start "$DEVICE"
 
       - name: Install the Metal toolchain
-        run: scripts/ci-metal.sh
+        uses: ./.github/actions/metal-toolchain
+
+      - name: Restore the Xcode compilation cache
+        uses: ./.github/actions/xcode-cache
+        with:
+          name: ui-tests
+          derived-data: build/derived
 
       - name: Build the UI tests
         run: |
@@ -597,9 +659,17 @@ jobs:
             -scheme SvelteHost \
             -destination "id=$SIMULATOR_UDID" \
             -derivedDataPath build/derived \
+            COMPILATION_CACHE_ENABLE_CACHING=YES \
             CODE_SIGN_IDENTITY=- \
             CODE_SIGN_STYLE=Manual \
             DEVELOPMENT_TEAM=
+
+      - name: Save the Xcode compilation cache
+        uses: ./.github/actions/xcode-cache
+        with:
+          name: ui-tests
+          derived-data: build/derived
+          save: "true"
 
       - name: Wait for the simulator
         run: scripts/ci-simulator.sh wait

@@ -1,0 +1,34 @@
+name: Xcode compilation cache
+description: Restores or saves the compilation cache in one derived data folder. Saves happen only on pushes to main and scheduled runs, whose caches every branch can restore.
+inputs:
+  name:
+    description: A name for the cache, unique to the build that fills it.
+    required: true
+  derived-data:
+    description: The -derivedDataPath of that build.
+    required: true
+  save:
+    description: Save the cache instead of restoring it.
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - name: Find the Xcode build
+      id: xcode
+      shell: bash
+      run: echo "build=$(xcodebuild -version | awk '/Build version/ {print $3}')" >> "$GITHUB_OUTPUT"
+
+    - name: Restore the compilation cache
+      if: inputs.save != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ inputs.derived-data }}/CompilationCache.noindex
+        key: xcode-${{ inputs.name }}-${{ steps.xcode.outputs.build }}-${{ github.sha }}
+        restore-keys: xcode-${{ inputs.name }}-${{ steps.xcode.outputs.build }}-
+
+    - name: Save the compilation cache
+      if: inputs.save == 'true' && (github.event_name == 'push' || github.event_name == 'schedule')
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ inputs.derived-data }}/CompilationCache.noindex
+        key: xcode-${{ inputs.name }}-${{ steps.xcode.outputs.build }}-${{ github.sha }}
