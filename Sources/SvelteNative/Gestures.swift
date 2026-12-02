@@ -18,8 +18,19 @@ enum Gestures {
     }
 
     static func drag(_ value: DragGesture.Value, phase: String) -> JSONValue {
+        var fields = dragFields(value)
+        fields["phase"] = .string(phase)
+        return .object(fields)
+    }
+
+    static func dragState(_ value: DragGesture.Value, isActive: Bool) -> JSONValue {
+        var fields = dragFields(value)
+        fields["active"] = .bool(isActive)
+        return .object(fields)
+    }
+
+    private static func dragFields(_ value: DragGesture.Value) -> [String: JSONValue] {
         [
-            "phase": .string(phase),
             "location": point(value.location),
             "start": point(value.startLocation),
             "translation": vector(value.translation),
@@ -82,6 +93,7 @@ nonisolated struct GestureRules: Equatable, Sendable {
 struct GestureHandlers: ViewModifier {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
+    @GestureState private var isDragging = false
 
     func body(content: Content) -> some View {
         let rules = node.attributes["gesture"].flatMap(GestureRules.init) ?? GestureRules()
@@ -103,6 +115,15 @@ struct GestureHandlers: ViewModifier {
             .gesture(normal ?? Self.idle, including: Gestures.mask(normal != nil))
             .highPriorityGesture(high ?? Self.idle, including: Gestures.mask(high != nil))
             .simultaneousGesture(simultaneous ?? Self.idle, including: Gestures.mask(simultaneous != nil))
+            .onChange(of: isDragging) { _, isDragging in
+                guard !isDragging, let source = dragSource else { return }
+                let signals = runtime.store.signals
+                DispatchQueue.main.async { signals.cancel(source.id) }
+            }
+    }
+
+    private var dragSource: SignalSource? {
+        SignalSource.all(in: node.attributes["signals"]).first { $0.kind == .drag }
     }
 
     private static var idle: AnyGesture<Void> { AnyGesture(TapGesture()) }
@@ -141,12 +162,23 @@ struct GestureHandlers: ViewModifier {
     }
 
     private func drag(minimumDistance: Double = 10) -> AnyGesture<Void>? {
-        guard node.listens(to: "drag") else { return nil }
+        let source = dragSource
+        let listens = node.listens(to: "drag")
+        guard listens || source != nil else { return nil }
         let id = node.id
+        let signals = runtime.store.signals
+        let distance = node.attributes["dragdistance"]?.number ?? source?.distance ?? minimumDistance
         return AnyGesture(
-            DragGesture(minimumDistance: max(node.attributes["dragdistance"]?.number ?? minimumDistance, 0))
-                .onChanged { runtime.dispatch(id, "drag", Gestures.drag($0, phase: "changed")) }
-                .onEnded { runtime.dispatch(id, "drag", Gestures.drag($0, phase: "ended")) }
+            DragGesture(minimumDistance: max(distance, 0))
+                .updating($isDragging) { _, state, _ in state = true }
+                .onChanged { value in
+                    if let source { signals.update(source.id, Gestures.dragState(value, isActive: true)) }
+                    if listens { runtime.dispatch(id, "drag", Gestures.drag(value, phase: "changed")) }
+                }
+                .onEnded { value in
+                    if let source { signals.end(source.id, with: Gestures.dragState(value, isActive: false)) }
+                    if listens { runtime.dispatch(id, "drag", Gestures.drag(value, phase: "ended")) }
+                }
                 .map { _ in () })
     }
 

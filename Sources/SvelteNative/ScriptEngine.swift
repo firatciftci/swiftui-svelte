@@ -47,12 +47,6 @@ actor ScriptEngine {
         case watchFrames(Double)
     }
 
-    struct Stats: Sendable {
-        var nodes = 0
-        var maxFrameGap = 0.0
-        var applyTime = 0.0
-    }
-
     struct ScheduledTimer {
         let timer: Foundation.Timer
         let callback: JSValue
@@ -255,13 +249,7 @@ actor ScriptEngine {
         }
         let stats: @convention(block) () -> [String: Double] = { [weak self] in
             guard let self else { return [:] }
-            return self.stats.withLock { stats in
-                defer {
-                    stats.maxFrameGap = 0
-                    stats.applyTime = 0
-                }
-                return ["nodes": Double(stats.nodes), "maxFrameGapMs": stats.maxFrameGap, "applyMs": stats.applyTime]
-            }
+            return self.stats.withLock { $0.report() }
         }
         let globals: [String: Any] = [
             "__nativeCommit": commit,
@@ -469,6 +457,27 @@ struct BundleIdentity: Equatable, Sendable {
             let protocolVersion = value.objectForKeyedSubscript("protocol"), protocolVersion.isNumber
         else { return nil }
         self.init(version: version.toString(), protocolVersion: Int(protocolVersion.toInt32()))
+    }
+}
+
+extension ScriptEngine {
+    struct Stats: Sendable {
+        var nodes = 0
+        var maxFrameGap = 0.0
+        var applyTime = 0.0
+        var calls = 0
+        var commits = 0
+
+        mutating func report() -> [String: Double] {
+            defer {
+                maxFrameGap = 0
+                applyTime = 0
+            }
+            return [
+                "nodes": Double(nodes), "maxFrameGapMs": maxFrameGap, "applyMs": applyTime, "calls": Double(calls),
+                "commits": Double(commits),
+            ]
+        }
     }
 }
 

@@ -147,6 +147,7 @@ struct ModifierSet: OptionSet, Hashable {
         switch name {
         case "width", "height": value == .string("infinity") ? .bounded : []
         case "margin": Margin(value).isCentered ? .centered : []
+        case "signals": SignalSource.all(in: value).contains { $0.kind == .drag } ? .gestures : []
         default: byValue[name] ?? []
         }
     }

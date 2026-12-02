@@ -1,6 +1,8 @@
 import type { Component } from "svelte";
+import { env } from "./env.ts";
 import { mountApp } from "./index.ts";
 import { opcodes, protocol } from "./protocol.ts";
+import { evaluate, isBinding, resting } from "./signals-ir.ts";
 import { createStorage } from "./web/storage.ts";
 
 type Kind = "fragment" | "element" | "text";
@@ -32,6 +34,7 @@ type Op =
   | { op: "name"; name: string };
 
 const nodes = new Map<number, MirrorNode>();
+const signalValues = new Map<number, Record<string, unknown>>();
 const names: Array<string> = [];
 export const commits: Array<string> = [];
 export const animations: Array<string | undefined> = [];
@@ -338,6 +341,7 @@ export function reset(): void {
   completions.length = 0;
   invocations.length = 0;
   ops.length = 0;
+  signalValues.clear();
 }
 
 function isTransitioned(node: MirrorNode): boolean {
@@ -360,6 +364,33 @@ export function dispatch(
 ): void {
   if (node == null) throw new Error(`no node to dispatch ${type}`);
   globalThis.__svelteDispatch(node.id, type, payload);
+}
+
+export function attribute(node: MirrorNode | undefined, name: string): unknown {
+  const value = node?.attributes.get(name);
+  if (!isBinding(value)) return value;
+  return evaluate(value, {
+    source: (id) => signalValues.get(id),
+    environment: () => env,
+    time: () => performance.now() / 1000,
+  });
+}
+
+export function drive(
+  node: MirrorNode | undefined,
+  kind: "drag" | "scroll",
+  values: Record<string, unknown>,
+  phase: "change" | "end" | "settle" = "change",
+): void {
+  const declared = node?.attributes.get("signals");
+  const source = (Array.isArray(declared) ? declared : []).find(
+    (item: { kind?: unknown }) => item.kind === kind,
+  ) as { id: number; live: boolean; end: boolean } | undefined;
+  if (source == null) throw new Error(`no ${kind} signal to drive`);
+  const final = { ...resting[kind], ...signalValues.get(source.id), ...values };
+  signalValues.set(source.id, phase === "end" ? resting[kind] : final);
+  if (phase === "settle" || source.live || (phase === "end" && source.end))
+    globalThis.__svelteSignal(source.id, final, phase);
 }
 
 export function edit(

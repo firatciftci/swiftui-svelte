@@ -1,0 +1,1049 @@
+{
+  "protocol": 4,
+  "sources": {
+    "1": {
+      "active": true,
+      "translation": { "x": 120, "y": -45.5 },
+      "location": { "x": 200, "y": 300 },
+      "start": { "x": 80, "y": 345.5 },
+      "velocity": { "x": 900, "y": -12 },
+      "predictedEnd": { "x": 420, "y": 290 }
+    },
+    "2": {
+      "active": false,
+      "x": 0,
+      "y": 64,
+      "width": 390,
+      "height": 844,
+      "contentWidth": 390,
+      "contentHeight": 2400
+    }
+  },
+  "environment": {
+    "viewportWidth": 390,
+    "viewportHeight": 844,
+    "fontScale": 1.25,
+    "reduceMotion": false,
+    "colorScheme": "dark",
+    "layoutDirection": "ltr",
+    "safeAreaInsets": { "top": 47, "bottom": 34, "leading": 0, "trailing": 0 }
+  },
+  "time": 12.5,
+  "cases": [
+    {
+      "label": "adds",
+      "javascript": "a.translation.x + 1",
+      "binding": {
+        "$derive": ["+", ["s", 0, "translation.x"], 1],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 121
+    },
+    {
+      "label": "subtracts",
+      "javascript": "a.translation.y - 0.5",
+      "binding": {
+        "$derive": ["-", ["s", 0, "translation.y"], 0.5],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": -46
+    },
+    {
+      "label": "multiplies",
+      "javascript": "a.translation.x * -2",
+      "binding": {
+        "$derive": ["*", ["s", 0, "translation.x"], -2],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": -240
+    },
+    {
+      "label": "divides",
+      "javascript": "a.translation.x / 7",
+      "binding": {
+        "$derive": ["/", ["s", 0, "translation.x"], 7],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 17.142857142857142
+    },
+    {
+      "label": "divides by zero to a non-finite number, which settles to null",
+      "javascript": "a.translation.x / 0",
+      "binding": {
+        "$derive": ["/", ["s", 0, "translation.x"], 0],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": null
+    },
+    {
+      "label": "takes zero over zero to NaN, which settles to null",
+      "javascript": "0 / (a.translation.x - 120)",
+      "binding": {
+        "$derive": ["/", 0, ["-", ["s", 0, "translation.x"], 120]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": null
+    },
+    {
+      "label": "settles negative zero to zero",
+      "javascript": "-0 * a.translation.x",
+      "binding": {
+        "$derive": ["*", ["neg", 0], ["s", 0, "translation.x"]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 0
+    },
+    {
+      "label": "takes a remainder with the dividend's sign",
+      "javascript": "a.translation.y % 10",
+      "binding": {
+        "$derive": ["%", ["s", 0, "translation.y"], 10],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": -5.5
+    },
+    {
+      "label": "takes a remainder of a fraction",
+      "javascript": "5.5 % -2",
+      "binding": {
+        "$derive": ["%", 5.5, ["neg", 2]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 1.5
+    },
+    {
+      "label": "raises to a power",
+      "javascript": "a.translation.x ** 0.5",
+      "binding": {
+        "$derive": ["**", ["s", 0, "translation.x"], 0.5],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 10.954451150103322,
+      "tolerance": 1e-12
+    },
+    {
+      "label": "raises one to an infinite power to NaN",
+      "javascript": "1 ** (a.translation.x / 0)",
+      "binding": {
+        "$derive": ["**", 1, ["/", ["s", 0, "translation.x"], 0]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": null
+    },
+    {
+      "label": "raises NaN to the zero power to one",
+      "javascript": "(0 / 0) ** 0",
+      "binding": {
+        "$derive": ["**", ["/", 0, 0], 0],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 1
+    },
+    {
+      "label": "raises a negative base to a fractional power to NaN",
+      "javascript": "(-8) ** (1 / 3)",
+      "binding": {
+        "$derive": ["**", ["neg", 8], ["/", 1, 3]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": null
+    },
+    {
+      "label": "counts true as one",
+      "javascript": "a.active + 1",
+      "binding": {
+        "$derive": ["+", ["s", 0, "active"], 1],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 2
+    },
+    {
+      "label": "counts null as zero",
+      "javascript": "null * 3 + 2",
+      "binding": {
+        "$derive": ["+", ["*", null, 3], 2],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 2
+    },
+    {
+      "label": "reads a missing field as null",
+      "javascript": "(a.missing ?? null) === null",
+      "binding": {
+        "$derive": ["===", ["s", 0, "missing"], null],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": true
+    },
+    {
+      "label": "joins two strings",
+      "javascript": "\"a\" + env.colorScheme",
+      "binding": {
+        "$derive": ["+", "a", ["e", "colorScheme"]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": "adark"
+    },
+    {
+      "label": "negates",
+      "javascript": "-a.translation.x",
+      "binding": {
+        "$derive": ["neg", ["s", 0, "translation.x"]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": -120
+    },
+    {
+      "label": "converts with unary plus",
+      "javascript": "+a.active",
+      "binding": {
+        "$derive": ["pos", ["s", 0, "active"]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 1
+    },
+    {
+      "label": "inverts truthiness",
+      "javascript": "!a.translation.x",
+      "binding": {
+        "$derive": ["!", ["s", 0, "translation.x"]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": false
+    },
+    {
+      "label": "treats NaN as falsy",
+      "javascript": "!(0 / 0)",
+      "binding": {
+        "$derive": ["!", ["/", 0, 0]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": true
+    },
+    {
+      "label": "treats the empty string as falsy",
+      "javascript": "!\"\"",
+      "binding": { "$derive": ["!", ""], "sources": [1, 2], "params": [] },
+      "result": true
+    },
+    {
+      "label": "treats objects as truthy",
+      "javascript": "!a.translation",
+      "binding": {
+        "$derive": ["!", ["s", 0, "translation"]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": false
+    },
+    {
+      "label": "compares numbers",
+      "javascript": "a.translation.x > 100",
+      "binding": {
+        "$derive": [">", ["s", 0, "translation.x"], 100],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": true
+    },
+    {
+      "label": "compares at the boundary",
+      "javascript": "a.translation.x <= 120",
+      "binding": {
+        "$derive": ["<=", ["s", 0, "translation.x"], 120],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": true
+    },
+    {
+      "label": "compares with NaN to false",
+      "javascript": "(0 / 0) >= 0",
+      "binding": {
+        "$derive": [">=", ["/", 0, 0], 0],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": false
+    },
+    {
+      "label": "compares strings by code unit",
+      "javascript": "\"Zebra\" < \"apple\"",
+      "binding": {
+        "$derive": ["<", "Zebra", "apple"],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": true
+    },
+    {
+      "label": "compares strings with astral characters by code unit",
+      "javascript": "\"ﬁ\" < \"😀\"",
+      "binding": {
+        "$derive": ["<", "ﬁ", "😀"],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": false
+    },
+    {
+      "label": "compares a boolean and a number numerically",
+      "javascript": "a.active >= 1",
+      "binding": {
+        "$derive": [">=", ["s", 0, "active"], 1],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": true
+    },
+    {
+      "label": "tests strict equality of numbers",
+      "javascript": "a.translation.x === 120",
+      "binding": {
+        "$derive": ["===", ["s", 0, "translation.x"], 120],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": true
+    },
+    {
+      "label": "tests strict equality across types",
+      "javascript": "a.active === 1",
+      "binding": {
+        "$derive": ["===", ["s", 0, "active"], 1],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": false
+    },
+    {
+      "label": "tests strict inequality of strings",
+      "javascript": "env.colorScheme !== \"light\"",
+      "binding": {
+        "$derive": ["!==", ["e", "colorScheme"], "light"],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": true
+    },
+    {
+      "label": "finds NaN unequal to itself",
+      "javascript": "(0 / 0) === 0 / 0",
+      "binding": {
+        "$derive": ["===", ["/", 0, 0], ["/", 0, 0]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": false
+    },
+    {
+      "label": "short-circuits and",
+      "javascript": "a.active && a.translation.x",
+      "binding": {
+        "$derive": ["&&", ["s", 0, "active"], ["s", 0, "translation.x"]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 120
+    },
+    {
+      "label": "returns the falsy operand of and",
+      "javascript": "0 && a.translation.x",
+      "binding": {
+        "$derive": ["&&", 0, ["s", 0, "translation.x"]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 0
+    },
+    {
+      "label": "skips the right side of a false and",
+      "javascript": "b.active && (\"a\" - 1)",
+      "binding": {
+        "$derive": ["&&", ["s", 1, "active"], ["-", "a", 1]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": false
+    },
+    {
+      "label": "returns the truthy operand of or",
+      "javascript": "a.translation.y || 5",
+      "binding": {
+        "$derive": ["||", ["s", 0, "translation.y"], 5],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": -45.5
+    },
+    {
+      "label": "falls through or",
+      "javascript": "b.x || 5",
+      "binding": {
+        "$derive": ["||", ["s", 1, "x"], 5],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 5
+    },
+    {
+      "label": "coalesces null",
+      "javascript": "null ?? b.y",
+      "binding": {
+        "$derive": ["??", null, ["s", 1, "y"]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 64
+    },
+    {
+      "label": "keeps zero when coalescing",
+      "javascript": "b.x ?? 9",
+      "binding": {
+        "$derive": ["??", ["s", 1, "x"], 9],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 0
+    },
+    {
+      "label": "picks a branch",
+      "javascript": "a.active ? 1 : 0.5",
+      "binding": {
+        "$derive": ["?", ["s", 0, "active"], 1, 0.5],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 1
+    },
+    {
+      "label": "picks the other branch",
+      "javascript": "b.active ? 1 : 0.5",
+      "binding": {
+        "$derive": ["?", ["s", 1, "active"], 1, 0.5],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 0.5
+    },
+    {
+      "label": "takes an absolute value",
+      "javascript": "Math.abs(a.translation.y)",
+      "binding": {
+        "$derive": ["abs", ["s", 0, "translation.y"]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 45.5
+    },
+    {
+      "label": "takes a floor",
+      "javascript": "Math.floor(a.translation.y)",
+      "binding": {
+        "$derive": ["floor", ["s", 0, "translation.y"]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": -46
+    },
+    {
+      "label": "takes a ceiling",
+      "javascript": "Math.ceil(a.translation.y)",
+      "binding": {
+        "$derive": ["ceil", ["s", 0, "translation.y"]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": -45
+    },
+    {
+      "label": "truncates",
+      "javascript": "Math.trunc(a.translation.y)",
+      "binding": {
+        "$derive": ["trunc", ["s", 0, "translation.y"]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": -45
+    },
+    {
+      "label": "rounds half up",
+      "javascript": "Math.round(2.5)",
+      "binding": { "$derive": ["round", 2.5], "sources": [1, 2], "params": [] },
+      "result": 3
+    },
+    {
+      "label": "rounds a negative half toward positive infinity",
+      "javascript": "Math.round(a.translation.y)",
+      "binding": {
+        "$derive": ["round", ["s", 0, "translation.y"]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": -45
+    },
+    {
+      "label": "rounds negative values just above minus one half to zero",
+      "javascript": "Math.round(-0.4)",
+      "binding": {
+        "$derive": ["round", ["neg", 0.4]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 0
+    },
+    {
+      "label": "rounds the largest double below one half to zero",
+      "javascript": "Math.round(0.49999999999999994)",
+      "binding": {
+        "$derive": ["round", 0.49999999999999994],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 0
+    },
+    {
+      "label": "takes a sign",
+      "javascript": "Math.sign(a.translation.y)",
+      "binding": {
+        "$derive": ["sign", ["s", 0, "translation.y"]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": -1
+    },
+    {
+      "label": "takes a square root",
+      "javascript": "Math.sqrt(a.translation.x)",
+      "binding": {
+        "$derive": ["sqrt", ["s", 0, "translation.x"]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 10.954451150103322,
+      "tolerance": 1e-12
+    },
+    {
+      "label": "takes a cube root",
+      "javascript": "Math.cbrt(-27)",
+      "binding": {
+        "$derive": ["cbrt", ["neg", 27]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": -3,
+      "tolerance": 1e-12
+    },
+    {
+      "label": "takes a sine",
+      "javascript": "Math.sin(a.translation.x / 100)",
+      "binding": {
+        "$derive": ["sin", ["/", ["s", 0, "translation.x"], 100]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 0.9320390859672263,
+      "tolerance": 1e-12
+    },
+    {
+      "label": "takes a cosine",
+      "javascript": "Math.cos(1)",
+      "binding": { "$derive": ["cos", 1], "sources": [1, 2], "params": [] },
+      "result": 0.5403023058681398,
+      "tolerance": 1e-12
+    },
+    {
+      "label": "takes an arctangent of two values",
+      "javascript": "Math.atan2(a.translation.y, a.translation.x)",
+      "binding": {
+        "$derive": [
+          "atan2",
+          ["s", 0, "translation.y"],
+          ["s", 0, "translation.x"]
+        ],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": -0.362418624904912,
+      "tolerance": 1e-12
+    },
+    {
+      "label": "takes an exponential",
+      "javascript": "Math.exp(1.5)",
+      "binding": { "$derive": ["exp", 1.5], "sources": [1, 2], "params": [] },
+      "result": 4.4816890703380645,
+      "tolerance": 1e-12
+    },
+    {
+      "label": "takes a logarithm",
+      "javascript": "Math.log(a.translation.x)",
+      "binding": {
+        "$derive": ["log", ["s", 0, "translation.x"]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 4.787491742782046,
+      "tolerance": 1e-12
+    },
+    {
+      "label": "takes the logarithm of a negative number to NaN",
+      "javascript": "Math.log(-1)",
+      "binding": {
+        "$derive": ["log", ["neg", 1]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": null
+    },
+    {
+      "label": "takes a hypotenuse",
+      "javascript": "Math.hypot(a.velocity.x, a.velocity.y)",
+      "binding": {
+        "$derive": ["hypot", ["s", 0, "velocity.x"], ["s", 0, "velocity.y"]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 900.0799964447605,
+      "tolerance": 1e-12
+    },
+    {
+      "label": "takes a hypotenuse with an infinite value over NaN",
+      "javascript": "Math.hypot(0 / 0, 1 / 0)",
+      "binding": {
+        "$derive": ["hypot", ["/", 0, 0], ["/", 1, 0]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": null
+    },
+    {
+      "label": "takes an empty hypotenuse",
+      "javascript": "Math.hypot()",
+      "binding": { "$derive": ["hypot"], "sources": [1, 2], "params": [] },
+      "result": 0
+    },
+    {
+      "label": "takes a maximum",
+      "javascript": "Math.max(a.translation.x, a.translation.y, 3)",
+      "binding": {
+        "$derive": [
+          "max",
+          ["s", 0, "translation.x"],
+          ["s", 0, "translation.y"],
+          3
+        ],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 120
+    },
+    {
+      "label": "takes a minimum",
+      "javascript": "Math.min(a.translation.x, a.translation.y)",
+      "binding": {
+        "$derive": [
+          "min",
+          ["s", 0, "translation.x"],
+          ["s", 0, "translation.y"]
+        ],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": -45.5
+    },
+    {
+      "label": "takes a maximum with NaN to NaN",
+      "javascript": "Math.max(1, 0 / 0)",
+      "binding": {
+        "$derive": ["max", 1, ["/", 0, 0]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": null
+    },
+    {
+      "label": "takes an empty maximum to negative infinity",
+      "javascript": "Math.max()",
+      "binding": { "$derive": ["max"], "sources": [1, 2], "params": [] },
+      "result": null
+    },
+    {
+      "label": "takes a power",
+      "javascript": "Math.pow(2, 10)",
+      "binding": { "$derive": ["pow", 2, 10], "sources": [1, 2], "params": [] },
+      "result": 1024
+    },
+    {
+      "label": "takes the maximum of zero and negative zero",
+      "javascript": "1 / Math.max(-0, 0)",
+      "binding": {
+        "$derive": ["/", 1, ["max", ["neg", 0], 0]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": null
+    },
+    {
+      "label": "takes the minimum of zero and negative zero",
+      "javascript": "1 / Math.min(0, -0)",
+      "binding": {
+        "$derive": ["/", 1, ["min", 0, ["neg", 0]]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": null
+    },
+    {
+      "label": "clamps below",
+      "javascript": "clamp(a.translation.y, 0, 1)",
+      "binding": {
+        "$derive": ["clamp", ["s", 0, "translation.y"], 0, 1],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 0
+    },
+    {
+      "label": "clamps above",
+      "javascript": "clamp(a.translation.x, 0, 100)",
+      "binding": {
+        "$derive": ["clamp", ["s", 0, "translation.x"], 0, 100],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 100
+    },
+    {
+      "label": "clamps inside",
+      "javascript": "clamp(0.5, 0, 1)",
+      "binding": {
+        "$derive": ["clamp", 0.5, 0, 1],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 0.5
+    },
+    {
+      "label": "interpolates",
+      "javascript": "interpolate(b.y, [0, 120], [64, 180])",
+      "binding": {
+        "$derive": [
+          "interpolate",
+          ["s", 1, "y"],
+          ["arr", 0, 120],
+          ["arr", 64, 180],
+          "clamp"
+        ],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 125.86666666666667,
+      "tolerance": 1e-12
+    },
+    {
+      "label": "clamps an interpolation",
+      "javascript": "interpolate(a.translation.x, [0, 100], [64, 180])",
+      "binding": {
+        "$derive": [
+          "interpolate",
+          ["s", 0, "translation.x"],
+          ["arr", 0, 100],
+          ["arr", 64, 180],
+          "clamp"
+        ],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 180
+    },
+    {
+      "label": "extends an interpolation",
+      "javascript": "interpolate(a.translation.x, [0, 100], [64, 180], \"extend\")",
+      "binding": {
+        "$derive": [
+          "interpolate",
+          ["s", 0, "translation.x"],
+          ["arr", 0, 100],
+          ["arr", 64, 180],
+          "extend"
+        ],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 203.2,
+      "tolerance": 1e-12
+    },
+    {
+      "label": "interpolates across several segments",
+      "javascript": "interpolate(a.translation.x, [0, 100, 200], [0, 1, 0])",
+      "binding": {
+        "$derive": [
+          "interpolate",
+          ["s", 0, "translation.x"],
+          ["arr", 0, 100, 200],
+          ["arr", 0, 1, 0],
+          "clamp"
+        ],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 0.8,
+      "tolerance": 1e-12
+    },
+    {
+      "label": "extends an interpolation below its first segment",
+      "javascript": "interpolate(a.translation.y, [0, 100, 200], [0, 1, 0], \"extend\")",
+      "binding": {
+        "$derive": [
+          "interpolate",
+          ["s", 0, "translation.y"],
+          ["arr", 0, 100, 200],
+          ["arr", 0, 1, 0],
+          "extend"
+        ],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": -0.455,
+      "tolerance": 1e-12
+    },
+    {
+      "label": "interpolates a single stop",
+      "javascript": "interpolate(a.translation.x, [0], [7])",
+      "binding": {
+        "$derive": [
+          "interpolate",
+          ["s", 0, "translation.x"],
+          ["arr", 0],
+          ["arr", 7],
+          "clamp"
+        ],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 7
+    },
+    {
+      "label": "interpolates a zero-width segment to its end",
+      "javascript": "interpolate(0, [0, 0, 10], [1, 2, 3], \"extend\")",
+      "binding": {
+        "$derive": [
+          "interpolate",
+          0,
+          ["arr", 0, 0, 10],
+          ["arr", 1, 2, 3],
+          "extend"
+        ],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 2
+    },
+    {
+      "label": "interpolates no stops to NaN",
+      "javascript": "interpolate(5, [], [])",
+      "binding": {
+        "$derive": ["interpolate", 5, ["arr"], ["arr"], "clamp"],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": null
+    },
+    {
+      "label": "reads the environment",
+      "javascript": "env.viewportHeight - env.safeAreaInsets.top",
+      "binding": {
+        "$derive": ["-", ["e", "viewportHeight"], ["e", "safeAreaInsets.top"]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 797
+    },
+    {
+      "label": "reads a boolean from the environment",
+      "javascript": "env.reduceMotion ? 0 : 1",
+      "binding": {
+        "$derive": ["?", ["e", "reduceMotion"], 0, 1],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 1
+    },
+    {
+      "label": "reads time",
+      "javascript": "Math.sin(t * Math.PI)",
+      "binding": {
+        "$derive": ["sin", ["*", ["t"], 3.141592653589793]],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": 1,
+      "tolerance": 1e-12
+    },
+    {
+      "label": "reads parameters",
+      "javascript": "a.translation.x + p[0] * p[1]",
+      "binding": {
+        "$derive": ["+", ["s", 0, "translation.x"], ["*", ["p", 0], ["p", 1]]],
+        "sources": [1, 2],
+        "params": [600, -1]
+      },
+      "result": -480
+    },
+    {
+      "label": "reads a parameter that holds an array",
+      "javascript": "interpolate(b.y, p[0], [64, 180])",
+      "binding": {
+        "$derive": [
+          "interpolate",
+          ["s", 1, "y"],
+          ["p", 0],
+          ["arr", 64, 180],
+          "clamp"
+        ],
+        "sources": [1, 2],
+        "params": [[0, 120]]
+      },
+      "result": 125.86666666666667,
+      "tolerance": 1e-12
+    },
+    {
+      "label": "evaluates a nested binding parameter",
+      "javascript": "(a.translation.x + 600) / 20",
+      "binding": {
+        "$derive": ["/", ["p", 0], 20],
+        "sources": [1, 2],
+        "params": [
+          {
+            "$derive": ["+", ["s", 0, "translation.x"], ["p", 0]],
+            "sources": [1],
+            "params": [600]
+          }
+        ]
+      },
+      "result": 36
+    },
+    {
+      "label": "builds an object",
+      "javascript": "({ x: a.translation.x, y: a.translation.y * 2 })",
+      "binding": {
+        "$derive": [
+          "obj",
+          "x",
+          ["s", 0, "translation.x"],
+          "y",
+          ["*", ["s", 0, "translation.y"], 2]
+        ],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": { "x": 120, "y": -91 }
+    },
+    {
+      "label": "builds an array",
+      "javascript": "[a.translation.x, b.y, 0 / 0]",
+      "binding": {
+        "$derive": [
+          "arr",
+          ["s", 0, "translation.x"],
+          ["s", 1, "y"],
+          ["/", 0, 0]
+        ],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": [120, 64, null]
+    },
+    {
+      "label": "returns a whole field object",
+      "javascript": "a.translation",
+      "binding": {
+        "$derive": ["s", 0, "translation"],
+        "sources": [1, 2],
+        "params": []
+      },
+      "result": { "x": 120, "y": -45.5 }
+    },
+    {
+      "label": "returns a literal",
+      "javascript": "\"fixed\"",
+      "binding": { "$derive": "fixed", "sources": [1, 2], "params": [] },
+      "result": "fixed"
+    }
+  ],
+  "errors": [
+    {
+      "label": "refuses arithmetic on a string",
+      "binding": { "$derive": ["-", "a", 1], "sources": [1, 2], "params": [] }
+    },
+    {
+      "label": "refuses to add a string and a number",
+      "binding": {
+        "$derive": ["+", ["e", "colorScheme"], 1],
+        "sources": [1, 2],
+        "params": []
+      }
+    },
+    {
+      "label": "refuses to compare a string and a number",
+      "binding": {
+        "$derive": ["<", ["e", "colorScheme"], 1],
+        "sources": [1, 2],
+        "params": []
+      }
+    },
+    {
+      "label": "refuses strict equality on objects",
+      "binding": {
+        "$derive": ["===", ["s", 0, "translation"], ["s", 0, "translation"]],
+        "sources": [1, 2],
+        "params": []
+      }
+    },
+    {
+      "label": "refuses an unknown operation",
+      "binding": {
+        "$derive": ["frobnicate", 1],
+        "sources": [1, 2],
+        "params": []
+      }
+    },
+    {
+      "label": "refuses a missing source",
+      "binding": { "$derive": ["s", 5, "x"], "sources": [1, 2], "params": [] }
+    },
+    {
+      "label": "refuses a missing parameter",
+      "binding": { "$derive": ["p", 3], "sources": [1, 2], "params": [] }
+    },
+    {
+      "label": "refuses an interpolation range that isn't an array",
+      "binding": {
+        "$derive": ["interpolate", 1, 2, ["arr", 0, 1], "clamp"],
+        "sources": [1, 2],
+        "params": []
+      }
+    }
+  ]
+}

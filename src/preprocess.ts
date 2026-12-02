@@ -3,6 +3,7 @@ import MagicString from "magic-string";
 import { parse } from "svelte/compiler";
 import { isMarkup, isNative, warnOnce } from "./dev.ts";
 import { bindings, elements, modifiers, sharedBindings } from "./known.ts";
+import { placeExecution, signalsModule } from "./placement.ts";
 
 type Span = { start: number; end: number };
 type Expression = Span & { type: string; expressions?: Array<Span> };
@@ -43,6 +44,7 @@ const triggers = [
   "svelte:document",
   "svelte:head",
   "svelte:body",
+  signalsModule,
 ];
 
 const unsupported: Readonly<Record<string, string>> = {
@@ -386,6 +388,11 @@ export function rewriteMarkup(
     animated: new Set(),
   };
   const helpers = new Set<string>();
+  for (const warning of placeExecution(content, root, code))
+    warnOnce(
+      `${filename ?? ""}:${warning.message}`,
+      `${filename ?? "<unknown>"}:${warning.message}`,
+    );
   visit(root.fragment, [], (node, ancestors) => {
     if (ancestors.some((ancestor) => ancestor.type === "SvelteHead")) return;
     if (node.type === "SvelteHead") {

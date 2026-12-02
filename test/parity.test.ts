@@ -33,7 +33,7 @@ const readByStateFeedback = new Set(["pressed", "hovered"]);
 const dispatchedPerAction = new Set(["ona11yaction"]);
 const dispatchedByTheStore = new Set(["onintroend", "onoutroend"]);
 const htmlAndSvgReaders = new Set(["Markup.swift", "Vector.swift"]);
-const internal = new Set(["listens"]);
+const internal = new Set(["listens", "signals"]);
 const stampedInDevelopment = new Set(["data-loc"]);
 
 const modifierSet =
