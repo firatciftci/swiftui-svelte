@@ -26,7 +26,7 @@ enum DiagnosticsModule {
                 Double(Counters.instructions)
             }
             Function("mark") { (name: String) in
-                signposter.emitEvent("bench", "\(name)")
+                signposter.emitEvent("bench", "\(name, privacy: .public)")
             }
         }
     }
