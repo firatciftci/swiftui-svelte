@@ -280,6 +280,19 @@ export const fixtures: Array<LayoutFixture> = [
     ]),
   },
   {
+    name: "percentages inside content-sized containers",
+    category: "sizes",
+    width: 300,
+    root: box("flex items-start gap-2", [
+      box("flex w-fit flex-col", [box("h-5 w-1/2"), box("h-5 w-20")]),
+      box("grid w-fit grid-cols-[auto] gap-1", [
+        box("h-1/2 w-10"),
+        text("abc"),
+        box("h-5 w-[150%]"),
+      ]),
+    ]),
+  },
+  {
     name: "lowered column stretches its children",
     category: "lowered",
     width: 300,

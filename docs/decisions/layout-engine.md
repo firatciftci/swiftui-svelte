@@ -21,15 +21,15 @@ Each fixture in `test/layout/fixtures.ts` is a tree of `div` and `txt` elements 
 
 | Engine | Fixtures that match Chromium                                   |
 | ------ | -------------------------------------------------------------- |
-| Taffy  | 26 of 26                                                       |
-| Yoga   | 16 of 26                                                       |
-| #38    | 103 of 103 of its own fixtures; it can't express 9 of these 26 |
+| Taffy  | 27 of 27                                                       |
+| Yoga   | 17 of 27                                                       |
+| #38    | 103 of 103 of its own fixtures; it can't express 9 of these 27 |
 
-`LayoutEngineTests` renders the same fixtures with real SwiftUI in an offscreen window and checks every frame, so the 26 Taffy results hold in the app as well as in the engine, and five more fixtures there check the stacks that lowering produces, described below.
+`LayoutEngineTests` renders the same fixtures with real SwiftUI in an offscreen window and checks every frame, so the 27 Taffy results hold in the app as well as in the engine, and five more fixtures there check the stacks that lowering produces, described below.
 
 Yoga fails the eight fixtures that use grid, because it has no grid layout, and it also fails text sized to its content with `w-fit` and the fixture that uses `order`. Yoga's main branch has `fit-content` sizing, but no release includes it yet, and Yoga has no block layout either, so the benchmark gives it a flex column in place of block layout.
 
-The #38 engine lays out one level of flex or grid children whose sizes are fixed, and it has no block layout, absolute positioning, or baseline alignment, which 9 of the 26 fixtures use.
+The #38 engine lays out one level of flex or grid children whose sizes are fixed, and it has no block layout, absolute positioning, or baseline alignment, which 9 of the 27 fixtures use.
 
 ## Performance
 
