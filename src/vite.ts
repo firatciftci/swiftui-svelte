@@ -222,14 +222,20 @@ export function svelteNative({
       rmSync(file, { force: true });
       if (snapshot === false || isDevelopment || chunk?.type !== "chunk")
         return;
-      const result = await prerender(
-        chunk.code,
-        snapshot === true ? {} : snapshot,
-      );
-      for (const warning of result.warnings)
-        logger?.warn(`svelteNative(): ${warning}`);
-      if (result.snapshot != null)
-        writeFileSync(file, formatSnapshot(result.snapshot));
+      try {
+        const result = await prerender(
+          chunk.code,
+          snapshot === true ? {} : snapshot,
+        );
+        for (const warning of result.warnings)
+          logger?.warn(`svelteNative(): ${warning}`);
+        if (result.snapshot != null)
+          writeFileSync(file, formatSnapshot(result.snapshot));
+      } catch (error) {
+        logger?.warn(
+          `svelteNative(): the first screen can't be prerendered, so the build writes no snapshot. ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
     },
     resolveId: (id) =>
       id === routesModuleId ? `\0${routesModuleId}` : undefined,

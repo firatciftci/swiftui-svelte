@@ -162,4 +162,20 @@ describe("the snapshot option", () => {
     await run(false);
     expect(existsSync(file)).toBe(false);
   }, 60_000);
+
+  it("keeps building when the first screen can't be prerendered", async () => {
+    const outDir = mkdtempSync(path.join(tmpdir(), "sveltenative-snapshot-"));
+    const outFile = path.join(outDir, "app.js");
+    await build({
+      configFile: false,
+      logLevel: "silent",
+      plugins: [
+        svelte(),
+        svelteNative({ entry, outFile, snapshot: { component: "Missing" } }),
+      ],
+      resolve: { alias },
+    });
+    expect(existsSync(outFile)).toBe(true);
+    expect(existsSync(path.join(outDir, "app.snapshot"))).toBe(false);
+  }, 60_000);
 });
