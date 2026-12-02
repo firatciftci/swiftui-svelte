@@ -85,6 +85,64 @@ jobs:
 
   checks:
     name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm run format:js
+
+      - name: Check types
+        run: pnpm run check
+
+      - name: Lint
+        run: pnpm run lint:js
+
+      - name: Test the JS package
+        run: pnpm run test:coverage
+
+      - name: Check that the test fixtures are up to date
+        run: pnpm run fixtures && git diff --exit-code -- Tests/SvelteNativeTests/Fixtures conformance
+
+      - name: Check that the example's design tokens are up to date
+        run: pnpm run build && git diff --exit-code -- example/src/theme.ts example/ios/SvelteHost/Theme.swift
+
+      - name: Check that the known element names are up to date
+        run: pnpm run elements && git diff --exit-code -- src/known.ts src/html-data.json
+
+      - name: Check that the element reference is up to date
+        run: pnpm run docs && git diff --exit-code -- docs/reference.md
+
+      - name: Check that the JS and Swift protocol versions match
+        run: |
+          js=$(sed -nE 's/^export const protocol = ([0-9]+);$/\1/p' src/protocol.ts)
+          swift=$(sed -nE 's/^ *(nonisolated )?static let protocolVersion = ([0-9]+)$/\2/p' Sources/SvelteNative/NodeStore.swift)
+          echo "JS $js, Swift $swift"
+          [ -n "$js" ] && [ "$js" = "$swift" ]
+
+      - name: Build the package
+        run: pnpm run package
+
+  swift:
+    name: Swift checks
+    needs: changes
+    if: needs.changes.outputs.apple == 'true'
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
@@ -118,14 +176,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Check formatting
-        run: pnpm run format
+      - name: Check the Swift formatting
+        run: pnpm run format:swift
 
-      - name: Check types
-        run: pnpm run check
-
-      - name: Lint
-        run: pnpm run lint
+      - name: Lint the Swift code
+        run: pnpm run lint:swift
 
       - name: Find the JavaScriptCore shell for the benchmark
         run: |
@@ -135,33 +190,14 @@ jobs:
             exit 1
           fi
 
-      - name: Test the JS package
-        run: pnpm run test:coverage
-
-      - name: Build the Swift test bundle
-        run: pnpm run fixtures
-
-      - name: Check that the test fixtures are up to date
-        run: git diff --exit-code -- Tests/SvelteNativeTests/Fixtures conformance
-
-      - name: Check that the example's design tokens are up to date
-        run: pnpm run build && git diff --exit-code -- example/src/theme.ts example/ios/SvelteHost/Theme.swift
-
-      - name: Check that the known element names are up to date
-        run: pnpm run elements && git diff --exit-code -- src/known.ts src/html-data.json
-
-      - name: Check that the element reference is up to date
-        run: pnpm run docs && git diff --exit-code -- docs/reference.md
-
-      - name: Check that the JS and Swift protocol versions match
-        run: |
-          js=$(sed -nE 's/^export const protocol = ([0-9]+);$/\1/p' src/protocol.ts)
-          swift=$(sed -nE 's/^ *(nonisolated )?static let protocolVersion = ([0-9]+)$/\2/p' Sources/SvelteNative/NodeStore.swift)
-          echo "JS $js, Swift $swift"
-          [ -n "$js" ] && [ "$js" = "$swift" ]
+      - name: Run the JS tests that need macOS
+        run: pnpm exec vitest run test/bench.test.ts test/bundle-javascript.test.ts
 
       - name: Check that the template's Xcode project is up to date
         run: pnpm run template && git diff --exit-code -- template
+
+      - name: Bundle the example app
+        run: pnpm run build
 
       - name: Test the Swift package
         run: JSC_useJIT=0 xcrun swift test --enable-code-coverage --no-parallel -Xswiftc -warnings-as-errors
@@ -169,11 +205,41 @@ jobs:
       - name: Check Swift coverage
         run: pnpm run coverage:swift
 
-      - name: Build the package
-        run: pnpm run package
+  analyze:
+    name: Analyze the Swift code
+    needs: changes
+    if: needs.changes.outputs.apple == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install tools
+        run: scripts/install-tools.sh "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+
+      - name: Install the Metal toolchain
+        uses: ./.github/actions/metal-toolchain
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Bundle the example app
         run: pnpm run build
+
+      - name: Generate the Xcode project
+        run: pnpm run ios:project
 
       - name: Restore the Xcode compilation cache
         uses: ./.github/actions/xcode-cache
@@ -184,7 +250,6 @@ jobs:
       - name: Build the Swift package and the example app
         run: |
           mkdir -p build
-          pnpm run ios:project
           if ! xcodebuild build \
             -project example/ios/SvelteHost.xcodeproj \
             -scheme SvelteHost \
@@ -203,6 +268,9 @@ jobs:
           name: checks-example
           derived-data: build/derived
           save: "true"
+
+      - name: Unindent the imports in conditional compilation blocks
+        run: git ls-files -z '*.swift' | xargs -0 sed -i '' -E 's/^[[:space:]]+(((open|public|package|internal|fileprivate|private)[[:space:]]+)?(@[A-Za-z_]+[[:space:]]+)?import[[:space:]])/\1/'
 
       - name: Analyze the Swift code
         run: swiftlint analyze --strict --quiet --compiler-log-path build/xcodebuild.log
@@ -448,15 +516,11 @@ jobs:
           test -f 2048-game/ios/Game2048.xcodeproj/project.pbxproj
 
   platforms:
-    name: Build for ${{ matrix.platform }}
+    name: Build for iOS, macOS, and visionOS
     needs: changes
     if: needs.changes.outputs.full == 'true'
     runs-on: xcode-27
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        platform: [iOS, macOS, visionOS]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -466,16 +530,37 @@ jobs:
       - name: Restore the Xcode compilation cache
         uses: ./.github/actions/xcode-cache
         with:
-          name: platform-${{ matrix.platform }}
+          name: platforms
           derived-data: build/platform
 
-      - name: Build the Swift package for ${{ matrix.platform }}
-        env:
-          PLATFORM: ${{ matrix.platform }}
+      - name: Build the Swift package for iOS
+        if: ${{ !cancelled() }}
         run: |
           xcodebuild build \
             -scheme SvelteNative-Package \
-            -destination "generic/platform=$PLATFORM" \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/platform \
+            COMPILATION_CACHE_ENABLE_CACHING=YES \
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build the Swift package for macOS
+        if: ${{ !cancelled() }}
+        run: |
+          xcodebuild build \
+            -scheme SvelteNative-Package \
+            -destination "generic/platform=macOS" \
+            -derivedDataPath build/platform \
+            COMPILATION_CACHE_ENABLE_CACHING=YES \
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build the Swift package for visionOS
+        if: ${{ !cancelled() }}
+        run: |
+          xcodebuild build \
+            -scheme SvelteNative-Package \
+            -destination "generic/platform=visionOS" \
             -derivedDataPath build/platform \
             COMPILATION_CACHE_ENABLE_CACHING=YES \
             SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
@@ -484,7 +569,7 @@ jobs:
       - name: Save the Xcode compilation cache
         uses: ./.github/actions/xcode-cache
         with:
-          name: platform-${{ matrix.platform }}
+          name: platforms
           derived-data: build/platform
           save: "true"
 
@@ -692,6 +777,8 @@ jobs:
     needs:
       - changes
       - checks
+      - swift
+      - analyze
       - peers
       - sv
       - template
