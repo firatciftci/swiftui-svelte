@@ -43,5 +43,6 @@
     }}
     alt="Missing"
   />
-  <p>{status}, errors: {errors}</p>
+  <p>{status}</p>
+  <p>errors: {errors}</p>
 </form>
