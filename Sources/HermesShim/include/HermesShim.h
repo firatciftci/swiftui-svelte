@@ -23,15 +23,17 @@ typedef enum SNHKind {
 
 typedef void (*SNHHostCallback)(void *user, size_t argc, SNHValue *const *argv, SNHValue **result, SNHValue **exception);
 typedef void (*SNHFinalizer)(void *user);
+typedef void (*SNHErrorHandler)(void *user, SNHValue *error);
 
 SNHRuntime *snh_runtime_create(void);
+void snh_runtime_on_error(SNHRuntime *runtime, SNHErrorHandler report, void *user);
 void snh_runtime_destroy(SNHRuntime *runtime);
 void snh_runtime_collect_garbage(SNHRuntime *runtime);
-void snh_runtime_drain_microtasks(SNHRuntime *runtime);
 
 void snh_value_release(SNHValue *value);
 SNHValue *snh_value_copy(SNHRuntime *runtime, SNHValue *value);
 SNHKind snh_value_kind(SNHValue *value);
+bool snh_value_truthy(SNHRuntime *runtime, SNHValue *value);
 bool snh_value_is_array(SNHRuntime *runtime, SNHValue *value);
 bool snh_value_is_function(SNHRuntime *runtime, SNHValue *value);
 bool snh_value_is_typed_array(SNHRuntime *runtime, SNHValue *value);
@@ -51,6 +53,7 @@ SNHValue *snh_function(SNHRuntime *runtime, SNHHostCallback callback, void *user
 double snh_value_number(SNHRuntime *runtime, SNHValue *value);
 int32_t snh_value_int32(SNHRuntime *runtime, SNHValue *value);
 char *snh_value_string(SNHRuntime *runtime, SNHValue *value, size_t *length, SNHValue **exception);
+uint16_t *snh_value_utf16(SNHRuntime *runtime, SNHValue *value, size_t *length, SNHValue **exception);
 bool snh_value_bytes(SNHRuntime *runtime, SNHValue *value, uint8_t **data, size_t *length);
 
 SNHValue *snh_get(SNHRuntime *runtime, SNHValue *object, const char *name, size_t length, SNHValue **exception);

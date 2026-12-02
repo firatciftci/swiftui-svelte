@@ -75,7 +75,7 @@ struct NativeFilesTests {
         let info = try NativeFiles.shared.add(Data("picked".utf8), name: "Picked.txt", type: "text/plain")
         runtime.evaluate { context in
             context.setGlobal("picked", ScriptArgument.files([info]).bridged(in: context))
-            context.evaluateScript("picked[0].text().then((text) => { globalThis.pickedText = text; })")
+            _ = context.evaluateScript("picked[0].text().then((text) => { globalThis.pickedText = text; })")
         }
         let deadline = ContinuousClock.now + .seconds(5)
         func read(_ script: String) -> String? {

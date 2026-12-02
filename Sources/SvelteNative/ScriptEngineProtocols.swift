@@ -30,6 +30,7 @@ nonisolated protocol ScriptValue: AnyObject {
     var isObject: Bool { get }
     var isString: Bool { get }
     var isNumber: Bool { get }
+    var isTruthy: Bool { get }
     var isArray: Bool { get }
     var isTypedArray: Bool { get }
     var isFunction: Bool { get }
@@ -53,7 +54,7 @@ nonisolated extension ScriptValue {
 
 nonisolated protocol ScriptContext: AnyObject {
     var exception: (any ScriptValue)? { get set }
-    var exceptionHandler: ((any ScriptValue) -> Void)? { get set }
+    var exceptionHandler: ((any ScriptContext, any ScriptValue) -> Void)? { get set }
     var global: any ScriptValue { get }
     func evaluate(_ program: ScriptProgram, url: URL?) -> (any ScriptValue)?
     func string(_ text: String) -> any ScriptValue

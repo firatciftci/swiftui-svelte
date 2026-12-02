@@ -3,21 +3,14 @@ import Synchronization
 
 extension ScriptEngine {
     func installTimers(into context: any ScriptContext) {
-        let setTimeout = context.function { [weak self] context, arguments in
-            nonisolated(unsafe) let arguments = arguments
-            nonisolated(unsafe) let context = context
-            let id = self?.assumeIsolated { $0.schedule(arguments, repeats: false, in: context) } ?? 0
-            return context.number(Double(id))
+        let setTimeout = context.function { [self] context, arguments in
+            context.number(Double(schedule(arguments, repeats: false, in: context)))
         }
-        let setInterval = context.function { [weak self] context, arguments in
-            nonisolated(unsafe) let arguments = arguments
-            nonisolated(unsafe) let context = context
-            let id = self?.assumeIsolated { $0.schedule(arguments, repeats: true, in: context) } ?? 0
-            return context.number(Double(id))
+        let setInterval = context.function { [self] context, arguments in
+            context.number(Double(schedule(arguments, repeats: true, in: context)))
         }
-        let clearTimer = context.function { [weak self] context, arguments in
-            let id = Int(arguments.argument(0, in: context).toInt32())
-            self?.assumeIsolated { $0.timers.removeValue(forKey: id)?.timer.invalidate() }
+        let clearTimer = context.function { [self] context, arguments in
+            timers.removeValue(forKey: Int(arguments.argument(0, in: context).toInt32()))?.timer.invalidate()
             return context.undefined()
         }
         context.setGlobal("setTimeout", setTimeout)
@@ -27,44 +20,29 @@ extension ScriptEngine {
     }
 
     func installStorage(into context: any ScriptContext) {
-        let loadStorage = context.function { [weak self, weak context] current, _ in
-            guard let self, let owner = context else { return current.string("{}") }
-            nonisolated(unsafe) let context = owner
-            let json = self.assumeIsolated { $0.context === context ? $0.storage.load() : nil }
-            return current.string(json ?? "{}")
+        let identity = ObjectIdentifier(context)
+        let loadStorage = context.function { [self] current, _ in
+            current.string(isCurrent(identity) ? storage.load() : "{}")
         }
-        let saveStorage = context.function { [weak self, weak context] current, arguments in
-            guard let self, let owner = context else { return current.undefined() }
-            nonisolated(unsafe) let context = owner
-            let json = arguments.argument(0, in: current).toString() ?? ""
-            self.assumeIsolated { engine in
-                guard engine.context === context else { return }
-                engine.storage.save(json)
-            }
+        let saveStorage = context.function { [self] current, arguments in
+            if isCurrent(identity) { storage.save(arguments.argument(0, in: current).toString() ?? "") }
             return current.undefined()
         }
-        let indexedDB = context.function { [weak self, weak context] current, arguments in
-            guard let self, let owner = context else { return current.null() }
-            nonisolated(unsafe) let context = owner
-            let sql = arguments.argument(0, in: current).toString() ?? ""
-            nonisolated(unsafe) let parameters = arguments.argument(1, in: current)
-            nonisolated(unsafe) let current = current
+        let indexedDB = context.function { [self] current, arguments in
+            guard isCurrent(identity) else { return current.null() }
             do {
-                let result = try self.assumeIsolated { engine -> Unchecked<any ScriptValue> in
-                    guard engine.context === context else { return Unchecked(current.null()) }
-                    return Unchecked(try engine.indexedDB.run(sql, parameters, in: current))
-                }
-                return result.value
+                return try self.indexedDB.run(
+                    arguments.argument(0, in: current).toString() ?? "", arguments.argument(1, in: current), in: current)
             } catch {
                 current.exception = current.error((error as? IndexedDBError)?.message ?? error.localizedDescription)
                 return current.null()
             }
         }
-        let environment = context.function { [weak self] current, _ in
-            current.string(self?.assumeIsolated { $0.environment } ?? "{}")
+        let environment = context.function { [self] current, _ in
+            current.string(self.environment)
         }
-        let modules = context.function { [weak self] current, _ in
-            current.string(self?.assumeIsolated { $0.modules } ?? "{}")
+        let modules = context.function { [self] current, _ in
+            current.string(self.modules)
         }
         context.setGlobal("__nativeStorageLoad", loadStorage)
         context.setGlobal("__nativeStorageSave", saveStorage)
@@ -74,47 +52,40 @@ extension ScriptEngine {
     }
 
     func installHostAPIs(into context: any ScriptContext) {
-        let fetch = context.function { [weak self] context, arguments in
-            let id = Int(arguments.argument(0, in: context).toInt32())
-            let json = arguments.argument(1, in: context).toString() ?? ""
-            nonisolated(unsafe) let body = arguments.argument(2, in: context)
-            nonisolated(unsafe) let callbacks = NetworkClient.FetchCallbacks(
-                onResponse: arguments.argument(3, in: context), onData: arguments.argument(4, in: context),
-                onEnd: arguments.argument(5, in: context))
-            self?.assumeIsolated { $0.network.fetch(id: id, json: json, body: body, callbacks: callbacks) }
+        let fetch = context.function { [self] context, arguments in
+            network.fetch(
+                id: Int(arguments.argument(0, in: context).toInt32()), json: arguments.argument(1, in: context).toString() ?? "",
+                body: arguments.argument(2, in: context),
+                callbacks: NetworkClient.FetchCallbacks(
+                    onResponse: arguments.argument(3, in: context), onData: arguments.argument(4, in: context),
+                    onEnd: arguments.argument(5, in: context)))
             return context.undefined()
         }
-        let cancelFetch = context.function { [weak self] context, arguments in
-            let id = Int(arguments.argument(0, in: context).toInt32())
-            self?.assumeIsolated { $0.network.cancelFetch(id: id) }
+        let cancelFetch = context.function { [self] context, arguments in
+            network.cancelFetch(id: Int(arguments.argument(0, in: context).toInt32()))
             return context.undefined()
         }
-        let pauseFetch = context.function { [weak self] context, arguments in
-            let id = Int(arguments.argument(0, in: context).toInt32())
-            let isPaused = arguments.argument(1, in: context).toString() == "true"
-            self?.assumeIsolated { $0.network.pauseFetch(id: id, isPaused: isPaused) }
+        let pauseFetch = context.function { [self] context, arguments in
+            network.pauseFetch(
+                id: Int(arguments.argument(0, in: context).toInt32()),
+                isPaused: arguments.argument(1, in: context).toString() == "true")
             return context.undefined()
         }
-        let openSocket = context.function { [weak self] context, arguments in
-            let id = Int(arguments.argument(0, in: context).toInt32())
-            let url = arguments.argument(1, in: context).toString() ?? ""
-            let protocols = arguments.argument(2, in: context).toString() ?? ""
-            nonisolated(unsafe) let handlers = arguments.argument(3, in: context)
-            self?.assumeIsolated { $0.network.openSocket(id: id, url: url, protocols: protocols, handlers: handlers) }
+        let openSocket = context.function { [self] context, arguments in
+            network.openSocket(
+                id: Int(arguments.argument(0, in: context).toInt32()), url: arguments.argument(1, in: context).toString() ?? "",
+                protocols: arguments.argument(2, in: context).toString() ?? "", handlers: arguments.argument(3, in: context))
             return context.undefined()
         }
-        let sendSocket = context.function { [weak self] context, arguments in
-            let id = Int(arguments.argument(0, in: context).toInt32())
-            nonisolated(unsafe) let data = arguments.argument(1, in: context)
-            self?.assumeIsolated { $0.network.send(id: id, data: data) }
+        let sendSocket = context.function { [self] context, arguments in
+            network.send(id: Int(arguments.argument(0, in: context).toInt32()), data: arguments.argument(1, in: context))
             return context.undefined()
         }
-        let closeSocket = context.function { [weak self] context, arguments in
-            let id = Int(arguments.argument(0, in: context).toInt32())
+        let closeSocket = context.function { [self] context, arguments in
             let code = arguments.argument(1, in: context)
-            let reason = arguments.argument(2, in: context).toString() ?? ""
-            let closeCode: Int? = code.isNull ? nil : Int(code.toInt32())
-            self?.assumeIsolated { $0.network.closeSocket(id: id, code: closeCode, reason: reason) }
+            network.closeSocket(
+                id: Int(arguments.argument(0, in: context).toInt32()), code: code.isNull ? nil : Int(code.toInt32()),
+                reason: arguments.argument(2, in: context).toString() ?? "")
             return context.undefined()
         }
         let randomFill = context.function { context, arguments in
@@ -142,6 +113,10 @@ extension ScriptEngine {
         context.setGlobal("__nativeRandomFill", randomFill)
         crypto.install(into: context)
         TextCodec.install(into: context)
+    }
+
+    private func isCurrent(_ identity: ObjectIdentifier) -> Bool {
+        context.map(ObjectIdentifier.init) == identity
     }
 
     func schedule(_ arguments: Array<any ScriptValue>, repeats: Bool, in context: any ScriptContext) -> Int {

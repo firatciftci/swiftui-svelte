@@ -1,8 +1,8 @@
 #include "HermesShim.h"
 
-#include <hermes/hermes.h>
-#include <jsi/instrumentation.h>
-#include <jsi/jsi.h>
+#include <hermesvm/hermes/hermes.h>
+#include <hermesvm/jsi/instrumentation.h>
+#include <hermesvm/jsi/jsi.h>
 
 #include <cmath>
 #include <cstdlib>
@@ -16,6 +16,8 @@ namespace jsi = facebook::jsi;
 
 struct SNHRuntime {
     std::unique_ptr<facebook::hermes::HermesRuntime> runtime;
+    SNHErrorHandler report = nullptr;
+    void *user = nullptr;
     int depth = 0;
 
     jsi::Runtime &rt() { return *runtime; }
@@ -74,12 +76,24 @@ bool guardedBool(SNHRuntime *runtime, SNHValue **exception, Body body) {
     return false;
 }
 
+void report(SNHRuntime *runtime, const jsi::Value &error) {
+    if (runtime->report != nullptr) runtime->report(runtime->user, wrap(copy(runtime->rt(), error)));
+}
+
 void settle(SNHRuntime *runtime) {
     if (runtime->depth != 0) return;
-    try {
-        runtime->runtime->drainMicrotasks();
-    } catch (...) {
+    runtime->depth += 1;
+    for (;;) {
+        try {
+            runtime->runtime->drainMicrotasks();
+            break;
+        } catch (const jsi::JSError &error) {
+            report(runtime, error.value());
+        } catch (const jsi::JSIException &error) {
+            report(runtime, makeErrorValue(runtime->rt(), error.what()));
+        }
     }
+    runtime->depth -= 1;
 }
 
 struct Entry {
@@ -165,8 +179,19 @@ struct HostState {
 extern "C" {
 
 SNHRuntime *snh_runtime_create(void) {
-    ::hermes::vm::RuntimeConfig config = ::hermes::vm::RuntimeConfig::Builder().withEnableJIT(false).withIntl(true).withMicrotaskQueue(true).withES6BlockScoping(true).build();
+    ::hermes::vm::RuntimeConfig config = ::hermes::vm::RuntimeConfig::Builder()
+                                             .withEnableJIT(false)
+                                             .withIntl(true)
+                                             .withMicrotaskQueue(true)
+                                             .withES6BlockScoping(true)
+                                             .withEnableAsyncGenerators(true)
+                                             .build();
     return new SNHRuntime{makeHermesRuntime(config)};
+}
+
+void snh_runtime_on_error(SNHRuntime *runtime, SNHErrorHandler report, void *user) {
+    runtime->report = report;
+    runtime->user = user;
 }
 
 void snh_runtime_destroy(SNHRuntime *runtime) {
@@ -175,10 +200,7 @@ void snh_runtime_destroy(SNHRuntime *runtime) {
 
 void snh_runtime_collect_garbage(SNHRuntime *runtime) {
     runtime->rt().instrumentation().collectGarbage("SvelteNative");
-}
-
-void snh_runtime_drain_microtasks(SNHRuntime *runtime) {
-    runtime->runtime->drainMicrotasks();
+    settle(runtime);
 }
 
 void snh_value_release(SNHValue *value) {
@@ -197,6 +219,16 @@ SNHKind snh_value_kind(SNHValue *value) {
     if (v.isNumber()) return SNHKindNumber;
     if (v.isString()) return SNHKindString;
     return SNHKindObject;
+}
+
+bool snh_value_truthy(SNHRuntime *runtime, SNHValue *value) {
+    jsi::Value &v = unwrap(value);
+    if (v.isUndefined() || v.isNull()) return false;
+    if (v.isBool()) return v.getBool();
+    if (v.isNumber()) return v.getNumber() != 0 && !std::isnan(v.getNumber());
+    if (v.isObject()) return true;
+    jsi::Runtime &rt = runtime->rt();
+    return rt.global().getPropertyAsFunction(rt, "Boolean").call(rt, v).getBool();
 }
 
 bool snh_value_is_array(SNHRuntime *runtime, SNHValue *value) {
@@ -322,6 +354,23 @@ char *snh_value_string(SNHRuntime *runtime, SNHValue *value, size_t *length, SNH
         std::memcpy(copy, utf8.data(), utf8.size());
         copy[utf8.size()] = '\0';
         if (length != nullptr) *length = utf8.size();
+        return copy;
+    } catch (const jsi::JSError &error) {
+        setException(rt, exception, error.value());
+    } catch (const jsi::JSIException &error) {
+        setException(rt, exception, makeErrorValue(rt, error.what()));
+    }
+    return nullptr;
+}
+
+uint16_t *snh_value_utf16(SNHRuntime *runtime, SNHValue *value, size_t *length, SNHValue **exception) {
+    jsi::Runtime &rt = runtime->rt();
+    jsi::Value &v = unwrap(value);
+    try {
+        std::u16string utf16 = v.toString(rt).utf16(rt);
+        auto *copy = static_cast<uint16_t *>(std::malloc((utf16.size() + 1) * sizeof(uint16_t)));
+        std::memcpy(copy, utf16.data(), utf16.size() * sizeof(uint16_t));
+        *length = utf16.size();
         return copy;
     } catch (const jsi::JSError &error) {
         setException(rt, exception, error.value());

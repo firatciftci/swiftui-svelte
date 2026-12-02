@@ -26,7 +26,8 @@ extension FrameMonitor {
     var isRunning: Bool { link.map { !$0.isPaused } ?? false }
 }
 
-let testEngine: JavaScriptEngine = ProcessInfo.processInfo.environment["SVELTE_NATIVE_ENGINE"] == "hermes" ? .hermes : .javaScriptCore
+nonisolated let testEngine: JavaScriptEngine =
+    ProcessInfo.processInfo.environment["SVELTE_NATIVE_ENGINE"] == "hermes" ? .hermes : .javaScriptCore
 
 func makeTestContext() -> (any ScriptContext)? {
     makeScriptContext(for: testEngine)

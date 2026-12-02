@@ -61,12 +61,12 @@ nonisolated enum TextCodec {
     static func install(into context: any ScriptContext) {
         let textDecoder = context.function { context, arguments in
             let label = arguments.first?.toString() ?? ""
-            let isFatal = arguments.count > 1 && arguments[1].toString() == "true"
+            let isFatal = arguments.count > 1 && arguments[1].isTruthy
             guard let decoder = NativeTextDecoder(label: label, isFatal: isFatal) else { return context.null() }
             let object = context.object()
             let decode = context.function { context, arguments in
                 let bytes = arguments.first ?? context.undefined()
-                let isStream = arguments.count > 1 && arguments[1].toString() == "true"
+                let isStream = arguments.count > 1 && arguments[1].isTruthy
                 let text =
                     bytes.withBytes { decoder.decode(UnsafeRawBufferPointer($0), isStream: isStream) }
                     ?? decoder.decode(UnsafeRawBufferPointer(start: nil, count: 0), isStream: isStream)

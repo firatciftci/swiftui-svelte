@@ -22,6 +22,8 @@ nonisolated struct SourceMap: Sendable {
 
     private let sources: Array<String>
     private let lines: Array<Array<Segment>>
+    private var columnBase = 1
+    private var next: Array<SourceMap> = []
 
     init?(inlinedIn code: String) {
         let prefix = "//# sourceMappingURL=data:application/json;base64,"
@@ -100,6 +102,12 @@ nonisolated struct SourceMap: Sendable {
         return lines
     }
 
+    init(bytecode json: Data, then source: Self?) throws {
+        try self.init(json: json)
+        columnBase = 0
+        next = source.map { [$0] } ?? []
+    }
+
     func location(line: Int, column: Int) -> MappedLocation? {
         guard line >= 1, line <= lines.count else { return nil }
         let segments = lines[line - 1]
@@ -107,10 +115,11 @@ nonisolated struct SourceMap: Sendable {
         var high = segments.count
         while low < high {
             let middle = (low + high) / 2
-            if segments[middle].column <= column - 1 { low = middle + 1 } else { high = middle }
+            if segments[middle].column <= column - columnBase { low = middle + 1 } else { high = middle }
         }
         guard low > 0 else { return nil }
         let segment = segments[low - 1]
-        return MappedLocation(file: sources[segment.source], line: segment.line + 1, column: segment.sourceColumn + 1)
+        let mapped = MappedLocation(file: sources[segment.source], line: segment.line + 1, column: segment.sourceColumn + 1)
+        return next.first.flatMap { $0.location(line: mapped.line, column: mapped.column) } ?? mapped
     }
 }

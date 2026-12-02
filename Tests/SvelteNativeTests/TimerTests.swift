@@ -89,7 +89,7 @@ struct TimerTests {
         }
         #expect(runtime.engine.sync { $0.timers.count } - before < 100)
         let heard = runtime.evaluate { context in
-            context.evaluateScript(
+            _ = context.evaluateScript(
                 """
                 globalThis.heard = [];
                 AbortSignal.timeout(1).addEventListener("abort", (event) => heard.push(event.target.reason.message));

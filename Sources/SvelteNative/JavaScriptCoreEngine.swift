@@ -17,6 +17,7 @@ nonisolated final class JavaScriptCoreValue: ScriptValue {
     var isObject: Bool { value.isObject }
     var isString: Bool { value.isString }
     var isNumber: Bool { value.isNumber }
+    var isTruthy: Bool { value.toBool() }
     var isArray: Bool { value.isArray }
 
     var isTypedArray: Bool {
@@ -115,11 +116,11 @@ nonisolated final class JavaScriptCoreContext: ScriptContext {
         set { context.exception = newValue.map(JavaScriptCoreValue.unwrap) }
     }
 
-    var exceptionHandler: ((any ScriptValue) -> Void)? {
+    var exceptionHandler: ((any ScriptContext, any ScriptValue) -> Void)? {
         didSet {
             context.exceptionHandler = exceptionHandler.map { handler in
-                { _, exception in
-                    if let exception { handler(JavaScriptCoreValue(exception)) }
+                { [weak self] _, exception in
+                    if let self, let exception { handler(self, JavaScriptCoreValue(exception)) }
                 }
             }
         }

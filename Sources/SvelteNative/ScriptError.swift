@@ -31,8 +31,19 @@ public nonisolated struct ScriptError: Error, Equatable, Sendable, CustomStringC
 nonisolated extension ScriptError {
     typealias SourceMaps = (String) -> SourceMap?
 
-    static func maps(bundle source: URL, map: SourceMap?, modules: @escaping SourceMaps = { _ in nil }) -> SourceMaps {
-        { file in file == source.absoluteString || file == source.path(percentEncoded: false) ? map : modules(file) }
+    private static let addressPrefix = "address at "
+
+    static func maps(
+        bundle source: URL, map: SourceMap?, bytecodeMap: SourceMap? = nil, modules: @escaping SourceMaps = { _ in nil }
+    ) -> SourceMaps {
+        { file in
+            let isAddress = file.hasPrefix(addressPrefix)
+            let path = isAddress ? String(file.dropFirst(addressPrefix.count)) : file
+            guard path == source.absoluteString || path == source.path(percentEncoded: false) else {
+                return isAddress ? nil : modules(file)
+            }
+            return isAddress ? bytecodeMap : map
+        }
     }
 
     init(exception: any ScriptValue, kind: Kind = .script, maps: SourceMaps) {
@@ -56,10 +67,7 @@ nonisolated extension ScriptError {
         let body = trimmed.dropFirst(3)
         guard body.hasSuffix(")"), let open = body.lastIndex(of: "(") else { return "@\(body)" }
         let name = body[..<open].dropLast()
-        let location = body[body.index(after: open)...].dropLast()
-        let addressPrefix = "address at "
-        let source = location.hasPrefix(addressPrefix) ? location.dropFirst(addressPrefix.count) : location
-        return "\(name)@\(source)"
+        return "\(name)@\(body[body.index(after: open)...].dropLast())"
     }
 
     static func frame(_ line: String, maps: SourceMaps) -> Frame? {
@@ -72,7 +80,8 @@ nonisolated extension ScriptError {
         if let mapped = mapped(position, maps: maps) {
             return Frame(function: position.function, location: mapped)
         }
-        let name = position.file.split(separator: "/").last.map(String.init) ?? position.file
+        let file = position.file.hasPrefix(addressPrefix) ? String(position.file.dropFirst(addressPrefix.count)) : position.file
+        let name = file.split(separator: "/").last.map(String.init) ?? file
         return Frame(function: position.function, location: "\(name):\(position.line):\(position.column)")
     }
 

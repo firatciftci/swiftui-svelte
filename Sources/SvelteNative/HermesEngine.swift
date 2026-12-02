@@ -13,12 +13,18 @@
 
     nonisolated final class HermesRuntime {
         let pointer: OpaquePointer
-        var exceptionHandler: ((any ScriptValue) -> Void)?
+        var exceptionHandler: ((any ScriptContext, any ScriptValue) -> Void)?
         var pendingException: (any ScriptValue)?
 
         init?() {
             guard let pointer = snh_runtime_create() else { return nil }
             self.pointer = pointer
+            snh_runtime_on_error(
+                pointer,
+                { user, error in
+                    guard let user, let error else { return }
+                    Unmanaged<HermesRuntime>.fromOpaque(user).takeUnretainedValue().report(error)
+                }, Unmanaged.passUnretained(self).toOpaque())
         }
 
         deinit {
@@ -26,7 +32,7 @@
         }
 
         func report(_ exception: OpaquePointer) {
-            exceptionHandler?(HermesValue(self, exception))
+            exceptionHandler?(HermesContext(runtime: self), HermesValue(self, exception))
         }
     }
 
@@ -58,6 +64,10 @@
         var isString: Bool { kind == SNHKindString }
         var isNumber: Bool { kind == SNHKindNumber }
 
+        var isTruthy: Bool {
+            snh_value_truthy(runtime.pointer, pointer)
+        }
+
         var isArray: Bool {
             snh_value_is_array(runtime.pointer, pointer)
         }
@@ -78,7 +88,7 @@
                 return nil
             }
             defer { free(text) }
-            return String(bytes: UnsafeRawBufferPointer(start: text, count: length), encoding: .utf8)
+            return String(validating: UnsafeRawBufferPointer(start: text, count: length), as: UTF8.self)
         }
 
         func toDouble() -> Double {
@@ -135,8 +145,14 @@
         }
 
         func withUTF16<Result>(_ body: (UnsafeBufferPointer<UInt16>) -> Result) -> Result? {
-            guard let text = toString() else { return nil }
-            return Array(text.utf16).withUnsafeBufferPointer(body)
+            var length = 0
+            var exception: OpaquePointer?
+            guard let units = snh_value_utf16(runtime.pointer, pointer, &length, &exception) else {
+                if let exception { snh_value_release(exception) }
+                return nil
+            }
+            defer { free(units) }
+            return body(UnsafeBufferPointer(start: units, count: length))
         }
 
         private func result(_ value: OpaquePointer?, _ exception: OpaquePointer?) -> any ScriptValue {
@@ -153,7 +169,7 @@
     }
 
     nonisolated final class HermesHostFunction {
-        let runtime: HermesRuntime
+        unowned let runtime: HermesRuntime
         let body: ScriptFunction
 
         init(runtime: HermesRuntime, body: @escaping ScriptFunction) {
@@ -174,7 +190,7 @@
             set { runtime.pendingException = newValue }
         }
 
-        var exceptionHandler: ((any ScriptValue) -> Void)? {
+        var exceptionHandler: ((any ScriptContext, any ScriptValue) -> Void)? {
             get { runtime.exceptionHandler }
             set { runtime.exceptionHandler = newValue }
         }

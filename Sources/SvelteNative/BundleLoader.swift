@@ -20,6 +20,7 @@ nonisolated enum BundleLoader {
     struct Bundle: Sendable {
         let program: ScriptProgram
         let map: Data?
+        var bytecodeMap: Data?
         let version: String?
     }
 
@@ -45,7 +46,11 @@ nonisolated enum BundleLoader {
         }
         let map = try? Data(contentsOf: source.appendingPathExtension("map"))
         if engine == .hermes, let data = try? Data(contentsOf: bytecodeURL(for: source)) {
-            return .success(Bundle(program: .bytecode(data), map: map, version: fileVersion(of: bytecodeURL(for: source))))
+            return .success(
+                Bundle(
+                    program: .bytecode(data), map: map,
+                    bytecodeMap: try? Data(contentsOf: bytecodeURL(for: source).appendingPathExtension("map")),
+                    version: fileVersion(of: bytecodeURL(for: source))))
         }
         guard let script = try? String(contentsOf: source, encoding: .utf8) else {
             return .failure(Failure(message: "Couldn't load \(source.path(percentEncoded: false))."))
@@ -60,7 +65,12 @@ nonisolated enum BundleLoader {
             let map = try? await fetch(source.appendingPathExtension("map"))
             let bundleMap = map?.1.statusCode == 200 ? map?.0 : nil
             if engine == .hermes, let bytecode = try? await fetch(bytecodeURL(for: source)), bytecode.1.statusCode == 200 {
-                return .success(Bundle(program: .bytecode(bytecode.0), map: bundleMap, version: version(of: bytecode.1, body: bytecode.0)))
+                let bytecodeMap = try? await fetch(bytecodeURL(for: source).appendingPathExtension("map"))
+                return .success(
+                    Bundle(
+                        program: .bytecode(bytecode.0), map: bundleMap,
+                        bytecodeMap: bytecodeMap?.1.statusCode == 200 ? bytecodeMap?.0 : nil,
+                        version: version(of: bytecode.1, body: bytecode.0)))
             }
             let (data, response) = try await fetch(source)
             guard response.statusCode == 200 else {

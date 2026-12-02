@@ -165,12 +165,12 @@ actor ScriptEngine {
             return nil
         }
         modulesByURL.withLock { $0 = [:] }
-        let maps = ScriptError.maps(bundle: source, map: map) { [weak self] file in
+        let bytecodeMap = bundle.bytecodeMap.flatMap { try? SourceMap(bytecode: $0, then: map) }
+        let maps = ScriptError.maps(bundle: source, map: map, bytecodeMap: bytecodeMap) { [weak self] file in
             self?.modulesByURL.withLock { $0[file] ?? $0["file://" + file] }.flatMap(SourceMap.init(inlinedIn:))
         }
-        context.exceptionHandler = { [weak self, weak context] exception in
-            guard let self, let owner = context else { return }
-            nonisolated(unsafe) let context = owner
+        context.exceptionHandler = { [weak self] context, exception in
+            guard let self else { return }
             let report = context.global.property("reportError")
             guard report.isObject,
                 isReportingException.compareExchange(expected: false, desired: true, ordering: .relaxed).exchanged
@@ -201,6 +201,7 @@ actor ScriptEngine {
         for scheduled in timers.values { scheduled.timer.invalidate() }
         timers = [:]
         network.reset()
+        network.context = nil
         crypto.reset()
         context = nil
         outbox.withLock { $0.messages = [] }
@@ -374,14 +375,6 @@ actor ScriptEngine {
                 self?.post(.error(ScriptError(exception: reason, maps: maps)))
             }
         #endif
-    }
-}
-
-nonisolated struct Unchecked<Value>: @unchecked Sendable {
-    let value: Value
-
-    init(_ value: Value) {
-        self.value = value
     }
 }
 
