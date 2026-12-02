@@ -1,10 +1,9 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, labeled]
   merge_group:
   schedule:
     - cron: "0 6 * * 1"
@@ -25,6 +24,7 @@ jobs:
     outputs:
       code: ${{ steps.diff.outputs.code }}
       apple: ${{ steps.diff.outputs.apple }}
+      full: ${{ steps.diff.outputs.full }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,12 +36,11 @@ jobs:
         id: diff
         env:
           EVENT: ${{ github.event_name }}
-          BEFORE: ${{ github.event.before }}
           BASE: ${{ github.event.pull_request.base.sha }}
+          FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'full-ci') }}
           QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
         run: |
           case "$EVENT" in
-            push) base=$BEFORE ;;
             pull_request) base=$BASE ;;
             merge_group) base=$QUEUE_BASE ;;
             *) base= ;;
@@ -56,10 +55,14 @@ jobs:
             if printf '%s\n' "$changed" | grep -qvE '^(docs/|[^/]+\.md$)'; then code=true; fi
             if printf '%s\n' "$changed" | grep -qvE '^(docs/|[^/]+\.md$|android/|src/dom/|test/dom/|\.github/assets/|scripts/hero\.ts$)'; then apple=true; fi
           fi
+          full=$apple
+          if [ "$EVENT" = pull_request ] && [ "$FULL_LABEL" != true ]; then full=false; fi
           echo "Code changed: $code"
           echo "Apple platforms affected: $apple"
+          echo "Full Apple suite: $full"
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "apple=$apple" >> "$GITHUB_OUTPUT"
+          echo "full=$full" >> "$GITHUB_OUTPUT"
 
   checks:
     name: Checks
@@ -270,7 +273,7 @@ jobs:
   template:
     name: App template on ${{ matrix.device }}
     needs: changes
-    if: needs.changes.outputs.apple == 'true'
+    if: needs.changes.outputs.full == 'true'
     runs-on: xcode-27
     timeout-minutes: 40
     strategy:
@@ -414,7 +417,7 @@ jobs:
   platforms:
     name: Build for ${{ matrix.platform }}
     needs: changes
-    if: needs.changes.outputs.apple == 'true'
+    if: needs.changes.outputs.full == 'true'
     runs-on: xcode-27
     timeout-minutes: 30
     strategy:
@@ -441,7 +444,7 @@ jobs:
   catalyst:
     name: Build the example for Mac Catalyst
     needs: changes
-    if: needs.changes.outputs.apple == 'true'
+    if: needs.changes.outputs.full == 'true'
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -487,7 +490,7 @@ jobs:
   swift-simulator:
     name: Swift tests on a simulator
     needs: changes
-    if: needs.changes.outputs.apple == 'true'
+    if: needs.changes.outputs.full == 'true'
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -526,7 +529,7 @@ jobs:
   ui-tests:
     name: ${{ matrix.shard == 'duo' && 'UI tests on iPhone Duo' || matrix.shard == 'ipad' && 'UI tests on iPad' || format('UI tests {0} of 3', matrix.shard) }}
     needs: changes
-    if: needs.changes.outputs.apple == 'true'
+    if: needs.changes.outputs.full == 'true'
     runs-on: xcode-27
     timeout-minutes: 75
     strategy:
@@ -597,7 +600,16 @@ jobs:
   ci:
     name: CI
     if: always()
-    needs: [changes, checks, peers, sv, template, platforms, catalyst, swift-simulator, ui-tests]
+    needs:
+      - changes
+      - checks
+      - peers
+      - sv
+      - template
+      - platforms
+      - catalyst
+      - swift-simulator
+      - ui-tests
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
