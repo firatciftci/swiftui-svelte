@@ -164,8 +164,8 @@ enum NodeShape {
         case "anylayout": return AnyLayoutElement(node: node)
         case "arrangementview": return ArrangementElement(node: node)
         case "reflowstack": return ReflowElement(node: node)
-        case "scrollview": return ScrollElement(node: node)
-        case "list": return ListElement(node: node)
+        case "scrollview": return Kit.scroll(node) ?? ScrollElement(node: node)
+        case "list": return Kit.list(node) ?? ListElement(node: node)
         case "glasseffectcontainer": return GlassContainer(node: node)
         case "formview":
             return Form { Children(node: node) }.modifier(ScrollContentBackground(value: attributes["scrollcontentbackground"]))
