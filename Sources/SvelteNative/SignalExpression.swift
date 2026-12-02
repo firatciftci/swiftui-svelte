@@ -12,13 +12,27 @@ nonisolated struct SignalInputs {
 
 nonisolated indirect enum SignalExpression: Equatable, Sendable {
     enum Binary: String, Sendable {
-        case add = "+", subtract = "-", multiply = "*", divide = "/", remainder = "%", power = "**"
-        case less = "<", lessOrEqual = "<=", greater = ">", greaterOrEqual = ">="
-        case equal = "===", notEqual = "!==", and = "&&", or = "||", coalesce = "??"
+        case add = "+"
+        case subtract = "-"
+        case multiply = "*"
+        case divide = "/"
+        case remainder = "%"
+        case power = "**"
+        case less = "<"
+        case lessOrEqual = "<="
+        case greater = ">"
+        case greaterOrEqual = ">="
+        case equal = "==="
+        case notEqual = "!=="
+        case and = "&&"
+        case or = "||"
+        case coalesce = "??"
     }
 
     enum Unary: String, Sendable {
-        case negate = "neg", plus = "pos", not = "!"
+        case negate = "neg"
+        case plus = "pos"
+        case not = "!"
     }
 
     enum Function: String, Sendable {

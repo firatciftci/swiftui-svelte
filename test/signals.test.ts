@@ -11,7 +11,13 @@ import type {
   Value,
 } from "@sveltenative/swiftui/signals-ir";
 import { placeExecution } from "@sveltenative/swiftui/placement";
-import { clamp, interpolate } from "@sveltenative/swiftui/signals";
+import {
+  bound,
+  clamp,
+  interpolate,
+  placed,
+  time,
+} from "@sveltenative/swiftui/signals";
 import {
   evaluate,
   EvaluationError,
@@ -107,6 +113,20 @@ describe("the IR evaluator", () => {
     expect(interpolate(60, [0, 120], [180, 64])).toBe(122);
     expect(interpolate(-10, [0, 120], [180, 64])).toBe(180);
     expect(interpolate(240, [0, 120], [180, 64], "extend")).toBe(-52);
+    expect(interpolate(5, [], [])).toBeNaN();
+    expect(interpolate(5, [1], [7])).toBe(7);
+    expect(interpolate(5, [2, 2], [3, 9], "extend")).toBe(9);
+  });
+
+  it("reads time in seconds and names unknown signals with 0", () => {
+    expect(time.seconds).toBeCloseTo(performance.now() / 1000, 0);
+    const plain = { x: 1 };
+    expect(placed(plain)).toBe(plain);
+    expect(bound(["s", 0, "y"], [plain], [2])).toEqual({
+      $derive: ["s", 0, "y"],
+      sources: [0],
+      params: [2],
+    });
   });
 });
 
@@ -249,6 +269,72 @@ describe("the placement pass", () => {
       "<zstack {@attach card} rotation={x} ontap={zero}></zstack>",
       "the code assigns to x",
     ],
+    [
+      "a $derived.by with a body",
+      "  const x = $derived.by(() => { return card.translation.x; });\n",
+      "<zstack {@attach card} rotation={x}></zstack>",
+      "x uses $derived.by with a function body",
+    ],
+    [
+      "a {#key} block",
+      "",
+      "{#key card.active}<txt>Key</txt>{/key}",
+      "uses it in {#key}, which runs in JavaScript",
+    ],
+    [
+      "an {#await} block",
+      "",
+      "{#await card.active}<txt>Wait</txt>{:then value}<txt>{value}</txt>{:catch error}<txt>{error}</txt>{/await}",
+      "uses it in {#await}, which runs in JavaScript",
+    ],
+    [
+      "an attachment",
+      "  const watch = (value: unknown) => () => value;\n",
+      "<zstack {@attach card} {@attach watch(card.translation.x)}></zstack>",
+      "passes it to an attachment, which runs in JavaScript",
+    ],
+    [
+      "the whole signal",
+      "",
+      "<zstack {@attach card} offset={card}></zstack>",
+      "it uses card itself, and only its fields, such as card.translation.x, can run natively",
+    ],
+    [
+      "an unknown field",
+      "",
+      "<zstack {@attach card} rotation={card.angle}></zstack>",
+      "a drag signal has no field named angle",
+    ],
+    [
+      "a computed key",
+      "",
+      "<zstack {@attach card} rotation={card.translation['x']}></zstack>",
+      "it reads a field with a computed key",
+    ],
+    [
+      "an array spread",
+      "  const rest = [1];\n",
+      "<zstack {@attach card} offset={[card.translation.x, ...rest]}></zstack>",
+      "it builds an array with a spread or a hole",
+    ],
+    [
+      "a spread call",
+      "  const args = [1, 2];\n",
+      "<zstack {@attach card} rotation={Math.max(card.translation.x, ...args)}></zstack>",
+      "it spreads arguments into a call",
+    ],
+    [
+      "clamp with too few arguments",
+      "",
+      "<zstack {@attach card} rotation={clamp(card.translation.x, 0)}></zstack>",
+      "clamp takes a value, a minimum, and a maximum",
+    ],
+    [
+      "an unsupported Math function",
+      "",
+      "<zstack {@attach card} rotation={Math.fround(card.translation.x)}></zstack>",
+      "it calls Math.fround, which doesn't run natively",
+    ],
   ])(
     "warns and keeps the source live when %s reads it",
     (_label, script, markup, reason) => {
@@ -270,6 +356,14 @@ describe("the placement pass", () => {
     );
     expect(warnings).toEqual([]);
     expect(code).toContain("const page = __sveltenativePlaced(scroll());");
+  });
+
+  it("follows scope through functions, loops, blocks, patterns, and snippets", () => {
+    const { warnings } = place(
+      "  function show(card: number) { return card; }\n  const arrow = ([card]: Array<number>) => card;\n  const fallback = ({ card = 1 }) => card;\n  const tail = (...card: Array<number>) => card;\n  for (const card of [1]) console.log(card);\n  for (let card = 0; card < 1; card++) console.log(card);\n  { const card = 2; console.log(card); }\n  class Box { card = 1; read() { return this.card; } }\n  console.log(show, arrow, fallback, tail, Box);\n",
+      "{#snippet row(card: number)}<txt>{card}</txt>{/snippet}{#each [1] as card, index (card)}<txt>{card}{index}</txt>{/each}{#await Promise.resolve(1) then card}<txt>{card}</txt>{/await}<zstack {@attach card} rotation={card.translation.x}></zstack>{@render row(1)}",
+    );
+    expect(warnings).toEqual([]);
   });
 
   it("does nothing without the signals module", () => {
