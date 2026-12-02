@@ -1,0 +1,17 @@
+name: Runner probe
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - run: |
+          sw_vers
+          find /Applications -maxdepth 1 -iname 'xcode*'
+          xcrun simctl list runtimes
