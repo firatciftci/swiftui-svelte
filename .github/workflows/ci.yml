@@ -649,7 +649,8 @@ jobs:
 
       - name: Boot the emulator
         run: |
-          nohup "$ANDROID_HOME/emulator/emulator" -avd ci -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -no-metrics > emulator.log 2>&1 &
+          ls -l /dev/kvm
+          nohup "$ANDROID_HOME/emulator/emulator" -avd ci -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -no-metrics > "$RUNNER_TEMP/emulator.log" 2>&1 &
           timeout 600 adb wait-for-device
           for _ in $(seq 1 120); do
             if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then break; fi
@@ -668,6 +669,11 @@ jobs:
           adb logcat -d -s SvelteBench:I > benchmarks.log
           adb emu kill
           exit $status
+
+      - name: Show the emulator log on failure
+        if: failure()
+        run: |
+          tail -n 200 "$RUNNER_TEMP/emulator.log" || true
 
       - name: Summarize the benchmarks
         if: always()
@@ -688,3 +694,4 @@ jobs:
           path: |
             android/**/build/reports/androidTests
             android/benchmarks.log
+            ${{ runner.temp }}/emulator.log
