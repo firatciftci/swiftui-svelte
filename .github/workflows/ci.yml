@@ -616,6 +616,65 @@ jobs:
           name: ui-test-results-${{ matrix.shard }}
           path: build/UITests.xcresult
 
+  bench:
+    name: Counted benchmark
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install tools
+        run: scripts/install-tools.sh "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Bundle the benchmark
+        run: pnpm run bench
+
+      - name: Generate the Xcode project
+        run: pnpm run ios:project
+
+      - name: Start booting a simulator
+        run: scripts/ci-simulator.sh start
+
+      - name: Install the Metal toolchain
+        run: scripts/ci-metal.sh
+
+      - name: Build the example app for release
+        run: |
+          xcodebuild build \
+            -project example/ios/SvelteHost.xcodeproj \
+            -scheme SvelteHost \
+            -configuration Release \
+            -destination "id=$SIMULATOR_UDID" \
+            -derivedDataPath build/derived \
+            CODE_SIGN_IDENTITY=- \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM=
+
+      - name: Wait for the simulator
+        run: scripts/ci-simulator.sh wait
+
+      - name: Run the benchmark against its budgets
+        env:
+          BENCH_APP: build/derived/Build/Products/Release-iphonesimulator/SvelteHost.app
+        run: pnpm run bench:native
+
   ci:
     name: CI
     if: always()
