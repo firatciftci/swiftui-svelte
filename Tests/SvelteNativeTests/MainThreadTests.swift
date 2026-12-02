@@ -18,6 +18,23 @@ private func waits(on runtime: SvelteRuntime, during body: () -> Void) -> Int {
 
 private let busy = "const busy = (ms) => { const end = Date.now() + ms; while (Date.now() < end) {} };\n"
 
+private struct Gate {
+    static let script = """
+        const gate = () => { const end = Date.now() + 60000; while (!__nativeStorageLoad().includes("open") && Date.now() < end) {} };
+
+        """
+    let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
+    var name: String { SvelteRuntime.storageName(for: .bundle(url)) }
+
+    func open() {
+        UserDefaults.standard.setPersistentDomain(["gate": "open"], forName: LocalStorage.domain(for: name))
+    }
+
+    func close() {
+        SvelteRuntime.clearStorage(name)
+    }
+}
+
 struct MainThreadTests {
     @Test func startsWithoutWaitingForTheBundleToEvaluate() async throws {
         let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
@@ -45,19 +62,20 @@ struct MainThreadTests {
     }
 
     @Test func sendsEventsFromTheFirstTreeBeforeTheBundleFinishesEvaluating() async throws {
-        let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
-        try (busy + mountScript + "globalThis.__svelteDispatch = (id, type) => attr(id, type, true);\nbusy(1000);\n")
-            .write(to: url, atomically: true, encoding: .utf8)
-        let runtime = SvelteRuntime(source: .bundle(url))
+        let gate = Gate()
+        defer { gate.close() }
+        try (Gate.script + mountScript + "globalThis.__svelteDispatch = (id, type) => attr(id, type, true);\ngate();\n")
+            .write(to: gate.url, atomically: true, encoding: .utf8)
+        let runtime = SvelteRuntime(source: .bundle(gate.url))
         runtime.start()
-        for _ in 0..<100 where runtime.store.node(2) == nil {
-            usleep(5000)
+        try await eventually {
             runtime.drain()
+            return runtime.store.node(2) != nil
         }
-        #expect(runtime.store.node(2) != nil)
         #expect(runtime.loads == 0)
         runtime.dispatch(2, "appear")
-        try await eventually { runtime.store.node(2)?.attributes["appear"] == .bool(true) }
+        gate.open()
+        try await eventually { runtime.store.node(2)?.attributes["appear"] == .bool(true) && runtime.loads == 1 }
     }
 
     @Test func runsFinalizersOnTheJavaScriptThread() async throws {
@@ -92,15 +110,23 @@ struct MainThreadTests {
     }
 
     @Test func keepsTheOldTreeAndIgnoresItsEventsWhileReloading() async throws {
-        let runtime = try runtime(
-            busy + mountScript + """
-                busy(150);
-                globalThis.__svelteDispatch = (id, type) => attr(id, type, true);
-                """)
+        let gate = Gate()
+        defer { gate.close() }
+        try (Gate.script + mountScript + "gate();\nglobalThis.__svelteDispatch = (id, type) => attr(id, type, true);\n")
+            .write(to: gate.url, atomically: true, encoding: .utf8)
+        gate.open()
+        let runtime = SvelteRuntime(source: .bundle(gate.url))
+        runtime.start()
+        try await eventually {
+            runtime.settle()
+            return runtime.loads == 1
+        }
         let root = try #require(runtime.store.node(2))
+        gate.close()
         runtime.reload()
         #expect(runtime.store.node(2) === root)
         runtime.dispatch(2, "tap")
+        gate.open()
         try await eventually { runtime.loads == 2 }
         let reloaded = try #require(runtime.store.node(2))
         #expect(reloaded !== root)

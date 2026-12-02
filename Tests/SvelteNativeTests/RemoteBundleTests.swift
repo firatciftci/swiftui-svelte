@@ -12,14 +12,6 @@ struct RemoteBundleTests {
         runtime.store.root?.children.first?.children.first?.text
     }
 
-    private func eventually(_ condition: () -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(30)
-        while !condition(), ContinuousClock.now < deadline {
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        #expect(condition())
-    }
-
     @Test func loadsABundleFromADevServerAndReloadsWhenItChanges() async throws {
         let server = try TestServer()
         let port = try await server.start()
@@ -45,16 +37,17 @@ struct RemoteBundleTests {
         runtime.start()
         try await eventually { text(runtime) == "first" }
         let generation = runtime.generation
+        let start = ContinuousClock.now
         let before = server.requests.count
         let polls = {
             server.requests.dropFirst(before).filter {
                 $0.hasPrefix("HEAD") || $0 == "GET \(path)" || $0 == "GET \(path) conditional"
             }
         }
-        let start = ContinuousClock.now
         try await Task.sleep(for: .seconds(1.2))
+        let count = polls().count
         let elapsed = ContinuousClock.now - start
-        #expect(polls().count <= Int(elapsed / .milliseconds(500)) + 1, "\(polls().count) polls in \(elapsed)")
+        #expect(count <= Int(elapsed / .milliseconds(500)) + 1, "\(count) polls in \(elapsed)")
         try await eventually { polls().count >= 1 }
         #expect(runtime.generation == generation)
         let expected = path.hasPrefix("/plain/") ? "GET \(path)" : "GET \(path) conditional"
