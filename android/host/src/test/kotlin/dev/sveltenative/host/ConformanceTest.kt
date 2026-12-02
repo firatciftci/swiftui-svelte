@@ -20,13 +20,12 @@ class ConformanceTest {
         for (case in fixture["cases"]!!.jsonArray) {
             val caseObject = case.jsonObject
             val label = caseObject["label"]!!.jsonPrimitive.content
-            val reader = BridgeReader()
-            val store = NodeStore()
+            val renderer = Renderer()
             for (batch in caseObject["batches"]!!.jsonArray) {
                 val entry = batch.jsonObject
                 val commit = entry["commit"]!!.jsonPrimitive.content
                 val expected = entry["result"]!!.jsonPrimitive.content
-                val outcome = runCatching { store.apply(reader.read(commit)) }
+                val outcome = runCatching { renderer.commit(commit) }
                 val actual = outcome.exceptionOrNull()?.let { error ->
                     when (error) {
                         is ProtocolMismatchException -> "incompatible"
@@ -38,9 +37,28 @@ class ConformanceTest {
             }
             val tree = caseObject["tree"]?.jsonPrimitive?.content
             if (tree != null) {
-                val actual = serialize(store.roots.values.firstOrNull())
+                val actual = serialize(renderer.store.roots.maxByOrNull { it.key }?.value)
                 if (actual != tree) failures += "$label: tree\n$actual\nexpected\n$tree"
             }
+        }
+        assertTrue(failures.joinToString("\n\n"), failures.isEmpty())
+    }
+
+    @Test
+    fun reproducesTheRendererLog() {
+        val log = Json.parseToJsonElement(File(RENDERER_LOG).readText()).jsonObject
+        val renderer = Renderer()
+        val failures = ArrayList<String>()
+        for (step in log["steps"]!!.jsonArray) {
+            val stepObject = step.jsonObject
+            val label = stepObject["label"]!!.jsonPrimitive.content
+            for (commit in stepObject["commits"]!!.jsonArray) {
+                runCatching { renderer.commit(commit.jsonPrimitive.content) }
+                    .onFailure { failures += "$label: $it" }
+            }
+            val expected = stepObject["tree"]!!.jsonPrimitive.content
+            val actual = serialize(renderer.store.roots.maxByOrNull { it.key }?.value)
+            if (actual != expected) failures += "$label: tree\n$actual\nexpected\n$expected"
         }
         assertTrue(failures.joinToString("\n\n"), failures.isEmpty())
     }
@@ -68,5 +86,6 @@ class ConformanceTest {
 
     private companion object {
         const val FIXTURE = "../../conformance/batches.json"
+        const val RENDERER_LOG = "../../conformance/renderer.json"
     }
 }

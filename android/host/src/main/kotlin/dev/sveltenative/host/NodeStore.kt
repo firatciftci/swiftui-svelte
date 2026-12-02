@@ -162,3 +162,14 @@ internal class NodeStore {
 
     val size: Int get() = nodes.size
 }
+
+internal class Renderer {
+    private val reader = BridgeReader()
+    val store = NodeStore()
+
+    fun commit(json: String) {
+        val batch = reader.read(json)
+        store.apply(batch.ops)
+        reader.accept(batch)
+    }
+}

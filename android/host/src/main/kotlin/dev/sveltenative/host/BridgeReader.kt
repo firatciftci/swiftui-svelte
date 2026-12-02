@@ -4,6 +4,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
 
@@ -37,6 +38,8 @@ internal sealed interface NodeRecord {
     ) : NodeRecord
 }
 
+internal class Batch(val ops: List<BridgeOp>, val names: List<String>)
+
 internal class BridgeReader {
     private val names = ArrayList<String>()
 
@@ -44,18 +47,23 @@ internal class BridgeReader {
         names.clear()
     }
 
-    fun read(json: String): List<BridgeOp> {
+    fun read(json: String): Batch {
         val tokens = try {
             Json.parseToJsonElement(json) as? JsonArray
                 ?: throw BridgeException("A batch must be a JSON array.")
         } catch (error: IllegalArgumentException) {
             throw BridgeException("A batch is not valid JSON: ${error.message}")
+        } catch (error: StackOverflowError) {
+            throw BridgeException("A batch is nested too deeply to parse.")
         }
         val cursor = Cursor(tokens, names)
         val ops = ArrayList<BridgeOp>()
         while (!cursor.isDone) cursor.operation()?.let { ops += it }
-        names += cursor.pendingNames
-        return ops
+        return Batch(ops, cursor.pendingNames)
+    }
+
+    fun accept(batch: Batch) {
+        names += batch.names
     }
 
     private class Cursor(private val tokens: JsonArray, private val names: List<String>) {
@@ -90,6 +98,21 @@ internal class BridgeReader {
                 ?: throw BridgeException("Unknown name index $reference.")
         }
 
+        private fun count(): Int {
+            val count = int()
+            if (count < 0) throw BridgeException("Expected a count, got $count.")
+            if (count > tokens.size - index) throw BridgeException("A count of $count runs past the end of the batch.")
+            return count
+        }
+
+        private fun value(): JsonElement {
+            val value = next()
+            if (depthOf(value) > MAX_VALUE_DEPTH) {
+                throw BridgeException("An attribute value is nested more than $MAX_VALUE_DEPTH levels deep.")
+            }
+            return value
+        }
+
         private fun nodeId(): Int {
             val id = int()
             if (id == 0) throw BridgeException("Node ID 0 is reserved.")
@@ -102,7 +125,7 @@ internal class BridgeReader {
                 1 -> BridgeOp.Insert(parent = int(), before = int(), node = record(depth = 1))
                 2 -> BridgeOp.Move(parent = int(), before = int(), id = nodeId())
                 3 -> BridgeOp.Remove(id = nodeId())
-                4 -> BridgeOp.Attribute(id = nodeId(), name = name(), value = next())
+                4 -> BridgeOp.Attribute(id = nodeId(), name = name(), value = value())
                 5 -> BridgeOp.Unattribute(id = nodeId(), name = name())
                 6 -> BridgeOp.Text(id = nodeId(), text = string())
                 7 -> {
@@ -119,10 +142,10 @@ internal class BridgeReader {
             if (id < 0) return NodeRecord.Text(-id, string())
             if (id == 0) throw BridgeException("Node ID 0 is reserved.")
             val name = name()
-            val attributeCount = int()
+            val attributeCount = count()
             val attributes = ArrayList<Pair<String, JsonElement>>(attributeCount)
-            repeat(attributeCount) { attributes += name() to next() }
-            val childCount = int()
+            repeat(attributeCount) { attributes += name() to value() }
+            val childCount = count()
             val children = ArrayList<NodeRecord>(childCount)
             repeat(childCount) { children += record(depth + 1) }
             return NodeRecord.Element(id, name, attributes, children)
@@ -131,6 +154,24 @@ internal class BridgeReader {
 
     private companion object {
         const val MAX_DEPTH = 1024
+        const val MAX_VALUE_DEPTH = 512
+
+        fun depthOf(value: JsonElement): Int {
+            var deepest = 0
+            val pending = ArrayDeque<Pair<JsonElement, Int>>()
+            pending.addLast(value to 0)
+            while (pending.isNotEmpty()) {
+                val (element, depth) = pending.removeLast()
+                val children = when (element) {
+                    is JsonArray -> element
+                    is JsonObject -> element.values
+                    else -> continue
+                }
+                deepest = maxOf(deepest, depth + 1)
+                for (child in children) pending.addLast(child to depth + 1)
+            }
+            return deepest
+        }
     }
 }
 

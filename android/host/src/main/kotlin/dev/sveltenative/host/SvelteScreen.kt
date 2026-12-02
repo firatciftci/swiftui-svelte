@@ -3,7 +3,11 @@ package dev.sveltenative.host
 import android.content.Context
 import android.os.Build
 import android.provider.Settings
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.WindowInsets
@@ -58,11 +62,26 @@ public fun SvelteScreen(app: SvelteApp, modifier: Modifier = Modifier) {
                 )
                 LaunchedEffect(environment) { app.setEnvironment(environment) }
                 val failure = app.failure
-                val root = app.store.roots[1]
+                val root = app.renderer.store.roots[1]
+                val lastError = app.lastError
                 if (failure != null) {
-                    Column(modifier = Modifier.padding(16.dp)) { Text(failure) }
+                    Text(
+                        failure,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(16.dp).verticalScroll(rememberScrollState()),
+                    )
                 } else if (root != null) {
-                    NodeView(root, app, Modifier.fillMaxSize())
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        NodeView(root, app, Modifier.weight(1f))
+                        if (lastError != null) {
+                            Text(
+                                lastError,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                maxLines = 4,
+                                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.errorContainer).padding(8.dp),
+                            )
+                        }
+                    }
                 }
             }
         }

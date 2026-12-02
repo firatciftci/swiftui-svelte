@@ -8,10 +8,10 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class NodeStoreTest {
-    private val reader = BridgeReader()
-    private val store = NodeStore()
+    private val renderer = Renderer()
+    private val store = renderer.store
 
-    private fun commit(json: String) = store.apply(reader.read(json))
+    private fun commit(json: String) = renderer.commit(json)
 
     @Test
     fun rollsBackEveryOperationOfAMalformedBatch() {
