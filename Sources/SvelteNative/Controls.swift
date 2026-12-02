@@ -308,7 +308,7 @@ struct MultiDatePickerControl: View {
             runtime.edit(node, "value", to: .array(days.map(JSONValue.string)), event: "change")
         }
         #if os(macOS)
-            Text("<multidatepicker> isn't available on macOS").foregroundStyle(.red)
+            Text("<sn-date-picker> isn't available on macOS").foregroundStyle(.red)
         #else
             let lower = Days.bound(node.attributes["min"]).map { calendar.startOfDay(for: $0) }
             let upper = Days.bound(node.attributes["max"]).flatMap {

@@ -52,7 +52,7 @@ struct EcosystemTests {
     @Test func sortsATanStackTableOnATap() throws {
         let (runtime, root) = try mounted("Table")
         #expect(texts(node(root, "rows")) == ["Linus: 28", "Ada: 36"])
-        let button = try #require(nodes(in: root).first { $0.name == "btn" })
+        let button = try #require(nodes(in: root).first { $0.name == "button" })
         runtime.dispatch(button.id, "click")
         runtime.settle()
         #expect(texts(node(root, "rows")) == ["Ada: 36", "Linus: 28"])

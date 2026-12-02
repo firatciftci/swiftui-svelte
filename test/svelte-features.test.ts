@@ -233,7 +233,7 @@ describe("features that work", () => {
       ).toBe("<txt>Hi</txt>");
       expect(warn.mock.calls).toEqual([
         [
-          "src/Inbox.svelte:1:1: <svelte:head> renders nothing in a native app. To set a screen's title, use <screen title> or useScreen() from @sveltenative/swiftui/kit.",
+          "src/Inbox.svelte:1:1: <svelte:head> renders nothing in a native app. To set a screen's title, use <sn-screen title> or useScreen() from @sveltenative/swiftui/kit.",
         ],
       ]);
     } finally {
@@ -242,8 +242,8 @@ describe("features that work", () => {
   });
 
   it("renders <svelte:element> as the native element it names", async () => {
-    await mount(Dynamic, { tag: "labelview" });
-    expect(byTestId("dynamic")?.name).toBe("labelview");
+    await mount(Dynamic, { tag: "sn-label" });
+    expect(byTestId("dynamic")?.name).toBe("sn-label");
   });
 
   it("renders {#await} while the promise is pending, resolved, and rejected", async () => {

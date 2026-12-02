@@ -35,7 +35,7 @@
   let isPinched = false;
   let haptics = $state(0);
   let showsNative = $state(false);
-  let longList: "list" | "lazyvstack" | null = $state(null);
+  let longList: "sn-list" | "lazyvstack" | null = $state(null);
   let place = $state({
     latitude: 41.7886,
     longitude: -87.5987,
@@ -245,27 +245,27 @@
   });
 </script>
 
-<navstack
+<sn-stack
   onpop={() => {
     showsToolbars = false;
     showsSearch = false;
     longList = null;
   }}
 >
-  <screen title="Playground">
-    <list onrefresh={refresh}>
+  <sn-screen title="Playground">
+    <sn-list onrefresh={refresh}>
       <vstack alignment="leading" spacing={8}>
         <txt font="headline">Counter</txt>
         <hstack spacing={16}>
-          <btn onclick={() => withAnimation(() => count--, "bouncy")}>
-            <sfsymbol name="minus.circle.fill" label="Decrease" font="title" />
-          </btn>
+          <button onclick={() => withAnimation(() => count--, "bouncy")}>
+            <sn-icon name="minus.circle.fill" label="Decrease" font="title" />
+          </button>
           <txt size={34} design="rounded" weight="heavy">{count}</txt>
-          <btn onclick={() => withAnimation(() => count++, "bouncy")}>
-            <sfsymbol name="plus.circle.fill" label="Increase" font="title" />
-          </btn>
+          <button onclick={() => withAnimation(() => count++, "bouncy")}>
+            <sn-icon name="plus.circle.fill" label="Increase" font="title" />
+          </button>
         </hstack>
-        <progressview value={Math.min(Math.max(count, 0), 10)} max={10} />
+        <progress value={Math.min(Math.max(count, 0), 10)} max={10} />
         <txt font="caption" color="secondary">Running for {seconds}s</txt>
         {#if returns > 0}
           <txt font="caption" color="secondary">
@@ -284,9 +284,9 @@
           bind:focused={editingName}
         ></textfield>
         {#if editingName}
-          <btn variant="borderless" onclick={() => (editingName = false)}>
+          <button variant="borderless" onclick={() => (editingName = false)}>
             Done editing
-          </btn>
+          </button>
         {/if}
         {#if name.trim() !== ""}
           <txt color="accent">Hello, {name.trim()}!</txt>
@@ -306,7 +306,7 @@
           radius={10}
         >
           <overlay alignment="bottomTrailing">
-            <sfsymbol
+            <sn-icon
               name="checkmark.seal.fill"
               label="Verified"
               color="accent"
@@ -335,14 +335,14 @@
           </txt>
         </vstack>
         <spacer />
-        <btn variant="borderless" onclick={() => loadStars()}>
-          <sfsymbol name="arrow.clockwise" label="Refresh" />
-        </btn>
+        <button variant="borderless" onclick={() => loadStars()}>
+          <sn-icon name="arrow.clockwise" label="Refresh" />
+        </button>
       </hstack>
 
-      <btn variant="automatic" onclick={() => (showSheet = true)}>
+      <button variant="automatic" onclick={() => (showSheet = true)}>
         Show a sheet
-      </btn>
+      </button>
 
       <disclosuregroup title="Layouts" bind:expanded={showsLayouts}>
         <lazyvgrid columns={[{ adaptive: 44 }]} spacing={8} padding={4}>
@@ -357,7 +357,7 @@
             <txt weight="semibold">Eager</txt>
             <txt weight="semibold">Lazy</txt>
           </gridrow>
-          <divider colspan={2} />
+          <hr colspan={2} />
           <gridrow>
             <txt design="monospaced">vstack</txt>
             <txt design="monospaced">lazyvstack</txt>
@@ -465,7 +465,7 @@
             width={32}
             height={32}
           >
-            <maskview><sfsymbol name="heart.fill" size={28} /></maskview>
+            <maskview><sn-icon name="heart.fill" size={28} /></maskview>
           </rectangle>
         </hstack>
         <hstack spacing={12}>
@@ -482,7 +482,7 @@
             clipshape="capsule">Badge</txt
           >
         </hstack>
-        <btn disabled testid="disabled-button">Disabled</btn>
+        <button disabled testid="disabled-button">Disabled</button>
         <scrollview
           height={110}
           testid="inset-scroll"
@@ -554,37 +554,39 @@
             height={40}
             decorative
           />
-          <sfsymbol
+          <sn-icon
             name="wifi"
             value={0.5}
             font="title"
             label="Wi-Fi at half strength"
           />
-          <sfsymbol
+          <sn-icon
             name="heart"
             variant="circle fill"
             rendering="palette"
             colors={["white", "pink"]}
             font="title"
           />
-          <sfsymbol
+          <sn-icon
             name="bell"
             effect="bounce"
             trigger={bells}
             font="title"
             label="Bell"
           />
-          <sfsymbol
+          <sn-icon
             name="waveform"
             effect="variableColor"
             font="title"
             color="accent"
           />
         </hstack>
-        <btn variant="borderless" onclick={() => bells++}>Ring the bell</btn>
-        <labelview title="Inbox" symbol="tray.fill" />
+        <button variant="borderless" onclick={() => bells++}
+          >Ring the bell</button
+        >
+        <sn-label title="Inbox" symbol="tray.fill" />
         <linkview href="https://svelte.dev">Svelte docs</linkview>
-        <sharelink
+        <sn-share
           item="https://github.com/sveltenative/sveltenative"
           subject="Svelte Native"
           title="Share this project"
@@ -597,7 +599,7 @@
             onerror={() => (imageFailed = true)}
           >
             <failure>
-              <sfsymbol
+              <sn-icon
                 name="photo.badge.exclamationmark"
                 color="red"
                 font="title"
@@ -615,27 +617,27 @@
 
       <disclosuregroup title="Inputs" bind:expanded={showsInputs}>
         <hstack spacing={12}>
-          <btn variant="glass">Glass</btn>
-          <btn variant="glassProminent" bordershape="capsule">
+          <button variant="glass">Glass</button>
+          <button variant="glassProminent" bordershape="capsule">
             Prominent glass
-          </btn>
-          <btn
+          </button>
+          <button
             variant="bordered"
             bordershape="circle"
             controlsize="large"
             testid="favorite-shape"
           >
-            <sfsymbol name="heart.fill" label="Heart" />
-          </btn>
+            <sn-icon name="heart.fill" label="Heart" />
+          </button>
         </hstack>
         <hstack spacing={12}>
-          <btn variant="bordered" repeat onclick={() => repeats++}>
+          <button variant="bordered" repeat onclick={() => repeats++}>
             Hold to repeat
-          </btn>
+          </button>
           <txt testid="repeats" color="secondary">Repeated {repeats} times</txt>
         </hstack>
         <toggle variant="button" bind:checked={isFavorite} testid="favorite">
-          <labelview
+          <sn-label
             title="Favorite"
             symbol={isFavorite ? "star.fill" : "star"}
           />
@@ -674,8 +676,7 @@
           bind:value={notes}
           testid="notes"
         ></textfield>
-        <texteditor height={80} bind:value={journal} testid="journal"
-        ></texteditor>
+        <textarea height={80} bind:value={journal} testid="journal"></textarea>
         <txt testid="journal-count" font="caption" color="secondary">
           {journal.length} characters
         </txt>
@@ -722,7 +723,7 @@
           <choice value="soup">Soup</choice>
         </picker>
         <colorpicker bind:value={highlight} supportsopacity={false}>
-          <labelview title="Highlight color" symbol="paintpalette" />
+          <sn-label title="Highlight color" symbol="paintpalette" />
         </colorpicker>
         <hstack spacing={8}>
           <circleshape fill={highlight} width={20} height={20} />
@@ -730,28 +731,29 @@
             >{highlight}</txt
           >
         </hstack>
-        <gauge value={0.6} current="60%">
+        <meter value={0.6} current="60%">
           <txt>Storage</txt>
-        </gauge>
+        </meter>
         <hstack spacing={16}>
-          <gauge value={0.6} current="60%" variant="circular">
+          <meter value={0.6} current="60%" variant="circular">
             <txt>Storage</txt>
-          </gauge>
-          <gauge value={0.25} variant="circularCapacity" tint="green">
+          </meter>
+          <meter value={0.25} variant="circularCapacity" tint="green">
             <txt>Storage</txt>
-          </gauge>
+          </meter>
         </hstack>
         <labeledcontent title="Version" value="1.0.0" />
         <hstack spacing={16}>
-          <menuview
+          <sn-menu
             title="Actions"
             symbol="ellipsis.circle"
             testid="actions-menu"
           >
-            <btn onclick={() => (lastAction = "Copy")}>
-              <sfsymbol name="doc.on.doc" /><txt>Copy</txt>
-            </btn>
-            <btn onclick={() => (lastAction = "Duplicate")}>Duplicate</btn>
+            <button onclick={() => (lastAction = "Copy")}>
+              <sn-icon name="doc.on.doc" /><txt>Copy</txt>
+            </button>
+            <button onclick={() => (lastAction = "Duplicate")}>Duplicate</button
+            >
             <toggle checked={isPinned} onchange={(next) => (isPinned = next)}>
               Pin
             </toggle>
@@ -763,57 +765,64 @@
               <choice value="name">Name</choice>
               <choice value="date">Date</choice>
             </picker>
-            <menuview title="Share" symbol="square.and.arrow.up">
-              <btn onclick={() => (lastAction = "Message")}>Message</btn>
-              <btn onclick={() => (lastAction = "Mail")}>Mail</btn>
-            </menuview>
-            <divider />
-            <sectionview>
-              <btn role="destructive" onclick={() => (lastAction = "Delete")}>
+            <sn-menu title="Share" symbol="square.and.arrow.up">
+              <button onclick={() => (lastAction = "Message")}>Message</button>
+              <button onclick={() => (lastAction = "Mail")}>Mail</button>
+            </sn-menu>
+            <hr />
+            <sn-section>
+              <button
+                role="destructive"
+                onclick={() => (lastAction = "Delete")}
+              >
                 Delete
-              </btn>
-            </sectionview>
-          </menuview>
-          <menuview
+              </button>
+            </sn-section>
+          </sn-menu>
+          <sn-menu
             title="Add"
             symbol="plus"
             onprimaryaction={() => (lastAction = "Add")}
           >
-            <btn onclick={() => (lastAction = "Photo")}>Photo</btn>
-            <btn onclick={() => (lastAction = "File")}>File</btn>
-          </menuview>
+            <button onclick={() => (lastAction = "Photo")}>Photo</button>
+            <button onclick={() => (lastAction = "File")}>File</button>
+          </sn-menu>
         </hstack>
         <txt testid="last-action" font="caption" color="secondary">
           {lastAction == null ? "No action yet" : `Last action: ${lastAction}`}
         </txt>
-        <multidatepicker bind:value={deliveryDays}>
+        <sn-date-picker bind:value={deliveryDays}>
           <txt>Delivery days</txt>
-        </multidatepicker>
+        </sn-date-picker>
         <txt testid="delivery-days" font="caption" color="secondary">
           {deliveryDays.length}
           {deliveryDays.length === 1 ? "day" : "days"} picked
         </txt>
-        <contentunavailableview
+        <sn-empty
           title="No favorites"
           symbol="star"
           description="Tap the star on any item to keep it here."
         >
-          <btn variant="bordered">Browse items</btn>
-        </contentunavailableview>
+          <button variant="bordered">Browse items</button>
+        </sn-empty>
       </disclosuregroup>
 
       <disclosuregroup title="Presentations" bind:expanded={showsPresentations}>
-        <btn onclick={() => (showsCover = true)}>Show a full-screen cover</btn>
-        <btn onclick={() => (showsPopover = true)}>
+        <button onclick={() => (showsCover = true)}
+          >Show a full-screen cover</button
+        >
+        <button onclick={() => (showsPopover = true)}>
           Show a popover
           <popover bind:presented={showsPopover} adaptation="popover">
             <txt padding width={260}>
               Popovers point at the button that opened them.
             </txt>
           </popover>
-        </btn>
-        <btn onclick={() => (showsInspector = true)}>Show the inspector</btn>
-        <btn role="destructive" onclick={() => (confirmsDeletion = true)}>
+        </button>
+        <button onclick={() => (showsInspector = true)}
+          >Show the inspector</button
+        >
+        <button role="destructive" onclick={() => (confirmsDeletion = true)}>
           Delete all photos
           <confirmationdialog
             bind:presented={confirmsDeletion}
@@ -821,26 +830,29 @@
             titlevisibility="visible"
           >
             <txt>This can't be undone.</txt>
-            <btn role="destructive" onclick={() => (deleted = true)}>Delete</btn
+            <button role="destructive" onclick={() => (deleted = true)}
+              >Delete</button
             >
-            <btn role="cancel">Cancel</btn>
+            <button role="cancel">Cancel</button>
           </confirmationdialog>
-        </btn>
+        </button>
         {#if deleted}
           <txt font="caption" color="secondary">Photos deleted</txt>
         {/if}
-        <btn onclick={() => (showsShortSheet = true)}>Show a short sheet</btn>
+        <button onclick={() => (showsShortSheet = true)}
+          >Show a short sheet</button
+        >
 
         <fullscreencover bind:presented={showsCover}>
           <vstack spacing={16} padding>
-            <sfsymbol name="rectangle.inset.filled" font="largeTitle" />
+            <sn-icon name="rectangle.inset.filled" font="largeTitle" />
             <txt font="title2" weight="semibold">A full-screen cover</txt>
             <txt color="secondary" alignment="center">
               It covers the whole screen and doesn't close with a swipe.
             </txt>
-            <btn variant="prominent" onclick={() => (showsCover = false)}>
+            <button variant="prominent" onclick={() => (showsCover = false)}>
               Close
-            </btn>
+            </button>
           </vstack>
         </fullscreencover>
         <sheet
@@ -857,23 +869,26 @@
       </disclosuregroup>
 
       <disclosuregroup title="Navigation" bind:expanded={showsNavigation}>
-        <btn onclick={() => (showsToolbars = true)}>
+        <button onclick={() => (showsToolbars = true)}>
           Open a screen with toolbars
-        </btn>
-        <btn onclick={() => (showsMail = true)}>Open a split view</btn>
-        <btn onclick={() => (showsSearch = true)}>Open a search screen</btn>
-        <btn onclick={() => soak(30)}>Push and pop a screen 30 times</btn>
-        <txt testid="soak" font="caption" color="secondary">{soakStatus}</txt>
-        <btn onclick={() => (longList = "list")}>Open 10,000 rows in a list</btn
+        </button>
+        <button onclick={() => (showsMail = true)}>Open a split view</button>
+        <button onclick={() => (showsSearch = true)}
+          >Open a search screen</button
         >
-        <btn onclick={() => (longList = "lazyvstack")}>
+        <button onclick={() => soak(30)}>Push and pop a screen 30 times</button>
+        <txt testid="soak" font="caption" color="secondary">{soakStatus}</txt>
+        <button onclick={() => (longList = "sn-list")}
+          >Open 10,000 rows in a list</button
+        >
+        <button onclick={() => (longList = "lazyvstack")}>
           Open 10,000 rows in a lazy stack
-        </btn>
+        </button>
         <fullscreencover bind:presented={showsMail}>
           <Mail onclose={() => (showsMail = false)} />
         </fullscreencover>
         <txt font="caption" color="secondary">Swipe between pages</txt>
-        <tabview
+        <sn-tabs
           bind:selection={slide}
           variant="page"
           indexdisplay="visible"
@@ -881,16 +896,16 @@
           testid="carousel"
         >
           {#each cards as card (card.value)}
-            <tab title={card.title} value={card.value}>
+            <sn-tab title={card.title} value={card.value}>
               <zstack>
                 <roundedrectangle cornerradius={16} fill={card.color} />
                 <txt font="title2" weight="semibold" color="white">
                   {card.title}
                 </txt>
               </zstack>
-            </tab>
+            </sn-tab>
           {/each}
-        </tabview>
+        </sn-tabs>
       </disclosuregroup>
 
       <disclosuregroup title="Accessibility" bind:expanded={showsAccessibility}>
@@ -910,21 +925,21 @@
             ))}
         >
           {#each [1, 2, 3, 4, 5] as star (star)}
-            <btn
+            <button
               variant="plain"
               onclick={() => (rating = star)}
               testid="star-{star}"
             >
-              <sfsymbol
+              <sn-icon
                 name={star <= rating ? "star.fill" : "star"}
                 color="yellow"
               />
-            </btn>
+            </button>
           {/each}
         </hstack>
-        <btn onclick={() => announce(`Rated ${rating} of 5 stars`)}>
+        <button onclick={() => announce(`Rated ${rating} of 5 stars`)}>
           Announce the rating
-        </btn>
+        </button>
         <vstack
           alignment="leading"
           spacing={6}
@@ -934,8 +949,8 @@
         >
           <txt font="headline" a11yheading={2}>Grouped controls</txt>
           <hstack spacing={12}>
-            <btn variant="bordered" testid="grouped-first">First</btn>
-            <btn variant="bordered" testid="grouped-second">Second</btn>
+            <button variant="bordered" testid="grouped-first">First</button>
+            <button variant="bordered" testid="grouped-second">Second</button>
           </hstack>
         </vstack>
       </disclosuregroup>
@@ -957,16 +972,16 @@
             >Large text</txt
           >
         </hstack>
-        <glasseffectcontainer spacing={24}>
+        <ios:glass-effect spacing={24}>
           <hstack spacing={24} padding={8}>
-            <sfsymbol
+            <sn-icon
               name="scribble.variable"
               font="title"
               width={64}
               height={64}
               glasseffect
             />
-            <sfsymbol
+            <sn-icon
               name="eraser.fill"
               testid="glass-eraser"
               font="title"
@@ -974,7 +989,7 @@
               height={64}
               glasseffect={{ tint: "blue", interactive: true }}
             />
-            <sfsymbol
+            <sn-icon
               name="paintbrush.fill"
               font="title"
               width={64}
@@ -982,14 +997,14 @@
               glasseffect={{ variant: "clear", shape: 16 }}
             />
           </hstack>
-        </glasseffectcontainer>
-        <btn
+        </ios:glass-effect>
+        <button
           sensoryfeedback="success"
           feedbacktrigger={haptics}
           onclick={() => haptics++}
         >
           Tap for a success haptic
-        </btn>
+        </button>
       </disclosuregroup>
 
       <disclosuregroup title="Gestures" bind:expanded={showsGestures}>
@@ -1084,12 +1099,12 @@
         <txt font="caption" color="secondary" testid="map-center"
           >Map center: {mapCenter}</txt
         >
-        <btn
+        <button
           onclick={() =>
             (place = { latitude: 35.6764, longitude: 139.65, name: "Tokyo" })}
-          >Go to Tokyo</btn
+          >Go to Tokyo</button
         >
-        <btn onclick={takePhoto}>Take photo</btn>
+        <button onclick={takePhoto}>Take photo</button>
         {#if cameraStatus !== ""}
           <txt font="caption" color="secondary" testid="camera-status"
             >{cameraStatus}</txt
@@ -1098,16 +1113,16 @@
         {#if photo != null}
           <asyncimage src={photo} height={120} />
         {/if}
-        <btn onclick={saveNote}>Save a note</btn>
+        <button onclick={saveNote}>Save a note</button>
         {#if savedNote !== ""}
           <txt font="caption" color="secondary" testid="saved-note"
             >{savedNote}</txt
           >
         {/if}
       </disclosuregroup>
-    </list>
+    </sn-list>
 
-    <inspector
+    <sn-inspector
       bind:presented={showsInspector}
       detents={["medium", "large"]}
       dragindicator="visible"
@@ -1117,12 +1132,14 @@
         <txt color="secondary">
           On iPad, this opens as a column beside the content.
         </txt>
-        <btn onclick={() => (showsInspector = false)}>Hide the inspector</btn>
+        <button onclick={() => (showsInspector = false)}
+          >Hide the inspector</button
+        >
       </vstack>
-    </inspector>
+    </sn-inspector>
     <sheet detents={["medium", "large"]} bind:presented={showSheet}>
       <vstack spacing={16} padding>
-        <sfsymbol name="sparkles" font="largeTitle" color="accent" />
+        <sn-icon name="sparkles" font="largeTitle" color="accent" />
         <txt font="title2" weight="semibold">Hello from a sheet</txt>
         <txt color="secondary">
           The counter is at <txt weight="bold" color="primary">{count}</txt>.
@@ -1132,11 +1149,11 @@
           color="secondary"
           markdown="Rendered by **[Svelte](https://svelte.dev)** as native **SwiftUI**."
         />
-        <btn onclick={() => (celebrating = !celebrating)}>
+        <button onclick={() => (celebrating = !celebrating)}>
           {celebrating ? "Calm down" : "Celebrate"}
-        </btn>
+        </button>
         {#if celebrating}
-          <sfsymbol
+          <sn-icon
             name="party.popper.fill"
             label="Party popper"
             font="largeTitle"
@@ -1145,15 +1162,15 @@
             animation="bouncy"
           />
         {/if}
-        <btn variant="prominent" onclick={() => (showSheet = false)}>
+        <button variant="prominent" onclick={() => (showSheet = false)}>
           Done
-        </btn>
+        </button>
       </vstack>
     </sheet>
-  </screen>
+  </sn-screen>
 
   {#if showsToolbars}
-    <screen
+    <sn-screen
       title="Toolbars"
       subtitle="Items in every placement"
       titledisplaymode="inline"
@@ -1162,7 +1179,7 @@
       backbuttonhidden={hidesBackButton}
       navbarbackground={colorsNavBar ? "mint" : undefined}
     >
-      <list>
+      <sn-list>
         <txt color="secondary">
           Toolbar items sit in the navigation bar, the bottom bar, and the More
           menu.
@@ -1174,33 +1191,33 @@
         <txt testid="bar-action" font="caption" color="secondary">
           {barAction == null ? "No action yet" : `Last action: ${barAction}`}
         </txt>
-      </list>
-      <toolbar placement="primaryAction">
-        <menuview title="Edit" symbol="pencil.circle" testid="toolbar-menu">
-          <btn onclick={() => (barAction = "Duplicate")}>Duplicate</btn>
-          <btn onclick={() => (barAction = "Rename")}>Rename</btn>
-        </menuview>
-      </toolbar>
-      <toolbar placement="secondaryAction">
-        <btn onclick={() => (barAction = "Pin")}>Pin</btn>
-        <btn onclick={() => (barAction = "Share")}>Share</btn>
-      </toolbar>
-      <toolbar placement="bottom">
-        <btn onclick={() => (page = Math.max(page - 1, 1))}>
-          <sfsymbol name="chevron.backward" label="Previous page" />
-        </btn>
-      </toolbar>
-      <toolbarspacer placement="bottom" />
-      <toolbar placement="bottom">
+      </sn-list>
+      <sn-toolbar placement="primaryAction">
+        <sn-menu title="Edit" symbol="pencil.circle" testid="toolbar-menu">
+          <button onclick={() => (barAction = "Duplicate")}>Duplicate</button>
+          <button onclick={() => (barAction = "Rename")}>Rename</button>
+        </sn-menu>
+      </sn-toolbar>
+      <sn-toolbar placement="secondaryAction">
+        <button onclick={() => (barAction = "Pin")}>Pin</button>
+        <button onclick={() => (barAction = "Share")}>Share</button>
+      </sn-toolbar>
+      <sn-toolbar placement="bottom">
+        <button onclick={() => (page = Math.max(page - 1, 1))}>
+          <sn-icon name="chevron.backward" label="Previous page" />
+        </button>
+      </sn-toolbar>
+      <sn-toolbar-spacer placement="bottom" />
+      <sn-toolbar placement="bottom">
         <txt testid="page">Page {page} of 3</txt>
-      </toolbar>
-      <toolbarspacer placement="bottom" />
-      <toolbar placement="bottom">
-        <btn onclick={() => (page = Math.min(page + 1, 3))}>
-          <sfsymbol name="chevron.forward" label="Next page" />
-        </btn>
-      </toolbar>
-    </screen>
+      </sn-toolbar>
+      <sn-toolbar-spacer placement="bottom" />
+      <sn-toolbar placement="bottom">
+        <button onclick={() => (page = Math.min(page + 1, 3))}>
+          <sn-icon name="chevron.forward" label="Next page" />
+        </button>
+      </sn-toolbar>
+    </sn-screen>
   {/if}
 
   {#if showsSearch}
@@ -1210,4 +1227,4 @@
   {#if longList != null}
     <LongList kind={longList} />
   {/if}
-</navstack>
+</sn-stack>

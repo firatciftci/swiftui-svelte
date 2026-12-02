@@ -209,8 +209,8 @@
     <txt compositinggroup opacity={0.5}>
       <txt color="red">Grouped</txt> <txt color="blue">spans</txt>
     </txt>
-    <btn variant="prominent" tint="green" controlsize="large">
+    <button variant="prominent" tint="green" controlsize="large">
       Large green button
-    </btn>
+    </button>
   </vstack>
 </scrollview>

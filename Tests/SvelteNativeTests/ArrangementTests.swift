@@ -53,7 +53,7 @@ struct ArrangementTests {
         let store = NodeStore()
         store.apply(
             batch([
-                0, 1, NodeStore.protocolVersion, 0, 7, "scrollview", 7, "arrangementview", 7, "primary", 7, "navstack", 7, "vstack",
+                0, 1, NodeStore.protocolVersion, 0, 7, "scrollview", 7, "ios:arrangement", 7, "primary", 7, "sn-stack", 7, "vstack",
                 1, 1, 0, 2, 0, 0, 1, 3, 1, 0, 1, 4, 2, 0, 1, 5, 3, 0, 0,
                 1, 1, 0, 6, 4, 0, 1, 7, 1, 0, 1, 8, 2, 0, 1, 9, 4, 0, 0,
             ]))
@@ -61,7 +61,7 @@ struct ArrangementTests {
         let problems = Arrangement.problems(of: nested, in: store)
         #expect(problems.count == 2)
         #expect(problems.first?.contains("inside a <scrollview>") == true)
-        #expect(problems.last?.contains("contains a <navstack>") == true)
+        #expect(problems.last?.contains("contains a <sn-stack>") == true)
         #expect(Arrangement.problems(of: try #require(store.node(7)), in: store).isEmpty)
     }
 }

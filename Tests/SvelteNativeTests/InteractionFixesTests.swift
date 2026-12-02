@@ -6,7 +6,7 @@ import Testing
 @MainActor
 struct InteractionFixesTests {
     private func tab(_ id: Int, value: JSONValue? = nil) -> Node {
-        let node = Node(id: id, kind: .element, name: "tab", text: "")
+        let node = Node(id: id, kind: .element, name: "sn-tab", text: "")
         if let value { node.setOwnAttributes(["value": value]) }
         return node
     }

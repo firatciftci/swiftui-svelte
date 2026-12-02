@@ -178,7 +178,7 @@ describe("restorable", () => {
       expect(localStorage.getItem("sveltenative.restorable.stack")).toBe(
         "[3,4,5]",
       );
-      expect(restorable("tab", "todos").value).toBe("todos");
+      expect(restorable("sn-tab", "todos").value).toBe("todos");
       expect(restorable("broken", "fallback").value).toBe("fallback");
       const isIDs = (value: unknown): value is Array<number> =>
         Array.isArray(value) && value.every((item) => typeof item === "number");

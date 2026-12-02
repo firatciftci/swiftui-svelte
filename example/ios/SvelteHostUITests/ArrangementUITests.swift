@@ -3,7 +3,7 @@ import XCTest
 extension SvelteHostUITests {
     func testArrangesTwoPartsForTheSpaceItGets() {
         app.terminate()
-        app.launchArguments = ["-catalog", "arrangementview"]
+        app.launchArguments = ["-catalog", "ios:arrangement"]
         app.launch()
         let primary = app.staticTexts["arrangement-primary"]
         let secondary = app.staticTexts["arrangement-secondary"]

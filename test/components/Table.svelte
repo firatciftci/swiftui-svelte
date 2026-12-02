@@ -4,11 +4,11 @@
   let selected = $state(0);
 </script>
 
-<list>
+<sn-list>
   {#each table.rows as row (row.id)}
     <hstack>
       <txt weight={selected === row.id ? "bold" : "regular"}>{row.label}</txt>
-      <btn onclick={() => (selected = row.id)}>Select</btn>
+      <button onclick={() => (selected = row.id)}>Select</button>
     </hstack>
   {/each}
-</list>
+</sn-list>

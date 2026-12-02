@@ -5,7 +5,7 @@
 
 <vstack spacing={8}>
   <txt font="headline">Count: {count}</txt>
-  <btn onclick={() => count++}>Increment</btn>
+  <button onclick={() => count++}>Increment</button>
   <textfield value={name} oninput={(value) => (name = value)} />
   {#if name !== ""}
     <txt>Hello, {name}!</txt>

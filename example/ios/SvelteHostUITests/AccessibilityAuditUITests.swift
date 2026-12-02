@@ -2,13 +2,13 @@ import XCTest
 
 extension SvelteHostUITests {
     private static let systemDrawn: Set<String> = [
-        "charts", "colorpicker", "datepicker", "gauge", "multidatepicker", "tips", "tipview",
+        "charts", "colorpicker", "datepicker", "meter", "sn-date-picker", "tips", "ios:tip",
     ]
     private static let fixedSizes: Set<String> = ["environment", "tailwind", "tailwind-native", "txt", "typography"]
     private static let largestSizePages = [
-        "accessibility", "alert", "btn", "disclosuregroup", "formview", "grid", "labeledcontent", "labelview", "list",
-        "menuview", "navstack", "picker", "searchable", "sectionview", "sheet", "slider", "stepper", "tabview",
-        "textfield", "toggle", "toolbar", "txt",
+        "accessibility", "alert", "button", "disclosuregroup", "formview", "grid", "labeledcontent", "sn-label", "sn-list",
+        "sn-menu", "sn-stack", "picker", "sn-search", "sn-section", "sheet", "slider", "stepper", "sn-tabs",
+        "textfield", "toggle", "sn-toolbar", "txt",
     ]
 
     func testAuditsCatalogPagesAtTheLargestTextSize() {

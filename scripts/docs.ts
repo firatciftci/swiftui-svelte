@@ -312,7 +312,9 @@ function read(): {
   checkListed(
     "element",
     new Set(entries.keys()),
-    sections.flatMap((section) => section.elements),
+    sections
+      .flatMap((section) => section.elements)
+      .filter((name) => !markup.has(name)),
   );
   checkListed(
     "modifier",

@@ -69,7 +69,7 @@ const component = [
   '  <txt font="headlin" colr="red" transition={["fade"]}>{doubled()} {initial}</txt>',
   "  <chart bind:xselection={picked}></chart>",
   '  <textfield bind:value={picked} font="body" size={14}></textfield>',
-  '  <btn onclick={bump} class="p-2" data-loc="x">Bump</btn>',
+  '  <button onclick={bump} class="p-2" data-loc="x">Bump</button>',
   "</vstak>",
   "",
 ].join("\n");

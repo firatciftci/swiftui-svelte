@@ -23,11 +23,11 @@
 {#snippet outline(items: Array<Item>)}
   {#each items as item (item.name)}
     {#if item.children == null}
-      <labelview tag={item.name} title={item.name} symbol="doc"></labelview>
+      <sn-label tag={item.name} title={item.name} symbol="doc"></sn-label>
     {:else}
       <disclosuregroup>
         <label>
-          <labelview title={item.name} symbol="folder"></labelview>
+          <sn-label title={item.name} symbol="folder"></sn-label>
         </label>
         {@render outline(item.children)}
       </disclosuregroup>
@@ -35,14 +35,14 @@
   {/each}
 {/snippet}
 
-<list variant="sidebar" bind:selection={selected}>
-  <sectionview header="Recents" bind:expanded={recents}>
-    <labelview tag="Notes.txt" title="Notes.txt" symbol="doc"></labelview>
-  </sectionview>
-  <sectionview header="Files">
+<sn-list variant="sidebar" bind:selection={selected}>
+  <sn-section header="Recents" bind:expanded={recents}>
+    <sn-label tag="Notes.txt" title="Notes.txt" symbol="doc"></sn-label>
+  </sn-section>
+  <sn-section header="Files">
     {@render outline(files)}
-  </sectionview>
-  <sectionview header="Settings">
+  </sn-section>
+  <sn-section header="Settings">
     <disclosuregroup title="Advanced" bind:expanded>
       <toggle bind:checked={logging}>Debug logging</toggle>
     </disclosuregroup>
@@ -51,5 +51,5 @@
         ? "shown"
         : "hidden"}</txt
     >
-  </sectionview>
-</list>
+  </sn-section>
+</sn-list>

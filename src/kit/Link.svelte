@@ -27,7 +27,7 @@
   }
 </script>
 
-<btn
+<button
   a11ytraits="link"
   a11yremovetraits="button"
   onclick={open}
@@ -39,4 +39,4 @@
     : undefined}
 >
   {@render children()}
-</btn>
+</button>

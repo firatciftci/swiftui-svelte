@@ -46,8 +46,8 @@
   );
 </script>
 
-<screen title="Produce" titledisplaymode="inline">
-  <list bind:selection={picked} sectionindex="visible">
+<sn-screen title="Produce" titledisplaymode="inline">
+  <sn-list bind:selection={picked} sectionindex="visible">
     <txt color="secondary" rowseparator="hidden">
       Type a name, or pick Fruit or Vegetable to filter by kind.
     </txt>
@@ -71,21 +71,21 @@
       {picked == null ? "Tap a row to select it" : `Selected: ${picked}`}
     </txt>
     {#each letters as letter (letter)}
-      <sectionview header={letter} indexlabel={letter}>
+      <sn-section header={letter} indexlabel={letter}>
         {#each matches.filter( (item) => item.name.startsWith(letter) ) as item (item.name)}
-          <labelview
+          <sn-label
             tag={item.name}
             title={item.name}
             symbol={item.kind === "fruit" ? "basket" : "carrot"}
           />
         {/each}
-      </sectionview>
+      </sn-section>
     {/each}
     {#if matches.length === 0}
-      <contentunavailableview variant="search" {query} />
+      <sn-empty variant="search" {query} />
     {/if}
-  </list>
-  <searchable
+  </sn-list>
+  <sn-search
     bind:value={query}
     bind:tokens
     bind:presented={searching}
@@ -103,11 +103,11 @@
     }}
   >
     {#each completions as item (item.name)}
-      <labelview
+      <sn-label
         title={item.name}
         symbol="magnifyingglass"
         completion={item.name}
       />
     {/each}
-  </searchable>
-</screen>
+  </sn-search>
+</sn-screen>

@@ -13,16 +13,18 @@
 
 <vstack testid={name}>
   <txt>{name}</txt>
-  <btn testid="{name} close" onclick={presentation.close}><txt>Close</txt></btn>
-  <btn
+  <button testid="{name} close" onclick={presentation.close}
+    ><txt>Close</txt></button
+  >
+  <button
     testid="{name} lock"
     onclick={() => (presentation.dismissible = !presentation.dismissible)}
-    ><txt>Lock</txt></btn
+    ><txt>Lock</txt></button
   >
-  <btn
+  <button
     testid="{name} nest"
     onclick={() =>
       present(nested, { onclose: () => effects.push(`${name} inner closed`) })}
-    ><txt>Nest</txt></btn
+    ><txt>Nest</txt></button
   >
 </vstack>

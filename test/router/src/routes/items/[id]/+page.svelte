@@ -12,4 +12,4 @@
 </script>
 
 <txt testid="item">Item {data.id} loaded {data.runs} times</txt>
-<btn testid="back" onclick={() => back()}>Back</btn>
+<button testid="back" onclick={() => back()}>Back</button>

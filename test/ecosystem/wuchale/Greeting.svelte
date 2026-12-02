@@ -7,5 +7,5 @@
 
 {#await loadLocale(locale) then}
   <txt testid="hello">Hello, {name}!</txt>
-  <btn testid="save">Save changes</btn>
+  <button testid="save">Save changes</button>
 {/await}

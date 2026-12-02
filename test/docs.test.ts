@@ -52,7 +52,7 @@ describe("docs", () => {
         bound.matchAll(/`(\w+)`/g),
         ([, name = ""]) => name,
       ).toSorted((a, b) => a.localeCompare(b));
-      for (const [, name = ""] of names.matchAll(/`(\w+)`/g))
+      for (const [, name = ""] of names.matchAll(/`([\w:-]+)`/g))
         listed[name] = attributes;
     }
     const known = Object.fromEntries(

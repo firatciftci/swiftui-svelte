@@ -3,7 +3,7 @@ import XCTest
 extension SvelteHostUITests {
     func testWaitsForTypingToStopBeforeSearching() {
         app.terminate()
-        app.launchArguments = ["-catalog", "searchable"]
+        app.launchArguments = ["-catalog", "sn-search"]
         app.launch()
         let count = app.staticTexts["search-count"]
         waitFor(count)
@@ -22,7 +22,7 @@ extension SvelteHostUITests {
 
     func testKeepsTheSelectedTabWhenATabIsInsertedBeforeIt() {
         app.terminate()
-        app.launchArguments = ["-catalog", "tab"]
+        app.launchArguments = ["-catalog", "sn-tab"]
         app.launch()
         let archive = app.tabBars.buttons["Archive"].exists ? app.tabBars.buttons["Archive"] : app.buttons["Archive"].firstMatch
         waitFor(archive)

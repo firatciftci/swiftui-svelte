@@ -3,7 +3,7 @@
 </script>
 
 <vstack spacing={16} padding>
-  <btn
+  <button
     variant="bordered"
     popovertip={{
       id: "catalog-share",
@@ -14,8 +14,8 @@
     }}
     ontipaction={(id) => (action = id)}
   >
-    <labelview title="Share" symbol="square.and.arrow.up"></labelview>
-  </btn>
+    <sn-label title="Share" symbol="square.and.arrow.up"></sn-label>
+  </button>
   <txt testid="popover-tip-action" font="footnote" color="secondary"
     >Action: {action}</txt
   >

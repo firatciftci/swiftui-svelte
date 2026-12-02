@@ -68,7 +68,7 @@ struct PresentationTests {
     }
 
     @Test func hostsPopoversOnceAChildNeedsOne() {
-        let row = Node(id: 0, kind: .element, name: "btn", text: "")
+        let row = Node(id: 0, kind: .element, name: "button", text: "")
         #expect(!row.hostsPresentations)
         let popover = Node(id: 1, kind: .element, name: "popover", text: "")
         row.children = [popover]
@@ -77,18 +77,18 @@ struct PresentationTests {
         #expect(row.attachment("popover") === popover)
         row.children = []
         #expect(row.hostsPresentations)
-        for name in ["screen", "tab", "sheet", "fullscreencover", "popover", "inspector"] {
+        for name in ["sn-screen", "sn-tab", "sheet", "fullscreencover", "popover", "sn-inspector"] {
             #expect(Node(id: 2, kind: .element, name: name, text: "").hostsPresentations)
         }
         #expect(Node(id: 3, kind: .fragment, name: "", text: "").hostsPresentations)
-        let button = Node(id: 4, kind: .element, name: "btn", text: "")
+        let button = Node(id: 4, kind: .element, name: "button", text: "")
         button.children = [Node(id: 5, kind: .element, name: "confirmationdialog", text: "")]
         #expect(button.hostsPresentations)
         let stack = Node(id: 6, kind: .element, name: "vstack", text: "")
         stack.children = [Node(id: 7, kind: .element, name: "sheet", text: "")]
         #expect(!stack.hostsPresentations)
         for (index, name) in ["fileimporter", "fileexporter", "photospicker"].enumerated() {
-            let anchor = Node(id: 10 + index * 2, kind: .element, name: "btn", text: "")
+            let anchor = Node(id: 10 + index * 2, kind: .element, name: "button", text: "")
             let picker = Node(id: 11 + index * 2, kind: .element, name: name, text: "")
             anchor.children = [picker]
             #expect(anchor.hostsPresentations)
@@ -102,10 +102,10 @@ struct PresentationTests {
         #expect(!host.hostsInspector)
         host.presented = [Node(id: 1, kind: .element, name: "alert", text: "")]
         #expect(!host.hostsInspector)
-        host.presented = [Node(id: 2, kind: .element, name: "inspector", text: "")]
+        host.presented = [Node(id: 2, kind: .element, name: "sn-inspector", text: "")]
         host.presented = []
         #expect(host.hostsInspector)
-        #expect(Node(id: 3, kind: .element, name: "screen", text: "").hostsInspector)
+        #expect(Node(id: 3, kind: .element, name: "sn-screen", text: "").hostsInspector)
     }
 
     @Test func queuesSiblingPresentationsOfOneKindInOrder() {
@@ -126,7 +126,7 @@ struct PresentationTests {
         first.children = [Node(id: 2, kind: .text, name: "", text: "This can't\n   be undone.")]
         let second = Node(id: 3, kind: .element, name: "txt", text: "")
         second.children = [Node(id: 4, kind: .text, name: "", text: "Really?")]
-        dialog.children = [first, Node(id: 5, kind: .element, name: "btn", text: ""), second]
+        dialog.children = [first, Node(id: 5, kind: .element, name: "button", text: ""), second]
         #expect(Presenting.message(dialog) == "This can't be undone.\nReally?")
     }
 }

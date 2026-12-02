@@ -116,9 +116,9 @@
         />
       {/each}
     </svg>
-    <btn variant="bordered" onclick={() => (scale = scale === 1 ? 0.6 : 1)}>
+    <button variant="bordered" onclick={() => (scale = scale === 1 ? 0.6 : 1)}>
       Change the data
-    </btn>
+    </button>
     <svg
       width="200"
       height="200"

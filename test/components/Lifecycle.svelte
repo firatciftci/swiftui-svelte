@@ -25,4 +25,4 @@
     log.push("quick");
   }}
 />
-<btn testid="next" onclick={() => page++}>Next</btn>
+<button testid="next" onclick={() => page++}>Next</button>

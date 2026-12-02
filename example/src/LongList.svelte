@@ -3,7 +3,7 @@
   import { ref } from "@sveltenative/swiftui";
   import { nativeModule } from "@sveltenative/swiftui/native";
 
-  const { kind }: { kind: "list" | "lazyvstack" } = $props();
+  const { kind }: { kind: "sn-list" | "lazyvstack" } = $props();
   const diagnostics = nativeModule("diagnostics");
   const rows = Array.from({ length: 10_000 }, (_, index) => index + 1);
   const marker = ref();
@@ -35,23 +35,23 @@
 {#snippet controls()}
   <safeareainset edge="bottom">
     <hstack padding background="thinMaterial">
-      <btn disabled={scrolling} onclick={scrollThrough}>
+      <button disabled={scrolling} onclick={scrollThrough}>
         Scroll through 3,000 rows
-      </btn>
+      </button>
       <spacer />
       <txt>{memory === "" ? "Not measured" : memory}</txt>
     </hstack>
   </safeareainset>
 {/snippet}
 
-<screen title="10,000 rows" titledisplaymode="inline">
-  {#if kind === "list"}
-    <list onappear={open}>
+<sn-screen title="10,000 rows" titledisplaymode="inline">
+  {#if kind === "sn-list"}
+    <sn-list onappear={open}>
       {#each rows as row (row)}
         <txt {@attach row === target ? marker : undefined}>Row {row}</txt>
       {/each}
       {@render controls()}
-    </list>
+    </sn-list>
   {:else}
     <scrollview onappear={open}>
       <lazyvstack alignment="leading" spacing={12} padding>
@@ -62,4 +62,4 @@
       {@render controls()}
     </scrollview>
   {/if}
-</screen>
+</sn-screen>

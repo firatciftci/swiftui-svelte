@@ -7,7 +7,7 @@
 
 <vstack>
   <txt testid="title">{label}: {count}</txt>
-  <btn onclick={() => count++}><txt>Add</txt></btn>
+  <button onclick={() => count++}><txt>Add</txt></button>
   <vstack testid="area" ontap={() => taps++} />
   <txt>Tapped {taps}</txt>
   <txt>Same</txt>

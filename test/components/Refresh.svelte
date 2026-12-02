@@ -6,7 +6,7 @@
 </script>
 
 {#if shows}
-  <list
+  <sn-list
     testid="feed"
     onrefresh={() =>
       new Promise<void>((resolve) => {
@@ -17,7 +17,7 @@
       })}
   >
     <txt>Refreshes {refreshes}</txt>
-  </list>
+  </sn-list>
 {/if}
 <scrollview
   testid="quick"
@@ -46,10 +46,10 @@
     })}
 />
 <scrollview testid="plain" />
-<btn testid="hide" onclick={() => (shows = false)}>Hide</btn>
-<btn
+<button testid="hide" onclick={() => (shows = false)}>Hide</button>
+<button
   testid="failing-click"
   onclick={async () => {
     throw new Error("click failed");
-  }}>Fail</btn
+  }}>Fail</button
 >

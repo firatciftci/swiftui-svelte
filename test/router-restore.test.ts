@@ -24,7 +24,7 @@ async function tick(): Promise<void> {
 }
 
 function titles(): Array<unknown> {
-  return findAll("screen").map((screen) => screen.attributes.get("title"));
+  return findAll("sn-screen").map((screen) => screen.attributes.get("title"));
 }
 
 it("restores the saved screens with their page.state", async () => {

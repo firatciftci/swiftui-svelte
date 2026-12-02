@@ -126,7 +126,7 @@
           ops.push(0, 1, 4, id);
           const scene = element("vstack", { font: "largeTitle", spacing: 8 }, [
             element("txt", {}, [text("Hello")]),
-            element("btn", {}, [element("sfsymbol", { name: "star" })]),
+            element("button", {}, [element("sn-icon", { name: "star" })]),
             element("hstack", { weight: "bold", design: "serif" }, [element("txt", {}, [text("Bold")])]),
             element("grid", { alignment: "leading", hspacing: 16 }, [
               element("gridrow", {}, [
@@ -235,7 +235,7 @@
             #expect(Set(samples.keys) == Set(ModifierSet.byAttribute.keys))
         }
 
-        @Test(arguments: ["group", "disclosuregroup", "sectionview", "tab", "gridrow"])
+        @Test(arguments: ["group", "disclosuregroup", "sn-section", "sn-tab", "gridrow"])
         func keepsSiblingsWhenAChildRendersSeveralViews(tag: String) async throws {
             let identities = Identities()
             let (runtime, host) = try await render(identities)

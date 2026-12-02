@@ -3,7 +3,7 @@
     <txt weight="semibold">Plan</txt>
     <txt weight="semibold">Price</txt>
   </gridrow>
-  <divider />
+  <hr />
   <gridrow>
     <txt>Basic</txt>
     <txt>Free</txt>

@@ -2,13 +2,13 @@
   import { state } from "./state.svelte.ts";
 </script>
 
-<list padding={state.padding}>
+<sn-list padding={state.padding}>
   {#each state.items as item (item)}
     <txt>{item}</txt>
   {/each}
-</list>
+</sn-list>
 {#if state.show}
-  <divider />
+  <hr />
 {:else}
   <spacer />
 {/if}

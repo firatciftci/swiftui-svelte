@@ -7,9 +7,10 @@
 
 <DialogCard title="Discard this draft?" message="You can't undo this.">
   <hstack spacing={12}>
-    <btn variant="bordered" onclick={presentation.close}>Keep editing</btn>
-    <btn variant="prominent" role="destructive" onclick={presentation.close}>
+    <button variant="bordered" onclick={presentation.close}>Keep editing</button
+    >
+    <button variant="prominent" role="destructive" onclick={presentation.close}>
       Discard
-    </btn>
+    </button>
   </hstack>
 </DialogCard>

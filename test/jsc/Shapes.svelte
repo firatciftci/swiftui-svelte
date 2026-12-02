@@ -53,10 +53,10 @@
   {:else if shape === "hover"}
     {#each rows.items as item (item.id)}<Hover><txt>{item.label}</txt></Hover
       >{/each}
-  {:else if shape === "btn"}
+  {:else if shape === "button"}
     {#each rows.items as item (item.id)}
-      <btn variant="plain" onclick={() => void item.id}
-        ><txt>{item.label}</txt></btn
+      <button variant="plain" onclick={() => void item.id}
+        ><txt>{item.label}</txt></button
       >
     {/each}
   {/if}

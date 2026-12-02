@@ -6,7 +6,7 @@
 <scrollview>
   <lazyvstack alignment="leading" spacing={8} pinned="headers">
     {#each letters as letter (letter)}
-      <sectionview>
+      <sn-section>
         <header>
           <txt
             font="headline"
@@ -19,7 +19,7 @@
         {#each numbers as number (number)}
           <txt padding={{ horizontal: 8 }}>{letter}{number}</txt>
         {/each}
-      </sectionview>
+      </sn-section>
     {/each}
   </lazyvstack>
 </scrollview>

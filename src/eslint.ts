@@ -21,7 +21,7 @@ const unavailable = {
   ResizeObserver: "Use onresize on the element instead.",
   IntersectionObserver: "Use onappear and ondisappear instead.",
   XMLHttpRequest: "Use fetch instead.",
-  history: "Use a navstack and its onpop event instead.",
+  history: "Use an sn-stack with its onpop event instead.",
   location:
     "Use links.open from @sveltenative/swiftui/native to open a URL, and onOpenURL from @sveltenative/swiftui/app to handle one.",
   alert,

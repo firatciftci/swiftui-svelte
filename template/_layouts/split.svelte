@@ -5,36 +5,36 @@
   let count = $state(0);
 </script>
 
-<navsplitview>
-  <screen title="__DISPLAY_NAME__">
-    <list
+<sn-split>
+  <sn-screen title="__DISPLAY_NAME__">
+    <sn-list
       testid="sidebar"
       selection={page}
       onselectionchange={(tag) => (page = tag)}
     >
-      <labelview tag="welcome" title="Welcome" symbol="hand.wave" />
-      <labelview tag="counter" title="Counter" symbol="number" />
-    </list>
-  </screen>
+      <sn-label tag="welcome" title="Welcome" symbol="hand.wave" />
+      <sn-label tag="counter" title="Counter" symbol="number" />
+    </sn-list>
+  </sn-screen>
   {#if page === "counter"}
-    <screen title="Counter">
-      <list>
-        <sectionview>
-          <btn onclick={() => count++}>Tap me</btn>
+    <sn-screen title="Counter">
+      <sn-list>
+        <sn-section>
+          <button onclick={() => count++}>Tap me</button>
           <txt>{taps(count)}</txt>
-        </sectionview>
-      </list>
-    </screen>
+        </sn-section>
+      </sn-list>
+    </sn-screen>
   {:else}
-    <screen title="Welcome">
-      <list>
-        <sectionview>
+    <sn-screen title="Welcome">
+      <sn-list>
+        <sn-section>
           <txt font="title2" weight="semibold">Welcome to __DISPLAY_NAME__</txt>
           <txt color="secondary"
             >Edit src/App.svelte and save, and the app reloads with your change.</txt
           >
-        </sectionview>
-      </list>
-    </screen>
+        </sn-section>
+      </sn-list>
+    </sn-screen>
   {/if}
-</navsplitview>
+</sn-split>

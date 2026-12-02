@@ -5,7 +5,7 @@
 </script>
 
 <vstack spacing={12}>
-  <btn variant="bordered" onclick={() => (open = true)}>Write a note</btn>
+  <button variant="bordered" onclick={() => (open = true)}>Write a note</button>
   <txt testid="draft-outcome" color="secondary">{outcome}</txt>
 </vstack>
 {#if open}
@@ -15,10 +15,10 @@
     contentinteraction="scrolls"
     onpresentedchange={() => (open = false)}
   >
-    <navstack>
-      <screen title="New note">
+    <sn-stack>
+      <sn-screen title="New note">
         <formview>
-          <sectionview>
+          <sn-section>
             <textfield
               testid="draft-field"
               placeholder="Note"
@@ -27,25 +27,27 @@
             <txt color="secondary"
               >Swipe the sheet down while the note has text in it.</txt
             >
-          </sectionview>
-          <sectionview>
+          </sn-section>
+          <sn-section>
             {#each Array.from({ length: 20 }, (_, index) => index + 1) as line (line)}
               <txt>Line {line}</txt>
             {/each}
-          </sectionview>
+          </sn-section>
         </formview>
-      </screen>
-    </navstack>
+      </sn-screen>
+    </sn-stack>
     {#if draft !== ""}
       <dismissalconfirmation title="Discard this note?">
-        <btn
+        <button
           role="destructive"
           onclick={() => {
             draft = "";
             outcome = "discarded";
-          }}>Discard</btn
+          }}>Discard</button
         >
-        <btn role="cancel" onclick={() => (outcome = "kept")}>Keep editing</btn>
+        <button role="cancel" onclick={() => (outcome = "kept")}
+          >Keep editing</button
+        >
         <txt>The note hasn't been saved.</txt>
       </dismissalconfirmation>
     {/if}

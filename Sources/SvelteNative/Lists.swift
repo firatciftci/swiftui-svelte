@@ -135,7 +135,7 @@ struct SwipeActions: ViewModifier {
     let node: Node
 
     func body(content: Content) -> some View {
-        let actions = node.children.filter { $0.kind == .element && $0.name == "swipeactions" }
+        let actions = node.children.filter { $0.kind == .element && $0.name == "sn-swipe-actions" }
         content
             .ifLet(actions.last { $0.attributes["edge"]?.string == "leading" }) { $0.modifier(Swipe(actions: $1, edge: .leading)) }
             .ifLet(actions.last { $0.attributes["edge"]?.string != "leading" }) { $0.modifier(Swipe(actions: $1, edge: .trailing)) }

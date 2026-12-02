@@ -66,13 +66,13 @@ async function sleep(milliseconds: number): Promise<void> {
 }
 
 function spinning(): Array<unknown> {
-  return findAll("screen")
+  return findAll("sn-screen")
     .filter((screen) =>
       screen.children.some(
         (child) =>
           child.kind === "element" &&
-          child.name === "toolbar" &&
-          find("progressview", child) != null,
+          child.name === "sn-toolbar" &&
+          find("progress", child) != null,
       ),
     )
     .map((screen) => screen.attributes.get("title"));
@@ -85,7 +85,7 @@ function items(): Array<string | undefined> {
 }
 
 function titles(): Array<unknown> {
-  return findAll("screen").map((screen) => screen.attributes.get("title"));
+  return findAll("sn-screen").map((screen) => screen.attributes.get("title"));
 }
 
 describe("route patterns", () => {
@@ -269,10 +269,10 @@ describe("router", () => {
   });
 
   afterEach(async () => {
-    while (findAll("screen").length > 1 || find("sheet") != null) {
+    while (findAll("sn-screen").length > 1 || find("sheet") != null) {
       if (find("sheet") != null)
         dispatch(find("sheet"), "presentedchange", false);
-      else dispatch(find("navstack"), "pop", 0);
+      else dispatch(find("sn-stack"), "pop", 0);
       await tick();
     }
   });
@@ -291,7 +291,7 @@ describe("router", () => {
     expect(page.route.id).toBe("/items/[id]");
     expect(page.params.id).toBe("2");
     expect(text("item")).toBe("Item 2 loaded 1 times");
-    dispatch(find("navstack"), "pop", 0);
+    dispatch(find("sn-stack"), "pop", 0);
     await tick();
     expect(titles()).toEqual(["Home"]);
     expect(page.url.pathname).toBe("/");
@@ -563,7 +563,7 @@ describe("router", () => {
       await goto("/items/2");
       await tick();
       await expectSeen(
-        () => dispatch(find("navstack"), "pop", 1),
+        () => dispatch(find("sn-stack"), "pop", 1),
         ["after popstate /items/2 /items/1"],
       );
       await expectSeen(back, [
@@ -651,14 +651,14 @@ describe("router", () => {
     await sleep(100);
     flushSync();
     expect(navigating.to?.url.pathname).toBe("/moving");
-    expect(find("progressview")).toBeUndefined();
+    expect(find("progress")).toBeUndefined();
     await sleep(250);
     flushSync();
     expect(spinning()).toEqual(["Home"]);
     await going;
     await tick();
     expect(titles()).toEqual(["Home", "Moving"]);
-    expect(find("progressview")).toBeUndefined();
+    expect(find("progress")).toBeUndefined();
   });
 
   it("shows the spinner in an open sheet", async () => {
@@ -671,7 +671,7 @@ describe("router", () => {
     expect(spinning()).toEqual(["About"]);
     await going;
     await tick();
-    expect(find("progressview")).toBeUndefined();
+    expect(find("progress")).toBeUndefined();
   });
 
   it("finishes a slow navigation when a later one is canceled", async () => {
@@ -732,11 +732,11 @@ describe("router with the fade transition", () => {
   });
 
   it("renders only the top screen, without a native stack", async () => {
-    expect(find("navstack")).toBeUndefined();
+    expect(find("sn-stack")).toBeUndefined();
     expect(text("home")).toBe("Home");
     await goto("/items/2");
     await tick();
-    expect(find("navstack")).toBeUndefined();
+    expect(find("sn-stack")).toBeUndefined();
     expect(text("home")).toBeUndefined();
     expect(text("item")).toMatch(/^Item 2 loaded/);
     const layer = find("zstack")?.children.find(
@@ -753,10 +753,10 @@ describe("router with the fade transition", () => {
     const going = goto("/moving");
     await sleep(350);
     flushSync();
-    expect(find("progressview", find("zstack"))).toBeDefined();
+    expect(find("progress", find("zstack"))).toBeDefined();
     await going;
     await tick();
-    expect(find("progressview")).toBeUndefined();
+    expect(find("progress")).toBeUndefined();
     back();
     await tick();
     unmount?.();
@@ -773,7 +773,7 @@ describe("router without progress", () => {
     const going = goto("/moving");
     await sleep(350);
     flushSync();
-    expect(find("progressview")).toBeUndefined();
+    expect(find("progress")).toBeUndefined();
     await going;
     await tick();
     back();

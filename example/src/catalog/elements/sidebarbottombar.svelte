@@ -1,11 +1,11 @@
-<tabview variant="sidebarAdaptable">
-  <tab title="Home" symbol="house">
+<sn-tabs variant="sidebarAdaptable">
+  <sn-tab title="Home" symbol="house">
     <txt>Home</txt>
-  </tab>
-  <tab title="Settings" symbol="gearshape">
+  </sn-tab>
+  <sn-tab title="Settings" symbol="gearshape">
     <txt>Settings</txt>
-  </tab>
+  </sn-tab>
   <sidebarbottombar>
-    <labelview title="Signed in as Sam" symbol="person.crop.circle" />
+    <sn-label title="Signed in as Sam" symbol="person.crop.circle" />
   </sidebarbottombar>
-</tabview>
+</sn-tabs>

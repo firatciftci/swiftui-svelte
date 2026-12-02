@@ -33,19 +33,16 @@
 {:else}
   <vstack testid="box"><txt>Width {width}</txt></vstack>
 {/if}
-<btn testid="toggle-scroll" onclick={() => (showsScroll = !showsScroll)}
-  >Scroll</btn
+<button testid="toggle-scroll" onclick={() => (showsScroll = !showsScroll)}
+  >Scroll</button
 >
-<btn testid="toggle-size" onclick={() => (watchesSize = !watchesSize)}>Size</btn
+<button testid="toggle-size" onclick={() => (watchesSize = !watchesSize)}
+  >Size</button
 >
-<menuview
-  testid="menu"
-  title="Actions"
-  onprimaryaction={() => primaryActions++}
->
-  <btn>Copy</btn>
-</menuview>
-<menuview testid="plain-menu" title="More"><btn>Paste</btn></menuview>
+<sn-menu testid="menu" title="Actions" onprimaryaction={() => primaryActions++}>
+  <button>Copy</button>
+</sn-menu>
+<sn-menu testid="plain-menu" title="More"><button>Paste</button></sn-menu>
 <txt>Primary {primaryActions}</txt>
 <vstack testid="regions" onreservedregionschange={(found) => (regions = found)}>
   <txt>Regions {regions.map((region) => region.kind).join(",")}</txt>

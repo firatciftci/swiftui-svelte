@@ -6,7 +6,7 @@ import Testing
 @MainActor
 struct SymbolEffectTests {
     private func ink(_ attributes: [String: JSONValue]) throws -> Int {
-        let node = Node(id: 1, kind: .element, name: "sfsymbol", text: "")
+        let node = Node(id: 1, kind: .element, name: "sn-icon", text: "")
         node.setOwnAttributes(attributes.merging(["name": .string("star.fill")]) { $1 })
         let view = Symbol(node: node).font(.system(size: 30)).foregroundStyle(.black).frame(width: 40, height: 40).background(.white)
         let renderer = ImageRenderer(content: view)

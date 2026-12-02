@@ -29,9 +29,9 @@ export const load = async ({ params, fetch, depends }: PageLoadEvent) => {
   const { data }: PageProps = $props();
 </script>
 
-<screen title={data.repo.full_name}>
+<sn-screen title={data.repo.full_name}>
   <txt>{data.repo.description}</txt>
-</screen>
+</sn-screen>
 ```
 
 To load it again after the data changes, call `invalidate` from `@sveltenative/swiftui/kit` with a URL the `load` function fetched or a key it passed to `depends`, such as `invalidate("app:repo")`. `invalidateAll()` runs every open screen's `load` again. Give custom keys a scheme such as `app:`. [Routing](routing.md#load-data) covers `load` in full, with `parent`, errors, redirects, and preloading.
@@ -80,9 +80,9 @@ This screen loads Svelte's repositories from GitHub 20 at a time. It shows a spi
   }
 </script>
 
-<navstack>
-  <screen title="Repositories">
-    <list ontask={(signal) => load(signal)} onrefresh={refresh}>
+<sn-stack>
+  <sn-screen title="Repositories">
+    <sn-list ontask={(signal) => load(signal)} onrefresh={refresh}>
       {#each repos as repo, index (repo.id)}
         <labeledcontent
           title={repo.full_name}
@@ -91,27 +91,27 @@ This screen loads Svelte's repositories from GitHub 20 at a time. It shows a spi
         />
       {/each}
       {#if loading}
-        <progressview />
+        <progress />
       {:else if failure != null}
-        <contentunavailableview
+        <sn-empty
           title="Couldn't load the repositories"
           symbol="wifi.exclamationmark"
           description={failure}
         >
-          <btn variant="bordered" onclick={() => load()}>Try again</btn>
-        </contentunavailableview>
+          <button variant="bordered" onclick={() => load()}>Try again</button>
+        </sn-empty>
       {/if}
-    </list>
-  </screen>
-</navstack>
+    </sn-list>
+  </sn-screen>
+</sn-stack>
 ```
 
 ## Starting a request
 
 - **`ontask`** runs when the element appears, like SwiftUI's `.task`. It receives an `AbortSignal` that aborts when the element disappears, so pass the signal to `fetch`, and a request that the user no longer needs gets canceled. When the user pops a screen off the stack or leaves a tab, its requests are canceled this way.
 - **`taskid`** runs `ontask` again whenever its value changes, aborting the previous run first. Set it to a search query or a selected item's ID, and the element loads the new data while the old request is canceled. Combine it with `debounce` on the search field so that a request doesn't start on every keystroke.
-- **`onappear`** on the last row loads the next page when the user scrolls to the end, as in the list above. Rows in a `list` or a lazy stack appear as they scroll into view, so this doesn't load pages the user never sees.
-- **`onrefresh`** on a `list` or a `scrollview` lets the user pull down to refresh. When the handler returns a promise, the spinner stays until the promise settles.
+- **`onappear`** on the last row loads the next page when the user scrolls to the end, as in the list above. Rows in an `sn-list` or a lazy stack appear as they scroll into view, so this doesn't load pages the user never sees.
+- **`onrefresh`** on an `sn-list` or a `scrollview` lets the user pull down to refresh. When the handler returns a promise, the spinner stays until the promise settles.
 - **Event handlers** start any other request: a button's `onclick` or a field's `onsubmit` can be an `async` function.
 
 Keep the state that a request fills in `$state`, as `repos`, `loading`, and `failure` are above, and Svelte updates the screen as each one changes. Values that only the loading code reads, like `page` above, can be plain variables.

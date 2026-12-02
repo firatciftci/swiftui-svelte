@@ -41,7 +41,7 @@ struct SvelteModulesTests {
     @Test func listensWithOnToTheGlobalObjectAndToNodes() throws {
         let (runtime, id) = try mounted()
         _ = runtime.evaluate { $0.evaluateScript("dispatchEvent(new Event('probe'))") != nil }
-        let button = try #require(runtime.store.root(for: id)?.children.first { $0.name == "btn" })
+        let button = try #require(runtime.store.root(for: id)?.children.first { $0.name == "button" })
         runtime.dispatch(button.id, "click")
         runtime.settle()
         #expect(texts(runtime, id)[3...4] == ["global 1", "clicks 1"])

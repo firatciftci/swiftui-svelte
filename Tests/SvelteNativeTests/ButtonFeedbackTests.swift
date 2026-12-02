@@ -82,7 +82,7 @@ struct ButtonFeedbackTests {
         let store = NodeStore()
         store.apply(
             batch([
-                0, 1, NodeStore.protocolVersion, 0, 7, "btn", 7, "vstack", 7, "listens", 7, "pressed",
+                0, 1, NodeStore.protocolVersion, 0, 7, "button", 7, "vstack", 7, "listens", 7, "pressed",
                 1, 1, 0, 2, 0, 2, 2, ["tap"], 3, ["scale": 0.9], 0,
                 1, 1, 0, 3, 1, 2, 2, ["scroll"], 3, ["scale": 0.9], 0,
             ]))
@@ -96,7 +96,7 @@ struct ButtonFeedbackTests {
         let store = NodeStore()
         store.apply(
             batch([
-                0, 1, NodeStore.protocolVersion, 0, 7, "btn", 7, "hstack", 7, "txt", 7, "background", 7, "pressed",
+                0, 1, NodeStore.protocolVersion, 0, 7, "button", 7, "hstack", 7, "txt", 7, "background", 7, "pressed",
                 1, 1, 0, 2, 0, 0, 1, 3, 1, 0, 1, 4, 2, 0, 1, 5, 3, 1, 4, ["shadow": false], 0,
             ]))
         #expect(store.node(2)?.hasButtonFeedback == true)

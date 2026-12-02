@@ -5,7 +5,7 @@
 <vstack class="card">
   <txt class="title">Styled by a style block</txt>
   <txt>A descendant selector colors this text</txt>
-  <btn class="action" onclick={() => {}}>Hover or press</btn>
+  <button class="action" onclick={() => {}}>Hover or press</button>
 </vstack>
 <txt style="padding: 8px; background-color: lavender; border-radius: 8px">
   Styled by a style attribute

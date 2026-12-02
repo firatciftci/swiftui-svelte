@@ -6,7 +6,7 @@
   <txt testid="inside" class={styled.highlighted ? "title" : undefined}
     >Inside</txt
   >
-  <btn testid="button" class="action">Go</btn>
+  <button testid="button" class="action">Go</button>
 </vstack>
 <txt testid="outside">Outside</txt>
 

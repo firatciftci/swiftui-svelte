@@ -125,10 +125,10 @@ struct ModifierSet: OptionSet, Hashable {
 
     static let byAttachment: [String: Self] = [
         "background": .layers, "overlay": .layers, "maskview": .decorations, "safeareainset": .safeArea, "safeareabar": .safeArea,
-        "searchable": .attachments, "contextmenu": .attachments, "dragpreview": .dragDrop, "swipeactions": .rowTraits,
-        "toolbar": .attachments,
-        "toolbarspacer": .attachments,
-        "sceneaccessory": .attachments,
+        "sn-search": .attachments, "contextmenu": .attachments, "dragpreview": .dragDrop, "sn-swipe-actions": .rowTraits,
+        "sn-toolbar": .attachments,
+        "sn-toolbar-spacer": .attachments,
+        "ios:scene-accessory": .attachments,
         "a11yrepresentation": .attachments,
     ]
 

@@ -18,7 +18,7 @@
 </script>
 
 {#if todo}
-  <list>
+  <sn-list>
     <textfield
       placeholder="Title"
       value={todo.title}
@@ -27,7 +27,7 @@
     <toggle checked={todo.done} onchange={(checked) => (todo.done = checked)}>
       Done
     </toggle>
-    <btn
+    <button
       variant="automatic"
       role="destructive"
       onclick={() => {
@@ -36,9 +36,9 @@
       }}
     >
       Delete
-    </btn>
+    </button>
     {#if next != null}
       <Link href="/todos/{next.id}" preload="viewport">Next: {next.title}</Link>
     {/if}
-  </list>
+  </sn-list>
 {/if}

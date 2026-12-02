@@ -16,12 +16,12 @@
   </txt>
   <txt class="label-color">Label color from platformColor</txt>
   <hstack class="items-center gap-2">
-    <btn
+    <button
       class="cursor-pointer rounded-full bg-brand-500 p-2 text-white elevation-md ripple-brand-500"
       onclick={() => {}}
     >
-      <sfsymbol name="star.fill" size={16} label="favorite" />
-    </btn>
+      <sn-icon name="star.fill" size={16} label="favorite" />
+    </button>
     <txt color={theme.colorBrand600}>Brand color from the theme</txt>
   </hstack>
   <vstack class="hairline rounded-lg p-3">

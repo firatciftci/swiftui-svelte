@@ -118,7 +118,7 @@
       </hstack>
     </scrollview>
     <txt font="caption" color="secondary">Last chip seen: {shown}</txt>
-    <btn pressed={{ scale: 0.95 }} hovered={{ opacity: 0.8 }}>
+    <button pressed={{ scale: 0.95 }} hovered={{ opacity: 0.8 }}>
       <txt
         padding
         background="blue"
@@ -128,11 +128,11 @@
       >
         Press or hover
       </txt>
-    </btn>
+    </button>
     <hstack spacing={12}>
-      <btn variant="bordered" hovereffect="lift">Lift</btn>
-      <btn variant="bordered" hovereffect="highlight">Highlight</btn>
-      <btn variant="bordered" hovereffect={false}>No effect</btn>
+      <button variant="bordered" hovereffect="lift">Lift</button>
+      <button variant="bordered" hovereffect="highlight">Highlight</button>
+      <button variant="bordered" hovereffect={false}>No effect</button>
     </hstack>
   </vstack>
 </scrollview>

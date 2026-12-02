@@ -4,7 +4,7 @@ extension SvelteHostUITests {
     func testMovesTheBottomAccessoryIntoTheTabBarWhenItShrinks() throws {
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "the tab bar shrinks only on iPhone")
         app.terminate()
-        app.launchArguments = ["-catalog", "bottomaccessory"]
+        app.launchArguments = ["-catalog", "ios:tab-accessory"]
         app.launch()
         let placement = app.staticTexts["accessory-placement"]
         waitFor(placement)

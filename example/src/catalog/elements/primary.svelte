@@ -1,4 +1,4 @@
-<arrangementview variant="split" maxheight={320} padding>
+<ios:arrangement variant="split" maxheight={320} padding>
   <primary
     splitsize={{
       minWidth: 160,
@@ -24,4 +24,4 @@
       maxheight="infinity">News</txt
     >
   </secondary>
-</arrangementview>
+</ios:arrangement>

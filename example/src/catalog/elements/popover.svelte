@@ -2,7 +2,7 @@
   let open = $state(false);
 </script>
 
-<btn variant="bordered" onclick={() => (open = true)}>
+<button variant="bordered" onclick={() => (open = true)}>
   What's new?
   {#if open}
     <popover
@@ -15,4 +15,4 @@
       >
     </popover>
   {/if}
-</btn>
+</button>

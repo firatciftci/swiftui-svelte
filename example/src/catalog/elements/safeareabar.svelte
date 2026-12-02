@@ -15,8 +15,8 @@
     {/each}
   </vstack>
   <safeareabar edge="bottom">
-    <btn variant="prominent" controlsize="large" onclick={() => {}}>
+    <button variant="prominent" controlsize="large" onclick={() => {}}>
       Check out
-    </btn>
+    </button>
   </safeareabar>
 </scrollview>

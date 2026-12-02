@@ -42,8 +42,8 @@ SvelteView(
     $props();
 </script>
 
-<btn onclick={() => onreset()}>Reset {count}</btn>
-<btn onclick={() => onadd(5)}>Add 5</btn>
+<button onclick={() => onreset()}>Reset {count}</button>
+<button onclick={() => onadd(5)}>Add 5</button>
 ```
 
 Each `SvelteView(source:)` starts its own runtime, with its own JavaScript context, its own copy of the bundle, and its own module state. To have several views share one context, and with it the same module state and stores, create a `SvelteRuntime` once and pass it to each view:
@@ -83,7 +83,7 @@ ScrollView {
 }
 ```
 
-A component in `.content` mode needs a height of its own. A `tabview` or a `navstack` at its root takes whatever height it's offered, so it has no height of its own and collapses.
+A component in `.content` mode needs a height of its own. An `sn-tabs` or an `sn-stack` at its root takes whatever height it's offered, so it has no height of its own and collapses.
 
 ## Reporting errors
 

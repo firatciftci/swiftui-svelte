@@ -8,7 +8,9 @@
   const chat = new Chat({ transport: new DefaultChatTransport({ api }) });
 </script>
 
-<btn testid="send" onclick={() => chat.sendMessage({ text: "Hi" })}>Send</btn>
+<button testid="send" onclick={() => chat.sendMessage({ text: "Hi" })}
+  >Send</button
+>
 <txt testid="status">{chat.status}</txt>
 {#each chat.messages as message (message.id)}
   <txt testid={message.role}>

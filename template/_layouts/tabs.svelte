@@ -4,12 +4,12 @@
   let count = $state(0);
 </script>
 
-<tabview>
-  <tab title="Home" symbol="house">
-    <navstack>
-      <screen title="__DISPLAY_NAME__">
-        <list>
-          <sectionview>
+<sn-tabs>
+  <sn-tab title="Home" symbol="house">
+    <sn-stack>
+      <sn-screen title="__DISPLAY_NAME__">
+        <sn-list>
+          <sn-section>
             <txt font="title2" weight="semibold"
               >Welcome to __DISPLAY_NAME__</txt
             >
@@ -17,24 +17,24 @@
               >Edit src/App.svelte and save, and the app reloads with your
               change.</txt
             >
-          </sectionview>
-          <sectionview>
-            <btn onclick={() => count++}>Tap me</btn>
+          </sn-section>
+          <sn-section>
+            <button onclick={() => count++}>Tap me</button>
             <txt>{taps(count)}</txt>
-          </sectionview>
-        </list>
-      </screen>
-    </navstack>
-  </tab>
-  <tab title="Settings" symbol="gearshape">
-    <navstack>
-      <screen title="Settings">
-        <list>
-          <sectionview>
+          </sn-section>
+        </sn-list>
+      </sn-screen>
+    </sn-stack>
+  </sn-tab>
+  <sn-tab title="Settings" symbol="gearshape">
+    <sn-stack>
+      <sn-screen title="Settings">
+        <sn-list>
+          <sn-section>
             <txt color="secondary">Add your settings here.</txt>
-          </sectionview>
-        </list>
-      </screen>
-    </navstack>
-  </tab>
-</tabview>
+          </sn-section>
+        </sn-list>
+      </sn-screen>
+    </sn-stack>
+  </sn-tab>
+</sn-tabs>
