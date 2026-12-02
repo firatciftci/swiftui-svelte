@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -51,7 +51,7 @@ private fun TwinScreen() {
     Column(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("$status, ${rows.size} rows")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = {
+            OutlinedButton(onClick = {
                 val created = List(ROWS) { index ->
                     val id = nextId + index
                     TwinRow(id, "Row $id", id % 3 == 0)
@@ -60,18 +60,22 @@ private fun TwinScreen() {
                 rows = created
                 status = "create"
             }) { Text("Create") }
-            Button(onClick = {
+            OutlinedButton(onClick = {
                 rows = rows.map { it.copy(label = "${it.label}!") }
                 status = "update"
             }) { Text("Update") }
-            Button(onClick = {
+            OutlinedButton(onClick = {
                 rows = rows.map { it.copy(done = !it.done) }
                 status = "toggle"
             }) { Text("Toggle") }
-            Button(onClick = {
+            OutlinedButton(onClick = {
                 rows = rows.reversed()
                 status = "reverse"
             }) { Text("Reverse") }
+            OutlinedButton(onClick = {
+                rows = emptyList()
+                status = "clear"
+            }) { Text("Clear") }
         }
         LazyColumn(modifier = Modifier.fillMaxWidth()) {
             items(rows, key = { it.id }) { row ->

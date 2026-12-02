@@ -644,6 +644,8 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      SYSTEM_IMAGE: system-images;android-37.0;google_apis;x86_64
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -668,6 +670,11 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ github.event_name != 'merge_group' && github.ref != 'refs/heads/main' }}
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -676,26 +683,46 @@ jobs:
 
       - name: Run the host unit tests
         working-directory: android
-        run: ./gradlew --no-daemon :host:testDebugUnitTest
+        run: ./gradlew :host:testDebugUnitTest
 
-      - name: Install the emulator, platform, and system image
+      - name: Build the host and example test APKs
+        working-directory: android
+        run: ./gradlew :host:assembleDebugAndroidTest :example:assembleDebug :example:assembleDebugAndroidTest
+
+      - name: Restore the emulator and its snapshot
+        id: avd
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/avd
+            /usr/local/lib/android/sdk/emulator
+            /usr/local/lib/android/sdk/system-images/android-37.0
+          key: avd-${{ env.SYSTEM_IMAGE }}-v1
+
+      - name: Install the emulator and system image
+        env:
+          CACHED: ${{ steps.avd.outputs.cache-hit }}
         run: |
           sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           avdmanager="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
-          yes | "$sdkmanager" --licenses > /dev/null
-          "$sdkmanager" --install "emulator" "platforms;android-37.1" "system-images;android-37.0;google_apis;x86_64"
           mkdir -p "$RUNNER_TEMP/avd"
           echo "ANDROID_AVD_HOME=$RUNNER_TEMP/avd" >> "$GITHUB_ENV"
           export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
-          echo no | "$avdmanager" create avd --force --name ci --package "system-images;android-37.0;google_apis;x86_64" --device pixel_6
+          if [ "$CACHED" != true ]; then
+            yes | "$sdkmanager" --licenses > /dev/null
+            "$sdkmanager" --install "emulator" "$SYSTEM_IMAGE"
+            echo no | "$avdmanager" create avd --force --name ci --package "$SYSTEM_IMAGE" --device pixel_6
+          fi
           "$avdmanager" list avd
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
 
       - name: Boot the emulator
+        env:
+          CACHED: ${{ steps.avd.outputs.cache-hit }}
         run: |
-          ls -l /dev/kvm
-          nohup "$ANDROID_HOME/emulator/emulator" -avd ci -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -no-metrics > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          if [ "$CACHED" = true ]; then snapshot=-no-snapshot-save; else snapshot=-no-snapshot-load; fi
+          nohup "$ANDROID_HOME/emulator/emulator" -avd ci -no-window -no-audio -no-boot-anim "$snapshot" -gpu swiftshader_indirect -no-metrics > "$RUNNER_TEMP/emulator.log" 2>&1 &
           timeout 600 adb wait-for-device
           for _ in $(seq 1 120); do
             if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then break; fi
@@ -704,32 +731,38 @@ jobs:
           adb shell settings put global window_animation_scale 0
           adb shell settings put global transition_animation_scale 0
           adb shell settings put global animator_duration_scale 0
+          adb root && adb wait-for-device && adb shell setprop security.perf_harden 0 || true
 
-      - name: Run the example UI tests and benchmarks
+      - name: Run the host and example tests and the benchmarks
         working-directory: android
         run: |
           set +e
-          ./gradlew --no-daemon :example:connectedDebugAndroidTest
+          adb logcat -c
+          ./gradlew :host:connectedDebugAndroidTest :example:connectedDebugAndroidTest --continue
           status=$?
           adb logcat -d -s SvelteBench:I > benchmarks.log
           adb logcat -d > logcat.txt
           adb emu kill
+          sleep 5
           exit $status
 
-      - name: Show the emulator log on failure
+      - name: Show the emulator log and the crash log on failure
         if: failure()
         run: |
           tail -n 200 "$RUNNER_TEMP/emulator.log" || true
+          grep -E 'SvelteNative|AndroidRuntime|DEBUG' android/logcat.txt | tail -n 300 || true
 
       - name: Summarize the benchmarks
         if: always()
         run: |
           {
-            echo "## Android benchmarks (emulator, median of runs)"
+            echo "## Android benchmarks (emulator, counted)"
             echo
-            echo "| App | Scenario | Median (ms) | Runs (ms) |"
-            echo "| --- | --- | ---: | --- |"
-            awk -F'BENCH[|]' '/BENCH[|]/ { print $2 }' android/benchmarks.log | awk -F'|' '{ sub("median_ms=", "", $3); sub("runs_ms=", "", $4); printf "| %s | %s | %s | %s |\n", $1, $2, $3, $4 }'
+            echo "Instructions are retired user-space instructions on that thread, or -1 when the emulator exposes no hardware counters. Hermes allocated bytes count the JavaScript heap."
+            echo
+            echo "| App | Scenario | Pass | Main thread | JavaScript thread | Batches | Batch bytes | Hermes allocated bytes | Collections | Nodes |"
+            echo "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
+            awk -F'BENCH[|]' '/BENCH[|]/ { print $2 }' android/benchmarks.log | awk -F'|' '{ for (i = 4; i <= NF; i++) sub(/^[a-zA-Z]+=/, "", $i); printf "| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |\n", $1, $2, $3, $4, $5, $6, $7, $8, $9, $10 }'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the test results
