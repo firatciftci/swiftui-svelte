@@ -18,10 +18,11 @@ struct SvelteHostApp: App {
         runtimes = SceneRuntimes {
             SvelteRuntime(source: Self.source, modules: Self.modules, components: Self.components)
         }
-        if !Self.isNativeBench { runtimes.prepare() }
+        if !Self.isNativeBench, !Self.isSignalsTwin { runtimes.prepare() }
     }
 
     private static let isNativeBench = ProcessInfo.processInfo.arguments.contains("-NativeBench")
+    private static let isSignalsTwin = ProcessInfo.processInfo.arguments.contains("-SignalsTwin")
     private static let modules = [CameraModule.module, DiagnosticsModule.module, SvelteNotifications.module]
     private static let components = SvelteCharts.components + SvelteMaps.components
 
@@ -41,22 +42,25 @@ struct SvelteHostApp: App {
     }
 
     private static var props: [String: JSONValue] {
-        #if DEBUG
-            let arguments = ProcessInfo.processInfo.arguments
-            if let index = arguments.firstIndex(of: "-catalog"), arguments.indices.contains(index + 1) {
-                return ["catalog": .string(arguments[index + 1])]
-            }
-        #endif
+        let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "-catalog"), arguments.indices.contains(index + 1) {
+            return ["catalog": .string(arguments[index + 1])]
+        }
         return [:]
     }
 
     var body: some Scene {
         WindowGroup {
-            if Self.isNativeBench {
-                NativeBench()
-            } else {
-                SceneRoot(runtimes: runtimes, props: Self.props)
+            Group {
+                if Self.isNativeBench {
+                    NativeBench()
+                } else if Self.isSignalsTwin {
+                    SignalsTwin()
+                } else {
+                    SceneRoot(runtimes: runtimes, props: Self.props)
+                }
             }
+            .hitchReport(HitchCounter.isEnabled)
         }
     }
 }

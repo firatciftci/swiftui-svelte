@@ -25,6 +25,7 @@
 - [Embedding in a Swift app](embedding.md): props, actions, several components in one bundle, and views that share one runtime.
 - [Styling](styling.md): `<style>` blocks, the `style` attribute, and how CSS selectors, media queries, and properties become native attributes.
 - [Tailwind CSS](tailwind.md): applying Tailwind utility classes to elements, the variants for dark mode and window width, and which utilities have a native equivalent.
+- [Native signals](signals.md): elements that follow a drag, a scroll, or the clock on the main thread, without a trip through JavaScript on every frame, and the warning when a signal has to reach JavaScript.
 - [Performance](performance.md): keeping the app fast, and how to measure it on a device.
 - [Testing](testing.md): rendering components in Vitest, finding elements, and tapping them.
 - [Debugging](debugging.md): live reload, logging, Safari's Web Inspector, errors, and common problems.

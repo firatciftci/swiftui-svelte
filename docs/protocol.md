@@ -269,6 +269,94 @@ The host must send `introend` for an inserted element, and `outroend` for a remo
 
 SwiftUI uses `withAnimation` and transactions for this. The `logicallyComplete` completion criterion runs its callback when a transition or animation has finished. A Compose host should use its own animation specs with equivalent duration and easing.
 
+### 3.11 Signals
+
+A signal is a value that the host produces on every frame of a gesture or a scroll, such as a drag's translation. The bundle declares its signals on elements, and it can send attribute values that are expressions over signals instead of plain values; the host evaluates them itself on every frame, so a gesture moves an element without a call into JavaScript.
+
+#### 3.11.1 Declaring signals
+
+The reserved attribute `signals` is an array of signal descriptors on the element that produces them, and each descriptor is an object with these fields:
+
+- `id`: a positive integer that names the signal for the life of the engine instance.
+- `kind`: `"drag"` or `"scroll"`; a host must ignore a descriptor with a kind it doesn't know.
+- `live`: `true` when the bundle reads the signal's values in JavaScript, as Section 3.11.4 describes.
+- `end`: `true` when the bundle has code to run when a drag ends.
+- `distance`: for a drag, the distance in points the touch must move before the drag starts (the default is 10).
+- `release`: for a drag, the animation curve (Section 3.10) that the host uses to return the drag's values to rest when it ends.
+
+A `drag` signal makes the element draggable, as if it listened for `drag`. A `scroll` signal reads the element's scroll position, and the host must ignore it on an element that doesn't scroll.
+
+Each kind has these values, with points as `{ "x", "y" }` objects and every length in points:
+
+| Kind     | Values                                                                       | Resting values                                               |
+| -------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `drag`   | `active`, `translation`, `location`, `start`, `velocity`, and `predictedEnd` | `active` is `false`, and every point is `{ "x": 0, "y": 0 }` |
+| `scroll` | `active`, `x`, `y`, `width`, `height`, `contentWidth`, and `contentHeight`   | `active` is `false`, and every number is `0`                 |
+
+`active` is `true` while a touch drags the element or while the content scrolls, including the deceleration that follows. `x` and `y` are the content offset, measured from the top of the content including the top inset.
+
+#### 3.11.2 Bound values
+
+An `attr` value, or a value in an `insert` record, can be a binding: an object whose `$derive` key holds an expression.
+
+```json
+{
+  "$derive": [
+    "interpolate",
+    ["s", 0, "y"],
+    ["arr", 0, 160],
+    ["arr", 180, 88],
+    "clamp"
+  ],
+  "sources": [2],
+  "params": []
+}
+```
+
+`sources` is an array of signal IDs, and `params` is an array of values; a param can itself be a binding, in which case the host evaluates it first. The host must evaluate the binding, apply the result as the attribute's value, and evaluate it again whenever a value it reads changes: a value of one of its signals, an environment field (Section 7), or the time. A later `attr` or `unattr` for the same attribute replaces the binding. A host that can't parse a binding must treat the attribute as absent and report it through its log.
+
+Expressions are JSON: a string, number, boolean, or `null` is a literal, and an array is an operation whose first element names it:
+
+| Operation                                     | Meaning                                                                                                        |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `["s", index, path]`                          | The value at `path`, a dot-separated field path such as `"translation.x"`, of the signal `sources[index]`.     |
+| `["e", field]`                                | An environment field.                                                                                          |
+| `["t"]`                                       | The time in seconds, from the same clock as `__nativeNow`.                                                     |
+| `["p", index]`                                | `params[index]`.                                                                                               |
+| `[operator, a, b]`                            | `+`, `-`, `*`, `/`, `%`, `**`, `<`, `<=`, `>`, `>=`, `===`, `!==`, `&&`, `\|\|`, or `??`.                      |
+| `["neg", a]`, `["pos", a]`, `["!", a]`        | Unary minus, unary plus, and logical not.                                                                      |
+| `["?", test, a, b]`                           | `a` when `test` is truthy, and `b` otherwise.                                                                  |
+| `[name, ...arguments]`                        | A `Math` function by name, such as `"abs"`, `"atan2"`, or `"hypot"`.                                           |
+| `["clamp", value, min, max]`                  | `min(max(value, min), max)`.                                                                                   |
+| `["interpolate", value, input, output, mode]` | Linear interpolation between the points of the `input` and `output` arrays. `mode` is `"clamp"` or `"extend"`. |
+| `["obj", key, value, ...]`, `["arr", ...]`    | An object or an array of the evaluated values.                                                                 |
+
+Operators follow JavaScript's semantics, with two exceptions: `&&`, `||`, `??`, and `?` evaluate only the operands they need, and a host never converts between strings and numbers, so `+` with a string operand, and any other operation on a string, must fail. A failed evaluation makes the attribute absent until the next evaluation succeeds. Before it applies a result, the host must replace a number that isn't finite with `null`, and replace `-0` with `0`. A host must refuse an expression nested more than 512 levels deep and a binding whose params nest more than 64 levels deep.
+
+#### 3.11.3 Ending a drag
+
+When the touch lifts, the host must apply the drag's final values and then return its values to rest inside an animation transaction with the descriptor's `release` curve. It applies them without animation when `release` is absent or the user has turned on Reduce Motion. When the system cancels the drag, the host must end it the same way, with `active` set to `false`.
+
+#### 3.11.4 Sending values to the bundle
+
+The host sends a signal's values to the bundle with:
+
+```text
+__svelteSignal(id, values, phase)
+```
+
+`values` is the whole object of the signal's values, and `phase` is one of the following:
+
+- `"change"`: the values changed, which the host sends only for a `live` signal, at most once per turn of the main run loop, with the latest values.
+- `"end"`: a drag ended, with its final values; the host sends it when the descriptor has `end` or `live`, and, when the descriptor has `end`, the host must wait for the bundle to settle (Section 3.6.2) before it finishes the gesture.
+- `"settle"`: a scroll stopped, with its final values, which the host sends for every scroll signal.
+
+The bundle sets `live` to `false` only when no JavaScript code reads the signal on every frame, so the host never sends a `"change"` for a signal that only bound values read.
+
+#### 3.11.5 Conformance fixtures
+
+`conformance/signals.json` checks expressions against the results that JavaScript computes, and the inputs that every case reads come from three parts of it: `sources`, `environment`, and `time`. Each case has a `label`, the `javascript` that the binding was compiled from, the `binding`, and the `result`. Each entry in `errors` has a `label` and a `binding` whose evaluation must fail, and a host passes when it computes every result exactly and fails every error.
+
 ## 4. Invocations
 
 The bundle calls the host with:
@@ -847,6 +935,7 @@ A host conforms to protocol 4 when it does all of these:
 15. It installs `__nativeProtocol` with the protocol version it implements before it loads the bundle.
 16. It ignores invocation methods that it doesn't implement, and it logs each unknown method once (Section 4).
 17. It passes uncaught exceptions from the engine to `reportError`, it logs the errors that reach `__nativeReportError`, and it keeps running (Sections 3.6.3 and 8.8).
+18. It evaluates bound values with the semantics in Section 3.11 on every frame that changes what they read, and it sends signal values to the bundle only as Section 3.11.4 allows.
 
 ### 12.1 Status of the iOS host
 
@@ -871,12 +960,13 @@ The iOS host in `Sources/SvelteNative` meets every item. The table lists the tes
 | 15   | `WebAPITests.exposesTheNativeCryptoAndProtocolGlobalsWithTheirErrors`                                                                                                 |
 | 16   | `RuntimeTests.remembersEachUnknownInvocationMethodOnceAndIgnoresIt`                                                                                                   |
 | 17   | `RecoveryTests.reportsExceptions`                                                                                                                                     |
+| 18   | `conformance/signals.json`, `SignalTests`, `testMovesTheCardAndTheHeaderWithNativeSignals`                                                                            |
 
 No test makes the platform's random source fail, so the failure path of item 13 is checked by reading the code, not by a test.
 
 ### 12.2 Conformance fixtures
 
-The `conformance` directory holds fixtures that any host can replay without a JavaScript engine. Both files are JSON.
+The `conformance` directory holds three JSON fixtures that any host can replay without a JavaScript engine.
 
 `batches.json` checks single batches against the rules in Section 3. It has a `protocol` field and a `cases` array. Each case has:
 
@@ -897,3 +987,5 @@ A tree dump starts at the root fragment of the mount, or of the mount with the h
 Canonical JSON writes integers without a decimal point, sorts object keys, and doesn't escape `/`.
 
 The iOS host replays both files in `ConformanceTests`, and the JavaScript test suite rewrites `renderer.json` whenever it runs. A new host should replay both files in its own test suite.
+
+`signals.json` checks the expressions of Section 3.11.2, as Section 3.11.5 describes. The JavaScript test suite checks every result against the bundle's own evaluator, and the iOS host replays the file in `SignalTests`.

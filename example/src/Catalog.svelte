@@ -62,6 +62,7 @@
     "sectionview",
     "securefield",
     "shaders",
+    "signals",
     "slider",
     "stepper",
     "superforms",
