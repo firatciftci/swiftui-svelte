@@ -44,8 +44,8 @@ type NativeChannel = {
   channel: HotChannel & { reload: () => void };
   connect: (response: ServerResponse, isSameHost: boolean) => void;
   emit: (event: string, data: unknown) => void;
-  sendSameHost: (payload: HotPayload) => void;
-  hasSameHostClients: () => boolean;
+  sendToLocalApp: (payload: HotPayload) => void;
+  hasLocalApp: () => boolean;
 };
 
 function runtimeExports(
@@ -84,15 +84,22 @@ export function sharedSpecifiers(root: string): Array<string> {
   ];
 }
 
+function eventMessage(payload: HotPayload): string {
+  return `data: ${JSON.stringify(payload)}\n\n`;
+}
+
 export function createNativeChannel(outFile: () => string): NativeChannel {
   const clients = new Map<ServerResponse, boolean>();
   const listeners = new Map<string, Set<HotChannelListener>>();
-  const write = (payload: HotPayload, isSameHostOnly: boolean): void => {
-    const message = `data: ${JSON.stringify(payload)}\n\n`;
-    for (const [client, isSameHost] of clients)
-      if (isSameHost || !isSameHostOnly) client.write(message);
+  const broadcast = (payload: HotPayload): void => {
+    const message = eventMessage(payload);
+    for (const client of clients.keys()) client.write(message);
   };
-  const broadcast = (payload: HotPayload): void => write(payload, false);
+  const localApp = (): ServerResponse | undefined => {
+    let latest: ServerResponse | undefined;
+    for (const [client, isSameHost] of clients) if (isSameHost) latest = client;
+    return latest;
+  };
   const client: HotChannelClient = { send: broadcast };
   const emit = (event: string, data: unknown): void => {
     const registered = listeners.get(event) ?? [];
@@ -138,11 +145,10 @@ export function createNativeChannel(outFile: () => string): NativeChannel {
     channel,
     connect,
     emit,
-    sendSameHost: (payload) => write(payload, true),
-    hasSameHostClients: () => {
-      for (const isSameHost of clients.values()) if (isSameHost) return true;
-      return false;
+    sendToLocalApp: (payload) => {
+      localApp()?.write(eventMessage(payload));
     },
+    hasLocalApp: () => localApp() != null,
   };
 }
 
@@ -413,9 +419,9 @@ export function serveNative({
   const { config } = server;
   const devtools = createDevtoolsServer({
     send: (call) => {
-      native.sendSameHost(devtoolsMessage(call));
+      native.sendToLocalApp(devtoolsMessage(call));
     },
-    hasApp: native.hasSameHostClients,
+    hasApp: native.hasLocalApp,
     outFile,
     root: config.root,
   });
