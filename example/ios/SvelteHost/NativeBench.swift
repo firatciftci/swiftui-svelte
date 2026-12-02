@@ -58,6 +58,7 @@ final class BenchModel {
         for pass in ["cold", "warm"] {
             self.pass = pass
             await measure("create") { self.rows = self.makeRows(1000) }
+            await scroll("scroll")
             await measure("update-all") { for row in self.rows { row.label += "!" } }
             await measure("update-one") { self.rows[self.rows.count / 2].label = "Changed" }
             await measure("toggle-all") { for row in self.rows { row.done.toggle() } }
@@ -71,11 +72,20 @@ final class BenchModel {
         for pass in ["cold", "warm"] {
             self.pass = pass
             await measure("page-create") { self.entries = (0..<300).map(BenchEntry.init) }
+            await scroll("page-scroll")
             await measure("page-update") { for entry in self.entries { entry.title += "!" } }
+            await measure("page-update-one") { self.entries[150].title = "Changed" }
             await measure("page-clear") { self.entries = [] }
         }
         status = "Done"
         print("NATIVE done")
+    }
+
+    private func scroll(_ name: String) async {
+        status = name
+        try? await Task.sleep(for: .milliseconds(400))
+        let report = await FrameProbe.scroll(distance: 10_000, seconds: 2)
+        print("NATIVE \(name.padding(toLength: 12, withPad: " ", startingAt: 0)) pass=\(pass) \(report)")
     }
 
     private func measure(_ name: String, _ change: () -> Void) async {

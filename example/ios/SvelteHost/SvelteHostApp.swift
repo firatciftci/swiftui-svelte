@@ -10,6 +10,7 @@ struct SvelteHostApp: App {
     private let runtimes: SceneRuntimes
 
     init() {
+        if ProcessInfo.processInfo.arguments.contains("-CountAllocations") { Allocations.install() }
         SvelteNotifications.install()
         if ProcessInfo.processInfo.arguments.contains("-resetStorage") {
             SvelteRuntime.clearStorage(SvelteRuntime.storageName(for: Self.source))

@@ -25,6 +25,15 @@ enum DiagnosticsModule {
             Function("instructions") { () -> Double in
                 Double(Counters.instructions)
             }
+            Function("frame") { () async -> Double in
+                Double(await FrameProbe.nextCommit())
+            }
+            Function("allocations") { () -> Double in
+                Double(Allocations.count.load(ordering: .relaxed))
+            }
+            Function("scroll") { (distance: Double, seconds: Double) async -> String in
+                await FrameProbe.scroll(distance: distance, seconds: seconds)
+            }
             Function("mark") { (name: String) in
                 signposter.emitEvent("bench", "\(name, privacy: .public)")
             }
