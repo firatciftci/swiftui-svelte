@@ -435,7 +435,7 @@ export const modifierGroups: Array<{
   {
     name: "tailwind",
     title: "Tailwind CSS",
-    modifiers: ["class", "margin", "container", "boxsizing", "selfalign"],
+    modifiers: ["class", "margin", "container", "boxsizing", "layout"],
   },
   {
     name: "tailwind-native",

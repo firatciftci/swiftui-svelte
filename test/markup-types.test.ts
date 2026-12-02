@@ -79,7 +79,7 @@ export default {
 describe("the markup subset", () => {
   it("types the HTML and SVG that the host draws, and fails svelte-check on the rest", () => {
     expect(check("svelteNative")).toEqual([
-      "Unsupported.svelte:3 div",
+      "Unsupported.svelte:3 section",
       "Unsupported.svelte:4 srcset",
       "Unsupported.svelte:5 target",
       "Unsupported.svelte:7 chartreuse-ish",

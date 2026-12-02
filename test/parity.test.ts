@@ -28,7 +28,7 @@ const swift = files.map(({ text }) => text).join("\n");
 const quoted = new Set(captures(swift, /"([a-z][\w-]*)"/gi));
 const typed = new Set([...modifiers, ...Object.values(elements).flat()]);
 const resolvedInJavaScript = new Set(["class", "style"]);
-const readByTheParent = new Set(["selfalign", "completion", "id"]);
+const readByTheParent = new Set(["layout", "completion", "id"]);
 const readByStateFeedback = new Set(["pressed", "hovered"]);
 const dispatchedPerAction = new Set(["ona11yaction"]);
 const dispatchedByTheStore = new Set(["onintroend", "onoutroend"]);

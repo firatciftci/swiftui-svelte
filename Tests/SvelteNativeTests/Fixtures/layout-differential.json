@@ -1,0 +1,3037 @@
+{
+ "fixtures": [
+  {
+   "name": "block children stack and stretch",
+   "category": "block",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "padding": {
+      "top": 8,
+      "leading": 8,
+      "bottom": 8,
+      "trailing": 8
+     },
+     "layout": [
+      29,
+      1,
+      8,
+      30,
+      1,
+      8,
+      31,
+      1,
+      8,
+      32,
+      1,
+      8
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "txt",
+      "text": "aa bbb c dddd ee fff gggg hh",
+      "attributes": {},
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 80,
+       "layout": [
+        19,
+        1,
+        80,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     66
+    ],
+    "2": [
+     8,
+     8,
+     284,
+     20
+    ],
+    "3": [
+     8,
+     28,
+     284,
+     10
+    ],
+    "4": [
+     8,
+     38,
+     80,
+     20
+    ]
+   }
+  },
+  {
+   "name": "block margins and auto margins",
+   "category": "margins",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "padding": {
+      "top": 4,
+      "leading": 4,
+      "bottom": 4,
+      "trailing": 4
+     },
+     "layout": [
+      29,
+      1,
+      4,
+      30,
+      1,
+      4,
+      31,
+      1,
+      4,
+      32,
+      1,
+      4
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "margin": {
+        "top": 12,
+        "bottom": 8,
+        "leading": 16
+       },
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        20,
+        1,
+        20,
+        25,
+        1,
+        12,
+        26,
+        1,
+        16,
+        27,
+        1,
+        8
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "margin": {
+        "leading": "auto",
+        "trailing": "auto"
+       },
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 80,
+       "layout": [
+        19,
+        1,
+        80,
+        20,
+        1,
+        20,
+        26,
+        0,
+        0,
+        28,
+        0,
+        0
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "margin": {
+        "leading": "auto"
+       },
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 80,
+       "layout": [
+        19,
+        1,
+        80,
+        20,
+        1,
+        20,
+        26,
+        0,
+        0
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     88
+    ],
+    "2": [
+     20,
+     16,
+     276,
+     20
+    ],
+    "3": [
+     110,
+     44,
+     80,
+     20
+    ],
+    "4": [
+     216,
+     64,
+     80,
+     20
+    ]
+   }
+  },
+  {
+   "name": "flex row with a growing child",
+   "category": "flex",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "padding": {
+      "top": 8,
+      "leading": 8,
+      "bottom": 8,
+      "trailing": 8
+     },
+     "layout": [
+      1,
+      1,
+      29,
+      1,
+      8,
+      30,
+      1,
+      8,
+      31,
+      1,
+      8,
+      32,
+      1,
+      8,
+      41,
+      1,
+      8,
+      42,
+      1,
+      8
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "height": 40,
+       "boxsizing": "border-box",
+       "width": 48,
+       "layout": [
+        19,
+        1,
+        48,
+        20,
+        1,
+        40
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "height": 40,
+       "boxsizing": "border-box",
+       "grow": true,
+       "layout": [
+        14,
+        1,
+        15,
+        1,
+        16,
+        2,
+        0,
+        20,
+        1,
+        40
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "height": 40,
+       "boxsizing": "border-box",
+       "width": 32,
+       "layout": [
+        19,
+        1,
+        32,
+        20,
+        1,
+        40
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     56
+    ],
+    "2": [
+     8,
+     8,
+     48,
+     40
+    ],
+    "3": [
+     64,
+     8,
+     188,
+     40
+    ],
+    "4": [
+     260,
+     8,
+     32,
+     40
+    ]
+   }
+  },
+  {
+   "name": "flex row shares space by grow factors",
+   "category": "flex",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "layout": [
+      1,
+      1
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "grow": true,
+       "layout": [
+        14,
+        1,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        14,
+        3,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 40,
+       "layout": [
+        19,
+        1,
+        40,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     20
+    ],
+    "2": [
+     0,
+     0,
+     65,
+     20
+    ],
+    "3": [
+     65,
+     0,
+     195,
+     20
+    ],
+    "4": [
+     260,
+     0,
+     40,
+     20
+    ]
+   }
+  },
+  {
+   "name": "flex factors below one leave space",
+   "category": "flex",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "layout": [
+      1,
+      1
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        14,
+        0.25,
+        16,
+        1,
+        0,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        14,
+        0.25,
+        16,
+        1,
+        0,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     20
+    ],
+    "2": [
+     0,
+     0,
+     75,
+     20
+    ],
+    "3": [
+     75,
+     0,
+     75,
+     20
+    ]
+   }
+  },
+  {
+   "name": "flex shrink with wrapping text",
+   "category": "text",
+   "width": 120,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "layout": [
+      1,
+      1,
+      41,
+      1,
+      8,
+      42,
+      1,
+      8
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "txt",
+      "text": "aa bbb c dddd ee fff gggg hh",
+      "attributes": {},
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 40,
+       "shrink": false,
+       "layout": [
+        15,
+        0,
+        19,
+        1,
+        40,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     120,
+     40
+    ],
+    "2": [
+     0,
+     0,
+     72,
+     40
+    ],
+    "3": [
+     80,
+     0,
+     40,
+     20
+    ]
+   }
+  },
+  {
+   "name": "text height follows width",
+   "category": "text",
+   "width": 90,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {},
+    "children": [
+     {
+      "id": 2,
+      "tag": "txt",
+      "text": "aa bbb c dddd ee fff gggg hh",
+      "attributes": {},
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "txt",
+      "text": "a b",
+      "attributes": {
+       "layout": [
+        19,
+        5,
+        0
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     90,
+     50
+    ],
+    "2": [
+     0,
+     0,
+     90,
+     40
+    ],
+    "3": [
+     0,
+     40,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "name": "content-sized nested containers",
+   "category": "content",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "layout": [
+      1,
+      1,
+      10,
+      3
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "padding": {
+        "top": 4,
+        "leading": 4,
+        "bottom": 4,
+        "trailing": 4
+       },
+       "layout": [
+        1,
+        1,
+        6,
+        1,
+        29,
+        1,
+        4,
+        30,
+        1,
+        4,
+        31,
+        1,
+        4,
+        32,
+        1,
+        4,
+        41,
+        1,
+        4,
+        42,
+        1,
+        4
+       ]
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "div",
+        "attributes": {
+         "height": 16,
+         "boxsizing": "border-box",
+         "width": 40,
+         "layout": [
+          19,
+          1,
+          40,
+          20,
+          1,
+          16
+         ]
+        },
+        "children": []
+       },
+       {
+        "id": 4,
+        "tag": "div",
+        "attributes": {
+         "height": 16,
+         "boxsizing": "border-box",
+         "width": 64,
+         "layout": [
+          19,
+          1,
+          64,
+          20,
+          1,
+          16
+         ]
+        },
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": 5,
+      "tag": "div",
+      "attributes": {
+       "padding": {
+        "top": 8,
+        "leading": 8,
+        "bottom": 8,
+        "trailing": 8
+       },
+       "layout": [
+        19,
+        5,
+        0,
+        29,
+        1,
+        8,
+        30,
+        1,
+        8,
+        31,
+        1,
+        8,
+        32,
+        1,
+        8
+       ]
+      },
+      "children": [
+       {
+        "id": 6,
+        "tag": "txt",
+        "text": "abc",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     44
+    ],
+    "2": [
+     0,
+     0,
+     72,
+     44
+    ],
+    "3": [
+     4,
+     4,
+     40,
+     16
+    ],
+    "4": [
+     4,
+     24,
+     64,
+     16
+    ],
+    "5": [
+     72,
+     0,
+     46,
+     26
+    ],
+    "6": [
+     80,
+     8,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "name": "column with justify and align",
+   "category": "flex",
+   "width": 200,
+   "height": 200,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "height": 160,
+     "boxsizing": "border-box",
+     "layout": [
+      1,
+      1,
+      6,
+      1,
+      8,
+      7,
+      10,
+      5,
+      20,
+      1,
+      160
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 40,
+       "layout": [
+        19,
+        1,
+        40,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 80,
+       "layout": [
+        19,
+        1,
+        80,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        11,
+        7,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     200,
+     160
+    ],
+    "2": [
+     80,
+     0,
+     40,
+     20
+    ],
+    "3": [
+     60,
+     70,
+     80,
+     20
+    ],
+    "4": [
+     0,
+     140,
+     200,
+     20
+    ]
+   }
+  },
+  {
+   "name": "row with space-evenly and centered items",
+   "category": "flex",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "height": 80,
+     "boxsizing": "border-box",
+     "layout": [
+      1,
+      1,
+      8,
+      8,
+      10,
+      5,
+      20,
+      1,
+      80
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 40,
+       "layout": [
+        19,
+        1,
+        40,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "height": 40,
+       "boxsizing": "border-box",
+       "width": 40,
+       "layout": [
+        19,
+        1,
+        40,
+        20,
+        1,
+        40
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "height": 60,
+       "boxsizing": "border-box",
+       "width": 40,
+       "layout": [
+        19,
+        1,
+        40,
+        20,
+        1,
+        60
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     80
+    ],
+    "2": [
+     45,
+     30,
+     40,
+     20
+    ],
+    "3": [
+     130,
+     20,
+     40,
+     40
+    ],
+    "4": [
+     215,
+     10,
+     40,
+     60
+    ]
+   }
+  },
+  {
+   "name": "wrapping row with row gaps",
+   "category": "flex",
+   "width": 130,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "layout": [
+      1,
+      1,
+      7,
+      1,
+      41,
+      1,
+      12,
+      42,
+      1,
+      8
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 40,
+       "layout": [
+        19,
+        1,
+        40,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 40,
+       "layout": [
+        19,
+        1,
+        40,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 40,
+       "layout": [
+        19,
+        1,
+        40,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 5,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 40,
+       "layout": [
+        19,
+        1,
+        40,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     130,
+     52
+    ],
+    "2": [
+     0,
+     0,
+     40,
+     20
+    ],
+    "3": [
+     48,
+     0,
+     40,
+     20
+    ],
+    "4": [
+     0,
+     32,
+     40,
+     20
+    ],
+    "5": [
+     48,
+     32,
+     40,
+     20
+    ]
+   }
+  },
+  {
+   "name": "order and reversed rows",
+   "category": "flex",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "layout": [
+      1,
+      1,
+      6,
+      2
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 40,
+       "layout": [
+        17,
+        2,
+        19,
+        1,
+        40,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 48,
+       "layout": [
+        19,
+        1,
+        48,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 56,
+       "layout": [
+        17,
+        -9999,
+        19,
+        1,
+        56,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     20
+    ],
+    "2": [
+     156,
+     0,
+     40,
+     20
+    ],
+    "3": [
+     196,
+     0,
+     48,
+     20
+    ],
+    "4": [
+     244,
+     0,
+     56,
+     20
+    ]
+   }
+  },
+  {
+   "name": "min and max sizes clamp stretching and growth",
+   "category": "sizes",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "height": 80,
+     "boxsizing": "border-box",
+     "layout": [
+      1,
+      1,
+      20,
+      1,
+      80
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "maxheight": 40,
+       "boxsizing": "border-box",
+       "width": 40,
+       "layout": [
+        19,
+        1,
+        40,
+        24,
+        1,
+        40
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "minwidth": 120,
+       "boxsizing": "border-box",
+       "grow": true,
+       "layout": [
+        14,
+        1,
+        16,
+        1,
+        0,
+        21,
+        1,
+        120
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "maxwidth": 60,
+       "boxsizing": "border-box",
+       "grow": true,
+       "layout": [
+        14,
+        1,
+        16,
+        1,
+        0,
+        23,
+        1,
+        60
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     80
+    ],
+    "2": [
+     0,
+     0,
+     40,
+     40
+    ],
+    "3": [
+     40,
+     0,
+     200,
+     80
+    ],
+    "4": [
+     240,
+     0,
+     60,
+     80
+    ]
+   }
+  },
+  {
+   "name": "percentage sizes and aspect ratio",
+   "category": "sizes",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {},
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        19,
+        2,
+        0.5,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "aspectratio": 1.7777777777777777,
+       "layout": [
+        18,
+        1.7777777777777777,
+        19,
+        2,
+        0.33333333333333326
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "aspectratio": 1,
+       "width": 40,
+       "boxsizing": "border-box",
+       "layout": [
+        18,
+        1,
+        19,
+        1,
+        40
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     116.25
+    ],
+    "2": [
+     0,
+     0,
+     150,
+     20
+    ],
+    "3": [
+     0,
+     20,
+     100,
+     56.25
+    ],
+    "4": [
+     0,
+     76.25,
+     40,
+     40
+    ]
+   }
+  },
+  {
+   "name": "padding and borders take space",
+   "category": "box",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "padding": {
+      "top": 12,
+      "leading": 12,
+      "bottom": 12,
+      "trailing": 12
+     },
+     "border": {
+      "width": {
+       "top": 4,
+       "leading": 4,
+       "bottom": 4,
+       "trailing": 4
+      }
+     },
+     "layout": [
+      1,
+      1,
+      29,
+      1,
+      12,
+      30,
+      1,
+      12,
+      31,
+      1,
+      12,
+      32,
+      1,
+      12,
+      33,
+      1,
+      4,
+      34,
+      1,
+      4,
+      35,
+      1,
+      4,
+      36,
+      1,
+      4
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 40,
+       "padding": {
+        "top": 4,
+        "leading": 4,
+        "bottom": 4,
+        "trailing": 4
+       },
+       "border": {
+        "width": {
+         "top": 2,
+         "leading": 2,
+         "bottom": 2,
+         "trailing": 2
+        }
+       },
+       "layout": [
+        19,
+        1,
+        40,
+        20,
+        1,
+        20,
+        29,
+        1,
+        4,
+        30,
+        1,
+        4,
+        31,
+        1,
+        4,
+        32,
+        1,
+        4,
+        33,
+        1,
+        2,
+        34,
+        1,
+        2,
+        35,
+        1,
+        2,
+        36,
+        1,
+        2
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "margin": {
+        "top": 8,
+        "leading": 8,
+        "bottom": 8,
+        "trailing": 8
+       },
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 40,
+       "layout": [
+        19,
+        1,
+        40,
+        20,
+        1,
+        20,
+        25,
+        1,
+        8,
+        26,
+        1,
+        8,
+        27,
+        1,
+        8,
+        28,
+        1,
+        8
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     68
+    ],
+    "2": [
+     16,
+     16,
+     40,
+     20
+    ],
+    "3": [
+     64,
+     24,
+     40,
+     20
+    ]
+   }
+  },
+  {
+   "name": "grid with fixed and fractional tracks",
+   "category": "grid",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "layout": [
+      1,
+      2,
+      41,
+      1,
+      8,
+      42,
+      1,
+      8,
+      44,
+      3,
+      0,
+      1,
+      60,
+      1,
+      60,
+      0,
+      0,
+      0,
+      5,
+      1,
+      0,
+      0,
+      0,
+      5,
+      2
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 5,
+      "tag": "div",
+      "attributes": {
+       "height": 32,
+       "boxsizing": "border-box",
+       "layout": [
+        20,
+        1,
+        32
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     60
+    ],
+    "2": [
+     0,
+     0,
+     60,
+     20
+    ],
+    "3": [
+     68,
+     0,
+     74.66,
+     20
+    ],
+    "4": [
+     150.66,
+     0,
+     149.34,
+     20
+    ],
+    "5": [
+     0,
+     28,
+     60,
+     32
+    ]
+   }
+  },
+  {
+   "name": "grid col-span-full spans every track",
+   "category": "grid",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "layout": [
+      1,
+      2,
+      41,
+      1,
+      8,
+      42,
+      1,
+      8,
+      44,
+      1,
+      1,
+      3,
+      1,
+      1,
+      0,
+      5,
+      1
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        20,
+        1,
+        20,
+        50,
+        1,
+        1,
+        51,
+        1,
+        -1
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        20,
+        1,
+        20,
+        50,
+        2,
+        2,
+        51,
+        2,
+        2
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     48
+    ],
+    "2": [
+     0,
+     0,
+     300,
+     20
+    ],
+    "3": [
+     0,
+     28,
+     94.66,
+     20
+    ],
+    "4": [
+     102.66,
+     28,
+     197.34,
+     20
+    ]
+   }
+  },
+  {
+   "name": "grid auto-fill with fixed tracks",
+   "category": "grid",
+   "width": 330,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "layout": [
+      1,
+      2,
+      41,
+      1,
+      8,
+      42,
+      1,
+      8,
+      44,
+      1,
+      1,
+      -1,
+      1,
+      1,
+      100,
+      1,
+      100
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 5,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     330,
+     48
+    ],
+    "2": [
+     0,
+     0,
+     100,
+     20
+    ],
+    "3": [
+     108,
+     0,
+     100,
+     20
+    ],
+    "4": [
+     216,
+     0,
+     100,
+     20
+    ],
+    "5": [
+     0,
+     28,
+     100,
+     20
+    ]
+   }
+  },
+  {
+   "name": "grid min-content and max-content tracks",
+   "category": "grid",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "layout": [
+      1,
+      2,
+      44,
+      3,
+      0,
+      3,
+      0,
+      3,
+      0,
+      0,
+      4,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0,
+      5,
+      1
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "txt",
+      "text": "aa bbbb",
+      "attributes": {},
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "txt",
+      "text": "aa bbbb",
+      "attributes": {},
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     20
+    ],
+    "2": [
+     0,
+     0,
+     40,
+     20
+    ],
+    "3": [
+     40,
+     0,
+     70,
+     20
+    ],
+    "4": [
+     110,
+     0,
+     190,
+     20
+    ]
+   }
+  },
+  {
+   "name": "grid placement and alignment",
+   "category": "grid",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "height": 120,
+     "boxsizing": "border-box",
+     "layout": [
+      1,
+      2,
+      10,
+      5,
+      12,
+      5,
+      20,
+      1,
+      120,
+      43,
+      1,
+      1,
+      2,
+      1,
+      1,
+      0,
+      5,
+      1,
+      44,
+      1,
+      1,
+      2,
+      1,
+      1,
+      0,
+      5,
+      1
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 40,
+       "layout": [
+        19,
+        1,
+        40,
+        20,
+        1,
+        20,
+        50,
+        1,
+        2
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 40,
+       "layout": [
+        13,
+        3,
+        19,
+        1,
+        40,
+        20,
+        1,
+        20,
+        48,
+        1,
+        2
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 40,
+       "layout": [
+        11,
+        4,
+        19,
+        1,
+        40,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     120
+    ],
+    "2": [
+     205,
+     20,
+     40,
+     20
+    ],
+    "3": [
+     0,
+     80,
+     40,
+     20
+    ],
+    "4": [
+     205,
+     100,
+     40,
+     20
+    ]
+   }
+  },
+  {
+   "name": "grid auto rows and dense flow",
+   "category": "grid",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "layout": [
+      1,
+      2,
+      44,
+      1,
+      1,
+      3,
+      1,
+      1,
+      0,
+      5,
+      1,
+      45,
+      1,
+      1,
+      30,
+      1,
+      30,
+      47,
+      2
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "layout": [
+        50,
+        2,
+        2,
+        51,
+        2,
+        2
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "layout": [
+        50,
+        2,
+        2,
+        51,
+        2,
+        2
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {},
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     60
+    ],
+    "2": [
+     0,
+     0,
+     200,
+     30
+    ],
+    "3": [
+     0,
+     30,
+     200,
+     30
+    ],
+    "4": [
+     200,
+     0,
+     100,
+     30
+    ]
+   }
+  },
+  {
+   "name": "baseline alignment",
+   "category": "baseline",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "layout": [
+      1,
+      1,
+      10,
+      6,
+      41,
+      1,
+      8,
+      42,
+      1,
+      8
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "txt",
+      "text": "aa",
+      "attributes": {
+       "padding": {
+        "top": 16
+       },
+       "layout": [
+        29,
+        1,
+        16
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "txt",
+      "text": "bb",
+      "attributes": {},
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "txt",
+      "text": "cc dd",
+      "attributes": {
+       "width": 40,
+       "boxsizing": "border-box",
+       "padding": {
+        "top": 8
+       },
+       "layout": [
+        19,
+        1,
+        40,
+        29,
+        1,
+        8
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     36
+    ],
+    "2": [
+     0,
+     0,
+     20,
+     26
+    ],
+    "3": [
+     28,
+     16,
+     20,
+     10
+    ],
+    "4": [
+     56,
+     8,
+     40,
+     28
+    ]
+   }
+  },
+  {
+   "name": "absolute children inside a relative box",
+   "category": "absolute",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "height": 120,
+     "boxsizing": "border-box",
+     "padding": {
+      "top": 8,
+      "leading": 8,
+      "bottom": 8,
+      "trailing": 8
+     },
+     "layout": [
+      2,
+      1,
+      20,
+      1,
+      120,
+      29,
+      1,
+      8,
+      30,
+      1,
+      8,
+      31,
+      1,
+      8,
+      32,
+      1,
+      8
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 40,
+       "layout": [
+        2,
+        2,
+        19,
+        1,
+        40,
+        20,
+        1,
+        20,
+        37,
+        1,
+        8,
+        38,
+        1,
+        12
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "height": 16,
+       "boxsizing": "border-box",
+       "width": 16,
+       "layout": [
+        2,
+        2,
+        19,
+        1,
+        16,
+        20,
+        1,
+        16,
+        39,
+        1,
+        0,
+        40,
+        1,
+        0
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 5,
+      "tag": "div",
+      "attributes": {
+       "height": 8,
+       "boxsizing": "border-box",
+       "layout": [
+        2,
+        2,
+        20,
+        1,
+        8,
+        37,
+        1,
+        40,
+        38,
+        1,
+        16,
+        40,
+        1,
+        16
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     120
+    ],
+    "2": [
+     8,
+     8,
+     284,
+     20
+    ],
+    "3": [
+     12,
+     8,
+     40,
+     20
+    ],
+    "4": [
+     284,
+     104,
+     16,
+     16
+    ],
+    "5": [
+     16,
+     40,
+     268,
+     8
+    ]
+   }
+  },
+  {
+   "name": "right-to-left row",
+   "category": "rtl",
+   "width": 300,
+   "isRightToLeft": true,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "padding": {
+      "leading": 16
+     },
+     "layout": [
+      1,
+      1,
+      30,
+      1,
+      16,
+      41,
+      1,
+      8,
+      42,
+      1,
+      8
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 40,
+       "layout": [
+        19,
+        1,
+        40,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "grow": true,
+       "layout": [
+        14,
+        1,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "margin": {
+        "trailing": 12
+       },
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 40,
+       "layout": [
+        19,
+        1,
+        40,
+        20,
+        1,
+        20,
+        28,
+        1,
+        12
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     20
+    ],
+    "2": [
+     244,
+     0,
+     40,
+     20
+    ],
+    "3": [
+     60,
+     0,
+     176,
+     20
+    ],
+    "4": [
+     12,
+     0,
+     40,
+     20
+    ]
+   }
+  },
+  {
+   "name": "right-to-left grid and absolute box",
+   "category": "rtl",
+   "width": 300,
+   "isRightToLeft": true,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "layout": [
+      1,
+      2,
+      2,
+      1,
+      41,
+      1,
+      8,
+      42,
+      1,
+      8,
+      44,
+      1,
+      1,
+      3,
+      1,
+      1,
+      0,
+      5,
+      1
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        20,
+        1,
+        20,
+        50,
+        2,
+        2,
+        51,
+        2,
+        2
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "layout": [
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "height": 16,
+       "boxsizing": "border-box",
+       "width": 16,
+       "layout": [
+        2,
+        2,
+        19,
+        1,
+        16,
+        20,
+        1,
+        16,
+        37,
+        1,
+        32,
+        38,
+        1,
+        8
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     20
+    ],
+    "2": [
+     102.67,
+     0,
+     197.33,
+     20
+    ],
+    "3": [
+     0.02,
+     0,
+     94.66,
+     20
+    ],
+    "4": [
+     276,
+     32,
+     16,
+     16
+    ]
+   }
+  },
+  {
+   "name": "nested flex and grid",
+   "category": "nested",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "padding": {
+      "top": 8,
+      "leading": 8,
+      "bottom": 8,
+      "trailing": 8
+     },
+     "layout": [
+      1,
+      1,
+      6,
+      1,
+      29,
+      1,
+      8,
+      30,
+      1,
+      8,
+      31,
+      1,
+      8,
+      32,
+      1,
+      8,
+      41,
+      1,
+      8,
+      42,
+      1,
+      8
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "layout": [
+        1,
+        2,
+        41,
+        1,
+        4,
+        42,
+        1,
+        4,
+        44,
+        1,
+        1,
+        2,
+        1,
+        1,
+        0,
+        5,
+        1
+       ]
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "div",
+        "attributes": {
+         "height": 20,
+         "boxsizing": "border-box",
+         "layout": [
+          20,
+          1,
+          20
+         ]
+        },
+        "children": []
+       },
+       {
+        "id": 4,
+        "tag": "div",
+        "attributes": {
+         "layout": [
+          1,
+          1,
+          8,
+          4
+         ]
+        },
+        "children": [
+         {
+          "id": 5,
+          "tag": "div",
+          "attributes": {
+           "height": 20,
+           "boxsizing": "border-box",
+           "width": 20,
+           "layout": [
+            19,
+            1,
+            20,
+            20,
+            1,
+            20
+           ]
+          },
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 6,
+      "tag": "div",
+      "attributes": {
+       "layout": [
+        1,
+        1,
+        41,
+        1,
+        4,
+        42,
+        1,
+        4
+       ]
+      },
+      "children": [
+       {
+        "id": 7,
+        "tag": "div",
+        "attributes": {
+         "grow": true,
+         "layout": [
+          14,
+          1,
+          15,
+          1,
+          16,
+          2,
+          0
+         ]
+        },
+        "children": [
+         {
+          "id": 8,
+          "tag": "txt",
+          "text": "aa bbb c dddd ee fff gggg hh",
+          "attributes": {},
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": 9,
+        "tag": "div",
+        "attributes": {
+         "height": 20,
+         "boxsizing": "border-box",
+         "width": 80,
+         "layout": [
+          19,
+          1,
+          80,
+          20,
+          1,
+          20
+         ]
+        },
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     64
+    ],
+    "2": [
+     8,
+     8,
+     284,
+     20
+    ],
+    "3": [
+     8,
+     8,
+     140,
+     20
+    ],
+    "4": [
+     152,
+     8,
+     140,
+     20
+    ],
+    "5": [
+     272,
+     8,
+     20,
+     20
+    ],
+    "6": [
+     8,
+     36,
+     284,
+     20
+    ],
+    "7": [
+     8,
+     36,
+     200,
+     20
+    ],
+    "8": [
+     8,
+     36,
+     200,
+     20
+    ],
+    "9": [
+     212,
+     36,
+     80,
+     20
+    ]
+   }
+  }
+ ]
+}

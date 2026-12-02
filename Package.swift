@@ -11,8 +11,10 @@ let package = Package(
         .library(name: "SvelteNativeNotifications", targets: ["SvelteNativeNotifications"]),
     ],
     targets: [
+        .binaryTarget(name: "SvelteNativeLayout", path: "Frameworks/SvelteNativeLayout.xcframework"),
         .target(
             name: "SvelteNative",
+            dependencies: ["SvelteNativeLayout"],
             resources: [.copy("PrivacyInfo.xcprivacy"), .copy("TextEncodings.bin")],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),

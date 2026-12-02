@@ -22,10 +22,8 @@
     />
   </btn>
 </hstack>
-<vstack
-  class="mt-2 gap-2 rounded-lg border-t border-neutral-300 pt-2 dark:border-neutral-700"
-  css
-  direction="vertical"
+<div
+  class="mt-2 flex flex-col gap-2 rounded-lg border-t border-neutral-300 pt-2 dark:border-neutral-700"
   container=""
 >
   <txt
@@ -42,13 +40,13 @@
   >
     Centered with margin, and balanced across its lines
   </txt>
-  <txt selfalign="end" class="text-sm text-neutral-600 dark:text-neutral-300">
+  <txt class="self-end text-sm text-neutral-600 dark:text-neutral-300">
     Aligned to the end of the stack
   </txt>
   <txt class="text-sm text-neutral-600 dark:text-neutral-300">
     Borders take space, like padding
   </txt>
-</vstack>
+</div>
 <hstack class="mt-2 items-start gap-3">
   <vstack class="items-center gap-1">
     <vstack

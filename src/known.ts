@@ -89,6 +89,7 @@ export const modifiers: ReadonlySet<string> = new Set([
   "keys",
   "labelshidden",
   "lang",
+  "layout",
   "layoutpriority",
   "lighten",
   "linebox",
@@ -159,7 +160,6 @@ export const modifiers: ReadonlySet<string> = new Set([
   "scrolldismisseskeyboard",
   "scrolltransition",
   "selectiondisabled",
-  "selfalign",
   "sensoryfeedback",
   "shader",
   "shadow",
@@ -329,14 +329,15 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "onenabledchange",
     "variant",
   ],
-  vstack: ["alignment", "css", "direction", "spacing"],
-  hstack: ["alignment", "css", "direction", "spacing"],
+  vstack: ["alignment", "spacing"],
+  hstack: ["alignment", "spacing"],
   flowstack: ["alignment", "linespacing", "spacing"],
-  anylayout: ["alignment", "layout", "linespacing", "spacing"],
+  anylayout: ["alignment", "linespacing", "spacing"],
   arrangementview: ["axes", "variant"],
   primary: ["onarrangementchange", "overlayedge", "ratio", "splitsize"],
   secondary: ["onarrangementchange", "overlayedge", "ratio", "splitsize"],
   reflowstack: ["alignment", "spacing"],
+  div: [],
   zstack: ["alignment"],
   rectangle: [
     "dash",
@@ -423,8 +424,8 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "viewBox",
   ],
   canvasview: ["viewBox"],
-  lazyvstack: ["alignment", "css", "direction", "pinned", "spacing"],
-  lazyhstack: ["alignment", "css", "direction", "pinned", "spacing"],
+  lazyvstack: ["alignment", "pinned", "spacing"],
+  lazyhstack: ["alignment", "pinned", "spacing"],
   lazyvgrid: ["alignment", "columns", "pinned", "spacing"],
   lazyhgrid: ["alignment", "pinned", "rows", "spacing"],
   grid: ["alignment", "hspacing", "spacing", "vspacing"],
@@ -667,6 +668,7 @@ export const elementNames: ReadonlySet<string> = new Set([
   "primary",
   "secondary",
   "reflowstack",
+  "div",
   "zstack",
   "rectangle",
   "roundedrectangle",
@@ -739,7 +741,6 @@ export const elementNames: ReadonlySet<string> = new Set([
 export const modifierValues: Readonly<Record<string, ReadonlyArray<string>>> = {
   margin: ["auto"],
   boxsizing: ["content-box", "border-box"],
-  selfalign: ["start", "center", "end", "stretch"],
   font: [
     "largeTitle",
     "title",
@@ -933,13 +934,13 @@ export const modifierValues: Readonly<Record<string, ReadonlyArray<string>>> = {
   toolbarrole: ["automatic", "navigationStack", "browser", "editor"],
   dir: ["ltr", "rtl"],
   sensoryfeedback: [
-    "start",
     "success",
     "warning",
     "error",
     "selection",
     "increase",
     "decrease",
+    "start",
     "stop",
     "alignment",
     "levelChange",
@@ -1097,7 +1098,6 @@ export const elementValues: Readonly<
   swipeactions: { edge: ["leading", "trailing"] },
   sceneaccessory: { variant: ["external", "camera"] },
   vstack: {
-    direction: ["horizontal", "vertical"],
     alignment: [
       "center",
       "leading",
@@ -1108,7 +1108,6 @@ export const elementValues: Readonly<
     ],
   },
   hstack: {
-    direction: ["horizontal", "vertical"],
     alignment: [
       "center",
       "top",
@@ -1120,7 +1119,6 @@ export const elementValues: Readonly<
   },
   flowstack: { alignment: ["center", "leading", "trailing"] },
   anylayout: {
-    layout: ["vstack", "hstack", "zstack", "flowstack"],
     alignment: [
       "center",
       "top",
@@ -1222,7 +1220,6 @@ export const elementValues: Readonly<
     fillrule: ["nonzero", "evenodd"],
   },
   lazyvstack: {
-    direction: ["horizontal", "vertical"],
     alignment: [
       "center",
       "leading",
@@ -1234,7 +1231,6 @@ export const elementValues: Readonly<
     pinned: ["both", "headers", "footers"],
   },
   lazyhstack: {
-    direction: ["horizontal", "vertical"],
     alignment: [
       "center",
       "top",
@@ -1347,12 +1343,12 @@ export const elementValues: Readonly<
     truncation: ["head", "middle", "tail"],
   },
   asyncimage: {
-    fit: ["stretch", "fit", "fill", "tile"],
+    fit: ["fit", "fill", "stretch", "tile"],
     cache: ["default", "none", "memory"],
   },
   webpage: { contentbackground: ["hidden", "automatic", "visible"] },
   imageview: {
-    fit: ["stretch", "fit", "fill", "tile"],
+    fit: ["fit", "fill", "stretch", "tile"],
     renderingmode: ["original", "template"],
     interpolation: ["medium", "none", "low", "high"],
   },

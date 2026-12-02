@@ -53,9 +53,6 @@ describe("the attribute map", () => {
     expectTypeOf<Txt["alignment"]>().toEqualTypeOf<
       "leading" | "center" | "trailing" | undefined
     >();
-    expectTypeOf<Txt["selfalign"]>().toEqualTypeOf<
-      "start" | "center" | "end" | "stretch" | undefined
-    >();
     expectTypeOf<Txt["controlsize"]>().toEqualTypeOf<
       "mini" | "small" | "regular" | "large" | "extraLarge" | undefined
     >();
@@ -146,12 +143,9 @@ describe("the Tailwind tables", () => {
 export const text: SvelteHTMLElements["txt"] = { balanced: true };
 // @ts-expect-error balanced balances the lines of a txt and does nothing on a stack
 export const stack: SvelteHTMLElements["vstack"] = { balanced: true };
-export const row: SvelteHTMLElements["hstack"] = {
-  css: true,
-  direction: "vertical",
-};
-// @ts-expect-error only CSS stacks read css, so it does nothing on a txt
-export const flexText: SvelteHTMLElements["txt"] = { css: true };
+export const box: SvelteHTMLElements["div"] = { class: "flex gap-2" };
+// @ts-expect-error a CSS box reads its layout from classes and style, not from a direction
+export const row: SvelteHTMLElements["div"] = { direction: "vertical" };
 export const anyColorGradient: SvelteHTMLElements["roundedrectangle"] = {
   fill: "#ff3e00.gradient",
 };

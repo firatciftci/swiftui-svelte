@@ -1352,21 +1352,6 @@
           ]
         },
         {
-          "name": "css",
-          "description": {
-            "kind": "markdown",
-            "value": "Marks a stack as a CSS grid or flex container, so its children stretch across it as they do in CSS. The grid and flex classes set this."
-          }
-        },
-        {
-          "name": "direction",
-          "description": {
-            "kind": "markdown",
-            "value": "The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this."
-          },
-          "values": [{ "name": "horizontal" }, { "name": "vertical" }]
-        },
-        {
           "name": "spacing",
           "description": {
             "kind": "markdown",
@@ -1395,21 +1380,6 @@
             { "name": "firstTextBaseline" },
             { "name": "lastTextBaseline" }
           ]
-        },
-        {
-          "name": "css",
-          "description": {
-            "kind": "markdown",
-            "value": "Marks a stack as a CSS grid or flex container, so its children stretch across it as they do in CSS. The grid and flex classes set this."
-          }
-        },
-        {
-          "name": "direction",
-          "description": {
-            "kind": "markdown",
-            "value": "The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this."
-          },
-          "values": [{ "name": "horizontal" }, { "name": "vertical" }]
         },
         {
           "name": "spacing",
@@ -1484,19 +1454,6 @@
             { "name": "leadingLastTextBaseline" },
             { "name": "centerLastTextBaseline" },
             { "name": "trailingLastTextBaseline" }
-          ]
-        },
-        {
-          "name": "layout",
-          "description": {
-            "kind": "markdown",
-            "value": "The layout to use: `vstack`, `hstack`, `zstack`, or `flowstack`. Defaults to `vstack`."
-          },
-          "values": [
-            { "name": "vstack" },
-            { "name": "hstack" },
-            { "name": "zstack" },
-            { "name": "flowstack" }
           ]
         },
         {
@@ -1669,6 +1626,14 @@
           }
         }
       ]
+    },
+    {
+      "name": "div",
+      "description": {
+        "kind": "markdown",
+        "value": "A CSS box. It lays out its children with block, flexbox, or grid layout from its classes and `style`, as a browser does."
+      },
+      "attributes": []
     },
     {
       "name": "zstack",
@@ -2362,21 +2327,6 @@
           ]
         },
         {
-          "name": "css",
-          "description": {
-            "kind": "markdown",
-            "value": "Marks a stack as a CSS grid or flex container, so its children stretch across it as they do in CSS. The grid and flex classes set this."
-          }
-        },
-        {
-          "name": "direction",
-          "description": {
-            "kind": "markdown",
-            "value": "The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this."
-          },
-          "values": [{ "name": "horizontal" }, { "name": "vertical" }]
-        },
-        {
           "name": "pinned",
           "description": {
             "kind": "markdown",
@@ -2417,21 +2367,6 @@
             { "name": "firstTextBaseline" },
             { "name": "lastTextBaseline" }
           ]
-        },
-        {
-          "name": "css",
-          "description": {
-            "kind": "markdown",
-            "value": "Marks a stack as a CSS grid or flex container, so its children stretch across it as they do in CSS. The grid and flex classes set this."
-          }
-        },
-        {
-          "name": "direction",
-          "description": {
-            "kind": "markdown",
-            "value": "The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this."
-          },
-          "values": [{ "name": "horizontal" }, { "name": "vertical" }]
         },
         {
           "name": "pinned",
@@ -3321,9 +3256,9 @@
             "value": "Scales the image: `fit` keeps its proportions inside the frame, `fill` covers the frame, `stretch` fills it exactly, and `tile` repeats it. Defaults to `fit`."
           },
           "values": [
-            { "name": "stretch" },
             { "name": "fit" },
             { "name": "fill" },
+            { "name": "stretch" },
             { "name": "tile" }
           ]
         },
@@ -3448,9 +3383,9 @@
             "value": "How the image is scaled into its frame: `fit`, `fill`, `stretch`, or `tile`. Without it, the image keeps its own size."
           },
           "values": [
-            { "name": "stretch" },
             { "name": "fit" },
             { "name": "fill" },
+            { "name": "stretch" },
             { "name": "tile" }
           ]
         },
@@ -6152,6 +6087,13 @@
       }
     },
     {
+      "name": "layout",
+      "description": {
+        "kind": "markdown",
+        "value": "The element's CSS layout style in the engine's encoding. Classes and `style` set it, so leave it out."
+      }
+    },
+    {
       "name": "layoutpriority",
       "description": {
         "kind": "markdown",
@@ -6703,32 +6645,19 @@
       }
     },
     {
-      "name": "selfalign",
-      "description": {
-        "kind": "markdown",
-        "value": "How this element aligns across its stack: start, center, end, or stretch. The self-* and justify-self-* classes set this."
-      },
-      "values": [
-        { "name": "start" },
-        { "name": "center" },
-        { "name": "end" },
-        { "name": "stretch" }
-      ]
-    },
-    {
       "name": "sensoryfeedback",
       "description": {
         "kind": "markdown",
         "value": "The haptic feedback to play each time `feedbacktrigger` changes: a name such as `success` or `impact`, or an object describing an impact."
       },
       "values": [
-        { "name": "start" },
         { "name": "success" },
         { "name": "warning" },
         { "name": "error" },
         { "name": "selection" },
         { "name": "increase" },
         { "name": "decrease" },
+        { "name": "start" },
         { "name": "stop" },
         { "name": "alignment" },
         { "name": "levelChange" },

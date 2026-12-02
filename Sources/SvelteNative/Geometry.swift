@@ -132,6 +132,16 @@ struct Framing: ViewModifier {
     }
 }
 
+extension Framing {
+    private static let sizes: Set<String> = [
+        "width", "height", "minwidth", "minheight", "maxwidth", "maxheight", "idealwidth", "idealheight", "aspectratio", "framealignment",
+    ]
+
+    static func unsized(_ attributes: [String: JSONValue]) -> [String: JSONValue] {
+        attributes.filter { !sizes.contains($0.key) }
+    }
+}
+
 private func inner(_ attributes: [String: JSONValue], _ name: String, inset: CGFloat) -> CGFloat? {
     Geometry.length(attributes[name]).map { max($0 - inset, 0) }
 }

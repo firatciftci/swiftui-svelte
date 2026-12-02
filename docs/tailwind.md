@@ -45,7 +45,7 @@ When an attribute appears in both the `class` and the element itself, the elemen
 
 This stack has no padding. The order of classes in the string doesn't matter, as in a browser: when two utilities set the same attribute, the one that comes later in Tailwind's stylesheet wins. So `p-2 p-4` and `p-4 p-2` both pad by 16 points, and `cn` and `twMerge` give the same result they give on the web. Add `!` to a utility, such as `!p-0`, to make it win.
 
-`margin`, `container`, `css`, `axis`, `boxsizing`, `selfalign`, and `linebox` exist so that Tailwind classes can set them. They're public and they work by hand, but the classes are how you're meant to use them, and their values follow CSS rather than SwiftUI.
+`margin`, `container`, `axis`, `boxsizing`, `layout`, and `linebox` exist so that Tailwind classes can set them. They're public and they work by hand, but the classes are how you're meant to use them, and their values follow CSS rather than SwiftUI.
 
 ## Variants
 

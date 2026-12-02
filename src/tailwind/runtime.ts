@@ -513,6 +513,7 @@ const composed: Readonly<Record<string, string>> = {
   $stop: "background",
   $direction: "background",
   $backdrop: "background",
+  $layout: "layout",
 };
 
 const UNSET_WHEN_FALSE = new Set(["hidden", "removed"]);
@@ -543,7 +544,9 @@ function finishState(feedback: Attributes, inherited: Attributes): Attributes {
     Object.entries(feedback).filter(([key]) => !key.startsWith("$")),
   );
   const targets = new Set(
-    Object.keys(own).flatMap((key) => composed[key] ?? []),
+    Object.keys(own).flatMap((key) =>
+      key === "$layout" ? [] : (composed[key] ?? []),
+    ),
   );
   if (targets.size > 0) {
     const layered = compose({ ...inherited, ...own });
@@ -578,6 +581,7 @@ function compose(output: Attributes): Attributes {
     $backdrop,
     $duration,
     $easing,
+    $layout,
     ...rest
   } = output;
   const result: Attributes = rest;
@@ -605,7 +609,15 @@ function compose(output: Attributes): Attributes {
     if (gradient != null) result.background = gradient;
   }
   if (typeof $backdrop === "string") result.background = $backdrop;
+  if (isPlain($layout)) result.layout = layoutOf($layout);
   return result;
+}
+
+function layoutOf(segments: Attributes): Array<unknown> {
+  const sorted = Object.values(segments)
+    .filter((segment) => Array.isArray(segment))
+    .toSorted((a: Array<number>, b: Array<number>) => (a[0] ?? 0) - (b[0] ?? 0));
+  return sorted.flat();
 }
 
 type Parsed = Omit<Resolution, "attrs" | "signature"> & {

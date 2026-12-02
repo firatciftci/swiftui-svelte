@@ -650,12 +650,6 @@ type Insets =
       /** The inset of the top and bottom edges, in points. A shorthand for `top` and `bottom`. */
       vertical?: Inset;
     };
-type CSSStack = {
-  /** Marks a stack as a CSS grid or flex container, so its children stretch across it as they do in CSS. The grid and flex classes set this. */
-  css?: boolean;
-  /** The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this. */
-  direction?: "horizontal" | "vertical";
-};
 type MarginEdge = number | "auto";
 type Margin =
   | MarginEdge
@@ -1122,8 +1116,6 @@ type Modifiers = {
   container?: string;
   /** How a width or height is measured. `border-box` counts the padding and border inside the size, as CSS does, and `content-box` adds them outside it. The sizing classes set `border-box`, and the default is `content-box`. */
   boxsizing?: "content-box" | "border-box";
-  /** How this element aligns across its stack: start, center, end, or stretch. The self-* and justify-self-* classes set this. */
-  selfalign?: "start" | "center" | "end" | "stretch";
   /** The text style, which follows Dynamic Type, such as `headline` or `caption`. Applies to all the text inside the element. */
   font?: Font;
   /** The PostScript name of a font to use instead of a system font, such as `Georgia-Bold`. With `size`, the font has that fixed size. With `font`, the size scales with Dynamic Type relative to that text style. @platform ios */
@@ -1208,6 +1200,8 @@ type Modifiers = {
   framealignment?: LayerAlignment;
   /** The ratio of width to height that the element keeps. */
   aspectratio?: number;
+  /** The element's CSS layout style in the engine's encoding. Classes and `style` set it, so leave it out. */
+  layout?: Array<number>;
   /** Keeps the element at its ideal size instead of letting its parent shrink it: `true` for both axes, or `horizontal` or `vertical`. */
   fixedsize?: boolean | "horizontal" | "vertical";
   /** The priority the element has when its parent doesn't have room for every child. Higher values keep their size first. */
@@ -1922,16 +1916,14 @@ export interface NativeElements {
     onavailabilitychange?: (available: boolean) => void;
   };
   /** A `VStack`: lays out its children in a vertical column. */
-  vstack: Modifiers &
-    CSSStack & {
+  vstack: Modifiers & {
       /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
       spacing?: number;
       /** The horizontal alignment of the children, such as `leading`, `center`, or `trailing`. */
       alignment?: HorizontalAlignment;
     };
   /** An `HStack`: lays out its children in a horizontal row. */
-  hstack: Modifiers &
-    CSSStack & {
+  hstack: Modifiers & {
       /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
       spacing?: number;
       /** The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`. */
@@ -1975,6 +1967,8 @@ export interface NativeElements {
     /** Where the children sit: the vertical part, such as `top` or `bottom`, aligns them in a row, and the horizontal part, such as `leading` or `trailing`, aligns them in a column. Defaults to `center`. */
     alignment?: LayerAlignment;
   };
+  /** A CSS box. It lays out its children with block, flexbox, or grid layout from its classes and `style`, as a browser does. */
+  div: Modifiers;
   /** A `ZStack`: layers its children on top of each other. */
   zstack: Modifiers & {
     /** The alignment of the children on both axes, such as `center`, `topLeading`, or `leadingFirstTextBaseline`. */
@@ -2017,8 +2011,7 @@ export interface NativeElements {
     viewBox?: string;
   };
   /** A `LazyVStack`: a vertical stack that creates its children as they scroll into view. */
-  lazyvstack: Modifiers &
-    CSSStack & {
+  lazyvstack: Modifiers & {
       /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
       spacing?: number;
       /** The horizontal alignment of the children, such as `leading`, `center`, or `trailing`. */
@@ -2027,8 +2020,7 @@ export interface NativeElements {
       pinned?: Pinned;
     };
   /** A `LazyHStack`: a horizontal stack that creates its children as they scroll into view. */
-  lazyhstack: Modifiers &
-    CSSStack & {
+  lazyhstack: Modifiers & {
       /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
       spacing?: number;
       /** The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`. */
