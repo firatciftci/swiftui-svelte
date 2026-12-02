@@ -194,13 +194,7 @@ actor ScriptEngine {
     }
 
     private func makeContext() -> (any ScriptContext)? {
-        switch engine {
-        case .javaScriptCore:
-            if let context = JavaScriptCoreContext() { return context }
-            return nil
-        case .hermes:
-            return nil
-        }
+        makeScriptContext(for: engine)
     }
 
     func stop() {
