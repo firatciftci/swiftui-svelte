@@ -13,6 +13,7 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "allowJs": true,
     "checkJs": true,
@@ -40,5 +41,11 @@
     "*.ts",
     "*.js"
   ],
-  "exclude": ["test/async", "test/markup", "test/web/wpt", "packages/sv/dist"]
+  "exclude": [
+    "test/async",
+    "test/markup",
+    "test/web/wpt",
+    "test/dom/app",
+    "packages/sv/dist"
+  ]
 }

@@ -120,6 +120,14 @@
       "types": "./dist/vite.d.ts",
       "default": "./dist/vite.js"
     },
+    "./dom": {
+      "types": "./dist/dom/index.d.ts",
+      "default": "./dist/dom/index.js"
+    },
+    "./dom/vite": {
+      "types": "./dist/dom/vite.d.ts",
+      "default": "./dist/dom/vite.js"
+    },
     "./preprocess": {
       "types": "./dist/preprocess.d.ts",
       "default": "./dist/preprocess.js"
@@ -151,6 +159,7 @@
     "compile-paraglide": "paraglide-js compile --project ./example/project.inlang --outdir ./example/src/paraglide --strategy preferredLanguage baseLocale --silent",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:dom": "playwright test --config test/dom/playwright.config.ts",
     "coverage:swift": "node scripts/swift-coverage.ts",
     "test:swift": "JSC_useJIT=0 xcrun swift test -Xswiftc -warnings-as-errors",
     "lint": "knip && eslint . && swiftlint lint --strict --quiet",
@@ -269,6 +278,7 @@
   },
   "packageManager": "pnpm@12.23.0",
   "dependencies": {
+    "@iconify-json/lucide": "1.2.162",
     "@jridgewell/trace-mapping": "^0.3.31",
     "devalue": "^5.9.4",
     "magic-string": "^1.4.5",

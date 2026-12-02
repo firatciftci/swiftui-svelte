@@ -12,6 +12,8 @@ export default antfu({
     "Tests/SvelteNativeTests/Fixtures/**",
     "test/web/wpt/**",
     "test/web/wpt.json",
+    "test/dom/app/**",
+    "test/dom/index.html",
     "example/src/paraglide/**",
     "test/ecosystem/wuchale/locales/**",
     "example/src/app.css",
@@ -153,8 +155,16 @@ export default antfu({
       "test/tooling.test.ts",
       "test/timings/js.spec.ts",
       "packages/sv/src/index.ts",
+      "test/dom/vite.config.ts",
     ],
     rules: { "no-restricted-imports": "off" },
+  },
+  {
+    files: ["test/dom/playwright.config.ts"],
+    rules: {
+      "node/no-process-env": "off",
+      "node/prefer-global/process": "off",
+    },
   },
   {
     files: [

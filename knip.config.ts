@@ -49,6 +49,7 @@ const config: KnipConfig = {
         "Tests/SvelteNativeTests/Fixtures/**",
         "test/web/wpt/**",
         "example/src/app.css",
+        "test/dom/app/app.css",
         "test/jsc/app.css",
         "test/hmr/src/app.css",
         "test/shadcn/**",

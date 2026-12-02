@@ -24,8 +24,10 @@ const viteClient = "swiftui://vite/client";
 const endpointPath = "/@sveltenative";
 const bootstrapId = "virtual:sveltenative/bootstrap";
 const nested = "sveltenative:shared";
-const nodeOnly = new Set([
+const notNative = new Set([
   "./create",
+  "./dom",
+  "./dom/vite",
   "./eslint",
   "./hmr",
   "./preprocess",
@@ -71,7 +73,7 @@ export function sharedSpecifiers(root: string): Array<string> {
     ),
     ...runtimeExports(
       path.resolve(import.meta.dirname, "../package.json"),
-      (key) => nodeOnly.has(key),
+      (key) => notNative.has(key),
     ),
   ];
 }

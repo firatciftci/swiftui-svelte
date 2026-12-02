@@ -16,3 +16,5 @@ example/project.inlang/cache/
 test/ecosystem/wuchale/locales/.wuchale
 /timings
 .claude/
+/test-results
+/playwright-report
