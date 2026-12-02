@@ -11,7 +11,7 @@ npm install
 npm run ios
 ```
 
-`create` asks for the app's name, its bundle ID, the root layout (a navigation stack, tabs, or a split view), and whether to add Vitest with an example test. To skip the questions, pass the answers as flags, as in `npx @sveltenative/cli@latest create my-app --name "My App" --bundle-id com.example.myapp --layout tabs --tests`. Outside a terminal, such as in CI, it asks nothing and uses the defaults. The defaults come from the folder name: for a folder named `sözlük`, the home screen shows Sözlük, the Xcode target is `Sozluk`, and the bundle ID is `com.example.sozluk`.
+`create` asks for the app's name, its bundle ID, the root layout (a navigation stack, tabs, or a split view), and whether to add Vitest with an example test. To skip the questions, pass the answers as flags, as in `npx @sveltenative/cli@latest create my-app --name "My App" --bundle-id com.example.myapp --layout tabs --tests`. Outside a terminal, such as in CI, it asks nothing and uses the defaults. The defaults come from the folder name: for a folder named `çalışma`, the home screen shows Çalışma, the Xcode target is `Calisma`, and the bundle ID is `com.example.calisma`.
 
 `npm run ios` bundles the JavaScript, builds the Xcode project with its build files under `.sveltenative/ios`, boots a simulator, and installs and launches the app there. It picks the simulator you pass with `--simulator`, by name or UDID, or the one in `SVELTENATIVE_SIM`. Without either, it uses an iPhone simulator that's already running, or else the first iPhone on the newest iOS runtime. To open a screen at launch, pass its route: `npm run ios -- --route /todos/2`. To work in Xcode instead, open `ios/MyApp.xcodeproj`.
 

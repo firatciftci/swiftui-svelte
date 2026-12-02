@@ -126,11 +126,11 @@ describe("the app template", () => {
       packageName: "my-first-app",
       bundleID: "com.example.myfirstapp",
     });
-    expect(names("sözlük")).toEqual({
-      app: "Sozluk",
-      displayName: "Sözlük",
-      packageName: "sozluk",
-      bundleID: "com.example.sozluk",
+    expect(names("çalışma")).toEqual({
+      app: "Calisma",
+      displayName: "Çalışma",
+      packageName: "calisma",
+      bundleID: "com.example.calisma",
     });
     expect(names("2048-game")).toEqual({
       app: "Game2048",
@@ -405,7 +405,7 @@ describe("sveltenative create", () => {
           "create",
           directory,
           "--name",
-          "Sözlük",
+          "Çalışma",
           "--layout",
           "split",
           "--tests",
@@ -413,12 +413,12 @@ describe("sveltenative create", () => {
         { ...quiet(out), agent: "npm/11.6.0 node/v24.11.0" },
       ),
     );
-    expect(printed).toContain(`Created Sözlük in ${directory}.`);
+    expect(printed).toContain(`Created Çalışma in ${directory}.`);
     expect(printed).toContain("Run npm test to run the tests.");
     expect(printed).toContain("  npm install\n  npm run ios\n");
     expect(read(directory, "src/App.svelte")).toContain("<sn-split>");
-    expect(read(directory, "ios/Sozluk/Info.plist")).toContain(
-      "<string>Sözlük</string>",
+    expect(read(directory, "ios/Calisma/Info.plist")).toContain(
+      "<string>Çalışma</string>",
     );
   });
 });
@@ -426,7 +426,7 @@ describe("sveltenative create", () => {
 describe("sveltenative create in a terminal", () => {
   it("asks for each choice that no flag answered", async () => {
     const parent = temporary("");
-    const answers = `${path.join(parent, "sözlük")}\n\nnet.sozluk.app\n4\n2\nmaybe\ny\n`;
+    const answers = `${path.join(parent, "çalışma")}\n\nnet.calisma.app\n4\n2\nmaybe\ny\n`;
     const { input, output: out, transcript } = terminal(answers);
     await output(async () =>
       run(["create"], {
@@ -436,22 +436,22 @@ describe("sveltenative create in a terminal", () => {
         agent: "pnpm/10.20.0 npm/? node/v24.11.0 darwin arm64",
       }),
     );
-    const directory = path.join(parent, "sözlük");
+    const directory = path.join(parent, "çalışma");
     const asked = transcript();
     expect(asked).toContain("Folder for the app (my-app): ");
-    expect(asked).toContain("App name (Sözlük): ");
-    expect(asked).toContain("Bundle ID (com.example.sozluk): ");
+    expect(asked).toContain("App name (Çalışma): ");
+    expect(asked).toContain("Bundle ID (com.example.calisma): ");
     expect(asked).toContain("1. Navigation stack");
     expect(asked).toContain("Enter 1, 2, or 3.");
     expect(asked).toContain("Add Vitest with an example test? (y/N): ");
     expect(asked).toContain("Enter y or n.");
-    expect(asked).toContain(`Created Sözlük in ${directory}.`);
+    expect(asked).toContain(`Created Çalışma in ${directory}.`);
     expect(asked).toContain("  pnpm install\n  pnpm ios\n");
     expect(asked).toContain("Run pnpm test to run the tests.");
     expect(read(directory, "src/App.svelte")).toContain("<sn-tabs>");
     expect(files(directory)).toContain("src/lib/taps.test.ts");
-    expect(read(directory, "ios/Sozluk.xcodeproj/project.pbxproj")).toContain(
-      "PRODUCT_BUNDLE_IDENTIFIER = net.sozluk.app;",
+    expect(read(directory, "ios/Calisma.xcodeproj/project.pbxproj")).toContain(
+      "PRODUCT_BUNDLE_IDENTIFIER = net.calisma.app;",
     );
   });
 
