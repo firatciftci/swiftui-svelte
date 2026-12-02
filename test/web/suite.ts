@@ -100,6 +100,9 @@ function host(web: Web): Host {
   return web.host;
 }
 
+const canDetachBuffers = Reflect.has(ArrayBuffer.prototype, "transfer");
+const canResizeBuffers = Reflect.has(ArrayBuffer.prototype, "resizable");
+
 export const cases: Array<Case> = [];
 export const hostCases = new Set<string>();
 
@@ -736,7 +739,7 @@ test("structuredClone handles errors, rejects functions, and transfers buffers",
   throws(() => web.structuredClone(Symbol("s")), "DataCloneError");
   const buffer = new Uint8Array([9, 8]).buffer;
   const moved = web.structuredClone({ buffer }, { transfer: [buffer] });
-  equal(buffer.byteLength, 0);
+  if (canDetachBuffers) equal(buffer.byteLength, 0);
   deep([...new Uint8Array(moved.buffer)], [9, 8]);
   class Point {
     x = 1;
@@ -752,6 +755,7 @@ test("structuredClone keeps resizable buffers and rejects out-of-bounds views", 
     false,
     "an empty Error stays empty",
   );
+  if (!canResizeBuffers) return;
   const buffer = new ArrayBuffer(16, { maxByteLength: 64 });
   const copy = web.structuredClone(buffer);
   equal(copy.resizable, true);

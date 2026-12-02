@@ -1,5 +1,6 @@
 import { BlobShim, FileShim } from "./blob.ts";
 import { cloneKey, CryptoKeyShim } from "./crypto.ts";
+import { isHermes } from "./es.ts";
 import { DOMExceptionShim } from "./events.ts";
 import { isPlatformObject } from "./platform.ts";
 
@@ -195,6 +196,11 @@ export function structuredCloneShim<T>(
   };
 
   const result = clone(value) as T;
-  for (const item of transfer) if (item instanceof ArrayBuffer) item.transfer();
+  for (const item of transfer)
+    if (
+      item instanceof ArrayBuffer &&
+      (!isHermes || typeof item.transfer === "function")
+    )
+      item.transfer();
   return result;
 }

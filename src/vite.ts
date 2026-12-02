@@ -11,7 +11,8 @@ import {
 } from "node:fs";
 import path from "node:path";
 import process from "node:process";
-import { build } from "vite";
+import { build, transformWithOxc } from "vite";
+import { compileBytecode } from "./hermes.ts";
 import { annotate } from "./locations.ts";
 import {
   bootstrapName,
@@ -62,10 +63,12 @@ export function svelteNative({
   entry = "src/main.ts",
   outFile,
   swift,
+  hermes,
 }: {
   entry?: string;
   outFile: string;
   swift?: string | Array<string>;
+  hermes?: string;
 }): Array<Plugin> {
   if (!outFile.endsWith(".js")) {
     throw new Error(
@@ -144,6 +147,7 @@ export function svelteNative({
         },
         define: {
           __SVELTENATIVE_DEV__: JSON.stringify(isDevelopment),
+          __SVELTENATIVE_HERMES__: JSON.stringify(hermes != null),
           __SVELTENATIVE_VERSION__: JSON.stringify(version),
           ...(!isTest && {
             "process.env.NODE_ENV": JSON.stringify(
@@ -158,7 +162,7 @@ export function svelteNative({
           },
         }),
         build: {
-          target: "es2017",
+          target: "es2023",
           outDir: slash === -1 ? "." : outFile.slice(0, slash),
           emptyOutDir: false,
           minify: user.build?.minify ?? !isDevelopment,
@@ -196,6 +200,14 @@ export function svelteNative({
           });
         return fixSvelte(code, id);
       },
+    },
+    writeBundle() {
+      if (hermes == null || isDevelopment) return;
+      compileBytecode(
+        root,
+        path.resolve(root, outFile),
+        path.resolve(root, hermes),
+      );
     },
     generateBundle(_options, bundle) {
       if (!isSourceless) return;
@@ -352,5 +364,29 @@ export function svelteNative({
       });
     },
   };
-  return [plugin, ...styles(), sharedModulesPlugin(), devtoolsBridgePlugin()];
+  return [
+    plugin,
+    ...(hermes == null ? [] : [asyncGeneratorLowering()]),
+    ...styles(),
+    sharedModulesPlugin(),
+    devtoolsBridgePlugin(),
+  ];
+}
+
+function asyncGeneratorLowering(): Plugin {
+  return {
+    name: "svelte-native:hermes-async-generators",
+    transform: {
+      filter: { code: /\basync\s*(?:function\s*)?\*|\bfor\s+await\b/ },
+      async handler(code, id) {
+        const file = id.split("?", 1)[0] ?? id;
+        const result = await transformWithOxc(code, file, {
+          lang: file.endsWith(".svelte") ? "js" : undefined,
+          target: "es2017",
+          sourcemap: true,
+        });
+        return { code: result.code, map: result.map };
+      },
+    },
+  };
 }

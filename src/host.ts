@@ -1,4 +1,4 @@
-import "./web/es.ts";
+import { isHermes } from "./web/es.ts";
 import "./web/install.ts";
 import "./app.ts";
 
@@ -51,7 +51,7 @@ function format(value: unknown): string {
 }
 
 if (typeof __nativeLog === "function") {
-  globalThis.console ??= {} as Console;
+  if (isHermes) globalThis.console ??= {} as Console;
   for (const level of ["log", "info", "warn", "error", "debug"] as const) {
     console[level] = (...args: Array<unknown>) =>
       __nativeLog(level, args.map((arg) => format(arg)).join(" "));

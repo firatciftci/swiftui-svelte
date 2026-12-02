@@ -1,18 +1,9 @@
-if (!Reflect.has(ArrayBuffer.prototype, "transfer")) {
-  Object.defineProperty(ArrayBuffer.prototype, "transfer", {
-    value: function transfer(this: ArrayBuffer, length?: number): ArrayBuffer {
-      const copy = new ArrayBuffer(length ?? this.byteLength);
-      new Uint8Array(copy).set(
-        new Uint8Array(this, 0, Math.min(this.byteLength, copy.byteLength)),
-      );
-      return copy;
-    },
-    writable: true,
-    configurable: true,
-  });
-}
+declare const __SVELTENATIVE_HERMES__: boolean | undefined;
 
-if (!Reflect.has(Array.prototype, "toSorted")) {
+export const isHermes =
+  typeof __SVELTENATIVE_HERMES__ !== "undefined" && __SVELTENATIVE_HERMES__;
+
+if (isHermes && !Reflect.has(Array.prototype, "toSorted")) {
   Object.defineProperty(Array.prototype, "toSorted", {
     value: function toSorted<T>(
       this: Array<T>,

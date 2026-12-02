@@ -26,6 +26,7 @@ import {
   reportException,
   useHostReport,
 } from "./errors.ts";
+import { isHermes } from "./es.ts";
 import {
   CustomEventShim,
   DOMExceptionShim,
@@ -44,6 +45,7 @@ import {
 import { FileReaderShim, ProgressEventShim } from "./filereader.ts";
 import { createIndexedDB } from "./indexeddb.ts";
 import { createPerformance } from "./performance.ts";
+import { platformObject } from "./platform.ts";
 import { createStorage } from "./storage.ts";
 import {
   ByteLengthQueuingStrategy,
@@ -91,6 +93,39 @@ function define(name: string, create: () => unknown): void {
   });
 }
 
+function replacePartial(
+  name: string,
+  isComplete: (native: unknown) => boolean,
+): void {
+  if (
+    Reflect.has(globalThis, name) &&
+    !isComplete(Reflect.get(globalThis, name))
+  )
+    Reflect.deleteProperty(globalThis, name);
+}
+
+function canDecodeEveryLabel(native: unknown): boolean {
+  try {
+    const decoder = new (native as typeof TextDecoder)("x-user-defined");
+    return decoder.encoding === "x-user-defined";
+  } catch {
+    return false;
+  }
+}
+
+function rejects(input: string): (native: unknown) => boolean {
+  return (native) => {
+    try {
+      (native as (text: string) => string)(input);
+      return false;
+    } catch (error) {
+      return (
+        error instanceof DOMException && error.name === "InvalidCharacterError"
+      );
+    }
+  };
+}
+
 export function installWebAPIs(): void {
   if (typeof __nativeReportError === "function")
     useHostReport(__nativeReportError);
@@ -116,6 +151,12 @@ export function installWebAPIs(): void {
       atob: __nativeAtob,
       btoa: __nativeBtoa,
     });
+  if (isHermes) {
+    platformObject(TextEncoder.prototype);
+    replacePartial("TextDecoder", canDecodeEveryLabel);
+    replacePartial("atob", rejects("*"));
+    replacePartial("btoa", rejects("\u0100"));
+  }
   define("TextDecoder", () => TextDecoderShim);
   define("atob", () => atobShim);
   define("btoa", () => btoaShim);
