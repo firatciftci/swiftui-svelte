@@ -130,6 +130,10 @@ declare function __nativeWebSocketClose(
   code: number | null,
   reason: string,
 ): void;
+declare function __nativeInspect(id: number, json: string): void;
+declare var __svelteInspectReply:
+  | ((id: number, json: string) => void)
+  | undefined;
 declare function __nativeCall(
   id: number,
   module: string,

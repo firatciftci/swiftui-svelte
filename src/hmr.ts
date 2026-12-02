@@ -11,6 +11,8 @@ import {
   ssrModuleExportsKey,
   ssrRolldownRuntimeKey,
 } from "vite/module-runner";
+import { handleDevtoolsEvent, installDevtools } from "./devtools/app.ts";
+import { devtoolsEvent } from "./devtools/protocol.ts";
 
 type SharedModules = Readonly<Record<string, () => Promise<unknown>>>;
 type ModuleContext = Parameters<ESModulesEvaluator["runInlinedModule"]>[0];
@@ -247,6 +249,10 @@ export async function startRunner({
           events = new EventSource(`${endpoint}/events`);
           events.addEventListener("message", (event) => {
             const payload = JSON.parse(String(event.data)) as HotPayload;
+            if (payload.type === "custom" && payload.event === devtoolsEvent) {
+              handleDevtoolsEvent(payload.data);
+              return;
+            }
             if (!isStarted && payload.type === "update") {
               void reload();
               return;
@@ -265,6 +271,7 @@ export async function startRunner({
     },
     new SharedEvaluator(modules),
   );
+  installDevtools(endpoint);
   const replay = deferHostCalls();
   try {
     await runner.import(routesModule);

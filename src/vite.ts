@@ -337,7 +337,12 @@ export function svelteNative({
           syncTypes(server.config.logger);
       });
       if (Object.hasOwn(server.environments, nativeEnvironment)) {
-        serveNative({ server, native, entry: path.resolve(root, entry) });
+        serveNative({
+          server,
+          native,
+          entry: path.resolve(root, entry),
+          outFile: path.resolve(root, outFile),
+        });
         return;
       }
       const { inlineConfig } = server.config;

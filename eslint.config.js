@@ -153,6 +153,7 @@ export default antfu({
       "test/tooling.test.ts",
       "test/timings/js.spec.ts",
       "packages/sv/src/index.ts",
+      "scripts/devtools-e2e.ts",
     ],
     rules: { "no-restricted-imports": "off" },
   },
@@ -161,6 +162,7 @@ export default antfu({
       "test/jsc/run.ts",
       "test/timings/js.spec.ts",
       "scripts/timings.ts",
+      "scripts/devtools-e2e.ts",
       "src/create.ts",
       "src/ios.ts",
     ],
@@ -186,7 +188,7 @@ export default antfu({
     rules: { "unicorn/no-global-object-property-assignment": "off" },
   },
   {
-    files: ["src/host.ts"],
+    files: ["src/host.ts", "src/devtools/app.ts"],
     rules: { "no-console": "off", "ts/no-unnecessary-condition": "off" },
   },
   {

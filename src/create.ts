@@ -355,6 +355,7 @@ const usage = `Usage: sveltenative create [folder] [options]
        sveltenative doctor
        sveltenative fix <file>...
        sveltenative mcp
+       sveltenative devtools
        sveltenative --version
 
 Run sveltenative create --help or sveltenative ios --help to see their options.`;
@@ -616,6 +617,11 @@ export async function run(
   if (command === "mcp") {
     const { serve } = await import("./mcp.ts");
     await serve({ version: manifest().version, output });
+    return;
+  }
+  if (command === "devtools") {
+    const { serveDevtools } = await import("./devtools/mcp.ts");
+    await serveDevtools({ version: manifest().version, output });
     return;
   }
   if (command !== "create") {
