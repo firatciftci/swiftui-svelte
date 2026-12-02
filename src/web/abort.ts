@@ -1,4 +1,9 @@
-import { DOMExceptionShim, EventShim, EventTargetShim } from "./events.ts";
+import {
+  DOMExceptionShim,
+  EventShim,
+  EventTargetShim,
+  hasListeners,
+} from "./events.ts";
 import { platformObject } from "./platform.ts";
 
 const reasons = new WeakMap<AbortSignalShim, unknown>();
@@ -18,7 +23,11 @@ const handlers = new WeakMap<
 
 function hold(signal: AbortSignalShim): void {
   const anchor = anchors.get(signal);
-  if (anchor != null && !reasons.has(signal)) anchor.signal = signal;
+  if (anchor == null) return;
+  const isListened =
+    !reasons.has(signal) &&
+    (handlers.has(signal) || hasListeners(signal, "abort"));
+  anchor.signal = isListened ? signal : undefined;
 }
 
 const dependents = new WeakMap<AbortSignalShim, Set<Dependent>>();
@@ -137,19 +146,23 @@ export class AbortSignalShim extends EventTargetShim {
   set onabort(
     handler: ((this: AbortSignalShim, event: EventShim) => unknown) | null,
   ) {
-    if (handler == null) {
-      handlers.delete(this);
-      return;
-    }
-    handlers.set(this, handler);
+    if (handler == null) handlers.delete(this);
+    else handlers.set(this, handler);
     hold(this);
   }
 
   override addEventListener(
     ...[type, ...rest]: Parameters<EventTargetShim["addEventListener"]>
   ): void {
-    if (type === "abort") hold(this);
     super.addEventListener(type, ...rest);
+    if (type === "abort") hold(this);
+  }
+
+  override removeEventListener(
+    ...[type, ...rest]: Parameters<EventTargetShim["removeEventListener"]>
+  ): void {
+    super.removeEventListener(type, ...rest);
+    if (type === "abort") hold(this);
   }
 
   get aborted(): boolean {

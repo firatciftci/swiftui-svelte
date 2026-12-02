@@ -74,6 +74,10 @@ export function setEventParent(
   parents.set(target, parent);
 }
 
+export function hasListeners(target: EventTargetShim, type: string): boolean {
+  return (listeners.get(target)?.get(type)?.length ?? 0) > 0;
+}
+
 export function hasListenerFailed(event: EventShim): boolean {
   return failed.has(event);
 }
