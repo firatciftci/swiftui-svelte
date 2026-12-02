@@ -883,6 +883,7 @@ class Lowering {
   readonly shadow: ReadonlySet<string>;
   readonly lowered: Lowered;
   readonly visiting: Set<string>;
+  isGuarded = false;
 
   constructor(
     placement: Placement,
@@ -894,6 +895,16 @@ class Lowering {
     this.shadow = shadow;
     this.lowered = lowered;
     this.visiting = visiting;
+  }
+
+  guarded(node: Node | null): unknown {
+    const wasGuarded = this.isGuarded;
+    this.isGuarded = true;
+    try {
+      return this.child(node);
+    } finally {
+      this.isGuarded = wasGuarded;
+    }
   }
 
   param(text: string): unknown {
@@ -919,9 +930,12 @@ class Lowering {
     const node = unwrap(raw);
     if (!this.placement.isNative(node, this.shadow)) {
       const fixed = constant(node, this.shadow);
-      return fixed === notConstant
-        ? this.param(this.placement.text(raw))
-        : fixed;
+      if (fixed !== notConstant) return fixed;
+      if (this.isGuarded && node.type !== "Identifier")
+        throw new Failure(
+          `it computes ${this.placement.text(raw)} in a branch that might not run`,
+        );
+      return this.param(this.placement.text(raw));
     }
     switch (node.type) {
       case "Identifier": {
@@ -946,8 +960,8 @@ class Lowering {
         return [
           "?",
           this.child(field(node, "test")),
-          this.child(field(node, "consequent")),
-          this.child(field(node, "alternate")),
+          this.guarded(field(node, "consequent")),
+          this.guarded(field(node, "alternate")),
         ];
       }
       case "CallExpression": {
@@ -988,7 +1002,10 @@ class Lowering {
           : `it uses the ${operator} operator, which doesn't run natively`,
       );
     const left = this.child(field(node, "left"));
-    const right = this.child(field(node, "right"));
+    const right =
+      node.type === "LogicalExpression"
+        ? this.guarded(field(node, "right"))
+        : this.child(field(node, "right"));
     if (operator === "+" && isText(left) !== isText(right))
       throw new Failure(
         "it joins text and a value with +, and numbers turn into text differently on each platform",

@@ -162,6 +162,16 @@ describe("the placement pass", () => {
     );
   });
 
+  it("passes a name that a branch reads as a parameter", () => {
+    const { code } = place(
+      "",
+      "<zstack {@attach card} rotation={card.active ? k : 0}></zstack>",
+    );
+    expect(code).toContain(
+      'rotation={__sveltenativeBound(["?",["s",0,"active"],["p",0],0], [card], [k])}',
+    );
+  });
+
   it("expands a shorthand attribute", () => {
     const { code } = place(
       "  const opacity = $derived(card.active ? 0.5 : 1);\n",
@@ -249,6 +259,12 @@ describe("the placement pass", () => {
       "  const lift = () => card.translation.y;\n",
       "<zstack {@attach card} opacity={card.translation.x / lift()}></zstack>",
       "reads it in a function that template code or a $derived can call",
+    ],
+    [
+      "a branch that computes a value in JavaScript",
+      "  const item = $state({ width: 1 });\n",
+      "<zstack {@attach card} width={card.active && item.width}></zstack>",
+      "it computes item.width in a branch that might not run",
     ],
     [
       "text around an expression",
