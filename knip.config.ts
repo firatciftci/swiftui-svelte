@@ -36,7 +36,13 @@ const config: KnipConfig = {
         "@skeletonlabs/skeleton",
         "svelte-language-server",
       ],
-      ignoreBinaries: ["sandbox-exec", "swiftlint", "xcodegen"],
+      ignoreBinaries: [
+        "sandbox-exec",
+        "swiftlint",
+        "xcodegen",
+        "ffmpeg",
+        "img2webp",
+      ],
       ignoreUnresolved: [/^\$app\//, /\$types$/],
       ignoreFiles: [
         "changelogithub.config.ts",

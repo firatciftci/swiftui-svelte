@@ -166,7 +166,8 @@
     "differential": "vitest run --config vitest.differential.config.ts",
     "timings": "node scripts/timings.ts",
     "docs": "node scripts/docs.ts && oxfmt docs/reference.md",
-    "ecosystem": "node scripts/ecosystem.ts"
+    "ecosystem": "node scripts/ecosystem.ts",
+    "hero": "node scripts/hero.ts"
   },
   "peerDependencies": {
     "@sveltejs/mcp": ">=0.1.31 <0.2",

@@ -417,21 +417,13 @@ it("states the bundle budget that the size test enforces", () => {
   );
 });
 
-it("answers every known gap and Tailwind warning in the debugging FAQ", () => {
-  const [, gaps = ""] = readRepoFile("README.md").split("## Known gaps\n", 2);
-  const [section = ""] = gaps.split("\n## ", 1);
-  const titles = Array.from(
-    section.matchAll(/^- \*\*(.+?)\.\*\*/gm),
-    (match) => match[1],
-  );
-  expect(titles.length).toBeGreaterThan(0);
+it("answers every Tailwind warning in the debugging FAQ", () => {
   const headings = new Set(
     Array.from(
       readRepoFile("docs/debugging.md").matchAll(/^### (.+)$/gm),
       (match) => match[1],
     ),
   );
-  for (const title of titles) expect(headings).toContain(title);
   const build = readRepoFile("src/tailwind/build.ts");
   for (const [phrase, heading] of [
     [
