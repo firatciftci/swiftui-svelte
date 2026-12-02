@@ -639,9 +639,11 @@ jobs:
 
       - name: Install the emulator, platform, and system image
         run: |
-          yes | sdkmanager --licenses > /dev/null
-          sdkmanager --install "emulator" "platforms;android-37.1" "system-images;android-37.0;google_apis;x86_64"
-          echo no | avdmanager create avd --force --name ci --package "system-images;android-37.0;google_apis;x86_64" --device pixel_6
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          avdmanager="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          yes | "$sdkmanager" --licenses > /dev/null
+          "$sdkmanager" --install "emulator" "platforms;android-37.1" "system-images;android-37.0;google_apis;x86_64"
+          echo no | "$avdmanager" create avd --force --name ci --package "system-images;android-37.0;google_apis;x86_64" --device pixel_6
 
       - name: Boot the emulator
         run: |
