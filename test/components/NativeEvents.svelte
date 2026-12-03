@@ -14,3 +14,15 @@
     <ios:glass-effect testid="glass" onresize={record}></ios:glass-effect>
   </vstack>
 </vstack>
+<form testid="focus-box" onfocusin={record}>
+  <button testid="plain" type="button">Plain</button>
+</form>
+<a testid="link" href="https://example.com" onclick={record}>Example</a>
+<a
+  testid="kept"
+  href="https://example.com/kept"
+  onclick={(event) => {
+    event.preventDefault();
+    record(event);
+  }}>Kept</a
+>

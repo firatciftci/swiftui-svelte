@@ -178,6 +178,15 @@ export class EventShim {
     this.cancelBubble = true;
   }
 
+  initEvent(type: string, isBubbling = false, isCancelable = false): void {
+    if (this.eventPhase === EventShim.NONE)
+      Object.assign(this, {
+        type,
+        bubbles: isBubbling,
+        cancelable: isCancelable,
+      });
+  }
+
   stopImmediatePropagation(): void {
     this.cancelBubble = true;
     stopped.add(this);
@@ -200,6 +209,10 @@ export class UIEventShim extends EventShim {
   constructor(type: string, init: UIEventInit = {}) {
     super(type, init);
     this.detail = init.detail ?? 0;
+  }
+
+  get which(): number {
+    return 0;
   }
 }
 
@@ -228,7 +241,32 @@ class ModifierEventShim extends UIEventShim {
   }
 }
 
+const keyCodes: Record<string, number> = {
+  Backspace: 8,
+  Tab: 9,
+  Enter: 13,
+  Shift: 16,
+  Control: 17,
+  Alt: 18,
+  Escape: 27,
+  " ": 32,
+  ArrowLeft: 37,
+  ArrowUp: 38,
+  ArrowRight: 39,
+  ArrowDown: 40,
+  Delete: 46,
+  Meta: 91,
+};
+
 export class KeyboardEventShim extends ModifierEventShim {
+  static readonly DOM_KEY_LOCATION_STANDARD = 0;
+  static readonly DOM_KEY_LOCATION_LEFT = 1;
+  static readonly DOM_KEY_LOCATION_RIGHT = 2;
+  static readonly DOM_KEY_LOCATION_NUMPAD = 3;
+  readonly DOM_KEY_LOCATION_STANDARD = 0;
+  readonly DOM_KEY_LOCATION_LEFT = 1;
+  readonly DOM_KEY_LOCATION_RIGHT = 2;
+  readonly DOM_KEY_LOCATION_NUMPAD = 3;
   readonly key: string;
   readonly code: string;
   readonly location: number;
@@ -243,6 +281,23 @@ export class KeyboardEventShim extends ModifierEventShim {
     this.repeat = init.repeat ?? false;
     this.isComposing = init.isComposing ?? false;
   }
+
+  get charCode(): number {
+    return this.type === "keypress" && [...this.key].length === 1
+      ? (this.key.codePointAt(0) ?? 0)
+      : 0;
+  }
+
+  get keyCode(): number {
+    if (this.type === "keypress") return this.charCode;
+    if ([...this.key].length === 1)
+      return this.key.toUpperCase().codePointAt(0) ?? 0;
+    return keyCodes[this.key] ?? 0;
+  }
+
+  override get which(): number {
+    return this.keyCode;
+  }
 }
 
 export class MouseEventShim extends ModifierEventShim {
@@ -253,6 +308,8 @@ export class MouseEventShim extends ModifierEventShim {
   readonly button: number;
   readonly buttons: number;
   readonly relatedTarget: EventTargetShim | null;
+  readonly movementX = 0;
+  readonly movementY = 0;
 
   constructor(type: string, init: MouseEventInit = {}) {
     super(type, init);
@@ -273,6 +330,26 @@ export class MouseEventShim extends ModifierEventShim {
     return this.clientY;
   }
 
+  get offsetX(): number {
+    return this.clientX;
+  }
+
+  get offsetY(): number {
+    return this.clientY;
+  }
+
+  get layerX(): number {
+    return this.clientX;
+  }
+
+  get layerY(): number {
+    return this.clientY;
+  }
+
+  override get which(): number {
+    return this.button + 1;
+  }
+
   get pageX(): number {
     return this.clientX;
   }
@@ -289,6 +366,13 @@ export class PointerEventShim extends MouseEventShim {
   readonly width: number;
   readonly height: number;
   readonly pressure: number;
+  readonly tangentialPressure: number;
+  readonly tiltX: number;
+  readonly tiltY: number;
+  readonly twist: number;
+  readonly altitudeAngle: number;
+  readonly azimuthAngle: number;
+  readonly persistentDeviceId = 0;
 
   constructor(type: string, init: PointerEventInit = {}) {
     super(type, init);
@@ -298,6 +382,20 @@ export class PointerEventShim extends MouseEventShim {
     this.width = init.width ?? 1;
     this.height = init.height ?? 1;
     this.pressure = init.pressure ?? 0;
+    this.tangentialPressure = init.tangentialPressure ?? 0;
+    this.tiltX = init.tiltX ?? 0;
+    this.tiltY = init.tiltY ?? 0;
+    this.twist = init.twist ?? 0;
+    this.altitudeAngle = init.altitudeAngle ?? Math.PI / 2;
+    this.azimuthAngle = init.azimuthAngle ?? 0;
+  }
+
+  getCoalescedEvents(): Array<PointerEventShim> {
+    return [];
+  }
+
+  getPredictedEvents(): Array<PointerEventShim> {
+    return [];
   }
 }
 
@@ -312,6 +410,7 @@ export class FocusEventShim extends UIEventShim {
 
 export class InputEventShim extends UIEventShim {
   readonly data: string | null;
+  readonly dataTransfer: DataTransfer | null;
   readonly inputType: string;
   readonly isComposing: boolean;
 
@@ -320,6 +419,11 @@ export class InputEventShim extends UIEventShim {
     this.data = init.data ?? null;
     this.inputType = init.inputType ?? "";
     this.isComposing = init.isComposing ?? false;
+    this.dataTransfer = init.dataTransfer ?? null;
+  }
+
+  getTargetRanges(): Array<never> {
+    return [];
   }
 }
 
@@ -340,6 +444,10 @@ export class ToggleEventShim extends EventShim {
     super(type, init);
     this.newState = init.newState ?? "";
     this.oldState = init.oldState ?? "";
+  }
+
+  get source(): null {
+    return null;
   }
 }
 

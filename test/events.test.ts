@@ -1,6 +1,21 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { flushSync } from "svelte";
+import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CustomEventShim } from "@sveltenative/swiftui/web/events";
+import {
+  CustomEventShim,
+  DOMExceptionShim,
+  EventShim,
+  FocusEventShim,
+  InputEventShim,
+  KeyboardEventShim,
+  MouseEventShim,
+  PointerEventShim,
+  SubmitEventShim,
+  ToggleEventShim,
+  UIEventShim,
+} from "@sveltenative/swiftui/web/events";
 import { FormDataShim } from "@sveltenative/swiftui/web/fetch";
 import {
   byTestId,
@@ -342,6 +357,15 @@ describe("form validity", () => {
   });
 });
 
+async function handleOf(id: string): Promise<HTMLElement> {
+  seen.length = 0;
+  await act(() => dispatch(byTestId(id), "click", null));
+  opened.length = 0;
+  const target = seen[0]?.target;
+  if (target == null) throw new Error(`no handle for ${id}`);
+  return target as HTMLElement;
+}
+
 describe("events of native elements", () => {
   beforeEach(async () => {
     unmount?.();
@@ -378,5 +402,134 @@ describe("events of native elements", () => {
       })),
     );
     expect(seen.every((event) => event instanceof CustomEventShim)).toBe(true);
+  });
+
+  it("asks the host for focus from controls inside an element with onfocusin", async () => {
+    expect(byTestId("plain")?.attributes.get("listens")).toEqual([
+      "blur",
+      "focus",
+    ]);
+    await act(() => dispatch(byTestId("plain"), "focus", null));
+    expect(
+      seen.map((event) => [
+        event.type,
+        (event.target as HTMLElement | null)?.getAttribute("testid"),
+      ]),
+    ).toEqual([["focusin", "plain"]]);
+  });
+
+  it("follows a link from click() unless a listener cancels it", async () => {
+    const link = await handleOf("link");
+    const kept = await handleOf("kept");
+    link.click();
+    kept.click();
+    link.dispatchEvent(new PointerEventShim("click", { bubbles: true }));
+    expect(opened).toEqual(["https://example.com", "https://example.com"]);
+    expect(link.getAttribute("listens")).toBeNull();
+  });
+
+  it("refuses to dispatch an event that is being dispatched", async () => {
+    const link = await handleOf("link");
+    const event = new EventShim("ping");
+    const errors: Array<unknown> = [];
+    link.addEventListener("ping", () => {
+      try {
+        link.dispatchEvent(event);
+      } catch (error) {
+        errors.push(error);
+      }
+    });
+    link.dispatchEvent(event);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toBeInstanceOf(DOMExceptionShim);
+    expect((errors[0] as DOMException).name).toBe("InvalidStateError");
+  });
+});
+
+function domMembers(): Map<string, Set<string>> {
+  const file = createRequire(import.meta.url).resolve(
+    "typescript/lib/lib.dom.d.ts",
+  );
+  const source = ts.createSourceFile(
+    file,
+    readFileSync(file, "utf8"),
+    ts.ScriptTarget.Latest,
+  );
+  const declarations = new Map<string, Array<ts.InterfaceDeclaration>>();
+  ts.forEachChild(source, (node) => {
+    if (!ts.isInterfaceDeclaration(node)) return;
+    declarations.set(node.name.text, [
+      ...(declarations.get(node.name.text) ?? []),
+      node,
+    ]);
+  });
+  const membersOf = (name: string): Set<string> => {
+    const found = new Set<string>();
+    const named = declarations.get(name) ?? [];
+    for (const declaration of named) {
+      for (const member of declaration.members)
+        if (member.name != null) found.add(member.name.getText(source));
+      const clauses = declaration.heritageClauses ?? [];
+      const parents = clauses.flatMap((clause) => [...clause.types]);
+      for (const parent of parents) {
+        const inherited = membersOf(parent.expression.getText(source));
+        for (const member of inherited) found.add(member);
+      }
+    }
+    return found;
+  };
+  return new Map(
+    [
+      "Event",
+      "UIEvent",
+      "MouseEvent",
+      "PointerEvent",
+      "KeyboardEvent",
+      "FocusEvent",
+      "InputEvent",
+      "SubmitEvent",
+      "CustomEvent",
+      "ToggleEvent",
+    ].map((name) => [name, membersOf(name)]),
+  );
+}
+
+const legacyInitializers = new Set([
+  "initCustomEvent",
+  "initKeyboardEvent",
+  "initMouseEvent",
+  "initUIEvent",
+]);
+
+describe("event objects", () => {
+  it("have every member that the DOM's event types declare", () => {
+    const shims: Record<string, new (type: string) => EventShim> = {
+      Event: EventShim,
+      UIEvent: UIEventShim,
+      MouseEvent: MouseEventShim,
+      PointerEvent: PointerEventShim,
+      KeyboardEvent: KeyboardEventShim,
+      FocusEvent: FocusEventShim,
+      InputEvent: InputEventShim,
+      SubmitEvent: SubmitEventShim,
+      CustomEvent: CustomEventShim,
+      ToggleEvent: ToggleEventShim,
+    };
+    const missing = [...domMembers()].flatMap(([name, members]) => {
+      const Shim = shims[name];
+      if (Shim == null) return name;
+      const event = new Shim("test");
+      return [...members]
+        .filter((member) => !legacyInitializers.has(member))
+        .filter((member) => !Reflect.has(event, member))
+        .map((member) => `${name}.${member}`);
+    });
+    expect(missing).toEqual([]);
+  });
+
+  it("report legacy key codes", () => {
+    const enter = new KeyboardEventShim("keydown", { key: "Enter" });
+    const letter = new KeyboardEventShim("keypress", { key: "a" });
+    expect([enter.keyCode, enter.which, letter.charCode]).toEqual([13, 13, 97]);
   });
 });

@@ -174,7 +174,13 @@ class ElementNode implements Container, Linked {
   dispatchEvent(event: unknown): boolean {
     if (!(event instanceof EventShim))
       throw new TypeError('The "event" argument must be an instance of Event');
+    if (event.eventPhase !== EventShim.NONE)
+      throw new DOMExceptionShim(
+        "The event is already being dispatched.",
+        "InvalidStateError",
+      );
     propagate(this, event, undefined, []);
+    if (event.type === "click" && !event.defaultPrevented) followLink(this);
     return !event.defaultPrevented;
   }
 }
@@ -236,6 +242,7 @@ const invocations: Array<
 > = [];
 const replies = new Map<number, (rect: Rect | null) => void>();
 const completions = new Map<number, () => void>();
+const focusDelegation = { count: 0 };
 const outros = new Map<
   number,
   { element: ElementNode; handlers: Array<Handler> }
@@ -797,6 +804,7 @@ function insertChild(
   else anchor.prev = node;
   place(parent, node);
   if (contextualElements.live.size > 0) contextualElements.dirty = true;
+  if (focusDelegation.count > 0 && isElement(node)) refreshFocusTargets(node);
 }
 
 const dispatchers = new Set([
@@ -890,10 +898,14 @@ function listen(
     once: options.once === true,
     binding: options.binding === true,
   };
+  const wasDelegating = isFocusDelegate(element);
   if (element.listeners == null) element.listeners = [listener];
   else if (listener.binding) element.listeners.unshift(listener);
   else element.listeners.push(listener);
   if (isFirst && isObserved(element, type)) updateListens(element);
+  if (wasDelegating || !isFocusDelegate(element)) return;
+  focusDelegation.count += 1;
+  refreshFocusTargets(element);
 }
 
 function unlisten(
@@ -904,12 +916,16 @@ function unlisten(
 ): void {
   const listener = findListener(element, type, handler, isCapture);
   if (listener == null || element.listeners == null) return;
+  const wasDelegating = isFocusDelegate(element);
   element.listeners =
     element.listeners.length === 1
       ? null
       : element.listeners.filter((entry) => entry !== listener);
   if (isObserved(element, type) && findListener(element, type) == null)
     updateListens(element);
+  if (!wasDelegating || isFocusDelegate(element)) return;
+  focusDelegation.count -= 1;
+  refreshFocusTargets(element);
 }
 
 export function attachSignal(
@@ -992,6 +1008,10 @@ function updateListens(element: ElementNode): void {
   const listeners = element.listeners ?? [];
   for (const { type } of listeners)
     if (isObserved(element, type)) types.add(type);
+  if (isFocusDelegated(element)) {
+    types.add("focus");
+    types.add("blur");
+  }
   if (types.size > 0)
     setOwnAttribute(
       element,
@@ -1581,8 +1601,11 @@ async function openLink(href: string): Promise<void> {
   }
 }
 
-function followLink(element: ElementNode): void {
-  if (element.name !== "a") return;
+function followLink(clicked: ElementNode): void {
+  let element: ParentNode | null = clicked;
+  while (element != null && isElement(element) && element.name !== "a")
+    element = element.parent;
+  if (element == null || !isElement(element)) return;
   const href = effective(element, "href");
   if (typeof href !== "string" || href === "") return;
   const { router } = linkRouting;
@@ -1627,6 +1650,35 @@ const htmlElements = new Set([
 ]);
 const controls = new Set(["button", "input", "select", "textarea"]);
 const listedControls = new Set([...controls, "fieldset", "output"]);
+
+function isFocusDelegate(element: ElementNode): boolean {
+  return (
+    element.listeners?.some(
+      ({ type }) => type === "focusin" || type === "focusout",
+    ) === true
+  );
+}
+
+function isFocusDelegated(element: ElementNode): boolean {
+  if (focusDelegation.count === 0 || !controls.has(element.name)) return false;
+  for (
+    let node: ParentNode | null = element.parent;
+    node != null && isElement(node);
+    node = node.parent
+  )
+    if (isFocusDelegate(node)) return true;
+  return false;
+}
+
+function refreshFocusTargets(root: ElementNode): void {
+  const targets = descendants(root, controls);
+  if (controls.has(root.name)) targets.push(root);
+  for (const target of targets) {
+    const listens = target.attributes?.listens;
+    const isReporting = Array.isArray(listens) && listens.includes("focus");
+    if (isReporting !== isFocusDelegated(target)) updateListens(target);
+  }
+}
 const textTypes = new Set([
   "text",
   "email",
@@ -2139,6 +2191,7 @@ class ElementFacade extends EventTargetShim {
   }
 
   getAttribute(name: string): string | null {
+    if (name === "listens") return null;
     const value: unknown =
       name === "class"
         ? this.#node.classes?.value
@@ -2191,6 +2244,17 @@ class ElementFacade extends EventTargetShim {
 
   override dispatchEvent(event: EventShim | Event): boolean {
     return this.#node.dispatchEvent(event);
+  }
+
+  click(): void {
+    if (isDisabledControl(this.#node)) return;
+    this.#node.dispatchEvent(
+      new PointerEventShim("click", {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      }),
+    );
   }
 }
 

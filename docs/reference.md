@@ -7722,6 +7722,8 @@ type EventElement = {
   ): void;
   /** Sends the event to the listeners on the element and on the elements around it, then returns `false` when a listener called `preventDefault()`. */
   dispatchEvent(event: Event): boolean;
+  /** Sends a click to the element as if the user tapped it, which follows a link's `href` unless a listener calls `preventDefault()`; a disabled control ignores it. */
+  click(): void;
 };
 ```
 

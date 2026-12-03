@@ -45,7 +45,7 @@ function isUnhandled(event: EventShim): boolean {
   if (typeof dispatchEvent !== "function" || reporting.isActive) return true;
   reporting.isActive = true;
   try {
-    return dispatchEvent(event as Event);
+    return dispatchEvent(event);
   } finally {
     reporting.isActive = false;
   }
