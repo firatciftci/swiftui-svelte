@@ -83,5 +83,7 @@ struct ShaderTests {
         #expect(missing?.contains("default.metallib") == true && missing?.contains("paint") == true, "\(missing ?? "")")
         let library = try Shaders.problem(#require(spec(["function": .string("paint"), "library": .string("Effects")])), in: .module)
         #expect(library?.contains("Effects.metallib") == true, "\(library ?? "")")
+        #expect(Shaders.libraries.keys.contains("\(Bundle.module.bundlePath)/default.metallib"))
+        #expect(!Shaders.libraries.keys.contains("\(Bundle.module.bundlePath)/Effects.metallib"))
     }
 }
