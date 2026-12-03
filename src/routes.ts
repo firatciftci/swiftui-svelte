@@ -4,6 +4,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmdirSync,
   rmSync,
   writeFileSync,
@@ -568,7 +569,17 @@ declare module "$app/types" {
 }
 `;
 
-export function syncRoutes(root: string, source: string): void {
+function resolved(target: string): string {
+  try {
+    return realpathSync(target);
+  } catch {
+    return target;
+  }
+}
+
+export function syncRoutes(projectRoot: string, projectSource: string): void {
+  const root = resolved(projectRoot);
+  const source = resolved(projectSource);
   const types = typesDirectory(root);
   const base = path.join(types, path.relative(root, source));
   const { directories, matchers } = scan(source);

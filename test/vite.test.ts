@@ -432,6 +432,39 @@ describe("the Vite plugin", () => {
       await server.close();
     }
   }, 60_000);
+
+  it("syncs route types when the project path goes through a symlink", async () => {
+    const folder = mkdtempSync(path.join(tmpdir(), "sveltenative-link-"));
+    mkdirSync(path.join(folder, "src", "routes"), { recursive: true });
+    writeFileSync(path.join(folder, "src", "main.ts"), "");
+    writeFileSync(
+      path.join(folder, "src", "routes", "+page.svelte"),
+      "<p>Home</p>\n",
+    );
+    const root = realpathSync(folder);
+    expect(root).not.toBe(folder);
+    await build({
+      root,
+      configFile: false,
+      logLevel: "silent",
+      plugins: [
+        svelte(),
+        svelteNative({
+          entry: path.join(folder, "src", "main.ts"),
+          outFile: "out/app.js",
+        }),
+      ],
+      build: { write: false },
+      resolve: {
+        alias: {
+          "@sveltenative/swiftui": path.resolve(import.meta.dirname, "../src"),
+        },
+      },
+    });
+    expect(
+      existsSync(path.join(root, ".sveltenative/types/src/routes.d.ts")),
+    ).toBe(true);
+  }, 60_000);
 });
 
 async function loadTable(isStrict: boolean): Promise<unknown> {
