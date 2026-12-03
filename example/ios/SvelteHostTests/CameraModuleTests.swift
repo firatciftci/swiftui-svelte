@@ -7,12 +7,16 @@ import XCTest
 final class CameraModuleTests: XCTestCase {
     func testRejectsASecondPhotoWhileTheFirstIsTakingAndStillFinishesTheFirst() async throws {
         var shutter: CheckedContinuation<UIImage?, Never>?
+        let opened = expectation(description: "The shutter opened.")
         let first = Task {
             try await CameraModule.takePhoto(fitting: 64, available: true) {
-                await withCheckedContinuation { shutter = $0 }
+                await withCheckedContinuation {
+                    shutter = $0
+                    opened.fulfill()
+                }
             }
         }
-        while shutter == nil { await Task.yield() }
+        await fulfillment(of: [opened], timeout: 10)
         do {
             _ = try await CameraModule.takePhoto(fitting: 64, available: true) { nil }
             XCTFail("A second photo started while the first was taking.")

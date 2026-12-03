@@ -730,8 +730,7 @@ jobs:
           xcodebuild test-without-building \
             -scheme SvelteNative-Package \
             -destination "id=$SIMULATOR_UDID" \
-            -derivedDataPath build/package \
-            -parallel-testing-enabled NO
+            -derivedDataPath build/package
 
   ui-tests:
     name: ${{ matrix.shard == 'duo' && 'UI tests on iPhone Duo' || matrix.shard == 'ipad' && 'UI tests on iPad' || format('UI tests {0} of 3', matrix.shard) }}

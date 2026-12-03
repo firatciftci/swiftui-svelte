@@ -42,9 +42,9 @@ struct NativeTests {
     }
 
     private func attribute(_ runtime: SvelteRuntime, _ name: String) async throws -> JSONValue? {
-        for _ in 0..<200 where runtime.store.node(2)?.attributes[name] == nil {
+        try await eventually {
             runtime.settle()
-            try await Task.sleep(for: .milliseconds(5))
+            return runtime.store.node(2)?.attributes[name] != nil
         }
         return runtime.store.node(2)?.attributes[name]
     }

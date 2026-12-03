@@ -61,9 +61,14 @@ function text(id: string): string | undefined {
   return byTestId(id)?.children[0]?.text;
 }
 
-async function sleep(milliseconds: number): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, milliseconds));
+async function advance(milliseconds: number): Promise<void> {
+  await vi.advanceTimersByTimeAsync(milliseconds);
+  flushSync();
 }
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 function spinning(): Array<unknown> {
   return findAll("sn-screen")
@@ -646,16 +651,17 @@ describe("router", () => {
   });
 
   it("shows a spinner in the navigation bar while a slow load runs", async () => {
+    vi.useFakeTimers();
     moving.delays = [500];
     const going = goto("/moving");
-    await sleep(100);
-    flushSync();
+    await advance(249);
     expect(navigating.to?.url.pathname).toBe("/moving");
     expect(find("progress")).toBeUndefined();
-    await sleep(250);
-    flushSync();
+    await advance(1);
     expect(spinning()).toEqual(["Home"]);
+    await advance(250);
     await going;
+    vi.useRealTimers();
     await tick();
     expect(titles()).toEqual(["Home", "Moving"]);
     expect(find("progress")).toBeUndefined();
@@ -664,12 +670,14 @@ describe("router", () => {
   it("shows the spinner in an open sheet", async () => {
     await goto("/about");
     await tick();
+    vi.useFakeTimers();
     moving.delays = [500];
     const going = goto("/moving");
-    await sleep(350);
-    flushSync();
+    await advance(250);
     expect(spinning()).toEqual(["About"]);
+    await advance(250);
     await going;
+    vi.useRealTimers();
     await tick();
     expect(find("progress")).toBeUndefined();
   });
@@ -692,11 +700,14 @@ describe("router", () => {
   it("drops a slow push when the user goes back while it loads", async () => {
     await goto("/items/1");
     await tick();
+    vi.useFakeTimers();
     moving.delays = [300];
     const going = goto("/moving");
-    await sleep(50);
+    await advance(50);
     back();
+    await advance(250);
     await going;
+    vi.useRealTimers();
     await tick();
     expect(titles()).toEqual(["Home"]);
     expect(navigating.to).toBeNull();
@@ -749,12 +760,14 @@ describe("router with the fade transition", () => {
   });
 
   it("shows a spinner over the screen while a slow load runs", async () => {
+    vi.useFakeTimers();
     moving.delays = [500];
     const going = goto("/moving");
-    await sleep(350);
-    flushSync();
+    await advance(250);
     expect(find("progress", find("zstack"))).toBeDefined();
+    await advance(250);
     await going;
+    vi.useRealTimers();
     await tick();
     expect(find("progress")).toBeUndefined();
     back();
@@ -769,12 +782,14 @@ describe("router without progress", () => {
     reset();
     const unmount = mountComponent(Router, { progress: false });
     await tick();
+    vi.useFakeTimers();
     moving.delays = [500];
     const going = goto("/moving");
-    await sleep(350);
-    flushSync();
+    await advance(499);
     expect(find("progress")).toBeUndefined();
+    await advance(1);
     await going;
+    vi.useRealTimers();
     await tick();
     back();
     await tick();

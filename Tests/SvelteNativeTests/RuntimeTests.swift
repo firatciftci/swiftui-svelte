@@ -271,12 +271,11 @@ struct RuntimeTests {
         runtime.evaluate { _ = $0.evaluateScript("__nativeWatchFrames(1000)") }
         runtime.settle()
         #expect(runtime.frames.isRunning)
-        for _ in 0..<30 {
-            pumpRunLoop()
-            try await Task.sleep(for: .milliseconds(5))
+        var gap = 0.0
+        try await eventually {
+            gap = max(gap, runtime.evaluate { $0.evaluateScript("__nativeStats().maxFrameGapMs")?.toDouble() ?? 0 } ?? 0)
+            return gap > 0
         }
-        let gap = runtime.evaluate { $0.evaluateScript("__nativeStats().maxFrameGapMs")?.toDouble() ?? 0 }
-        #expect((gap ?? 0) > 0)
     }
 
     @Test func waitsForAnAwaitedDispatchToSettle() async throws {

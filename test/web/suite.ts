@@ -1293,16 +1293,19 @@ test("fetch streams response bodies as they arrive", async (web, server) => {
 });
 
 test("fetch delivers nosniff plain-text chunks as they arrive", async (web, server) => {
-  const started = Date.now();
   const response = await web.fetch(
     `${server.http}/stream?slow&type=plain&nosniff`,
   );
   const reader = response.body?.getReader();
   ok(reader, "the body is a stream");
   const first = await reader.read();
-  const elapsed = Date.now() - started;
   equal(new web.TextDecoder().decode(first.value), "one\n");
-  ok(elapsed < 1000, `the first chunk arrived after ${String(elapsed)} ms`);
+  const later = async (): Promise<string> => {
+    await delay(0);
+    return "pending";
+  };
+  const second = await Promise.race([reader.read(), later()]);
+  equal(second, "pending", "the first chunk arrived before the second");
   await reader.cancel();
 });
 
@@ -1388,13 +1391,11 @@ function causeName(error: unknown): unknown {
 hostTest(
   "fetch fails with timedOut when a timeout passes without a response",
   async (web, server) => {
-    const started = Date.now();
     const error = await rejects(
       web.fetch(`${server.http}/slow`, { timeout: 200 }),
       "TypeError",
     );
     equal(causeName(error), "timedOut");
-    ok(Date.now() - started < 3000, "the request fails before the response");
     const request = new web.Request(`${server.http}/slow`, { timeout: 200 });
     await rejects(web.fetch(request.clone()), "TypeError");
     const response = await web.fetch(`${server.http}/stream?slow`, {
@@ -2532,14 +2533,27 @@ export async function runCases(
       await run(web, server);
       results.push({ name, error: null });
     } catch (error) {
-      results.push({
-        name,
-        error:
-          error instanceof Error
-            ? `${error.name}: ${error.message}`
-            : String(error),
-      });
+      results.push({ name, error: describe(error) });
     }
   }
   return results;
+}
+
+function describe(error: unknown): string {
+  if (error instanceof Error)
+    return `${error.name}: ${error.message}\n${error.stack ?? ""}`.trimEnd();
+  if (error === null) return "null was thrown instead of an Error";
+  if (typeof error !== "object")
+    return `The ${typeof error} ${String(error)} was thrown instead of an Error`;
+  const name: unknown = Reflect.get(error, "name");
+  const message: unknown = Reflect.get(error, "message");
+  const stack: unknown = Reflect.get(error, "stack");
+  return [
+    `An object was thrown instead of an Error: ${Object.prototype.toString.call(error)}`,
+    typeof name === "string" ? `name: ${name}` : null,
+    typeof message === "string" ? `message: ${message}` : null,
+    typeof stack === "string" ? stack : null,
+  ]
+    .filter((line) => line != null)
+    .join("\n");
 }

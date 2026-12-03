@@ -3,16 +3,6 @@ import JavaScriptCore
 import Synchronization
 
 nonisolated final class NetworkClient {
-    struct FetchRequest: Decodable {
-        let url: String
-        let method: String
-        let headers: Array<Array<String>>
-        let redirect: String
-        let credentials: String
-        let cache: String
-        let timeout: Double?
-    }
-
     private struct Fetch {
         let id: Int
         let onResponse: JSValue
@@ -26,7 +16,7 @@ nonisolated final class NetworkClient {
         var isOpaqueRedirect = false
         var isPaused = false
         var isWatched = false
-        var lastActivity = DispatchTime.now()
+        var lastActivity = Duration.zero
     }
 
     private struct Socket {
@@ -39,6 +29,7 @@ nonisolated final class NetworkClient {
 
     private let flow: FetchFlow
     weak var engine: ScriptEngine?
+    var ticker = Ticker(SuspendingClock())
     private var fetchSession: URLSession?
     private var socketSession: URLSession?
     private var fetches: [Int: Fetch] = [:]
@@ -130,29 +121,31 @@ nonisolated final class NetworkClient {
 
     private func armTimeout(_ task: URLSessionTask) {
         guard var fetch = fetches[task.taskIdentifier], let timeout = fetch.timeout else { return }
-        fetch.lastActivity = .now()
+        fetch.lastActivity = ticker.now()
         let isStarting = !fetch.isWatched && !fetch.isPaused
         if isStarting { fetch.isWatched = true }
         fetches[task.taskIdentifier] = fetch
-        if isStarting { watch(task, until: fetch.lastActivity + timeout) }
+        if isStarting { watch(task, until: fetch.lastActivity + .seconds(timeout)) }
     }
 
-    private func watch(_ task: URLSessionTask, until deadline: DispatchTime) {
+    private func watch(_ task: URLSessionTask, until deadline: Duration) {
         watchdogs += 1
-        let engine = engine
-        DispatchQueue.global().asyncAfter(deadline: deadline) { [weak engine] in
+        let sleep = ticker.sleep
+        let wait = deadline - ticker.now()
+        Task { [weak engine] in
+            try? await sleep(wait)
             engine?.async { $0.network.checkTimeout(task) }
         }
     }
 
     private func checkTimeout(_ task: URLSessionTask) {
         guard let fetch = fetches[task.taskIdentifier], let timeout = fetch.timeout else { return }
-        let deadline = fetch.lastActivity + timeout
+        let deadline = fetch.lastActivity + .seconds(timeout)
         if fetch.isPaused {
             fetches[task.taskIdentifier]?.isWatched = false
             return
         }
-        if deadline > .now() {
+        if deadline > ticker.now() {
             watch(task, until: deadline)
             return
         }
@@ -601,6 +594,10 @@ nonisolated final class FetchFlow: Sendable {
     private let states = Mutex<[ObjectIdentifier: State]>([:])
     let suspended = Atomic<Int>(0)
 
+    var heldCount: Int {
+        states.withLock { $0.values.count(where: \.isHeld) }
+    }
+
     func start(_ task: URLSessionTask) {
         states.withLock { $0[ObjectIdentifier(task)] = State() }
     }
@@ -651,6 +648,29 @@ nonisolated final class FetchFlow: Sendable {
                 }
             }
             states[key] = state
+        }
+    }
+}
+
+nonisolated extension NetworkClient {
+    struct FetchRequest: Decodable {
+        let url: String
+        let method: String
+        let headers: Array<Array<String>>
+        let redirect: String
+        let credentials: String
+        let cache: String
+        let timeout: Double?
+    }
+
+    struct Ticker {
+        let now: @Sendable () -> Duration
+        let sleep: @Sendable (Duration) async throws -> Void
+
+        init(_ clock: some Clock<Duration>) {
+            let origin = clock.now
+            now = { origin.duration(to: clock.now) }
+            sleep = { try await clock.sleep(for: $0) }
         }
     }
 }

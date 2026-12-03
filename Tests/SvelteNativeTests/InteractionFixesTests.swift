@@ -26,30 +26,39 @@ struct InteractionFixesTests {
     }
 
     @Test func sendsTheFirstEventAtOnceAndTheLastOneAfterTheInterval() async throws {
-        let throttle = EventThrottle(interval: .milliseconds(100))
+        let clock = ManualClock()
+        let throttle = EventThrottle(interval: .milliseconds(100), clock: clock)
         var sent: Array<JSONValue> = []
-        let started = ContinuousClock.now
         for offset in 0..<5 { throttle.send(.number(Double(offset))) { sent.append($0) } }
         #expect(sent == [.number(0)])
+        try await eventually { clock.sleepers == 1 }
+        clock.advance(by: .milliseconds(99))
+        #expect(clock.sleepers == 1)
+        clock.advance(by: .milliseconds(1))
         try await eventually { sent.count == 2 }
-        #expect(ContinuousClock.now - started >= .milliseconds(100))
         #expect(sent == [.number(0), .number(4)])
-        try await Task.sleep(for: .milliseconds(150))
+        clock.advance(by: .milliseconds(100))
         throttle.send(.number(5)) { sent.append($0) }
         throttle.send(.number(6)) { sent.append($0) }
         #expect(sent == [.number(0), .number(4), .number(5)])
+        try await eventually { clock.sleepers == 1 }
+        clock.advance(by: .milliseconds(100))
         try await eventually { sent.count == 4 }
         #expect(sent.last == .number(6))
     }
 
     @Test func dropsTheLatestEventWhenCanceled() async throws {
-        let throttle = EventThrottle(interval: .milliseconds(50))
+        let clock = ManualClock()
+        let throttle = EventThrottle(interval: .milliseconds(50), clock: clock)
         var sent: Array<JSONValue> = []
         throttle.send(.number(0)) { sent.append($0) }
         throttle.send(.number(1)) { sent.append($0) }
+        try await eventually { clock.sleepers == 1 }
         throttle.cancel()
-        try await Task.sleep(for: .milliseconds(120))
-        #expect(sent == [.number(0)])
+        try await eventually { clock.sleepers == 0 }
+        clock.advance(by: .seconds(1))
+        throttle.send(.number(2)) { sent.append($0) }
+        #expect(sent == [.number(0), .number(2)])
     }
 
     @Test func sendsNoEventWhenSwiftUIWritesBackTheSameValue() throws {

@@ -671,7 +671,9 @@ class Transaction {
     if (this.state === "finished") return;
     this.isStarted = true;
     try {
-      this.factory.backend.run("BEGIN");
+      this.factory.backend.run(
+        this.mode === "readonly" ? "BEGIN" : "BEGIN IMMEDIATE",
+      );
     } catch {
       this.abort(
         fail("UnknownError", "The database could not start a transaction."),

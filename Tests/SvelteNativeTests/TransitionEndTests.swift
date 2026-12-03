@@ -45,11 +45,11 @@ struct TransitionEndTests {
         #expect(ends.reported == ["outroend 5"])
     }
 
-    @Test func reportsAnAnimatedTransitionWhenSwiftUIFinishesIt() async {
+    @Test func reportsAnAnimatedTransitionWhenSwiftUIFinishesIt() async throws {
         let ends = Ends()
         let store = store(ends)
         store.apply(batch([1, 2, 0, 5, 0, 2, 1, "opacity", 3, ["introend"], 0]))
-        for _ in 0..<50 where ends.reported.isEmpty { await Task.yield() }
+        try await eventually { !ends.reported.isEmpty }
         #expect(ends.reported == ["introend 5"])
     }
 
@@ -62,12 +62,12 @@ struct TransitionEndTests {
         #expect(ends.reported == ["introend 5", "outroend 5"])
     }
 
-    @Test func completesAnAnimatedBatch() async {
+    @Test func completesAnAnimatedBatch() async throws {
         let ends = Ends()
         let store = store(ends)
         store.onAnimationEnd = { ends.reported.append("animation \($0)") }
         store.apply(batch([1, 2, 0, 5, 0, 0, 0]), animation: "true", completion: 4)
-        for _ in 0..<50 where ends.reported.isEmpty { await Task.yield() }
+        try await eventually { !ends.reported.isEmpty }
         #expect(ends.reported == ["animation 4"])
     }
 
