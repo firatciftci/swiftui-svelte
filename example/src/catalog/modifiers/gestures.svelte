@@ -116,7 +116,9 @@
       onpointerdown={() => (touches = ["down"])}
       onpointerup={() => touches.push("up")}
       onpointercancel={() => touches.push("canceled by scrolling")}
-    ></zstack>
+    >
+      <p>Touch here</p>
+    </zstack>
     <p testid="touch-state">Touch: {touches.join(", ") || "none yet"}</p>
     <button onclick={() => (covered = true)}>Cover the touch box</button>
     <dialog bind:open={covered}>
