@@ -10,7 +10,7 @@
   let widest = $state(0);
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <vstack spacing={20} padding>
     <p font="headline">{last}</p>
     <vstack
@@ -120,7 +120,7 @@
         rotation={angle}
       />
     </zstack>
-    <scrollview axes="horizontal" height={56} indicators={false}>
+    <div class="overflow-x-auto" height={56} indicators={false}>
       <hstack spacing={8} padding>
         {#each Array.from({ length: 12 }, (_, index) => index + 1) as item (item)}
           <p
@@ -137,7 +137,7 @@
           </p>
         {/each}
       </hstack>
-    </scrollview>
+    </div>
     <p font="caption" color="secondary">Last chip seen: {shown}</p>
     <button pressed={{ scale: 0.95 }} hovered={{ opacity: 0.8 }}>
       <p
@@ -156,4 +156,4 @@
       <button variant="bordered" hovereffect={false}>No effect</button>
     </hstack>
   </vstack>
-</scrollview>
+</div>

@@ -504,7 +504,8 @@
           </p>
         </hstack>
         <button disabled testid="disabled-button">Disabled</button>
-        <scrollview
+        <div
+          class="overflow-y-auto"
           height={110}
           testid="inset-scroll"
           background="#8E8E9314"
@@ -531,9 +532,9 @@
               Pinned below the rows
             </p>
           </safeareainset>
-        </scrollview>
-        <scrollview
-          axes="horizontal"
+        </div>
+        <div
+          class="overflow-x-auto"
           snap="view"
           indicators={false}
           onscroll={({ detail: scroll }) =>
@@ -548,7 +549,7 @@
               </zstack>
             {/each}
           </hstack>
-        </scrollview>
+        </div>
         <p font="caption" color="secondary">
           Scrolled {carouselOffset} pt across a {carouselWidth} pt carousel
         </p>

@@ -11,7 +11,7 @@
   let searches = $state(0);
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <vstack spacing={16} padding alignment="leading">
     <p font="headline">Shortcuts</p>
     <hstack spacing={12}>
@@ -79,4 +79,4 @@
       Saved: {saved}, searches: {searches}
     </p>
   </vstack>
-</scrollview>
+</div>

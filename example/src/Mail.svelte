@@ -116,9 +116,9 @@
         {column}
       </p>
     {:else}
-      <scrollview>
+      <div class="overflow-y-auto">
         <p testid="message-body" padding>{message.body}</p>
-      </scrollview>
+      </div>
     {/if}
   </sn-screen>
 </sn-split>

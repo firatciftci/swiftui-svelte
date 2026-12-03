@@ -185,7 +185,7 @@ struct ModifierSet: OptionSet, Hashable {
         return switch element {
         case "sn-search": ["tokens", "suggestedtokens"].contains(attribute) ? .tokenized : []
         case "sn-list" where attribute == "editing": .editTracked
-        case "sn-list", "scrollview":
+        case "sn-list", "div", "section", "header", "footer", "nav", "main", "article", "aside":
             if attribute == "signals" { .scrollObserved } else { scrollStyles.contains(attribute) ? .scrollStyled : [] }
         case "sn-screen": ["backbuttonhidden", "titledisplaymode"].contains(attribute) ? .screenStyled : []
         case "input", "textarea": ["inputmode", "autocomplete", "autocapitalize"].contains(attribute) ? .inputTraits : []

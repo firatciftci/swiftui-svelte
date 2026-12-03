@@ -579,7 +579,7 @@ type ScrollOptions = {
   onrefresh?: DetailHandler<AbortSignal, Promise<unknown> | void>;
   /** Stops the content from scrolling, and keeps it in place. */
   scrolldisabled?: boolean;
-  /** The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of an `sn-list`. */
+  /** The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged children of a scrolling `div` or the rows of an `sn-list`. */
   scrollid?: string | number | null;
   /** Keeps your state in sync with `scrollid`, in both directions. @bind scrollidchange */
   "bind:scrollid"?: string | number | null;
@@ -1251,9 +1251,9 @@ type Modifiers = {
   disabled?: boolean;
   /** Lets the element extend under the safe area: `true` for every edge, `keyboard` or `container` for only that region, an edge, an array of edges, or `{ regions, edges }`. */
   ignoressafearea?: SafeAreaIgnoring;
-  /** Adds space to the safe area that the element's content sees, like SwiftUI's `safeAreaPadding`. It takes the same values as `padding`. Unlike `padding` on a scroll view, the content still scrolls into the extra space, so `{ horizontal: 20 }` on a horizontal `scrollview` starts the first item 20 points in and lets items scroll to the edge. */
+  /** Like SwiftUI's `safeAreaPadding`, it adds space to the safe area that the element's content sees and takes the same values as `padding`. The content of a scrolling `div` still scrolls into the extra space, so `{ horizontal: 20 }` on a `div` that scrolls horizontally starts the first item 20 points in and lets items scroll to the edge. */
   safeareapadding?: Insets;
-  /** Insets the content of a `scrollview` or `sn-list`, or of the scroll views and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges. */
+  /** Insets the content of a scrolling `div` or an `sn-list`, or of the scrolling elements and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges. */
   contentmargins?: Insets;
   /** Animates the element's children as they're added, removed, or reordered, using the curve from `animation`. */
   animated?: boolean;
@@ -1433,7 +1433,7 @@ type Modifiers = {
   matchedid?: string;
   /** This element becomes the source of a zoom transition, the way SwiftUI's `matchedTransitionSource` works. An `sn-screen`, or a sheet or full-screen `dialog` with `navigationtransition={{ zoom }}` set to the same ID, zooms out of this element when it appears and back into it when it goes away, and the zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID. */
   matchedtransitionsource?: string | number;
-  /** Runs when the element scrolls into or out of view in its `scrollview` or `sn-list`, with `visible`. */
+  /** Runs when the element scrolls into or out of view in the scrolling `div` or `sn-list` around it, with `visible`. */
   onscrollvisibility?: DetailHandler<{ visible: boolean }>;
   /** The share of the element that must be on screen to count as visible, from 0 to 1. Defaults to 0, which counts any part of the element. */
   visibilitythreshold?: number;
@@ -1687,10 +1687,13 @@ type HTMLModifiers = Omit<Modifiers, "onfocus" | "onblur" | "onsubmit"> & {
   onsubmit?: EventHandler<SubmitEvent>;
 };
 /** The modifiers on a `div` or a sectioning element, which render as the same CSS box. */
-type BoxModifiers = HTMLModifiers & {
-  /** Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`. */
-  container?: string;
-};
+type BoxModifiers = HTMLModifiers &
+  ScrollOptions & {
+    /** Stops a scrolling box at each screen-sized page when set to `paging`, or at the start of each of its children when set to `view`. */
+    snap?: "paging" | "view";
+    /** Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`. */
+    container?: string;
+  };
 
 /** The attributes that every element accepts. */
 export type ElementModifiers = Modifiers;
@@ -2280,7 +2283,7 @@ export interface NativeElements {
     /** How each row sits in the width: `leading`, `center`, or `trailing`. */
     alignment?: "leading" | "center" | "trailing";
   };
-  /** An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside an `sn-list`, `scrollview`, or `form`, or around an `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them. */
+  /** An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside an `sn-list`, a scrolling `div`, or a `form`, or around an `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them. */
   "ios:arrangement": Modifiers & {
     /** How it arranges its parts: `split` (the default) puts them side by side or one above the other, and `overlay` layers the primary part over the secondary part and can move them side by side when there's room, as on an unfolded iPhone Duo. */
     variant?: "split" | "overlay";
@@ -2291,7 +2294,7 @@ export interface NativeElements {
   primary: ArrangementPart;
   /** The second part of an `ios:arrangement`. In an `overlay` arrangement, it's behind the primary part. */
   secondary: ArrangementPart;
-  /** A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does. The sectioning elements `section`, `header`, `footer`, `nav`, `main`, `article`, and `aside` render as the same CSS box as `div`. */
+  /** A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does. With `overflow-y-auto`, `overflow-x-auto`, `overflow-auto`, or `overflow-scroll`, or the same `overflow` in `style`, it scrolls its children like a SwiftUI `ScrollView`, along each axis that scrolls. Its size, border, background, and margin then belong to the scroll container, and its padding and the layout of its children belong to the content that scrolls. When its parent isn't a CSS box, a box that scrolls vertically fills the height it's offered, unless it has a height or a maximum height. The scrolling attributes, such as `indicators`, `snap`, and `onscroll`, only take effect while it scrolls. The sectioning elements `section`, `header`, `footer`, `nav`, `main`, `article`, and `aside` render as the same CSS box as `div`. */
   div: BoxModifiers;
   /** A thematic section of a page, which lays out like a `div`. */
   section: BoxModifiers;
@@ -2411,14 +2414,6 @@ export interface NativeElements {
     /** The title of the group, which a `label` child that holds no control replaces when you want a custom title. */
     title?: string;
   };
-  /** A `ScrollView`: scrolls its children, vertically by default. */
-  scrollview: Modifiers &
-    ScrollOptions & {
-      /** The directions in which the content scrolls: `vertical` (the default), `horizontal`, or `both`. */
-      axes?: "vertical" | "horizontal" | "both";
-      /** Stops scrolling at each screen-sized page with `paging`, or at the start of each child of the stack inside it with `view`. */
-      snap?: "paging" | "view";
-    };
   /** A `List`: a scrolling list of rows that can be selected, edited, and refreshed. */
   "sn-list": Modifiers &
     ScrollOptions &

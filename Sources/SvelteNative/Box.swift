@@ -32,15 +32,25 @@ struct BoxElement: View {
         let own = name.map { _ in node.queryContainer }
         let scope = QueryScope(containers: containers, own: own, ownName: name ?? "")
         let outcomes = containers.outcomes(of: [node]) + scope.inner.outcomes(of: node.children)
-        let layout = BoxLayout(
-            node: node, style: BoxStyle.source(of: node), environment: environment, isNested: isNested, scope: scope, outcomes: outcomes)
-        layout { Children(node: node) }
+        laidOut(environment: environment, scope: scope, outcomes: outcomes)
             .environment(\.queryContainers, scope.inner)
             .ifLet(own) { view, own in
                 view.onGeometryChange(
-                    for: BoxPlacement.self, of: { BoxPlacement(width: own.placedWidth, size: $0.size) },
+                    for: BoxPlacement.self, of: { BoxPlacement(width: MainActor.assumeIsolated { own.placedWidth }, size: $0.size) },
                     action: { settle(own, at: $0) })
             }
+    }
+
+    @ViewBuilder private func laidOut(environment: BoxEnvironment, scope: QueryScope, outcomes: Array<Bool?>) -> some View {
+        let axes = BoxScroll.axes(of: node)
+        if axes.isEmpty {
+            let layout = BoxLayout(
+                node: node, style: BoxStyle.source(of: node), environment: environment, isNested: isNested, scope: scope, outcomes: outcomes
+            )
+            layout { Children(node: node) }
+        } else {
+            ScrollBox(node: node, axes: axes, environment: environment, isNested: isNested, scope: scope, outcomes: outcomes)
+        }
     }
 
     private func settle(_ own: QueryContainer, at placement: BoxPlacement) {
@@ -60,6 +70,128 @@ struct BoxElement: View {
     }
 }
 
+private struct ScrollBox: View {
+    let node: Node
+    let axes: Axis.Set
+    let environment: BoxEnvironment
+    let isNested: Bool
+    let scope: QueryScope
+    let outcomes: Array<Bool?>
+
+    var body: some View {
+        let sources = BoxScroll.sources(of: node)
+        let frame = BoxLayout(
+            node: node, style: sources.frame, environment: environment, isNested: isNested, scope: QueryScope(containers: scope.containers),
+            outcomes: outcomes, part: .frame(fills: BoxScroll.fills(axes, sources.frame.base)))
+        let content = BoxLayout(
+            node: node, style: sources.content, environment: environment.uncollapsed, isNested: true, scope: scope, outcomes: outcomes,
+            part: .content)
+        let isTargeted = node.attributes["snap"]?.string == "view" || ScrollIDBinding.tracks(node)
+        let wrapsStack = BoxScroll.wrapsStack(node)
+        frame {
+            ScrollView(axes) {
+                content { Children(node: node).gated(isTargeted && wrapsStack) { $0.scrollTargetLayout() } }
+                    .gated(isTargeted && !wrapsStack) { $0.scrollTargetLayout() }
+            }
+            .modifier(ScrollIDBinding(node: node, anchor: axes == .horizontal ? .leading : .top))
+            .modifier(Scrollable(node: node))
+            .gated(node.modifiers.contains(.scrollStyled) || node.modifiers.contains(.scrollObserved)) {
+                $0.modifier(ScrollOptions(node: node))
+            }
+            .padding(BoxScroll.border(of: node))
+            .layoutValue(key: BoxScrollerKey.self, value: true)
+        }
+    }
+}
+
+nonisolated struct BoxScrollerKey: LayoutValueKey {
+    static let defaultValue = false
+}
+
+enum BoxScroll {
+    private static let contentTags: Set<Double> = [1, 6, 7, 8, 9, 10, 12, 29, 30, 31, 32, 41, 42]
+    private static let borderTags: ClosedRange<Double> = 33...36
+    private static let tailTag: Double = 43
+
+    static func axes(of node: Node) -> Axis.Set {
+        guard node.kind == .element, BoxElement.names.contains(node.name) else { return [] }
+        var axes: Axis.Set = []
+        for segment in segments(of: BoxStyle.declared(node)) where segment.count == 2 && segment.last == 3 {
+            if segment.first == 4 { axes.insert(.horizontal) }
+            if segment.first == 5 { axes.insert(.vertical) }
+        }
+        return axes
+    }
+
+    static func wrapsStack(_ node: Node) -> Bool {
+        let children = node.renderedChildren
+        guard children.count == 1, let child = children.first else { return false }
+        return child.kind == .element && !BoxElement.isBox(child)
+    }
+
+    static func sources(of node: Node) -> (frame: BoxSource, content: BoxSource) {
+        let parts = [BoxStyle.declared(node), BoxStyle.attributed(node.attributes)].map(split)
+        let queries = BoxQuery.all(of: node).map { ($0, split($0.style)) }
+        return (
+            BoxSource(
+                base: parts.flatMap(\.frame), queries: queries.map { BoxQuery(conditions: $0.0.conditions, style: $0.1.frame) }),
+            BoxSource(
+                base: parts.flatMap(\.content), queries: queries.map { BoxQuery(conditions: $0.0.conditions, style: $0.1.content) })
+        )
+    }
+
+    static func fills(_ axes: Axis.Set, _ frame: Array<Double>) -> Axis.Set {
+        guard axes.contains(.vertical) else { return [] }
+        let isSized = segments(of: frame).contains { [20, 24].contains($0.first) && $0.count == 3 && $0.dropFirst().first != 0 }
+        return isSized ? [] : .vertical
+    }
+
+    static func border(of node: Node) -> EdgeInsets {
+        var edges: [Double: CGFloat] = [:]
+        for segment in segments(of: BoxStyle.declared(node)) {
+            guard let tag = segment.first, borderTags.contains(tag), segment.count == 3, segment.dropFirst().first == 1 else { continue }
+            edges[tag] = CGFloat(segment.last ?? 0)
+        }
+        return EdgeInsets(top: edges[33] ?? 0, leading: edges[34] ?? 0, bottom: edges[35] ?? 0, trailing: edges[36] ?? 0)
+    }
+
+    private static func split(_ style: Array<Double>) -> (frame: Array<Double>, content: Array<Double>) {
+        var frame: Array<Double> = []
+        var content: Array<Double> = []
+        for segment in segments(of: style) {
+            guard let tag = segment.first else { continue }
+            if tag >= tailTag || contentTags.contains(tag) {
+                content += segment
+            } else if !borderTags.contains(tag) {
+                frame += segment
+            }
+        }
+        return (frame, content)
+    }
+
+    private static func segments(of style: Array<Double>) -> Array<ArraySlice<Double>> {
+        var segments: Array<ArraySlice<Double>> = []
+        var index = 0
+        while index < style.count {
+            let tag = style[index]
+            guard tag < tailTag else {
+                segments.append(style[index...])
+                break
+            }
+            let end = min(index + (tag == 16 || tag >= 19 ? 3 : 2), style.count)
+            segments.append(style[index..<end])
+            index = end
+        }
+        return segments
+    }
+}
+
+nonisolated enum BoxPart: Equatable {
+    case whole
+    case frame(fills: Axis.Set)
+    case content
+}
+
 nonisolated struct BoxPlacement: Equatable {
     let width: CGFloat?
     let size: CGSize
@@ -76,7 +208,13 @@ nonisolated struct BoxEnvironment: Equatable, Sendable {
     let textCase: Text.Case?
     let controlSize: ControlSize
     let imageScale: Image.Scale
-    let collapsesMargins: Bool
+    var collapsesMargins: Bool
+
+    var uncollapsed: Self {
+        var environment = self
+        environment.collapsesMargins = false
+        return environment
+    }
 }
 
 extension EnvironmentValues {
@@ -142,6 +280,7 @@ struct BoxLayout: Layout {
     let isNested: Bool
     var scope = QueryScope()
     var outcomes: Array<Bool?> = []
+    var part = BoxPart.whole
 
     func makeCache(subviews: Subviews) -> BoxEngine {
         let engine = BoxEngine()
@@ -154,8 +293,9 @@ struct BoxLayout: Layout {
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout BoxEngine) -> CGSize {
-        let size = cache.size(for: proposal, isNested: isNested, subviews: subviews)
-        if proposal.height == nil {
+        let fills: Axis.Set = if case let .frame(fills) = part { fills } else { [] }
+        let size = cache.size(for: proposal, isNested: isNested, fills: fills, subviews: subviews)
+        if proposal.height == nil, part != .content {
             MainActor.assumeIsolated {
                 node.boxMargins = [size.top_positive, size.top_negative, size.bottom_positive, size.bottom_negative]
             }
@@ -164,7 +304,11 @@ struct BoxLayout: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache: inout BoxEngine) {
-        cache.place(in: bounds, subviews: subviews)
+        guard case .frame = part else {
+            cache.place(in: bounds, subviews: subviews)
+            return
+        }
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
     }
 
     func explicitAlignment(
@@ -227,13 +371,13 @@ nonisolated final class BoxEngine {
                 if let run = subview[BoxRunKey.self] {
                     return (
                         id: run.first?.id, source: BoxSource(), revision: run.map(\.layoutRevision).max() ?? 0,
-                        contentRevision: run.first?.contentRevision ?? 0
+                        contentRevision: run.first?.contentRevision ?? 0, isScroller: false
                     )
                 }
                 let node = subview[BoxItemKey.self]
                 return (
                     id: node?.id, source: node.map(BoxStyle.source) ?? BoxSource(), revision: node?.layoutRevision ?? 0,
-                    contentRevision: node?.contentRevision ?? 0
+                    contentRevision: node?.contentRevision ?? 0, isScroller: subview[BoxScrollerKey.self]
                 )
             }
         }
@@ -257,7 +401,7 @@ nonisolated final class BoxEngine {
                 Self.apply(style, to: slot.leaf, in: tree)
                 isChanged = true
             }
-            if isRemeasured || item.revision != slot.revision || item.contentRevision != slot.contentRevision {
+            if isRemeasured || item.isScroller || item.revision != slot.revision || item.contentRevision != slot.contentRevision {
                 slot.revision = item.revision
                 slot.contentRevision = item.contentRevision
                 sn_layout_node_mark_dirty(tree, slot.leaf)
@@ -277,9 +421,9 @@ nonisolated final class BoxEngine {
         if isChanged { placed = nil }
     }
 
-    func size(for proposal: ProposedViewSize, isNested: Bool, subviews: LayoutSubviews) -> SNSize {
-        let width = Self.axis(proposal.width, isNested: isNested)
-        let height = Self.axis(proposal.height, isNested: isNested)
+    func size(for proposal: ProposedViewSize, isNested: Bool, fills: SwiftUI.Axis.Set, subviews: LayoutSubviews) -> SNSize {
+        let width = Self.axis(proposal.width, isNested: isNested || fills.contains(.horizontal))
+        let height = Self.axis(proposal.height, isNested: isNested || fills.contains(.vertical))
         let flags = isNested ? 0 : UInt32(SNLayoutStretches)
         return compute(width, height, flags: flags, subviews: subviews)
     }

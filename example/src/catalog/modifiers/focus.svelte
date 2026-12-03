@@ -7,7 +7,7 @@
   let last = $state("none");
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <vstack spacing={16} padding alignment="leading">
     <p font="headline">Sign up</p>
     <vstack spacing={8} bind:focus={field}>
@@ -58,4 +58,4 @@
       Focus changes: {moves}, last: {last}
     </p>
   </vstack>
-</scrollview>
+</div>

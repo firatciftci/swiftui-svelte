@@ -45,9 +45,9 @@ With an `onpointermove` or `onscroll` handler, each frame of a gesture goes from
 </script>
 
 <zstack alignment="top">
-  <scrollview {@attach page}>
+  <div class="overflow-y-auto" {@attach page}>
     <!-- rows -->
-  </scrollview>
+  </div>
   <vstack {height} maxwidth="infinity" background="blue.gradient">
     <p opacity={interpolate(page.y, [0, 120], [1, 0])}>Title</p>
   </vstack>
@@ -70,7 +70,7 @@ A `$derived` that reads a signal runs in Swift too, as long as everything that r
 - `release`: the animation that brings the signal back to rest, with the same values as `withAnimation`; without it, the signal returns to rest right away, and Swift skips the animation when Reduce Motion is on.
 - `onend`: a function that JavaScript calls with the final state when the finger lifts.
 
-`scroll()` reads the scroll position of the `scrollview` it's attached to, and `time.seconds` is a clock that advances every frame while something reads it, so you can drive an animation from it without a timer.
+`scroll()` reads the scroll position of the scrolling `div` it's attached to, and `time.seconds` is a clock that advances every frame while something reads it, so you can drive an animation from it without a timer.
 
 ## What runs in Swift
 

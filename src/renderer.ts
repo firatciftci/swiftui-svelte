@@ -1909,6 +1909,8 @@ const payloadEvents = new Set([
   "resize",
   "rotate",
   "scroll",
+  "scrollidchange",
+  "scrollphase",
   "scrollvisibility",
   "task",
   "tipaction",

@@ -49,7 +49,7 @@
   }
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <vstack spacing={24} padding alignment="leading">
     <p font="headline">Sales by region</p>
     <chart
@@ -159,4 +159,4 @@
         : `${picked.name}: $${picked.amount.toLocaleString("en-US")} a month`}
     </p>
   </vstack>
-</scrollview>
+</div>

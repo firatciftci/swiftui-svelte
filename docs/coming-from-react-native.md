@@ -11,7 +11,7 @@ Like React Native, Svelte Native runs your JavaScript on the device and draws na
 | `<Pressable onPress>`            | `<button onclick>`, or `onclick` on any element          |
 | `<TextInput value onChangeText>` | `<input type="text" bind:value>`                         |
 | `<Switch>`                       | `<input type="checkbox" bind:checked>`                   |
-| `<ScrollView>`                   | `<scrollview>`                                           |
+| `<ScrollView>`                   | `<div class="overflow-y-auto">`                          |
 | `<FlatList data renderItem>`     | `<sn-list>` with `{#each}`                               |
 | `<Image source={{ uri }}>`       | `<img src>`                                              |
 | `<Modal>`                        | `<dialog>` with `presentation="full-screen"` for a cover |

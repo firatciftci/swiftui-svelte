@@ -162,7 +162,7 @@
 <sn-stack>
   <sn-screen title="Benchmark">
     {#if page}
-      <scrollview>
+      <div class="overflow-y-auto">
         <vstack alignment="leading" spacing={12} padding>
           <p font="headline">{status}</p>
           {#each entries as entry (entry.id)}
@@ -176,7 +176,7 @@
             </vstack>
           {/each}
         </vstack>
-      </scrollview>
+      </div>
     {:else}
       <sn-list>
         <p font="headline">{status}</p>

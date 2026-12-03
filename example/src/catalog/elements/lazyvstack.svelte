@@ -3,7 +3,7 @@
   const numbers = Array.from({ length: 12 }, (_, index) => index + 1);
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <lazyvstack alignment="leading" spacing={8} pinned="headers">
     {#each letters as letter (letter)}
       <sn-section>
@@ -24,4 +24,4 @@
       </sn-section>
     {/each}
   </lazyvstack>
-</scrollview>
+</div>

@@ -214,18 +214,18 @@ declare module "*.md" {
 }
 ```
 
-Then import a Markdown file like any other component. Put it in a `scrollview` so that a long document scrolls:
+Then import a Markdown file like any other component and put it in a scrolling `div` so that a long document scrolls:
 
 ```svelte
 <script lang="ts">
   import Guide from "./guide.md";
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <vstack spacing={12} padding>
     <Guide />
   </vstack>
-</scrollview>
+</div>
 ```
 
 Each block fills the width and starts at the leading edge, as it does on the web, and the `vstack` around the document sets the space between blocks. Headings use the title text styles, and VoiceOver reads them as headings. VoiceOver reads an image's `alt` text as its label, and links open in the browser. Code blocks scroll sideways instead of wrapping. mdsvex's syntax highlighting adds `class` names to the code, but those classes have no styles in the app, so code shows in one color.

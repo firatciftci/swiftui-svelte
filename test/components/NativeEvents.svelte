@@ -9,7 +9,7 @@
 <vstack testid="outer">
   <vstack testid="tapped" onclick={record} onappear={record}>
     <sn-stack testid="stack" onpop={record}>
-      <scrollview testid="scroller" onscroll={record}></scrollview>
+      <div class="overflow-y-auto" testid="scroller" onscroll={record}></div>
     </sn-stack>
     <ios:glass-effect testid="glass" onresize={record}></ios:glass-effect>
   </vstack>

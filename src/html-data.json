@@ -2076,7 +2076,7 @@
       "name": "ios:arrangement",
       "description": {
         "kind": "markdown",
-        "value": "An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside an `sn-list`, `scrollview`, or `form`, or around an `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them."
+        "value": "An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside an `sn-list`, a scrolling `div`, or a `form`, or around an `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them."
       },
       "attributes": [
         {
@@ -2191,15 +2191,58 @@
       "name": "div",
       "description": {
         "kind": "markdown",
-        "value": "A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does. The sectioning elements `section`, `header`, `footer`, `nav`, `main`, `article`, and `aside` render as the same CSS box as `div`."
+        "value": "A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does. With `overflow-y-auto`, `overflow-x-auto`, `overflow-auto`, or `overflow-scroll`, or the same `overflow` in `style`, it scrolls its children like a SwiftUI `ScrollView`, along each axis that scrolls. Its size, border, background, and margin then belong to the scroll container, and its padding and the layout of its children belong to the content that scrolls. When its parent isn't a CSS box, a box that scrolls vertically fills the height it's offered, unless it has a height or a maximum height. The scrolling attributes, such as `indicators`, `snap`, and `onscroll`, only take effect while it scrolls. The sectioning elements `section`, `header`, `footer`, `nav`, `main`, `article`, and `aside` render as the same CSS box as `div`."
       },
       "attributes": [
+        {
+          "name": "anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "The point the scroll starts at, as a unit point such as `bottom`, which suits a chat."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "top" },
+            { "name": "bottom" },
+            { "name": "leading" },
+            { "name": "trailing" },
+            { "name": "topLeading" },
+            { "name": "topTrailing" },
+            { "name": "bottomLeading" },
+            { "name": "bottomTrailing" }
+          ]
+        },
+        {
+          "name": "bounce",
+          "description": {
+            "kind": "markdown",
+            "value": "When the content bounces past its edges: `automatic`, `always`, or `basedOnSize`, which bounces only when the content is larger than the view."
+          },
+          "values": [
+            { "name": "automatic" },
+            { "name": "always" },
+            { "name": "basedOnSize" }
+          ]
+        },
         {
           "name": "container",
           "description": {
             "kind": "markdown",
             "value": "Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`."
           }
+        },
+        {
+          "name": "indicators",
+          "description": {
+            "kind": "markdown",
+            "value": "Whether the scroll indicators show: `automatic`, `visible`, `hidden`, or `never`, or a boolean where `false` hides them. `hidden` hides them where the system allows it, and `never` hides them even where the system would otherwise show them."
+          },
+          "values": [
+            { "name": "hidden" },
+            { "name": "automatic" },
+            { "name": "visible" },
+            { "name": "never" }
+          ]
         },
         {
           "name": "onfocusin",
@@ -2214,6 +2257,56 @@
             "kind": "markdown",
             "value": "Runs when the element or an element inside it loses keyboard focus."
           }
+        },
+        {
+          "name": "onrefresh",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request."
+          }
+        },
+        {
+          "name": "onscroll",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame."
+          }
+        },
+        {
+          "name": "onscrollidchange",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there."
+          }
+        },
+        {
+          "name": "onscrollphase",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`."
+          }
+        },
+        {
+          "name": "scrolldisabled",
+          "description": {
+            "kind": "markdown",
+            "value": "Stops the content from scrolling, and keeps it in place."
+          }
+        },
+        {
+          "name": "scrollid",
+          "description": {
+            "kind": "markdown",
+            "value": "The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged children of a scrolling `div` or the rows of an `sn-list`."
+          }
+        },
+        {
+          "name": "snap",
+          "description": {
+            "kind": "markdown",
+            "value": "Stops a scrolling box at each screen-sized page when set to `paging`, or at the start of each of its children when set to `view`."
+          },
+          "values": [{ "name": "paging" }, { "name": "view" }]
         }
       ]
     },
@@ -2225,11 +2318,54 @@
       },
       "attributes": [
         {
+          "name": "anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "The point the scroll starts at, as a unit point such as `bottom`, which suits a chat."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "top" },
+            { "name": "bottom" },
+            { "name": "leading" },
+            { "name": "trailing" },
+            { "name": "topLeading" },
+            { "name": "topTrailing" },
+            { "name": "bottomLeading" },
+            { "name": "bottomTrailing" }
+          ]
+        },
+        {
+          "name": "bounce",
+          "description": {
+            "kind": "markdown",
+            "value": "When the content bounces past its edges: `automatic`, `always`, or `basedOnSize`, which bounces only when the content is larger than the view."
+          },
+          "values": [
+            { "name": "automatic" },
+            { "name": "always" },
+            { "name": "basedOnSize" }
+          ]
+        },
+        {
           "name": "container",
           "description": {
             "kind": "markdown",
             "value": "Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`."
           }
+        },
+        {
+          "name": "indicators",
+          "description": {
+            "kind": "markdown",
+            "value": "Whether the scroll indicators show: `automatic`, `visible`, `hidden`, or `never`, or a boolean where `false` hides them. `hidden` hides them where the system allows it, and `never` hides them even where the system would otherwise show them."
+          },
+          "values": [
+            { "name": "hidden" },
+            { "name": "automatic" },
+            { "name": "visible" },
+            { "name": "never" }
+          ]
         },
         {
           "name": "onfocusin",
@@ -2244,6 +2380,56 @@
             "kind": "markdown",
             "value": "Runs when the element or an element inside it loses keyboard focus."
           }
+        },
+        {
+          "name": "onrefresh",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request."
+          }
+        },
+        {
+          "name": "onscroll",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame."
+          }
+        },
+        {
+          "name": "onscrollidchange",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there."
+          }
+        },
+        {
+          "name": "onscrollphase",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`."
+          }
+        },
+        {
+          "name": "scrolldisabled",
+          "description": {
+            "kind": "markdown",
+            "value": "Stops the content from scrolling, and keeps it in place."
+          }
+        },
+        {
+          "name": "scrollid",
+          "description": {
+            "kind": "markdown",
+            "value": "The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged children of a scrolling `div` or the rows of an `sn-list`."
+          }
+        },
+        {
+          "name": "snap",
+          "description": {
+            "kind": "markdown",
+            "value": "Stops a scrolling box at each screen-sized page when set to `paging`, or at the start of each of its children when set to `view`."
+          },
+          "values": [{ "name": "paging" }, { "name": "view" }]
         }
       ]
     },
@@ -2255,11 +2441,54 @@
       },
       "attributes": [
         {
+          "name": "anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "The point the scroll starts at, as a unit point such as `bottom`, which suits a chat."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "top" },
+            { "name": "bottom" },
+            { "name": "leading" },
+            { "name": "trailing" },
+            { "name": "topLeading" },
+            { "name": "topTrailing" },
+            { "name": "bottomLeading" },
+            { "name": "bottomTrailing" }
+          ]
+        },
+        {
+          "name": "bounce",
+          "description": {
+            "kind": "markdown",
+            "value": "When the content bounces past its edges: `automatic`, `always`, or `basedOnSize`, which bounces only when the content is larger than the view."
+          },
+          "values": [
+            { "name": "automatic" },
+            { "name": "always" },
+            { "name": "basedOnSize" }
+          ]
+        },
+        {
           "name": "container",
           "description": {
             "kind": "markdown",
             "value": "Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`."
           }
+        },
+        {
+          "name": "indicators",
+          "description": {
+            "kind": "markdown",
+            "value": "Whether the scroll indicators show: `automatic`, `visible`, `hidden`, or `never`, or a boolean where `false` hides them. `hidden` hides them where the system allows it, and `never` hides them even where the system would otherwise show them."
+          },
+          "values": [
+            { "name": "hidden" },
+            { "name": "automatic" },
+            { "name": "visible" },
+            { "name": "never" }
+          ]
         },
         {
           "name": "onfocusin",
@@ -2274,6 +2503,56 @@
             "kind": "markdown",
             "value": "Runs when the element or an element inside it loses keyboard focus."
           }
+        },
+        {
+          "name": "onrefresh",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request."
+          }
+        },
+        {
+          "name": "onscroll",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame."
+          }
+        },
+        {
+          "name": "onscrollidchange",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there."
+          }
+        },
+        {
+          "name": "onscrollphase",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`."
+          }
+        },
+        {
+          "name": "scrolldisabled",
+          "description": {
+            "kind": "markdown",
+            "value": "Stops the content from scrolling, and keeps it in place."
+          }
+        },
+        {
+          "name": "scrollid",
+          "description": {
+            "kind": "markdown",
+            "value": "The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged children of a scrolling `div` or the rows of an `sn-list`."
+          }
+        },
+        {
+          "name": "snap",
+          "description": {
+            "kind": "markdown",
+            "value": "Stops a scrolling box at each screen-sized page when set to `paging`, or at the start of each of its children when set to `view`."
+          },
+          "values": [{ "name": "paging" }, { "name": "view" }]
         }
       ]
     },
@@ -2285,11 +2564,54 @@
       },
       "attributes": [
         {
+          "name": "anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "The point the scroll starts at, as a unit point such as `bottom`, which suits a chat."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "top" },
+            { "name": "bottom" },
+            { "name": "leading" },
+            { "name": "trailing" },
+            { "name": "topLeading" },
+            { "name": "topTrailing" },
+            { "name": "bottomLeading" },
+            { "name": "bottomTrailing" }
+          ]
+        },
+        {
+          "name": "bounce",
+          "description": {
+            "kind": "markdown",
+            "value": "When the content bounces past its edges: `automatic`, `always`, or `basedOnSize`, which bounces only when the content is larger than the view."
+          },
+          "values": [
+            { "name": "automatic" },
+            { "name": "always" },
+            { "name": "basedOnSize" }
+          ]
+        },
+        {
           "name": "container",
           "description": {
             "kind": "markdown",
             "value": "Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`."
           }
+        },
+        {
+          "name": "indicators",
+          "description": {
+            "kind": "markdown",
+            "value": "Whether the scroll indicators show: `automatic`, `visible`, `hidden`, or `never`, or a boolean where `false` hides them. `hidden` hides them where the system allows it, and `never` hides them even where the system would otherwise show them."
+          },
+          "values": [
+            { "name": "hidden" },
+            { "name": "automatic" },
+            { "name": "visible" },
+            { "name": "never" }
+          ]
         },
         {
           "name": "onfocusin",
@@ -2304,6 +2626,56 @@
             "kind": "markdown",
             "value": "Runs when the element or an element inside it loses keyboard focus."
           }
+        },
+        {
+          "name": "onrefresh",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request."
+          }
+        },
+        {
+          "name": "onscroll",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame."
+          }
+        },
+        {
+          "name": "onscrollidchange",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there."
+          }
+        },
+        {
+          "name": "onscrollphase",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`."
+          }
+        },
+        {
+          "name": "scrolldisabled",
+          "description": {
+            "kind": "markdown",
+            "value": "Stops the content from scrolling, and keeps it in place."
+          }
+        },
+        {
+          "name": "scrollid",
+          "description": {
+            "kind": "markdown",
+            "value": "The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged children of a scrolling `div` or the rows of an `sn-list`."
+          }
+        },
+        {
+          "name": "snap",
+          "description": {
+            "kind": "markdown",
+            "value": "Stops a scrolling box at each screen-sized page when set to `paging`, or at the start of each of its children when set to `view`."
+          },
+          "values": [{ "name": "paging" }, { "name": "view" }]
         }
       ]
     },
@@ -2315,11 +2687,54 @@
       },
       "attributes": [
         {
+          "name": "anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "The point the scroll starts at, as a unit point such as `bottom`, which suits a chat."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "top" },
+            { "name": "bottom" },
+            { "name": "leading" },
+            { "name": "trailing" },
+            { "name": "topLeading" },
+            { "name": "topTrailing" },
+            { "name": "bottomLeading" },
+            { "name": "bottomTrailing" }
+          ]
+        },
+        {
+          "name": "bounce",
+          "description": {
+            "kind": "markdown",
+            "value": "When the content bounces past its edges: `automatic`, `always`, or `basedOnSize`, which bounces only when the content is larger than the view."
+          },
+          "values": [
+            { "name": "automatic" },
+            { "name": "always" },
+            { "name": "basedOnSize" }
+          ]
+        },
+        {
           "name": "container",
           "description": {
             "kind": "markdown",
             "value": "Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`."
           }
+        },
+        {
+          "name": "indicators",
+          "description": {
+            "kind": "markdown",
+            "value": "Whether the scroll indicators show: `automatic`, `visible`, `hidden`, or `never`, or a boolean where `false` hides them. `hidden` hides them where the system allows it, and `never` hides them even where the system would otherwise show them."
+          },
+          "values": [
+            { "name": "hidden" },
+            { "name": "automatic" },
+            { "name": "visible" },
+            { "name": "never" }
+          ]
         },
         {
           "name": "onfocusin",
@@ -2334,6 +2749,56 @@
             "kind": "markdown",
             "value": "Runs when the element or an element inside it loses keyboard focus."
           }
+        },
+        {
+          "name": "onrefresh",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request."
+          }
+        },
+        {
+          "name": "onscroll",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame."
+          }
+        },
+        {
+          "name": "onscrollidchange",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there."
+          }
+        },
+        {
+          "name": "onscrollphase",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`."
+          }
+        },
+        {
+          "name": "scrolldisabled",
+          "description": {
+            "kind": "markdown",
+            "value": "Stops the content from scrolling, and keeps it in place."
+          }
+        },
+        {
+          "name": "scrollid",
+          "description": {
+            "kind": "markdown",
+            "value": "The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged children of a scrolling `div` or the rows of an `sn-list`."
+          }
+        },
+        {
+          "name": "snap",
+          "description": {
+            "kind": "markdown",
+            "value": "Stops a scrolling box at each screen-sized page when set to `paging`, or at the start of each of its children when set to `view`."
+          },
+          "values": [{ "name": "paging" }, { "name": "view" }]
         }
       ]
     },
@@ -2345,11 +2810,54 @@
       },
       "attributes": [
         {
+          "name": "anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "The point the scroll starts at, as a unit point such as `bottom`, which suits a chat."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "top" },
+            { "name": "bottom" },
+            { "name": "leading" },
+            { "name": "trailing" },
+            { "name": "topLeading" },
+            { "name": "topTrailing" },
+            { "name": "bottomLeading" },
+            { "name": "bottomTrailing" }
+          ]
+        },
+        {
+          "name": "bounce",
+          "description": {
+            "kind": "markdown",
+            "value": "When the content bounces past its edges: `automatic`, `always`, or `basedOnSize`, which bounces only when the content is larger than the view."
+          },
+          "values": [
+            { "name": "automatic" },
+            { "name": "always" },
+            { "name": "basedOnSize" }
+          ]
+        },
+        {
           "name": "container",
           "description": {
             "kind": "markdown",
             "value": "Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`."
           }
+        },
+        {
+          "name": "indicators",
+          "description": {
+            "kind": "markdown",
+            "value": "Whether the scroll indicators show: `automatic`, `visible`, `hidden`, or `never`, or a boolean where `false` hides them. `hidden` hides them where the system allows it, and `never` hides them even where the system would otherwise show them."
+          },
+          "values": [
+            { "name": "hidden" },
+            { "name": "automatic" },
+            { "name": "visible" },
+            { "name": "never" }
+          ]
         },
         {
           "name": "onfocusin",
@@ -2364,6 +2872,56 @@
             "kind": "markdown",
             "value": "Runs when the element or an element inside it loses keyboard focus."
           }
+        },
+        {
+          "name": "onrefresh",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request."
+          }
+        },
+        {
+          "name": "onscroll",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame."
+          }
+        },
+        {
+          "name": "onscrollidchange",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there."
+          }
+        },
+        {
+          "name": "onscrollphase",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`."
+          }
+        },
+        {
+          "name": "scrolldisabled",
+          "description": {
+            "kind": "markdown",
+            "value": "Stops the content from scrolling, and keeps it in place."
+          }
+        },
+        {
+          "name": "scrollid",
+          "description": {
+            "kind": "markdown",
+            "value": "The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged children of a scrolling `div` or the rows of an `sn-list`."
+          }
+        },
+        {
+          "name": "snap",
+          "description": {
+            "kind": "markdown",
+            "value": "Stops a scrolling box at each screen-sized page when set to `paging`, or at the start of each of its children when set to `view`."
+          },
+          "values": [{ "name": "paging" }, { "name": "view" }]
         }
       ]
     },
@@ -2375,11 +2933,54 @@
       },
       "attributes": [
         {
+          "name": "anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "The point the scroll starts at, as a unit point such as `bottom`, which suits a chat."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "top" },
+            { "name": "bottom" },
+            { "name": "leading" },
+            { "name": "trailing" },
+            { "name": "topLeading" },
+            { "name": "topTrailing" },
+            { "name": "bottomLeading" },
+            { "name": "bottomTrailing" }
+          ]
+        },
+        {
+          "name": "bounce",
+          "description": {
+            "kind": "markdown",
+            "value": "When the content bounces past its edges: `automatic`, `always`, or `basedOnSize`, which bounces only when the content is larger than the view."
+          },
+          "values": [
+            { "name": "automatic" },
+            { "name": "always" },
+            { "name": "basedOnSize" }
+          ]
+        },
+        {
           "name": "container",
           "description": {
             "kind": "markdown",
             "value": "Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`."
           }
+        },
+        {
+          "name": "indicators",
+          "description": {
+            "kind": "markdown",
+            "value": "Whether the scroll indicators show: `automatic`, `visible`, `hidden`, or `never`, or a boolean where `false` hides them. `hidden` hides them where the system allows it, and `never` hides them even where the system would otherwise show them."
+          },
+          "values": [
+            { "name": "hidden" },
+            { "name": "automatic" },
+            { "name": "visible" },
+            { "name": "never" }
+          ]
         },
         {
           "name": "onfocusin",
@@ -2394,6 +2995,56 @@
             "kind": "markdown",
             "value": "Runs when the element or an element inside it loses keyboard focus."
           }
+        },
+        {
+          "name": "onrefresh",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request."
+          }
+        },
+        {
+          "name": "onscroll",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame."
+          }
+        },
+        {
+          "name": "onscrollidchange",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there."
+          }
+        },
+        {
+          "name": "onscrollphase",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`."
+          }
+        },
+        {
+          "name": "scrolldisabled",
+          "description": {
+            "kind": "markdown",
+            "value": "Stops the content from scrolling, and keeps it in place."
+          }
+        },
+        {
+          "name": "scrollid",
+          "description": {
+            "kind": "markdown",
+            "value": "The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged children of a scrolling `div` or the rows of an `sn-list`."
+          }
+        },
+        {
+          "name": "snap",
+          "description": {
+            "kind": "markdown",
+            "value": "Stops a scrolling box at each screen-sized page when set to `paging`, or at the start of each of its children when set to `view`."
+          },
+          "values": [{ "name": "paging" }, { "name": "view" }]
         }
       ]
     },
@@ -2405,11 +3056,54 @@
       },
       "attributes": [
         {
+          "name": "anchor",
+          "description": {
+            "kind": "markdown",
+            "value": "The point the scroll starts at, as a unit point such as `bottom`, which suits a chat."
+          },
+          "values": [
+            { "name": "center" },
+            { "name": "top" },
+            { "name": "bottom" },
+            { "name": "leading" },
+            { "name": "trailing" },
+            { "name": "topLeading" },
+            { "name": "topTrailing" },
+            { "name": "bottomLeading" },
+            { "name": "bottomTrailing" }
+          ]
+        },
+        {
+          "name": "bounce",
+          "description": {
+            "kind": "markdown",
+            "value": "When the content bounces past its edges: `automatic`, `always`, or `basedOnSize`, which bounces only when the content is larger than the view."
+          },
+          "values": [
+            { "name": "automatic" },
+            { "name": "always" },
+            { "name": "basedOnSize" }
+          ]
+        },
+        {
           "name": "container",
           "description": {
             "kind": "markdown",
             "value": "Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`."
           }
+        },
+        {
+          "name": "indicators",
+          "description": {
+            "kind": "markdown",
+            "value": "Whether the scroll indicators show: `automatic`, `visible`, `hidden`, or `never`, or a boolean where `false` hides them. `hidden` hides them where the system allows it, and `never` hides them even where the system would otherwise show them."
+          },
+          "values": [
+            { "name": "hidden" },
+            { "name": "automatic" },
+            { "name": "visible" },
+            { "name": "never" }
+          ]
         },
         {
           "name": "onfocusin",
@@ -2424,6 +3118,56 @@
             "kind": "markdown",
             "value": "Runs when the element or an element inside it loses keyboard focus."
           }
+        },
+        {
+          "name": "onrefresh",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request."
+          }
+        },
+        {
+          "name": "onscroll",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame."
+          }
+        },
+        {
+          "name": "onscrollidchange",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there."
+          }
+        },
+        {
+          "name": "onscrollphase",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`."
+          }
+        },
+        {
+          "name": "scrolldisabled",
+          "description": {
+            "kind": "markdown",
+            "value": "Stops the content from scrolling, and keeps it in place."
+          }
+        },
+        {
+          "name": "scrollid",
+          "description": {
+            "kind": "markdown",
+            "value": "The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged children of a scrolling `div` or the rows of an `sn-list`."
+          }
+        },
+        {
+          "name": "snap",
+          "description": {
+            "kind": "markdown",
+            "value": "Stops a scrolling box at each screen-sized page when set to `paging`, or at the start of each of its children when set to `view`."
+          },
+          "values": [{ "name": "paging" }, { "name": "view" }]
         }
       ]
     },
@@ -3381,120 +4125,6 @@
       ]
     },
     {
-      "name": "scrollview",
-      "description": {
-        "kind": "markdown",
-        "value": "A `ScrollView`: scrolls its children, vertically by default."
-      },
-      "attributes": [
-        {
-          "name": "anchor",
-          "description": {
-            "kind": "markdown",
-            "value": "The point the scroll starts at, as a unit point such as `bottom`, which suits a chat."
-          },
-          "values": [
-            { "name": "center" },
-            { "name": "top" },
-            { "name": "bottom" },
-            { "name": "leading" },
-            { "name": "trailing" },
-            { "name": "topLeading" },
-            { "name": "topTrailing" },
-            { "name": "bottomLeading" },
-            { "name": "bottomTrailing" }
-          ]
-        },
-        {
-          "name": "axes",
-          "description": {
-            "kind": "markdown",
-            "value": "The directions in which the content scrolls: `vertical` (the default), `horizontal`, or `both`."
-          },
-          "values": [
-            { "name": "horizontal" },
-            { "name": "vertical" },
-            { "name": "both" }
-          ]
-        },
-        {
-          "name": "bounce",
-          "description": {
-            "kind": "markdown",
-            "value": "When the content bounces past its edges: `automatic`, `always`, or `basedOnSize`, which bounces only when the content is larger than the view."
-          },
-          "values": [
-            { "name": "automatic" },
-            { "name": "always" },
-            { "name": "basedOnSize" }
-          ]
-        },
-        {
-          "name": "indicators",
-          "description": {
-            "kind": "markdown",
-            "value": "Whether the scroll indicators show: `automatic`, `visible`, `hidden`, or `never`, or a boolean where `false` hides them. `hidden` hides them where the system allows it, and `never` hides them even where the system would otherwise show them."
-          },
-          "values": [
-            { "name": "hidden" },
-            { "name": "automatic" },
-            { "name": "visible" },
-            { "name": "never" }
-          ]
-        },
-        {
-          "name": "onrefresh",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request."
-          }
-        },
-        {
-          "name": "onscroll",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame."
-          }
-        },
-        {
-          "name": "onscrollidchange",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there."
-          }
-        },
-        {
-          "name": "onscrollphase",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`."
-          }
-        },
-        {
-          "name": "scrolldisabled",
-          "description": {
-            "kind": "markdown",
-            "value": "Stops the content from scrolling, and keeps it in place."
-          }
-        },
-        {
-          "name": "scrollid",
-          "description": {
-            "kind": "markdown",
-            "value": "The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of an `sn-list`."
-          }
-        },
-        {
-          "name": "snap",
-          "description": {
-            "kind": "markdown",
-            "value": "Stops scrolling at each screen-sized page with `paging`, or at the start of each child of the stack inside it with `view`."
-          },
-          "values": [{ "name": "paging" }, { "name": "view" }]
-        }
-      ]
-    },
-    {
       "name": "sn-list",
       "description": {
         "kind": "markdown",
@@ -3644,7 +4274,7 @@
           "name": "scrollid",
           "description": {
             "kind": "markdown",
-            "value": "The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of an `sn-list`."
+            "value": "The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged children of a scrolling `div` or the rows of an `sn-list`."
           }
         },
         {
@@ -10560,7 +11190,7 @@
       "name": "contentmargins",
       "description": {
         "kind": "markdown",
-        "value": "Insets the content of a `scrollview` or `sn-list`, or of the scroll views and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges."
+        "value": "Insets the content of a scrolling `div` or an `sn-list`, or of the scrolling elements and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges."
       }
     },
     {
@@ -11335,7 +11965,7 @@
       "name": "onscrollvisibility",
       "description": {
         "kind": "markdown",
-        "value": "Runs when the element scrolls into or out of view in its `scrollview` or `sn-list`, with `visible`."
+        "value": "Runs when the element scrolls into or out of view in the scrolling `div` or `sn-list` around it, with `visible`."
       }
     },
     {
@@ -11558,7 +12188,7 @@
       "name": "safeareapadding",
       "description": {
         "kind": "markdown",
-        "value": "Adds space to the safe area that the element's content sees, like SwiftUI's `safeAreaPadding`. It takes the same values as `padding`. Unlike `padding` on a scroll view, the content still scrolls into the extra space, so `{ horizontal: 20 }` on a horizontal `scrollview` starts the first item 20 points in and lets items scroll to the edge."
+        "value": "Like SwiftUI's `safeAreaPadding`, it adds space to the safe area that the element's content sees and takes the same values as `padding`. The content of a scrolling `div` still scrolls into the extra space, so `{ horizontal: 20 }` on a `div` that scrolls horizontally starts the first item 20 points in and lets items scroll to the edge."
       }
     },
     {

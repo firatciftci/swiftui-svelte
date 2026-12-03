@@ -10,7 +10,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Toolbars and search](#toolbars-and-search): [`sn-toolbar`](#sn-toolbar), [`sn-toolbar-spacer`](#sn-toolbar-spacer), [`sn-search`](#sn-search)
 - [Presentations](#presentations): [`dialog`](#dialog), [`sn-inspector`](#sn-inspector), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`a11yrepresentation`](#a11yrepresentation), [`preview`](#preview), [`dragpreview`](#dragpreview), [`ios:scene-accessory`](#ios:scene-accessory)
 - [Stacks and grids](#stacks-and-grids): [`div`](#div), [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`hr`](#hr), [`grid`](#grid), [`gridrow`](#gridrow), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`ios:arrangement`](#ios:arrangement), [`primary`](#primary), [`secondary`](#secondary)
-- [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
+- [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
 - [Lists and forms](#lists-and-forms): [`sn-list`](#sn-list), [`sn-table`](#sn-table), [`sn-table-column`](#sn-table-column), [`sn-table-row`](#sn-table-row), [`sn-edit-button`](#sn-edit-button), [`sn-section`](#sn-section), [`sn-swipe-actions`](#sn-swipe-actions), [`sn-section-actions`](#sn-section-actions), [`form`](#form), [`fieldset`](#fieldset), [`details`](#details), [`label`](#label), [`sn-control-group`](#sn-control-group)
 - [Text and images](#text-and-images): [`p`](#p), [`time`](#time), [`sn-timeline`](#sn-timeline), [`sn-icon`](#sn-icon), [`sn-label`](#sn-label), [`img`](#img), [`iframe`](#iframe), [`sn-empty`](#sn-empty)
 - [Controls](#controls): [`button`](#button), [`a`](#a), [`sn-share`](#sn-share), [`sn-menu`](#sn-menu), [`ios:tip`](#ios:tip), [`input`](#input), [`progress`](#progress), [`meter`](#meter)
@@ -1117,19 +1117,44 @@ This element doesn't take modifiers.
 
 ### `div`
 
-A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does. The sectioning elements `section`, `header`, `footer`, `nav`, `main`, `article`, and `aside` render as the same CSS box as `div`.
+A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does. With `overflow-y-auto`, `overflow-x-auto`, `overflow-auto`, or `overflow-scroll`, or the same `overflow` in `style`, it scrolls its children like a SwiftUI `ScrollView`, along each axis that scrolls. Its size, border, background, and margin then belong to the scroll container, and its padding and the layout of its children belong to the content that scrolls. When its parent isn't a CSS box, a box that scrolls vertically fills the height it's offered, unless it has a height or a maximum height. The scrolling attributes, such as `indicators`, `snap`, and `onscroll`, only take effect while it scrolls. The sectioning elements `section`, `header`, `footer`, `nav`, `main`, `article`, and `aside` render as the same CSS box as `div`.
 
-| Attribute   | Type     | Description                                                                                                                                                                                                                                                                   |
-| ----------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `container` | `string` | Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`. |
+| Attribute          | Type                                                            | Description                                                                                                                                                                                                                                                                   |
+| ------------------ | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `indicators`       | `boolean \| "automatic" \| "visible" \| "hidden" \| "never"`    | Whether the scroll indicators show: `automatic`, `visible`, `hidden`, or `never`, or a boolean where `false` hides them. `hidden` hides them where the system allows it, and `never` hides them even where the system would otherwise show them.                              |
+| `bounce`           | `"automatic" \| "always" \| "basedOnSize"`                      | When the content bounces past its edges: `automatic`, `always`, or `basedOnSize`, which bounces only when the content is larger than the view.                                                                                                                                |
+| `anchor`           | `UnitPointName`                                                 | The point the scroll starts at, as a unit point such as `bottom`, which suits a chat.                                                                                                                                                                                         |
+| `onscroll`         | `(event: CustomEvent<ScrollGeometry>) => void`                  | Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame.                |
+| `onrefresh`        | `(event: CustomEvent<AbortSignal>) => Promise<unknown> \| void` | Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request.                                                |
+| `scrolldisabled`   | `boolean`                                                       | Stops the content from scrolling, and keeps it in place.                                                                                                                                                                                                                      |
+| `scrollid`         | `string \| number \| null`                                      | The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged children of a scrolling `div` or the rows of an `sn-list`.                                                          |
+| `bind:scrollid`    | `string \| number \| null`                                      | Keeps your state in sync with `scrollid`, in both directions.                                                                                                                                                                                                                 |
+| `onscrollidchange` | `(event: CustomEvent<string \| number \| null>) => void`        | Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there.                                                                                                                                            |
+| `onscrollphase`    | `(event: CustomEvent<ScrollPhaseValue>) => void`                | Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`.                                                                                                                             |
+| `snap`             | `"paging" \| "view"`                                            | Stops a scrolling box at each screen-sized page when set to `paging`, or at the start of each of its children when set to `view`.                                                                                                                                             |
+| `container`        | `string`                                                        | Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`. |
 
 ```svelte
 <script lang="ts">
   import { withAnimation } from "@sveltenative/swiftui";
 
   const tiles = ["One", "Two", "Three"];
+  const colors = [
+    "red",
+    "orange",
+    "yellow",
+    "green",
+    "blue",
+    "purple",
+  ] as const;
   let isRow = $state(false);
   let created = $state(0);
+  let offset = $state(0);
+  let column = $state<HTMLElement | null>(null);
+  let locked = $state(false);
+  let phase = $state("idle");
+  let lastShown = $state(0);
+  let topRow: string | number | null = $state(null);
 </script>
 
 <article class="flex flex-col gap-3">
@@ -1178,6 +1203,68 @@ A CSS box that lays out its children with block, flexbox, or grid layout, based 
       Tiles created: {created}
     </p>
   </div>
+  <div
+    class="flex gap-3 overflow-x-auto"
+    snap="view"
+    indicators={false}
+    safeareapadding={{ horizontal: 16 }}
+    onscroll={({ detail: scroll }) => (offset = Math.round(scroll.x))}
+  >
+    {#each colors as color (color)}
+      <roundedrectangle
+        fill={color}
+        width={220}
+        height={140}
+        cornerradius={20}
+      />
+    {/each}
+  </div>
+  <p font="caption" color="secondary">Scrolled {offset} points</p>
+  <div class="flex gap-3">
+    <button
+      variant="bordered"
+      onclick={() => column?.scrollTo({ top: 0, behavior: "smooth" })}
+      >Top</button
+    >
+    <button variant="bordered" onclick={() => column?.scrollTo({ top: 400 })}
+      >Offset 400</button
+    >
+    <button variant="bordered" onclick={() => (locked = !locked)}>
+      {locked ? "Unlock" : "Lock"}
+    </button>
+  </div>
+  <div class="flex items-center gap-3">
+    <button variant="bordered" onclick={() => (topRow = 15)}>Show row 15</button
+    >
+    <p testid="scroll-top" font="caption" color="secondary">
+      Top row: {topRow ?? "none"}
+    </p>
+  </div>
+  <div
+    bind:this={column}
+    class="flex h-40 flex-col gap-2 overflow-y-auto p-4"
+    testid="rows"
+    bind:scrollid={topRow}
+    scrolldisabled={locked}
+    onscrollphase={({ detail: event }) => (phase = event.phase)}
+  >
+    {#each Array.from({ length: 20 }, (_, index) => index + 1) as row (row)}
+      <p
+        tag={row}
+        padding
+        background="secondarySystemBackground"
+        radius={8}
+        onscrollvisibility={({ detail: event }) => {
+          if (event.visible) lastShown = row;
+        }}
+      >
+        Row {row}
+      </p>
+    {/each}
+  </div>
+  <p font="caption" color="secondary">
+    Phase: {phase}. Last row shown: {lastShown}.
+  </p>
 </article>
 ```
 
@@ -1328,7 +1415,7 @@ This element doesn't take modifiers.
   const rows = Array.from({ length: 30 }, (_, index) => index + 1);
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <vstack
     alignment="leading"
     spacing={8}
@@ -1345,7 +1432,7 @@ This element doesn't take modifiers.
       Check out
     </button>
   </safeareabar>
-</scrollview>
+</div>
 ```
 
 ### `safeareainset`
@@ -1365,7 +1452,7 @@ This element doesn't take modifiers.
   const rows = Array.from({ length: 30 }, (_, index) => index + 1);
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <vstack
     alignment="leading"
     spacing={8}
@@ -1382,7 +1469,7 @@ This element doesn't take modifiers.
       Pinned below the rows
     </p>
   </safeareainset>
-</scrollview>
+</div>
 ```
 
 ### `flowstack`
@@ -1439,7 +1526,7 @@ A wrapping layout: it puts its children in rows and starts a new row when the ne
 
 ### `ios:arrangement`
 
-An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside an `sn-list`, `scrollview`, or `form`, or around an `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them.
+An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside an `sn-list`, a scrolling `div`, or a `form`, or around an `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them.
 
 | Attribute | Type                   | Description                                                                                                                                                                                                                                   |
 | --------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1604,113 +1691,6 @@ This element doesn't take modifiers.
 
 ## Scrolling and lazy containers
 
-### `scrollview`
-
-A `ScrollView`: scrolls its children, vertically by default.
-
-| Attribute          | Type                                                            | Description                                                                                                                                                                                                                                                    |
-| ------------------ | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `indicators`       | `boolean \| "automatic" \| "visible" \| "hidden" \| "never"`    | Whether the scroll indicators show: `automatic`, `visible`, `hidden`, or `never`, or a boolean where `false` hides them. `hidden` hides them where the system allows it, and `never` hides them even where the system would otherwise show them.               |
-| `bounce`           | `"automatic" \| "always" \| "basedOnSize"`                      | When the content bounces past its edges: `automatic`, `always`, or `basedOnSize`, which bounces only when the content is larger than the view.                                                                                                                 |
-| `anchor`           | `UnitPointName`                                                 | The point the scroll starts at, as a unit point such as `bottom`, which suits a chat.                                                                                                                                                                          |
-| `onscroll`         | `(event: CustomEvent<ScrollGeometry>) => void`                  | Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame. |
-| `onrefresh`        | `(event: CustomEvent<AbortSignal>) => Promise<unknown> \| void` | Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request.                                 |
-| `scrolldisabled`   | `boolean`                                                       | Stops the content from scrolling, and keeps it in place.                                                                                                                                                                                                       |
-| `scrollid`         | `string \| number \| null`                                      | The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of an `sn-list`.    |
-| `bind:scrollid`    | `string \| number \| null`                                      | Keeps your state in sync with `scrollid`, in both directions.                                                                                                                                                                                                  |
-| `onscrollidchange` | `(event: CustomEvent<string \| number \| null>) => void`        | Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there.                                                                                                                             |
-| `onscrollphase`    | `(event: CustomEvent<ScrollPhaseValue>) => void`                | Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`.                                                                                                              |
-| `axes`             | `"vertical" \| "horizontal" \| "both"`                          | The directions in which the content scrolls: `vertical` (the default), `horizontal`, or `both`.                                                                                                                                                                |
-| `snap`             | `"paging" \| "view"`                                            | Stops scrolling at each screen-sized page with `paging`, or at the start of each child of the stack inside it with `view`.                                                                                                                                     |
-
-```svelte
-<script lang="ts">
-  const colors = [
-    "red",
-    "orange",
-    "yellow",
-    "green",
-    "blue",
-    "purple",
-  ] as const;
-  let offset = $state(0);
-  let column = $state<HTMLElement | null>(null);
-  let locked = $state(false);
-  let phase = $state("idle");
-  let lastShown = $state(0);
-  let topRow: string | number | null = $state(null);
-</script>
-
-<vstack spacing={12}>
-  <scrollview
-    axes="horizontal"
-    snap="view"
-    indicators={false}
-    safeareapadding={{ horizontal: 16 }}
-    onscroll={({ detail: scroll }) => (offset = Math.round(scroll.x))}
-  >
-    <hstack spacing={12}>
-      {#each colors as color (color)}
-        <roundedrectangle
-          fill={color}
-          width={220}
-          height={140}
-          cornerradius={20}
-        />
-      {/each}
-    </hstack>
-  </scrollview>
-  <p font="caption" color="secondary">Scrolled {offset} points</p>
-  <hstack spacing={12}>
-    <button
-      variant="bordered"
-      onclick={() => column?.scrollTo({ top: 0, behavior: "smooth" })}
-      >Top</button
-    >
-    <button variant="bordered" onclick={() => column?.scrollTo({ top: 400 })}
-      >Offset 400</button
-    >
-    <button variant="bordered" onclick={() => (locked = !locked)}>
-      {locked ? "Unlock" : "Lock"}
-    </button>
-  </hstack>
-  <hstack spacing={12}>
-    <button variant="bordered" onclick={() => (topRow = 15)}>Show row 15</button
-    >
-    <p testid="scroll-top" font="caption" color="secondary">
-      Top row: {topRow ?? "none"}
-    </p>
-  </hstack>
-  <scrollview
-    bind:this={column}
-    testid="rows"
-    height={160}
-    bind:scrollid={topRow}
-    scrolldisabled={locked}
-    onscrollphase={({ detail: event }) => (phase = event.phase)}
-  >
-    <vstack spacing={8} padding>
-      {#each Array.from({ length: 20 }, (_, index) => index + 1) as row (row)}
-        <p
-          tag={row}
-          padding
-          background="secondarySystemBackground"
-          radius={8}
-          onscrollvisibility={({ detail: event }) => {
-            if (event.visible) lastShown = row;
-          }}
-        >
-          Row {row}
-        </p>
-      {/each}
-    </vstack>
-  </scrollview>
-  <p font="caption" color="secondary">
-    Phase: {phase}. Last row shown: {lastShown}.
-  </p>
-</vstack>
-```
-
 ### `lazyvstack`
 
 A `LazyVStack`: a vertical stack that creates its children as they scroll into view.
@@ -1727,7 +1707,7 @@ A `LazyVStack`: a vertical stack that creates its children as they scroll into v
   const numbers = Array.from({ length: 12 }, (_, index) => index + 1);
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <lazyvstack alignment="leading" spacing={8} pinned="headers">
     {#each letters as letter (letter)}
       <sn-section>
@@ -1748,7 +1728,7 @@ A `LazyVStack`: a vertical stack that creates its children as they scroll into v
       </sn-section>
     {/each}
   </lazyvstack>
-</scrollview>
+</div>
 ```
 
 ### `lazyhstack`
@@ -1766,7 +1746,7 @@ A `LazyHStack`: a horizontal stack that creates its children as they scroll into
   const items = Array.from({ length: 50 }, (_, index) => index + 1);
 </script>
 
-<scrollview axes="horizontal" indicators={false}>
+<div class="overflow-x-auto" indicators={false}>
   <lazyhstack spacing={12} padding>
     {#each items as item (item)}
       <zstack width={100} height={100} background="orange.gradient" radius={16}>
@@ -1774,7 +1754,7 @@ A `LazyHStack`: a horizontal stack that creates its children as they scroll into
       </zstack>
     {/each}
   </lazyhstack>
-</scrollview>
+</div>
 ```
 
 ### `lazyvgrid`
@@ -1806,7 +1786,7 @@ A `LazyVGrid`: a grid of columns that creates its children as they scroll into v
   ];
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <lazyvgrid columns={[{ adaptive: 80 }]} spacing={12} padding>
     {#each symbols as name (name)}
       <sn-icon
@@ -1819,7 +1799,7 @@ A `LazyVGrid`: a grid of columns that creates its children as they scroll into v
       />
     {/each}
   </lazyvgrid>
-</scrollview>
+</div>
 ```
 
 ### `lazyhgrid`
@@ -1838,13 +1818,13 @@ A `LazyHGrid`: a grid of rows that creates its children as they scroll into view
   const numbers = Array.from({ length: 60 }, (_, index) => index + 1);
 </script>
 
-<scrollview axes="horizontal">
+<div class="overflow-x-auto">
   <lazyhgrid rows={3} spacing={12} padding height={240}>
     {#each numbers as number (number)}
       <p width={60} height={60} background="mint" radius={8}>{number}</p>
     {/each}
   </lazyhgrid>
-</scrollview>
+</div>
 ```
 
 ## Lists and forms
@@ -1861,7 +1841,7 @@ A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
 | `onscroll`                | `(event: CustomEvent<ScrollGeometry>) => void`                                                                        | Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame. |
 | `onrefresh`               | `(event: CustomEvent<AbortSignal>) => Promise<unknown> \| void`                                                       | Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request.                                 |
 | `scrolldisabled`          | `boolean`                                                                                                             | Stops the content from scrolling, and keeps it in place.                                                                                                                                                                                                       |
-| `scrollid`                | `string \| number \| null`                                                                                            | The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of an `sn-list`.    |
+| `scrollid`                | `string \| number \| null`                                                                                            | The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged children of a scrolling `div` or the rows of an `sn-list`.                                           |
 | `bind:scrollid`           | `string \| number \| null`                                                                                            | Keeps your state in sync with `scrollid`, in both directions.                                                                                                                                                                                                  |
 | `onscrollidchange`        | `(event: CustomEvent<string \| number \| null>) => void`                                                              | Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there.                                                                                                                             |
 | `onscrollphase`           | `(event: CustomEvent<ScrollPhaseValue>) => void`                                                                      | Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`.                                                                                                              |
@@ -4724,7 +4704,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `controlsize`      | `"mini" \| "small" \| "regular" \| "large" \| "extraLarge"`                      | The size of the controls inside the element: `mini`, `small`, `regular`, `large`, or `extraLarge`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 ```svelte
-<scrollview>
+<div class="overflow-y-auto">
   <vstack spacing={16} padding>
     <p
       font="title"
@@ -4946,7 +4926,7 @@ Every element takes these attributes, except the few whose entries say they don'
       Large green button
     </button>
   </vstack>
-</scrollview>
+</div>
 ```
 
 ### Frame and layout
@@ -4972,8 +4952,8 @@ Every element takes these attributes, except the few whose entries say they don'
 | `aspectratio`            | `number`                                                                                                                                             | The ratio of width to height that the element keeps.                                                                                                                                                                                                                                                                                                                                                                                       |
 | `containerrelativeframe` | `true \| ContainerAxes \| { axes?: ContainerAxes; count?: number; span?: number; spacing?: number; fraction?: number; alignment?: LayerAlignment; }` | Sizes the element relative to the nearest container around it, such as a scroll view or the window, like SwiftUI's `containerRelativeFrame`. `true` matches the container's width, and `vertical` or `both` selects the other axes. An object splits the container into columns or scales it by a fraction, such as `{ fraction: 0.8 }` for 80% of the width. The size includes the element's padding and border.                          |
 | `ignoressafearea`        | `SafeAreaIgnoring`                                                                                                                                   | Lets the element extend under the safe area: `true` for every edge, `keyboard` or `container` for only that region, an edge, an array of edges, or `{ regions, edges }`.                                                                                                                                                                                                                                                                   |
-| `safeareapadding`        | `Insets`                                                                                                                                             | Adds space to the safe area that the element's content sees, like SwiftUI's `safeAreaPadding`. It takes the same values as `padding`. Unlike `padding` on a scroll view, the content still scrolls into the extra space, so `{ horizontal: 20 }` on a horizontal `scrollview` starts the first item 20 points in and lets items scroll to the edge.                                                                                        |
-| `contentmargins`         | `Insets`                                                                                                                                             | Insets the content of a `scrollview` or `sn-list`, or of the scroll views and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges.                                                                                                                            |
+| `safeareapadding`        | `Insets`                                                                                                                                             | Like SwiftUI's `safeAreaPadding`, it adds space to the safe area that the element's content sees and takes the same values as `padding`. The content of a scrolling `div` still scrolls into the extra space, so `{ horizontal: 20 }` on a `div` that scrolls horizontally starts the first item 20 points in and lets items scroll to the edge.                                                                                           |
+| `contentmargins`         | `Insets`                                                                                                                                             | Insets the content of a scrolling `div` or an `sn-list`, or of the scrolling elements and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges.                                                                                                                |
 | `zindex`                 | `number`                                                                                                                                             | The stacking order of the element among its siblings. Higher values draw in front.                                                                                                                                                                                                                                                                                                                                                         |
 | `hidden`                 | `boolean`                                                                                                                                            | Hides the element but keeps its space in the layout.                                                                                                                                                                                                                                                                                                                                                                                       |
 | `removed`                | `boolean`                                                                                                                                            | Takes the element out of the layout, as CSS `display: none` does.                                                                                                                                                                                                                                                                                                                                                                          |
@@ -4987,7 +4967,7 @@ Every element takes these attributes, except the few whose entries say they don'
 
 <zstack>
   <rectangle fill="secondarySystemBackground" ignoressafearea />
-  <scrollview>
+  <div class="overflow-y-auto">
     <vstack spacing={12} padding={{ horizontal: 20, vertical: 12 }}>
       <vstack alignment="--value" spacing={4}>
         <hstack spacing={12}>
@@ -5038,8 +5018,8 @@ Every element takes these attributes, except the few whose entries say they don'
         Flexible frame
       </p>
       <roundedrectangle fill="indigo" aspectratio={16 / 9} maxwidth={200} />
-      <scrollview
-        axes="horizontal"
+      <div
+        class="overflow-x-auto"
         snap="view"
         indicators={false}
         safeareapadding={{ horizontal: 16 }}
@@ -5055,7 +5035,7 @@ Every element takes these attributes, except the few whose entries say they don'
             />
           {/each}
         </hstack>
-      </scrollview>
+      </div>
       <zstack>
         <circleshape
           fill="red"
@@ -5105,7 +5085,7 @@ Every element takes these attributes, except the few whose entries say they don'
         </p>
       </hstack>
     </vstack>
-  </scrollview>
+  </div>
 </zstack>
 ```
 
@@ -5131,7 +5111,7 @@ Every element takes these attributes, except the few whose entries say they don'
   let taps = $state(0);
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <vstack spacing={32} padding>
     <hstack spacing={32}>
       <roundedrectangle fill="orange" width={60} height={60} rotation={30} />
@@ -5199,8 +5179,8 @@ Every element takes these attributes, except the few whose entries say they don'
         <p font="caption">Clipped</p>
       </vstack>
     </hstack>
-    <scrollview
-      axes="horizontal"
+    <div
+      class="overflow-x-auto"
       snap="view"
       indicators={false}
       safeareapadding={{ horizontal: 16 }}
@@ -5224,14 +5204,14 @@ Every element takes these attributes, except the few whose entries say they don'
           </zstack>
         {/each}
       </hstack>
-    </scrollview>
+    </div>
     <hstack padding contentshape="rectangle" onclick={() => taps++}>
       <p>Tap anywhere in this row</p>
       <spacer />
       <p>{taps}</p>
     </hstack>
   </vstack>
-</scrollview>
+</div>
 ```
 
 ### Animation and transitions
@@ -5510,7 +5490,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `onpointermove`       | `EventHandler<PointerEvent>`                          | Runs as the pointer moves over the element, including right after it arrives, and as the finger moves during a drag on an element with `onpointerdown` or `onpointerup`, with the position in the element's coordinates in `offsetX` and `offsetY`. It bubbles to the surrounding elements, except those that track the same pointer or drag themselves, which get their own events.                                                                                                                                                                                                                                                                                                                                   |
 | `onpointerleave`      | `EventHandler<PointerEvent>`                          | Runs when the pointer leaves the element (it doesn't bubble, like the DOM's `pointerleave`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `hovereffect`         | `"automatic" \| "highlight" \| "lift" \| boolean`     | The system effect that plays while the pointer is over the element on iPad, or while the user looks at it on Apple Vision Pro: `highlight`, `lift`, or `automatic`. `false` turns off the effect that buttons and other controls show by default. It does nothing on a Mac.                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `onscrollvisibility`  | `(event: CustomEvent<{ visible: boolean; }>) => void` | Runs when the element scrolls into or out of view in its `scrollview` or `sn-list`, with `visible`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `onscrollvisibility`  | `(event: CustomEvent<{ visible: boolean; }>) => void` | Runs when the element scrolls into or out of view in the scrolling `div` or `sn-list` around it, with `visible`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `visibilitythreshold` | `number`                                              | The share of the element that must be on screen to count as visible, from 0 to 1. Defaults to 0, which counts any part of the element.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `hittestable`         | `boolean`                                             | Whether the element responds to touches and the pointer. Set it to `false` to let touches pass through it to the views behind.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `pressed`             | `ButtonFeedback`                                      | The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed. A `button` tracks presses, and so does any element with an `onclick`, `onlongpress`, or `onpointerdown` handler. Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them. |
@@ -5529,7 +5509,7 @@ Every element takes these attributes, except the few whose entries say they don'
   let widest = $state(0);
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <vstack spacing={20} padding>
     <p font="headline">{last}</p>
     <vstack
@@ -5639,7 +5619,7 @@ Every element takes these attributes, except the few whose entries say they don'
         rotation={angle}
       />
     </zstack>
-    <scrollview axes="horizontal" height={56} indicators={false}>
+    <div class="overflow-x-auto" height={56} indicators={false}>
       <hstack spacing={8} padding>
         {#each Array.from({ length: 12 }, (_, index) => index + 1) as item (item)}
           <p
@@ -5656,7 +5636,7 @@ Every element takes these attributes, except the few whose entries say they don'
           </p>
         {/each}
       </hstack>
-    </scrollview>
+    </div>
     <p font="caption" color="secondary">Last chip seen: {shown}</p>
     <button pressed={{ scale: 0.95 }} hovered={{ opacity: 0.8 }}>
       <p
@@ -5675,7 +5655,7 @@ Every element takes these attributes, except the few whose entries say they don'
       <button variant="bordered" hovereffect={false}>No effect</button>
     </hstack>
   </vstack>
-</scrollview>
+</div>
 ```
 
 ### Gesture composition
@@ -5701,7 +5681,7 @@ Every element takes these attributes, except the few whose entries say they don'
   let inner = $state(0);
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <vstack spacing={16} padding alignment="leading">
     <p font="headline">Tap or hold</p>
     <p
@@ -5718,8 +5698,8 @@ Every element takes these attributes, except the few whose entries say they don'
       Taps: {taps}, long presses: {presses}
     </p>
     <p font="headline">Drag inside a scroll view</p>
-    <scrollview
-      axes="horizontal"
+    <div
+      class="overflow-x-auto"
       height={72}
       onscroll={({ detail: scroll }) => (scrolled = Math.round(scroll.x))}
     >
@@ -5740,7 +5720,7 @@ Every element takes these attributes, except the few whose entries say they don'
           <p padding background="quaternarySystemFill" radius={8}>{item}</p>
         {/each}
       </hstack>
-    </scrollview>
+    </div>
     <p testid="knob-result" font="caption" color="secondary">
       Knob distance: {knob}, scroll distance: {scrolled}
     </p>
@@ -5809,7 +5789,7 @@ Every element takes these attributes, except the few whose entries say they don'
       Picked up: {lifted ? "yes" : "no"}, drag events: {drags}
     </p>
   </vstack>
-</scrollview>
+</div>
 ```
 
 ### Drag and drop
@@ -5928,7 +5908,7 @@ Every element takes these attributes, except the few whose entries say they don'
   let searches = $state(0);
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <vstack spacing={16} padding alignment="leading">
     <p font="headline">Shortcuts</p>
     <hstack spacing={12}>
@@ -5996,7 +5976,7 @@ Every element takes these attributes, except the few whose entries say they don'
       Saved: {saved}, searches: {searches}
     </p>
   </vstack>
-</scrollview>
+</div>
 ```
 
 ### Focus across fields
@@ -6017,7 +5997,7 @@ Every element takes these attributes, except the few whose entries say they don'
   let last = $state("none");
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <vstack spacing={16} padding alignment="leading">
     <p font="headline">Sign up</p>
     <vstack spacing={8} bind:focus={field}>
@@ -6068,7 +6048,7 @@ Every element takes these attributes, except the few whose entries say they don'
       Focus changes: {moves}, last: {last}
     </p>
   </vstack>
-</scrollview>
+</div>
 ```
 
 ### Appearing, tasks, and size
@@ -6127,7 +6107,7 @@ Every element takes these attributes, except the few whose entries say they don'
     <option value="Tokyo">Tokyo</option>
   </select>
   <p ontask={({ detail }) => load(detail)} taskid={city}>{status}</p>
-  <scrollview height={120}>
+  <div class="overflow-y-auto" height={120}>
     <lazyvstack>
       {#each rows as row (row)}
         <p onappear={() => visible++} ondisappear={() => visible--}>
@@ -6135,7 +6115,7 @@ Every element takes these attributes, except the few whose entries say they don'
         </p>
       {/each}
     </lazyvstack>
-  </scrollview>
+  </div>
   <p color="secondary">{visible} rows on screen</p>
   <p testid="root-regions">
     Screen, {Math.round(env.viewportWidth)}×{Math.round(env.viewportHeight)}: {describe(
@@ -6424,7 +6404,7 @@ Every element takes these attributes, except the few whose entries say they don'
   let guests = $state(2);
 </script>
 
-<scrollview scrolldismisseskeyboard="interactively">
+<div class="overflow-y-auto" scrolldismisseskeyboard="interactively">
   <vstack spacing={16} padding>
     <label>
       <p>Japanese dates</p>
@@ -6529,7 +6509,7 @@ Every element takes these attributes, except the few whose entries say they don'
       </label>
     </vstack>
   </vstack>
-</scrollview>
+</div>
 <dialog bind:open={darkSheet} detents={["medium"]}>
   <p preferredcolorscheme="dark">This sheet asks for dark mode.</p>
 </dialog>
@@ -6681,7 +6661,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `shader`  | `{ function: string; type?: "color" \| "distortion" \| "layer"; arguments?: Array<ShaderArgument>; maxSampleOffset?: number \| Size; library?: string; }` | Runs a Metal shader on the element, like SwiftUI's `colorEffect`, `distortionEffect`, and `layerEffect`. `function` names a `[[ stitchable ]]` function in the app's Metal library. The JavaScript side only names the function and passes its arguments, and the shader runs on the GPU. |
 
 ```svelte
-<scrollview>
+<div class="overflow-y-auto">
   <vstack spacing={24} padding>
     <vstack spacing={8}>
       <img
@@ -6726,7 +6706,7 @@ Every element takes these attributes, except the few whose entries say they don'
       <p font="caption" color="secondary">Layer shader: pixelate</p>
     </vstack>
   </vstack>
-</scrollview>
+</div>
 ```
 
 ### Popover tips
@@ -7091,15 +7071,15 @@ Every event that an element fires, with the elements that fire it and the type o
 | `onpop`                   | [`sn-stack`](#sn-stack)                                                                                                                                       | `(event: CustomEvent<number>) => void`                                                        |
 | `onpresentedchange`       | [`sn-search`](#sn-search), [`sn-inspector`](#sn-inspector), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter) | `(event: CustomEvent<boolean>) => void`                                                       |
 | `onprimaryaction`         | [`sn-menu`](#sn-menu)                                                                                                                                         | `(event: CustomEvent<null>) => void`                                                          |
-| `onrefresh`               | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                            | `(event: CustomEvent<AbortSignal>) => Promise<unknown> \| void`                               |
+| `onrefresh`               | [`div`](#div), [`sn-list`](#sn-list)                                                                                                                          | `(event: CustomEvent<AbortSignal>) => Promise<unknown> \| void`                               |
 | `onreservedregionschange` | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<Array<ReservedRegion>>) => void`                                         |
 | `onreset`                 | [`form`](#form)                                                                                                                                               | `EventHandler<Event, FormElement>`                                                            |
 | `onresize`                | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<Size>) => void`                                                          |
 | `onrotate`                | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<RotateValue>) => void`                                                   |
 | `onscopechange`           | [`sn-search`](#sn-search)                                                                                                                                     | `(event: CustomEvent<string>) => void`                                                        |
-| `onscroll`                | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                            | `(event: CustomEvent<ScrollGeometry>) => void`                                                |
-| `onscrollidchange`        | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                            | `(event: CustomEvent<string \| number \| null>) => void`                                      |
-| `onscrollphase`           | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                            | `(event: CustomEvent<ScrollPhaseValue>) => void`                                              |
+| `onscroll`                | [`div`](#div), [`sn-list`](#sn-list)                                                                                                                          | `(event: CustomEvent<ScrollGeometry>) => void`                                                |
+| `onscrollidchange`        | [`div`](#div), [`sn-list`](#sn-list)                                                                                                                          | `(event: CustomEvent<string \| number \| null>) => void`                                      |
+| `onscrollphase`           | [`div`](#div), [`sn-list`](#sn-list)                                                                                                                          | `(event: CustomEvent<ScrollPhaseValue>) => void`                                              |
 | `onscrollvisibility`      | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<{ visible: boolean; }>) => void`                                         |
 | `onselectionchange`       | [`sn-tabs`](#sn-tabs), [`sn-list`](#sn-list), [`sn-table`](#sn-table), [`textarea`](#textarea)                                                                | Differs by element; see its entry                                                             |
 | `onsortchange`            | [`sn-table`](#sn-table)                                                                                                                                       | `(event: CustomEvent<TableSort>) => void`                                                     |

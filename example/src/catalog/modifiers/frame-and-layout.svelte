@@ -6,7 +6,7 @@
 
 <zstack>
   <rectangle fill="secondarySystemBackground" ignoressafearea />
-  <scrollview>
+  <div class="overflow-y-auto">
     <vstack spacing={12} padding={{ horizontal: 20, vertical: 12 }}>
       <vstack alignment="--value" spacing={4}>
         <hstack spacing={12}>
@@ -57,8 +57,8 @@
         Flexible frame
       </p>
       <roundedrectangle fill="indigo" aspectratio={16 / 9} maxwidth={200} />
-      <scrollview
-        axes="horizontal"
+      <div
+        class="overflow-x-auto"
         snap="view"
         indicators={false}
         safeareapadding={{ horizontal: 16 }}
@@ -74,7 +74,7 @@
             />
           {/each}
         </hstack>
-      </scrollview>
+      </div>
       <zstack>
         <circleshape
           fill="red"
@@ -124,5 +124,5 @@
         </p>
       </hstack>
     </vstack>
-  </scrollview>
+  </div>
 </zstack>

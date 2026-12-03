@@ -60,13 +60,13 @@
       {@render controls()}
     </sn-list>
   {:else}
-    <scrollview onappear={open}>
+    <div class="overflow-y-auto" onappear={open}>
       <lazyvstack alignment="leading" spacing={12} padding>
         {#each rows as row (row)}
           {@render line(row)}
         {/each}
       </lazyvstack>
       {@render controls()}
-    </scrollview>
+    </div>
   {/if}
 </sn-screen>

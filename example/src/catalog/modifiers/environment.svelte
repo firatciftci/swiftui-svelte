@@ -9,7 +9,7 @@
   let guests = $state(2);
 </script>
 
-<scrollview scrolldismisseskeyboard="interactively">
+<div class="overflow-y-auto" scrolldismisseskeyboard="interactively">
   <vstack spacing={16} padding>
     <label>
       <p>Japanese dates</p>
@@ -114,7 +114,7 @@
       </label>
     </vstack>
   </vstack>
-</scrollview>
+</div>
 <dialog bind:open={darkSheet} detents={["medium"]}>
   <p preferredcolorscheme="dark">This sheet asks for dark mode.</p>
 </dialog>

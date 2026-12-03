@@ -61,7 +61,6 @@
     "present",
     "safeareabar",
     "safeareainset",
-    "scrollview",
     "search-suggestions",
     "sn-search",
     "sn-section-actions",
@@ -177,9 +176,9 @@
       {#if scrollsItself.has(item.key)}
         <item.component />
       {:else}
-        <scrollview>
+        <div class="overflow-y-auto">
           <item.component />
-        </scrollview>
+        </div>
       {/if}
     </sn-screen>
   {/each}

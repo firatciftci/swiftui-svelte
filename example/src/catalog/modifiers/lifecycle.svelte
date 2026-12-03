@@ -42,7 +42,7 @@
     <option value="Tokyo">Tokyo</option>
   </select>
   <p ontask={({ detail }) => load(detail)} taskid={city}>{status}</p>
-  <scrollview height={120}>
+  <div class="overflow-y-auto" height={120}>
     <lazyvstack>
       {#each rows as row (row)}
         <p onappear={() => visible++} ondisappear={() => visible--}>
@@ -50,7 +50,7 @@
         </p>
       {/each}
     </lazyvstack>
-  </scrollview>
+  </div>
   <p color="secondary">{visible} rows on screen</p>
   <p testid="root-regions">
     Screen, {Math.round(env.viewportWidth)}×{Math.round(env.viewportHeight)}: {describe(

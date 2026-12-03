@@ -26,7 +26,7 @@
   const header = $derived(interpolate(page.y, [0, 120], [180, 64]));
 </script>
 
-<scrollview testid="page" {@attach page}>
+<div class="overflow-y-auto" testid="page" {@attach page}>
   <vstack
     testid="header"
     height={header}
@@ -42,4 +42,4 @@
     {opacity}
     onclick={() => (ended = card.translation.x)}
   ></zstack>
-</scrollview>
+</div>

@@ -8,6 +8,7 @@
   let showsScroll = $state(true);
   let watchesSize = $state(false);
   let offset = $state(0);
+  let phase = $state("idle");
   let width = $state(0);
   let primaryActions = $state(0);
   let regions = $state<Array<ReservedRegion>>([]);
@@ -22,11 +23,16 @@
 </script>
 
 {#if showsScroll}
-  <scrollview testid="scroller" onscroll={({ detail }) => scrolled(detail)}>
-    <p>Offset {offset}</p>
-  </scrollview>
+  <div
+    class="overflow-y-auto"
+    testid="scroller"
+    onscroll={({ detail }) => scrolled(detail)}
+    onscrollphase={({ detail }) => (phase = detail.phase)}
+  >
+    <p>Offset {offset} {phase}</p>
+  </div>
 {:else}
-  <scrollview testid="scroller"><p>Offset {offset}</p></scrollview>
+  <div class="overflow-y-auto" testid="scroller"><p>Offset {offset}</p></div>
 {/if}
 {#if watchesSize}
   <vstack testid="box" onresize={({ detail }) => resized(detail)}

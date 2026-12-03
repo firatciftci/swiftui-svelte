@@ -225,7 +225,6 @@ enum NodeShape {
             return ShapeElement(node: node)
         case "flowstack": return FlowElement(node: node)
         case "ios:arrangement": return ArrangementElement(node: node)
-        case "scrollview": return ScrollElement(node: node)
         case "sn-list": return ListElement(node: node)
         case "ios:glass-effect": return GlassContainer(node: node)
         case "form":
@@ -338,34 +337,6 @@ private struct MultipleElement: View {
             Children(node: header)
         } else if let header = node.attributes["header"]?.string {
             Text(header)
-        }
-    }
-}
-
-private struct ScrollElement: View {
-    let node: Node
-
-    var body: some View {
-        let axes = Self.axes(node.attributes["axes"]?.string)
-        ScrollView(axes) {
-            if node.attributes["snap"]?.string == "view" || ScrollIDBinding.tracks(node) {
-                Children(node: node).scrollTargetLayout()
-            } else {
-                Children(node: node)
-            }
-        }
-        .modifier(ScrollIDBinding(node: node, anchor: axes == .horizontal ? .leading : .top))
-        .modifier(Scrollable(node: node))
-        .gated(node.modifiers.contains(.scrollStyled) || node.modifiers.contains(.scrollObserved)) {
-            $0.modifier(ScrollOptions(node: node))
-        }
-    }
-
-    private static func axes(_ name: String?) -> Axis.Set {
-        switch name {
-        case "horizontal": .horizontal
-        case "both": [.horizontal, .vertical]
-        default: .vertical
         }
     }
 }

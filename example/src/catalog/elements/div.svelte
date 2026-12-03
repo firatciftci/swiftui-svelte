@@ -2,8 +2,22 @@
   import { withAnimation } from "@sveltenative/swiftui";
 
   const tiles = ["One", "Two", "Three"];
+  const colors = [
+    "red",
+    "orange",
+    "yellow",
+    "green",
+    "blue",
+    "purple",
+  ] as const;
   let isRow = $state(false);
   let created = $state(0);
+  let offset = $state(0);
+  let column = $state<HTMLElement | null>(null);
+  let locked = $state(false);
+  let phase = $state("idle");
+  let lastShown = $state(0);
+  let topRow: string | number | null = $state(null);
 </script>
 
 <article class="flex flex-col gap-3">
@@ -52,4 +66,66 @@
       Tiles created: {created}
     </p>
   </div>
+  <div
+    class="flex gap-3 overflow-x-auto"
+    snap="view"
+    indicators={false}
+    safeareapadding={{ horizontal: 16 }}
+    onscroll={({ detail: scroll }) => (offset = Math.round(scroll.x))}
+  >
+    {#each colors as color (color)}
+      <roundedrectangle
+        fill={color}
+        width={220}
+        height={140}
+        cornerradius={20}
+      />
+    {/each}
+  </div>
+  <p font="caption" color="secondary">Scrolled {offset} points</p>
+  <div class="flex gap-3">
+    <button
+      variant="bordered"
+      onclick={() => column?.scrollTo({ top: 0, behavior: "smooth" })}
+      >Top</button
+    >
+    <button variant="bordered" onclick={() => column?.scrollTo({ top: 400 })}
+      >Offset 400</button
+    >
+    <button variant="bordered" onclick={() => (locked = !locked)}>
+      {locked ? "Unlock" : "Lock"}
+    </button>
+  </div>
+  <div class="flex items-center gap-3">
+    <button variant="bordered" onclick={() => (topRow = 15)}>Show row 15</button
+    >
+    <p testid="scroll-top" font="caption" color="secondary">
+      Top row: {topRow ?? "none"}
+    </p>
+  </div>
+  <div
+    bind:this={column}
+    class="flex h-40 flex-col gap-2 overflow-y-auto p-4"
+    testid="rows"
+    bind:scrollid={topRow}
+    scrolldisabled={locked}
+    onscrollphase={({ detail: event }) => (phase = event.phase)}
+  >
+    {#each Array.from({ length: 20 }, (_, index) => index + 1) as row (row)}
+      <p
+        tag={row}
+        padding
+        background="secondarySystemBackground"
+        radius={8}
+        onscrollvisibility={({ detail: event }) => {
+          if (event.visible) lastShown = row;
+        }}
+      >
+        Row {row}
+      </p>
+    {/each}
+  </div>
+  <p font="caption" color="secondary">
+    Phase: {phase}. Last row shown: {lastShown}.
+  </p>
 </article>

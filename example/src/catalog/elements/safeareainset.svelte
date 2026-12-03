@@ -2,7 +2,7 @@
   const rows = Array.from({ length: 30 }, (_, index) => index + 1);
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <vstack
     alignment="leading"
     spacing={8}
@@ -19,4 +19,4 @@
       Pinned below the rows
     </p>
   </safeareainset>
-</scrollview>
+</div>

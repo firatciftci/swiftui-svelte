@@ -57,7 +57,7 @@ final class FlexItemTests {
         #expect(FlexItem.axis(of: element("hstack")) == .horizontal)
         #expect(FlexItem.axis(of: element("lazyvstack")) == .vertical)
         #expect(FlexItem.axis(of: element("zstack")) == nil)
-        #expect(FlexItem.axis(of: element("scrollview")) == nil)
+        #expect(FlexItem.axis(of: element("div")) == nil)
     }
 
     @Test func keepsAChildAtItsIdealSizeAlongTheParentAxis() {

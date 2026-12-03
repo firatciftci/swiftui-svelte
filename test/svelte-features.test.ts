@@ -137,7 +137,7 @@ describe("transitions and animations", () => {
 describe("features that need the DOM", () => {
   it("fail at compile time with the native alternative", () => {
     expect(rejects("<svelte:window onscroll={() => {}} />")).toBe(
-      "A.svelte:1:16: <svelte:window> supports onresize, onkeydown, onkeyup, bind:innerWidth, bind:innerHeight, bind:online, and bind:devicePixelRatio, not onscroll. For scrolling, use onscrollphase or bind:scrollid on a scrollview or sn-list.",
+      "A.svelte:1:16: <svelte:window> supports onresize, onkeydown, onkeyup, bind:innerWidth, bind:innerHeight, bind:online, and bind:devicePixelRatio, not onscroll. For scrolling, use onscrollphase or bind:scrollid on a scrolling div or sn-list.",
     );
     expect(rejects("<svelte:window bind:scrollY={y} />")).toContain(
       "not bind:scrollY.",

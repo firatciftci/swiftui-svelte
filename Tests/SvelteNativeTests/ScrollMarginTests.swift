@@ -13,7 +13,7 @@
             _ attributes: [String: JSONValue], axes: Axis.Set, around: (AnyView) -> AnyView = \.self
         ) async throws -> CGPoint? {
             let origin = Origin()
-            let node = Node(id: 1, kind: .element, name: "scrollview", text: "")
+            let node = Node(id: 1, kind: .element, name: "div", text: "")
             node.setOwnAttributes(attributes)
             let scroll = ScrollView(axes) {
                 Color.red.frame(width: axes == .horizontal ? 50 : nil, height: 50)

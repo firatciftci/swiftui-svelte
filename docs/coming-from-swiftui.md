@@ -63,28 +63,28 @@ Modifiers that attach something to a view, such as `.toolbar` and `.sheet`, beco
 
 ## Views and modifiers
 
-| SwiftUI                                                         | Svelte Native                                                       |
-| --------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `VStack(alignment: .leading, spacing: 8)`                       | `<vstack alignment="leading" spacing={8}>`                          |
-| `HStack`, `ZStack`, `Spacer()`                                  | `<hstack>`, `<zstack>`, `<spacer />`                                |
-| `Text("Hi").font(.headline)`                                    | `<p font="headline">Hi</p>`                                         |
-| `.font(.system(size: 17, weight: .semibold, design: .rounded))` | `size={17} weight="semibold" design="rounded"`                      |
-| `.foregroundStyle(.secondary)`                                  | `color="secondary"`                                                 |
-| `.padding()`, `.padding(.horizontal, 20)`                       | `padding`, `padding={{ horizontal: 20 }}`                           |
-| `.frame(width: 120, height: 44)`                                | `width={120} height={44}`                                           |
-| `.frame(maxWidth: .infinity)`                                   | `maxwidth="infinity"`                                               |
-| `.background(.yellow).clipShape(.rect(cornerRadius: 8))`        | `background="yellow" radius={8}`                                    |
-| `Image(systemName: "star")`                                     | `<sn-icon name="sf:star" />`                                        |
-| `Label("Inbox", systemImage: "tray")`                           | `<sn-label title="Inbox" icon="sf:tray" />`                         |
-| `Button("Save") { save() }`                                     | `<button onclick={save}>Save</button>`                              |
-| `TextField("Name", text: $name)`                                | `<input placeholder="Name" bind:value={name} />`                    |
-| `Toggle("Wi-Fi", isOn: $isOn)`                                  | `<label><input type="checkbox" bind:checked={isOn} />Wi-Fi</label>` |
-| `List`, `ScrollView`, `Form`, `Section`                         | `<sn-list>`, `<scrollview>`, `<form>`, `<sn-section>`               |
-| `NavigationStack` and `.navigationTitle("Inbox")`               | `<sn-stack>` and `<sn-screen title="Inbox">`                        |
-| `NavigationLink(value: id)`                                     | `<sn-link value={id}>`                                              |
-| `.onTapGesture`, `.onAppear`, `.task`                           | `onclick`, `onappear`, `ontask`                                     |
-| `GeometryReader`, `.onGeometryChange`                           | `onresize`, which receives `{ width, height }`                      |
-| `withAnimation(.spring) { expanded = true }`                    | `withAnimation(() => (expanded = true), "spring")`                  |
+| SwiftUI                                                         | Svelte Native                                                          |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `VStack(alignment: .leading, spacing: 8)`                       | `<vstack alignment="leading" spacing={8}>`                             |
+| `HStack`, `ZStack`, `Spacer()`                                  | `<hstack>`, `<zstack>`, `<spacer />`                                   |
+| `Text("Hi").font(.headline)`                                    | `<p font="headline">Hi</p>`                                            |
+| `.font(.system(size: 17, weight: .semibold, design: .rounded))` | `size={17} weight="semibold" design="rounded"`                         |
+| `.foregroundStyle(.secondary)`                                  | `color="secondary"`                                                    |
+| `.padding()`, `.padding(.horizontal, 20)`                       | `padding`, `padding={{ horizontal: 20 }}`                              |
+| `.frame(width: 120, height: 44)`                                | `width={120} height={44}`                                              |
+| `.frame(maxWidth: .infinity)`                                   | `maxwidth="infinity"`                                                  |
+| `.background(.yellow).clipShape(.rect(cornerRadius: 8))`        | `background="yellow" radius={8}`                                       |
+| `Image(systemName: "star")`                                     | `<sn-icon name="sf:star" />`                                           |
+| `Label("Inbox", systemImage: "tray")`                           | `<sn-label title="Inbox" icon="sf:tray" />`                            |
+| `Button("Save") { save() }`                                     | `<button onclick={save}>Save</button>`                                 |
+| `TextField("Name", text: $name)`                                | `<input placeholder="Name" bind:value={name} />`                       |
+| `Toggle("Wi-Fi", isOn: $isOn)`                                  | `<label><input type="checkbox" bind:checked={isOn} />Wi-Fi</label>`    |
+| `List`, `ScrollView`, `Form`, `Section`                         | `<sn-list>`, `<div class="overflow-y-auto">`, `<form>`, `<sn-section>` |
+| `NavigationStack` and `.navigationTitle("Inbox")`               | `<sn-stack>` and `<sn-screen title="Inbox">`                           |
+| `NavigationLink(value: id)`                                     | `<sn-link value={id}>`                                                 |
+| `.onTapGesture`, `.onAppear`, `.task`                           | `onclick`, `onappear`, `ontask`                                        |
+| `GeometryReader`, `.onGeometryChange`                           | `onresize`, which receives `{ width, height }`                         |
+| `withAnimation(.spring) { expanded = true }`                    | `withAnimation(() => (expanded = true), "spring")`                     |
 
 The [element reference](reference.md) lists every element with the SwiftUI view it draws, and [Elements](elements.md) covers the modifiers in depth.
 

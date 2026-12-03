@@ -2,8 +2,8 @@
   import Sample from "./parts/sample.md";
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <vstack spacing={12} padding>
     <Sample />
   </vstack>
-</scrollview>
+</div>

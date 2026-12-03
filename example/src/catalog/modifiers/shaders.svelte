@@ -1,4 +1,4 @@
-<scrollview>
+<div class="overflow-y-auto">
   <vstack spacing={24} padding>
     <vstack spacing={8}>
       <img
@@ -43,4 +43,4 @@
       <p font="caption" color="secondary">Layer shader: pixelate</p>
     </vstack>
   </vstack>
-</scrollview>
+</div>

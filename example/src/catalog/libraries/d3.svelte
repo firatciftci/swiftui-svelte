@@ -53,7 +53,7 @@
   const slice = arc<(typeof slices)[number]>().innerRadius(40).outerRadius(80);
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <vstack spacing={16} padding>
     <svg
       {width}
@@ -145,4 +145,4 @@
       {/each}
     </svg>
   </vstack>
-</scrollview>
+</div>

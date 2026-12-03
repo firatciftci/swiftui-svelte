@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Arrangement {
-    static let unsupportedAncestors: Set<String> = ["sn-list", "scrollview", "form"]
+    static let unsupportedAncestors: Set<String> = ["sn-list", "form"]
     static let unsupportedDescendants: Set<String> = ["sn-stack", "sn-split", "sn-tabs"]
 
     static func isOverlay(_ value: JSONValue?) -> Bool {
@@ -54,9 +54,11 @@ enum Arrangement {
         var problems: Array<String> = []
         var parentID = node.parentID
         while let id = parentID, let parent = store.node(id) {
-            if unsupportedAncestors.contains(parent.name) {
+            let isScrolling = !BoxScroll.axes(of: parent).isEmpty
+            if isScrolling || unsupportedAncestors.contains(parent.name) {
+                let name = isScrolling ? "scrolling <\(parent.name)>" : "<\(parent.name)>"
                 problems.append(
-                    "An <ios:arrangement> is inside a <\(parent.name)>, which SwiftUI doesn't support, so it can't size its two parts. Put it outside the <\(parent.name)>, and put the <\(parent.name)> inside a <primary> or <secondary> instead."
+                    "An <ios:arrangement> is inside a \(name), which SwiftUI doesn't support, so it can't size its two parts. Put it outside the \(name), and put the \(name) inside a <primary> or <secondary> instead."
                 )
                 break
             }

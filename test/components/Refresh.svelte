@@ -19,33 +19,37 @@
     <p>Refreshes {refreshes}</p>
   </sn-list>
 {/if}
-<scrollview
+<div
+  class="overflow-y-auto"
   testid="quick"
   onrefresh={() => {
     refreshes++;
   }}
-/>
-<scrollview
+></div>
+<div
+  class="overflow-y-auto"
   testid="failing"
   onrefresh={async () => {
     throw new Error("offline");
   }}
-/>
-<scrollview
+></div>
+<div
+  class="overflow-y-auto"
   testid="throwing"
   onrefresh={() => {
     throw new Error("unreachable");
   }}
-/>
-<scrollview
+></div>
+<div
+  class="overflow-y-auto"
   testid="abortable"
   onrefresh={({ detail: signal }) =>
     new Promise<void>((_, reject) => {
       refreshSignals.push(signal);
       signal.addEventListener("abort", () => reject(signal.reason));
     })}
-/>
-<scrollview testid="plain" />
+></div>
+<div class="overflow-y-auto" testid="plain"></div>
 <button testid="hide" onclick={() => (shows = false)}>Hide</button>
 <button
   testid="failing-click"

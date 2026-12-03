@@ -3,7 +3,7 @@ import XCTest
 final class ScrollPositionUITests: UITestCase {
     func testScrollsToABoundRowAndReportsTheTopRow() {
         app.terminate()
-        app.launchArguments = ["-catalog", "scrollview"]
+        app.launchArguments = ["-catalog", "div"]
         app.launch()
         let result = app.staticTexts["scroll-top"]
         waitFor(app.staticTexts["Row 1"])

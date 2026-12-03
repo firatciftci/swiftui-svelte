@@ -3,7 +3,7 @@
   let taps = $state(0);
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <vstack spacing={32} padding>
     <hstack spacing={32}>
       <roundedrectangle fill="orange" width={60} height={60} rotation={30} />
@@ -71,8 +71,8 @@
         <p font="caption">Clipped</p>
       </vstack>
     </hstack>
-    <scrollview
-      axes="horizontal"
+    <div
+      class="overflow-x-auto"
       snap="view"
       indicators={false}
       safeareapadding={{ horizontal: 16 }}
@@ -96,11 +96,11 @@
           </zstack>
         {/each}
       </hstack>
-    </scrollview>
+    </div>
     <hstack padding contentshape="rectangle" onclick={() => taps++}>
       <p>Tap anywhere in this row</p>
       <spacer />
       <p>{taps}</p>
     </hstack>
   </vstack>
-</scrollview>
+</div>

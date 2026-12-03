@@ -32,7 +32,7 @@ Tailwind's width variants, such as `md:`, follow `viewportWidth`, and container 
 
 ## Let the safe area move
 
-The safe area isn't the same on every edge: on the closed Duo, the app's view is 382 by 644 points, and the 84 points along the trailing edge hold the camera, the status area, and the app's bars. Prefer an `sn-list`, a `form`, or a `scrollview` over fixed padding, since each one keeps its content inside the safe area on every edge. When you place content yourself, read `leading` and `trailing` from `env.safeAreaInsets` as well as `top` and `bottom`.
+The safe area isn't the same on every edge: on the closed Duo, the app's view is 382 by 644 points, and the 84 points along the trailing edge hold the camera, the status area, and the app's bars. Prefer an `sn-list`, a `form`, or a scrolling `div` over fixed padding, since each one keeps its content inside the safe area on every edge. When you place content yourself, read `leading` and `trailing` from `env.safeAreaInsets` as well as `top` and `bottom`.
 
 ## Expect vertical bars
 
@@ -52,7 +52,7 @@ An `ios:arrangement` puts a `primary` and a `secondary` part side by side when t
 
 ## Leave room for larger text
 
-Text grows with Dynamic Type, and at the accessibility sizes a screen that fit at the default size can be several times taller than the display. An `sn-screen` doesn't scroll by itself, so SwiftUI squeezes content that doesn't fit, which cuts text that should wrap down to one line with an ellipsis. Put a screen's content in a `scrollview`, or use an `sn-list` or a `form`, which already scroll.
+Text grows with Dynamic Type, and at the accessibility sizes a screen that fit at the default size can be several times taller than the display. An `sn-screen` doesn't scroll by itself, so SwiftUI squeezes content that doesn't fit, which cuts text that should wrap down to one line with an ellipsis. Put a screen's content in a `<div class="overflow-y-auto">`, or use an `sn-list` or a `form`, which already scroll.
 
 To check, run the app at the largest text size. Add `-UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL` to the arguments in your Xcode scheme, or change the text size from Environment Overrides in Xcode's debug bar while the app runs.
 

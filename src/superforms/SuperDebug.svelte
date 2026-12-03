@@ -13,10 +13,10 @@
     {#if label !== ""}
       <p font="caption" weight="semibold">{label}</p>
     {/if}
-    <scrollview axes="horizontal">
+    <div style="overflow-x: auto">
       <p font="caption" design="monospaced" whitespace="pre" selectable>
         {json}
       </p>
-    </scrollview>
+    </div>
   </vstack>
 {/if}

@@ -262,7 +262,7 @@ describe("native element events", () => {
 
   it("narrows each handler's detail to the value its event carries", () => {
     expectTypeOf<
-      Detail<NativeElements["scrollview"]["onscroll"]>
+      Detail<NativeElements["div"]["onscroll"]>
     >().toEqualTypeOf<ScrollGeometry>();
     expectTypeOf<
       Detail<NativeElements["sn-stack"]["onpop"]>

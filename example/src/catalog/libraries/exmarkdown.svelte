@@ -6,7 +6,7 @@
   );
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <vstack spacing={12} padding alignment="leading">
     <textarea testid="markdown-source" bind:value={md} height={160} />
     <hr />
@@ -14,4 +14,4 @@
       <Markdown {md} />
     </vstack>
   </vstack>
-</scrollview>
+</div>

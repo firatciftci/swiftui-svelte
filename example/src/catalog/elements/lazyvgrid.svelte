@@ -15,7 +15,7 @@
   ];
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <lazyvgrid columns={[{ adaptive: 80 }]} spacing={12} padding>
     {#each symbols as name (name)}
       <sn-icon
@@ -28,4 +28,4 @@
       />
     {/each}
   </lazyvgrid>
-</scrollview>
+</div>

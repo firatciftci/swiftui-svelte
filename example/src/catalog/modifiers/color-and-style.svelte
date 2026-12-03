@@ -1,4 +1,4 @@
-<scrollview>
+<div class="overflow-y-auto">
   <vstack spacing={16} padding>
     <p
       font="title"
@@ -220,4 +220,4 @@
       Large green button
     </button>
   </vstack>
-</scrollview>
+</div>

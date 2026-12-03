@@ -116,7 +116,7 @@ This screen loads Svelte's repositories from GitHub 20 at a time. It shows a spi
 - **`ontask`** runs when the element appears, like SwiftUI's `.task`. It receives an `AbortSignal` that aborts when the element disappears, so pass the signal to `fetch`, and a request that the user no longer needs gets canceled. When the user pops a screen off the stack or leaves a tab, its requests are canceled this way.
 - **`taskid`** runs `ontask` again whenever its value changes, aborting the previous run first. Set it to a search query or a selected item's ID, and the element loads the new data while the old request is canceled. Combine it with `debounce` on the search field so that a request doesn't start on every keystroke.
 - **`onappear`** on the last row loads the next page when the user scrolls to the end, as in the list above. Rows in an `sn-list` or a lazy stack appear as they scroll into view, so this doesn't load pages the user never sees.
-- **`onrefresh`** on an `sn-list` or a `scrollview` lets the user pull down to refresh, and when the handler returns a promise, the spinner stays until that promise settles.
+- **`onrefresh`** on an `sn-list` or a scrolling `div` lets the user pull down to refresh, and when the handler returns a promise, the spinner stays until that promise settles.
 - **Event handlers** start any other request: a button's `onclick` or a field's `onsubmit` can be an `async` function.
 
 Keep the state that a request fills in `$state`, as `repos`, `loading`, and `failure` are above, and Svelte updates the screen as each one changes. Values that only the loading code reads, like `page` above, can be plain variables.

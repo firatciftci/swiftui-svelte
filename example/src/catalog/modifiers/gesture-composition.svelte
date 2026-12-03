@@ -14,7 +14,7 @@
   let inner = $state(0);
 </script>
 
-<scrollview>
+<div class="overflow-y-auto">
   <vstack spacing={16} padding alignment="leading">
     <p font="headline">Tap or hold</p>
     <p
@@ -31,8 +31,8 @@
       Taps: {taps}, long presses: {presses}
     </p>
     <p font="headline">Drag inside a scroll view</p>
-    <scrollview
-      axes="horizontal"
+    <div
+      class="overflow-x-auto"
       height={72}
       onscroll={({ detail: scroll }) => (scrolled = Math.round(scroll.x))}
     >
@@ -53,7 +53,7 @@
           <p padding background="quaternarySystemFill" radius={8}>{item}</p>
         {/each}
       </hstack>
-    </scrollview>
+    </div>
     <p testid="knob-result" font="caption" color="secondary">
       Knob distance: {knob}, scroll distance: {scrolled}
     </p>
@@ -122,4 +122,4 @@
       Picked up: {lifted ? "yes" : "no"}, drag events: {drags}
     </p>
   </vstack>
-</scrollview>
+</div>

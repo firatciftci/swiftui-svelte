@@ -329,10 +329,16 @@ describe("events", () => {
 describe("observed events", () => {
   it("tells the host which elements listen for scroll and resize", async () => {
     await render(Scrolling);
-    expect(byTestId("scroller")?.attributes.get("listens")).toEqual(["scroll"]);
+    expect(byTestId("scroller")?.attributes.get("listens")).toEqual([
+      "scroll",
+      "scrollphase",
+    ]);
     expect(byTestId("box")?.attributes.has("listens")).toBe(false);
     await update(() => dispatch(byTestId("scroller"), "scroll", { y: 42 }));
-    expect(findAll("p")[0]?.children[0]?.text).toBe("Offset 42");
+    await update(() =>
+      dispatch(byTestId("scroller"), "scrollphase", { phase: "decelerating" }),
+    );
+    expect(findAll("p")[0]?.children[0]?.text).toBe("Offset 42 decelerating");
     await update(() => dispatch(byTestId("toggle-size"), "click"));
     expect(byTestId("box")?.attributes.get("listens")).toEqual(["resize"]);
     await update(() =>

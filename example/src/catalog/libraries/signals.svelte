@@ -52,9 +52,9 @@
   </vstack>
   <zstack maxwidth="infinity" maxheight="infinity" alignment="top">
     {#if mode === "native"}
-      <scrollview testid="signals-page" {@attach page}>
+      <div class="overflow-y-auto" testid="signals-page" {@attach page}>
         {@render content()}
-      </scrollview>
+      </div>
       <vstack
         maxwidth="infinity"
         height={header}
@@ -80,12 +80,13 @@
         </zstack>
       </vstack>
     {:else}
-      <scrollview
+      <div
+        class="overflow-y-auto"
         testid="signals-page"
         onscroll={({ detail: event }) => (scrolled = event.y)}
       >
         {@render content()}
-      </scrollview>
+      </div>
       <vstack
         maxwidth="infinity"
         height={interpolate(scrolled, [0, 160], [180, 88])}
