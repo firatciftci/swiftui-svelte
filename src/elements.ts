@@ -260,6 +260,37 @@ type GradientStop =
       /** The position of the stop along the gradient, from 0 to 1. */
       location: number;
     };
+/** One stop of a `mask` gradient. Only the color's opacity matters. */
+type MaskStop = {
+  /** The color of the stop. */
+  color: Color;
+  /** The position of the stop along the gradient, from 0 to 1. */
+  location?: number;
+  /** The position of the stop along the gradient in points, used when `location` is missing. */
+  offset?: number;
+};
+/** One layer of a `mask`. */
+type MaskLayer =
+  | {
+      /** The stops of a linear gradient. */
+      linear: Array<MaskStop>;
+      /** The direction in degrees, as in CSS: 0 points up and 90 points to the trailing edge. Defaults to 180. */
+      angle?: number;
+    }
+  | {
+      /** The stops of a radial gradient. */
+      radial: Array<MaskStop>;
+      /** The shape of the gradient: `ellipse` (the default) or `circle`. */
+      shape?: "ellipse" | "circle";
+      /** How far the gradient reaches, as in CSS: `farthest-corner` (the default), `closest-corner`, `farthest-side`, or `closest-side`. */
+      size?:
+        | "farthest-corner"
+        | "closest-corner"
+        | "farthest-side"
+        | "closest-side";
+      /** The center as `[x, y]`, where `[0, 0]` is the top-leading corner and `[1, 1]` is the bottom-trailing corner. Defaults to `[0.5, 0.5]`. */
+      center?: [number, number];
+    };
 /** One layer of a `boxshadow`. Lengths are in points. */
 type BoxShadowLayer = {
   /** The color of the layer. Defaults to the foreground color. */
@@ -1203,6 +1234,12 @@ type Modifiers = {
   boxshadow?: false | BoxShadowLayer | Array<BoxShadowLayer>;
   /** Blurs the element by this radius in points. @class css */
   blur?: number;
+  /** Masks the element with gradients, as CSS `mask-image` does with Tailwind's `mask-*` classes: where the mask is transparent, the element is hidden. Several layers intersect. @class css */
+  mask?: Array<MaskLayer>;
+  /** Names the element as an anchor that a positioned sibling or descendant of its parent can lay out against with `positionanchor`, as CSS `anchor-name` does with `[anchor-name:--name]`. A native component publishes one of its parts the same way with `.svelteAnchor(name)`. @class css */
+  anchorname?: string;
+  /** The name of an anchor that an element publishes with `anchorname`, or that a native component publishes with `.svelteAnchor(name)`, as CSS `position-anchor` sets with `[position-anchor:--name]`. An absolutely positioned element with it lays out against that anchor instead of its parent, and shows nothing until the anchor appears. @class css */
+  positionanchor?: string;
   /** Hides the element but keeps its space in the layout. @class css */
   hidden?: boolean;
   /** Takes the element out of the layout, as CSS `display: none` does. @class css */
@@ -2228,11 +2265,6 @@ export interface NativeElements {
   article: BoxModifiers;
   /** Content related to what's around it, such as a sidebar, which lays out like a `div`. */
   aside: BoxModifiers;
-  /** A `ZStack`: layers its children on top of each other. */
-  zstack: Modifiers & {
-    /** The alignment of the children on both axes, such as `center`, `topLeading`, or `leadingFirstTextBaseline`. */
-    alignment?: LayerAlignment;
-  };
   /** A `Rectangle` shape. */
   rectangle: ShapeAttributes;
   /** A `RoundedRectangle` shape. */
@@ -2457,25 +2489,6 @@ export interface NativeElements {
       /** Keeps your state in sync with `expanded`, in both directions. @bind expandedchange */
       "bind:expanded"?: boolean;
     };
-  /** The background of its parent element, drawn behind the parent at its size. The parent's opacity and transforms apply to it too, but its clip shape, border, and shadow don't. */
-  background: {
-    /** Where the background sits, such as `center` (the default) or a corner such as `bottomTrailing`. */
-    alignment?: LayerAlignment;
-    /** The name of an anchor that a native component inside the parent publishes with `.svelteAnchor(name)`. The background then sits behind that part of the component, with `alignment` applied within it, and shows nothing until the anchor appears. */
-    anchor?: string;
-  };
-  /** The overlay of its parent element, drawn in front of the parent at its size. The parent's opacity and transforms apply to it too, but its clip shape, border, and shadow don't. */
-  overlay: {
-    /** Where the overlay sits, such as `center` (the default) or a corner such as `bottomTrailing`. */
-    alignment?: LayerAlignment;
-    /** The name of an anchor that a native component inside the parent publishes with `.svelteAnchor(name)`. The overlay then sits against that part of the component, with `alignment` applied within it, and shows nothing until the anchor appears. */
-    anchor?: string;
-  };
-  /** The mask of its parent element: the parent is masked by this element's content. */
-  maskview: {
-    /** Where the mask sits relative to the parent, such as `center` or `bottom`. */
-    alignment?: LayerAlignment;
-  };
   /** A `GlassEffectContainer`: renders the Liquid Glass of its children together on iOS 26 and later. @platform ios */
   "ios:glass-effect": Modifiers & {
     /** The distance in points at which nearby glass shapes blend into one. */

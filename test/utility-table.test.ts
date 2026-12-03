@@ -250,6 +250,106 @@ const rows: Array<Row> = [
     attrs: {},
     state: { width: 800 },
   },
+  {
+    finding: "D52",
+    tag: "div",
+    classes: "mask-b-from-50%",
+    attrs: {
+      mask: [
+        {
+          linear: [
+            { color: "#000000", location: 0.5 },
+            { color: "#00000000", location: 1 },
+          ],
+          angle: 180,
+        },
+      ],
+    },
+  },
+  {
+    finding: "D52",
+    tag: "div",
+    classes: "mask-x-from-90% mask-t-to-20",
+    attrs: {
+      mask: [
+        {
+          linear: [
+            { color: "#000000", location: 0 },
+            { color: "#00000000", offset: 80 },
+          ],
+          angle: 0,
+        },
+        {
+          linear: [
+            { color: "#000000", location: 0.9 },
+            { color: "#00000000", location: 1 },
+          ],
+          angle: 90,
+        },
+        {
+          linear: [
+            { color: "#000000", location: 0.9 },
+            { color: "#00000000", location: 1 },
+          ],
+          angle: 270,
+        },
+      ],
+    },
+  },
+  {
+    finding: "D52",
+    tag: "img",
+    classes: "mask-linear-45 mask-linear-from-20% mask-linear-to-black",
+    source: `<img class="mask-linear-45 mask-linear-from-20% mask-linear-to-black" alt="" />`,
+    attrs: {
+      mask: [
+        {
+          linear: [
+            { color: "#000000", location: 0.2 },
+            { color: "#000000", location: 1 },
+          ],
+          angle: 45,
+        },
+      ],
+    },
+  },
+  {
+    finding: "D52",
+    tag: "div",
+    classes: "mask-radial-from-60% mask-circle mask-radial-at-top-left",
+    attrs: {
+      mask: [
+        {
+          radial: [
+            { color: "#000000", location: 0.6 },
+            { color: "#00000000", location: 1 },
+          ],
+          shape: "circle",
+          center: [0, 0],
+        },
+      ],
+    },
+  },
+  {
+    finding: "D52",
+    tag: "div",
+    classes: "mask-b-from-50% mask-none mask-[url(/a.svg)]",
+    attrs: {},
+    warns: ["mask-[url(/a.svg)]"],
+  },
+  {
+    finding: "D52",
+    tag: "div",
+    classes: "absolute inset-0 [position-anchor:--pin]",
+    attrs: { positionanchor: "pin" },
+  },
+  {
+    finding: "D52",
+    tag: "img",
+    classes: "[anchor-name:--pin]",
+    attrs: { anchorname: "pin" },
+    source: '<img class="[anchor-name:--pin]" />',
+  },
 ];
 
 function markup(row: Row): string {

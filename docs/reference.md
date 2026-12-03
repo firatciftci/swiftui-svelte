@@ -9,14 +9,14 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Navigation](#navigation): [`sn-stack`](#sn-stack), [`sn-link`](#sn-link), [`sn-screen`](#sn-screen), [`sn-split`](#sn-split), [`sn-tabs`](#sn-tabs), [`sn-tab`](#sn-tab), [`sn-tab-group`](#sn-tab-group), [`ios:tab-accessory`](#ios:tab-accessory), [`ios:sidebar-bottom-bar`](#ios:sidebar-bottom-bar)
 - [Toolbars and search](#toolbars-and-search): [`sn-toolbar`](#sn-toolbar), [`sn-toolbar-spacer`](#sn-toolbar-spacer), [`sn-search`](#sn-search)
 - [Presentations](#presentations): [`dialog`](#dialog), [`sn-inspector`](#sn-inspector), [`sn-context-menu`](#sn-context-menu), [`sn-drag-image`](#sn-drag-image), [`ios:scene-accessory`](#ios:scene-accessory)
-- [Stacks and grids](#stacks-and-grids): [`div`](#div), [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`hr`](#hr), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`ios:arrangement`](#ios:arrangement), [`primary`](#primary), [`secondary`](#secondary)
+- [Stacks and grids](#stacks-and-grids): [`div`](#div), [`vstack`](#vstack), [`hstack`](#hstack), [`hr`](#hr), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`ios:arrangement`](#ios:arrangement), [`primary`](#primary), [`secondary`](#secondary)
 - [Lists and forms](#lists-and-forms): [`sn-list`](#sn-list), [`sn-table`](#sn-table), [`sn-table-column`](#sn-table-column), [`sn-table-row`](#sn-table-row), [`sn-edit-button`](#sn-edit-button), [`sn-section`](#sn-section), [`sn-swipe-actions`](#sn-swipe-actions), [`sn-section-actions`](#sn-section-actions), [`form`](#form), [`fieldset`](#fieldset), [`details`](#details), [`label`](#label), [`sn-control-group`](#sn-control-group)
 - [Text and images](#text-and-images): [`p`](#p), [`time`](#time), [`sn-timeline`](#sn-timeline), [`sn-icon`](#sn-icon), [`sn-label`](#sn-label), [`img`](#img), [`iframe`](#iframe), [`sn-empty`](#sn-empty)
 - [Controls](#controls): [`button`](#button), [`a`](#a), [`sn-share`](#sn-share), [`sn-menu`](#sn-menu), [`ios:tip`](#ios:tip), [`input`](#input), [`progress`](#progress), [`meter`](#meter)
 - [Text input](#text-input): [`textarea`](#textarea)
 - [Pickers](#pickers): [`select`](#select), [`sn-date-picker`](#sn-date-picker)
 - [Shapes](#shapes): [`rectangle`](#rectangle), [`roundedrectangle`](#roundedrectangle), [`unevenroundedrectangle`](#unevenroundedrectangle), [`circleshape`](#circleshape), [`ellipseshape`](#ellipseshape), [`capsule`](#capsule), [`pathshape`](#pathshape), [`canvasview`](#canvasview)
-- [Layers and Liquid Glass](#layers-and-liquid-glass): [`background`](#background), [`overlay`](#overlay), [`maskview`](#maskview), [`ios:glass-effect`](#ios:glass-effect)
+- [Liquid Glass](#liquid-glass): [`ios:glass-effect`](#ios:glass-effect)
 - [HTML and SVG](#html-and-svg)
 - [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [gesture composition](#gesture-composition), [drag and drop](#drag-and-drop), [hardware keyboards](#hardware-keyboards), [focus across fields](#focus-across-fields), [size and visibility](#size-and-visibility), [accessibility](#accessibility), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [phases and keyframes](#phases-and-keyframes), [metal shaders](#metal-shaders), [popover tips](#popover-tips), [toolbar roles and customization](#toolbar-roles-and-customization), [search suggestions](#search-suggestions), [css](#css), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
 - [Events](#events)
@@ -1146,21 +1146,6 @@ An `HStack`: lays out its children in a horizontal row.
   <p font="largeTitle" weight="bold">72°</p>
   <p color="secondary">Sunny</p>
 </hstack>
-```
-
-### `zstack`
-
-A `ZStack`: layers its children on top of each other.
-
-| Attribute   | Type             | Description                                                                                                |
-| ----------- | ---------------- | ---------------------------------------------------------------------------------------------------------- |
-| `alignment` | `LayerAlignment` | The alignment of the children on both axes, such as `center`, `topLeading`, or `leadingFirstTextBaseline`. |
-
-```svelte
-<zstack alignment="bottomTrailing">
-  <roundedrectangle fill="blue.gradient" width={160} height={100} />
-  <p color="white" weight="semibold" padding={8}>New</p>
-</zstack>
 ```
 
 ### `safeareabar`
@@ -2334,7 +2319,7 @@ A `Button`: runs `onclick` when tapped.
     </p>
   </button>
   <button onclick={() => count++}>
-    <zstack>
+    <div class="relative inline-flex">
       <hstack
         spacing={8}
         padding={{ horizontal: 16, vertical: 12 }}
@@ -2348,13 +2333,14 @@ A `Button`: runs `onclick` when tapped.
         <sn-icon name="sf:arrow.right" hovered={{ offset: { x: 2 } }} />
       </hstack>
       <rectangle
+        class="absolute inset-0"
         background="clear"
         radius={12}
         boxshadow={{ inset: true, y: 2, blur: 6, color: "#00000026" }}
         opacity={0}
         pressed={{ opacity: 1 }}
       />
-    </zstack>
+    </div>
   </button>
   <p
     testid="untracked-press"
@@ -3050,9 +3036,9 @@ A `Capsule` shape, with fully rounded ends.
 
 ```svelte
 <capsule fill="green" width={160} height={44}>
-  <overlay>
+  <div class="absolute inset-0 flex items-center justify-center">
     <p color="white" weight="semibold">Capsule</p>
-  </overlay>
+  </div>
 </capsule>
 ```
 
@@ -3124,87 +3110,7 @@ A `Canvas` that draws its SVG children, such as `path`, `rect`, `circle`, and `t
 </vstack>
 ```
 
-## Layers and Liquid Glass
-
-### `background`
-
-The background of its parent element, drawn behind the parent at its size. The parent's opacity and transforms apply to it too, but its clip shape, border, and shadow don't.
-
-| Attribute   | Type             | Description                                                                                                                                                                                                                                       |
-| ----------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `alignment` | `LayerAlignment` | Where the background sits, such as `center` (the default) or a corner such as `bottomTrailing`.                                                                                                                                                   |
-| `anchor`    | `string`         | The name of an anchor that a native component inside the parent publishes with `.svelteAnchor(name)`. The background then sits behind that part of the component, with `alignment` applied within it, and shows nothing until the anchor appears. |
-
-This element doesn't take modifiers.
-
-```svelte
-<vstack padding={24}>
-  <p font="title2" weight="bold" color="white">Background</p>
-  <background>
-    <roundedrectangle
-      fill={{ linear: ["pink", "orange"], start: "leading", end: "trailing" }}
-      cornerradius={16}
-    />
-  </background>
-</vstack>
-```
-
-### `overlay`
-
-The overlay of its parent element, drawn in front of the parent at its size. The parent's opacity and transforms apply to it too, but its clip shape, border, and shadow don't.
-
-| Attribute   | Type             | Description                                                                                                                                                                                                                                     |
-| ----------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `alignment` | `LayerAlignment` | Where the overlay sits, such as `center` (the default) or a corner such as `bottomTrailing`.                                                                                                                                                    |
-| `anchor`    | `string`         | The name of an anchor that a native component inside the parent publishes with `.svelteAnchor(name)`. The overlay then sits against that part of the component, with `alignment` applied within it, and shows nothing until the anchor appears. |
-
-This element doesn't take modifiers.
-
-```svelte
-<zstack>
-  <img
-    src="asset:Logo"
-    fit="fit"
-    width={96}
-    height={96}
-    alt="Svelte Native logo"
-  />
-  <overlay alignment="topTrailing">
-    <p
-      font="caption"
-      weight="bold"
-      color="white"
-      padding={{ horizontal: 6, vertical: 2 }}
-      background="red"
-      clipshape="capsule"
-    >
-      3
-    </p>
-  </overlay>
-</zstack>
-```
-
-### `maskview`
-
-The mask of its parent element: the parent is masked by this element's content.
-
-| Attribute   | Type             | Description                                                               |
-| ----------- | ---------------- | ------------------------------------------------------------------------- |
-| `alignment` | `LayerAlignment` | Where the mask sits relative to the parent, such as `center` or `bottom`. |
-
-This element doesn't take modifiers.
-
-```svelte
-<rectangle
-  fill={{ linear: ["red", "purple"], start: "top", end: "bottom" }}
-  width={120}
-  height={120}
->
-  <maskview>
-    <sn-icon name="sf:heart.fill" size={110} />
-  </maskview>
-</rectangle>
-```
+## Liquid Glass
 
 ### `ios:glass-effect`
 
@@ -3215,7 +3121,7 @@ A `GlassEffectContainer`: renders the Liquid Glass of its children together on i
 | `spacing` | `number` | The distance in points at which nearby glass shapes blend into one. |
 
 ```svelte
-<zstack
+<vstack
   padding={32}
   background={{
     linear: ["teal", "indigo"],
@@ -3249,7 +3155,7 @@ A `GlassEffectContainer`: renders the Liquid Glass of its children together on i
       />
     </hstack>
   </ios:glass-effect>
-</zstack>
+</vstack>
 ```
 
 ## HTML and SVG
@@ -4282,6 +4188,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `ring`             | `{ width: number; color?: ShapeStyle; }`                                         | Draws a ring around the element, outside its bounds, in `color` (the current color by default) with the given `width` in points. The ring takes no space in the layout, as a CSS ring doesn't. The ring-* classes set this.                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `shadow`           | `false \| number \| { color?: Color; radius?: number; x?: number; y?: number; }` | Draws a shadow. A number sets the blur radius, and an object sets the `color`, `radius`, `x`, and `y` of the shadow in points. `false` draws no shadow, which removes the shadow that a button's label has.                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `blur`             | `number`                                                                         | Blurs the element by this radius in points.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `mask`             | `Array<MaskLayer>`                                                               | Masks the element with gradients, as CSS `mask-image` does with Tailwind's `mask-*` classes: where the mask is transparent, the element is hidden. Several layers intersect.                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `radius`           | `number`                                                                         | Rounds the corners of the element to this radius in points.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `cornerstyle`      | `"continuous" \| "circular"`                                                     | The style of the corners that `radius` rounds, and of the corners of `roundedrectangle`, `unevenroundedrectangle`, and `capsule`: `"continuous"` (the default, Apple's smooth squircle curve) or `"circular"` (quarter-circle arcs).                                                                                                                                                                                                                                                                                                                                                                                              |
 | `controlsize`      | `"mini" \| "small" \| "regular" \| "large" \| "extraLarge"`                      | The size of the controls inside the element: `mini`, `small`, `regular`, `large`, or `extraLarge`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -4476,9 +4383,24 @@ Every element takes these attributes, except the few whose entries say they don'
       Two-layer box shadow
     </p>
     <p ring={{ width: 2, color: "orange" }} radius={8} padding={8}>Ringed</p>
-    <zstack drawinggroup width={160} height={60}>
+    <rectangle
+      fill="indigo"
+      width={160}
+      height={40}
+      mask={[
+        {
+          linear: [
+            { color: "black", location: 0.5 },
+            { color: "transparent", location: 1 },
+          ],
+          angle: 90,
+        },
+      ]}
+    />
+    <div class="grid place-items-center" drawinggroup width={160} height={60}>
       {#each Array.from({ length: 24 }, (_, index) => index) as index (index)}
         <circleshape
+          class="col-start-1 row-start-1"
           fill="purple"
           opacity={0.15}
           width={30}
@@ -4486,18 +4408,18 @@ Every element takes these attributes, except the few whose entries say they don'
           offset={{ x: index * 5 - 58, y: Math.sin(index / 3) * 14 }}
         />
       {/each}
-    </zstack>
+    </div>
     <hstack spacing={12}>
-      <zstack
+      <vstack
         drawinggroup
         width={50}
         height={50}
-        alignment="leading"
+        framealignment="leading"
         background="green"
         testid="clipped-group"
       >
         <rectangle width={40} height={40} fill="red" offset={{ x: 30, y: 0 }} />
-      </zstack>
+      </vstack>
       <p font="footnote" color="secondary">
         A drawing group cuts off what's outside its frame
       </p>
@@ -4538,6 +4460,8 @@ Every element takes these attributes, except the few whose entries say they don'
 | `safeareapadding`        | `Insets`                                                                                                                                             | Like SwiftUI's `safeAreaPadding`, it adds space to the safe area that the element's content sees and takes the same values as `padding`. The content of a scrolling `div` still scrolls into the extra space, so `{ horizontal: 20 }` on a `div` that scrolls horizontally starts the first item 20 points in and lets items scroll to the edge.                                                                                           |
 | `contentmargins`         | `Insets`                                                                                                                                             | Insets the content of a scrolling `div` or an `sn-list`, or of the scrolling elements and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges.                                                                                                                |
 | `zindex`                 | `number`                                                                                                                                             | The stacking order of the element among its siblings. Higher values draw in front.                                                                                                                                                                                                                                                                                                                                                         |
+| `anchorname`             | `string`                                                                                                                                             | Names the element as an anchor that a positioned sibling or descendant of its parent can lay out against with `positionanchor`, as CSS `anchor-name` does with `[anchor-name:--name]`. A native component publishes one of its parts the same way with `.svelteAnchor(name)`.                                                                                                                                                              |
+| `positionanchor`         | `string`                                                                                                                                             | The name of an anchor that an element publishes with `anchorname`, or that a native component publishes with `.svelteAnchor(name)`, as CSS `position-anchor` sets with `[position-anchor:--name]`. An absolutely positioned element with it lays out against that anchor instead of its parent, and shows nothing until the anchor appears.                                                                                                |
 | `hidden`                 | `boolean`                                                                                                                                            | Hides the element but keeps its space in the layout.                                                                                                                                                                                                                                                                                                                                                                                       |
 | `removed`                | `boolean`                                                                                                                                            | Takes the element out of the layout, as CSS `display: none` does.                                                                                                                                                                                                                                                                                                                                                                          |
 
@@ -4548,8 +4472,12 @@ Every element takes these attributes, except the few whose entries say they don'
   let removed = $state(false);
 </script>
 
-<zstack>
-  <rectangle fill="secondarySystemBackground" ignoressafearea />
+<div class="relative size-full">
+  <rectangle
+    class="absolute inset-0 -z-10"
+    fill="secondarySystemBackground"
+    ignoressafearea
+  />
   <div class="overflow-y-auto">
     <vstack spacing={12} padding={{ horizontal: 20, vertical: 12 }}>
       <vstack alignment="--value" spacing={4}>
@@ -4619,16 +4547,41 @@ Every element takes these attributes, except the few whose entries say they don'
           {/each}
         </hstack>
       </div>
-      <zstack>
+      <div class="grid place-items-center">
         <circleshape
+          class="col-start-1 row-start-1"
           fill="red"
           width={60}
           height={60}
           offset={{ x: -15 }}
           zindex={1}
         />
-        <circleshape fill="blue" width={60} height={60} offset={{ x: 15 }} />
-      </zstack>
+        <circleshape
+          class="col-start-1 row-start-1"
+          fill="blue"
+          width={60}
+          height={60}
+          offset={{ x: 15 }}
+        />
+      </div>
+      <div class="relative">
+        <hstack spacing={8}>
+          <p>Inbox</p>
+          <sn-icon name="sf:tray" anchorname="inbox" />
+        </hstack>
+        <p
+          class="absolute -top-2 -right-2"
+          positionanchor="inbox"
+          font="caption2"
+          color="white"
+          background="red"
+          padding={{ horizontal: 4 }}
+          clipshape="capsule"
+          testid="anchored-badge"
+        >
+          3
+        </p>
+      </div>
       <hstack>
         <label
           ><input
@@ -4669,7 +4622,7 @@ Every element takes these attributes, except the few whose entries say they don'
       </hstack>
     </vstack>
   </div>
-</zstack>
+</div>
 ```
 
 ### Transforms and shapes
@@ -4713,20 +4666,28 @@ Every element takes these attributes, except the few whose entries say they don'
         scaleanchor="bottom"
       />
     </hstack>
-    <zstack
+    <div
+      class="relative"
       width={200}
       height={80}
       background="quaternarySystemFill"
       radius={12}
     >
       <circleshape
+        class="absolute"
         fill="teal"
         width={24}
         height={24}
         position={{ x: 40, y: 40 }}
       />
-      <circleshape fill="teal" width={24} height={24} offset={{ x: 40 }} />
-    </zstack>
+      <circleshape
+        class="absolute inset-0 m-auto"
+        fill="teal"
+        width={24}
+        height={24}
+        offset={{ x: 40 }}
+      />
+    </div>
     <img
       src="asset:Logo"
       fit="fill"
@@ -4737,7 +4698,7 @@ Every element takes these attributes, except the few whose entries say they don'
     />
     <hstack spacing={64} padding={{ vertical: 20 }}>
       <vstack spacing={32}>
-        <zstack
+        <vstack
           width={60}
           height={60}
           background="quaternarySystemFill"
@@ -4745,11 +4706,11 @@ Every element takes these attributes, except the few whose entries say they don'
           aria-label="Circle that overflows its box"
         >
           <circleshape fill="orange" width={50} height={50} scale={2} />
-        </zstack>
+        </vstack>
         <p font="caption">Not clipped</p>
       </vstack>
       <vstack spacing={32}>
-        <zstack
+        <vstack
           width={60}
           height={60}
           background="quaternarySystemFill"
@@ -4758,7 +4719,7 @@ Every element takes these attributes, except the few whose entries say they don'
           aria-label="Circle clipped to its box"
         >
           <circleshape fill="orange" width={50} height={50} scale={2} />
-        </zstack>
+        </vstack>
         <p font="caption">Clipped</p>
       </vstack>
     </hstack>
@@ -4770,7 +4731,7 @@ Every element takes these attributes, except the few whose entries say they don'
     >
       <hstack spacing={12}>
         {#each cards as color (color)}
-          <zstack
+          <vstack
             width={160}
             height={100}
             background={color}
@@ -4784,7 +4745,7 @@ Every element takes these attributes, except the few whose entries say they don'
             >
               {color}
             </p>
-          </zstack>
+          </vstack>
         {/each}
       </hstack>
     </div>
@@ -4972,10 +4933,10 @@ Every element takes these attributes, except the few whose entries say they don'
   {/if}
   <hstack spacing={12} alignment="top">
     {#each [true, false] as grouped (grouped)}
-      <zstack
+      <div
+        class="relative"
         width={grown ? 170 : 110}
         height={grown ? 110 : 60}
-        alignment="bottomTrailing"
         background="orange"
         radius={12}
         geometrygroup={grouped}
@@ -4992,19 +4953,19 @@ Every element takes these attributes, except the few whose entries say they don'
         </p>
         {#if grown}
           <p
+            class="absolute right-2 bottom-2"
             font="caption"
             weight="bold"
             color="orange"
             background="white"
             radius={6}
             padding={{ horizontal: 8, vertical: 4 }}
-            offset={{ x: -8, y: -8 }}
             transition="scale"
           >
             New
           </p>
         {/if}
-      </zstack>
+      </div>
     {/each}
   </hstack>
   <button variant="bordered" onclick={() => (noted = !noted)}>
@@ -5116,8 +5077,9 @@ Every element takes these attributes, except the few whose entries say they don'
     <p testid="press-result" font="caption" color="secondary">
       Taps: {taps}, widest: {widest}
     </p>
-    <zstack>
+    <div class="grid place-items-center">
       <p
+        class="col-start-1 row-start-1"
         padding
         background="yellow"
         radius={8}
@@ -5126,6 +5088,7 @@ Every element takes these attributes, except the few whose entries say they don'
         Tap under the cover
       </p>
       <rectangle
+        class="col-start-1 row-start-1"
         fill="red"
         width={180}
         height={44}
@@ -5134,7 +5097,7 @@ Every element takes these attributes, except the few whose entries say they don'
         hittestable={false}
         onclick={() => (last = "Cover")}
       />
-    </zstack>
+    </div>
     <p
       padding
       width={240}
@@ -5166,7 +5129,7 @@ Every element takes these attributes, except the few whose entries say they don'
         Hold me
       </p>
     </hstack>
-    <zstack
+    <vstack
       width={240}
       height={120}
       background="quaternarySystemFill"
@@ -5186,8 +5149,8 @@ Every element takes these attributes, except the few whose entries say they don'
       }}
     >
       <circleshape fill="blue" width={48} height={48} offset={drag} />
-    </zstack>
-    <zstack
+    </vstack>
+    <vstack
       testid="touch-box"
       width={240}
       height={80}
@@ -5198,7 +5161,7 @@ Every element takes these attributes, except the few whose entries say they don'
       onpointercancel={() => touches.push("canceled by scrolling")}
     >
       <p>Touch here</p>
-    </zstack>
+    </vstack>
     <p testid="touch-state">Touch: {touches.join(", ") || "none yet"}</p>
     <button onclick={() => (covered = true)}>Cover the touch box</button>
     <dialog bind:open={covered}>
@@ -5218,7 +5181,7 @@ Every element takes these attributes, except the few whose entries say they don'
         Touch to remove this box
       </p>
     {/if}
-    <zstack width={240} height={80}>
+    <vstack width={240} height={80}>
       <circleshape
         {@attach knob}
         dragdistance={0}
@@ -5227,8 +5190,8 @@ Every element takes these attributes, except the few whose entries say they don'
         height={40}
         offset={knob.translation}
       />
-    </zstack>
-    <zstack
+    </vstack>
+    <vstack
       width={240}
       height={160}
       background="quaternarySystemFill"
@@ -5251,7 +5214,7 @@ Every element takes these attributes, except the few whose entries say they don'
         scale={zoom}
         rotation={angle}
       />
-    </zstack>
+    </vstack>
     <div class="overflow-x-auto" height={56} indicators={false}>
       <hstack spacing={8} padding>
         {#each Array.from({ length: 12 }, (_, index) => index + 1) as item (item)}
@@ -6190,7 +6153,7 @@ Every element takes these attributes, except the few whose entries say they don'
     backgroundextensioneffect
     alt="Svelte Native logo"
   />
-  <zstack
+  <vstack
     padding={32}
     background={{
       linear: ["teal", "indigo"],
@@ -6239,7 +6202,7 @@ Every element takes these attributes, except the few whose entries say they don'
         {/if}
       </hstack>
     </ios:glass-effect>
-  </zstack>
+  </vstack>
 </vstack>
 ```
 
@@ -6613,19 +6576,19 @@ Every element takes these attributes, except the few whose entries say they don'
     <p class="text-xs">invert</p>
   </vstack>
 </hstack>
-<zstack class="mt-2">
+<div class="relative mt-2">
   <hstack class="gap-4">
     <circleshape fill="orange" width={64} height={64} />
     <circleshape fill="teal" width={64} height={64} />
     <circleshape fill="purple" width={64} height={64} />
   </hstack>
   <p
-    class="rounded-xl bg-white/30 px-4 py-2 backdrop-blur-md"
+    class="absolute inset-x-0 top-4 mx-auto w-fit rounded-xl bg-white/30 px-4 py-2 backdrop-blur-md"
     testid="frosted-glass"
   >
     Frosted with backdrop-blur-md
   </p>
-</zstack>
+</div>
 <p class="mt-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
   Uppercase with Tailwind
 </p>
@@ -7556,6 +7519,49 @@ type Margin =
 
 ```ts
 type MarginEdge = number | "auto";
+```
+
+### `MaskLayer`
+
+One layer of a `mask`.
+
+```ts
+type MaskLayer =
+  | {
+      /** The stops of a linear gradient. */
+      linear: Array<MaskStop>;
+      /** The direction in degrees, as in CSS: 0 points up and 90 points to the trailing edge. Defaults to 180. */
+      angle?: number;
+    }
+  | {
+      /** The stops of a radial gradient. */
+      radial: Array<MaskStop>;
+      /** The shape of the gradient: `ellipse` (the default) or `circle`. */
+      shape?: "ellipse" | "circle";
+      /** How far the gradient reaches, as in CSS: `farthest-corner` (the default), `closest-corner`, `farthest-side`, or `closest-side`. */
+      size?:
+        | "farthest-corner"
+        | "closest-corner"
+        | "farthest-side"
+        | "closest-side";
+      /** The center as `[x, y]`, where `[0, 0]` is the top-leading corner and `[1, 1]` is the bottom-trailing corner. Defaults to `[0.5, 0.5]`. */
+      center?: [number, number];
+    };
+```
+
+### `MaskStop`
+
+One stop of a `mask` gradient. Only the color's opacity matters.
+
+```ts
+type MaskStop = {
+  /** The color of the stop. */
+  color: Color;
+  /** The position of the stop along the gradient, from 0 to 1. */
+  location?: number;
+  /** The position of the stop along the gradient in points, used when `location` is missing. */
+  offset?: number;
+};
 ```
 
 ### `NamedColor`

@@ -46,7 +46,7 @@ const resolvedInJavaScript = new Set([
   "web",
 ]);
 const readInJavaScript = new Set(["href", "data-sveltekit-replacestate"]);
-const readByTheParent = new Set(["completion", "id", "slot"]);
+const readByTheParent = new Set(["completion", "id", "positionanchor", "slot"]);
 const readByStateFeedback = new Set(["pressed", "hovered"]);
 const dispatchedPerAction = new Set(["ona11yaction"]);
 const dispatchedByTheStore = new Set(["onintroend", "onoutroend"]);

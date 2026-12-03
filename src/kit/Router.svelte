@@ -106,24 +106,25 @@
 {/snippet}
 
 {#snippet faded(stack: Array<Entry>, tab: number)}
-  <zstack maxwidth="infinity" maxheight="infinity" namespace>
+  <div class="relative size-full" namespace>
     {#each stack.slice(-1) as top (top.key)}
-      <vstack
+      <div
+        class="absolute inset-0 flex flex-col justify-center"
         transition="opacity"
         {animation}
-        maxwidth="infinity"
-        maxheight="infinity"
       >
         <EntryView entry={top} />
-      </vstack>
+      </div>
     {/each}
     {#if tab === router.tab}
       {#if isSlow && modal == null}
-        <progress padding maxheight="infinity" framealignment="top"></progress>
+        <div class="absolute inset-x-0 top-0 flex justify-center">
+          <progress padding></progress>
+        </div>
       {/if}
       {@render presentations()}
     {/if}
-  </zstack>
+  </div>
 {/snippet}
 
 {#snippet screens(stack: Array<Entry>, tab: number)}

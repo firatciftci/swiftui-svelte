@@ -34,12 +34,12 @@
   >
     <p testid="ended">Ended at {ended}</p>
   </vstack>
-  <zstack
+  <div
     testid="card"
     {@attach card}
     offset={{ x, y: card.translation.y }}
     {rotation}
     {opacity}
     onclick={() => (ended = card.translation.x)}
-  ></zstack>
+  ></div>
 </div>

@@ -7,6 +7,6 @@
     (pointer.inside = event.type !== "pointerleave");
 </script>
 
-<zstack onpointerenter={track} onpointerleave={track}>
+<div onpointerenter={track} onpointerleave={track}>
   {@render children()}
-</zstack>
+</div>

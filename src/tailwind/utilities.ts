@@ -236,7 +236,7 @@ const TEXT_CASES: Readonly<Record<string, Modifier<"textcase">>> = {
 
 function reason(property: string): string {
   if (POSITIONING.has(property))
-    return "Absolute and fixed positioning don't exist in SwiftUI. Use zstack with an alignment, an overlay, or the offset and position attributes";
+    return "Positioning takes effect on an element inside a parent, which is the containing block. Put relative on the parent and absolute with insets on the child";
   if (
     property.startsWith("grid") ||
     property.startsWith("justify-") ||
@@ -420,6 +420,15 @@ type Handler = (
   context: Context,
   raw: string,
 ) => Array<Patch> | null;
+
+function anchorName(attribute: "anchorname" | "positionanchor"): Handler {
+  return (_value, _context, raw) => {
+    const name = /^--([\w-]+)$/.exec(raw)?.[1];
+    if (name == null)
+      throw new Unsupported(`${raw} isn't a dashed anchor name`);
+    return [{ attrs: { [attribute]: name } }];
+  };
+}
 
 const HANDLERS = new Map<string, Handler>([
   [
@@ -636,6 +645,25 @@ const HANDLERS = new Map<string, Handler>([
       return [{ attrs: { spacing: points(value, context) }, only: HORIZONTAL }];
     },
   ],
+  [
+    "mask-image",
+    (_value, _context, raw) => {
+      if (raw === "none") return [{ attrs: { $mask: null } }];
+      if (raw.includes("--tw-mask-")) return [{ attrs: {} }];
+      throw new Unsupported(
+        "mask-image takes Tailwind's gradient masks, such as mask-b-from-50%, mask-linear-45, and mask-radial-from-60%",
+      );
+    },
+  ],
+  [
+    "mask-composite",
+    (_value, _context, raw) => {
+      if (raw === "intersect") return [{ attrs: {} }];
+      throw new Unsupported(`mask-composite: ${raw} isn't supported`);
+    },
+  ],
+  ["anchor-name", anchorName("anchorname")],
+  ["position-anchor", anchorName("positionanchor")],
   [
     "z-index",
     (_value, _context, raw) => {
@@ -1056,12 +1084,87 @@ function mapDeclaration(
   return HANDLERS.get(property)?.(value, context, raw) ?? null;
 }
 
+const MASK_PROPERTY =
+  /^--tw-mask-(top|right|bottom|left|linear|radial|conic)(?:-(from|to)-(position|color)|-(position|shape|size|stops))?$/;
+
+const MASK_CENTERS: Readonly<Record<string, [number, number]>> = {
+  left: [0, 0.5],
+  right: [1, 0.5],
+  top: [0.5, 0],
+  bottom: [0.5, 1],
+  center: [0.5, 0.5],
+};
+
+function maskCenter(raw: string): [number, number] {
+  let x = 0.5;
+  let y = 0.5;
+  for (const word of spread(raw)) {
+    const center = MASK_CENTERS[word];
+    if (center == null)
+      throw new Unsupported(`mask position "${raw}" isn't supported`);
+    if (word === "left" || word === "right") x = center[0];
+    else if (word === "top" || word === "bottom") y = center[1];
+  }
+  return [x, y];
+}
+
+function maskPart(
+  part: string,
+  stop: string | undefined,
+  kind: string | undefined,
+  setting: string | undefined,
+  value: string,
+  context: Context,
+): Attributes {
+  if (part === "conic")
+    throw new Unsupported("Conic masks have no native equivalent");
+  const raw = value.trim();
+  if (stop != null && kind === "color")
+    return { [stop]: { color: colorOf(value, context) } };
+  if (stop != null)
+    return {
+      [stop]: raw.endsWith("%")
+        ? { location: numberOf(resolved(raw, context)) }
+        : { offset: points(value, context) },
+    };
+  switch (setting) {
+    case "stops": {
+      return {};
+    }
+    case "position": {
+      return part === "linear"
+        ? { angle: degreesOf(resolved(raw, context)) }
+        : { center: maskCenter(resolved(raw, context)) };
+    }
+    case "shape":
+    case "size": {
+      return { [setting]: resolved(raw, context) };
+    }
+    default: {
+      return /^(?:linear|radial)-gradient\(/.test(raw) ? { on: true } : {};
+    }
+  }
+}
+
 function customProperty(
   property: string,
   value: string,
   context: Context,
 ): Array<Patch> {
   const raw = value.trim();
+  const mask = MASK_PROPERTY.exec(property);
+  if (mask?.[1] != null) {
+    const [, part, stop, kind, setting] = mask;
+    return [
+      {
+        attrs: {
+          $mask: {
+            [part]: maskPart(part, stop, kind, setting, value, context),
+          },
+        },
+      },
+    ];
+  }
   switch (property) {
     case "--tw-gradient-from":
     case "--tw-gradient-via":

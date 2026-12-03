@@ -4,8 +4,12 @@
   let removed = $state(false);
 </script>
 
-<zstack>
-  <rectangle fill="secondarySystemBackground" ignoressafearea />
+<div class="relative size-full">
+  <rectangle
+    class="absolute inset-0 -z-10"
+    fill="secondarySystemBackground"
+    ignoressafearea
+  />
   <div class="overflow-y-auto">
     <vstack spacing={12} padding={{ horizontal: 20, vertical: 12 }}>
       <vstack alignment="--value" spacing={4}>
@@ -75,16 +79,41 @@
           {/each}
         </hstack>
       </div>
-      <zstack>
+      <div class="grid place-items-center">
         <circleshape
+          class="col-start-1 row-start-1"
           fill="red"
           width={60}
           height={60}
           offset={{ x: -15 }}
           zindex={1}
         />
-        <circleshape fill="blue" width={60} height={60} offset={{ x: 15 }} />
-      </zstack>
+        <circleshape
+          class="col-start-1 row-start-1"
+          fill="blue"
+          width={60}
+          height={60}
+          offset={{ x: 15 }}
+        />
+      </div>
+      <div class="relative">
+        <hstack spacing={8}>
+          <p>Inbox</p>
+          <sn-icon name="sf:tray" anchorname="inbox" />
+        </hstack>
+        <p
+          class="absolute -top-2 -right-2"
+          positionanchor="inbox"
+          font="caption2"
+          color="white"
+          background="red"
+          padding={{ horizontal: 4 }}
+          clipshape="capsule"
+          testid="anchored-badge"
+        >
+          3
+        </p>
+      </div>
       <hstack>
         <label
           ><input
@@ -125,4 +154,4 @@
       </hstack>
     </vstack>
   </div>
-</zstack>
+</div>

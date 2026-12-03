@@ -17,7 +17,7 @@ struct SafeAreaBarTests {
         let bar = element(
             attachment, ["edge": .string(edge), "spacing": .number(0)],
             [element("rectangle", ["fill": .string("#0000ff"), "height": .number(30)])])
-        let parent = element("zstack", ["width": .number(40), "height": .number(100)], [content, bar])
+        let parent = element("vstack", ["width": .number(40), "height": .number(100)], [content, bar])
         let renderer = ImageRenderer(content: AnyView(NodeShape.view(of: parent)).background(Color.white))
         renderer.scale = 1
         let pixels = try Pixels(renderer)
@@ -31,7 +31,7 @@ struct SafeAreaBarTests {
 
     @Test func keepsBarsOutOfTheContent() {
         let bar = element("safeareabar")
-        let card = element("zstack", [:], [element("span"), bar])
+        let card = element("vstack", [:], [element("span"), bar])
         #expect(card.renderedChildren.map(\.name) == ["span"])
         #expect(card.attachment("safeareabar") === bar)
         #expect(ModifierSet.byAttachment["safeareabar"] == .safeArea)

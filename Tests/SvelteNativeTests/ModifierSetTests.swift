@@ -107,8 +107,10 @@ struct ModifierSetTests {
         let node = Node(id: 1, kind: .element, name: "vstack", text: "")
         node.setOwnAttributes(["padding": .null, "listens": .array([.string("tap"), .string("scroll")])])
         #expect(node.modifiers == [.framing, .gestures, .scrollObserved])
-        node.children = [Node(id: 2, kind: .element, name: "overlay", text: ""), Node(id: 3, kind: .element, name: "maskview", text: "")]
-        #expect(node.modifiers == [.framing, .gestures, .scrollObserved, .layers, .decorations])
+        let layer = Node(id: 2, kind: .element, name: "div", text: "")
+        layer.setOwnAttributes(["boxstyle": [2, 2, 37, 1, 0]])
+        node.children = [layer, Node(id: 3, kind: .element, name: "safeareabar", text: "")]
+        #expect(node.modifiers == [.framing, .gestures, .scrollObserved, .layers, .safeArea])
         node.isMeasured = true
         #expect(node.modifiers.contains(.measured))
     }

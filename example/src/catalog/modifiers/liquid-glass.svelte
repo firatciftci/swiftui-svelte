@@ -12,7 +12,7 @@
     backgroundextensioneffect
     alt="Svelte Native logo"
   />
-  <zstack
+  <vstack
     padding={32}
     background={{
       linear: ["teal", "indigo"],
@@ -61,5 +61,5 @@
         {/if}
       </hstack>
     </ios:glass-effect>
-  </zstack>
+  </vstack>
 </vstack>

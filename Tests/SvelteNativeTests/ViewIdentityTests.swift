@@ -37,7 +37,7 @@
         "lighten": "0.2", "grayscale": "1", "saturation": "0.5", "contrast": "1.5", "huerotation": "90", "colorinvert": "true",
         "luminancetoalpha": "true", "shader": "{ function: \"paint\" }",
         "boxshadow": "{ y: 2, blur: 4 }", "clipshape": "\"circle\"", "clipped": "true", "backgroundextensioneffect": "true", "shadow": "4",
-        "blur": "2",
+        "blur": "2", "mask": "[{ linear: [{ color: \"#000000\" }, { color: \"#00000000\" }] }]", "anchorname": "\"a\"",
         "contentshape": "\"circle\"",
         "ring": "{ width: 2 }", "glasseffect": "true", "glassid": "\"a\"", "glassunion": "\"u\"", "offset": "{ x: 4 }",
         "position": "{ x: 4, y: 4 }", "rotation": "10", "rotationanchor": "\"top\"", "scale": "2", "scaleanchor": "\"top\"",

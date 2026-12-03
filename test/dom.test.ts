@@ -24,7 +24,7 @@ describe("the web preprocess", () => {
 
   it("turns native elements into imported components that compile", async () => {
     const code = await transform(
-      '<script lang="ts">\n  const title = "Inbox";\n</script>\n<sn-screen {title}><vstack spacing={8}><hstack><sn-label>Inbox</sn-label></hstack><zstack></zstack></vstack></sn-screen>',
+      '<script lang="ts">\n  const title = "Inbox";\n</script>\n<sn-screen {title}><vstack spacing={8}><hstack><sn-label>Inbox</sn-label></hstack></vstack></sn-screen>',
     );
     expect(code).toContain("import SvelteNative_SnScreen from");
     expect(code).toContain("<SvelteNative_SnScreen {title}>");
@@ -32,7 +32,6 @@ describe("the web preprocess", () => {
     expect(code).toContain(
       "<SvelteNative_SnLabel>Inbox</SvelteNative_SnLabel>",
     );
-    expect(code).toContain("</SvelteNative_SnZStack>");
     for (const generate of ["server", "client"] as const)
       expect(() => compile(code ?? "", { generate })).not.toThrow();
   });

@@ -134,7 +134,7 @@ describe("the placement pass", () => {
   it("lowers attributes that read signals and places their sources", () => {
     const { code, warnings } = place(
       "  const x = $derived(card.translation.x * 2);\n",
-      "<zstack {@attach card} opacity={1 - Math.abs(x) / 300} offset={{ x, y: 0 }}></zstack>",
+      "<div {@attach card} opacity={1 - Math.abs(x) / 300} offset={{ x, y: 0 }}></div>",
     );
     expect(warnings).toEqual([]);
     expect(code).toContain(
@@ -155,7 +155,7 @@ describe("the placement pass", () => {
   it("passes values that JavaScript owns as parameters", () => {
     const { code } = place(
       "",
-      "<zstack {@attach card} rotation={card.translation.x / 20 + k * 90}></zstack>",
+      "<div {@attach card} rotation={card.translation.x / 20 + k * 90}></div>",
     );
     expect(code).toContain(
       'rotation={__sveltenativeBound(["+",["/",["s",0,"translation.x"],20],["p",0]], [card], [k * 90])}',
@@ -165,7 +165,7 @@ describe("the placement pass", () => {
   it("passes a name that a branch reads as a parameter", () => {
     const { code } = place(
       "",
-      "<zstack {@attach card} rotation={card.active ? k : 0}></zstack>",
+      "<div {@attach card} rotation={card.active ? k : 0}></div>",
     );
     expect(code).toContain(
       'rotation={__sveltenativeBound(["?",["s",0,"active"],["p",0],0], [card], [k])}',
@@ -175,7 +175,7 @@ describe("the placement pass", () => {
   it("passes a lowered $derived of plain names in a branch", () => {
     const { code, warnings } = place(
       "  const x = $derived(card.translation.x * k);\n",
-      "<zstack {@attach card} rotation={card.active ? x : 0}></zstack>",
+      "<div {@attach card} rotation={card.active ? x : 0}></div>",
     );
     expect(warnings).toEqual([]);
     expect(code).toContain(
@@ -186,7 +186,7 @@ describe("the placement pass", () => {
   it("keeps a $derived out of a branch when it computes a value in JavaScript", () => {
     const { code, warnings } = place(
       "  let item = $state<{ width: number } | null>(null);\n  const x = $derived(card.translation.x / item!.width);\n",
-      "<zstack {@attach card} opacity={item != null && card.active ? x : 0}></zstack>",
+      "<div {@attach card} opacity={item != null && card.active ? x : 0}></div>",
     );
     expect(code).toContain("const card = drag();");
     expect(warnings[0]).toContain(
@@ -197,7 +197,7 @@ describe("the placement pass", () => {
   it("expands a shorthand attribute", () => {
     const { code } = place(
       "  const opacity = $derived(card.active ? 0.5 : 1);\n",
-      "<zstack {@attach card} {opacity}></zstack>",
+      "<div {@attach card} {opacity}></div>",
     );
     expect(code).toContain("opacity={__sveltenativeDerived_opacity}");
   });
@@ -221,7 +221,7 @@ describe("the placement pass", () => {
   it("leaves expressions without signals alone", () => {
     const { code, warnings } = place(
       "",
-      "<zstack {@attach card} opacity={env.viewportWidth > 600 ? 1 : 0.5} rotation={k}></zstack>",
+      "<div {@attach card} opacity={env.viewportWidth > 600 ? 1 : 0.5} rotation={k}></div>",
     );
     expect(warnings).toEqual([]);
     expect(code).toContain(
@@ -232,7 +232,7 @@ describe("the placement pass", () => {
   it("keeps reads in handlers, onend, and quiet functions in JavaScript without a warning", () => {
     const { code, warnings } = place(
       "  const report = () => console.log(card.translation.x);\n  const done = drag({ onend: () => console.log(done.translation.x) });\n",
-      "<zstack {@attach card} {@attach done} onclick={() => report()} ondoubletap={() => console.log(page.y)}></zstack>",
+      "<div {@attach card} {@attach done} onclick={() => report()} ondoubletap={() => console.log(page.y)}></div>",
     );
     expect(warnings).toEqual([]);
     expect(code).toContain("const card = __sveltenativePlaced(drag());");
@@ -285,74 +285,73 @@ describe("the placement pass", () => {
     [
       "a function stored where template code can call it",
       "  const where = () => card.translation.x;\n  let holder = $state(() => 0);\n  function install() { holder = where; }\n",
-      "<zstack onclick={install}></zstack><p>{holder()}</p>",
+      "<div onclick={install}></div><p>{holder()}</p>",
       "reads it in a function that template code or a $derived can call",
     ],
     [
       "a function that a lowered attribute calls",
       "  const lift = () => card.translation.y;\n",
-      "<zstack {@attach card} opacity={card.translation.x / lift()}></zstack>",
+      "<div {@attach card} opacity={card.translation.x / lift()}></div>",
       "reads it in a function that template code or a $derived can call",
     ],
     [
       "a branch that computes a value in JavaScript",
       "  const item = $state({ width: 1 });\n",
-      "<zstack {@attach card} width={card.active && item.width}></zstack>",
+      "<div {@attach card} width={card.active && item.width}></div>",
       "it computes item.width in a branch that might not run",
     ],
     [
       "a $derived in a branch",
       "  let item = $state<{ width: number } | null>(null);\n  const { width } = $derived(item ?? { width: 0 });\n",
-      "<zstack {@attach card} width={item != null && card.active ? width : 0}></zstack>",
+      "<div {@attach card} width={item != null && card.active ? width : 0}></div>",
       "it computes width in a branch that might not run",
     ],
     [
       "text around an expression",
       "",
-      '<zstack {@attach card} label="x {card.translation.x}"></zstack>',
+      '<div {@attach card} label="x {card.translation.x}"></div>',
       "sets label in JavaScript",
     ],
     [
       "a template string",
       "",
-      "<zstack {@attach card} rotation={`$" +
-        "{card.translation.x}deg`}></zstack>",
+      "<div {@attach card} rotation={`$" + "{card.translation.x}deg`}></div>",
       "sets rotation with an expression that can't run natively because it uses a template string",
     ],
     [
       "loose equality",
       "",
-      "<zstack {@attach card} opacity={card.active == true ? 1 : 0}></zstack>",
+      "<div {@attach card} opacity={card.active == true ? 1 : 0}></div>",
       "it compares with ==, and only === and !== run natively",
     ],
     [
       "joined text",
       "",
-      "<zstack {@attach card} label={card.translation.x + 'px'}></zstack>",
+      "<div {@attach card} label={card.translation.x + 'px'}></div>",
       "it joins text and a value with +",
     ],
     [
       "an unknown call",
       "",
-      "<zstack {@attach card} rotation={Number(card.translation.x)}></zstack>",
+      "<div {@attach card} rotation={Number(card.translation.x)}></div>",
       "it calls Number(), and only arithmetic, comparisons, Math functions, clamp, and interpolate run natively",
     ],
     [
       "a reserved attribute",
       "",
-      "<zstack {@attach card} class={card.active ? 'a' : 'b'}></zstack>",
+      "<div {@attach card} class={card.active ? 'a' : 'b'}></div>",
       "sets class, which Svelte Native resolves in JavaScript",
     ],
     [
       "an assigned $derived",
       "  let x = $derived(card.translation.x);\n  function zero() { x = 0; }\n",
-      "<zstack {@attach card} rotation={x} onclick={zero}></zstack>",
+      "<div {@attach card} rotation={x} onclick={zero}></div>",
       "the code assigns to x",
     ],
     [
       "a $derived.by with a body",
       "  const x = $derived.by(() => { return card.translation.x; });\n",
-      "<zstack {@attach card} rotation={x}></zstack>",
+      "<div {@attach card} rotation={x}></div>",
       "x uses $derived.by with a function body",
     ],
     [
@@ -388,49 +387,49 @@ describe("the placement pass", () => {
     [
       "an attachment",
       "  const watch = (value: unknown) => () => value;\n",
-      "<zstack {@attach card} {@attach watch(card.translation.x)}></zstack>",
+      "<div {@attach card} {@attach watch(card.translation.x)}></div>",
       "passes it to an attachment, which runs in JavaScript",
     ],
     [
       "the whole signal",
       "",
-      "<zstack {@attach card} offset={card}></zstack>",
+      "<div {@attach card} offset={card}></div>",
       "it uses card itself, and only its fields, such as card.translation.x, can run natively",
     ],
     [
       "an unknown field",
       "",
-      "<zstack {@attach card} rotation={card.angle}></zstack>",
+      "<div {@attach card} rotation={card.angle}></div>",
       "a drag signal has no field named angle",
     ],
     [
       "a computed key",
       "",
-      "<zstack {@attach card} rotation={card.translation['x']}></zstack>",
+      "<div {@attach card} rotation={card.translation['x']}></div>",
       "it reads a field with a computed key",
     ],
     [
       "an array spread",
       "  const rest = [1];\n",
-      "<zstack {@attach card} offset={[card.translation.x, ...rest]}></zstack>",
+      "<div {@attach card} offset={[card.translation.x, ...rest]}></div>",
       "it builds an array with a spread or a hole",
     ],
     [
       "a spread call",
       "  const args = [1, 2];\n",
-      "<zstack {@attach card} rotation={Math.max(card.translation.x, ...args)}></zstack>",
+      "<div {@attach card} rotation={Math.max(card.translation.x, ...args)}></div>",
       "it spreads arguments into a call",
     ],
     [
       "clamp with too few arguments",
       "",
-      "<zstack {@attach card} rotation={clamp(card.translation.x, 0)}></zstack>",
+      "<div {@attach card} rotation={clamp(card.translation.x, 0)}></div>",
       "clamp takes a value, a minimum, and a maximum",
     ],
     [
       "an unsupported Math function",
       "",
-      "<zstack {@attach card} rotation={Math.fround(card.translation.x)}></zstack>",
+      "<div {@attach card} rotation={Math.fround(card.translation.x)}></div>",
       "it calls Math.fround, which doesn't run natively",
     ],
   ])(
@@ -450,7 +449,7 @@ describe("the placement pass", () => {
   it("follows scope, so a shadowing name is not a signal", () => {
     const { code, warnings } = place(
       "  const items = [{ card: 1 }];\n",
-      "{#each items as { card }}<p>{card}</p>{/each}<zstack {@attach page}></zstack>",
+      "{#each items as { card }}<p>{card}</p>{/each}<div {@attach page}></div>",
     );
     expect(warnings).toEqual([]);
     expect(code).toContain("const page = __sveltenativePlaced(scroll());");
@@ -459,7 +458,7 @@ describe("the placement pass", () => {
   it("follows scope through functions, loops, blocks, patterns, and snippets", () => {
     const { warnings } = place(
       "  function show(card: number) { return card; }\n  const arrow = ([card]: Array<number>) => card;\n  const fallback = ({ card = 1 }) => card;\n  const tail = (...card: Array<number>) => card;\n  for (const card of [1]) console.log(card);\n  for (let card = 0; card < 1; card++) console.log(card);\n  { const card = 2; console.log(card); }\n  class Box { card = 1; read() { return this.card; } }\n  console.log(show, arrow, fallback, tail, Box);\n",
-      "{#snippet row(card: number)}<p>{card}</p>{/snippet}{#each [1] as card, index (card)}<p>{card}{index}</p>{/each}{#await Promise.resolve(1) then card}<p>{card}</p>{/await}<zstack {@attach card} rotation={card.translation.x}></zstack>{@render row(1)}",
+      "{#snippet row(card: number)}<p>{card}</p>{/snippet}{#each [1] as card, index (card)}<p>{card}{index}</p>{/each}{#await Promise.resolve(1) then card}<p>{card}</p>{/await}<div {@attach card} rotation={card.translation.x}></div>{@render row(1)}",
     );
     expect(warnings).toEqual([]);
   });
@@ -523,7 +522,7 @@ describe("the placement pass", () => {
     (expression, run) => {
       const { code } = place(
         "",
-        `<zstack {@attach card} {@attach page} opacity={${expression}}></zstack>`,
+        `<div {@attach card} {@attach page} opacity={${expression}}></div>`,
       );
       const binding = bindingOf(code, "opacity");
       let seed = 7;

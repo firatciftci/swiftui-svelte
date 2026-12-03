@@ -4,7 +4,7 @@
   let start: { x: number; y: number } | null = null;
 </script>
 
-<zstack
+<div
   testid="card"
   onpointerdown={(event) => (start = { x: event.offsetX, y: event.offsetY })}
   onpointermove={(event) => {
@@ -20,4 +20,4 @@
   offset={{ x, y }}
   rotation={x / 20}
   opacity={1 - Math.min(Math.abs(x) / 300, 0.6)}
-></zstack>
+></div>

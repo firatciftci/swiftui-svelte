@@ -56,7 +56,6 @@ final class FlexItemTests {
     @Test func readsTheMainAxisOfTheParent() {
         #expect(FlexItem.axis(of: element("hstack")) == .horizontal)
         #expect(FlexItem.axis(of: element("vstack")) == .vertical)
-        #expect(FlexItem.axis(of: element("zstack")) == nil)
         #expect(FlexItem.axis(of: element("div")) == nil)
     }
 

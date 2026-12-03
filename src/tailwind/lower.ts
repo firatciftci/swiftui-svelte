@@ -45,6 +45,10 @@ const ROW_GAP = 41;
 const COLUMN_GAP = 42;
 const LENGTH = 1;
 const PERCENT = 2;
+const RELATIVE = 1;
+const ABSOLUTE = 2;
+const BORDERS = new Set([33, 34, 35, 36]);
+const INSETS = { vertical: [37, 39], horizontal: [38, 40] };
 const CONTAINER_TAGS: ReadonlySet<number> = new Set([
   DISPLAY,
   DIRECTION,
@@ -328,6 +332,28 @@ function isElementList(
   return true;
 }
 
+function isPositioned(table: ClassTable, element: AST.RegularElement): boolean {
+  const classes = staticClass(element);
+  if (classes == null) return false;
+  const layout = resolved(table, classes)?.layout;
+  return layout?.get(POSITION)?.[0] === ABSOLUTE;
+}
+
+function isLayer(table: ClassTable, element: AST.RegularElement): boolean {
+  if (!boxes.has(element.name)) return false;
+  const classes = staticClass(element);
+  const layout = classes == null ? null : resolved(table, classes)?.layout;
+  if (layout == null || layout.get(DISPLAY)?.[0] === 3) return false;
+  const isSet = (tag: number): boolean => {
+    const unit = layout.get(tag)?.[0];
+    return unit === LENGTH || unit === PERCENT;
+  };
+  return (
+    INSETS.vertical.some((tag) => isSet(tag)) &&
+    INSETS.horizontal.some((tag) => isSet(tag))
+  );
+}
+
 function isLowerableChild(
   table: ClassTable,
   element: AST.RegularElement,
@@ -361,14 +387,18 @@ function alignmentOf(
   return START.has(items) ? start : null;
 }
 
-function isContainer(layout: Layout): boolean {
+function isContainer(layout: Layout, isLayered: boolean): boolean {
   if (layout.get(DISPLAY)?.[0] !== 1) return false;
+  if (isLayered && layout.get(POSITION)?.[0] !== RELATIVE) return false;
   for (const [tag, value] of layout)
     if (
       !CONTAINER_TAGS.has(tag) &&
+      !(tag === POSITION && value[0] === RELATIVE) &&
       !(tag >= 29 && tag <= 36 && value[0] === LENGTH)
     )
       return false;
+  if (isLayered && [...BORDERS].some((tag) => (layout.get(tag)?.[1] ?? 0) > 0))
+    return false;
   return (
     (layout.get(DIRECTION)?.[0] ?? 0) <= 1 &&
     [0, 1, 3].includes(layout.get(JUSTIFY)?.[0] ?? 0)
@@ -380,8 +410,15 @@ function stackOf(
   classes: string,
   children: Array<AST.RegularElement>,
 ): Stack | null {
+  const layers = children.filter((child) => isPositioned(table, child));
+  const flow = children.filter((child) => !layers.includes(child));
   const layout = resolved(table, classes)?.layout;
-  if (layout == null || !isContainer(layout)) return null;
+  if (
+    layout == null ||
+    !isContainer(layout, layers.length > 0) ||
+    layers.some((layer) => !isLayer(table, layer))
+  )
+    return null;
   const isColumn = layout.get(DIRECTION)?.[0] === 1;
   const items = layout.get(ITEMS)?.[0] ?? 0;
   const isAligned = items !== 0 && items !== 7;
@@ -393,9 +430,7 @@ function stackOf(
   if (
     spacing == null ||
     alignment == null ||
-    children.some(
-      (child) => !isLowerableChild(table, child, isColumn, isAligned),
-    )
+    flow.some((child) => !isLowerableChild(table, child, isColumn, isAligned))
   )
     return null;
   return isColumn
@@ -411,7 +446,9 @@ function keptClasses(table: ClassTable, classes: string): string | null {
     if (single == null) return null;
     const isContainerOnly =
       Object.keys(single.attrs).every((key) => key === "boxstyle") &&
-      hasOnlyTags(single.layout, CONTAINER_TAGS);
+      (hasOnlyTags(single.layout, CONTAINER_TAGS) ||
+        (single.layout.size === 1 &&
+          single.layout.get(POSITION)?.[0] === RELATIVE));
     if (isContainerOnly) continue;
     if (hasAnyTag(single.layout, CONTAINER_TAGS)) return null;
     kept.push(token);

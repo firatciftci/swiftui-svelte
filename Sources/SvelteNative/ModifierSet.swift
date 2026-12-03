@@ -12,6 +12,7 @@ struct ModifierSet: OptionSet, Hashable {
     static let intersected = Self(rawValue: 1 << 8)
     static let gestures = Self(rawValue: 1 << 9)
     static let measured = Self(rawValue: 1 << 10)
+    static let masked = Self(rawValue: 1 << 11)
     static let resizing = Self(rawValue: 1 << 12)
     static let localized = Self(rawValue: 1 << 13)
     static let preferences = Self(rawValue: 1 << 14)
@@ -87,7 +88,7 @@ struct ModifierSet: OptionSet, Hashable {
             ],
             .decorations: [
                 "clipshape", "clipped", "backgroundextensioneffect", "border", "shadow", "boxshadow", "blur", "contentshape", "ring",
-                "boxsizing", "radius",
+                "boxsizing", "radius", "mask",
                 "cornerstyle",
             ],
             .fonted: ["font", "fontname", "fontfallbacks", "size"],
@@ -130,6 +131,8 @@ struct ModifierSet: OptionSet, Hashable {
             .scrollEffects: ["scrolltransition", "parallax"],
             .sequenced: ["phases", "keyframes"],
             .aligned: ["alignmentguide"],
+            .layers: ["anchorname"],
+            .masked: ["mask"],
             .shared: ["namespace", "matchedid", "matchedtransitionsource"],
             .rowTraits: [
                 "transition", "in", "out", "zindex", "deletedisabled", "movedisabled", "rowbackground", "rowinsets", "rowseparator",
@@ -164,7 +167,7 @@ struct ModifierSet: OptionSet, Hashable {
     ]
 
     static let byAttachment: [String: Self] = [
-        "background": .layers, "overlay": .layers, "maskview": .decorations, "safeareainset": .safeArea, "safeareabar": .safeArea,
+        "safeareainset": .safeArea, "safeareabar": .safeArea,
         "sn-search": .attachments, "sn-context-menu": .attachments, "sn-drag-image": .dragDrop, "sn-swipe-actions": .rowTraits,
         "sn-toolbar": .attachments,
         "sn-toolbar-spacer": .attachments,

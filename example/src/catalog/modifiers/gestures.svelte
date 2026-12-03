@@ -36,8 +36,9 @@
     <p testid="press-result" font="caption" color="secondary">
       Taps: {taps}, widest: {widest}
     </p>
-    <zstack>
+    <div class="grid place-items-center">
       <p
+        class="col-start-1 row-start-1"
         padding
         background="yellow"
         radius={8}
@@ -46,6 +47,7 @@
         Tap under the cover
       </p>
       <rectangle
+        class="col-start-1 row-start-1"
         fill="red"
         width={180}
         height={44}
@@ -54,7 +56,7 @@
         hittestable={false}
         onclick={() => (last = "Cover")}
       />
-    </zstack>
+    </div>
     <p
       padding
       width={240}
@@ -86,7 +88,7 @@
         Hold me
       </p>
     </hstack>
-    <zstack
+    <vstack
       width={240}
       height={120}
       background="quaternarySystemFill"
@@ -106,8 +108,8 @@
       }}
     >
       <circleshape fill="blue" width={48} height={48} offset={drag} />
-    </zstack>
-    <zstack
+    </vstack>
+    <vstack
       testid="touch-box"
       width={240}
       height={80}
@@ -118,7 +120,7 @@
       onpointercancel={() => touches.push("canceled by scrolling")}
     >
       <p>Touch here</p>
-    </zstack>
+    </vstack>
     <p testid="touch-state">Touch: {touches.join(", ") || "none yet"}</p>
     <button onclick={() => (covered = true)}>Cover the touch box</button>
     <dialog bind:open={covered}>
@@ -138,7 +140,7 @@
         Touch to remove this box
       </p>
     {/if}
-    <zstack width={240} height={80}>
+    <vstack width={240} height={80}>
       <circleshape
         {@attach knob}
         dragdistance={0}
@@ -147,8 +149,8 @@
         height={40}
         offset={knob.translation}
       />
-    </zstack>
-    <zstack
+    </vstack>
+    <vstack
       width={240}
       height={160}
       background="quaternarySystemFill"
@@ -171,7 +173,7 @@
         scale={zoom}
         rotation={angle}
       />
-    </zstack>
+    </vstack>
     <div class="overflow-x-auto" height={56} indicators={false}>
       <hstack spacing={8} padding>
         {#each Array.from({ length: 12 }, (_, index) => index + 1) as item (item)}

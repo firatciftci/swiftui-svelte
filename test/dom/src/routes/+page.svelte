@@ -16,10 +16,10 @@
     <div class="flex-1"></div>
     <span testid="subject">Engine notes</span>
   </hstack>
-  <zstack testid="layers">
+  <div class="relative size-10" testid="layers">
     <hstack class="h-10 w-10" testid="under"></hstack>
-    <span testid="over">3</span>
-  </zstack>
+    <span class="absolute inset-0 text-center" testid="over">3</span>
+  </div>
   <button testid="count" onclick={() => (count += 1)}>Count: {count}</button>
   <a href="/settings">Settings</a>
 </vstack>

@@ -187,9 +187,24 @@
       Two-layer box shadow
     </p>
     <p ring={{ width: 2, color: "orange" }} radius={8} padding={8}>Ringed</p>
-    <zstack drawinggroup width={160} height={60}>
+    <rectangle
+      fill="indigo"
+      width={160}
+      height={40}
+      mask={[
+        {
+          linear: [
+            { color: "black", location: 0.5 },
+            { color: "transparent", location: 1 },
+          ],
+          angle: 90,
+        },
+      ]}
+    />
+    <div class="grid place-items-center" drawinggroup width={160} height={60}>
       {#each Array.from({ length: 24 }, (_, index) => index) as index (index)}
         <circleshape
+          class="col-start-1 row-start-1"
           fill="purple"
           opacity={0.15}
           width={30}
@@ -197,18 +212,18 @@
           offset={{ x: index * 5 - 58, y: Math.sin(index / 3) * 14 }}
         />
       {/each}
-    </zstack>
+    </div>
     <hstack spacing={12}>
-      <zstack
+      <vstack
         drawinggroup
         width={50}
         height={50}
-        alignment="leading"
+        framealignment="leading"
         background="green"
         testid="clipped-group"
       >
         <rectangle width={40} height={40} fill="red" offset={{ x: 30, y: 0 }} />
-      </zstack>
+      </vstack>
       <p font="footnote" color="secondary">
         A drawing group cuts off what's outside its frame
       </p>

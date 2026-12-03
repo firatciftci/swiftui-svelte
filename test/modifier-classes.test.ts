@@ -45,6 +45,9 @@ const corpus = [
   "touch-action: none",
   "corner-shape: squircle",
   "justify-self: center",
+  "anchor-name: --a",
+  "position-anchor: --a",
+  "--tw-mask-linear: linear-gradient(#000, #0000)",
 ];
 
 const pending = new Set([

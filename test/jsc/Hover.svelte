@@ -5,9 +5,9 @@
   const pointer = { inside: false };
 </script>
 
-<zstack
+<div
   onpointerenter={() => (pointer.inside = true)}
   onpointerleave={() => (pointer.inside = false)}
 >
   {@render children()}
-</zstack>
+</div>

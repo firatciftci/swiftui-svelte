@@ -32,9 +32,17 @@ describe("lowering", async () => {
     '<div class="flex flex-col gap-2"><Card /></div>',
     '<div class="flex flex-col justify-between gap-2"><div class="h-5"></div></div>',
     '<div class="@container flex flex-col gap-2"><div class="h-5"></div></div>',
+    '<div class="flex flex-col gap-2"><div class="absolute inset-0"></div><div class="h-5"></div></div>',
+    '<div class="relative flex flex-col gap-2 border-2"><div class="absolute inset-0"></div><div class="h-5"></div></div>',
+    '<div class="relative flex flex-col gap-2"><div class="absolute top-0 h-2 w-2"></div><div class="h-5"></div></div>',
   ];
+  const layered =
+    '<div class="relative flex flex-col gap-2 p-4"><div class="absolute inset-0 -z-10 bg-blue-500"></div><div class="h-5"></div><div class="absolute -top-1 -right-1 size-2"></div></div>';
   writeFileSync(path.join(dir, "app.css"), '@import "tailwindcss";\n');
-  writeFileSync(path.join(dir, "Lowering.svelte"), markup.join("\n"));
+  writeFileSync(
+    path.join(dir, "Lowering.svelte"),
+    [...markup, layered].join("\n"),
+  );
   const { table } = await buildClassTable({
     root: path.resolve(import.meta.dirname, ".."),
     css: path.join(dir, "app.css"),
@@ -54,6 +62,12 @@ describe("lowering", async () => {
       line: 2,
       column: 2,
     });
+  });
+
+  it("lowers a relative column and keeps its absolute children as layers", () => {
+    expect(lowerMarkup(layered, table)?.code).toBe(
+      '<vstack spacing={8} alignment="leading" maxwidth="infinity" framealignment="leading" class="p-4"><div class="absolute inset-0 -z-10 bg-blue-500"></div><div class="h-5"></div><div class="absolute -top-1 -right-1 size-2"></div></vstack>',
+    );
   });
 
   it("lowers sectioning boxes but not a section's header or footer slot", () => {

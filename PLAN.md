@@ -81,7 +81,7 @@ Items marked _(maintainer)_ need the maintainer to do them: an iPhone connected 
 - [x] App lifecycle events: active, inactive, background, memory warning, and open URL
 - [x] Focus management: a `focused` attribute, plus `focus()` and `blur()` methods through a ref helper
 - [x] Element refs: Svelte rejects `bind:this` in custom renderer components, so `ref()` attachments provide `focus`, `blur`, `scrollIntoView`, `scrollTo`, and `measure`
-- [x] Snippets as attachments (`header`, `footer`, `label`, `background`, and `overlay`) wherever SwiftUI takes a view builder
+- [x] Snippets as attachments (`header`, `footer`, and `label`) wherever SwiftUI takes a view builder
 - [x] Rich text: nested `txt` spans with their own font, color, and weight concatenate into one `Text`, plus a `markdown` attribute
 - [x] Localization: the device locale is exposed to JS and works with Paraglide, and right-to-left layout follows the locale
 
@@ -91,8 +91,8 @@ Every element is typed in `elements.ts`, rendered in Swift, shown in the example
 
 ### Layout
 
-- [x] `vstack`, `hstack`, `zstack`, `spacer`, `hr`, `scrollview`, and `sn-list`
-- [x] Full parameters for `vstack`, `hstack`, and `zstack`: `alignment` for every alignment guide, and `spacing`
+- [x] `vstack`, `hstack`, `spacer`, `hr`, `scrollview`, and `sn-list`
+- [x] Full parameters for `vstack` and `hstack`: `alignment` for every alignment guide, and `spacing`
 - [x] `lazyvstack` and `lazyhstack`, with pinned section headers
 - [x] lazy grids on a scrolling `div`, with fixed, flexible, and adaptive columns
 - [x] CSS grid on a `div`, with spans and alignment
@@ -150,7 +150,7 @@ Every element is typed in `elements.ts`, rendered in Swift, shown in the example
 - [x] `padding` per edge and per axis
 - [x] `frame` minimum, maximum, and ideal sizes, infinity, and alignment
 - [x] `offset`, `position`, `rotation`, `scale`, `zindex`, and `aspectratio`
-- [x] `overlay` and `background` with views (snippets) and shapes
+- [x] Layers behind and in front of an element, with a `relative` parent and `absolute` children
 - [x] `border`, `shadow`, `blur`, `clipshape` with every shape, and `mask`
 - [x] `hidden`, `disabled`, `ignoressafearea`, `safeareainset`, and `contentshape`
 - [x] Accessibility: `a11ylabel`, `a11yhint`, `a11yvalue`, traits, `a11yhidden`, sort priority, combined children, and `testid` (the accessibility identifier)

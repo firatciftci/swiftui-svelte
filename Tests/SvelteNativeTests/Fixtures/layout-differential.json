@@ -3083,6 +3083,396 @@
    }
   },
   {
+   "name": "absolute layer fills the box behind its content",
+   "category": "absolute",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "padding": {
+      "top": 16,
+      "leading": 16,
+      "bottom": 16,
+      "trailing": 16
+     },
+     "boxstyle": [
+      2,
+      1,
+      29,
+      1,
+      16,
+      30,
+      1,
+      16,
+      31,
+      1,
+      16,
+      32,
+      1,
+      16
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "zindex": -10,
+       "boxstyle": [
+        2,
+        2,
+        37,
+        1,
+        0,
+        38,
+        1,
+        0,
+        39,
+        1,
+        0,
+        40,
+        1,
+        0
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "height": 40,
+       "boxsizing": "border-box",
+       "boxstyle": [
+        20,
+        1,
+        40
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "p",
+      "text": "aa bbb c dddd ee fff gggg hh",
+      "attributes": {},
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     92
+    ],
+    "2": [
+     0,
+     0,
+     300,
+     92
+    ],
+    "3": [
+     16,
+     16,
+     268,
+     40
+    ],
+    "4": [
+     16,
+     56,
+     268,
+     20
+    ]
+   }
+  },
+  {
+   "name": "absolute badge on a corner with negative insets",
+   "category": "absolute",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "height": 48,
+     "boxsizing": "border-box",
+     "width": 48,
+     "boxstyle": [
+      2,
+      1,
+      19,
+      1,
+      48,
+      20,
+      1,
+      48
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "height": 48,
+       "boxsizing": "border-box",
+       "width": 48,
+       "boxstyle": [
+        19,
+        1,
+        48,
+        20,
+        1,
+        48
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "width": 12,
+       "boxsizing": "border-box",
+       "height": 12,
+       "boxstyle": [
+        2,
+        2,
+        19,
+        1,
+        12,
+        20,
+        1,
+        12,
+        37,
+        1,
+        -4,
+        40,
+        1,
+        -4
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     48,
+     48
+    ],
+    "2": [
+     0,
+     0,
+     48,
+     48
+    ],
+    "3": [
+     40,
+     -4,
+     12,
+     12
+    ]
+   }
+  },
+  {
+   "name": "later in-flow sibling after an absolute child",
+   "category": "absolute",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "boxstyle": [
+      1,
+      1,
+      2,
+      1,
+      6,
+      1
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "zindex": 10,
+       "height": 40,
+       "boxsizing": "border-box",
+       "width": 40,
+       "boxstyle": [
+        2,
+        2,
+        19,
+        1,
+        40,
+        20,
+        1,
+        40,
+        37,
+        1,
+        0,
+        38,
+        1,
+        0
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "height": 40,
+       "boxsizing": "border-box",
+       "boxstyle": [
+        20,
+        1,
+        40
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 80,
+       "boxstyle": [
+        19,
+        1,
+        80,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     60
+    ],
+    "2": [
+     0,
+     0,
+     40,
+     40
+    ],
+    "3": [
+     0,
+     0,
+     300,
+     40
+    ],
+    "4": [
+     0,
+     40,
+     80,
+     20
+    ]
+   }
+  },
+  {
+   "name": "absolute child with percentage insets",
+   "category": "absolute",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "height": 80,
+     "boxsizing": "border-box",
+     "boxstyle": [
+      2,
+      1,
+      20,
+      1,
+      80
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "boxstyle": [
+        2,
+        2,
+        37,
+        2,
+        0.1,
+        38,
+        2,
+        0.1,
+        39,
+        2,
+        0.1,
+        40,
+        2,
+        0.1
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "boxstyle": [
+        2,
+        2,
+        37,
+        2,
+        0.5,
+        38,
+        2,
+        0.25,
+        39,
+        1,
+        0,
+        40,
+        2,
+        0.25
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     80
+    ],
+    "2": [
+     30,
+     8,
+     240,
+     64
+    ],
+    "3": [
+     75,
+     40,
+     150,
+     40
+    ]
+   }
+  },
+  {
    "name": "right-to-left row",
    "category": "rtl",
    "width": 300,
@@ -4341,6 +4731,158 @@
      76,
      300,
      32
+    ]
+   }
+  },
+  {
+   "name": "lowered column keeps its absolute layers",
+   "category": "lowered",
+   "width": 300,
+   "isLowered": true,
+   "root": {
+    "id": 1,
+    "tag": "vstack",
+    "attributes": {
+     "padding": {
+      "top": 12,
+      "leading": 12,
+      "bottom": 12,
+      "trailing": 12
+     },
+     "boxstyle": [
+      29,
+      1,
+      12,
+      30,
+      1,
+      12,
+      31,
+      1,
+      12,
+      32,
+      1,
+      12
+     ],
+     "spacing": 8,
+     "alignment": "leading",
+     "maxwidth": "infinity",
+     "framealignment": "leading"
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "zindex": -10,
+       "boxstyle": [
+        2,
+        2,
+        37,
+        1,
+        0,
+        38,
+        1,
+        0,
+        39,
+        1,
+        0,
+        40,
+        1,
+        0
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "boxstyle": [
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 40,
+       "boxstyle": [
+        19,
+        1,
+        40,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 5,
+      "tag": "div",
+      "attributes": {
+       "width": 8,
+       "boxsizing": "border-box",
+       "height": 8,
+       "boxstyle": [
+        2,
+        2,
+        19,
+        1,
+        8,
+        20,
+        1,
+        8,
+        37,
+        1,
+        -4,
+        40,
+        1,
+        -4
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     72
+    ],
+    "2": [
+     0,
+     0,
+     300,
+     72
+    ],
+    "3": [
+     12,
+     12,
+     276,
+     20
+    ],
+    "4": [
+     12,
+     40,
+     40,
+     20
+    ],
+    "5": [
+     296,
+     -4,
+     8,
+     8
     ]
    }
   },

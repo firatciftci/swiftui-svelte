@@ -4,8 +4,9 @@ import Testing
 @testable import SvelteNative
 
 struct SlotTests {
-    private func element(_ name: String, _ children: Array<Node> = [], id: Int = 0) -> Node {
+    private func element(_ name: String, _ children: Array<Node> = [], id: Int = 0, style: JSONValue? = nil) -> Node {
         let node = Node(id: id, kind: .element, name: name, text: "")
+        if let style { node.setOwnAttributes(["boxstyle": style]) }
         node.children = children
         return node
     }
@@ -15,25 +16,27 @@ struct SlotTests {
     }
 
     @Test func keepsSlotsOutOfTheContentOfTheirParents() {
-        let slots = ["header", "footer", "label", "background", "overlay", "span"]
+        let slots = ["header", "footer", "label", "span"]
         #expect(names(element("sn-section", slots.map { element($0) })) == ["label", "span"])
         #expect(names(element("vstack", slots.map { element($0) })) == ["header", "footer", "label", "span"])
     }
 
     @Test func findsEachSlotByName() {
         let header = element("header", id: 1)
-        let overlay = element("overlay", id: 2)
-        let section = element("sn-section", [element("span"), header, overlay])
+        let footer = element("footer", id: 2)
+        let section = element("sn-section", [element("span"), header, footer])
         #expect(section.attachment("header") === header)
-        #expect(section.attachment("overlay") === overlay)
-        #expect(section.attachment("footer") == nil)
+        #expect(section.attachment("footer") === footer)
+        #expect(section.attachment("sn-section-actions") == nil)
     }
 
-    @Test func keepsMasksAndSafeAreaInsetsOutOfTheContent() {
-        let mask = element("maskview", id: 1)
-        let card = element("zstack", [element("span"), mask, element("safeareainset"), element("safeareainset")])
+    @Test func keepsSafeAreaInsetsAndLayersOutOfTheContent() {
+        let layer = element("div", id: 1, style: [2, 2])
+        let card = element("vstack", [element("span"), layer, element("safeareainset"), element("safeareainset")])
         #expect(names(card) == ["span"])
-        #expect(card.attachment("maskview") === mask)
+        #expect(names(element("div", [element("span"), layer])) == ["span", "div"])
+        #expect(names(element("button", [element("p"), element("img", style: [1, 0, 2, 2])])) == ["p"])
+        #expect(names(element("button", [element("img", style: [2, 1])])) == ["img"])
     }
 
     @Test func alignsLayersLikeSwiftUI() {

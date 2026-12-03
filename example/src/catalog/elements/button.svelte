@@ -46,7 +46,7 @@
     </p>
   </button>
   <button onclick={() => count++}>
-    <zstack>
+    <div class="relative inline-flex">
       <hstack
         spacing={8}
         padding={{ horizontal: 16, vertical: 12 }}
@@ -60,13 +60,14 @@
         <sn-icon name="sf:arrow.right" hovered={{ offset: { x: 2 } }} />
       </hstack>
       <rectangle
+        class="absolute inset-0"
         background="clear"
         radius={12}
         boxshadow={{ inset: true, y: 2, blur: 6, color: "#00000026" }}
         opacity={0}
         pressed={{ opacity: 1 }}
       />
-    </zstack>
+    </div>
   </button>
   <p
     testid="untracked-press"

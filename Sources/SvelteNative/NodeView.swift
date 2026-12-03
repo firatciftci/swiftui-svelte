@@ -50,7 +50,7 @@ struct Children: View {
                 case let .inline(nodes): InlineRun(nodes: nodes).layoutValue(key: BoxRunKey.self, value: nodes)
                 case let .block(child):
                     NodeView(node: child, isBoxItem: true).environment(\.collapsesBoxMargins, isBlock)
-                        .layoutValue(key: BoxItemKey.self, value: child)
+                        .layoutValue(key: BoxItemKey.self, value: child).zIndex(child.paintOrder)
                 }
             }
         } else {
@@ -121,11 +121,11 @@ enum NodeShape {
         if modifiers.contains(.decorations) {
             view = view.applying(BorderBand(attributes: attributes, isInset: !BoxElement.isBox(node)))
         }
+        if modifiers.contains(.layers) { view = view.applying(Layers(node: node)) }
         if modifiers.contains(.typography) { view = view.applying(Typography(node: node)) }
         if modifiers.contains(.appearance) { view = view.applying(Appearance(attributes: attributes)) }
         if modifiers.contains(.decorations) { view = view.applying(Decorations(node: node)) }
         if modifiers.contains(.glass) { view = view.applying(GlassSurface(attributes: attributes)) }
-        if modifiers.contains(.layers) { view = view.applying(Layers(node: node)) }
         if modifiers.contains(.transforms) { view = view.applying(Transforms(attributes: attributes)) }
         if modifiers.contains(.scrollEffects) { view = view.applying(ScrollEffects(attributes: attributes)) }
         if modifiers.contains(.sequenced) { view = view.applying(Sequences(attributes: attributes)) }
@@ -233,7 +233,6 @@ enum NodeShape {
         case "sn-split": return SplitView(node: node)
         case "vstack": return VStack(alignment: Styles.horizontalAlignment(alignment), spacing: spacing) { Children(node: node) }
         case "hstack": return HStack(alignment: Styles.verticalAlignment(alignment), spacing: spacing) { Children(node: node) }
-        case "zstack": return ZStack(alignment: Styles.alignment(alignment)) { Children(node: node) }
         case "fieldset", "sn-control-group":
             return Container(node: node)
         case "rectangle", "roundedrectangle", "unevenroundedrectangle", "circleshape", "ellipseshape", "capsule", "pathshape":

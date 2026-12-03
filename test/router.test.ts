@@ -749,8 +749,8 @@ describe("router with the fade transition", () => {
     expect(find("sn-stack")).toBeUndefined();
     expect(text("home")).toBeUndefined();
     expect(text("item")).toMatch(/^Item 2 loaded/);
-    const layer = find("zstack")?.children.find(
-      (child) => child.kind === "element" && child.name === "vstack",
+    const layer = findAll("div").find(
+      (node) => node.attributes.get("transition") === "opacity",
     );
     expect(layer?.attributes.get("transition")).toBe("opacity");
     back();
@@ -763,7 +763,7 @@ describe("router with the fade transition", () => {
     moving.delays = [500];
     const going = goto("/moving");
     await advance(250);
-    expect(find("progress", find("zstack"))).toBeDefined();
+    expect(find("progress")).toBeDefined();
     await advance(250);
     await going;
     vi.useRealTimers();

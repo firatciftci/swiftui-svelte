@@ -154,10 +154,10 @@
   {/if}
   <hstack spacing={12} alignment="top">
     {#each [true, false] as grouped (grouped)}
-      <zstack
+      <div
+        class="relative"
         width={grown ? 170 : 110}
         height={grown ? 110 : 60}
-        alignment="bottomTrailing"
         background="orange"
         radius={12}
         geometrygroup={grouped}
@@ -174,19 +174,19 @@
         </p>
         {#if grown}
           <p
+            class="absolute right-2 bottom-2"
             font="caption"
             weight="bold"
             color="orange"
             background="white"
             radius={6}
             padding={{ horizontal: 8, vertical: 4 }}
-            offset={{ x: -8, y: -8 }}
             transition="scale"
           >
             New
           </p>
         {/if}
-      </zstack>
+      </div>
     {/each}
   </hstack>
   <button variant="bordered" onclick={() => (noted = !noted)}>

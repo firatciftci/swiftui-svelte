@@ -50,11 +50,13 @@ final class Node: Identifiable {
     }
     private(set) var isRemoved = false
     private(set) var isSlotted = false
+    private(set) var isPositioned = false
     var children: Array<Node> = [] {
         didSet {
             var attached: ModifierSet = []
             for child in children where child.kind == .element {
                 if let set = ModifierSet.byAttachment[child.name] { attached.formUnion(set) }
+                if child.isPositioned { attached.insert(.layers) }
                 let kind = Presenting.kind(of: child)
                 if Presenting.anchored.contains(kind) {
                     if !hostsPresentations { hostsPresentations = true }
@@ -222,7 +224,7 @@ final class Node: Identifiable {
     var location: String? { attributes["data-loc"]?.string }
 
     static let attachments: Set<String> = Presenting.names.union([
-        "background", "sn-context-menu", "sn-drag-image", "maskview", "overlay", "safeareabar", "safeareainset", "ios:scene-accessory",
+        "sn-context-menu", "sn-drag-image", "safeareabar", "safeareainset", "ios:scene-accessory",
         "sn-search",
         "sn-swipe-actions",
         "sn-toolbar",
@@ -242,6 +244,7 @@ final class Node: Identifiable {
     func setOwnAttributes(_ attributes: [String: JSONValue]) {
         guard ownAttributes != attributes else { return }
         ownAttributes = attributes
+        position(attributes["boxstyle"])
         var set = ModifierSet(attributes: attributes)
         for attribute in attributes.keys { set.formUnion(ModifierSet.scoped(name, attribute)) }
         enable(set)
@@ -250,7 +253,32 @@ final class Node: Identifiable {
     func setOwnAttribute(_ attribute: String, _ value: JSONValue?) {
         guard ownAttributes[attribute] != value else { return }
         ownAttributes[attribute] = value
+        if attribute == "boxstyle" { position(value) }
         if let value { enable(ModifierSet(attribute: attribute, value: value).union(ModifierSet.scoped(name, attribute))) }
+    }
+
+    private func position(_ style: JSONValue?) {
+        let positioned = Self.isAbsolute(style)
+        if positioned != isPositioned { isPositioned = positioned }
+    }
+
+    private static func isAbsolute(_ style: JSONValue?) -> Bool {
+        guard case let .array(values) = style else { return false }
+        var index = 0
+        while index + 1 < values.count, let tag = values[index].number, tag <= 2 {
+            if tag == 2 { return values[index + 1].number == 2 }
+            index += 2
+        }
+        return false
+    }
+
+    func positionChild() {
+        enable(.layers)
+    }
+
+    var paintOrder: Double {
+        let z = attributes["zindex"]?.number ?? 0
+        return isPositioned && z >= 0 ? z + 0.5 : z
     }
 
     @discardableResult
@@ -324,6 +352,10 @@ final class Node: Identifiable {
 
     func renders(_ child: Node, isRemoved: (Node) -> Bool = \.isRemoved) -> Bool {
         !Self.attachments.contains(child.name) && (!(Self.slots[name]?.contains(child.name) ?? false) || child.labelsControl)
-            && !child.isSlotted && !isRemoved(child)
+            && !child.isSlotted && !isRemoved(child) && !(child.isPositioned && layers(child))
+    }
+
+    func layers(_ child: Node) -> Bool {
+        kind != .fragment && (child.attributes["positionanchor"] != nil || !BoxElement.isBox(self))
     }
 }

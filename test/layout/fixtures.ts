@@ -314,6 +314,44 @@ export const fixtures: Array<LayoutFixture> = [
     ]),
   },
   {
+    name: "absolute layer fills the box behind its content",
+    category: "absolute",
+    width: 300,
+    root: box("relative p-4", [
+      box("absolute inset-0 -z-10"),
+      box("h-10"),
+      text(words),
+    ]),
+  },
+  {
+    name: "absolute badge on a corner with negative insets",
+    category: "absolute",
+    width: 300,
+    root: box("relative h-12 w-12", [
+      box("h-12 w-12"),
+      box("absolute -top-1 -right-1 size-3"),
+    ]),
+  },
+  {
+    name: "later in-flow sibling after an absolute child",
+    category: "absolute",
+    width: 300,
+    root: box("relative flex flex-col", [
+      box("absolute top-0 left-0 z-10 h-10 w-10"),
+      box("h-10"),
+      box("h-5 w-20"),
+    ]),
+  },
+  {
+    name: "absolute child with percentage insets",
+    category: "absolute",
+    width: 300,
+    root: box("relative h-20", [
+      box("absolute inset-[10%]"),
+      box("absolute top-1/2 right-1/4 bottom-0 left-1/4"),
+    ]),
+  },
+  {
     name: "right-to-left row",
     category: "rtl",
     width: 300,
@@ -412,6 +450,18 @@ export const fixtures: Array<LayoutFixture> = [
     root: box("flex flex-col gap-4", [
       box("flex flex-col gap-1 p-2", [box("h-5"), box("h-5 w-10")]),
       box("h-8"),
+    ]),
+  },
+  {
+    name: "lowered column keeps its absolute layers",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("relative flex flex-col gap-2 p-3", [
+      box("absolute inset-0 -z-10"),
+      box("h-5"),
+      box("h-5 w-10"),
+      box("absolute -top-1 -right-1 size-2"),
     ]),
   },
   {

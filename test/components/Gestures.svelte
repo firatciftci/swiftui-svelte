@@ -6,7 +6,7 @@
   const gestures: Array<string> = $state([]);
 </script>
 
-<zstack
+<div
   testid="canvas"
   tapcount={2}
   onclick={() => taps++}
@@ -24,4 +24,4 @@
   <p>Drag {drag}</p>
   <p>Scale {scale}</p>
   <p>{gestures.join(" ")}</p>
-</zstack>
+</div>

@@ -10,7 +10,7 @@
   <PresentedDialog name="first" />
 {/snippet}
 
-<zstack>
+<div>
   <button
     testid="open"
     onclick={() =>
@@ -20,4 +20,4 @@
       })}><p>Open</p></button
   >
   <Presenter />
-</zstack>
+</div>

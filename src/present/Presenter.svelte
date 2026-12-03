@@ -27,9 +27,10 @@
 </script>
 
 {#if store.stack.length > 0 || store.leaving.length > 0}
-  <zstack maxwidth="infinity" maxheight="infinity">
+  <div class="absolute inset-0">
     {#each store.stack as entry (entry.id)}
       <rectangle
+        class="absolute inset-0"
         fill={scrim}
         ignoressafearea
         transition="opacity"
@@ -43,5 +44,5 @@
       ></rectangle>
       <Layer {entry} {transition} {animation} />
     {/each}
-  </zstack>
+  </div>
 {/if}

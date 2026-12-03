@@ -165,7 +165,7 @@ struct SignalGraphTests {
     @Test func readsTheSourceThatTheSameInsertDeclares() throws {
         let store = NodeStore()
         let tokens: Array<Any> = [
-            0, 1, NodeStore.protocolVersion, 0, 7, "zstack", 7, "signals", 7, "offset",
+            0, 1, NodeStore.protocolVersion, 0, 7, "div", 7, "signals", 7, "offset",
             1, 1, 0, 2, 0, 2,
             1, [["id": 1, "kind": "drag", "live": false]],
             2, ["$derive": ["??", ["s", 0, "translation"], 5], "sources": [1], "params": []],

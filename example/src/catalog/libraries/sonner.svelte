@@ -6,7 +6,7 @@
     new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
 </script>
 
-<zstack>
+<div class="relative size-full">
   <vstack spacing={12} padding>
     <button variant="bordered" onclick={() => toast("Link copied")}>
       Message
@@ -67,4 +67,4 @@
     </button>
   </vstack>
   <Toaster richColors closeButton />
-</zstack>
+</div>

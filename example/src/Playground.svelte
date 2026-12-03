@@ -313,7 +313,7 @@
           return () => controller.abort();
         }}
       >
-        <zstack alignment="bottomTrailing">
+        <div class="relative size-12">
           <img
             src="https://github.com/sveltejs.png"
             alt="Svelte project avatar"
@@ -322,13 +322,14 @@
             radius={10}
           />
           <sn-icon
+            class="absolute right-0 bottom-0"
             name="sf:checkmark.seal.fill"
             label="Verified"
             color="accent"
             background="white"
             radius={8}
           />
-        </zstack>
+        </div>
         <vstack alignment="leading" spacing={2}>
           <p font="headline" selectable>sveltejs/svelte</p>
           {#if fetchError != null}
@@ -364,9 +365,9 @@
           class="grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-2 p-1"
         >
           {#each swatches as color, index (color)}
-            <zstack width={44} height={44} background={color} radius={10}>
+            <vstack width={44} height={44} background={color} radius={10}>
               <p font="caption" weight="bold" color="white">{index + 1}</p>
-            </zstack>
+            </vstack>
           {/each}
         </div>
         <div
@@ -481,12 +482,11 @@
           </p>
           <circleshape fill="pink" width={24} height={24} blur={3} />
           <rectangle
+            class="mask-radial-from-40% mask-radial-to-70%"
             fill={{ linear: ["red", "purple"], start: "top", end: "bottom" }}
             width={32}
             height={32}
-          >
-            <maskview><sn-icon name="sf:heart.fill" size={28} /></maskview>
-          </rectangle>
+          />
         </hstack>
         <hstack spacing={12}>
           <label>
@@ -548,9 +548,9 @@
         >
           <hstack spacing={12}>
             {#each swatches as color, index (color)}
-              <zstack width={140} height={72} background={color} radius={12}>
+              <vstack width={140} height={72} background={color} radius={12}>
                 <p weight="bold" color="white">Card {index + 1}</p>
-              </zstack>
+              </vstack>
             {/each}
           </hstack>
         </div>
@@ -944,12 +944,16 @@
         >
           {#each cards as card (card.value)}
             <sn-tab title={card.title} value={card.value}>
-              <zstack>
-                <roundedrectangle cornerradius={16} fill={card.color} />
+              <vstack
+                maxwidth="infinity"
+                maxheight="infinity"
+                background={card.color}
+                radius={16}
+              >
                 <p font="title2" weight="semibold" color="white">
                   {card.title}
                 </p>
-              </zstack>
+              </vstack>
             </sn-tab>
           {/each}
         </sn-tabs>
@@ -1063,7 +1067,7 @@
 
       <details bind:open={showsGestures}>
         <summary>Gestures</summary>
-        <zstack
+        <vstack
           testid="gesture-card"
           height={120}
           maxwidth="infinity"
@@ -1111,7 +1115,7 @@
             }
           }}
         >
-          <zstack
+          <vstack
             maxwidth="infinity"
             maxheight="infinity"
             background="indigo"
@@ -1123,8 +1127,8 @@
             <p color="white" weight="semibold" alignment="center" padding>
               Double tap, long press, drag, pinch, or rotate this card
             </p>
-          </zstack>
-        </zstack>
+          </vstack>
+        </vstack>
         <p font="caption" color="secondary" testid="last-gesture">
           Last gesture: {lastGesture}
         </p>

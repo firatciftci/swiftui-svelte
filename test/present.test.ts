@@ -68,7 +68,7 @@ describe("present", () => {
     await settle();
     expect(byTestId("first")).toBeUndefined();
     expect(effects).toEqual(["first closed"]);
-    expect(findAll("zstack")).toHaveLength(1);
+    expect(findAll("rectangle")).toHaveLength(0);
   });
 
   it("closes when the scrim is tapped, unless the presentation isn't dismissible", async () => {

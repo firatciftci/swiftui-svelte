@@ -14,7 +14,7 @@
   <RenameDialog />
 {/snippet}
 
-<zstack maxwidth="infinity" maxheight="infinity" alignment="top">
+<div class="relative size-full">
   <vstack spacing={12} padding>
     <button
       variant="bordered"
@@ -42,4 +42,4 @@
     </p>
   </vstack>
   <Presenter />
-</zstack>
+</div>

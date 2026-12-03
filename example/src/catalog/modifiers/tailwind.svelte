@@ -72,19 +72,19 @@
     <p class="text-xs">invert</p>
   </vstack>
 </hstack>
-<zstack class="mt-2">
+<div class="relative mt-2">
   <hstack class="gap-4">
     <circleshape fill="orange" width={64} height={64} />
     <circleshape fill="teal" width={64} height={64} />
     <circleshape fill="purple" width={64} height={64} />
   </hstack>
   <p
-    class="rounded-xl bg-white/30 px-4 py-2 backdrop-blur-md"
+    class="absolute inset-x-0 top-4 mx-auto w-fit rounded-xl bg-white/30 px-4 py-2 backdrop-blur-md"
     testid="frosted-glass"
   >
     Frosted with backdrop-blur-md
   </p>
-</zstack>
+</div>
 <p class="mt-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
   Uppercase with Tailwind
 </p>

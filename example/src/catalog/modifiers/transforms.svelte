@@ -22,20 +22,28 @@
         scaleanchor="bottom"
       />
     </hstack>
-    <zstack
+    <div
+      class="relative"
       width={200}
       height={80}
       background="quaternarySystemFill"
       radius={12}
     >
       <circleshape
+        class="absolute"
         fill="teal"
         width={24}
         height={24}
         position={{ x: 40, y: 40 }}
       />
-      <circleshape fill="teal" width={24} height={24} offset={{ x: 40 }} />
-    </zstack>
+      <circleshape
+        class="absolute inset-0 m-auto"
+        fill="teal"
+        width={24}
+        height={24}
+        offset={{ x: 40 }}
+      />
+    </div>
     <img
       src="asset:Logo"
       fit="fill"
@@ -46,7 +54,7 @@
     />
     <hstack spacing={64} padding={{ vertical: 20 }}>
       <vstack spacing={32}>
-        <zstack
+        <vstack
           width={60}
           height={60}
           background="quaternarySystemFill"
@@ -54,11 +62,11 @@
           aria-label="Circle that overflows its box"
         >
           <circleshape fill="orange" width={50} height={50} scale={2} />
-        </zstack>
+        </vstack>
         <p font="caption">Not clipped</p>
       </vstack>
       <vstack spacing={32}>
-        <zstack
+        <vstack
           width={60}
           height={60}
           background="quaternarySystemFill"
@@ -67,7 +75,7 @@
           aria-label="Circle clipped to its box"
         >
           <circleshape fill="orange" width={50} height={50} scale={2} />
-        </zstack>
+        </vstack>
         <p font="caption">Clipped</p>
       </vstack>
     </hstack>
@@ -79,7 +87,7 @@
     >
       <hstack spacing={12}>
         {#each cards as color (color)}
-          <zstack
+          <vstack
             width={160}
             height={100}
             background={color}
@@ -93,7 +101,7 @@
             >
               {color}
             </p>
-          </zstack>
+          </vstack>
         {/each}
       </hstack>
     </div>

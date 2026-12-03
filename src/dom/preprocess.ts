@@ -13,7 +13,6 @@ const elements: Readonly<Record<string, string>> = {
   "sn-screen": "SnScreen",
   vstack: "SnVStack",
   hstack: "SnHStack",
-  zstack: "SnZStack",
 };
 
 const slots: Readonly<Record<string, Readonly<Record<string, string>>>> = {

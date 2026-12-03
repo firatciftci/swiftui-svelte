@@ -276,8 +276,10 @@ struct Decorations: ViewModifier {
             }
             .blur(radius: max(attributes["blur"]?.number ?? 0, 0))
             .gated(attributes["backgroundextensioneffect"]?.isTrue == true) { $0.modifier(BackgroundExtension()) }
-            .ifLet(node.attachment("maskview")) { view, mask in
-                view.mask(alignment: Styles.alignment(mask.attributes["alignment"]?.string)) { Children(node: mask) }
+            .gated(node.modifiers.contains(.masked)) { view in
+                view.mask {
+                    if let mask = CSSMask(attributes["mask"]) { mask } else { Unclipped(shape: nil) }
+                }
             }
             .ifLet(Effects.shape(attributes["contentshape"])) { $0.contentShape($1) }
             .overlay {
@@ -488,5 +490,83 @@ struct RingStroke: Shape {
         Path(
             roundedRect: rect.insetBy(dx: -width / 2, dy: -width / 2),
             cornerSize: CGSize(width: radius + width / 2, height: radius + width / 2), style: style)
+    }
+}
+
+struct CSSMask: View {
+    let layers: Array<[String: JSONValue]>
+
+    init?(_ value: JSONValue?) {
+        guard case let .array(items) = value else { return nil }
+        layers = items.compactMap { if case let .object(layer) = $0 { layer } else { nil } }
+        if layers.isEmpty { return nil }
+    }
+
+    var body: some View {
+        Canvas { context, size in
+            for (index, layer) in layers.enumerated() {
+                if index > 0 { context.blendMode = .destinationIn }
+                Self.draw(layer, in: context, size: size)
+            }
+        }
+    }
+
+    private static func draw(_ layer: [String: JSONValue], in context: GraphicsContext, size: CGSize) {
+        let bounds = CGRect(origin: .zero, size: size)
+        if case let .array(stops) = layer["linear"] {
+            let radians = (layer["angle"]?.number ?? 180) * .pi / 180
+            let direction = CGVector(dx: sin(radians), dy: -cos(radians))
+            let length = abs(size.width * direction.dx) + abs(size.height * direction.dy)
+            guard length > 0 else { return }
+            let center = CGPoint(x: size.width / 2, y: size.height / 2)
+            let start = CGPoint(x: center.x - direction.dx * length / 2, y: center.y - direction.dy * length / 2)
+            let end = CGPoint(x: center.x + direction.dx * length / 2, y: center.y + direction.dy * length / 2)
+            context.fill(
+                Path(bounds), with: .linearGradient(gradient(stops, length: length), startPoint: start, endPoint: end))
+        } else if case let .array(stops) = layer["radial"] {
+            var center = CGPoint(x: size.width / 2, y: size.height / 2)
+            if case let .array(at) = layer["center"], at.count == 2, let x = at[0].number, let y = at[1].number {
+                center = CGPoint(x: x * size.width, y: y * size.height)
+            }
+            let (rx, ry) = radii(of: layer, center: center, size: size)
+            guard rx > 0, ry > 0 else { return }
+            var ellipse = context
+            ellipse.translateBy(x: center.x, y: center.y)
+            ellipse.scaleBy(x: 1, y: ry / rx)
+            let covered = CGRect(x: -center.x, y: -center.y * rx / ry, width: size.width, height: size.height * rx / ry)
+            ellipse.fill(
+                Path(covered), with: .radialGradient(gradient(stops, length: rx), center: .zero, startRadius: 0, endRadius: rx))
+        }
+    }
+
+    private static func radii(of layer: [String: JSONValue], center: CGPoint, size: CGSize) -> (CGFloat, CGFloat) {
+        let horizontal = (center.x, size.width - center.x)
+        let vertical = (center.y, size.height - center.y)
+        let sizing = layer["size"]?.string ?? "farthest-corner"
+        let isClosest = sizing.hasPrefix("closest")
+        let dx = isClosest ? min(abs(horizontal.0), abs(horizontal.1)) : max(abs(horizontal.0), abs(horizontal.1))
+        let dy = isClosest ? min(abs(vertical.0), abs(vertical.1)) : max(abs(vertical.0), abs(vertical.1))
+        let isCorner = sizing.hasSuffix("corner")
+        if layer["shape"]?.string == "circle" {
+            let radius = isCorner ? (dx * dx + dy * dy).squareRoot() : isClosest ? min(dx, dy) : max(dx, dy)
+            return (radius, radius)
+        }
+        guard isCorner, dy > 0 else { return (dx, dy) }
+        let ratio = dx / dy
+        let rx = (dx * dx + dy * dy * ratio * ratio).squareRoot()
+        return (rx, rx / ratio)
+    }
+
+    private static func gradient(_ stops: Array<JSONValue>, length: CGFloat) -> Gradient {
+        var resolved: Array<Gradient.Stop> = []
+        var previous: CGFloat = 0
+        for (index, item) in stops.enumerated() {
+            guard case let .object(stop) = item else { continue }
+            let fallback = stops.count == 1 ? 0 : CGFloat(index) / CGFloat(stops.count - 1)
+            let location = stop["location"]?.number.map { CGFloat($0) } ?? stop["offset"]?.number.map { CGFloat($0) / length } ?? fallback
+            previous = max(previous, location)
+            resolved.append(Gradient.Stop(color: Palette.color(stop["color"]?.string) ?? .black, location: previous))
+        }
+        return Gradient(stops: resolved)
     }
 }

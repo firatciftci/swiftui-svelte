@@ -141,6 +141,7 @@
 </script>
 
 <hstack
+  class="col-start-1 row-start-1"
   transition={[{ move: isBottom ? "bottom" : "top" }, "opacity"]}
   animation={{ type: "easeInOut", duration: 250 }}
   offset={{ x: 0, y: stackShift }}

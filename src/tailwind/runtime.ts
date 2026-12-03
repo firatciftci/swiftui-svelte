@@ -468,6 +468,61 @@ function gradientOf(
     : null;
 }
 
+const MASK_EDGES: ReadonlyArray<[string, number]> = [
+  ["top", 0],
+  ["right", 90],
+  ["bottom", 180],
+  ["left", 270],
+];
+
+function maskStop(value: unknown, color: string, location: number): Attributes {
+  const own = isPlain(value) ? value : {};
+  const stop: Attributes = {
+    color: typeof own.color === "string" ? own.color : color,
+  };
+  if (typeof own.location === "number") stop.location = own.location;
+  else if (own.offset != null) stop.offset = own.offset;
+  else stop.location = location;
+  return stop;
+}
+
+function maskStops(part: Attributes): Array<Attributes> {
+  return [maskStop(part.from, "#000000", 0), maskStop(part.to, "#00000000", 1)];
+}
+
+function maskOf(mask: unknown): Attributes {
+  if (!isPlain(mask)) return {};
+  const layers = [...edgeMasks(mask), ...shapedMasks(mask)];
+  return layers.length > 0 ? { mask: layers } : {};
+}
+
+function edgeMasks(mask: Attributes): Array<Attributes> {
+  const layers: Array<Attributes> = [];
+  for (const [edge, angle] of MASK_EDGES) {
+    const part = mask[edge];
+    if (isPlain(part) && part.on === true)
+      layers.push({ linear: maskStops(part), angle });
+  }
+  return layers;
+}
+
+function shapedMasks(mask: Attributes): Array<Attributes> {
+  const layers: Array<Attributes> = [];
+  const { linear, radial } = mask;
+  if (isPlain(linear) && linear.on === true)
+    layers.push({
+      linear: maskStops(linear),
+      angle: typeof linear.angle === "number" ? linear.angle : 0,
+    });
+  if (isPlain(radial) && radial.on === true) {
+    const layer: Attributes = { radial: maskStops(radial) };
+    for (const key of ["shape", "size", "center"])
+      if (radial[key] != null) layer[key] = radial[key];
+    layers.push(layer);
+  }
+  return layers;
+}
+
 function borderOf(widths: Attributes, color: unknown): Attributes | null {
   const isDrawn = Object.values(widths).some((width) => width !== 0);
   if (!isDrawn) return null;
@@ -513,6 +568,7 @@ export const composed: Readonly<Record<string, string>> = {
   $stop: "background",
   $direction: "background",
   $backdrop: "background",
+  $mask: "mask",
   $layout: "boxstyle",
 };
 
@@ -579,12 +635,13 @@ function compose(output: Attributes): Attributes {
     $stop,
     $direction,
     $backdrop,
+    $mask,
     $duration,
     $easing,
     $layout,
     ...rest
   } = output;
-  const result: Attributes = rest;
+  const result: Attributes = { ...rest, ...maskOf($mask) };
   if (isPlain($borderWidth))
     result.border = borderOf($borderWidth, $borderColor);
   if (typeof $ringWidth === "number" && $ringWidth > 0)

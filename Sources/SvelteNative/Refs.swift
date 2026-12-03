@@ -166,39 +166,47 @@ struct Layers: ViewModifier {
     let node: Node
 
     func body(content: Content) -> some View {
-        let background = node.attachment("background")
-        let overlay = node.attachment("overlay")
+        let layers = node.children.filter { $0.isPositioned && !$0.isRemoved && node.layers($0) }
+        let behind = layers.filter { $0.paintOrder < 0 }
+        let front = layers.filter { $0.paintOrder >= 0 }
         content
-            .background(alignment: Styles.alignment(background?.attributes["alignment"]?.string)) {
-                if let background, background.attributes["anchor"] == nil { Children(node: background) }
+            .transformAnchorPreference(key: NativeAnchors.self, value: .bounds) { anchors, anchor in
+                if let name = node.attributes["anchorname"]?.string { anchors[name] = anchor }
             }
-            .backgroundPreferenceValue(NativeAnchors.self) { anchors in
-                if let background, let name = background.attributes["anchor"]?.string {
-                    AnchoredLayer(node: background, anchor: anchors[name])
-                }
+            .background { LayerStack(node: node, layers: behind.filter { $0.attributes["positionanchor"] == nil }) }
+            .gated(behind.contains { $0.attributes["positionanchor"] != nil }) { view in
+                view.backgroundPreferenceValue(NativeAnchors.self) { AnchoredLayers(node: node, layers: behind, anchors: $0) }
             }
-            .overlay(alignment: Styles.alignment(overlay?.attributes["alignment"]?.string)) {
-                if let overlay, overlay.attributes["anchor"] == nil { Children(node: overlay) }
-            }
-            .overlayPreferenceValue(NativeAnchors.self) { anchors in
-                if let overlay, let name = overlay.attributes["anchor"]?.string {
-                    AnchoredLayer(node: overlay, anchor: anchors[name])
-                }
+            .overlay { LayerStack(node: node, layers: front.filter { $0.attributes["positionanchor"] == nil }) }
+            .gated(front.contains { $0.attributes["positionanchor"] != nil }) { view in
+                view.overlayPreferenceValue(NativeAnchors.self) { AnchoredLayers(node: node, layers: front, anchors: $0) }
             }
     }
 }
 
-private struct AnchoredLayer: View {
+private struct LayerStack: View {
     let node: Node
-    let anchor: Anchor<CGRect>?
+    let layers: Array<Node>
+
+    var body: some View {
+        if !layers.isEmpty { BoxElement(node: node, isNested: true, layers: layers) }
+    }
+}
+
+private struct AnchoredLayers: View {
+    let node: Node
+    let layers: Array<Node>
+    let anchors: [String: Anchor<CGRect>]
 
     var body: some View {
         GeometryReader { proxy in
-            if let anchor {
-                let rect = proxy[anchor]
-                Children(node: node)
-                    .frame(width: rect.width, height: rect.height, alignment: Styles.alignment(node.attributes["alignment"]?.string))
-                    .offset(x: rect.minX, y: rect.minY)
+            ForEach(layers.filter { $0.attributes["positionanchor"] != nil }) { layer in
+                if let name = layer.attributes["positionanchor"]?.string, let anchor = anchors[name] {
+                    let rect = proxy[anchor]
+                    BoxElement(node: node, isNested: true, layers: [layer])
+                        .frame(width: rect.width, height: rect.height)
+                        .offset(x: rect.minX, y: rect.minY)
+                }
             }
         }
     }

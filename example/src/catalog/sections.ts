@@ -38,7 +38,6 @@ export const sections: Array<{
       "div",
       "vstack",
       "hstack",
-      "zstack",
       "hr",
       "safeareabar",
       "safeareainset",
@@ -116,10 +115,7 @@ export const sections: Array<{
       "canvasview",
     ],
   },
-  {
-    title: "Layers and Liquid Glass",
-    elements: ["background", "overlay", "maskview", "ios:glass-effect"],
-  },
+  { title: "Liquid Glass", elements: ["ios:glass-effect"] },
 ];
 
 export const modifierGroups: Array<{
@@ -167,6 +163,7 @@ export const modifierGroups: Array<{
       "ring",
       "shadow",
       "blur",
+      "mask",
       "radius",
       "cornerstyle",
       "controlsize",
@@ -198,6 +195,8 @@ export const modifierGroups: Array<{
       "safeareapadding",
       "contentmargins",
       "zindex",
+      "anchorname",
+      "positionanchor",
       "hidden",
       "removed",
     ],

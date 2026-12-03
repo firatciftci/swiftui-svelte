@@ -822,7 +822,7 @@ describe("blocks", () => {
 });
 
 describe("slots", () => {
-  it("renders snippets into header, footer, label, overlay, and background elements", async () => {
+  it("renders snippets into header, footer, and label elements", async () => {
     await render(Slots);
     expect(serialize()).toMatchInlineSnapshot(`
       "#fragment
@@ -844,14 +844,7 @@ describe("slots", () => {
               <p>
                 #text "Pick one"
           <option value="a">
-            #text "A"
-        <p>
-          #text "Badge "
-          <overlay alignment="topTrailing">
-            <sn-icon name="circle.fill">
-          #text " "
-          <background>
-            <zstack>"
+            #text "A""
     `);
   });
 });

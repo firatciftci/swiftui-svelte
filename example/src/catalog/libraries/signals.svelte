@@ -35,7 +35,7 @@
   </vstack>
 {/snippet}
 
-<vstack spacing={0} maxwidth="infinity" maxheight="infinity">
+<div class="flex size-full flex-col">
   <vstack padding spacing={8}>
     <label>
       Mode
@@ -50,85 +50,93 @@
       goes through JavaScript first.
     </p>
   </vstack>
-  <zstack maxwidth="infinity" maxheight="infinity" alignment="top">
+  <div class="relative flex-1">
     {#if mode === "native"}
-      <div class="overflow-y-auto" testid="signals-page" {@attach page}>
+      <div
+        class="absolute inset-0 overflow-y-auto"
+        testid="signals-page"
+        {@attach page}
+      >
         {@render content()}
       </div>
-      <vstack
-        maxwidth="infinity"
-        height={header}
-        background="blue.gradient"
-        spacing={12}
-        padding
-      >
-        <p font="title2" weight="bold" color="white" opacity={fade}>
-          Swipe the card
-        </p>
-        <zstack
-          testid="signals-card"
-          {@attach card}
-          width={120}
-          height={72}
-          background="white"
-          radius={12}
-          offset={card.translation}
-          rotation={card.translation.x / 12}
-          opacity={1 - clamp(Math.abs(card.translation.x) / 300, 0, 0.6)}
+      <vstack class="absolute inset-x-0 top-0">
+        <vstack
+          maxwidth="infinity"
+          height={header}
+          background="blue.gradient"
+          spacing={12}
+          padding
         >
-          <p font="headline">Swipes: {swipes}</p>
-        </zstack>
+          <p font="title2" weight="bold" color="white" opacity={fade}>
+            Swipe the card
+          </p>
+          <vstack
+            testid="signals-card"
+            {@attach card}
+            width={120}
+            height={72}
+            background="white"
+            radius={12}
+            offset={card.translation}
+            rotation={card.translation.x / 12}
+            opacity={1 - clamp(Math.abs(card.translation.x) / 300, 0, 0.6)}
+          >
+            <p font="headline">Swipes: {swipes}</p>
+          </vstack>
+        </vstack>
       </vstack>
     {:else}
       <div
-        class="overflow-y-auto"
+        class="absolute inset-0 overflow-y-auto"
         testid="signals-page"
         onscroll={({ detail: event }) => (scrolled = event.y)}
       >
         {@render content()}
       </div>
-      <vstack
-        maxwidth="infinity"
-        height={interpolate(scrolled, [0, 160], [180, 88])}
-        background="blue.gradient"
-        spacing={12}
-        padding
-      >
-        <p
-          font="title2"
-          weight="bold"
-          color="white"
-          opacity={interpolate(scrolled, [0, 120], [1, 0])}
+      <vstack class="absolute inset-x-0 top-0">
+        <vstack
+          maxwidth="infinity"
+          height={interpolate(scrolled, [0, 160], [180, 88])}
+          background="blue.gradient"
+          spacing={12}
+          padding
         >
-          Swipe the card
-        </p>
-        <zstack
-          testid="signals-card"
-          width={120}
-          height={72}
-          background="white"
-          radius={12}
-          offset={moved}
-          rotation={moved.x / 12}
-          opacity={1 - clamp(Math.abs(moved.x) / 300, 0, 0.6)}
-          onpointerdown={(event) =>
-            (swipeStart = { x: event.offsetX, y: event.offsetY })}
-          onpointermove={(event) => {
-            if (swipeStart != null)
-              moved = {
-                x: event.offsetX - swipeStart.x,
-                y: event.offsetY - swipeStart.y,
-              };
-          }}
-          onpointerup={() => {
-            swipeStart = null;
-            if (Math.abs(moved.x) > 120) swipes += 1;
-            withAnimation(() => (moved = { x: 0, y: 0 }), "bouncy");
-          }}
-        >
-          <p font="headline">Swipes: {swipes}</p>
-        </zstack>
+          <p
+            font="title2"
+            weight="bold"
+            color="white"
+            opacity={interpolate(scrolled, [0, 120], [1, 0])}
+          >
+            Swipe the card
+          </p>
+          <vstack
+            testid="signals-card"
+            width={120}
+            height={72}
+            background="white"
+            radius={12}
+            offset={moved}
+            rotation={moved.x / 12}
+            opacity={1 - clamp(Math.abs(moved.x) / 300, 0, 0.6)}
+            onpointerdown={(event) =>
+              (swipeStart = { x: event.offsetX, y: event.offsetY })}
+            onpointermove={(event) => {
+              if (swipeStart != null)
+                moved = {
+                  x: event.offsetX - swipeStart.x,
+                  y: event.offsetY - swipeStart.y,
+                };
+            }}
+            onpointerup={() => {
+              swipeStart = null;
+              if (Math.abs(moved.x) > 120) swipes += 1;
+              withAnimation(() => (moved = { x: 0, y: 0 }), "bouncy");
+            }}
+          >
+            <p font="headline">Swipes: {swipes}</p>
+          </vstack>
+        </vstack>
       </vstack>
     {/if}
-  </zstack>
-</vstack>
+  </div>
+</div>

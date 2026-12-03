@@ -18,8 +18,3 @@
   <label>{@render heading("Pick one")}</label>
   <option value="a">A</option>
 </select>
-<p>
-  Badge
-  <overlay alignment="topTrailing"><sn-icon name="sf:circle.fill" /></overlay>
-  <background><zstack /></background>
-</p>

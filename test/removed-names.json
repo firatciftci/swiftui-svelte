@@ -5,6 +5,7 @@
     "anylayout",
     "arrangementview",
     "asyncimage",
+    "background",
     "bottomaccessory",
     "btn",
     "choice",
@@ -43,11 +44,13 @@
     "lazyvstack",
     "linkview",
     "list",
+    "maskview",
     "menuview",
     "multidatepicker",
     "navlink",
     "navsplitview",
     "navstack",
+    "overlay",
     "photospicker",
     "picker",
     "placeholder",
@@ -85,7 +88,8 @@
     "toolbarspacer",
     "txt",
     "viewthatfits",
-    "webpage"
+    "webpage",
+    "zstack"
   ],
   "attributes": [
     "a11yheading",

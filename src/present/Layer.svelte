@@ -17,9 +17,8 @@
   setPresentation(untrack(() => entry));
 </script>
 
-<vstack
-  maxwidth="infinity"
-  maxheight="infinity"
+<div
+  class="absolute inset-0 flex flex-col items-center justify-center"
   aria-modal="true"
   {transition}
   {animation}
@@ -29,4 +28,4 @@
   onoutroend={() => store.ended(entry)}
 >
   {@render entry.content()}
-</vstack>
+</div>

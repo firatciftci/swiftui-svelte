@@ -201,6 +201,7 @@ final class NodeStore {
                 if name == "signals" { signals.register(id, value) }
                 node.setOwnAttribute(name, value)
                 revise(node)
+                if node.isPositioned, let parent = node.parentID.flatMap({ nodes[$0] }) { parent.positionChild() }
                 if node.name == "dialog", Presenting.styles.contains(name) { registerKind(of: node) }
                 if ButtonFeedback.attributes.contains(name) { feedbackIDs.insert(id) }
                 if let value { AttributeChecks.check(name, value, on: node, diagnostics: diagnostics) }
