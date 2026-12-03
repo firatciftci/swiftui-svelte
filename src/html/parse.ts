@@ -1,3 +1,4 @@
+import { markupElements } from "../known.ts";
 import { markupTags, textContainers } from "../markup.ts";
 
 export type HtmlElement = {
@@ -38,6 +39,16 @@ const closedBy: Readonly<Record<string, ReadonlySet<string>>> = {
   tbody: new Set(["tbody", "tfoot"]),
 };
 const urlAttributes = new Set(["href", "src", "xlink:href"]);
+const globalAttributes = new Set([
+  "class",
+  "style",
+  "id",
+  "title",
+  "lang",
+  "dir",
+  "hidden",
+  "role",
+]);
 const svgAttributes = new Map(
   "attributeName baseFrequency clipPathUnits gradientTransform gradientUnits lengthAdjust markerHeight markerUnits markerWidth maskContentUnits maskUnits pathLength patternContentUnits patternTransform patternUnits preserveAspectRatio refX refY spreadMethod startOffset stdDeviation textLength viewBox"
     .split(" ")
@@ -226,7 +237,17 @@ function safeStyle(style: string): string {
   return kept.join(";");
 }
 
+function isAllowed(tag: string, name: string): boolean {
+  return (
+    globalAttributes.has(name) ||
+    name.startsWith("aria-") ||
+    name.startsWith("data-") ||
+    markupElements[tag]?.includes(name) === true
+  );
+}
+
 function readAttributes(
+  tag: string,
   source: string,
   schemes: ReadonlySet<string>,
 ): Record<string, string> {
@@ -239,6 +260,7 @@ function readAttributes(
     if (
       name == null ||
       lower?.startsWith("on") === true ||
+      !isAllowed(tag, name) ||
       Object.hasOwn(attributes, name)
     )
       continue;
@@ -308,7 +330,7 @@ class Tree {
     if (!markupTags.has(name)) return;
     const element: HtmlElement = {
       tag: name,
-      attributes: readAttributes(rest, this.schemes),
+      attributes: readAttributes(name, rest, this.schemes),
       children: [],
     };
     this.current.children.push(element);

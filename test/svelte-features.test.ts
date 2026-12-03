@@ -206,6 +206,22 @@ describe("features that work", () => {
       { tag: "br", attributes: {}, children: [] },
     ]);
     expect(
+      parseHtml(
+        '<p zindex="9" position="absolute" offset="1" overlay="x" a11ylabel="y" animation="z" padding="4" class="c" title="t" aria-label="l" data-k="v">x</p>',
+      ),
+    ).toEqual([
+      {
+        tag: "p",
+        attributes: {
+          class: "c",
+          title: "t",
+          "aria-label": "l",
+          "data-k": "v",
+        },
+        children: ["x"],
+      },
+    ]);
+    expect(
       parseHtml('<svg viewBox="0 0 24 24"><path d="M0 0h24"/></svg>'),
     ).toEqual([
       {
