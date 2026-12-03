@@ -9,7 +9,7 @@
 
 <zstack
   {@attach frame}
-  onhover={(event) => (pointer.inside = event.phase !== "exit")}
+  onhover={({ detail: event }) => (pointer.inside = event.phase !== "exit")}
 >
   {@render children()}
 </zstack>

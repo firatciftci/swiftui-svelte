@@ -32,7 +32,7 @@
     <scrollview
       axes="horizontal"
       height={72}
-      onscroll={(scroll) => (scrolled = Math.round(scroll.x))}
+      onscroll={({ detail: scroll }) => (scrolled = Math.round(scroll.x))}
     >
       <hstack spacing={8} padding>
         <circleshape
@@ -41,7 +41,8 @@
           fill="blue"
           width={56}
           height={56}
-          ondrag={(event) => (knob = Math.round(event.translation.x))}
+          ondrag={({ detail: event }) =>
+            (knob = Math.round(event.translation.x))}
         />
         {#each Array.from({ length: 10 }, (_, index) => index + 1) as item (item)}
           <p padding background="quaternarySystemFill" radius={8}>{item}</p>
@@ -93,7 +94,7 @@
       offset={lift}
       gesture={{ sequence: ["longpress", "drag"] }}
       onlongpress={() => (lifted = true)}
-      ondrag={(event) => {
+      ondrag={({ detail: event }) => {
         drags += 1;
         if (event.phase === "ended") {
           lifted = false;

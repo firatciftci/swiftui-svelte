@@ -1,5 +1,6 @@
 import { flushSync } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CustomEventShim } from "@sveltenative/swiftui/web/events";
 import { FormDataShim } from "@sveltenative/swiftui/web/fetch";
 import {
   byTestId,
@@ -13,6 +14,7 @@ import {
 import Events from "./components/Events.svelte";
 import { entries, events, forms, seen } from "./components/events.ts";
 import FormEntries from "./components/FormEntries.svelte";
+import NativeEvents from "./components/NativeEvents.svelte";
 import ValidityCases from "./components/ValidityCases.svelte";
 import cases from "./fixtures/validity.json";
 
@@ -337,5 +339,44 @@ describe("form validity", () => {
       });
     expect(form?.checkValidity()).toBe(false);
     expect(fired).toContain("tone");
+  });
+});
+
+describe("events of native elements", () => {
+  beforeEach(async () => {
+    unmount?.();
+    reset();
+    seen.length = 0;
+    unmount = mountComponent(NativeEvents);
+    flushSync();
+    await settle();
+  });
+
+  it("are CustomEvents whose detail is the value the host sends", async () => {
+    const sent: Array<[string, string, unknown]> = [
+      ["tapped", "tap", { x: 4, y: 8 }],
+      ["tapped", "appear", null],
+      ["stack", "pop", 1],
+      ["scroller", "scroll", { x: 0, y: 120, width: 390, height: 600 }],
+      ["glass", "resize", { width: 200, height: 40 }],
+    ];
+    for (const [id, type, payload] of sent)
+      await act(() => dispatch(byTestId(id), type, payload));
+    expect(
+      seen.map((event) => ({
+        type: event.type,
+        detail: (event as CustomEvent<unknown>).detail,
+        target: (event.target as HTMLElement | null)?.getAttribute("testid"),
+        bubbles: event.bubbles,
+      })),
+    ).toEqual(
+      sent.map(([id, type, payload]) => ({
+        type,
+        detail: payload,
+        target: id,
+        bubbles: false,
+      })),
+    );
+    expect(seen.every((event) => event instanceof CustomEventShim)).toBe(true);
   });
 });

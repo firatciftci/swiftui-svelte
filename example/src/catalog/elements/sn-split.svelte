@@ -5,7 +5,10 @@
 
 <sn-split>
   <sn-screen title="Mail">
-    <sn-list selection={folder} onselectionchange={(tag) => (folder = tag)}>
+    <sn-list
+      selection={folder}
+      onselectionchange={({ detail: tag }) => (folder = tag)}
+    >
       {#each folders as name (name)}
         <sn-label tag={name} title={name} symbol="folder" />
       {/each}

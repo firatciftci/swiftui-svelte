@@ -11,8 +11,8 @@
   tapcount={2}
   ontap={() => taps++}
   onlongpress={() => (taps = 0)}
-  ondrag={(event) => (drag = event)}
-  onmagnify={(event) => (scale = event.magnification)}
+  ondrag={({ detail: event }) => (drag = event)}
+  onmagnify={({ detail: event }) => (scale = event.magnification)}
 >
   <p>Taps {taps}</p>
   <p>Drag {drag?.translation.x ?? 0}</p>

@@ -85,7 +85,7 @@
 {/snippet}
 
 {#snippet pushed(stack: Array<Entry>, tab: number)}
-  <sn-stack onpop={(depth) => router.pop(depth, tab)}>
+  <sn-stack onpop={({ detail: depth }) => router.pop(depth, tab)}>
     {#each stack as entry (entry.key)}
       <sn-screen
         title={entry.screen.title}
@@ -137,7 +137,7 @@
   {#if tabs.length > 0}
     <sn-tabs
       selection={router.tab}
-      onselectionchange={(value) => router.select(Number(value))}
+      onselectionchange={({ detail }) => router.select(Number(detail))}
     >
       {#each tabs as tab, index (tab.href)}
         <sn-tab

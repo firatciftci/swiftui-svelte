@@ -7,7 +7,7 @@ Routes that are files, described in [Routing](routing.md), build the navigation 
   let stack: Array<number> = $state([]);
 </script>
 
-<sn-stack onpop={(depth) => (stack.length = depth)}>
+<sn-stack onpop={({ detail: depth }) => (stack.length = depth)}>
   <sn-screen title="To-dos">
     <!-- a button that calls stack.push(todo.id) -->
   </sn-screen>

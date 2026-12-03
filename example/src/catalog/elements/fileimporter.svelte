@@ -26,8 +26,8 @@
       bind:presented={picking}
       accept={["text/plain", ".csv", "application/json"]}
       multiple
-      onpick={read}
-      onerror={(message) => (error = message)}
+      onpick={({ detail }) => read(detail)}
+      onerror={({ detail: message }) => (error = message)}
     />
   </button>
   {#each files as file (file.name)}

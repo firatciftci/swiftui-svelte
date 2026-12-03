@@ -5,6 +5,8 @@
   const pointer = { inside: false };
 </script>
 
-<zstack onhover={(event) => (pointer.inside = event.phase !== "exit")}>
+<zstack
+  onhover={({ detail: event }) => (pointer.inside = event.phase !== "exit")}
+>
   {@render children()}
 </zstack>

@@ -14,7 +14,7 @@
       actions: [{ id: "learn", title: "Learn more" }],
       invalidated: saved,
     }}
-    ontipaction={(id) => (action = id)}
+    ontipaction={({ detail: id }) => (action = id)}
   />
   <button variant="bordered" onclick={() => (saved = true)}>
     <sn-label title="Save to favorites" symbol="star"></sn-label>

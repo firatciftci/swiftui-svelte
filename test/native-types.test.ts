@@ -128,7 +128,7 @@ const pin: SvelteHTMLElements["pinview"] = {
   title: "Home",
   "bind:title": "Work",
   padding: 8,
-  onmove: (moved) => void moved.latitude.toFixed(),
+  onmove: ({ detail: moved }) => void moved.latitude.toFixed(),
   ontap: () => {},
 };
 void pin;

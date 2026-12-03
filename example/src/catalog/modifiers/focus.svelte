@@ -39,7 +39,7 @@
     <vstack
       spacing={8}
       focus={null}
-      onfocuschange={(value) => {
+      onfocuschange={({ detail: value }) => {
         moves += 1;
         last = String(value ?? "none");
       }}

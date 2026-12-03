@@ -33,7 +33,7 @@
       onfocus={() => (trackFocused = true)}
       onblur={() => (trackFocused = false)}
       keys={["left", "right"]}
-      onkeypress={(press) => {
+      onkeypress={({ detail: press }) => {
         position += press.key === "right" ? 1 : -1;
         lastKey = [...press.modifiers, press.key].join("+");
       }}

@@ -25,7 +25,7 @@
     <primary
       ratio={0.6}
       overlayedge="leading"
-      onarrangementchange={(placement) => (primary = placement)}
+      onarrangementchange={({ detail: placement }) => (primary = placement)}
     >
       <p
         font="title2"
@@ -41,7 +41,7 @@
     </primary>
     <secondary
       overlayedge="trailing"
-      onarrangementchange={(placement) => (secondary = placement)}
+      onarrangementchange={({ detail: placement }) => (secondary = placement)}
     >
       <p
         font="title2"

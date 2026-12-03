@@ -29,8 +29,8 @@
 <vstack
   spacing={16}
   padding
-  onresize={(size) => (width = Math.round(size.width))}
-  onreservedregionschange={(found) => (regions = found)}
+  onresize={({ detail: size }) => (width = Math.round(size.width))}
+  onreservedregionschange={({ detail: found }) => (regions = found)}
 >
   <p>This stack is {width} points wide.</p>
   <select
@@ -41,7 +41,7 @@
     <option value="Paris">Paris</option>
     <option value="Tokyo">Tokyo</option>
   </select>
-  <p ontask={load} taskid={city}>{status}</p>
+  <p ontask={({ detail }) => load(detail)} taskid={city}>{status}</p>
   <scrollview height={120}>
     <lazyvstack>
       {#each rows as row (row)}

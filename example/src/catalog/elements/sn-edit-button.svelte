@@ -9,7 +9,7 @@
   </p>
   <sn-list
     bind:editing
-    ondelete={(indices) =>
+    ondelete={({ detail: indices }) =>
       (books = books.filter((_, index) => !indices.includes(index)))}
   >
     {#each books as book (book)}

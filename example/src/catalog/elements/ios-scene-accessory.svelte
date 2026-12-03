@@ -19,7 +19,7 @@
   >
   <ios:scene-accessory
     bind:enabled={isEnabled}
-    onavailabilitychange={(available) => (isAvailable = available)}
+    onavailabilitychange={({ detail: available }) => (isAvailable = available)}
   >
     <vstack padding background="indigo">
       <p testid="accessory-content" font="largeTitle" color="white">

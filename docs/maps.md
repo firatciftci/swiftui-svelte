@@ -54,7 +54,7 @@ Without `latitude` and `longitude`, the map frames its markers. `mapstyle` is `s
   let longitude = $state(28.9784);
   let span = $state(0.2);
 
-  function follow(region: MapRegion) {
+  function follow({ detail: region }: CustomEvent<MapRegion>) {
     latitude = region.latitude;
     longitude = region.longitude;
     span = region.latitudeDelta;

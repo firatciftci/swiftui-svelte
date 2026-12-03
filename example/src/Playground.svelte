@@ -298,7 +298,7 @@
         {/if}
       </vstack>
 
-      <hstack spacing={12} ontask={(signal) => loadStars(signal)}>
+      <hstack spacing={12} ontask={({ detail: signal }) => loadStars(signal)}>
         <zstack alignment="bottomTrailing">
           <img
             src="https://github.com/sveltejs.png"
@@ -449,7 +449,7 @@
           aspectratio={4}
           maxwidth="infinity"
           radius={8}
-          onresize={(size) => (ratioSize = size)}
+          onresize={({ detail: size }) => (ratioSize = size)}
         />
         <p font="caption" color="secondary" testid="ratio">
           {Math.round(ratioSize.width)} × {Math.round(ratioSize.height)} pt at 4:1
@@ -531,8 +531,10 @@
           axes="horizontal"
           snap="view"
           indicators={false}
-          onscroll={(scroll) => (carouselOffset = Math.round(scroll.x))}
-          onresize={(size) => (carouselWidth = Math.round(size.width))}
+          onscroll={({ detail: scroll }) =>
+            (carouselOffset = Math.round(scroll.x))}
+          onresize={({ detail: size }) =>
+            (carouselWidth = Math.round(size.width))}
         >
           <hstack spacing={12}>
             {#each swatches as color, index (color)}
@@ -946,8 +948,9 @@
           a11yvalue="{rating} of 5 stars"
           a11yhint="Swipe up or down to change the rating"
           a11yactions={["Clear rating", "Rate 5 stars"]}
-          ona11yaction={(name) => (rating = name === "Clear rating" ? 0 : 5)}
-          ona11yadjust={(direction) =>
+          ona11yaction={({ detail: name }) =>
+            (rating = name === "Clear rating" ? 0 : 5)}
+          ona11yadjust={({ detail: direction }) =>
             (rating = Math.min(
               5,
               Math.max(0, rating + (direction === "increment" ? 1 : -1)),
@@ -1043,10 +1046,10 @@
           maxwidth="infinity"
           contentshape="rectangle"
           tapcount={2}
-          ontap={(location) =>
+          ontap={({ detail: location }) =>
             (lastGesture = `double tap at ${Math.round(location.x)}, ${Math.round(location.y)}`)}
           onlongpress={() => (lastGesture = "long press")}
-          ondrag={(drag) => {
+          ondrag={({ detail: drag }) => {
             if (drag.phase === "ended") {
               withAnimation(() => (cardOffset = { x: 0, y: 0 }), "bouncy");
               lastGesture = `drag by ${Math.round(drag.translation.x)}, ${Math.round(drag.translation.y)}`;
@@ -1054,7 +1057,7 @@
               cardOffset = drag.translation;
             }
           }}
-          onmagnify={(magnify) => {
+          onmagnify={({ detail: magnify }) => {
             cardScale = magnify.phase === "ended" ? 1 : magnify.magnification;
             isPinched =
               magnify.phase === "ended" &&
@@ -1063,7 +1066,7 @@
               lastGesture = `pinch to ${magnify.magnification.toFixed(1)}×`;
             }
           }}
-          onrotate={(rotate) => {
+          onrotate={({ detail: rotate }) => {
             cardRotation = rotate.phase === "ended" ? 0 : rotate.degrees;
             if (
               rotate.phase === "ended" &&
@@ -1103,7 +1106,7 @@
           />Show the ticker
         </label>
         {#if showsTicker}
-          <p testid="ticker" ontask={tick}>
+          <p testid="ticker" ontask={({ detail }) => tick(detail)}>
             Ticked {ticks} times in run {tickerRuns}
           </p>
         {/if}
@@ -1121,7 +1124,7 @@
           span={0.05}
           height={200}
           radius={12}
-          onregionchange={(center) =>
+          onregionchange={({ detail: center }) =>
             (mapCenter = `${center.latitude.toFixed(2)}, ${center.longitude.toFixed(2)}`)}
         >
           <mapmarker

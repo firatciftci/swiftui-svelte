@@ -23,7 +23,7 @@
     snap="view"
     indicators={false}
     safeareapadding={{ horizontal: 16 }}
-    onscroll={(scroll) => (offset = Math.round(scroll.x))}
+    onscroll={({ detail: scroll }) => (offset = Math.round(scroll.x))}
   >
     <hstack spacing={12}>
       {#each colors as color (color)}
@@ -63,7 +63,7 @@
     height={160}
     bind:scrollid={topRow}
     scrolldisabled={locked}
-    onscrollphase={(event) => (phase = event.phase)}
+    onscrollphase={({ detail: event }) => (phase = event.phase)}
   >
     <vstack spacing={8} padding>
       {#each Array.from({ length: 20 }, (_, index) => index + 1) as row (row)}
@@ -72,7 +72,7 @@
           padding
           background="secondarySystemBackground"
           radius={8}
-          onscrollvisibility={(event) => {
+          onscrollvisibility={({ detail: event }) => {
             if (event.visible) lastShown = row;
           }}
         >

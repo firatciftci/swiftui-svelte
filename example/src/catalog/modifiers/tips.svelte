@@ -12,7 +12,7 @@
       symbol: "square.and.arrow.up",
       actions: [{ id: "later", title: "Maybe later" }],
     }}
-    ontipaction={(id) => (action = id)}
+    ontipaction={({ detail: id }) => (action = id)}
   >
     <sn-label title="Share" symbol="square.and.arrow.up"></sn-label>
   </button>

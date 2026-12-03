@@ -454,10 +454,10 @@ type ArrangementPart = {
   /** The edge this part moves to when an `overlay` arrangement puts its parts side by side: `top`, `bottom`, `leading`, or `trailing`. */
   overlayedge?: "top" | "bottom" | "leading" | "trailing";
   /** Runs when the part's place in the arrangement changes, with `zindex`, its layer in an `overlay` arrangement (higher is in front), and `axis`, the direction of the split, which is `horizontal`, `vertical`, or `null` when the parts aren't split. Use it to show less in a part that's behind or narrow. */
-  onarrangementchange?: (arrangement: {
+  onarrangementchange?: DetailHandler<{
     zindex: number;
     axis: "horizontal" | "vertical" | null;
-  }) => void;
+  }>;
 };
 type ScrollRange = [number, number] | [number, number, number];
 type NavigationTransition = {
@@ -573,9 +573,9 @@ type ScrollOptions = {
   /** The point the scroll starts at, as a unit point such as `bottom`, which suits a chat. */
   anchor?: UnitPointName;
   /** Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame. */
-  onscroll?: (scroll: ScrollGeometry) => void;
+  onscroll?: DetailHandler<ScrollGeometry>;
   /** Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request. */
-  onrefresh?: (signal: AbortSignal) => Promise<unknown> | void;
+  onrefresh?: DetailHandler<AbortSignal, Promise<unknown> | void>;
   /** Stops the content from scrolling, and keeps it in place. */
   scrolldisabled?: boolean;
   /** The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of an `sn-list`. */
@@ -583,9 +583,9 @@ type ScrollOptions = {
   /** Keeps your state in sync with `scrollid`, in both directions. @bind scrollidchange */
   "bind:scrollid"?: string | number | null;
   /** Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there. */
-  onscrollidchange?: (scrollid: string | number | null) => void;
+  onscrollidchange?: DetailHandler<string | number | null>;
   /** Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`. */
-  onscrollphase?: (event: ScrollPhaseValue) => void;
+  onscrollphase?: DetailHandler<ScrollPhaseValue>;
 };
 /** The payload of an `iframe`'s `onload`: the page that finished loading. */
 export type WebPageLoad = {
@@ -608,9 +608,9 @@ export type RowMove = {
 };
 type RowEdits = {
   /** Runs when the user deletes rows, with the positions of the deleted rows among the element's children. */
-  ondelete?: (indices: Array<number>) => void;
+  ondelete?: DetailHandler<Array<number>>;
   /** Runs when the user moves a row, with the rows that moved and the position they moved to. */
-  onmove?: (move: RowMove) => void;
+  onmove?: DetailHandler<RowMove>;
 };
 type ListSelection =
   | {
@@ -619,7 +619,7 @@ type ListSelection =
       /** The `tag` of the selected row, or `null` when nothing is selected. */
       selection?: string | number | null;
       /** Runs when the selection changes, with the selected row's `tag`, or `null`. */
-      onselectionchange?: (selection: string | number | null) => void;
+      onselectionchange?: DetailHandler<string | number | null>;
       /** Keeps your state in sync with `selection`, in both directions. @bind selectionchange */
       "bind:selection"?: string | number | null;
     }
@@ -629,7 +629,7 @@ type ListSelection =
       /** The `tag`s of the selected rows. */
       selection?: Array<string | number>;
       /** Runs when the selection changes, with the array of selected `tag`s. */
-      onselectionchange?: (selection: Array<string | number>) => void;
+      onselectionchange?: DetailHandler<Array<string | number>>;
       /** Keeps your state in sync with `selection`, in both directions. @bind selectionchange */
       "bind:selection"?: Array<string | number>;
     };
@@ -827,7 +827,7 @@ type PresentationOptions = {
     | "clear"
     | { glass?: "regular" | "clear" };
   /** Runs with `false` when the user dismisses the presentation, so you can update your state. */
-  onpresentedchange?: (presented: boolean) => void;
+  onpresentedchange?: DetailHandler<boolean>;
   /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
   "bind:presented"?: boolean;
 };
@@ -1353,19 +1353,19 @@ type Modifiers = {
   /** Keeps your state in sync with `a11yfocused`, in both directions. @bind a11yfocusedchange */
   "bind:a11yfocused"?: boolean;
   /** Runs when VoiceOver focus moves onto the element or off it, with whether the element has VoiceOver focus now. */
-  ona11yfocusedchange?: (focused: boolean) => void;
+  ona11yfocusedchange?: DetailHandler<boolean>;
   /** The names of custom actions that VoiceOver lists in its Actions rotor. Each one calls `ona11yaction` with its name. */
   a11yactions?: Array<string>;
   /** Runs when the user picks one of the `a11yactions` from the VoiceOver rotor, with that action's name. */
-  ona11yaction?: (name: string) => void;
+  ona11yaction?: DetailHandler<string>;
   /** Runs when VoiceOver activates the element by default, such as with a double tap. */
-  ona11yactivate?: () => void;
+  ona11yactivate?: DetailHandler;
   /** Runs when the VoiceOver escape gesture is used on the element. */
-  ona11yescape?: () => void;
+  ona11yescape?: DetailHandler;
   /** Runs when the VoiceOver magic tap gesture is used on the element. */
-  ona11ymagictap?: () => void;
+  ona11ymagictap?: DetailHandler;
   /** Runs when the VoiceOver increment or decrement gesture is used on the element, with `increment` or `decrement`. */
-  ona11yadjust?: (direction: "increment" | "decrement") => void;
+  ona11yadjust?: DetailHandler<"increment" | "decrement">;
   /** The number of grid columns the element spans inside a `grid`. */
   colspan?: number;
   /** The alignment of the element's whole column inside a `grid`. */
@@ -1391,19 +1391,19 @@ type Modifiers = {
   /** Keeps the user from selecting the row in a list that has a `selection`. The row still shows and takes taps. */
   selectiondisabled?: boolean;
   /** Runs with the element's `{ width, height }` in points when it first appears and whenever its size changes. */
-  onresize?: (size: Size) => void;
+  onresize?: DetailHandler<Size>;
   /** Called with the reserved regions that overlap the element, such as an iPhone Duo's fold or the Dynamic Island, when the element first appears and whenever they change. Frames are in the element's coordinates, and inactive regions come with `active: false`. Before iOS 27.1 the list is always empty. */
-  onreservedregionschange?: (regions: Array<ReservedRegion>) => void;
+  onreservedregionschange?: DetailHandler<Array<ReservedRegion>>;
   /** Runs when the element is tapped, with the tap's `{ x, y }` position in the element's coordinates. A span inside a `p` also gets its `rect` and `rects` in window coordinates, so a popover or a highlight can sit next to it. */
-  ontap?: (tap: TapValue) => void;
+  ontap?: DetailHandler<TapValue>;
   /** The number of taps that trigger `ontap`. Defaults to 1, so 2 means a double tap. */
   tapcount?: number;
   /** Runs when the user holds a finger down on the element for `longpressduration` milliseconds. */
-  onlongpress?: () => void;
+  onlongpress?: DetailHandler;
   /** How long the user must hold a finger down, in milliseconds, before `onlongpress` runs. Defaults to 500. */
   longpressduration?: number;
   /** Runs as the user drags the element, with the drag's phase, position, and velocity. */
-  ondrag?: (drag: DragValue) => void;
+  ondrag?: DetailHandler<DragValue>;
   /** The distance in points the finger must move before a drag starts. Defaults to 10. */
   dragdistance?: number;
   /** How the element's gestures share a touch with gestures on elements inside it. `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps and long presses are `normal`, while drags, pinches, and rotations are `simultaneous`. With `sequence: ["longpress", "drag"]`, `ondrag` starts only after `onlongpress`, so the user holds the element to pick it up and then drags it. On one element, a long press always wins over a tap. */
@@ -1414,9 +1414,9 @@ type Modifiers = {
   /** Lets the user touch and hold the element, then drag it onto an element with `ondrop`, which receives this value. Any JSON value works, such as a string, a number, or an object. A string also drops into other apps as text. `false` turns dragging off. To show something other than the element under the finger, add a `dragpreview` child. */
   draggable?: JSONValue;
   /** Runs when the user drops values on the element: the `draggable` values of elements in this app, or text and links from other apps as strings. */
-  ondrop?: (drop: DropValue) => void;
+  ondrop?: DetailHandler<DropValue>;
   /** Runs with `true` when a drag that the element can take moves over it, and with `false` when the drag leaves or drops, so the element can highlight itself. */
-  ondroptargetchange?: (targeted: boolean) => void;
+  ondroptargetchange?: DetailHandler<boolean>;
   /** Lets the element take focus from a hardware keyboard, so `onkeypress`, `focused`, `onfocus`, and `onblur` work on it. Fields can always take focus. */
   focusable?: boolean;
   /** Whether the field, or an element with `focusable`, has keyboard focus. */
@@ -1424,27 +1424,27 @@ type Modifiers = {
   /** Keeps your state in sync with `focused`, in both directions. @bind focus=true blur=false */
   "bind:focused"?: boolean;
   /** Runs when the field, or an element with `focusable`, gains keyboard focus. */
-  onfocus?: () => void;
+  onfocus?: DetailHandler;
   /** Runs when the field, or an element with `focusable`, loses keyboard focus. */
-  onblur?: () => void;
+  onblur?: DetailHandler;
   /** The `focusid` of the field inside this element that has keyboard focus, or `null` when none does. Set it to move focus to that field, or to `null` to dismiss the keyboard. */
   focus?: string | number | null;
   /** Keeps your state in sync with `focus`, in both directions. @bind focuschange */
   "bind:focus"?: string | number | null;
   /** Runs with the `focusid` of the field inside this element that just took keyboard focus, or with `null` when focus leaves them all. */
-  onfocuschange?: (focus: string | number | null) => void;
+  onfocuschange?: DetailHandler<string | number | null>;
   /** The value that the `focus` of the element around this one takes while this field, or an element with `focusable`, has keyboard focus. */
   focusid?: string | number;
   /** Runs when the user presses a key on a hardware keyboard while this element or an element inside it has focus. It runs again while the key repeats. */
-  onkeypress?: (press: KeyPressValue) => void;
+  onkeypress?: DetailHandler<KeyPressValue>;
   /** The keys that `onkeypress` handles, such as `["left", "right"]` or `["a"]`. These keys stop at this element, so nothing around it sees them. Without `keys`, `onkeypress` sees every key and still passes each one on. */
   keys?: Array<KeyName>;
   /** Runs when the user presses Return in a text field inside the element, like `onsubmit` on the field itself. */
-  onsubmit?: () => void;
+  onsubmit?: DetailHandler;
   /** Stops Return in the text fields inside this element from running `onsubmit` on elements around it. The fields' own `onsubmit`, and this element's, still run. */
   submitscope?: boolean;
   /** Runs as the pointer moves over the element: `enter` when it arrives, `move` as it moves, and `exit` when it leaves. `location` is the pointer's `{ x, y }` in points, and it's missing on `exit`. A span inside a `p` also gets its `rect` and `rects` in window coordinates. */
-  onhover?: (event: HoverValue) => void;
+  onhover?: DetailHandler<HoverValue>;
   /** The system effect that plays while the pointer is over the element on iPad, or while the user looks at it on Apple Vision Pro: `highlight`, `lift`, or `automatic`. `false` turns off the effect that buttons and other controls show by default. It does nothing on a Mac. */
   hovereffect?: "automatic" | "highlight" | "lift" | boolean;
   /** The role of the toolbar in the screen that contains this element: `automatic`, `navigationStack`, `browser`, or `editor`. On iPad, `browser` and `editor` move the title to the leading edge. */
@@ -1452,7 +1452,7 @@ type Modifiers = {
   /** A TipKit tip shown in a popover that points at the element, like SwiftUI's `popoverTip`. */
   popovertip?: Tip | null;
   /** Runs when the user taps one of the tip's `actions`, with that action's `id`. */
-  ontipaction?: (id: string) => void;
+  ontipaction?: DetailHandler<string>;
   /** Identifies the element as an item of an `sn-toolbar` with a `customizationid`, so the user's customization stays with it. */
   id?: string | number;
   /** Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other. */
@@ -1462,23 +1462,23 @@ type Modifiers = {
   /** Marks this element as the source of a zoom transition, like SwiftUI's `matchedTransitionSource`. An `sn-screen`, `sheet`, or `fullscreencover` with `navigationtransition={{ zoom }}` set to the same ID zooms out of this element when it appears, and back into it when it goes away. The zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID. */
   matchedtransitionsource?: string | number;
   /** Runs when the element scrolls into or out of view in its `scrollview` or `sn-list`, with `visible`. */
-  onscrollvisibility?: (event: { visible: boolean }) => void;
+  onscrollvisibility?: DetailHandler<{ visible: boolean }>;
   /** The share of the element that must be on screen to count as visible, from 0 to 1. Defaults to 0, which counts any part of the element. */
   visibilitythreshold?: number;
   /** Runs during a pinch gesture, with the pinch's phase, magnification, and velocity. */
-  onmagnify?: (magnify: MagnifyValue) => void;
+  onmagnify?: DetailHandler<MagnifyValue>;
   /** Runs during a two-finger rotation, with the rotation's phase, angle, and velocity. */
-  onrotate?: (rotate: RotateValue) => void;
+  onrotate?: DetailHandler<RotateValue>;
   /** Runs when SwiftUI shows the element, such as when a list row scrolls into view. */
-  onappear?: () => void;
+  onappear?: DetailHandler;
   /** Runs when SwiftUI hides the element. */
-  ondisappear?: () => void;
+  ondisappear?: DetailHandler;
   /** Runs when the element's `transition` or `in` finishes playing after it's added. It runs right away when the transition doesn't animate. */
-  onintroend?: () => void;
+  onintroend?: DetailHandler;
   /** Runs when the element's `transition` or `out` finishes playing after it's removed, so you can wait for it to leave the screen. It runs right away when the transition doesn't animate. */
-  onoutroend?: () => void;
+  onoutroend?: DetailHandler;
   /** Runs when the element appears, like SwiftUI's `.task`. The `AbortSignal` it receives aborts when the element disappears or when `taskid` changes. */
-  ontask?: (signal: AbortSignal) => unknown;
+  ontask?: DetailHandler<AbortSignal, unknown>;
   /** Runs `ontask` again whenever this value changes. The previous run is canceled first. */
   taskid?: string | number | boolean | null;
   /** The locale of the element and everything inside it, such as `ar` or `en-US`. SwiftUI uses it to format dates and numbers, and text inside the element is shaped for that language, so that Turkish `f` and dotted `i` stay apart. Without `lang`, text is shaped for the app's preferred localization, as SwiftUI shapes a string literal. An empty `lang=""` shapes text without a language, as SwiftUI shapes `Text(verbatim:)` and text from a `String` variable, so the font can join `f` and `i` into a ligature. */
@@ -1681,6 +1681,13 @@ export type LinkElement = EventElement & {
 export type EventHandler<E extends Event = Event, Target = EventElement> = (
   event: E & { readonly currentTarget: Target; readonly target: EventElement },
 ) => void;
+/** A handler for a native event receives a `CustomEvent` whose `detail` holds the event's value, such as the new selection, and whose `currentTarget` is the element the handler is on (events such as `ontap` or a `sn-` element's `onchange` don't bubble). */
+export type DetailHandler<Detail = null, Result = void> = (
+  event: CustomEvent<Detail> & {
+    readonly currentTarget: EventElement;
+    readonly target: EventElement;
+  },
+) => Result;
 /** The modifiers on an HTML element, whose keyboard, focus, and submit handlers receive DOM events. */
 type HTMLModifiers = Omit<
   Modifiers,
@@ -1711,9 +1718,9 @@ export type NativeElement<
   Events extends Record<string, unknown> = Record<never, never>,
 > = Omit<Modifiers, keyof Attributes | `on${keyof Events & string}`> &
   Attributes & {
-    [Event in keyof Events & string as `on${Event}`]?: (
-      payload: Events[Event],
-    ) => void;
+    [Event in keyof Events & string as `on${Event}`]?: DetailHandler<
+      Events[Event]
+    >;
   } & {
     [
       Name in keyof Attributes & string as `${Name}change` extends keyof Events
@@ -1727,11 +1734,11 @@ export interface NativeElements {
   /** A `NavigationStack`: the root of a navigation hierarchy, where each `sn-screen` after the first is pushed on top of the stack. */
   "sn-stack": Modifiers & {
     /** Runs when the user pops a screen, with the number of pushed screens that are left, so you can trim your state to match. */
-    onpop?: (depth: number) => void;
+    onpop?: DetailHandler<number>;
     /** The values of the pushed screens, one for each `sn-screen` after the first. Render an `sn-screen` for each value. An `sn-link` with a `value` adds to the path, and going back removes values from the end. */
     path?: Array<string | number>;
     /** Runs when an `sn-link` pushes a screen or the user goes back, with the new path. */
-    onpathchange?: (path: Array<string | number>) => void;
+    onpathchange?: DetailHandler<Array<string | number>>;
     /** Keeps your state in sync with `path`, in both directions. @bind pathchange */
     "bind:path"?: Array<string | number>;
     /** The width of the stack when it's a column of an `sn-split`, in points, or `{ min, ideal, max }`. */
@@ -1992,20 +1999,20 @@ export interface NativeElements {
     /** The value to add to the `path` of the `sn-stack` around the link when the user taps it. */
     value?: string | number;
     /** Runs when the user taps the link. */
-    onclick?: () => void;
+    onclick?: DetailHandler;
   };
   /** A `NavigationSplitView`: a sidebar, content, and detail layout that collapses into a stack on iPhone. */
   "sn-split": Modifiers & {
     /** The visibility of the columns: `automatic`, `all`, `doubleColumn`, or `detailOnly`. */
     visibility?: SplitVisibility;
     /** Runs when SwiftUI or the user changes the column visibility, with the new value. */
-    onvisibilitychange?: (visibility: SplitVisibility) => void;
+    onvisibilitychange?: DetailHandler<SplitVisibility>;
     /** Keeps your state in sync with `visibility`, in both directions. @bind visibilitychange */
     "bind:visibility"?: SplitVisibility;
     /** The column that shows on iPhone, where the columns collapse into a stack: `sidebar`, `content`, or `detail`. @platform ios */
     compactcolumn?: SplitColumn;
     /** Runs when the user goes back to another column on iPhone, with the column they went back to. */
-    oncompactcolumnchange?: (column: SplitColumn) => void;
+    oncompactcolumnchange?: DetailHandler<SplitColumn>;
     /** Keeps your state in sync with `compactcolumn`, in both directions. @bind compactcolumnchange */
     "bind:compactcolumn"?: SplitColumn;
     /** The split view style: `automatic`, `balanced`, or `prominentDetail`. */
@@ -2051,7 +2058,7 @@ export interface NativeElements {
     /** How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition. */
     navigationtransition?: NavigationTransition;
     /** Runs with `false` when the cover is dismissed, so you can update your state. */
-    onpresentedchange?: (presented: boolean) => void;
+    onpresentedchange?: DetailHandler<boolean>;
     /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
     "bind:presented"?: boolean;
   };
@@ -2079,7 +2086,7 @@ export interface NativeElements {
     /** The title of the alert. */
     title: string;
     /** Runs with `false` when the alert is dismissed, so you can update your state. */
-    onpresentedchange?: (presented: boolean) => void;
+    onpresentedchange?: DetailHandler<boolean>;
     /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
     "bind:presented"?: boolean;
   };
@@ -2095,7 +2102,7 @@ export interface NativeElements {
     /** Shows or hides the title: `automatic`, `visible`, or `hidden`, or a boolean. */
     titlevisibility?: BarVisibility;
     /** Runs with `false` when the dialog is dismissed, so you can update your state. */
-    onpresentedchange?: (presented: boolean) => void;
+    onpresentedchange?: DetailHandler<boolean>;
     /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
     "bind:presented"?: boolean;
   };
@@ -2108,11 +2115,11 @@ export interface NativeElements {
     /** How the picker hands over photos and videos whose format another app might not read, such as HEIC and HEVC: `automatic` lets the system decide, `current` keeps the format the item is stored in, and `compatible` converts it to a widely read format such as JPEG or H.264. */
     encoding?: "automatic" | "current" | "compatible";
     /** Runs with the picked items as `File` objects, in the order the user picked them. Each file reads its bytes only when you call `text()`, `arrayBuffer()`, `bytes()`, or `stream()`. */
-    onpick?: (files: Array<File>) => void;
+    onpick?: DetailHandler<Array<File>>;
     /** Runs with a message when an item can't be loaded, such as a photo that's only in iCloud while the device is offline. The items that loaded still arrive through `onpick`. */
-    onerror?: (message: string) => void;
+    onerror?: DetailHandler<string>;
     /** Runs with `false` when the picker closes, after `onpick` if the user picked something, so you can update your state. */
-    onpresentedchange?: (presented: boolean) => void;
+    onpresentedchange?: DetailHandler<boolean>;
     /** Presents the picker while the bound value is true, and sets the value to false when it closes. @bind presentedchange */
     "bind:presented"?: boolean;
   };
@@ -2123,11 +2130,11 @@ export interface NativeElements {
     /** Lets the user pick more than one file. */
     multiple?: boolean;
     /** Runs with the picked files as `File` objects. Each file reads its bytes only when you call `text()`, `arrayBuffer()`, `bytes()`, or `stream()`. */
-    onpick?: (files: Array<File>) => void;
+    onpick?: DetailHandler<Array<File>>;
     /** Runs with a message when the files can't be opened, such as an iCloud file that can't download. */
-    onerror?: (message: string) => void;
+    onerror?: DetailHandler<string>;
     /** Runs with `false` when the picker closes, after `onpick` if the user picked something, so you can update your state. */
-    onpresentedchange?: (presented: boolean) => void;
+    onpresentedchange?: DetailHandler<boolean>;
     /** Presents the picker while the bound value is true, and sets the value to false when it closes. @bind presentedchange */
     "bind:presented"?: boolean;
   };
@@ -2138,11 +2145,11 @@ export interface NativeElements {
     /** The name the dialog suggests, which the user can change. Defaults to the `File`'s name. */
     filename?: string;
     /** Runs with the name the file was saved under. */
-    onexport?: (name: string) => void;
+    onexport?: DetailHandler<string>;
     /** Runs with a message when the file can't be saved. */
-    onerror?: (message: string) => void;
+    onerror?: DetailHandler<string>;
     /** Runs with `false` when the dialog closes, after `onexport` if the user saved the file, so you can update your state. */
-    onpresentedchange?: (presented: boolean) => void;
+    onpresentedchange?: DetailHandler<boolean>;
     /** Presents the picker while the bound value is true, and sets the value to false when it closes. @bind presentedchange */
     "bind:presented"?: boolean;
   };
@@ -2153,11 +2160,11 @@ export interface NativeElements {
     /** Milliseconds to wait after the user stops typing before `oninput` runs, such as `300` for a search that calls a server. Defaults to 0, which runs it on every change. Pressing Search or picking a suggestion sends the text right away. */
     debounce?: number;
     /** Runs with the new text on each change, or after the `debounce` delay. */
-    oninput?: (value: string) => void;
+    oninput?: DetailHandler<string>;
     /** Keeps your state in sync with `value`, in both directions. @bind input */
     "bind:value"?: string;
     /** Runs when the user presses Search or picks a suggestion. */
-    onsubmit?: () => void;
+    onsubmit?: DetailHandler;
     /** The placeholder text of the search field. */
     prompt?: string;
     /** Where the search field appears: `automatic`, `sn-toolbar`, `sidebar`, or `navigationBarDrawer`. */
@@ -2167,13 +2174,13 @@ export interface NativeElements {
     /** Whether the user is searching, such as after tapping the field. */
     presented?: boolean;
     /** Runs when the user starts or cancels a search, with the new `presented` value. */
-    onpresentedchange?: (presented: boolean) => void;
+    onpresentedchange?: DetailHandler<boolean>;
     /** Keeps your state in sync with `presented`, in both directions. @bind presentedchange */
     "bind:presented"?: boolean;
     /** The tokens in the search field. */
     tokens?: Array<SearchToken>;
     /** Runs when the user adds or removes a token, with the new list of tokens. */
-    ontokenschange?: (tokens: Array<SearchToken>) => void;
+    ontokenschange?: DetailHandler<Array<SearchToken>>;
     /** Keeps your state in sync with `tokens`, in both directions. @bind tokenschange */
     "bind:tokens"?: Array<SearchToken>;
     /** Tokens the user can add, shown as suggestions. */
@@ -2183,7 +2190,7 @@ export interface NativeElements {
     /** The `value` of the selected scope. */
     scope?: string;
     /** Runs when the user picks a scope, with the scope's value. */
-    onscopechange?: (scope: string) => void;
+    onscopechange?: DetailHandler<string>;
     /** Keeps your state in sync with `scope`, in both directions. @bind scopechange */
     "bind:scope"?: string;
     /** When the scope buttons appear: `automatic`, `onTextEntry`, or `onSearchPresentation`. */
@@ -2212,7 +2219,7 @@ export interface NativeElements {
     /** The `value` of the selected tab. Without it, the first tab is selected. */
     selection?: string | number;
     /** Runs when the user switches tabs, with the `value` of the new tab. */
-    onselectionchange?: (selection: string | number) => void;
+    onselectionchange?: DetailHandler<string | number>;
     /** Keeps your state in sync with `selection`, in both directions. @bind selectionchange */
     "bind:selection"?: string | number;
     /** The tab view style: `automatic`, `page`, `sidebarAdaptable`, or `tabBarOnly`. */
@@ -2229,7 +2236,7 @@ export interface NativeElements {
   /** A `.tabViewBottomAccessory` on iOS 26: a bar above the tab bar, such as a now-playing control, that moves into the tab bar when the tab bar shrinks. Put it inside an `sn-tabs`. Its children are its content, and it shows for as long as it's rendered. @platform ios */
   "ios:tab-accessory": {
     /** Runs with `expanded` when the accessory sits above the tab bar and with `inline` when it moves into the shrunken tab bar, so you can show less in it. */
-    onplacementchange?: (placement: "expanded" | "inline") => void;
+    onplacementchange?: DetailHandler<"expanded" | "inline">;
   };
   /** A `.tabViewSidebarBottomBar`: content pinned to the bottom of an `sn-tabs`'s sidebar on iPad, such as an account button. Its children are its content. */
   "ios:sidebar-bottom-bar": Record<string, never>;
@@ -2281,11 +2288,11 @@ export interface NativeElements {
     /** Whether the system may show the accessory when it's available. Defaults to `true`. */
     enabled?: boolean;
     /** Runs with the new value when the system turns the accessory on or off. */
-    onenabledchange?: (enabled: boolean) => void;
+    onenabledchange?: DetailHandler<boolean>;
     /** Keeps your state in sync with `enabled`, in both directions. @bind enabledchange */
     "bind:enabled"?: boolean;
     /** Runs with `true` when the system can show the accessory, such as when an external display connects, and with `false` when it no longer can. */
-    onavailabilitychange?: (available: boolean) => void;
+    onavailabilitychange?: DetailHandler<boolean>;
   };
   /** A `VStack`: lays out its children in a vertical column. */
   vstack: Modifiers & {
@@ -2474,7 +2481,7 @@ export interface NativeElements {
       /** Turns edit mode on or off. */
       editing?: boolean;
       /** Runs when SwiftUI turns edit mode on or off, with the new `editing` value. */
-      oneditingchange?: (editing: boolean) => void;
+      oneditingchange?: DetailHandler<boolean>;
       /** Keeps your state in sync with `editing`, in both directions. @bind editingchange */
       "bind:editing"?: boolean;
       /** Shows or hides the section index along the trailing edge, for sections that have an `indexlabel`. */
@@ -2490,7 +2497,7 @@ export interface NativeElements {
       /** The column the rows are sorted by, as `{ column, order }`: the column's `id` (or its position when it has none) and `forward` or `reverse`. Setting `sort`, `onsortchange`, or `bind:sort` makes the column headers sortable. The table doesn't reorder the rows itself, so sort your array when it changes. */
       sort?: TableSort | null;
       /** Runs when the user taps a column header to sort by it, with the new `{ column, order }`. */
-      onsortchange?: (sort: TableSort) => void;
+      onsortchange?: DetailHandler<TableSort>;
       /** Keeps your state in sync with `sort`, in both directions. @bind sortchange */
       "bind:sort"?: TableSort | null;
     };
@@ -2633,7 +2640,7 @@ export interface NativeElements {
       /** Whether the section shows its rows. Setting `expanded`, `onexpandedchange`, or `bind:expanded` makes the section collapsible, like SwiftUI's `Section(isExpanded:)`. In a `sidebar` list, the user collapses it from its header. A collapsible section has no footer. */
       expanded?: boolean;
       /** Runs when the user expands or collapses the section, with the new `expanded` value. */
-      onexpandedchange?: (expanded: boolean) => void;
+      onexpandedchange?: DetailHandler<boolean>;
       /** Keeps your state in sync with `expanded`, in both directions. @bind expandedchange */
       "bind:expanded"?: boolean;
     };
@@ -2701,7 +2708,7 @@ export interface NativeElements {
           /** Keeps your state in sync with `value`, in both directions. @bind change */
           "bind:value"?: string;
           /** Runs with the day when the user picks one. */
-          onchange?: (value: string) => void;
+          onchange?: DetailHandler<string>;
         }
       | {
           /** Set it to `true` to let the user tap several days on and off, as a `MultiDatePicker`. */
@@ -2711,7 +2718,7 @@ export interface NativeElements {
           /** Keeps your state in sync with `value`, in both directions. @bind change */
           "bind:value"?: Array<string>;
           /** Runs when the user taps a day on or off, with the new array of days. */
-          onchange?: (value: Array<string>) => void;
+          onchange?: DetailHandler<Array<string>>;
         }
     );
   /** A `meter` shows a value between `min` and `max` on a circular or linear scale. */
@@ -2771,7 +2778,7 @@ export interface NativeElements {
     /** The order of the menu items: `automatic`, `fixed`, or `priority`. */
     order?: "automatic" | "fixed" | "priority";
     /** Runs when the menu is tapped, instead of opening it. A long press still opens the menu. */
-    onprimaryaction?: () => void;
+    onprimaryaction?: DetailHandler;
   };
 }
 

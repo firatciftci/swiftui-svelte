@@ -13,7 +13,11 @@
 <sn-list>
   <p color="secondary">Type a letter to see suggestions.</p>
 </sn-list>
-<sn-search value={query} oninput={(value) => (query = value)} prompt="Cities">
+<sn-search
+  value={query}
+  oninput={({ detail: value }) => (query = value)}
+  prompt="Cities"
+>
   {#each suggestions as city (city)}
     <sn-label title={city} symbol="building.2" completion={city} />
   {/each}

@@ -155,7 +155,8 @@
   <ios:scene-accessory
     variant="external"
     bind:enabled={isAccessoryEnabled}
-    onavailabilitychange={(available) => (isAccessoryAvailable = available)}
+    onavailabilitychange={({ detail: available }) =>
+      (isAccessoryAvailable = available)}
   >
     <p>On the big screen</p>
   </ios:scene-accessory>

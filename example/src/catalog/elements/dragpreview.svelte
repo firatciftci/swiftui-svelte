@@ -30,7 +30,8 @@
     minheight={120}
     background="secondarySystemBackground"
     radius={12}
-    ondrop={(drop) => (moved = `Moved ${drop.items.join(", ")} to the board`)}
+    ondrop={({ detail: drop }) =>
+      (moved = `Moved ${drop.items.join(", ")} to the board`)}
   >
     <p testid="board-status">{moved}</p>
   </vstack>

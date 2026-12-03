@@ -6,6 +6,6 @@
   testid="map"
   latitude={41.88}
   longitude={-87.63}
-  onregionchange={(change) => (region = `${change.latitude}`)}
+  onregionchange={({ detail: change }) => (region = `${change.latitude}`)}
 />
 <p>{region}</p>

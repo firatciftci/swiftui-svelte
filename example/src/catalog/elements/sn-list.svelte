@@ -17,10 +17,10 @@
   testid="tasks"
   {editing}
   bind:scrollid={topTask}
-  oneditingchange={(next) => (editing = next)}
-  ondelete={(indices) =>
+  oneditingchange={({ detail: next }) => (editing = next)}
+  ondelete={({ detail: indices }) =>
     (tasks = tasks.filter((_, index) => !indices.includes(index)))}
-  onmove={({ from, to }) => move(tasks, from, to)}
+  onmove={({ detail: { from, to } }) => move(tasks, from, to)}
   onrefresh={() => new Promise((resolve) => setTimeout(resolve, 1000))}
 >
   {#each tasks as task (task)}

@@ -59,12 +59,12 @@
   </hstack>
 
   <sn-section
-    ondelete={(indices) => {
+    ondelete={({ detail: indices }) => {
       const ids = indices.map((index) => visible[index]?.id);
       for (const id of ids) if (id != null) removeTodo(id);
     }}
     onmove={needle === "" && filter === "all"
-      ? ({ from, to }) => move(todos, from, to)
+      ? ({ detail: { from, to } }) => move(todos, from, to)
       : undefined}
   >
     {#each visible as todo (todo.id)}
@@ -127,7 +127,7 @@
 <sn-search
   bind:value={query}
   bind:scope={filter}
-  onpresentedchange={(presented) => {
+  onpresentedchange={({ detail: presented }) => {
     if (!presented) filter = "all";
   }}
   prompt="Search to-dos"

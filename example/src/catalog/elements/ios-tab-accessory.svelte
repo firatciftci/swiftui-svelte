@@ -14,7 +14,9 @@
   <sn-tab title="Radio" symbol="dot.radiowaves.left.and.right">
     <p color="secondary">Nothing on the radio</p>
   </sn-tab>
-  <ios:tab-accessory onplacementchange={(value) => (placement = value)}>
+  <ios:tab-accessory
+    onplacementchange={({ detail: value }) => (placement = value)}
+  >
     <hstack spacing={8}>
       <sn-icon name="play.fill" />
       <p>Track 1</p>

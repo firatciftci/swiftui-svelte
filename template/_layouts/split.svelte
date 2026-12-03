@@ -10,7 +10,7 @@
     <sn-list
       testid="sidebar"
       selection={page}
-      onselectionchange={(tag) => (page = tag)}
+      onselectionchange={({ detail: tag }) => (page = tag)}
     >
       <sn-label tag="welcome" title="Welcome" symbol="hand.wave" />
       <sn-label tag="counter" title="Counter" symbol="number" />

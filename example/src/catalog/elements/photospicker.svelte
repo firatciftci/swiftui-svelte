@@ -31,7 +31,7 @@
       filter="images"
       maxcount={3}
       encoding="compatible"
-      onpick={show}
+      onpick={({ detail }) => show(detail)}
     />
   </button>
   <hstack spacing={8}>

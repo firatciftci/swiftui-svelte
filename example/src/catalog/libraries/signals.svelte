@@ -38,12 +38,7 @@
   <vstack padding spacing={8}>
     <label>
       Mode
-      <select
-        testid="signals-mode"
-        variant="segmented"
-        value={mode}
-        onchange={(value) => (mode = String(value))}
-      >
+      <select testid="signals-mode" variant="segmented" bind:value={mode}>
         <option value="native">Native signals</option>
         <option value="events">Event handlers</option>
       </select>
@@ -86,7 +81,7 @@
     {:else}
       <scrollview
         testid="signals-page"
-        onscroll={(event) => (scrolled = event.y)}
+        onscroll={({ detail: event }) => (scrolled = event.y)}
       >
         {@render content()}
       </scrollview>
@@ -114,7 +109,7 @@
           offset={moved}
           rotation={moved.x / 12}
           opacity={1 - clamp(Math.abs(moved.x) / 300, 0, 0.6)}
-          ondrag={(event) => {
+          ondrag={({ detail: event }) => {
             if (event.phase === "changed") {
               moved = event.translation;
               return;

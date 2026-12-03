@@ -35,6 +35,7 @@ import { FileShim } from "./web/blob.ts";
 import { environment, observeEnvironment } from "./web/environment.ts";
 import { ErrorEventShim, reportRejection } from "./web/errors.ts";
 import {
+  CustomEventShim,
   DOMExceptionShim,
   EventShim,
   EventTargetShim,
@@ -235,7 +236,10 @@ const invocations: Array<
 > = [];
 const replies = new Map<number, (rect: Rect | null) => void>();
 const completions = new Map<number, () => void>();
-const outros = new Map<number, Array<Handler>>();
+const outros = new Map<
+  number,
+  { element: ElementNode; handlers: Array<Handler> }
+>();
 
 const controlledNames = new Set([
   "value",
@@ -560,8 +564,7 @@ function commit(animation?: AnimationOptions, oncomplete?: () => void): void {
   const json = serializeBatch();
   if (json == null) {
     flushInvocations();
-    if (oncomplete != null)
-      queueMicrotask(() => run([oncomplete], undefined, undefined));
+    if (oncomplete != null) queueMicrotask(() => run([oncomplete], undefined));
     return;
   }
   const serialized = __nativeNow();
@@ -734,7 +737,7 @@ function discard(node: ChildNode): void {
     send(opcodes.remove, node.id);
     if (node.kind === "element" && isTransitioned(node)) {
       const handlers = handlersOf(node, "outroend");
-      if (handlers.length > 0) outros.set(node.id, handlers);
+      if (handlers.length > 0) outros.set(node.id, { element: node, handlers });
     }
   }
   unmark(node);
@@ -1517,14 +1520,8 @@ function call(
   }
 }
 
-function run(
-  handlers: Array<Handler>,
-  argument: unknown,
-  request: number | undefined,
-): Array<unknown> {
-  const results: Array<unknown> = [];
-  for (const handler of handlers) call(handler, argument, request, results);
-  return results;
+function run(handlers: Array<Handler>, argument: unknown): void {
+  for (const handler of handlers) call(handler, argument, undefined, []);
 }
 
 function startTask(request: number | undefined): AbortSignal {
@@ -1538,7 +1535,7 @@ globalThis.__svelteBundle = { version, protocol };
 globalThis.__svelteAnimationEnd = (completion) => {
   const oncomplete = completions.get(completion);
   completions.delete(completion);
-  if (oncomplete != null) run([oncomplete], undefined, undefined);
+  if (oncomplete != null) run([oncomplete], undefined);
 };
 
 function didDispatchWithoutElement(
@@ -1551,9 +1548,15 @@ function didDispatchWithoutElement(
     return true;
   }
   if (type !== "outroend") return false;
-  const handlers = outros.get(id);
+  const outro = outros.get(id);
   outros.delete(id);
-  if (handlers != null) run(handlers, payload, undefined);
+  if (outro == null) return true;
+  const event = trust(new CustomEventShim(type, { detail: payload }));
+  const target = facadeOf(outro.element);
+  event.target = target;
+  event.currentTarget = target;
+  event.eventPhase = EventShim.AT_TARGET;
+  run(outro.handlers, event);
   return true;
 }
 
@@ -2397,20 +2400,30 @@ function propagate(
   setEventPath(event, null);
 }
 
-function dispatchPayload(
+const dispatchState = { isCanceled: false };
+
+function dispatchCustomEvent(
   element: ElementNode,
   type: string,
   payload: unknown,
   request: number | undefined,
 ): Array<unknown> {
-  const handlers = handlersOf(element, type);
-  if (handlers.length === 0) return [];
-  const argument =
+  const results: Array<unknown> = [];
+  const listeners = element.listeners ?? [];
+  for (const { binding, handler, type: listened } of listeners)
+    if (binding && listened === type) call(handler, payload, request, results);
+  const detail =
     type === "task" || type === "refresh" ? startTask(request) : payload;
-  return run(handlers, argument, request);
+  const event = trust(
+    new CustomEventShim(type, {
+      detail,
+      cancelable: cancelableEvents.has(type),
+    }),
+  );
+  propagate(element, event, request, results);
+  if (event.defaultPrevented) dispatchState.isCanceled = true;
+  return results;
 }
-
-const dispatchState = { isCanceled: false };
 
 function dispatchEvent(
   element: ElementNode,
@@ -2464,7 +2477,7 @@ globalThis.__svelteDispatch = (id, type, payload, request) => {
       ? []
       : isDOMEvent(element, type)
         ? dispatchEvent(element, type, payload, request)
-        : dispatchPayload(element, type, payload, request);
+        : dispatchCustomEvent(element, type, payload, request);
   if (request != null) {
     if (element == null || results.length === 0)
       __nativeInvoke(id, "settled", JSON.stringify({ request }));

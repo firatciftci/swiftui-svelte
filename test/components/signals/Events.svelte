@@ -5,7 +5,7 @@
 
 <zstack
   testid="card"
-  ondrag={(event) => {
+  ondrag={({ detail: event }) => {
     x = event.phase === "ended" ? 0 : event.translation.x;
     y = event.phase === "ended" ? 0 : event.translation.y;
   }}

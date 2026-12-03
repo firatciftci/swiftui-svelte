@@ -1,9 +1,12 @@
 import type { SvelteHTMLElements } from "svelte/elements";
 import { describe, expectTypeOf, it } from "vitest";
 import type {
+  DetailHandler,
   MarkupElements,
   NativeElement,
   NativeElements,
+  ScrollGeometry,
+  TapValue,
 } from "@sveltenative/swiftui/elements";
 import type { WEIGHTS } from "@sveltenative/swiftui/tailwind/utilities";
 import { platform } from "@sveltenative/swiftui/platform";
@@ -141,10 +144,10 @@ describe("NativeElement", () => {
 
   it("adds an on handler for each event and a bind for each change event", () => {
     expectTypeOf<Rating["onvaluechange"]>().toEqualTypeOf<
-      ((payload: number) => void) | undefined
+      DetailHandler<number> | undefined
     >();
     expectTypeOf<Rating["oncommit"]>().toEqualTypeOf<
-      ((payload: string) => void) | undefined
+      DetailHandler<string> | undefined
     >();
     expectTypeOf<Rating["bind:value"]>().toEqualTypeOf<number | undefined>();
     expectTypeOf<Rating>().not.toHaveProperty("bind:commit");
@@ -228,3 +231,27 @@ export const unknownScrollEffect: SvelteHTMLElements["roundedrectangle"] = {
   // @ts-expect-error scrolltransition takes only the effects that Swift draws on each frame
   scrolltransition: { hue: [0, 1] },
 };
+
+describe("native element events", () => {
+  type Detail<Handler> =
+    NonNullable<Handler> extends (event: infer Received) => unknown
+      ? Received extends { detail: infer Value }
+        ? Value
+        : never
+      : never;
+
+  it("narrows each handler's detail to the value its event carries", () => {
+    expectTypeOf<
+      Detail<NativeElements["scrollview"]["onscroll"]>
+    >().toEqualTypeOf<ScrollGeometry>();
+    expectTypeOf<
+      Detail<NativeElements["vstack"]["ontap"]>
+    >().toEqualTypeOf<TapValue>();
+    expectTypeOf<
+      Detail<NativeElements["sn-stack"]["onpop"]>
+    >().toEqualTypeOf<number>();
+    expectTypeOf<
+      Detail<NativeElements["vstack"]["onappear"]>
+    >().toEqualTypeOf<null>();
+  });
+});

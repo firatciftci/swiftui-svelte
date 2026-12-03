@@ -108,7 +108,7 @@ On a category axis, the value is the category under the finger. On a numeric or 
 
 ```svelte
 <chart
-  onxselectionchange={(value) => {
+  onxselectionchange={({ detail: value }) => {
     if (value != null) picked = nearest(value);
   }}
 >

@@ -27,7 +27,7 @@
     {mapstyle}
     height={320}
     radius={12}
-    onregionchange={follow}
+    onregionchange={({ detail }) => follow(detail)}
   >
     {#each places as place (place.name)}
       <mapmarker

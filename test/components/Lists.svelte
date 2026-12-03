@@ -14,12 +14,12 @@
   <sn-section
     testid="section"
     indexlabel="R"
-    ondelete={(indices) => {
+    ondelete={({ detail: indices }) => {
       for (const index of indices.toSorted((a, b) => b - a)) {
         rows.splice(index, 1);
       }
     }}
-    onmove={({ from, to }) => {
+    onmove={({ detail: { from, to } }) => {
       move(rows, from, to);
       moves++;
     }}

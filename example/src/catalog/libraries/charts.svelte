@@ -89,7 +89,7 @@
       testid="steps-chart"
       height={180}
       ydomain={[0, 25_000]}
-      onxselectionchange={pickDay}
+      onxselectionchange={({ detail }) => pickDay(detail)}
     >
       {#each days as day (day.date.getTime())}
         <linemark
@@ -138,7 +138,7 @@
       testid="spending-chart"
       height={220}
       sectorselection={slice}
-      onsectorselectionchange={(name) => {
+      onsectorselectionchange={({ detail: name }) => {
         if (name != null) slice = name;
       }}
     >

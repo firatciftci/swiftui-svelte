@@ -56,8 +56,8 @@
     minheight={120}
     background={isTargeted ? "mint" : "secondarySystemBackground"}
     radius={12}
-    ondrop={drop}
-    ondroptargetchange={(targeted) => {
+    ondrop={({ detail }) => drop(detail)}
+    ondroptargetchange={({ detail: targeted }) => {
       isTargeted = targeted;
       if (targeted) highlights += 1;
     }}

@@ -7,10 +7,10 @@
 
 <sn-list
   selection={selected}
-  onselectionchange={(tag) => (selected = tag)}
-  ondelete={(indices) =>
+  onselectionchange={({ detail: tag }) => (selected = tag)}
+  ondelete={({ detail: indices }) =>
     (rows = rows.filter((_, index) => !indices.includes(index)))}
-  onmove={({ from, to }) => move(rows, from, to)}
+  onmove={({ detail: { from, to } }) => move(rows, from, to)}
 >
   {#each rows as row (row)}
     <p

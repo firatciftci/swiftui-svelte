@@ -82,7 +82,10 @@ This screen loads Svelte's repositories from GitHub 20 at a time. It shows a spi
 
 <sn-stack>
   <sn-screen title="Repositories">
-    <sn-list ontask={(signal) => load(signal)} onrefresh={refresh}>
+    <sn-list
+      ontask={({ detail: signal }) => load(signal)}
+      onrefresh={({ detail: signal }) => refresh(signal)}
+    >
       {#each repos as repo, index (repo.id)}
         <hstack
           onappear={index === repos.length - 1 ? () => load() : undefined}

@@ -24,7 +24,7 @@
   <sn-table
     bind:selection={selected}
     {sort}
-    onsortchange={sortBy}
+    onsortchange={({ detail }) => sortBy(detail)}
     maxheight="infinity"
   >
     <sn-table-column id="name" title="Name" width={{ min: 160 }} />

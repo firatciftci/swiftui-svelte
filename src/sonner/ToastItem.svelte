@@ -76,7 +76,7 @@
     return isBottom ? Math.max(value, 0) : Math.min(value, 0);
   }
 
-  function onDrag(drag: DragValue): void {
+  function onDrag({ detail: drag }: CustomEvent<DragValue>): void {
     if (drag.phase === "changed") {
       isDragging = true;
       axis ??=

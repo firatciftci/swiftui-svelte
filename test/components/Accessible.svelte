@@ -11,11 +11,12 @@
   a11yhint="Swipe up or down to change the rating"
   a11ytraits={["button", "selected"]}
   a11yactions={["Reset", "Maximum"]}
-  ona11yaction={(name) => {
+  ona11yaction={({ detail: name }) => {
     last = name;
     rating = name === "Reset" ? 0 : 5;
   }}
-  ona11yadjust={(direction) => (rating += direction === "increment" ? 1 : -1)}
+  ona11yadjust={({ detail: direction }) =>
+    (rating += direction === "increment" ? 1 : -1)}
 >
   <sn-icon name="star.fill" />
   <p>{rating}</p>

@@ -14,7 +14,7 @@
     testid="delivery-calendar"
     multiple
     value={days}
-    onchange={(value) => (days = value)}
+    onchange={({ detail: value }) => (days = value)}
   >
     <p>Delivery days</p>
   </sn-date-picker>

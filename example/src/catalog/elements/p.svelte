@@ -49,20 +49,21 @@
       underline
       underlinestyle="dotted"
       color="accent"
-      ontap={(tap: TapValue) => measure("This word", tap)}>This word</span
+      ontap={({ detail: tap }) => measure("This word", tap)}>This word</span
     >
     and
     <span
       underline
       underlinestyle="dotted"
       color="accent"
-      ontap={(tap: TapValue) => measure("this longer phrase", tap)}
+      ontap={({ detail: tap }) => measure("this longer phrase", tap)}
       >this longer phrase, which wraps onto the next line,</span
     >
     report where they are when you tap them, and
     <span
       background={pointing ? "yellow" : "clear"}
-      onhover={(hover) => (pointing = hover.phase !== "exit")}>this one</span
+      onhover={({ detail: hover }) => (pointing = hover.phase !== "exit")}
+      >this one</span
     >
     lights up under a trackpad pointer.
   </p>

@@ -22,7 +22,7 @@
     a11ychildren="ignore"
     a11ylabel="Rating"
     a11yvalue="{rating} of 5 stars"
-    ona11yadjust={(direction) =>
+    ona11yadjust={({ detail: direction }) =>
       (rating = Math.min(
         5,
         Math.max(1, rating + (direction === "increment" ? 1 : -1)),
@@ -55,7 +55,7 @@
   <p
     testid="summary"
     a11yfocused={isSummaryFocused}
-    ona11yfocusedchange={(focused) => (isSummaryFocused = focused)}
+    ona11yfocusedchange={({ detail: focused }) => (isSummaryFocused = focused)}
   >
     3 items, $12.50 in total
   </p>

@@ -27,8 +27,8 @@
         bind:presented={saving}
         {file}
         filename={`${name}.txt`}
-        onexport={(name) => (saved = name)}
-        onerror={(message) => (error = message)}
+        onexport={({ detail: name }) => (saved = name)}
+        onerror={({ detail: message }) => (error = message)}
       />
     {/if}
   </button>

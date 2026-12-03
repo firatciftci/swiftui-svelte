@@ -9,7 +9,7 @@
   taskid={page}
   onappear={() => log.push("appear")}
   ondisappear={() => log.push("disappear")}
-  ontask={(signal) =>
+  ontask={({ detail: signal }) =>
     new Promise<void>((resolve, reject) => {
       log.push(`load ${page}`);
       signals.push(signal);

@@ -19,7 +19,8 @@
       background="mint"
       radius={8}
       pressed={{ width: 280 }}
-      onresize={(size) => (widest = Math.max(widest, Math.round(size.width)))}
+      onresize={({ detail: size }) =>
+        (widest = Math.max(widest, Math.round(size.width)))}
       ontap={() => (taps += 1)}
     >
       <p>Press the card</p>
@@ -51,7 +52,7 @@
       width={240}
       background="quaternarySystemFill"
       radius={8}
-      onhover={(event) =>
+      onhover={({ detail: event }) =>
         (hovered =
           event.phase === "exit"
             ? "Left the box"
@@ -85,7 +86,7 @@
       background="quaternarySystemFill"
       radius={16}
       dragdistance={0}
-      ondrag={(event) =>
+      ondrag={({ detail: event }) =>
         (drag = event.phase === "ended" ? { x: 0, y: 0 } : event.translation)}
     >
       <circleshape fill="blue" width={48} height={48} offset={drag} />
@@ -95,9 +96,9 @@
       height={160}
       background="quaternarySystemFill"
       radius={16}
-      onmagnify={(event) =>
+      onmagnify={({ detail: event }) =>
         (zoom = event.phase === "ended" ? 1 : event.magnification)}
-      onrotate={(event) =>
+      onrotate={({ detail: event }) =>
         (angle = event.phase === "ended" ? 0 : event.degrees)}
     >
       <roundedrectangle
@@ -117,7 +118,7 @@
             color="white"
             radius={8}
             visibilitythreshold={0.5}
-            onscrollvisibility={(event) => {
+            onscrollvisibility={({ detail: event }) => {
               shown = event.visible ? item : shown;
             }}
           >

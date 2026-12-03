@@ -22,14 +22,16 @@
 </script>
 
 {#if showsScroll}
-  <scrollview testid="scroller" onscroll={scrolled}>
+  <scrollview testid="scroller" onscroll={({ detail }) => scrolled(detail)}>
     <p>Offset {offset}</p>
   </scrollview>
 {:else}
   <scrollview testid="scroller"><p>Offset {offset}</p></scrollview>
 {/if}
 {#if watchesSize}
-  <vstack testid="box" onresize={resized}><p>Width {width}</p></vstack>
+  <vstack testid="box" onresize={({ detail }) => resized(detail)}
+    ><p>Width {width}</p></vstack
+  >
 {:else}
   <vstack testid="box"><p>Width {width}</p></vstack>
 {/if}
@@ -44,6 +46,9 @@
 </sn-menu>
 <sn-menu testid="plain-menu" title="More"><button>Paste</button></sn-menu>
 <p>Primary {primaryActions}</p>
-<vstack testid="regions" onreservedregionschange={(found) => (regions = found)}>
+<vstack
+  testid="regions"
+  onreservedregionschange={({ detail: found }) => (regions = found)}
+>
   <p>Regions {regions.map((region) => region.kind).join(",")}</p>
 </vstack>

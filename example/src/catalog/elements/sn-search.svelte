@@ -21,7 +21,7 @@
 <sn-search
   value={query}
   debounce={1000}
-  oninput={(value) => {
+  oninput={({ detail: value }) => {
     query = value;
     searches += 1;
   }}

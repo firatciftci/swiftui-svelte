@@ -137,7 +137,7 @@
   );
 </script>
 
-<sn-stack onpop={(depth) => (stack = stack.slice(0, depth))}>
+<sn-stack onpop={({ detail: depth }) => (stack = stack.slice(0, depth))}>
   <sn-screen title={m.tab_catalog()}>
     <sn-list>
       {#each groups as group (group.title)}

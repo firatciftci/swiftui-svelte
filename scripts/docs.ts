@@ -18,9 +18,26 @@ function cell(text: string): string {
     .replaceAll("|", String.raw`\|`);
 }
 
+function spelled(type: string): string {
+  const match = /^DetailHandler(?:<(.+)>)?$/s.exec(type.trim());
+  if (match == null) return type;
+  const parameters = match[1] ?? "null";
+  let depth = 0;
+  let split = -1;
+  for (const [index, character] of [...parameters].entries()) {
+    if ("<({[".includes(character)) depth += 1;
+    if (">)}]".includes(character)) depth -= 1;
+    if (character === "," && depth === 0) split = index;
+  }
+  const detail = split < 0 ? parameters : parameters.slice(0, split);
+  const result = split < 0 ? "void" : parameters.slice(split + 1).trim();
+  return `(event: CustomEvent<${detail.trim()}>) => ${result}`;
+}
+
 function union(types: Array<string>): string {
-  if (types.length === 1) return types[0] ?? "";
-  return types
+  const spelledTypes = types.map((type) => spelled(type));
+  if (spelledTypes.length === 1) return spelledTypes[0] ?? "";
+  return spelledTypes
     .map((type) =>
       type.startsWith("(") && type.includes("=>") ? `(${type})` : type,
     )
@@ -258,7 +275,7 @@ function eventsSection(
       const types = [...event.types];
       const handler =
         types.length === 1
-          ? `\`${cell(types[0] ?? "")}\``
+          ? `\`${cell(spelled(types[0] ?? ""))}\``
           : "Differs by element; see its entry";
       return `| \`${name}\` | ${event.elements.join(", ")} | ${handler} |`;
     }),

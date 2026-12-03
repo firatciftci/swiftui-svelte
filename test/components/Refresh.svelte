@@ -39,7 +39,7 @@
 />
 <scrollview
   testid="abortable"
-  onrefresh={(signal) =>
+  onrefresh={({ detail: signal }) =>
     new Promise<void>((_, reject) => {
       refreshSignals.push(signal);
       signal.addEventListener("abort", () => reject(signal.reason));
