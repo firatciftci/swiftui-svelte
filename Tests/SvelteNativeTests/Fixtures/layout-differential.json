@@ -4370,6 +4370,334 @@
      20
     ]
    }
+  },
+  {
+   "name": "text and inline elements share lines in a block box",
+   "category": "inline",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "padding": {
+      "top": 8,
+      "leading": 8,
+      "bottom": 8,
+      "trailing": 8
+     },
+     "boxstyle": [
+      29,
+      1,
+      8,
+      30,
+      1,
+      8,
+      31,
+      1,
+      8,
+      32,
+      1,
+      8
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "width": 96,
+       "boxsizing": "border-box",
+       "boxstyle": [
+        19,
+        1,
+        96
+       ]
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "#text",
+        "text": "aa ",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 4,
+        "tag": "span",
+        "text": "bbb",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 5,
+        "tag": "#text",
+        "text": " c ",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 6,
+        "tag": "strong",
+        "text": "dddd",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 7,
+        "tag": "#text",
+        "text": " ee ",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 8,
+        "tag": "a",
+        "text": "fff",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 9,
+        "tag": "#text",
+        "text": " gg ",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 10,
+        "tag": "span",
+        "text": "hh",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 11,
+        "tag": "#text",
+        "text": " i ",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 12,
+        "tag": "strong",
+        "text": "j",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": 13,
+      "tag": "div",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "boxstyle": [
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     76
+    ],
+    "2": [
+     8,
+     8,
+     96,
+     40
+    ],
+    "13": [
+     8,
+     48,
+     284,
+     20
+    ]
+   }
+  },
+  {
+   "name": "an inline run sits between block children",
+   "category": "inline",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "width": 128,
+     "boxsizing": "border-box",
+     "boxstyle": [
+      19,
+      1,
+      128
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "height": 16,
+       "boxsizing": "border-box",
+       "boxstyle": [
+        20,
+        1,
+        16
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "#text",
+      "text": "aa bbb ",
+      "attributes": {},
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "span",
+      "text": "cc dddd",
+      "attributes": {},
+      "children": []
+     },
+     {
+      "id": 5,
+      "tag": "#text",
+      "text": " e",
+      "attributes": {},
+      "children": []
+     },
+     {
+      "id": 6,
+      "tag": "div",
+      "attributes": {
+       "height": 16,
+       "boxsizing": "border-box",
+       "width": 40,
+       "boxstyle": [
+        19,
+        1,
+        40,
+        20,
+        1,
+        16
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 7,
+      "tag": "a",
+      "text": "fff gg",
+      "attributes": {},
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     128,
+     62
+    ],
+    "2": [
+     0,
+     0,
+     128,
+     16
+    ],
+    "6": [
+     0,
+     36,
+     40,
+     16
+    ]
+   }
+  },
+  {
+   "name": "adjacent text in a flex box is one item",
+   "category": "inline",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "boxstyle": [
+      1,
+      1,
+      41,
+      1,
+      8,
+      42,
+      1,
+      8
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "#text",
+      "text": "aa ",
+      "attributes": {},
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "#text",
+      "text": "bb",
+      "attributes": {},
+      "children": []
+     },
+     {
+      "id": 4,
+      "tag": "span",
+      "text": "cc",
+      "attributes": {},
+      "children": []
+     },
+     {
+      "id": 5,
+      "tag": "div",
+      "attributes": {
+       "height": 16,
+       "boxsizing": "border-box",
+       "width": 24,
+       "boxstyle": [
+        19,
+        1,
+        24,
+        20,
+        1,
+        16
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     16
+    ],
+    "5": [
+     86,
+     0,
+     24,
+     16
+    ]
+   }
   }
  ]
 }

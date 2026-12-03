@@ -40,10 +40,16 @@ struct Children: View {
     let node: Node
 
     var body: some View {
-        let isBox = BoxElement.isBox(node)
-        let flow = isBox ? nil : FlexItem.axis(of: node)
-        ForEach(node.renderedChildren) { child in
-            NodeView(node: child, isBoxItem: isBox, flow: flow).layoutValue(key: BoxItemKey.self, value: isBox ? child : nil)
+        if BoxElement.isBox(node) {
+            ForEach(InlineRun.pieces(of: node)) { piece in
+                switch piece {
+                case let .inline(nodes): InlineRun(nodes: nodes).layoutValue(key: BoxRunKey.self, value: nodes)
+                case let .block(child): NodeView(node: child, isBoxItem: true).layoutValue(key: BoxItemKey.self, value: child)
+                }
+            }
+        } else {
+            let flow = FlexItem.axis(of: node)
+            ForEach(node.renderedChildren) { NodeView(node: $0, flow: flow) }
         }
     }
 }
@@ -56,8 +62,6 @@ enum NodeShape {
 
     static func view(of node: Node, isBoxItem: Bool = false, flow: Axis? = nil) -> any View {
         switch node.kind {
-        case .text where isBoxItem:
-            Text(Whitespace.normal.collapsed(node.text)).modifier(MinContentWords(node: node)).modifier(BoxItem(node: node))
         case .text:
             Text(Whitespace.normal.collapsed(node.text))
         case .fragment:

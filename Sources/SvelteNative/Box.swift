@@ -169,6 +169,12 @@ nonisolated final class BoxEngine {
         self.environment = environment
         let items = MainActor.assumeIsolated {
             subviews.map { subview in
+                if let run = subview[BoxRunKey.self] {
+                    return (
+                        id: run.first?.id, style: Array<Double>(), revision: run.map(\.layoutRevision).max() ?? 0,
+                        contentRevision: run.first?.contentRevision ?? 0
+                    )
+                }
                 let node = subview[BoxItemKey.self]
                 return (
                     id: node?.id, style: node.map(BoxStyle.of) ?? [], revision: node?.layoutRevision ?? 0,
@@ -370,10 +376,18 @@ struct BoxItem: ViewModifier {
 }
 
 struct MinContentWords: ViewModifier {
-    let node: Node
+    let nodes: Array<Node>
+
+    init(node: Node) {
+        nodes = [node]
+    }
+
+    init(nodes: Array<Node>) {
+        self.nodes = nodes
+    }
 
     func body(content: Content) -> some View {
-        let words = Self.words(of: node)
+        let words = nodes.map(Self.words(of:)).filter { !$0.isEmpty }.joined(separator: "\n")
         if words.isEmpty {
             content
         } else {
@@ -384,7 +398,7 @@ struct MinContentWords: ViewModifier {
         }
     }
 
-    static let textual: Set<String> = ["p", "h1", "h2", "h3", "h4", "h5", "h6", "span", "strong", "em", "small", "code"]
+    static let textual = Markup.inline.union(["p", "h1", "h2", "h3", "h4", "h5", "h6"])
 
     static func words(of node: Node) -> String {
         guard node.kind == .text || textual.contains(node.name) else { return "" }

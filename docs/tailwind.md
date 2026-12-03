@@ -149,6 +149,8 @@ A `div` supports these classes and their CSS properties:
 
 Children that aren't boxes, such as `p`, images, and buttons, keep their native rendering. The layout measures them through SwiftUI, which means text wraps at the width that its block, flex, or grid container gives it, and the container grows to fit the wrapped lines. As in CSS, text and block-level elements fill the width of a block container, and inline elements such as `span`, `button`, `img`, and `input` are only as wide as their content.
 
+Text in a block `div` flows the way it does in a browser: a run of text and inline tags such as `span`, `strong`, `em`, `a`, and `code` wraps as one paragraph, with the tags sharing lines with the text around them. In a `flex` or `grid` box, adjacent text forms one item, and each inline tag becomes its own item, the same as in CSS.
+
 In a right-to-left layout, a `div` mirrors the way a browser does, with `start` and `end` classes, flex items, and grid columns all following the layout direction. Classes that name a left or right side, such as `pl-4` and `left-2`, count as the start or end side too, so, unlike in a browser, they flip in a right-to-left layout.
 
 A `vstack` or `hstack` with a `flex` or `grid` class lays out the same way as a `div`. Without those classes, a stack keeps the SwiftUI behavior that the rest of this section describes.
@@ -157,7 +159,7 @@ When a native stack gives the same frames as CSS, the build compiles a `div` int
 
 A few CSS features work differently:
 
-- Text inside a `div` doesn't flow around inline elements on shared lines, because each run of text and each child is its own block or flex item.
+- An inline element that the host draws as a view, such as a `button`, an `img`, an `input`, or a `span` with layout classes like `px-2` or `w-8`, ends the run of text and sits on its own line, because SwiftUI can't wrap views inside a line of text.
 - A child's margin doesn't collapse with the margin of its parent.
 - Absolutely positioned children are drawn in source order, so a later sibling can cover them, whereas in CSS, positioned elements are drawn above the others.
 

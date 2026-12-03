@@ -283,14 +283,17 @@ final class Node: Identifiable {
     }
 
     var renderedChildren: Array<Node> {
-        let slots = Self.slots[name] ?? []
-        return children.filter { child in
+        children.filter { child in
             switch child.kind {
-            case .element:
-                !Self.attachments.contains(child.name) && (!slots.contains(child.name) || child.labelsControl) && !child.isRemoved
+            case .element: renders(child)
             case .text: !child.isBlank
             case .fragment: false
             }
         }
+    }
+
+    func renders(_ child: Node) -> Bool {
+        !Self.attachments.contains(child.name) && (!(Self.slots[name]?.contains(child.name) ?? false) || child.labelsControl)
+            && !child.isRemoved
     }
 }

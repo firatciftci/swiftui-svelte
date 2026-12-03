@@ -43,10 +43,13 @@ import UniformTypeIdentifiers
         private var ids = 0
 
         private func node(_ fixture: FixtureNode, into nodes: inout [Int: Node]) -> Node {
+            if fixture.tag == "#text" { return Node(id: fixture.id, kind: .text, name: "", text: fixture.text ?? "") }
             let node = Node(id: fixture.id, kind: .element, name: fixture.tag, text: "")
             node.setOwnAttributes(fixture.attributes)
-            node.isMeasured = true
-            nodes[fixture.id] = node
+            if !Markup.inline.contains(fixture.tag) {
+                node.isMeasured = true
+                nodes[fixture.id] = node
+            }
             if let text = fixture.text {
                 ids += 1
                 node.children = [Node(id: 10_000 + ids, kind: .text, name: "", text: text)]

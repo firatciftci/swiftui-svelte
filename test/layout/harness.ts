@@ -117,9 +117,10 @@ export async function resolveFixtures(
   const tags = fixtures.flatMap((fixture) => {
     const lines: Array<string> = [];
     walk(fixture.root, (node) => {
-      lines.push(
-        `<${node.tag ?? "div"} class="${node.classes ?? ""}"></${node.tag ?? "div"}>`,
-      );
+      if (node.tag !== "#text")
+        lines.push(
+          `<${node.tag ?? "div"} class="${node.classes ?? ""}"></${node.tag ?? "div"}>`,
+        );
     });
     return lines;
   });
@@ -153,11 +154,19 @@ export async function resolveFixtures(
   });
 }
 
+const inlineTags = new Set(["span", "strong", "a"]);
+
 function markup(node: LayoutNode, ids: { next: number }): string {
+  if (node.tag === "#text") {
+    ids.next += 1;
+    return node.text ?? "";
+  }
   const id = ++ids.next;
   const children =
     node.text ??
     (node.children ?? []).map((child) => markup(child, ids)).join("");
+  if (node.tag != null && inlineTags.has(node.tag))
+    return `<${node.tag} class="${node.classes ?? ""}">${children}</${node.tag}>`;
   return `<div data-id="${String(id)}" class="${node.classes ?? ""}">${children}</div>`;
 }
 
@@ -196,6 +205,7 @@ export async function measureFixtures(
 @font-face { font-family: Ahem; src: url(data:font/ttf;base64,${font}); }
 body { margin: 0; }
 #root { font: 10px/1 Ahem; width: ${String(fixture.width)}px; ${height} }
+#root a { color: inherit; text-decoration: none; }
 </style></head><body><div id="root" dir="${fixture.isRightToLeft === true ? "rtl" : "ltr"}">${markup(source.root, { next: 0 })}</div></body></html>`);
     await page.evaluate(async () => document.fonts.ready);
     const frames = await page.evaluate(() => {

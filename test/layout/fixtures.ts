@@ -8,7 +8,11 @@ export type LayoutNode = {
     | "nav"
     | "main"
     | "article"
-    | "aside";
+    | "aside"
+    | "#text"
+    | "span"
+    | "strong"
+    | "a";
   classes?: string;
   text?: string;
   children?: Array<LayoutNode>;
@@ -36,6 +40,13 @@ const text = (value: string, classes = ""): LayoutNode => ({
 });
 
 const words = "aa bbb c dddd ee fff gggg hh";
+
+const raw = (value: string): LayoutNode => ({ tag: "#text", text: value });
+
+const inline = (tag: "span" | "strong" | "a", value: string): LayoutNode => ({
+  tag,
+  text: value,
+});
 
 const tagged = (
   tag: NonNullable<LayoutNode["tag"]>,
@@ -387,6 +398,50 @@ export const fixtures: Array<LayoutFixture> = [
       tagged("header", "h-5"),
       tagged("article", "p-1", [text(words)]),
       tagged("footer", "h-5 w-20"),
+    ]),
+  },
+  {
+    name: "text and inline elements share lines in a block box",
+    category: "inline",
+    width: 300,
+    root: box("p-2", [
+      box("w-24", [
+        raw("aa "),
+        inline("span", "bbb"),
+        raw(" c "),
+        inline("strong", "dddd"),
+        raw(" ee "),
+        inline("a", "fff"),
+        raw(" gg "),
+        inline("span", "hh"),
+        raw(" i "),
+        inline("strong", "j"),
+      ]),
+      box("h-5"),
+    ]),
+  },
+  {
+    name: "an inline run sits between block children",
+    category: "inline",
+    width: 300,
+    root: box("w-32", [
+      box("h-4"),
+      raw("aa bbb "),
+      inline("span", "cc dddd"),
+      raw(" e"),
+      box("h-4 w-10"),
+      inline("a", "fff gg"),
+    ]),
+  },
+  {
+    name: "adjacent text in a flex box is one item",
+    category: "inline",
+    width: 300,
+    root: box("flex gap-2", [
+      raw("aa "),
+      raw("bb"),
+      inline("span", "cc"),
+      box("h-4 w-6"),
     ]),
   },
 ];
