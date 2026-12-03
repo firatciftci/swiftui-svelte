@@ -290,7 +290,9 @@ it("runs the Swift tests without a JIT, as JavaScriptCore runs on iPhone and iPa
     path.join(root, ".github/workflows/ci.yml"),
     "utf8",
   );
-  expect(scripts["test:swift"]).toMatch(/^JSC_useJIT=0 xcrun swift test /);
+  expect(scripts["test:swift"]).toMatch(
+    /(?:^|&& )JSC_useJIT=0 xcrun swift test /,
+  );
   expect(workflow).toContain("JSC_useJIT=0 xcrun swift test ");
   expect(workflow).toContain('TEST_RUNNER_JSC_useJIT: "0"');
 });
