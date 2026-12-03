@@ -69,6 +69,13 @@ describe("longpress", () => {
     expect(label()).toBe("Presses 1 at 9");
   });
 
+  it("keeps a touch press when a pointer stops hovering the element", async () => {
+    await touch("down");
+    dispatch(byTestId("card"), "hover", { phase: "exit" });
+    await wait(300);
+    expect(label()).toBe("Presses 1 at 4");
+  });
+
   it("gives up when the finger moves away, lifts, or a scroll view takes the touch", async () => {
     await touch("down");
     await touch("move", 20);

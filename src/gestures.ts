@@ -63,6 +63,9 @@ export function longpress(
       isHeld = false;
       setTimeout(release, 0);
     };
+    const leave = (): void => {
+      if (press?.start.pointerType === "mouse") cancel();
+    };
     const keepMenu = (event: Event): void => {
       if (isHeld || press != null) event.preventDefault();
     };
@@ -74,6 +77,7 @@ export function longpress(
     element.addEventListener("pointermove", move);
     element.addEventListener("pointerup", end);
     element.addEventListener("pointercancel", end);
+    element.addEventListener("pointerleave", leave);
     element.addEventListener("contextmenu", keepMenu);
     element.addEventListener("touchmove", keepTouch, { passive: false });
     return () => {
@@ -83,6 +87,7 @@ export function longpress(
       element.removeEventListener("pointermove", move);
       element.removeEventListener("pointerup", end);
       element.removeEventListener("pointercancel", end);
+      element.removeEventListener("pointerleave", leave);
       element.removeEventListener("contextmenu", keepMenu);
       element.removeEventListener("touchmove", keepTouch);
     };
