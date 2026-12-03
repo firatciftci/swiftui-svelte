@@ -37,6 +37,14 @@ struct AccessibilityTests {
         #expect(Accessibility.arrow(.decrement)["key"] == "down")
         #expect(ModifierSet.byAttribute["role"]?.contains(.acted) == true)
         #expect(ModifierSet.byAttribute["aria-valuenow"]?.contains(.described) == true)
+        #expect(ModifierSet.byAttribute["aria-valuemax"]?.contains(.acted) == true)
+        #expect(Accessibility.sliderRange(["aria-valuemin": .number(1), "aria-valuemax": .number(5)]) == 1...5)
+        #expect(Accessibility.sliderRange([:]) == 0...100)
+        #expect(Accessibility.sliderRange(["aria-valuemin": .number(9), "aria-valuemax": .number(2)]) == 9...9)
+        #expect(Accessibility.arrows(from: 3, to: 5) == [Accessibility.arrow(.increment), Accessibility.arrow(.increment)])
+        #expect(Accessibility.arrows(from: 3, to: 1).count == 2)
+        #expect(Accessibility.arrows(from: 3, to: 1).first == Accessibility.arrow(.decrement))
+        #expect(Accessibility.arrows(from: 3, to: 3.2).isEmpty)
     }
 
     @Test func readsTraitNames() {

@@ -109,7 +109,7 @@ struct ModifierSet: OptionSet, Hashable {
                 "a11ytraits", "role", "aria-selected", "aria-pressed", "aria-checked", "aria-modal", "aria-valuenow",
                 "aria-valuetext",
             ],
-            .acted: ["a11yactions", "role"],
+            .acted: ["a11yactions", "role", "aria-valuenow", "aria-valuemin", "aria-valuemax"],
             .identified: ["testid"],
             .a11yHidden: ["aria-hidden"],
             .navigated: ["a11yrotor", "a11yrotors", "a11ylinkedgroup"],
