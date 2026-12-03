@@ -22,11 +22,8 @@ struct NodeList: View {
     }
 }
 
-struct InputElement: View {
-    let node: Node
-    var labelNodes: Array<Node> = []
-
-    var body: some View {
+enum InputElement {
+    static func view(of node: Node, labelNodes: Array<Node> = []) -> any View {
         switch node.attributes["type"]?.string {
         case "checkbox": CheckboxElement(node: node, labelNodes: labelNodes)
         case "radio": RadioElement(node: node, labelNodes: labelNodes)
@@ -207,11 +204,11 @@ enum NodeShape {
         case "sn-share": return ShareElement(node: node)
         case "sn-icon": return Symbol(node: node)
         case "button": return ButtonElement(node: node)
-        case "input": return InputElement(node: node)
+        case "input": return InputElement.view(of: node)
         case "textarea": return TextInputControl(node: node)
         case "select": return SelectControl(node: node)
         case "details": return DetailsControl(node: node)
-        case "label": return FormLabel(node: node)
+        case "label": return FormLabel.view(of: node)
         case "output": return PlainLabel(node: node)
         case "time": return DateText(node: node)
         case "iframe": return WebPageElement(node: node)

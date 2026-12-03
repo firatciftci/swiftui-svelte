@@ -191,19 +191,26 @@ struct CheckboxElement: View {
         } set: { value in
             runtime.commit(node, "checked", to: .bool(value))
         }
-        let toggle = Toggle(isOn: isOn) {
-            Button {
-                isOn.wrappedValue.toggle()
-            } label: {
-                NodeList(nodes: labelNodes).contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityRemoveTraits(.isButton)
-        }
         if node.attributes["switch"]?.isTrue == true {
-            toggle.toggleStyle(.switch)
+            toggle(isOn).toggleStyle(.switch)
         } else {
-            toggle
+            toggle(isOn)
+        }
+    }
+
+    @ViewBuilder private func toggle(_ isOn: Binding<Bool>) -> some View {
+        if labelNodes.isEmpty {
+            Toggle(isOn: isOn) {}
+        } else {
+            Toggle(isOn: isOn) {
+                Button {
+                    isOn.wrappedValue.toggle()
+                } label: {
+                    NodeList(nodes: labelNodes).contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityRemoveTraits(.isButton)
+            }
         }
     }
 }

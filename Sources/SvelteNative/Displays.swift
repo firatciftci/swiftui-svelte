@@ -32,13 +32,19 @@ struct FormLabel: View {
     @Environment(SvelteRuntime.self) private var runtime
     @Environment(\.labelsVisibility) private var labelsVisibility
 
+    static func view(of node: Node) -> any View {
+        let children = node.renderedChildren
+        let control = children.first { Node.labeledControls.contains($0.name) }
+        let text = children.filter { $0.id != control?.id }
+        guard let control, let labeled = labeled(control, by: text) else { return Self(node: node) }
+        return NodeShape.view(of: control, rendering: labeled)
+    }
+
     var body: some View {
         let children = node.renderedChildren
         let control = children.first { Node.labeledControls.contains($0.name) }
         let text = children.filter { $0.id != control?.id }
-        if let control, let labeled = Self.labeled(control, by: text) {
-            AnyView(NodeShape.view(of: control, rendering: labeled))
-        } else if let control, control.name == "select", SelectControl.listsChoices(control) {
+        if let control, control.name == "select", SelectControl.listsChoices(control) {
             if labelsVisibility != .hidden { HStack { NodeList(nodes: text) } }
             AnyView(Self.content(control, labeledBy: text))
         } else {
@@ -65,7 +71,7 @@ struct FormLabel: View {
     private static func labeled(_ control: Node, by text: Array<Node>) -> (any View)? {
         if control.name == "select", SelectControl.drawsLabel(control) { return SelectControl(node: control, labelNodes: text) }
         guard control.name == "input", ["checkbox", "radio"].contains(control.attributes["type"]?.string) else { return nil }
-        return InputElement(node: control, labelNodes: text)
+        return InputElement.view(of: control, labelNodes: text)
     }
 
     private static func content(_ control: Node, labeledBy text: Array<Node>) -> any View {
