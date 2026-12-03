@@ -146,9 +146,7 @@ describe("features that need the DOM", () => {
     );
     expect(rejects("<svg bind:this={chart}></svg>")).toBe("");
     expect(rejects("<p bind:this={paragraph}>Hi</p>")).toBe("");
-    expect(rejects("<vstack bind:this={label}>Hi</vstack>")).toContain(
-      'bind:this doesn\'t work on <vstack>. Use ref() from "@sveltenative/swiftui" with {@attach} instead.',
-    );
+    expect(rejects("<vstack bind:this={label}>Hi</vstack>")).toBe("");
     expect(() =>
       compile("<script>$host();</script>", {
         experimental: { customRenderer: "@sveltenative/swiftui/renderer" },

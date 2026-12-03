@@ -15,9 +15,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import java.io.Closeable
 import java.util.concurrent.RejectedExecutionException
@@ -240,11 +238,7 @@ public class SvelteApp(
 
     private fun invoke(id: Int, method: String, options: String) {
         when (method) {
-            "measure" -> {
-                val request = runCatching { Json.parseToJsonElement(options).jsonObject["request"]?.jsonPrimitive?.intOrNull }.getOrNull() ?: return
-                call("__svelteReply", JsonPrimitive(request), JsonNull)
-            }
-            "settled" -> Unit
+            "settled", "track" -> Unit
             else -> warnOnce(method, "The invocation $method on $id is not implemented on Android yet.")
         }
     }

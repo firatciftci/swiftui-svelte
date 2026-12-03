@@ -336,9 +336,6 @@ describe("the bind: preprocess", () => {
       "<vstack> supports bind:a11yfocused, bind:focused, or bind:focus, not bind:spacing.",
     );
     expect(() =>
-      rewriteMarkup("<vstack bind:this={stack}></vstack>", "A.svelte"),
-    ).toThrow("Use ref()");
-    expect(() =>
       rewriteMarkup("<input bind:value={name + 1} />", "A.svelte"),
     ).toThrow(
       "bind:value takes a variable, a property, or a getter and a setter",

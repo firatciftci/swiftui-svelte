@@ -68,72 +68,15 @@ struct RuntimeTests {
         #expect(runtime.store.node(2)?.attributes["openurl"] == .array([.number(1), .string("sveltehost://todos/2")]))
     }
 
-    @Test func answersMeasurementsOnceTheElementIsLaidOut() throws {
-        let runtime = try runtime(
-            mountScript + """
-                globalThis.__svelteReply = (request, rect) => attr(2, `reply${request}`, rect ?? "none");
-                __nativeInvoke(2, "measure", JSON.stringify({ request: 1 }));
-                __nativeInvoke(99, "measure", JSON.stringify({ request: 2 }));
-                """)
+    @Test func reportsATrackedElementsFrameAfterLayout() throws {
+        let runtime = try runtime(mountScript + #"__nativeInvoke(2, "track", "{}");"#)
         runtime.settle()
         let node = try #require(runtime.store.node(2))
         #expect(node.isMeasured)
-        #expect(node.attributes["reply1"] == nil)
-        #expect(node.attributes["reply2"] == .string("none"))
-        runtime.measured(node, frame: .zero)
-        runtime.settle()
-        #expect(node.attributes["reply1"] == nil)
+        #expect(runtime.evaluate { $0.evaluateScript("__nativeFrame(2)").toArray().count } == 0)
         runtime.measured(node, frame: CGRect(x: 16, y: 120, width: 370, height: 44))
-        runtime.settle()
-        let rect: JSONValue = .object(["x": .number(16), "y": .number(120), "width": .number(370), "height": .number(44)])
-        #expect(node.attributes["reply1"] == rect)
-        runtime.evaluate { _ = $0.evaluateScript(#"__nativeInvoke(2, "measure", JSON.stringify({ request: 3 }))"#) }
-        runtime.settle()
-        #expect(node.attributes["reply3"] == rect)
-    }
-
-    @Test func answersWithAZeroSizeOnceTheElementStaysEmpty() async throws {
-        let runtime = try runtime(
-            mountScript + """
-                globalThis.__svelteReply = (request, rect) => attr(2, `reply${request}`, rect ?? "none");
-                __nativeInvoke(2, "measure", JSON.stringify({ request: 1 }));
-                """)
-        runtime.settle()
-        let node = try #require(runtime.store.node(2))
-        runtime.measured(node, frame: CGRect(x: 8, y: 30, width: 0, height: 0))
-        runtime.measured(node, frame: CGRect(x: 8, y: 30, width: 0, height: 20))
-        runtime.settle()
-        #expect(node.attributes["reply1"] == nil)
-        try await eventually {
-            runtime.settle()
-            return node.attributes["reply1"] != nil
-        }
-        let empty: JSONValue = .object(["x": .number(8), "y": .number(30), "width": .number(0), "height": .number(20)])
-        #expect(node.attributes["reply1"] == empty)
-        runtime.evaluate { _ = $0.evaluateScript(#"__nativeInvoke(2, "measure", JSON.stringify({ request: 2 }))"#) }
-        runtime.settle()
-        #expect(node.attributes["reply2"] == empty)
-
-        runtime.measured(node, frame: .zero)
-        runtime.evaluate { _ = $0.evaluateScript(#"__nativeInvoke(2, "measure", JSON.stringify({ request: 3 }))"#) }
-        runtime.settle()
-        #expect(node.attributes["reply3"] == nil)
-        runtime.measured(node, frame: CGRect(x: 0, y: 0, width: 10, height: 10))
-        runtime.settle()
-        #expect(node.attributes["reply3"] == .object(["x": .number(0), "y": .number(0), "width": .number(10), "height": .number(10)]))
-    }
-
-    @Test func answersPendingMeasurementsWithNullWhenTheElementIsRemoved() throws {
-        let runtime = try runtime(
-            mountScript + """
-                globalThis.__svelteReply = (request, rect) => { globalThis.replied = [request, rect]; };
-                __nativeInvoke(2, "measure", JSON.stringify({ request: 5 }));
-                """)
-        runtime.settle()
-        runtime.evaluate { _ = $0.evaluateScript("__nativeCommit(JSON.stringify([3, 2]))") }
-        runtime.settle()
-        let replied = runtime.evaluate { $0.evaluateScript("JSON.stringify(globalThis.replied)")?.toString() }
-        #expect(replied == "[5,null]")
+        let frame = runtime.evaluate { $0.evaluateScript("JSON.stringify(__nativeFrame(2))").toString() }
+        #expect(frame == "[16,120,370,44]")
     }
 
     @Test func turnsFocusAndScrollCallsIntoRequests() throws {
@@ -147,7 +90,8 @@ struct RuntimeTests {
         #expect(node.focusRequest.isFocused)
         runtime.evaluate {
             _ = $0.evaluateScript(
-                #"__nativeInvoke(2, "blur", "{}"); __nativeInvoke(2, "scrollTo", JSON.stringify({ edge: "bottom", animated: false }))"#)
+                #"__nativeInvoke(2, "blur", "{}"); __nativeInvoke(9, "scrollIntoView", JSON.stringify({ anchor: "bottom", animated: false }))"#
+            )
         }
         runtime.settle()
         #expect(!node.focusRequest.isFocused)

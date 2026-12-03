@@ -6,14 +6,12 @@ A form in Svelte Native is a `form` that has the grouped look of the Settings ap
 
 ```svelte
 <script lang="ts">
-  import { ref } from "@sveltenative/swiftui";
-
   let name = $state("");
   let email = $state("");
   let plan = $state<string | number>("free");
   let newsletter = $state(true);
   let submitted = $state(false);
-  const emailField = ref();
+  let emailField = $state<HTMLInputElement | null>(null);
 
   const valid = $derived(name.trim() !== "" && email.includes("@"));
 </script>
@@ -29,10 +27,10 @@ A form in Svelte Native is a `form` that has the grouped look of the Settings ap
           enterkeyhint="next"
           required
           bind:value={name}
-          onchange={() => emailField.focus()}
+          onchange={() => emailField?.focus()}
         />
         <input
-          {@attach emailField}
+          bind:this={emailField}
           type="email"
           placeholder="Email"
           autocomplete="email"
@@ -95,7 +93,7 @@ The date and time types, `date`, `time`, `datetime-local`, `month`, and `week`, 
 
 ## Moving focus
 
-`ref()` gives you an element's methods, so `field.focus()` moves the cursor to a field and `field.blur()` hides the keyboard. Calling `focus()` in the previous field's `onchange`, as in the form above, lets the user move from field to field with the Return key. To track focus in your state instead, use `bind:focused`, which becomes true when the field gains focus and false when it loses it, and setting it moves focus to the field or away from it.
+`bind:this` gives you a handle to a field, so `field.focus()` moves the cursor into it and `field.blur()` hides the keyboard. Calling `focus()` in the previous field's `onchange`, as in the form above, lets the user move from field to field with the Return key. To track focus in your state instead, use `bind:focused`, which becomes true when the field gains focus and false when it loses it, and setting it moves focus to the field or away from it.
 
 To add a Done button above the keyboard, set `donelabel` on the field, such as `donelabel="Done"`, and the button, which shows only while that field has focus, hides the keyboard when tapped. For other buttons above the keyboard, put an `sn-toolbar` with `placement="keyboard"` on the screen. To let the user hide the keyboard by scrolling, set `scrolldismisseskeyboard="interactively"` on the `form`.
 

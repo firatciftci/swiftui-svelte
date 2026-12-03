@@ -1,12 +1,11 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import { ref } from "@sveltenative/swiftui";
   import { nativeModule } from "@sveltenative/swiftui/native";
 
   const { kind }: { kind: "sn-list" | "lazyvstack" } = $props();
   const diagnostics = nativeModule("diagnostics");
   const rows = Array.from({ length: 10_000 }, (_, index) => index + 1);
-  const marker = ref();
+  let marker = $state<HTMLElement | null>(null);
   let target = $state(0);
   let memory = $state("");
   let opened = "";
@@ -22,7 +21,7 @@
     for (let row = 20; row <= 3000; row += 20) {
       target = row;
       await tick();
-      marker.scrollIntoView({ anchor: "top", animated: false });
+      marker?.scrollIntoView({ block: "start" });
       await new Promise((resolve) => setTimeout(resolve, 30));
     }
     await new Promise((resolve) => setTimeout(resolve, 500));
@@ -31,6 +30,14 @@
     scrolling = false;
   }
 </script>
+
+{#snippet line(row: number)}
+  {#if row === target}
+    <p bind:this={marker}>Row {row}</p>
+  {:else}
+    <p>Row {row}</p>
+  {/if}
+{/snippet}
 
 {#snippet controls()}
   <safeareainset edge="bottom">
@@ -48,7 +55,7 @@
   {#if kind === "sn-list"}
     <sn-list onappear={open}>
       {#each rows as row (row)}
-        <p {@attach row === target ? marker : undefined}>Row {row}</p>
+        {@render line(row)}
       {/each}
       {@render controls()}
     </sn-list>
@@ -56,7 +63,7 @@
     <scrollview onappear={open}>
       <lazyvstack alignment="leading" spacing={12} padding>
         {#each rows as row (row)}
-          <p {@attach row === target ? marker : undefined}>Row {row}</p>
+          {@render line(row)}
         {/each}
       </lazyvstack>
       {@render controls()}

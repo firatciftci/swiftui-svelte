@@ -1,13 +1,11 @@
 <script lang="ts">
   const { show = true }: { show?: boolean } = $props();
-  let chart: unknown = $state(null);
-  let paragraph: unknown = $state(null);
+  let chart: SVGSVGElement | null = $state(null);
+  let paragraph: HTMLParagraphElement | null = $state(null);
   let version = $state(0);
 
-  function nameOf(node: unknown): string {
-    return node != null && typeof node === "object" && "name" in node
-      ? String(node.name)
-      : "none";
+  function nameOf(node: Element | null): string {
+    return node?.localName ?? "none";
   }
 </script>
 

@@ -150,7 +150,7 @@ For text from Markdown, set `markdown` to the source, or set it with no value to
 <p
   markdown="Rendered by **[Svelte](https://svelte.dev)** as native _SwiftUI_."
 />
-<p markdown>Use `ref()` for **focus**.</p>
+<p markdown>Use `bind:this` for **focus**.</p>
 ```
 
 Only inline Markdown works (bold, italic, strikethrough, code, and links), and headings, lists, and other blocks show up as plain text, with line breaks kept, and with `markdown`, nested `span` elements are ignored.
@@ -344,34 +344,45 @@ A binding on any other attribute fails the build, with a message that lists what
 
 `bind:` needs `svelteNativePreprocess()` in `svelte.config.js`, as in [Getting started](getting-started.md), and it covers the elements that come with Svelte Native and the native components you register. On a native component, `bind:name` sets the `name` attribute and updates your state when the component sends a `namechange` event, as [Native modules and components](native-modules.md#native-components) describes.
 
-## Element refs and focus
+## Element handles and focus
 
-`bind:this` doesn't work on native elements, so Svelte Native gives you `ref()` instead. On the HTML and SVG tags that the host draws, such as `svg`, `g`, and `p`, `bind:this` works, so libraries that bind those tags compile. The variable holds the node while the tag is rendered and goes back to `null` after the tag is removed. A ref is an attachment: put it on an element with `{@attach}`, then call its methods to move focus, scroll, or measure:
+`bind:this` gives you a handle to an element, typed as the DOM element for its tag, such as `HTMLInputElement` for `input`; the variable holds that handle for as long as the element is rendered and goes back to `null` when the element is gone. Call the handle's methods to move focus, scroll, or read the element's size and position:
 
 ```svelte
 <script lang="ts">
-  import { ref } from "@sveltenative/swiftui";
+  import { tick } from "svelte";
 
-  const field = ref();
-  const rows = ref();
+  let field = $state<HTMLInputElement | null>(null);
+  let rows = $state<HTMLElement | null>(null);
 </script>
 
-<sn-list {@attach rows}>
-  <input type="text" {@attach field} onchange={() => field.focus()} />
+<sn-list bind:this={rows}>
+  <input type="text" bind:this={field} onchange={() => field?.focus()} />
   <!-- rows -->
 </sn-list>
-<button onclick={() => rows.scrollTo("bottom")}>Jump to the end</button>
+<button
+  onclick={async () => {
+    await tick();
+    rows?.lastElementChild?.scrollIntoView({
+      block: "end",
+      behavior: "smooth",
+    });
+  }}
+>
+  Jump to the end
+</button>
 ```
 
-| Method                                 | What it does                                                                                                                                                                                                                                                                   |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `focus()`, `blur()`                    | Moves keyboard focus to the element, or takes it away                                                                                                                                                                                                                          |
-| `scrollIntoView({ anchor, animated })` | Scrolls the nearest `scrollview` or `sn-list` until the element is visible. `anchor` is `top`, `center`, `bottom`, `leading`, `trailing`, or a corner such as `topLeading`. Scrolling is animated unless `animated` is `false`                                                 |
-| `scrollTo(edge, { animated })`         | On a `scrollview` or `sn-list`, scrolls to its first child (`"top"`) or last child (`"bottom"`)                                                                                                                                                                                |
-| `scrollTo({ x, y }, { animated })`     | On a `scrollview` or `sn-list`, scrolls to an offset in points from its top leading corner. Pass `x`, `y`, or both, and leave out the axis you don't need.                                                                                                                     |
-| `measure()`                            | Resolves to the element's `{ x, y, width, height }` in window coordinates, in points, once the element is on screen. An element with no width or height, like an empty stack, resolves 100 ms after its last size change. It resolves to `null` if the element goes away first |
+| Member                                                              | What it does                                                                                                                                                                                                            |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `focus()`, `blur()`                                                 | Moves keyboard focus to the element, or takes it away                                                                                                                                                                   |
+| `scrollIntoView({ block, inline, behavior })`                       | Scrolls the nearest `scrollview` or `sn-list` until the element is visible. `block` is `start` (the default), `center`, or `end`, `inline` is `start`, `center`, or `end`, and `behavior: "smooth"` animates the scroll |
+| `scrollTo({ top, left, behavior })`, `scrollTo(x, y)`               | On a `scrollview` or `sn-list`, scrolls to an offset in points from its top leading corner                                                                                                                              |
+| `getBoundingClientRect()`                                           | Returns the element's frame in window coordinates, in points, from the last layout. It returns zeros until the element has been laid out once                                                                           |
+| `children`, `firstElementChild`, `lastElementChild`                 | The element's child elements                                                                                                                                                                                            |
+| `requestSubmit()`, `reset()`, `checkValidity()`, `reportValidity()` | On a `form`, submit it, reset it, or check its fields the way a browser does                                                                                                                                            |
 
-Calls made before the element reaches SwiftUI wait for it, so you can call `focus()` right after rendering a field, and once the element is gone, calls do nothing.
+Calls made before the element reaches SwiftUI wait for it, so you can call `focus()` right after rendering a field, and once the element is gone, calls do nothing. In development, reading or calling a DOM member that the handle doesn't implement, such as `showPicker()`, logs a warning once and returns `undefined`.
 
 `scrolldisabled` stops a `scrollview` or `sn-list` from scrolling and keeps its content in place. `onscrollphase` reports what the scroll is doing, and `onscrollvisibility` reports when an element enters or leaves the visible part of its scroll view, so you can load more rows as they come into view. Set `visibilitythreshold` to require a larger part of the element to be on screen before it counts as visible.
 
@@ -435,7 +446,7 @@ Pressing Return in a text field ends editing, as usual in SwiftUI. To keep the k
 
 On an iPad with a keyboard attached, or an iPhone with one connected, people expect shortcuts and arrow keys to work. Give a `button` a `shortcut`, such as `cmd+s`, `cmd+shift+n`, or `escape`, and pressing the key triggers the button wherever focus is, and `shortcut="default"` makes the button the one that Return presses, while `shortcut="cancel"` makes it the one that Escape presses. Holding Command on iPad lists the shortcuts of the buttons in menus and toolbars.
 
-`onkeypress` runs when the user presses a key while the element, or an element inside it, has focus. It receives `{ key, characters, modifiers, phase }`, where `key` is a name such as `left`, `return`, or `escape`, or the character on the key, and `keys` lists the keys the element handles. The element handles those keys, and every other key passes on to the elements around it. Without `keys`, the handler sees every key and still passes each one on. A native element such as `hstack` receives that object, but on an HTML element such as a `div` or an `input`, `onkeypress` receives a `KeyboardEvent` instead, with the DOM key name in `key`, such as `ArrowLeft` or `Enter`, and the modifiers in `shiftKey`, `metaKey`, `altKey`, and `ctrlKey`. A field has focus while the user types in it, but any other element needs `focusable`, and `focused` or `ref().focus()` to give it focus:
+`onkeypress` runs when the user presses a key while the element, or an element inside it, has focus. It receives `{ key, characters, modifiers, phase }`, where `key` is a name such as `left`, `return`, or `escape`, or the character on the key, and `keys` lists the keys the element handles. The element handles those keys, and every other key passes on to the elements around it. Without `keys`, the handler sees every key and still passes each one on. A native element such as `hstack` receives that object, but on an HTML element such as a `div` or an `input`, `onkeypress` receives a `KeyboardEvent` instead, with the DOM key name in `key`, such as `ArrowLeft` or `Enter`, and the modifiers in `shiftKey`, `metaKey`, `altKey`, and `ctrlKey`. A field has focus while the user types in it, but any other element needs `focusable` and `focused` or the `focus()` method of its `bind:this` handle to give it focus:
 
 ```svelte
 <script lang="ts">

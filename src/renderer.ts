@@ -19,6 +19,7 @@ import {
   isNative,
   warnOnce,
 } from "./dev.ts";
+import handleGaps from "./handle-gaps.json";
 import { bindings, sharedBindings } from "./known.ts";
 import { textContainers } from "./markup.ts";
 import { links } from "./native.ts";
@@ -92,34 +93,6 @@ type Classes = {
 };
 type TextNode = Linked & { kind: "text" | "comment"; id: number; data: string };
 type ParentNode = FragmentNode | ElementNode;
-type Rect = { x: number; y: number; width: number; height: number };
-type ScrollOptions = {
-  anchor?:
-    | "top"
-    | "center"
-    | "bottom"
-    | "leading"
-    | "trailing"
-    | "topLeading"
-    | "topTrailing"
-    | "bottomLeading"
-    | "bottomTrailing";
-  animated?: boolean;
-};
-export type Ref = ((node: unknown) => () => void) & {
-  focus(): void;
-  blur(): void;
-  scrollIntoView(options?: ScrollOptions): void;
-  scrollTo(
-    edge: "top" | "bottom",
-    options?: Omit<ScrollOptions, "anchor">,
-  ): void;
-  scrollTo(
-    offset: { x?: number; y?: number },
-    options?: Omit<ScrollOptions, "anchor">,
-  ): void;
-  measure(): Promise<Rect | null>;
-};
 type ChildNode = ElementNode | TextNode;
 
 const State = { Local: 0, Pending: 1, Native: 2 } as const;
@@ -231,16 +204,10 @@ const finalizer = new FinalizationRegistry<number>((id) => {
   elements.delete(id);
   stats.live--;
 });
-const scheduler = {
-  nextId: 1,
-  nextRequest: 1,
-  nextCompletion: 1,
-  isScheduled: false,
-};
+const scheduler = { nextId: 1, nextCompletion: 1, isScheduled: false };
 const invocations: Array<
   [element: ElementNode, method: string, options: Record<string, unknown>]
 > = [];
-const replies = new Map<number, (rect: Rect | null) => void>();
 const completions = new Map<number, () => void>();
 const focusDelegation = { count: 0 };
 const outros = new Map<
@@ -496,11 +463,8 @@ function flushInserts(inserted: Array<ChildNode>): void {
 
 function flushInvocations(): void {
   for (const [element, method, options] of invocations) {
-    if (method === "settled" || element.state === State.Native) {
+    if (method === "settled" || element.state === State.Native)
       __nativeInvoke(element.id, method, JSON.stringify(options));
-    } else if (typeof options.request === "number") {
-      settle(options.request, null);
-    }
   }
   invocations.length = 0;
 }
@@ -589,12 +553,6 @@ function commit(animation?: AnimationOptions, oncomplete?: () => void): void {
   flushInvocations();
 }
 
-function settle(request: number, rect: Rect | null): void {
-  const resolve = replies.get(request);
-  replies.delete(request);
-  resolve?.(rect);
-}
-
 function invoke(
   element: ElementNode | null,
   method: string,
@@ -613,72 +571,6 @@ function index(element: ElementNode): void {
   if (elements.get(element.id)?.deref() !== element)
     elements.set(element.id, new WeakRef(element));
 }
-
-const target = Symbol("element");
-type Attached = Ref & { [target]: ElementNode | null };
-
-async function measure(element: ElementNode | null): Promise<Rect | null> {
-  if (element == null) return null;
-  const request = scheduler.nextRequest++;
-  const rect = new Promise<Rect | null>((resolve) =>
-    replies.set(request, resolve),
-  );
-  invoke(element, "measure", { request });
-  return rect;
-}
-
-const refMethods: object = Object.create(Function.prototype, {
-  focus: {
-    get(this: Attached) {
-      return () => invoke(this[target], "focus");
-    },
-  },
-  blur: {
-    get(this: Attached) {
-      return () => invoke(this[target], "blur");
-    },
-  },
-  scrollIntoView: {
-    get(this: Attached) {
-      return (options: ScrollOptions = {}) =>
-        invoke(this[target], "scrollIntoView", options);
-    },
-  },
-  scrollTo: {
-    get(this: Attached) {
-      return (
-        edge: "top" | "bottom" | { x?: number; y?: number },
-        options: Omit<ScrollOptions, "anchor"> = {},
-      ) =>
-        invoke(
-          this[target],
-          "scrollTo",
-          typeof edge === "string"
-            ? { ...options, edge }
-            : { ...options, ...edge },
-        );
-    },
-  },
-  measure: {
-    get(this: Attached) {
-      return async () => measure(this[target]);
-    },
-  },
-}) as object;
-
-export function ref(): Ref {
-  const attach = ((node: unknown): (() => void) => {
-    if (isElement(node)) attach[target] = node;
-    return () => {
-      if (attach[target] === node) attach[target] = null;
-    };
-  }) as Attached;
-  Object.setPrototypeOf(attach, refMethods);
-  attach[target] = null;
-  return attach;
-}
-
-globalThis.__svelteReply = (request, rect) => settle(request, rect);
 
 const animating = { isApplying: false, later: [] as Array<() => void> };
 
@@ -960,10 +852,11 @@ export function bind(
   return (element) => {
     if (!isElement(element)) return () => {};
     if (attribute === "this") {
-      untrack(() => set(element));
+      const handle = facadeOf(element);
+      untrack(() => set(handle));
       return () => {
         untrack(() => {
-          if (get?.() === element) set(null);
+          if (get?.() === handle) set(null);
         });
       };
     }
@@ -2014,6 +1907,8 @@ function isBarred(element: ElementNode, form: ElementNode): boolean {
   return false;
 }
 
+const tracked = new WeakSet<ElementNode>();
+
 class ElementFacade extends EventTargetShim {
   static nodeOf(facade: ElementFacade): ElementNode {
     return facade.#node;
@@ -2024,6 +1919,19 @@ class ElementFacade extends EventTargetShim {
   constructor(node: ElementNode) {
     super();
     this.#node = node;
+  }
+
+  #invalidControls(): Array<ElementFacade> {
+    const node = this.#node;
+    const controls =
+      node.name === "form"
+        ? descendants(node, listedControls).filter(
+            (control) => !isBarred(control, node),
+          )
+        : [node];
+    return controls
+      .map((control) => facadeOf(control))
+      .filter((control) => !control.validity.valid);
   }
 
   #selectable(): boolean {
@@ -2080,6 +1988,14 @@ class ElementFacade extends EventTargetShim {
 
   get open(): boolean {
     return isOn(liveOf(this.#node, "open"));
+  }
+
+  set value(value: unknown) {
+    renderer.setAttribute(this.#node, "value", value);
+  }
+
+  set checked(value: boolean) {
+    renderer.setAttribute(this.#node, "checked", value);
   }
 
   get value(): unknown {
@@ -2211,16 +2127,7 @@ class ElementFacade extends EventTargetShim {
   }
 
   checkValidity(): boolean {
-    const node = this.#node;
-    const controls =
-      node.name === "form"
-        ? descendants(node, listedControls).filter(
-            (control) => !isBarred(control, node),
-          )
-        : [node];
-    const invalid = controls
-      .map((control) => facadeOf(control))
-      .filter((control) => !control.validity.valid);
+    const invalid = this.#invalidControls();
     for (const control of invalid)
       control.dispatchEvent(new EventShim("invalid", { cancelable: true }));
     return invalid.length === 0;
@@ -2244,6 +2151,129 @@ class ElementFacade extends EventTargetShim {
 
   override dispatchEvent(event: EventShim | Event): boolean {
     return this.#node.dispatchEvent(event);
+  }
+
+  focus(): void {
+    invoke(this.#node, "focus");
+  }
+
+  blur(): void {
+    invoke(this.#node, "blur");
+  }
+
+  scrollIntoView(options?: boolean | ScrollIntoViewOptions): void {
+    invoke(this.#node, "scrollIntoView", scrollIntoViewOptions(options));
+  }
+
+  scrollTo(options?: ScrollToOptions | number, y?: number): void {
+    const offset =
+      typeof options === "number" ? { left: options, top: y } : options;
+    invoke(this.#node, "scrollTo", {
+      x: offset?.left,
+      y: offset?.top,
+      animated: offset?.behavior === "smooth",
+    });
+  }
+
+  scroll(options?: ScrollToOptions | number, y?: number): void {
+    this.scrollTo(options, y);
+  }
+
+  getBoundingClientRect(): DOMRectShim {
+    const node = this.#node;
+    if (!tracked.has(node)) {
+      tracked.add(node);
+      invoke(node, "track");
+    }
+    const frame =
+      typeof __nativeFrame === "function" ? __nativeFrame(node.id) : [];
+    const [x = 0, y = 0, width = 0, height = 0] = frame;
+    return new DOMRectShim(x, y, width, height);
+  }
+
+  get children(): Array<ElementFacade> {
+    const found: Array<ElementFacade> = [];
+    for (let child = this.#node.first; child != null; child = child.next)
+      if (child.kind === "element") found.push(facadeOf(child));
+    return found;
+  }
+
+  get childElementCount(): number {
+    return this.children.length;
+  }
+
+  get firstElementChild(): ElementFacade | null {
+    for (let child = this.#node.first; child != null; child = child.next)
+      if (child.kind === "element") return facadeOf(child);
+    return null;
+  }
+
+  get lastElementChild(): ElementFacade | null {
+    return this.children.at(-1) ?? null;
+  }
+
+  setAttribute(name: string, value: string): void {
+    renderer.setAttribute(this.#node, name, value);
+  }
+
+  removeAttribute(name: string): void {
+    renderer.removeAttribute(this.#node, name);
+  }
+
+  toggleAttribute(name: string, isForced?: boolean): boolean {
+    const isOn = isForced ?? !this.hasAttribute(name);
+    if (isOn) this.setAttribute(name, "");
+    else this.removeAttribute(name);
+    return isOn;
+  }
+
+  get length(): number {
+    return this.elements.length;
+  }
+
+  get action(): string {
+    return textOf(this.#node, "action");
+  }
+
+  get method(): string {
+    return textOf(this.#node, "method").toLowerCase() === "post"
+      ? "post"
+      : "get";
+  }
+
+  get noValidate(): boolean {
+    return isOn(effective(this.#node, "novalidate"));
+  }
+
+  reportValidity(): boolean {
+    const invalid = this.#invalidControls();
+    const shown: Array<ElementFacade> = [];
+    for (const control of invalid)
+      if (control.dispatchEvent(new EventShim("invalid", { cancelable: true })))
+        shown.push(control);
+    shown[0]?.focus();
+    return invalid.length === 0;
+  }
+
+  requestSubmit(submitter?: unknown): void {
+    const sender = submitterNode(this.#node, submitter);
+    const isUnchecked =
+      this.noValidate ||
+      (sender != null && isOn(effective(sender, "formnovalidate")));
+    if (!isUnchecked && !this.reportValidity()) return;
+    this.dispatchEvent(
+      new SubmitEventShim("submit", {
+        bubbles: true,
+        cancelable: true,
+        submitter: sender == null ? null : facadeOf(sender),
+      }),
+    );
+  }
+
+  reset(): void {
+    this.dispatchEvent(
+      new EventShim("reset", { bubbles: true, cancelable: true }),
+    );
   }
 
   click(): void {
@@ -2307,6 +2337,100 @@ function controlEntries(node: ElementNode): Array<[string, string | FileShim]> {
   if (type === "file")
     return [[name, new FileShim([], "", { type: "application/octet-stream" })]];
   return [[name, String(control.value)]];
+}
+
+function warnOnGaps(): void {
+  for (const [name, kind] of Object.entries(handleGaps)) {
+    if (Reflect.has(ElementFacade.prototype, name)) continue;
+    const member = kind === "method" ? `${name}()` : name;
+    const warn = (handle: ElementFacade): void => {
+      const element = `<${handle.localName}>`;
+      warnOnce(
+        `handle ${element} ${member}`,
+        `Svelte Native doesn't implement ${member} on the ${element} handle from bind:this, so it does nothing and returns undefined.`,
+        { element: handle.localName },
+      );
+    };
+    Object.defineProperty(ElementFacade.prototype, name, {
+      configurable: true,
+      get(this: ElementFacade) {
+        warn(this);
+        return kind === "method" ? () => {} : undefined;
+      },
+      set(this: ElementFacade) {
+        warn(this);
+      },
+    });
+  }
+}
+
+if (isDevelopment) warnOnGaps();
+
+class DOMRectShim {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+
+  constructor(x: number, y: number, width: number, height: number) {
+    this.x = x;
+    this.y = y;
+    this.width = width;
+    this.height = height;
+  }
+
+  get left(): number {
+    return Math.min(this.x, this.x + this.width);
+  }
+
+  get top(): number {
+    return Math.min(this.y, this.y + this.height);
+  }
+
+  get right(): number {
+    return Math.max(this.x, this.x + this.width);
+  }
+
+  get bottom(): number {
+    return Math.max(this.y, this.y + this.height);
+  }
+
+  toJSON(): Record<string, number> {
+    const { x, y, width, height, top, right, bottom, left } = this;
+    return { x, y, width, height, top, right, bottom, left };
+  }
+}
+
+const blockAnchors: Record<string, string> = {
+  start: "top",
+  center: "center",
+  end: "bottom",
+};
+const inlineAnchors: Record<string, string> = {
+  start: "leading",
+  center: "center",
+  end: "trailing",
+};
+
+function scrollIntoViewOptions(
+  options: boolean | ScrollIntoViewOptions = true,
+): Record<string, unknown> {
+  const {
+    block = "start",
+    inline = "nearest",
+    behavior,
+  } = typeof options === "boolean"
+    ? { block: options ? "start" : "end" }
+    : options;
+  const vertical = blockAnchors[block];
+  const horizontal = inlineAnchors[inline];
+  const anchor =
+    horizontal == null || horizontal === "center"
+      ? (vertical ?? horizontal)
+      : vertical == null || vertical === "center"
+        ? horizontal
+        : `${vertical}${horizontal[0]?.toUpperCase() ?? ""}${horizontal.slice(1)}`;
+  return { anchor, animated: behavior === "smooth" };
 }
 
 function facadeOf(node: ElementNode): ElementFacade {

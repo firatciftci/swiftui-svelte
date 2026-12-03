@@ -7,10 +7,6 @@ declare function __nativeNow(): number;
 declare var __nativeTimeOrigin: number;
 declare var __nativeProtocol: number | undefined;
 declare function __nativeInvoke(id: number, method: string, json: string): void;
-declare var __svelteReply: (
-  request: number,
-  rect: { x: number; y: number; width: number; height: number } | null,
-) => void;
 declare function __nativeGC(): void;
 declare function __nativeRequestFrame(): void;
 declare var __svelteFrame: (time: number) => void;
@@ -149,6 +145,7 @@ declare function __nativeCancel(id: number): void;
 declare function __nativePull(id: number): void;
 declare function __nativeRelease(id: number): void;
 declare function __nativeModules(): string;
+declare var __nativeFrame: ((id: number) => Array<number>) | undefined;
 declare function __svelteNativeReply(
   id: number,
   error: string | null,

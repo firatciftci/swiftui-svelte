@@ -11,7 +11,7 @@ Svelte Native compiles components with Svelte's custom renderer, so most of Svel
 | `{#await}`                                                                                   | Shows the pending, then, and catch branches as the promise settles.                                                                                |
 | `<svelte:boundary>`                                                                          | Its `failed` snippet replaces the content when a child throws.                                                                                     |
 | `await` in components                                                                        | Turn on Svelte's async mode, then a boundary's `pending` snippet shows until the awaited values arrive. See [Async components](#async-components). |
-| `{@attach}`                                                                                  | Attachments get the element's native node. `ref()` from `@sveltenative/swiftui` is an attachment for focus, scrolling, and measuring.              |
+| `{@attach}`                                                                                  | Attachments get the element's native node. Use `bind:this` for a handle with `focus()`, scrolling, and `getBoundingClientRect()`.                  |
 | `use:` actions                                                                               | Actions run with the element's native node, which isn't a DOM element, so actions from npm that change the DOM don't work.                         |
 | `<svelte:element this={tag}>`                                                                | Renders the native element that `tag` names, such as `sn-label`.                                                                                   |
 | Component bindings and `bind:` on elements                                                   | `bind:` on an element covers the attributes that element can bind, as [Elements](elements.md) lists.                                               |
@@ -92,11 +92,10 @@ The string is parsed in JavaScript when it changes, which is why it works the sa
 
 These features fail the build, and the error names the native alternative:
 
-| Feature                         | Use instead                                                                                                            |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `<svelte:document>`             | `onActive`, `onInactive`, and `onBackground` from `@sveltenative/swiftui/app` for app lifecycle events.                |
-| `<svelte:body>`                 | `ontap` or another handler on an element.                                                                              |
-| `bind:this` on a native element | `ref()` from `@sveltenative/swiftui` with `{@attach}`. `bind:this` works on the HTML and SVG tags that the host draws. |
+| Feature             | Use instead                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------- |
+| `<svelte:document>` | `onActive`, `onInactive`, and `onBackground` from `@sveltenative/swiftui/app` for app lifecycle events. |
+| `<svelte:body>`     | `ontap` or another handler on an element.                                                               |
 
 `$host()` fails the build too, with Svelte's own error, because it only works in custom elements, which need the DOM.
 

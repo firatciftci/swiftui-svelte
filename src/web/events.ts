@@ -430,7 +430,10 @@ export class InputEventShim extends UIEventShim {
 export class SubmitEventShim extends EventShim {
   readonly submitter: EventTargetShim | null;
 
-  constructor(type: string, init: SubmitEventInit = {}) {
+  constructor(
+    type: string,
+    init: Omit<SubmitEventInit, "submitter"> & { submitter?: unknown } = {},
+  ) {
     super(type, init);
     this.submitter = toTarget(init.submitter);
   }

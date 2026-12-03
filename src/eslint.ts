@@ -12,7 +12,7 @@ const channels =
 const compression = "Use a JavaScript package such as fflate instead.";
 
 const unavailable = {
-  document: `${dom} Use ref() for element refs.`,
+  document: `${dom} Use bind:this to get a handle to an element.`,
   Element: dom,
   HTMLElement: dom,
   Node: dom,

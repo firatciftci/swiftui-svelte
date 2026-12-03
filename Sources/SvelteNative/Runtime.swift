@@ -52,9 +52,6 @@ public final class SvelteRuntime {
     @ObservationIgnored private var memoryObserver: (any NSObjectProtocol)?
     @ObservationIgnored private var hardwareKeys: HardwareKeys?
     @ObservationIgnored private var pendingURLs: Array<URL> = []
-    @ObservationIgnored private var measureRequests: [Int: Array<Int>] = [:]
-    @ObservationIgnored private var emptyFrames: [Int: Int] = [:]
-    @ObservationIgnored private var settledFrames: Set<Int> = []
     @ObservationIgnored private(set) var unknownMethods: Set<String> = []
     @ObservationIgnored private var requestSerial = 0
     @ObservationIgnored private var settlements: [Int: CheckedContinuation<Void, Never>] = [:]
@@ -138,9 +135,7 @@ public final class SvelteRuntime {
         isFrameRequested = false
         for continuation in settlements.values { continuation.resume() }
         settlements.removeAll()
-        measureRequests.removeAll()
-        emptyFrames.removeAll()
-        settledFrames.removeAll()
+        engine.measuredFrames.withLock { $0.removeAll() }
         inbox.removeAll()
         snapshot = nil
         releaseHeld(claimed: [])
@@ -250,9 +245,8 @@ public final class SvelteRuntime {
             }
         }
         inbox.removeAll()
-        for id in measureRequests.keys where store.node(id) == nil {
-            answerMeasurements(of: id, with: nil)
-        }
+        let stale = engine.measuredFrames.withLock { Array($0.keys) }.filter { store.node($0) == nil }
+        if !stale.isEmpty { engine.measuredFrames.withLock { for id in stale { $0[id] = nil } } }
         let nodes = store.nodeCount
         let elapsed = (ContinuousClock.now - start).milliseconds
         engine.stats.withLock { stats in
@@ -266,9 +260,8 @@ public final class SvelteRuntime {
             (try? JSONValue(parsing: json)).flatMap { value -> [String: JSONValue]? in
                 if case let .object(options) = value { options } else { nil }
             } ?? [:]
-        let request = options["request"]?.integer
         if method == "settled" {
-            if let request { settlements.removeValue(forKey: request)?.resume() }
+            if let request = options["request"]?.integer { settlements.removeValue(forKey: request)?.resume() }
             return
         }
         if method == "announce" {
@@ -290,39 +283,24 @@ public final class SvelteRuntime {
             }
             return
         }
-        guard let node = store.node(id) else {
-            if let request { reply(request, frame: nil) }
-            return
-        }
+        guard let node = store.node(id) else { return }
         requestSerial += 1
         switch method {
         case "focus", "blur":
             node.focusRequest = FocusRequest(isFocused: method == "focus", serial: requestSerial)
         case "scrollIntoView":
             scroll(to: id, anchor: UnitPoint(anchor: options["anchor"]?.string), options)
-        case "scrollTo" where options["edge"] == nil:
+        case "scrollTo":
             scrollOffsetRequest = ScrollOffsetRequest(
                 container: id, x: options["x"]?.number, y: options["y"]?.number, isAnimated: isAnimated(options), serial: requestSerial)
-        case "scrollTo":
-            let isBottom = options["edge"]?.string == "bottom"
-            let children = node.renderedChildren
-            guard let target = isBottom ? children.last : children.first else { return }
-            scroll(to: target.id, anchor: isBottom ? .bottom : .top, options)
-        case "measure":
-            guard let request else { return }
-            if let frame = node.frame, !frame.isEmpty || settledFrames.contains(id) {
-                reply(request, frame: frame)
-            } else {
-                measureRequests[id, default: []].append(request)
-                node.isMeasured = true
-                if node.frame != nil { settleEmptyFrame(of: id) }
-            }
+        case "track":
+            node.isMeasured = true
         default:
             break
         }
     }
 
-    private static let nodeMethods: Set<String> = ["focus", "blur", "scrollIntoView", "scrollTo", "measure"]
+    private static let nodeMethods: Set<String> = ["focus", "blur", "scrollIntoView", "scrollTo", "track"]
 
     private func scroll(to target: Int, anchor: UnitPoint?, _ options: [String: JSONValue]) {
         scrollRequest = ScrollRequest(target: target, anchor: anchor, isAnimated: isAnimated(options), serial: requestSerial)
@@ -334,39 +312,7 @@ public final class SvelteRuntime {
 
     func measured(_ node: Node, frame: CGRect) {
         node.frame = frame
-        settledFrames.remove(node.id)
-        guard measureRequests[node.id] != nil else { return }
-        if frame.isEmpty {
-            settleEmptyFrame(of: node.id)
-        } else {
-            answerMeasurements(of: node.id, with: frame)
-        }
-    }
-
-    private func settleEmptyFrame(of id: Int) {
-        let serial = (emptyFrames[id] ?? 0) + 1
-        emptyFrames[id] = serial
-        Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(100))
-            guard let self, emptyFrames[id] == serial, let frame = store.node(id)?.frame else { return }
-            settledFrames.insert(id)
-            answerMeasurements(of: id, with: frame)
-        }
-    }
-
-    private func answerMeasurements(of id: Int, with frame: CGRect?) {
-        emptyFrames[id] = nil
-        for request in measureRequests.removeValue(forKey: id) ?? [] { reply(request, frame: frame) }
-    }
-
-    private func reply(_ request: Int, frame: CGRect?) {
-        var rect = JSONValue.null
-        if let frame {
-            rect = [
-                "x": JSONValue(frame.minX), "y": JSONValue(frame.minY), "width": JSONValue(frame.width), "height": JSONValue(frame.height),
-            ]
-        }
-        call("__svelteReply", [JSONValue(request), rect], waits: false)
+        engine.measuredFrames.withLock { $0[node.id] = frame }
     }
 
     private func stopEngine() {
@@ -577,9 +523,7 @@ extension SvelteRuntime {
         inputs.keep(where: store.isPrerendered)
         for continuation in settlements.values { continuation.resume() }
         settlements.removeAll()
-        measureRequests.removeAll()
-        emptyFrames.removeAll()
-        settledFrames.removeAll()
+        engine.measuredFrames.withLock { $0.removeAll() }
         store.diagnostics.reset()
         diagnostics = []
         reportConfiguration()

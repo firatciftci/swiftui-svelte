@@ -30,7 +30,6 @@ const rules: Array<Rule> = [
     message:
       /`(?:transition|in|out|animate):` is not compatible|has no native equivalent|animate:flip needs an element/,
   },
-  { reason: "bind-this", message: /bind:this doesn't work on/ },
   {
     reason: "dom-only-elements",
     message:

@@ -1,0 +1,34 @@
+<script lang="ts">
+  import { fields, formEvents, handles } from "./handle-state.svelte.ts";
+  import { state } from "./state.svelte.ts";
+</script>
+
+<sn-list testid="list" bind:this={handles.list}>
+  {#each state.items as item (item)}
+    <p testid={`item-${item}`}>{item}</p>
+  {/each}
+</sn-list>
+{#if state.show}
+  <input testid="field" value="ada" bind:this={handles.field} />
+{/if}
+<form
+  testid="form"
+  bind:this={handles.form}
+  onsubmit={(event) => {
+    event.preventDefault();
+    formEvents.push(`submit ${event.submitter?.id ?? "none"}`);
+  }}
+  onreset={() => formEvents.push("reset")}
+>
+  <input
+    testid="email"
+    name="email"
+    type="email"
+    required
+    value={fields.email}
+    oninvalid={() => formEvents.push("invalid")}
+  />
+  <button testid="send" id="send" type="submit" bind:this={handles.send}>
+    Send
+  </button>
+</form>

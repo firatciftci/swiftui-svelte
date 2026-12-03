@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { ref } from "@sveltenative/swiftui";
   import { env } from "@sveltenative/swiftui/env";
   import { language } from "./language.svelte";
   import { m } from "./paraglide/messages.js";
@@ -18,22 +17,17 @@
 
   const done = $derived(todos.filter((todo) => todo.done).length);
 
-  const form = ref();
   let formSize = $state("");
-
-  $effect(() => {
-    void env.horizontalSizeClass;
-    void form.measure().then((rect) => {
-      if (rect != null) {
-        formSize = `${Math.round(rect.width)} × ${Math.round(rect.height)} pt`;
-      }
-    });
-  });
 </script>
 
 <sn-stack>
   <sn-screen title={m.settings_title()}>
-    <form tint={accent} {@attach form}>
+    <form
+      tint={accent}
+      onresize={({ detail }) => {
+        formSize = `${Math.round(detail.width)} × ${Math.round(detail.height)} pt`;
+      }}
+    >
       <sn-section header={m.language_header()} footer={m.language_footer()}>
         <label>
           {m.language_label()}

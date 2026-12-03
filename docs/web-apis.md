@@ -63,7 +63,7 @@ These browser APIs aren't in the app. The ESLint preset in `@sveltenative/swiftu
 
 | API                                                                       | Use instead                                                                                                                          |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `document`, `Element`, `HTMLElement`, `Node`, and `MutationObserver`      | There's no DOM. Use `ref()` for element refs.                                                                                        |
+| `document`, `Element`, `HTMLElement`, `Node`, and `MutationObserver`      | There's no DOM. Use `bind:this` to get a handle to an element.                                                                       |
 | `innerHTML`, `outerHTML`, and `insertAdjacentHTML`                        | `<p markdown>` for formatted text.                                                                                                   |
 | `getComputedStyle` and `element.style`                                    | Modifier attributes on the element, such as `background` or `padding`.                                                               |
 | `ResizeObserver`                                                          | The element's `onresize` event.                                                                                                      |

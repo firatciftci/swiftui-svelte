@@ -1,6 +1,4 @@
-import { ref } from "@sveltenative/swiftui";
-
-export const child = ref();
+export const handles: { child: HTMLElement | null } = $state({ child: null });
 
 export const unsendable: {
   attributes: Record<string, unknown>;

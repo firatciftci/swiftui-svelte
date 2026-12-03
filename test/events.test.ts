@@ -301,7 +301,7 @@ describe("the FormData of a form", () => {
     expect(sizes).toHaveLength(2);
     expect(sizes?.value).toBe("m");
     expect(new FormData(form).get("size")).toBe("m");
-    expect(form.elements.namedItem("title")).not.toHaveProperty("length");
+    expect(form.elements.namedItem("title")).toHaveProperty("tagName", "INPUT");
     expect(() => new FormData(form, title as HTMLInputElement)).toThrow(
       TypeError,
     );

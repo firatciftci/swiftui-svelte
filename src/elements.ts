@@ -3138,6 +3138,12 @@ type Directives<Attributes> = Attributes extends unknown
     }
   : never;
 
+type ElementHandle<Key> = Key extends keyof HTMLElementTagNameMap
+  ? HTMLElementTagNameMap[Key]
+  : Key extends keyof SVGElementTagNameMap
+    ? SVGElementTagNameMap[Key]
+    : HTMLElement;
+
 type ElementName<Elements, Key> = string extends Key
   ? Key
   : Key extends keyof Elements
@@ -3178,7 +3184,7 @@ declare global {
     >(
       element: ElementName<Elements, Key> | undefined | null,
       attributes: ElementAttributes<Elements, Key>,
-    ): unknown;
+    ): ElementHandle<Key>;
     function createElement<
       Elements extends IntrinsicElements,
       Key extends keyof Elements | string,
@@ -3187,7 +3193,7 @@ declare global {
       element: ElementName<Elements, Key> | undefined | null,
       enhancers: Enhancers,
       attributes: ElementAttributes<Elements, Key> & Enhancers,
-    ): unknown;
+    ): ElementHandle<Key>;
   }
 }
 

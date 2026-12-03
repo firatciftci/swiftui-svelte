@@ -363,11 +363,7 @@ export function install(): void {
         if (completion != null) globalThis.__svelteAnimationEnd(completion);
       });
     },
-    __nativeInvoke(_id: number, method: string, json: string): void {
-      const { request } = JSON.parse(json) as { request?: unknown };
-      if (method === "settled" || typeof request !== "number") return;
-      queueMicrotask(() => globalThis.__svelteReply(request, null));
-    },
+    __nativeInvoke(): void {},
   });
 }
 

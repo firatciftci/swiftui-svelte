@@ -26,13 +26,5 @@ export type {
   TransitionPart,
   WebPageLoad,
 } from "./elements.ts";
-export type { Ref } from "./renderer.ts";
-export {
-  mountApp,
-  move,
-  protocol,
-  ref,
-  stats,
-  withAnimation,
-} from "./renderer.ts";
+export { mountApp, move, protocol, stats, withAnimation } from "./renderer.ts";
 export type { Hinge, ReservedRegion } from "./web/environment.ts";

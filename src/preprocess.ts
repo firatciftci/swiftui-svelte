@@ -2,7 +2,7 @@ import type { AST, PreprocessorGroup } from "svelte/compiler";
 import MagicString from "magic-string";
 import { parse } from "svelte/compiler";
 import type { Platform } from "./platform.ts";
-import { isMarkup, isNative, warnOnce } from "./dev.ts";
+import { isNative, warnOnce } from "./dev.ts";
 import {
   bindings,
   elements,
@@ -176,13 +176,6 @@ function rewriteBinding(
   directive: Directive,
 ): void {
   if (directive.name === "this") {
-    if (!isMarkup(element.name))
-      fail(
-        content,
-        filename,
-        directive.start,
-        `bind:this doesn't work on <${element.name}>. Use ref() from "@sveltenative/swiftui" with {@attach} instead.`,
-      );
     const { get, set } = accessors(content, filename, directive);
     code.overwrite(
       directive.start,

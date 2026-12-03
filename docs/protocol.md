@@ -423,20 +423,20 @@ __nativeInvoke(id, method, json)
 - `method` is the method name.
 - `json` is a JSON object of options. An empty object is `{}`.
 
-The bundle never sends an invocation to a node that is not yet native. An invocation for a node that the host has removed must be ignored. A method that the host does not implement must be ignored, and the host must log it once at the warning level. A `measure` request must always receive a reply (Section 4.4), even if the host cannot find the node.
+The bundle never sends an invocation to a node that is not yet native, and an invocation for a node that the host has removed must be ignored. A method that the host does not implement must also be ignored, and the host must log it once at the warning level.
 
 ### 4.1 Methods
 
-| Method           | ID   | Options                                                                                                         | Reply                                                                                |
-| ---------------- | ---- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `focus`          | node | `{}`                                                                                                            | None.                                                                                |
-| `blur`           | node | `{}`                                                                                                            | None.                                                                                |
-| `scrollIntoView` | node | `{ "anchor"?: anchor, "animated"?: boolean }`                                                                   | None.                                                                                |
-| `scrollTo`       | node | `{ "edge": "top" \| "bottom", "animated"?: boolean }` or `{ "x"?: number, "y"?: number, "animated"?: boolean }` | None.                                                                                |
-| `measure`        | node | `{ "request": n }`                                                                                              | `__svelteReply(n, rect \| null)`                                                     |
-| `settled`        | node | `{ "request": n }`                                                                                              | None. The bundle sends this to report that the handlers for a request have finished. |
-| `announce`       | `0`  | `{ "message": string, "priority": "low" \| "default" \| "high" }`                                               | None.                                                                                |
-| `colorScheme`    | `0`  | `{ "value": "light" \| "dark" \| other }`                                                                       | None.                                                                                |
+| Method           | ID   | Options                                                           | Reply                                                                                |
+| ---------------- | ---- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `focus`          | node | `{}`                                                              | None.                                                                                |
+| `blur`           | node | `{}`                                                              | None.                                                                                |
+| `scrollIntoView` | node | `{ "anchor"?: anchor, "animated"?: boolean }`                     | None.                                                                                |
+| `scrollTo`       | node | `{ "x"?: number, "y"?: number, "animated"?: boolean }`            | None.                                                                                |
+| `track`          | node | `{}`                                                              | None. The host starts recording the node's frame (Section 4.4).                      |
+| `settled`        | node | `{ "request": n }`                                                | None. The bundle sends this to report that the handlers for a request have finished. |
+| `announce`       | `0`  | `{ "message": string, "priority": "low" \| "default" \| "high" }` | None.                                                                                |
+| `colorScheme`    | `0`  | `{ "value": "light" \| "dark" \| other }`                         | None.                                                                                |
 
 ### 4.2 Focus
 
@@ -446,13 +446,17 @@ The bundle never sends an invocation to a node that is not yet native. An invoca
 
 `scrollIntoView` scrolls the nearest scroll container so that the node is visible. `anchor` chooses which part of the node aligns with the container. The anchor values are: `top`, `center`, `bottom`, `leading`, `trailing`, `topLeading`, `topTrailing`, `bottomLeading`, and `bottomTrailing`. `animated` defaults to `true`.
 
-`scrollTo` with `edge` scrolls the container to its top or bottom. With `x` or `y`, it scrolls to that content offset in points. An offset that is missing keeps its current value. A Compose host must implement the same anchor values. An anchor that a host cannot express precisely should map to the nearest supported alignment.
+`scrollTo` scrolls the container to a content offset in points; when an offset is missing, it keeps its current value. A Compose host must implement the same anchor values, and an anchor that a host cannot express precisely should map to the nearest supported alignment.
 
-### 4.4 Measuring
+### 4.4 Frames
 
-`measure` reports the node's frame in points, in window coordinates, as `{ "x", "y", "width", "height" }`. If the node is not laid out yet, the host must wait until it is. A frame with a nonzero width and height counts as soon as it arrives. A frame with a zero width or a zero height can come from before layout has finished, so the host must reply with it only after 100 ms pass without a newer frame for that node, and it must reply right away to later requests while that frame is still the latest one for the node. If the node is removed before it is laid out, or it never becomes visible, the host must reply `null` no later than when it removes the node.
+After `track`, the host records the node's frame in points and in window coordinates after each layout, until it removes the node, and it provides the latest frame synchronously through a global function:
 
-The bundle waits for the reply, so a host must not leave a `measure` request without a reply. The host delivers each reply by calling `__svelteReply(request, rect)` on the engine queue.
+```text
+__nativeFrame(id) → [x, y, width, height] | []
+```
+
+It returns an empty array when the node has no recorded frame yet, and a host that does not provide `__nativeFrame` makes the bundle report every frame as zeros.
 
 ### 4.5 Announce
 
@@ -982,7 +986,7 @@ A host conforms to protocol 5 when it does all of these:
 6. It frees a subtree on `remove`, and it ignores removes of unknown IDs.
 7. It keeps native state across `move`, including across parents.
 8. It sends events only for types in `listens`, except the exceptions in Section 3.6.1.
-9. It replies to every `measure` request, and it waits for `settled` before it finishes any operation that an event carrying a request started.
+9. It waits for `settled` before finishing any operation that an event carrying a request started.
 10. It implements every built-in module method with its documented argument order and result.
 11. It sends the complete environment snapshot once, and it resends each field when its value changes.
 12. It delivers `openurl` for every URL, including ones that arrive before the bundle loads, and then sends `launch` once the bundle has loaded.

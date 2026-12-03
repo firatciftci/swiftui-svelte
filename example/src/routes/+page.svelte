@@ -1,13 +1,14 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import { move, ref } from "@sveltenative/swiftui";
+  import { tick } from "svelte";
+  import { move } from "@sveltenative/swiftui";
   import { useScreen } from "@sveltenative/swiftui/kit";
   import { addTodo, removeTodo, todos } from "../todos.svelte";
 
   let draft = $state("");
   let confirming = $state(false);
-  const field = ref();
-  const rows = ref();
+  let field = $state<HTMLInputElement | null>(null);
+  let rows = $state<HTMLElement | null>(null);
 
   const screen = useScreen();
   screen.title = "To-dos";
@@ -34,24 +35,28 @@
   }
 </script>
 
-<sn-list animated {@attach rows}>
+<sn-list animated bind:this={rows}>
   <hstack>
     <input
       testid="new-todo"
-      {@attach field}
+      bind:this={field}
       placeholder="New to-do"
       value={draft}
       oninput={(event) => (draft = event.currentTarget.value)}
       onchange={() => {
-        if (add()) field.focus();
+        if (add()) field?.focus();
       }}
     />
     <button
       variant="prominent"
-      onclick={() => {
+      onclick={async () => {
         if (!add()) return;
-        field.blur();
-        rows.scrollTo("bottom");
+        field?.blur();
+        await tick();
+        rows?.lastElementChild?.scrollIntoView({
+          block: "end",
+          behavior: "smooth",
+        });
       }}
     >
       Add

@@ -57,6 +57,7 @@ actor ScriptEngine {
 
     nonisolated let thread = JavaScriptThread(name: "SvelteNative.JavaScript")
     nonisolated let stats = Mutex(Stats())
+    nonisolated let measuredFrames = Mutex<[Int: CGRect]>([:])
     private struct Outbox {
         var messages: Array<(generation: Int, message: Message)> = []
         var generation = 0
@@ -350,12 +351,17 @@ actor ScriptEngine {
         let modules: @convention(block) () -> String = {
             self.modules
         }
+        let frame: @convention(block) (Int) -> Array<Double> = { id in
+            guard let frame = self.measuredFrames.withLock({ $0[id] }) else { return [] }
+            return [frame.minX, frame.minY, frame.width, frame.height]
+        }
         let globals: [String: Any] = [
             "__nativeStorageLoad": loadStorage,
             "__nativeStorageSave": saveStorage,
             "__nativeIndexedDB": indexedDB,
             "__nativeEnvironment": environment,
             "__nativeModules": modules,
+            "__nativeFrame": frame,
         ]
         for (name, value) in globals { context.globalObject.setValue(value, forProperty: name) }
     }

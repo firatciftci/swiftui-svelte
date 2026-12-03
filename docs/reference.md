@@ -1796,8 +1796,6 @@ A `ScrollView`: scrolls its children, vertically by default.
 
 ```svelte
 <script lang="ts">
-  import { ref } from "@sveltenative/swiftui";
-
   const colors = [
     "red",
     "orange",
@@ -1807,7 +1805,7 @@ A `ScrollView`: scrolls its children, vertically by default.
     "purple",
   ] as const;
   let offset = $state(0);
-  const column = ref();
+  let column = $state<HTMLElement | null>(null);
   let locked = $state(false);
   let phase = $state("idle");
   let lastShown = $state(0);
@@ -1835,12 +1833,12 @@ A `ScrollView`: scrolls its children, vertically by default.
   </scrollview>
   <p font="caption" color="secondary">Scrolled {offset} points</p>
   <hstack spacing={12}>
-    <button variant="bordered" onclick={() => column.scrollTo({ y: 0 })}
-      >Top</button
-    >
     <button
       variant="bordered"
-      onclick={() => column.scrollTo({ y: 400 }, { animated: false })}
+      onclick={() => column?.scrollTo({ top: 0, behavior: "smooth" })}
+      >Top</button
+    >
+    <button variant="bordered" onclick={() => column?.scrollTo({ top: 400 })}
       >Offset 400</button
     >
     <button variant="bordered" onclick={() => (locked = !locked)}>
@@ -1855,7 +1853,7 @@ A `ScrollView`: scrolls its children, vertically by default.
     </p>
   </hstack>
   <scrollview
-    {@attach column}
+    bind:this={column}
     testid="rows"
     height={160}
     bind:scrollid={topRow}

@@ -33,7 +33,7 @@ describe("the ESLint preset", () => {
       {
         line: 1,
         message:
-          "Unexpected use of 'document'. There's no DOM in a Svelte Native app. Use ref() for element refs.",
+          "Unexpected use of 'document'. There's no DOM in a Svelte Native app. Use bind:this to get a handle to an element.",
       },
       {
         line: 3,
@@ -96,7 +96,7 @@ describe("the ESLint preset", () => {
       {
         line: 1,
         message:
-          "'window.document' is restricted from being used. There's no DOM in a Svelte Native app. Use ref() for element refs.",
+          "'window.document' is restricted from being used. There's no DOM in a Svelte Native app. Use bind:this to get a handle to an element.",
       },
       {
         line: 2,

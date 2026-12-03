@@ -8,8 +8,8 @@ import {
   settle,
 } from "./bridge.ts";
 import {
-  child,
   FailsOnSecondRead,
+  handles,
   resetUnsendable,
   unsendable,
 } from "./components/sendable.svelte.ts";
@@ -50,13 +50,11 @@ describe("attribute values that can't be sent", () => {
     unsendable.show = true;
     unmount = mountComponent(Unsendable);
     flushSync();
-    const measured = child.measure();
+    handles.child?.focus();
     await settle();
     expect(byTestId("holder")?.attributes.has("cyclic")).toBe(false);
-    const request = invocations.find(({ method }) => method === "measure");
+    const request = invocations.find(({ method }) => method === "focus");
     expect(request).toMatchObject({ id: byTestId("child")?.id, known: true });
-    globalThis.__svelteReply(Number(request?.options.request), null);
-    await expect(measured).resolves.toBeNull();
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining("<vstack> cyclic isn't sent to the app"),
     );
@@ -86,9 +84,8 @@ describe("attribute values that can't be sent", () => {
     unsendable.attributes = { fresh: new FailsOnSecondRead() };
     unsendable.show = true;
     flushSync();
-    const measured = child.measure();
+    handles.child?.focus();
     await settle();
-    await expect(measured).resolves.toBeNull();
     expect(invocations).toHaveLength(committed);
     expect(() => vi.runOnlyPendingTimers()).toThrow("read twice");
     expect(byTestId("child")).toBeUndefined();

@@ -21,14 +21,14 @@ Like React Native, Svelte Native runs your JavaScript on the device and draws na
 
 ## State
 
-| React                       | Svelte                                                 |
-| --------------------------- | ------------------------------------------------------ |
-| `useState`                  | `$state`                                               |
-| `useMemo`                   | `$derived`                                             |
-| `useEffect`                 | `$effect`                                              |
-| A `ref` to a view           | `ref()` from `@sveltenative/swiftui`, with `{@attach}` |
-| Context                     | `setContext` and `getContext`                          |
-| `children` and render props | Snippets                                               |
+| React                       | Svelte                                                                 |
+| --------------------------- | ---------------------------------------------------------------------- |
+| `useState`                  | `$state`                                                               |
+| `useMemo`                   | `$derived`                                                             |
+| `useEffect`                 | `$effect`                                                              |
+| A `ref` to a view           | `bind:this`, which gives a handle typed as the DOM element for its tag |
+| Context                     | `setContext` and `getContext`                                          |
+| `children` and render props | Snippets                                                               |
 
 Svelte updates only the elements whose values changed, so there is no `memo`, `useCallback`, or dependency array.
 
