@@ -5,6 +5,9 @@
   let shared = $state(false);
   let isTitleFocused = $state(true);
   let isSummaryFocused = $state(false);
+  let remember = $state(false);
+  let size = $state("M");
+  let showsCard = $state(false);
 </script>
 
 <vstack
@@ -15,13 +18,15 @@
   ona11yescape={() => (favorite = false)}
 >
   <vstack bind:a11yfocused={isTitleFocused}>
-    <p font="title2" weight="bold" a11yheading={1}>Accessibility</p>
+    <p font="title2" weight="bold" role="heading" aria-level={1}>
+      Accessibility
+    </p>
   </vstack>
   <hstack
     font="title"
     a11ychildren="ignore"
-    a11ylabel="Rating"
-    a11yvalue="{rating} of 5 stars"
+    aria-label="Rating"
+    aria-valuetext="{rating} of 5 stars"
     ona11yadjust={({ detail: direction }) =>
       (rating = Math.min(
         5,
@@ -38,9 +43,10 @@
   <hstack
     testid="favorite"
     a11ychildren="combine"
-    a11yhint="Adds the article to your favorites"
+    aria-description="Adds the article to your favorites"
     a11yinputlabels={["Favorite", "Heart"]}
-    a11ytraits={favorite ? ["button", "selected"] : "button"}
+    role="button"
+    aria-pressed={favorite}
     a11yremovetraits="image"
     a11yactions={["Share"]}
     ona11yaction={() => (shared = true)}
@@ -50,8 +56,43 @@
     <sn-icon name={favorite ? "sf:heart.fill" : "sf:heart"} color="pink" />
     <p>Favorite</p>
   </hstack>
-  <p a11ysortpriority={1}>VoiceOver reads this line first.</p>
-  <sn-icon name="sf:sparkles" a11yhidden />
+  <hstack
+    testid="remember"
+    role="checkbox"
+    aria-checked={remember}
+    a11ychildren="combine"
+    onclick={() => (remember = !remember)}
+  >
+    <sn-icon name={remember ? "sf:checkmark.square.fill" : "sf:square"} />
+    <p>Remember me</p>
+  </hstack>
+  <hstack spacing={8}>
+    {#each ["S", "M", "L"] as choice (choice)}
+      <button
+        variant="bordered"
+        aria-selected={choice === size}
+        onclick={() => (size = choice)}
+      >
+        {choice}
+      </button>
+    {/each}
+  </hstack>
+  <button variant="bordered" onclick={() => (showsCard = true)}>
+    Show a modal card
+  </button>
+  {#if showsCard}
+    <vstack
+      testid="modal-card"
+      aria-modal="true"
+      padding
+      background="secondarySystemBackground"
+    >
+      <p>VoiceOver stays inside this card until you close it.</p>
+      <button onclick={() => (showsCard = false)}>Close</button>
+    </vstack>
+  {/if}
+  <p style="reading-order: -1">VoiceOver reads this line first.</p>
+  <sn-icon name="sf:sparkles" aria-hidden="true" />
   <button variant="bordered" onclick={() => (isSummaryFocused = true)}>
     Read the summary
   </button>
@@ -62,13 +103,20 @@
   >
     3 items, $12.50 in total
   </p>
+  <button
+    variant="bordered"
+    a11ytraits="startsMediaSession"
+    onclick={() => (playing = !playing)}
+  >
+    {playing ? "Pause" : "Play"}
+  </button>
   <p color="secondary">
     {playing ? "Playing" : "Paused"}{shared ? ", shared" : ""}
   </p>
   <vstack spacing={4} a11yrotors={["Warnings"]}>
     <p a11yrotor="Warnings" color="orange">Battery is low</p>
     <p>Backup finished</p>
-    <p a11yrotor="Warnings" a11ylabel="Storage almost full" color="orange">
+    <p a11yrotor="Warnings" aria-label="Storage almost full" color="orange">
       Storage: 95%
     </p>
   </vstack>

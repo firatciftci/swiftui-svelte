@@ -6,10 +6,11 @@
 <hstack
   testid="rating"
   a11ychildren="combine"
-  a11ylabel="Rating"
-  a11yvalue={rating}
-  a11yhint="Swipe up or down to change the rating"
-  a11ytraits={["button", "selected"]}
+  aria-label="Rating"
+  aria-valuetext="{rating} stars"
+  aria-description="Swipe up or down to change the rating"
+  role="button"
+  aria-selected={true}
   a11yactions={["Reset", "Maximum"]}
   ona11yaction={({ detail: name }) => {
     last = name;
@@ -21,6 +22,6 @@
   <sn-icon name="sf:star.fill" />
   <p>{rating}</p>
 </hstack>
-<p testid="title" a11yheading={1} a11ysortpriority={2}>Ratings</p>
-<p testid="decoration" a11yhidden>★★★</p>
+<p testid="title" role="heading" aria-level={1}>Ratings</p>
+<p testid="decoration" aria-hidden="true">★★★</p>
 <p testid="last">{last}</p>

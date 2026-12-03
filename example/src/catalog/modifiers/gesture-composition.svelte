@@ -39,7 +39,7 @@
       <hstack spacing={8} padding>
         <circleshape
           testid="knob"
-          a11ylabel="Knob"
+          aria-label="Knob"
           fill="blue"
           width={56}
           height={56}

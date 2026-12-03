@@ -51,7 +51,7 @@
           height={60}
           background="quaternarySystemFill"
           testid="unclipped-box"
-          a11ylabel="Circle that overflows its box"
+          aria-label="Circle that overflows its box"
         >
           <circleshape fill="orange" width={50} height={50} scale={2} />
         </zstack>
@@ -64,7 +64,7 @@
           background="quaternarySystemFill"
           clipped
           testid="clipped-box"
-          a11ylabel="Circle clipped to its box"
+          aria-label="Circle clipped to its box"
         >
           <circleshape fill="orange" width={50} height={50} scale={2} />
         </zstack>

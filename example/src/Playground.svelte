@@ -956,9 +956,9 @@
           spacing={4}
           testid="rating"
           a11ychildren="ignore"
-          a11ylabel="Rating"
-          a11yvalue="{rating} of 5 stars"
-          a11yhint="Swipe up or down to change the rating"
+          aria-label="Rating"
+          aria-valuetext="{rating} of 5 stars"
+          aria-description="Swipe up or down to change the rating"
           a11yactions={["Clear rating", "Rate 5 stars"]}
           ona11yaction={({ detail: name }) =>
             (rating = name === "Clear rating" ? 0 : 5)}
@@ -989,9 +989,9 @@
           spacing={6}
           testid="grouped"
           a11ychildren="contain"
-          a11ylabel="Grouped controls"
+          aria-label="Grouped controls"
         >
-          <p font="headline" a11yheading={2}>Grouped controls</p>
+          <p font="headline" role="heading" aria-level={2}>Grouped controls</p>
           <hstack spacing={12}>
             <button variant="bordered" testid="grouped-first">First</button>
             <button variant="bordered" testid="grouped-second">Second</button>

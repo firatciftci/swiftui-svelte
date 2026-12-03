@@ -39,6 +39,29 @@ enum Accessibility {
         }
     }
 
+    static func traits(of attributes: [String: JSONValue]) -> AccessibilityTraits {
+        var union = traits(attributes["a11ytraits"]) ?? []
+        if let trait = attributes["role"]?.string.flatMap(role) { union.formUnion(trait) }
+        if attributes["aria-pressed"] != nil || attributes["aria-checked"] != nil { union.formUnion(.isToggle) }
+        for name in ["aria-selected", "aria-pressed", "aria-checked"] where attributes[name]?.string == "true" {
+            union.formUnion(.isSelected)
+        }
+        if attributes["aria-modal"]?.string == "true" { union.formUnion(.isModal) }
+        return union
+    }
+
+    private static func role(_ name: String) -> AccessibilityTraits? {
+        switch name {
+        case "button": .isButton
+        case "link": .isLink
+        case "img": .isImage
+        case "heading": .isHeader
+        case "searchbox": .isSearchField
+        case "switch", "checkbox": [.isButton, .isToggle]
+        default: nil
+        }
+    }
+
     static func children(_ name: String?) -> AccessibilityChildBehavior? {
         switch name {
         case "combine": .combine
@@ -75,23 +98,23 @@ enum Accessibility {
         var entries: Array<RotorEntry> = []
         for child in node.children where child.kind == .element {
             if names(child.attributes["a11yrotor"]).contains(name) {
-                entries.append(RotorEntry(id: child.id, label: child.attributes["a11ylabel"]?.string ?? label(of: child)))
+                entries.append(RotorEntry(id: child.id, label: child.attributes["aria-label"]?.string ?? label(of: child)))
             }
             entries += rotorEntries(name, in: child)
         }
         return entries
     }
 
-    static func heading(_ value: JSONValue?) -> AccessibilityHeadingLevel? {
-        switch value {
-        case .bool(true), .string(""): .unspecified
-        case .number(1): .h1
-        case .number(2): .h2
-        case .number(3): .h3
-        case .number(4): .h4
-        case .number(5): .h5
-        case .number(6): .h6
-        default: nil
+    static func heading(of attributes: [String: JSONValue]) -> AccessibilityHeadingLevel? {
+        guard attributes["role"]?.string == "heading" else { return nil }
+        switch attributes["aria-level"]?.number {
+        case 1: return .h1
+        case 2: return .h2
+        case 3: return .h3
+        case 4: return .h4
+        case 5: return .h5
+        case 6: return .h6
+        default: return .unspecified
         }
     }
 }
@@ -110,14 +133,14 @@ enum Accessible {
         }
         if modifiers.contains(.described) { view = view.applying(AccessibleDescription(attributes: attributes)) }
         if modifiers.contains(.acted) { view = view.applying(AccessibleActions(node: node)) }
-        if modifiers.contains(.a11yHidden) { view = hidden(view, attributes["a11yhidden"]) }
+        if modifiers.contains(.a11yHidden) { view = hidden(view, attributes["aria-hidden"]) }
         if modifiers.contains(.identified) { view = identified(view, attributes["testid"]?.string) }
         if modifiers.contains(.navigated) { view = view.applying(AccessibleNavigation(node: node)) }
         return view
     }
 
     private static func hidden(_ view: some View, _ value: JSONValue?) -> any View {
-        view.accessibilityHidden(value?.isTrue == true, isEnabled: value != nil)
+        view.accessibilityHidden(value?.string == "true", isEnabled: value != nil)
     }
 
     private static func identified(_ view: some View, _ id: String?) -> any View {
@@ -184,17 +207,17 @@ private struct AccessibleDescription: ViewModifier {
 
     func body(content: Content) -> some View {
         let inputLabels = Accessibility.names(attributes["a11yinputlabels"])
-        let label = attributes["a11ylabel"]?.string
-        let value = attributes["a11yvalue"]?.string
-        let hint = attributes["a11yhint"]?.string
+        let label = attributes["aria-label"]?.string
+        let value = attributes["aria-valuetext"]?.string
+        let hint = attributes["aria-description"]?.string
         content
             .accessibilityLabel(Text(label ?? ""), isEnabled: label != nil)
             .accessibilityValue(Text(value ?? ""), isEnabled: value != nil)
             .accessibilityHint(Text(hint ?? ""), isEnabled: hint != nil)
             .accessibilityInputLabels(inputLabels.map { Text($0) }, isEnabled: !inputLabels.isEmpty)
-            .accessibilityAddTraits(Accessibility.traits(attributes["a11ytraits"]) ?? [])
+            .accessibilityAddTraits(Accessibility.traits(of: attributes))
             .accessibilityRemoveTraits(Accessibility.traits(attributes["a11yremovetraits"]) ?? [])
-            .accessibilityHeading(Accessibility.heading(attributes["a11yheading"]) ?? .unspecified)
+            .accessibilityHeading(Accessibility.heading(of: attributes) ?? .unspecified)
             .accessibilitySortPriority(attributes["a11ysortpriority"]?.number ?? 0)
     }
 }

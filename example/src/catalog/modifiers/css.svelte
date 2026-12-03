@@ -19,7 +19,7 @@
 />
 <p>Bar width</p>
 <vstack
-  a11yhidden
+  aria-hidden="true"
   style="height: 8px; background-color: #0284c7; border-radius: 4px"
   style:width="{width}px"
 ></vstack>

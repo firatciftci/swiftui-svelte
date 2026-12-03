@@ -16,6 +16,7 @@
 ></vstack>
 <vstack testid="explicit" style="padding: 4px" {padding}></vstack>
 <p>Plain <span testid="span" style="color: red">red</span></p>
+<p testid="first" style="reading-order: -2">Read first</p>
 
 <style>
   .card {

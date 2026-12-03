@@ -690,14 +690,6 @@
           }
         },
         {
-          "name": "role",
-          "description": {
-            "kind": "markdown",
-            "value": "`alertdialog` shows the dialog as an alert, with its first heading as the title, its `p` children as the message, `input` children with a text `type` as fields to type in, and `button` children as its actions, with any action closing it. Add `presentation=\"sheet\"` to show an action sheet instead, which has no fields."
-          },
-          "values": [{ "name": "dialog" }, { "name": "alertdialog" }]
-        },
-        {
           "name": "sizing",
           "description": {
             "kind": "markdown",
@@ -1859,14 +1851,6 @@
             { "name": "automatic" },
             { "name": "visible" }
           ]
-        },
-        {
-          "name": "role",
-          "description": {
-            "kind": "markdown",
-            "value": "`search` makes this the search tab, which iOS 26 sets apart at the end of the tab bar."
-          },
-          "values": [{ "name": "search" }]
         },
         {
           "name": "symbol",
@@ -3938,19 +3922,6 @@
             "kind": "markdown",
             "value": "Runs `onclick` again and again while the button is held down, as a stepper does."
           }
-        },
-        {
-          "name": "role",
-          "description": {
-            "kind": "markdown",
-            "value": "The role of the button: `destructive` or `cancel`, or `confirm` and `close` on iOS 26 and later."
-          },
-          "values": [
-            { "name": "destructive" },
-            { "name": "cancel" },
-            { "name": "confirm" },
-            { "name": "close" }
-          ]
         },
         {
           "name": "shortcut",
@@ -8383,21 +8354,6 @@
       },
       "attributes": [
         {
-          "name": "aria-hidden",
-          "description": {
-            "kind": "markdown",
-            "value": "Hides the drawing from VoiceOver."
-          },
-          "values": [{ "name": "true" }, { "name": "false" }]
-        },
-        {
-          "name": "aria-label",
-          "description": {
-            "kind": "markdown",
-            "value": "The label that VoiceOver reads for the drawing. Defaults to the text of its `title`."
-          }
-        },
-        {
           "name": "dominant-baseline",
           "description": {
             "kind": "markdown",
@@ -10201,38 +10157,10 @@
       }
     },
     {
-      "name": "a11yheading",
-      "description": {
-        "kind": "markdown",
-        "value": "Marks the element as a heading: `true` for no specific level, or a level from `1` to `6`."
-      }
-    },
-    {
-      "name": "a11yhidden",
-      "description": {
-        "kind": "markdown",
-        "value": "Hides the element from assistive technologies."
-      }
-    },
-    {
-      "name": "a11yhint",
-      "description": {
-        "kind": "markdown",
-        "value": "A hint that VoiceOver reads after the label, describing what happens when the user activates the element."
-      }
-    },
-    {
       "name": "a11yinputlabels",
       "description": {
         "kind": "markdown",
         "value": "The names that Voice Control accepts for the element, in addition to its label."
-      }
-    },
-    {
-      "name": "a11ylabel",
-      "description": {
-        "kind": "markdown",
-        "value": "The label that VoiceOver reads for the element, in place of its own label."
       }
     },
     {
@@ -10246,18 +10174,12 @@
       "name": "a11yremovetraits",
       "description": {
         "kind": "markdown",
-        "value": "Removes accessibility traits from the element, using the same names as `a11ytraits`."
+        "value": "Removes accessibility traits from the element: `button`, `header`, `link`, `image`, `selected`, `modal`, `toggle`, `searchField`, or a name that `a11ytraits` takes."
       },
       "values": [
         { "name": "link" },
         { "name": "button" },
-        { "name": "header" },
-        { "name": "image" },
-        { "name": "selected" },
-        { "name": "modal" },
-        { "name": "toggle" },
         { "name": "staticText" },
-        { "name": "searchField" },
         { "name": "summaryElement" },
         { "name": "updatesFrequently" },
         { "name": "playsSound" },
@@ -10265,22 +10187,28 @@
         { "name": "keyboardKey" },
         { "name": "allowsDirectInteraction" },
         { "name": "causesPageTurn" },
-        { "name": "link" },
-        { "name": "button" },
         { "name": "header" },
         { "name": "image" },
         { "name": "selected" },
         { "name": "modal" },
         { "name": "toggle" },
-        { "name": "staticText" },
         { "name": "searchField" },
+        { "name": "link" },
+        { "name": "button" },
+        { "name": "staticText" },
         { "name": "summaryElement" },
         { "name": "updatesFrequently" },
         { "name": "playsSound" },
         { "name": "startsMediaSession" },
         { "name": "keyboardKey" },
         { "name": "allowsDirectInteraction" },
-        { "name": "causesPageTurn" }
+        { "name": "causesPageTurn" },
+        { "name": "header" },
+        { "name": "image" },
+        { "name": "selected" },
+        { "name": "modal" },
+        { "name": "toggle" },
+        { "name": "searchField" }
       ]
     },
     {
@@ -10298,28 +10226,13 @@
       }
     },
     {
-      "name": "a11ysortpriority",
-      "description": {
-        "kind": "markdown",
-        "value": "The VoiceOver order of the element. Elements with higher priorities are visited first."
-      }
-    },
-    {
       "name": "a11ytraits",
       "description": {
         "kind": "markdown",
-        "value": "Adds accessibility traits, such as `button`, `header`, or `selected`, to the element."
+        "value": "Adds accessibility traits that no ARIA role or state covers, such as `startsMediaSession` or `keyboardKey`."
       },
       "values": [
-        { "name": "link" },
-        { "name": "button" },
-        { "name": "header" },
-        { "name": "image" },
-        { "name": "selected" },
-        { "name": "modal" },
-        { "name": "toggle" },
         { "name": "staticText" },
-        { "name": "searchField" },
         { "name": "summaryElement" },
         { "name": "updatesFrequently" },
         { "name": "playsSound" },
@@ -10327,15 +10240,7 @@
         { "name": "keyboardKey" },
         { "name": "allowsDirectInteraction" },
         { "name": "causesPageTurn" },
-        { "name": "link" },
-        { "name": "button" },
-        { "name": "header" },
-        { "name": "image" },
-        { "name": "selected" },
-        { "name": "modal" },
-        { "name": "toggle" },
         { "name": "staticText" },
-        { "name": "searchField" },
         { "name": "summaryElement" },
         { "name": "updatesFrequently" },
         { "name": "playsSound" },
@@ -10344,13 +10249,6 @@
         { "name": "allowsDirectInteraction" },
         { "name": "causesPageTurn" }
       ]
-    },
-    {
-      "name": "a11yvalue",
-      "description": {
-        "kind": "markdown",
-        "value": "The value that VoiceOver reads for the element, such as a rating."
-      }
     },
     {
       "name": "alignmentguide",
@@ -10384,6 +10282,74 @@
         { "name": "interactiveSpring" },
         { "name": "timingCurve" }
       ]
+    },
+    {
+      "name": "aria-checked",
+      "description": {
+        "kind": "markdown",
+        "value": "Whether a `checkbox` or `switch` is checked, which VoiceOver reads as selected."
+      },
+      "values": [{ "name": "true" }, { "name": "false" }, { "name": "mixed" }]
+    },
+    {
+      "name": "aria-description",
+      "description": {
+        "kind": "markdown",
+        "value": "A description that VoiceOver reads after the label, such as what happens when the user activates the element."
+      }
+    },
+    {
+      "name": "aria-hidden",
+      "description": {
+        "kind": "markdown",
+        "value": "Hides the element from assistive technologies when `true`."
+      },
+      "values": [{ "name": "true" }, { "name": "false" }]
+    },
+    {
+      "name": "aria-label",
+      "description": {
+        "kind": "markdown",
+        "value": "The label that VoiceOver reads for the element, in place of its own label."
+      }
+    },
+    {
+      "name": "aria-level",
+      "description": {
+        "kind": "markdown",
+        "value": "The level of a `role=\"heading\"` element, from `1` to `6`. Without it, the heading has no level."
+      }
+    },
+    {
+      "name": "aria-modal",
+      "description": {
+        "kind": "markdown",
+        "value": "Marks the element as modal, so VoiceOver ignores the elements beside it."
+      },
+      "values": [{ "name": "true" }, { "name": "false" }]
+    },
+    {
+      "name": "aria-pressed",
+      "description": {
+        "kind": "markdown",
+        "value": "Makes the element a toggle button, which VoiceOver reads as selected while it's pressed."
+      },
+      "values": [{ "name": "true" }, { "name": "false" }, { "name": "mixed" }]
+    },
+    {
+      "name": "aria-selected",
+      "description": {
+        "kind": "markdown",
+        "value": "Whether the element is selected, such as the current choice in a group of buttons."
+      },
+      "values": [{ "name": "true" }, { "name": "false" }]
+    },
+    {
+      "name": "aria-valuetext",
+      "description": {
+        "kind": "markdown",
+        "value": "The value that VoiceOver reads for the element, such as a rating."
+      }
     },
     {
       "name": "aspectratio",
@@ -11513,6 +11479,22 @@
         "kind": "markdown",
         "value": "Draws a ring around the element, outside its bounds, in `color` (the current color by default) with the given `width` in points. The ring takes no space in the layout, as a CSS ring doesn't. The ring-* classes set this."
       }
+    },
+    {
+      "name": "role",
+      "description": {
+        "kind": "markdown",
+        "value": "What the element is to VoiceOver: `button`, `link`, `img`, `heading`, `searchbox`, or a toggle as `switch` or `checkbox`."
+      },
+      "values": [
+        { "name": "link" },
+        { "name": "button" },
+        { "name": "checkbox" },
+        { "name": "heading" },
+        { "name": "img" },
+        { "name": "searchbox" },
+        { "name": "switch" }
+      ]
     },
     {
       "name": "rotation",

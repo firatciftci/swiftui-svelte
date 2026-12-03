@@ -491,24 +491,32 @@ describe("accessibility", () => {
     await render(Accessible);
     const rating = byTestId("rating");
     expect(rating?.attributes.get("a11ychildren")).toBe("combine");
-    expect(rating?.attributes.get("a11ylabel")).toBe("Rating");
-    expect(rating?.attributes.get("a11yvalue")).toBe(3);
-    expect(rating?.attributes.get("a11ytraits")).toEqual([
-      "button",
-      "selected",
-    ]);
+    expect(rating?.attributes.get("aria-label")).toBe("Rating");
+    expect(rating?.attributes.get("aria-valuetext")).toBe("3 stars");
+    expect(rating?.attributes.get("aria-description")).toBe(
+      "Swipe up or down to change the rating",
+    );
+    expect(rating?.attributes.get("role")).toBe("button");
+    expect(rating?.attributes.get("aria-selected")).toBe(true);
     expect(rating?.attributes.get("a11yactions")).toEqual(["Reset", "Maximum"]);
     expect(rating?.attributes.get("listens")).toEqual(["a11yadjust"]);
-    expect(byTestId("title")?.attributes.get("a11yheading")).toBe(1);
-    expect(byTestId("decoration")?.attributes.get("a11yhidden")).toBe("");
+    expect(byTestId("title")?.attributes.get("role")).toBe("heading");
+    expect(byTestId("title")?.attributes.get("aria-level")).toBe(1);
+    expect(byTestId("decoration")?.attributes.get("aria-hidden")).toBe("true");
 
     await update(() => dispatch(rating, "a11yadjust", "increment"));
-    expect(byTestId("rating")?.attributes.get("a11yvalue")).toBe(4);
+    expect(byTestId("rating")?.attributes.get("aria-valuetext")).toBe(
+      "4 stars",
+    );
     await update(() => dispatch(rating, "a11yadjust", "decrement"));
     await update(() => dispatch(rating, "a11yadjust", "decrement"));
-    expect(byTestId("rating")?.attributes.get("a11yvalue")).toBe(2);
+    expect(byTestId("rating")?.attributes.get("aria-valuetext")).toBe(
+      "2 stars",
+    );
     await update(() => dispatch(rating, "a11yaction", "Maximum"));
-    expect(byTestId("rating")?.attributes.get("a11yvalue")).toBe(5);
+    expect(byTestId("rating")?.attributes.get("aria-valuetext")).toBe(
+      "5 stars",
+    );
     expect(byTestId("last")?.children[0]?.text).toBe("Maximum");
   });
 });

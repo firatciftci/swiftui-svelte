@@ -143,7 +143,7 @@ describe("development checks", () => {
     checkValue("p", "font", "headline");
     checkValue("p", "font", 17);
     checkValue("p", "fixedsize", "");
-    checkValue("vstack", "a11ytraits", ["header", "headr"]);
+    checkValue("vstack", "role", "headng");
     checkValue("p", "color", "chartreuse-ish");
     checkValue("vstack", "blendmode", "zzzz");
     checkValue("vstack", "alignment", "--value");
@@ -156,7 +156,7 @@ describe("development checks", () => {
     ).toEqual([
       `<p> font="headlin" isn't a value font accepts, so it has no effect. Did you mean "headline"?`,
       `<vstack> dir="sideways" isn't a value dir accepts, so it has no effect. Use "ltr" or "rtl".`,
-      `<vstack> a11ytraits="headr" isn't a value a11ytraits accepts, so it has no effect. Did you mean "header"?`,
+      `<vstack> role="headng" isn't a value role accepts, so it has no effect. Did you mean "heading"?`,
       `<vstack> blendmode="zzzz" isn't a value blendmode accepts, so it has no effect. docs/reference.md lists the values it takes.`,
       `<hstack> alignment="--" isn't a value alignment accepts, so it has no effect. Use "center", "top", "bottom", "firstTextBaseline", "lastTextBaseline", or a custom name that starts with --.`,
       `<hstack> alignment="firstTextBaselin" isn't a value alignment accepts, so it has no effect. Did you mean "firstTextBaseline"?`,

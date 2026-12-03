@@ -977,7 +977,7 @@ This element doesn't take modifiers.
     <a11yrepresentation>
       <input
         type="range"
-        a11ylabel="Rating"
+        aria-label="Rating"
         value={rating}
         min={0}
         max={5}
@@ -3168,7 +3168,7 @@ A `TextEditor`: an editable area for many lines of text that scrolls. Give it a 
   <sn-section header="Notes" footer="{notes.length} characters">
     <textarea
       testid="notes"
-      a11ylabel="Notes"
+      aria-label="Notes"
       bind:value={notes}
       bind:selection
       height={160}
@@ -3357,7 +3357,7 @@ A `RoundedRectangle` shape.
   />
   <roundedrectangle
     testid="mesh-rectangle"
-    a11ylabel="Mesh gradient"
+    aria-label="Mesh gradient"
     cornerradius={16}
     fill={{
       mesh: [
@@ -4319,6 +4319,8 @@ A vector graphic, drawn natively. Without `width` or `height`, it fills the widt
 | Attribute             | Type                                                                                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | --------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `style`               | `string`                                                                             | CSS declarations, such as `padding: 8px; background-color: #eee`, that set this element's attributes. A fixed string compiles at build time, and a value that changes, such as `style="width: {w}px"` or a `style:` directive, maps at run time. Explicit attributes on the element take precedence, and declarations without a native equivalent produce a warning. See [Styling](styling.md). Presentation attributes as CSS declarations, such as `fill: red; stroke-width: 2`. |
+| `aria-label`          | `string`                                                                             | The label that VoiceOver reads for the element, in place of its own label. The label that VoiceOver reads for the drawing. Defaults to the text of its `title`.                                                                                                                                                                                                                                                                                                                    |
+| `aria-hidden`         | `AriaBoolean`                                                                        | Hides the element from assistive technologies when `true`. Hides the drawing from VoiceOver.                                                                                                                                                                                                                                                                                                                                                                                       |
 | `fill`                | `SVGPaint`                                                                           | The paint inside a shape. Defaults to black.                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `fill-opacity`        | `SVGNumber`                                                                          | The opacity of the fill, from 0 to 1.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `fill-rule`           | `"nonzero" \| "evenodd"`                                                             | How a path that crosses itself is filled: `nonzero` or `evenodd`.                                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -4341,8 +4343,6 @@ A vector graphic, drawn natively. Without `width` or `height`, it fills the widt
 | `x`                   | `SVGLength \| `${number}%``                                                          | Where a `svg` nested in another `svg` starts, from the left of the outer drawing's coordinates, as a number or a percentage. The outermost `svg` ignores it.                                                                                                                                                                                                                                                                                                                       |
 | `y`                   | `SVGLength \| `${number}%``                                                          | Where a `svg` nested in another `svg` starts, from the top of the outer drawing's coordinates, as a number or a percentage. The outermost `svg` ignores it.                                                                                                                                                                                                                                                                                                                        |
 | `overflow`            | `"hidden" \| "visible"`                                                              | `visible` lets a nested `svg` draw outside its `x`, `y`, `width`, and `height`. By default it clips to them, as in a browser.                                                                                                                                                                                                                                                                                                                                                      |
-| `aria-hidden`         | `boolean \| "true" \| "false"`                                                       | Hides the drawing from VoiceOver.                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `aria-label`          | `string`                                                                             | The label that VoiceOver reads for the drawing. Defaults to the text of its `title`.                                                                                                                                                                                                                                                                                                                                                                                               |
 
 ### `g`
 
@@ -5179,7 +5179,7 @@ Every element takes these attributes, except the few whose entries say they don'
           height={60}
           background="quaternarySystemFill"
           testid="unclipped-box"
-          a11ylabel="Circle that overflows its box"
+          aria-label="Circle that overflows its box"
         >
           <circleshape fill="orange" width={50} height={50} scale={2} />
         </zstack>
@@ -5192,7 +5192,7 @@ Every element takes these attributes, except the few whose entries say they don'
           background="quaternarySystemFill"
           clipped
           testid="clipped-box"
-          a11ylabel="Circle clipped to its box"
+          aria-label="Circle clipped to its box"
         >
           <circleshape fill="orange" width={50} height={50} scale={2} />
         </zstack>
@@ -5726,7 +5726,7 @@ Every element takes these attributes, except the few whose entries say they don'
       <hstack spacing={8} padding>
         <circleshape
           testid="knob"
-          a11ylabel="Knob"
+          aria-label="Knob"
           fill="blue"
           width={56}
           height={56}
@@ -6152,16 +6152,20 @@ Every element takes these attributes, except the few whose entries say they don'
 
 | Attribute             | Type                                                       | Description                                                                                                                                                                          |
 | --------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `a11ylabel`           | `string`                                                   | The label that VoiceOver reads for the element, in place of its own label.                                                                                                           |
-| `a11yvalue`           | `string \| number`                                         | The value that VoiceOver reads for the element, such as a rating.                                                                                                                    |
-| `a11yhint`            | `string`                                                   | A hint that VoiceOver reads after the label, describing what happens when the user activates the element.                                                                            |
+| `aria-label`          | `string`                                                   | The label that VoiceOver reads for the element, in place of its own label.                                                                                                           |
+| `aria-valuetext`      | `string`                                                   | The value that VoiceOver reads for the element, such as a rating.                                                                                                                    |
+| `aria-description`    | `string`                                                   | A description that VoiceOver reads after the label, such as what happens when the user activates the element.                                                                        |
 | `a11yinputlabels`     | `Array<string>`                                            | The names that Voice Control accepts for the element, in addition to its label.                                                                                                      |
-| `a11ytraits`          | `AccessibilityTrait \| Array<AccessibilityTrait>`          | Adds accessibility traits, such as `button`, `header`, or `selected`, to the element.                                                                                                |
-| `a11yremovetraits`    | `AccessibilityTrait \| Array<AccessibilityTrait>`          | Removes accessibility traits from the element, using the same names as `a11ytraits`.                                                                                                 |
-| `a11yheading`         | `true \| 1 \| 2 \| 3 \| 4 \| 5 \| 6`                       | Marks the element as a heading: `true` for no specific level, or a level from `1` to `6`.                                                                                            |
-| `a11ysortpriority`    | `number`                                                   | The VoiceOver order of the element. Elements with higher priorities are visited first.                                                                                               |
+| `role`                | `AriaRole`                                                 | What the element is to VoiceOver: `button`, `link`, `img`, `heading`, `searchbox`, or a toggle as `switch` or `checkbox`.                                                            |
+| `aria-level`          | `1 \| 2 \| 3 \| 4 \| 5 \| 6`                               | The level of a `role="heading"` element, from `1` to `6`. Without it, the heading has no level.                                                                                      |
+| `aria-selected`       | `AriaBoolean`                                              | Whether the element is selected, such as the current choice in a group of buttons.                                                                                                   |
+| `aria-pressed`        | `AriaBoolean \| "mixed"`                                   | Makes the element a toggle button, which VoiceOver reads as selected while it's pressed.                                                                                             |
+| `aria-checked`        | `AriaBoolean \| "mixed"`                                   | Whether a `checkbox` or `switch` is checked, which VoiceOver reads as selected.                                                                                                      |
+| `aria-modal`          | `AriaBoolean`                                              | Marks the element as modal, so VoiceOver ignores the elements beside it.                                                                                                             |
+| `a11ytraits`          | `NativeTrait \| Array<NativeTrait>`                        | Adds accessibility traits that no ARIA role or state covers, such as `startsMediaSession` or `keyboardKey`.                                                                          |
+| `a11yremovetraits`    | `AccessibilityTrait \| Array<AccessibilityTrait>`          | Removes accessibility traits from the element: `button`, `header`, `link`, `image`, `selected`, `modal`, `toggle`, `searchField`, or a name that `a11ytraits` takes.                 |
 | `a11ychildren`        | `"combine" \| "contain" \| "ignore"`                       | How the children are grouped for VoiceOver: `combine` merges them into one element, `contain` groups them under the element, and `ignore` hides them behind the element's own label. |
-| `a11yhidden`          | `boolean`                                                  | Hides the element from assistive technologies.                                                                                                                                       |
+| `aria-hidden`         | `AriaBoolean`                                              | Hides the element from assistive technologies when `true`.                                                                                                                           |
 | `a11yactions`         | `Array<string>`                                            | The names of custom actions that VoiceOver lists in its Actions rotor. Each one calls `ona11yaction` with its name.                                                                  |
 | `ona11yaction`        | `(event: CustomEvent<string>) => void`                     | Runs when the user picks one of the `a11yactions` from the VoiceOver rotor, with that action's name.                                                                                 |
 | `ona11yactivate`      | `(event: CustomEvent<null>) => void`                       | Runs when VoiceOver activates the element by default, such as with a double tap.                                                                                                     |
@@ -6184,6 +6188,9 @@ Every element takes these attributes, except the few whose entries say they don'
   let shared = $state(false);
   let isTitleFocused = $state(true);
   let isSummaryFocused = $state(false);
+  let remember = $state(false);
+  let size = $state("M");
+  let showsCard = $state(false);
 </script>
 
 <vstack
@@ -6194,13 +6201,15 @@ Every element takes these attributes, except the few whose entries say they don'
   ona11yescape={() => (favorite = false)}
 >
   <vstack bind:a11yfocused={isTitleFocused}>
-    <p font="title2" weight="bold" a11yheading={1}>Accessibility</p>
+    <p font="title2" weight="bold" role="heading" aria-level={1}>
+      Accessibility
+    </p>
   </vstack>
   <hstack
     font="title"
     a11ychildren="ignore"
-    a11ylabel="Rating"
-    a11yvalue="{rating} of 5 stars"
+    aria-label="Rating"
+    aria-valuetext="{rating} of 5 stars"
     ona11yadjust={({ detail: direction }) =>
       (rating = Math.min(
         5,
@@ -6217,9 +6226,10 @@ Every element takes these attributes, except the few whose entries say they don'
   <hstack
     testid="favorite"
     a11ychildren="combine"
-    a11yhint="Adds the article to your favorites"
+    aria-description="Adds the article to your favorites"
     a11yinputlabels={["Favorite", "Heart"]}
-    a11ytraits={favorite ? ["button", "selected"] : "button"}
+    role="button"
+    aria-pressed={favorite}
     a11yremovetraits="image"
     a11yactions={["Share"]}
     ona11yaction={() => (shared = true)}
@@ -6229,8 +6239,43 @@ Every element takes these attributes, except the few whose entries say they don'
     <sn-icon name={favorite ? "sf:heart.fill" : "sf:heart"} color="pink" />
     <p>Favorite</p>
   </hstack>
-  <p a11ysortpriority={1}>VoiceOver reads this line first.</p>
-  <sn-icon name="sf:sparkles" a11yhidden />
+  <hstack
+    testid="remember"
+    role="checkbox"
+    aria-checked={remember}
+    a11ychildren="combine"
+    onclick={() => (remember = !remember)}
+  >
+    <sn-icon name={remember ? "sf:checkmark.square.fill" : "sf:square"} />
+    <p>Remember me</p>
+  </hstack>
+  <hstack spacing={8}>
+    {#each ["S", "M", "L"] as choice (choice)}
+      <button
+        variant="bordered"
+        aria-selected={choice === size}
+        onclick={() => (size = choice)}
+      >
+        {choice}
+      </button>
+    {/each}
+  </hstack>
+  <button variant="bordered" onclick={() => (showsCard = true)}>
+    Show a modal card
+  </button>
+  {#if showsCard}
+    <vstack
+      testid="modal-card"
+      aria-modal="true"
+      padding
+      background="secondarySystemBackground"
+    >
+      <p>VoiceOver stays inside this card until you close it.</p>
+      <button onclick={() => (showsCard = false)}>Close</button>
+    </vstack>
+  {/if}
+  <p style="reading-order: -1">VoiceOver reads this line first.</p>
+  <sn-icon name="sf:sparkles" aria-hidden="true" />
   <button variant="bordered" onclick={() => (isSummaryFocused = true)}>
     Read the summary
   </button>
@@ -6241,13 +6286,20 @@ Every element takes these attributes, except the few whose entries say they don'
   >
     3 items, $12.50 in total
   </p>
+  <button
+    variant="bordered"
+    a11ytraits="startsMediaSession"
+    onclick={() => (playing = !playing)}
+  >
+    {playing ? "Pause" : "Play"}
+  </button>
   <p color="secondary">
     {playing ? "Playing" : "Paused"}{shared ? ", shared" : ""}
   </p>
   <vstack spacing={4} a11yrotors={["Warnings"]}>
     <p a11yrotor="Warnings" color="orange">Battery is low</p>
     <p>Backup finished</p>
-    <p a11yrotor="Warnings" a11ylabel="Storage almost full" color="orange">
+    <p a11yrotor="Warnings" aria-label="Storage almost full" color="orange">
       Storage: 95%
     </p>
   </vstack>
@@ -6805,7 +6857,7 @@ Every element takes these attributes, except the few whose entries say they don'
 />
 <p>Bar width</p>
 <vstack
-  a11yhidden
+  aria-hidden="true"
   style="height: 8px; background-color: #0284c7; border-radius: 4px"
   style:width="{width}px"
 ></vstack>
@@ -6905,7 +6957,7 @@ Every element takes these attributes, except the few whose entries say they don'
     <vstack
       class="h-12 w-12 rounded-lg bg-red-500"
       testid="original-tile"
-      a11ylabel="Red tile"
+      aria-label="Red tile"
     />
     <p class="text-xs">Original</p>
   </vstack>
@@ -6913,7 +6965,7 @@ Every element takes these attributes, except the few whose entries say they don'
     <vstack
       class="h-12 w-12 rounded-lg bg-red-500 grayscale"
       testid="grayscale-tile"
-      a11ylabel="Red tile in grayscale"
+      aria-label="Red tile in grayscale"
     />
     <p class="text-xs">grayscale</p>
   </vstack>
@@ -7066,6 +7118,7 @@ The attribute types above refer to these types from `src/elements.ts`.
 
 ```ts
 type AccessibilityTrait =
+  | NativeTrait
   | "button"
   | "header"
   | "link"
@@ -7073,15 +7126,7 @@ type AccessibilityTrait =
   | "selected"
   | "modal"
   | "toggle"
-  | "staticText"
-  | "searchField"
-  | "summaryElement"
-  | "updatesFrequently"
-  | "playsSound"
-  | "startsMediaSession"
-  | "keyboardKey"
-  | "allowsDirectInteraction"
-  | "causesPageTurn";
+  | "searchField";
 ```
 
 ### `AlignmentGuide`
@@ -7137,6 +7182,25 @@ type AnimationOptions =
       /** The control points of a `timingCurve`, given as `[x1, y1, x2, y2]`, the same as a CSS `cubic-bezier`. Required with `type: "timingCurve"`. */
       curve?: [number, number, number, number];
     };
+```
+
+### `AriaBoolean`
+
+```ts
+type AriaBoolean = boolean | "true" | "false";
+```
+
+### `AriaRole`
+
+```ts
+type AriaRole =
+  | "button"
+  | "checkbox"
+  | "heading"
+  | "img"
+  | "link"
+  | "searchbox"
+  | "switch";
 ```
 
 ### `BarVisibility`
@@ -7915,6 +7979,20 @@ type NamedColor =
   | "black"
   | "clear"
   | "transparent";
+```
+
+### `NativeTrait`
+
+```ts
+type NativeTrait =
+  | "staticText"
+  | "summaryElement"
+  | "updatesFrequently"
+  | "playsSound"
+  | "startsMediaSession"
+  | "keyboardKey"
+  | "allowsDirectInteraction"
+  | "causesPageTurn";
 ```
 
 ### `NavigationTransition`

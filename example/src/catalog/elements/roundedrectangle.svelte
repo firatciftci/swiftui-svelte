@@ -9,7 +9,7 @@
   />
   <roundedrectangle
     testid="mesh-rectangle"
-    a11ylabel="Mesh gradient"
+    aria-label="Mesh gradient"
     cornerradius={16}
     fill={{
       mesh: [

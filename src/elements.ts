@@ -888,16 +888,8 @@ type SafeAreaIgnoring =
       /** The edges to extend under, as an edge, an array of edges, `all`, `horizontal`, or `vertical`. */
       edges?: EdgeSet | Array<EdgeSet>;
     };
-type AccessibilityTrait =
-  | "button"
-  | "header"
-  | "link"
-  | "image"
-  | "selected"
-  | "modal"
-  | "toggle"
+type NativeTrait =
   | "staticText"
-  | "searchField"
   | "summaryElement"
   | "updatesFrequently"
   | "playsSound"
@@ -905,6 +897,25 @@ type AccessibilityTrait =
   | "keyboardKey"
   | "allowsDirectInteraction"
   | "causesPageTurn";
+type AccessibilityTrait =
+  | NativeTrait
+  | "button"
+  | "header"
+  | "link"
+  | "image"
+  | "selected"
+  | "modal"
+  | "toggle"
+  | "searchField";
+type AriaRole =
+  | "button"
+  | "checkbox"
+  | "heading"
+  | "img"
+  | "link"
+  | "searchbox"
+  | "switch";
+type AriaBoolean = boolean | "true" | "false";
 type DynamicTypeSize = HostEnvironment["dynamicTypeSize"];
 type SensoryFeedback =
   | "success"
@@ -1266,25 +1277,33 @@ type Modifiers = {
   /** The accessibility identifier for UI tests. On a container, it applies to the children too, unless `a11ychildren` is `contain`. */
   testid?: string;
   /** The label that VoiceOver reads for the element, in place of its own label. */
-  a11ylabel?: string;
+  "aria-label"?: string;
   /** The value that VoiceOver reads for the element, such as a rating. */
-  a11yvalue?: string | number;
-  /** A hint that VoiceOver reads after the label, describing what happens when the user activates the element. */
-  a11yhint?: string;
+  "aria-valuetext"?: string;
+  /** A description that VoiceOver reads after the label, such as what happens when the user activates the element. */
+  "aria-description"?: string;
   /** The names that Voice Control accepts for the element, in addition to its label. */
   a11yinputlabels?: Array<string>;
-  /** Adds accessibility traits, such as `button`, `header`, or `selected`, to the element. */
-  a11ytraits?: AccessibilityTrait | Array<AccessibilityTrait>;
-  /** Removes accessibility traits from the element, using the same names as `a11ytraits`. */
+  /** What the element is to VoiceOver: `button`, `link`, `img`, `heading`, `searchbox`, or a toggle as `switch` or `checkbox`. */
+  role?: AriaRole;
+  /** The level of a `role="heading"` element, from `1` to `6`. Without it, the heading has no level. */
+  "aria-level"?: 1 | 2 | 3 | 4 | 5 | 6;
+  /** Whether the element is selected, such as the current choice in a group of buttons. */
+  "aria-selected"?: AriaBoolean;
+  /** Makes the element a toggle button, which VoiceOver reads as selected while it's pressed. */
+  "aria-pressed"?: AriaBoolean | "mixed";
+  /** Whether a `checkbox` or `switch` is checked, which VoiceOver reads as selected. */
+  "aria-checked"?: AriaBoolean | "mixed";
+  /** Marks the element as modal, so VoiceOver ignores the elements beside it. */
+  "aria-modal"?: AriaBoolean;
+  /** Adds accessibility traits that no ARIA role or state covers, such as `startsMediaSession` or `keyboardKey`. */
+  a11ytraits?: NativeTrait | Array<NativeTrait>;
+  /** Removes accessibility traits from the element: `button`, `header`, `link`, `image`, `selected`, `modal`, `toggle`, `searchField`, or a name that `a11ytraits` takes. */
   a11yremovetraits?: AccessibilityTrait | Array<AccessibilityTrait>;
-  /** Marks the element as a heading: `true` for no specific level, or a level from `1` to `6`. */
-  a11yheading?: true | 1 | 2 | 3 | 4 | 5 | 6;
-  /** The VoiceOver order of the element. Elements with higher priorities are visited first. */
-  a11ysortpriority?: number;
   /** How the children are grouped for VoiceOver: `combine` merges them into one element, `contain` groups them under the element, and `ignore` hides them behind the element's own label. */
   a11ychildren?: "combine" | "contain" | "ignore";
-  /** Hides the element from assistive technologies. */
-  a11yhidden?: boolean;
+  /** Hides the element from assistive technologies when `true`. */
+  "aria-hidden"?: AriaBoolean;
   /** Whether VoiceOver focus is on the element. Set it to `true` to move VoiceOver focus to the element, for example to the first result after a search. */
   a11yfocused?: boolean;
   /** The names of the custom VoiceOver rotors on this element. Each rotor lists the elements inside it whose `a11yrotor` has the same name. */
@@ -1899,7 +1918,7 @@ export interface NativeElements {
     ontoggle?: EventHandler<ToggleEvent, DetailsElement>;
   };
   /** A `dialog` that the nearest screen, tab, or dialog presents while it has `open`, shown as a sheet unless `presentation` or `role` picks another style. `showModal()` and `close()` on its handle open and close it, and when the user dismisses it, it fires `cancel` and then `close`, the same as in the browser. */
-  dialog: HTMLModifiers &
+  dialog: Omit<HTMLModifiers, "role"> &
     PresentationOptions & {
       /** Whether the dialog is presented. */
       open?: boolean;
@@ -2192,7 +2211,7 @@ export interface NativeElements {
     customization?: "automatic" | "reorderable" | "disabled";
   };
   /** A `Tab` that appears in the nearest `sn-tabs`. */
-  "sn-tab": Modifiers & {
+  "sn-tab": Omit<Modifiers, "role"> & {
     /** The title of the tab. */
     title: string;
     /** The SF Symbol name for the tab's icon. @platform ios */
@@ -2487,7 +2506,7 @@ export interface NativeElements {
     title?: string;
   };
   /** A `Button`: runs `onclick` when tapped. */
-  button: HTMLModifiers & {
+  button: Omit<HTMLModifiers, "role"> & {
     /** What the button does in a `form`: `submit` submits it, `reset` resets it, and `button` does neither, but inside a `form` it defaults to `submit`. */
     type?: "submit" | "reset" | "button";
     /** The name that `new FormData(form, submitter)` gives the button's `value` when the button submits the form. */

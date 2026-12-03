@@ -135,7 +135,7 @@ The bundle emits `move` for keyed reordering. Svelte's keyed `{#each}` blocks, a
 Attribute values are JSON values with these rules:
 
 - **Strings, numbers, and booleans** are used as given.
-- **Booleans follow HTML.** A bare attribute such as `<button disabled>` arrives as the empty string, the same as `disabled=""` and `disabled={""}`, so where a host expects a boolean it must read the empty string as true. `false`, `0`, `null`, and the string `"false"` read as false, and every other value reads as true. Attributes that take either a flag or a value, such as `a11yheading` and `backgroundinteraction`, follow the same rule: the empty string means `true` and `"false"` means `false`.
+- **Booleans follow HTML.** A bare attribute such as `<button disabled>` arrives as the empty string, the same as `disabled=""` and `disabled={""}`, so where a host expects a boolean it must read the empty string as true. `false`, `0`, `null`, and the string `"false"` read as false, and every other value reads as true. Attributes that take either a flag or a value, such as `backgroundinteraction`, follow the same rule: the empty string means `true` and `"false"` means `false`.
 - **`null` is absence.** A host must treat a JSON `null` value the same as `unattr`. The bundle does not use `null` to mean "set to nothing." The host must not store `null` as a present value. In an `insert` record, a `null` value declares an attribute instead: the element's markup sets the attribute from an expression whose value is `undefined` for now. A host can use a declaration to prepare for the attribute, for example to set up the modifiers it will need, so that a value that arrives later doesn't rebuild the element's native view.
 - **Arrays and objects** are passed whole. Nested objects, such as a color stop list or a ShapeStyle, are encoded as JSON objects with the keys that `src/elements.ts` defines for that type. The host must not flatten them.
 - **Functions are never sent.** Event handlers and actions are handled through `listens` and `actions` (Sections 3.6 and 6.3.3).
@@ -854,7 +854,7 @@ Every host must support these attribute groups, with the value types and units t
 - **Layout.** Padding, frame sizes (`width`, `height`, and their minimum, ideal, and maximum forms), `framealignment`, and `fixedsize`.
 - **Appearance.** Foreground `color`, `background`, `opacity`, `hidden`, `disabled`, `radius`, and `border`.
 - **Text.** `font`, `size`, `weight`, `design`, and `italic`, on elements that show text.
-- **Accessibility.** The attributes with the `a11y` prefix that `src/elements.ts` defines for labels, values, hints, and traits. A host must support each one it can express.
+- **Accessibility.** A host must support each one it can express, which covers the ARIA attributes that `src/elements.ts` defines (`aria-label`, `aria-valuetext`, `aria-description`, `aria-hidden`, `role`, `aria-level`, and the `aria-selected`, `aria-pressed`, `aria-checked`, and `aria-modal` states), the attributes with the `a11y` prefix, and `a11ysortpriority`, which the style lowering sets from CSS `reading-order` by flipping its sign.
 - **Gestures and lifecycle.** `onclick`, `onappear`, `ondisappear`, `ontask` with `taskid`, `onlongpress`, and `onpointerdown`, where the host can detect them.
 
 A host may omit the following, but it must not crash on them, and it must report them as unsupported (Section 9.5): the iOS-only effects and styles in Section 9.7, symbol effects, and any attribute that depends on a platform concept the host does not have.

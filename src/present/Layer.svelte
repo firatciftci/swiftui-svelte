@@ -20,7 +20,7 @@
 <vstack
   maxwidth="infinity"
   maxheight="infinity"
-  a11ytraits="modal"
+  aria-modal="true"
   {transition}
   {animation}
   ona11yescape={() => {

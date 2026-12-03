@@ -34,9 +34,9 @@
         ignoressafearea
         transition="opacity"
         {animation}
-        a11ylabel={label}
-        a11yhidden={!entry.dismissible}
-        a11ytraits="button"
+        aria-label={label}
+        aria-hidden={!entry.dismissible}
+        role="button"
         onclick={() => {
           if (entry.dismissible) entry.close();
         }}

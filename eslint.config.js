@@ -143,6 +143,7 @@ export default antfu({
   },
   {
     files: [
+      "scripts/accessibility-tree.ts",
       "scripts/docs.ts",
       "scripts/ecosystem.ts",
       "scripts/jsc-bench.ts",
@@ -180,6 +181,7 @@ export default antfu({
     files: [
       "test/jsc/run.ts",
       "test/timings/js.spec.ts",
+      "scripts/accessibility-tree.ts",
       "scripts/local-ci.ts",
       "scripts/bench-first-frame.ts",
       "scripts/bench-native.ts",

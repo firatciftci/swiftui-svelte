@@ -57,6 +57,7 @@ const internal = new Set([
   "vector",
 ]);
 const stampedInDevelopment = new Set(["data-loc"]);
+const loweredFromCss = new Set(["a11ysortpriority"]);
 
 function stringEnd(text: string, start: number): number {
   if (text.startsWith('"""', start)) return text.indexOf('"""', start + 3) + 2;
@@ -174,7 +175,7 @@ function between(start: string, end: string): Set<string> {
     modifierSet.indexOf(start),
     modifierSet.indexOf(end),
   );
-  return new Set(captures(section, /"([a-z\d]+)"/g));
+  return new Set(captures(section, /"([a-z\d-]+)"/g));
 }
 
 const groupedAttributes = between("byAttribute", "byEvent");
@@ -242,7 +243,8 @@ describe("the element schema and the Swift host", () => {
         if (
           !typed.has(name) &&
           !internal.has(name) &&
-          !stampedInDevelopment.has(name)
+          !stampedInDevelopment.has(name) &&
+          !loweredFromCss.has(name)
         )
           untyped.add(name);
       }
@@ -302,7 +304,12 @@ describe("the element schema and the Swift host", () => {
   it("groups only typed modifiers", () => {
     const unknown: Array<string> = [];
     for (const name of groupedAttributes)
-      if (!modifiers.has(name) && !internal.has(name)) unknown.push(name);
+      if (
+        !modifiers.has(name) &&
+        !internal.has(name) &&
+        !loweredFromCss.has(name)
+      )
+        unknown.push(name);
     expect(unknown).toEqual([]);
   });
 });

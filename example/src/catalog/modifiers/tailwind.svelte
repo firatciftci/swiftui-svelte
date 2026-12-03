@@ -47,7 +47,7 @@
     <vstack
       class="h-12 w-12 rounded-lg bg-red-500"
       testid="original-tile"
-      a11ylabel="Red tile"
+      aria-label="Red tile"
     />
     <p class="text-xs">Original</p>
   </vstack>
@@ -55,7 +55,7 @@
     <vstack
       class="h-12 w-12 rounded-lg bg-red-500 grayscale"
       testid="grayscale-tile"
-      a11ylabel="Red tile in grayscale"
+      aria-label="Red tile in grayscale"
     />
     <p class="text-xs">grayscale</p>
   </vstack>

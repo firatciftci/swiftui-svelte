@@ -71,6 +71,12 @@
     "webpage"
   ],
   "attributes": [
+    "a11yheading",
+    "a11yhidden",
+    "a11yhint",
+    "a11ylabel",
+    "a11ysortpriority",
+    "a11yvalue",
     "axis",
     "baseurl",
     "components",

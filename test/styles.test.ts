@@ -103,6 +103,11 @@ describe("style attributes", () => {
     expect(attribute("span", "color")).toBe("#ff0000");
   });
 
+  it("reads reading-order as VoiceOver's sort priority, with the sign flipped", async () => {
+    await render(Inline);
+    expect(attribute("first", "a11ysortpriority")).toBe(2);
+  });
+
   it("lets an explicit attribute win over the style attribute", async () => {
     await render(Inline, { padding: 0 });
     expect(attribute("explicit", "padding")).toBe(0);

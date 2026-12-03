@@ -17,7 +17,7 @@
     <a11yrepresentation>
       <input
         type="range"
-        a11ylabel="Rating"
+        aria-label="Rating"
         value={rating}
         min={0}
         max={5}

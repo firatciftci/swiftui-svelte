@@ -80,7 +80,7 @@ A few details:
 - **Progress.** A `progress` shows a bar filled to `value` out of `max` (which defaults to 1), or a spinner when there's no `value`, with its children as the label.
 - **Attribute values.** Attributes reach Swift as JSON, so `null`, booleans, numbers, strings, arrays, and objects keep their types, and functions are never sent. A `Date` becomes an ISO 8601 string, a `BigInt` becomes a number, a `Map` becomes an object, and a `Set` becomes an array. `NaN`, `Infinity`, and `undefined` inside arrays become `null`, and `undefined` properties are dropped, and an attribute set to `null` or `undefined` is removed. Where an element expects a number, a numeric string like `spacing="8"` works too, and where it expects a string, a number or boolean is converted. Where it expects a boolean (like `checked` or `animated`), the values `false`, `0`, `null`, and `"false"` are false, and anything else, including the empty string of a bare attribute, is true. Since a bare attribute arrives as an empty string too, `disabled={name}` disables the element even when `name` is `""`, unlike a JavaScript `if` check, which treats an empty string as false. Pass a boolean, such as `disabled={name === ""}`, when the value can be an empty string.
 - **Error boundaries.** `<svelte:boundary>` works as it does on the web, and when a child throws while rendering or in an effect, the boundary's `failed` snippet renders in its place. That snippet uses the same elements as the rest of your app. Calling `reset` tries the children again, and errors that a boundary catches don't show the debug error overlay.
-- **Names.** `button`, `sn-icon`, `sn-label`, `sn-menu`, `sn-section`, `progress`, `circleshape`, `ellipseshape`, `pathshape`, and `canvasview` have these names, and the HTML and SVG elements that share a name, such as `button` and `progress`, are drawn natively. `circleshape`, `ellipseshape`, and `pathshape` are named apart from the SVG `circle`, `ellipse`, and `path`, which draw inside an `svg`. Two prefixes are short for long words that come up often: `nav` for navigation, as in `sn-stack` and `navbarvisibility`, and `a11y` for accessibility, as in `a11ylabel`, and every other name spells its words out, as in `hittestable`.
+- **Names.** `button`, `sn-icon`, `sn-label`, `sn-menu`, `sn-section`, `progress`, `circleshape`, `ellipseshape`, `pathshape`, and `canvasview` have these names, and the HTML and SVG elements that share a name, such as `button` and `progress`, are drawn natively. `circleshape`, `ellipseshape`, and `pathshape` are named apart from the SVG `circle`, `ellipse`, and `path`, which draw inside an `svg`. Two prefixes are short for long words that come up often: `nav` for navigation, as in `sn-stack` and `navbarvisibility`, and `a11y` for accessibility, as in `a11ychildren`, and every other name spells its words out, as in `hittestable`.
 
 ## Rich text
 
@@ -224,7 +224,7 @@ For a drawing with many parts, such as a chart or a particle field, use a `canva
 </canvasview>
 ```
 
-The children take the SVG attributes that the [element reference](reference.md#html-and-svg) lists. The `canvasview` itself takes the modifiers instead of SVG presentation attributes, so wrap children in a `g` to give them the same `fill` or `stroke`, and VoiceOver reads the text of a `title` child or the `a11ylabel`.
+The children take the SVG attributes that the [element reference](reference.md#html-and-svg) lists. The `canvasview` itself takes the modifiers instead of SVG presentation attributes, so wrap children in a `g` to give them the same `fill` or `stroke`, and VoiceOver reads the text of a `title` child or the `aria-label`.
 
 `brightness`, `colormultiply`, `blendmode`, and `compositinggroup` change how an element's colors mix with what's behind it. `brightness` is a number from -1 to 1 that lightens or darkens the element, and `colormultiply` multiplies the element's colors by a color, which tints it. `blendmode` takes one of the CSS blend mode names, such as `multiply`, `screen`, or `color-dodge`. Set `compositinggroup` to blend an element's children as one layer, so the blend mode and `opacity` apply to the group rather than to each child.
 
@@ -815,30 +815,33 @@ The files are regular `File` objects, so `text()`, `arrayBuffer()`, `stream()`, 
 
 ## Accessibility
 
-Every element is a SwiftUI view, so VoiceOver, Voice Control, and Switch Control work without extra code. Controls read their own labels and values, `sn-icon` takes a `label`, and `img` takes an `alt`. These attributes adjust what assistive technologies hear and do on any element:
+Every element is a SwiftUI view, so VoiceOver, Voice Control, and Switch Control work without extra code. Controls read their own labels and values, `sn-icon` takes a `label`, and `img` takes an `alt`. The ARIA attributes, CSS properties, and accessibility attributes that follow adjust what assistive technologies hear and do on any element:
 
-| Attribute                                          | SwiftUI                                                                                                                                                                             |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `a11ylabel`, `a11yvalue`, `a11yhint`               | `.accessibilityLabel`, `.accessibilityValue`, and `.accessibilityHint`                                                                                                              |
-| `a11yinputlabels`                                  | `.accessibilityInputLabels`: the names that Voice Control accepts for the element                                                                                                   |
-| `a11ytraits`, `a11yremovetraits`                   | `.accessibilityAddTraits` and `.accessibilityRemoveTraits`, with names such as `button`, `header`, `selected`, or `toggle`                                                          |
-| `a11yheading`                                      | `.accessibilityHeading`, with a level from `1` to `6`, or `true` for a heading without a level                                                                                      |
-| `a11ysortpriority`                                 | `.accessibilitySortPriority`. VoiceOver visits elements with higher priorities first                                                                                                |
-| `a11ychildren`                                     | `.accessibilityElement(children:)`. `combine` merges the children into one element, `contain` groups them under the element, and `ignore` hides them behind the element's own label |
-| `a11yhidden`                                       | `.accessibilityHidden`                                                                                                                                                              |
-| `a11yactions`, `ona11yaction(name)`                | `.accessibilityActions`: custom actions that VoiceOver lists in its Actions rotor                                                                                                   |
-| `ona11yadjust(direction)`                          | `.accessibilityAdjustableAction`, where `direction` is `"increment"` or `"decrement"`                                                                                               |
-| `ona11yactivate`, `ona11yescape`, `ona11ymagictap` | `.accessibilityAction` for the default action, the escape gesture, and the magic tap                                                                                                |
-| `a11yfocused`, `ona11yfocusedchange(focused)`      | `.accessibilityFocused`: whether VoiceOver focus is on the element. `bind:a11yfocused` keeps your state in sync in both directions                                                  |
-| `testid`                                           | `.accessibilityIdentifier`, for UI tests                                                                                                                                            |
+| Attribute                                          | SwiftUI                                                                                                                                                                                                                |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `aria-label`, `aria-valuetext`, `aria-description` | `.accessibilityLabel`, `.accessibilityValue`, and `.accessibilityHint`                                                                                                                                                 |
+| `role`                                             | `.accessibilityAddTraits`: `button`, `link`, `img`, and `searchbox` add the trait of the same name, `heading` adds `.isHeader`, and `switch` and `checkbox` add `.isButton` and `.isToggle`, as a SwiftUI `Toggle` has |
+| `role="heading"` with `aria-level`                 | `.accessibilityHeading`, with a level from `1` to `6`, or no level without `aria-level`                                                                                                                                |
+| `aria-selected`, `aria-pressed`, `aria-checked`    | `.isSelected` while `true`. `aria-pressed` and `aria-checked` also add `.isToggle`                                                                                                                                     |
+| `aria-modal`                                       | `.isModal`                                                                                                                                                                                                             |
+| `aria-hidden`                                      | `.accessibilityHidden` while `true`                                                                                                                                                                                    |
+| `reading-order` in `style`                         | `.accessibilitySortPriority` with the sign flipped, so VoiceOver reads lower values first, as in CSS                                                                                                                   |
+| `a11yinputlabels`                                  | `.accessibilityInputLabels`: the names that Voice Control accepts for the element                                                                                                                                      |
+| `a11ytraits`, `a11yremovetraits`                   | `.accessibilityAddTraits` for the traits that have no ARIA role or state, such as `startsMediaSession`, and `.accessibilityRemoveTraits`, with names such as `button`, `header`, `selected`, or `toggle`               |
+| `a11ychildren`                                     | `.accessibilityElement(children:)`. `combine` merges the children into one element, `contain` groups them under the element, and `ignore` hides them behind the element's own label                                    |
+| `a11yactions`, `ona11yaction(name)`                | `.accessibilityActions`: custom actions that VoiceOver lists in its Actions rotor                                                                                                                                      |
+| `ona11yadjust(direction)`                          | `.accessibilityAdjustableAction`, where `direction` is `"increment"` or `"decrement"`                                                                                                                                  |
+| `ona11yactivate`, `ona11yescape`, `ona11ymagictap` | `.accessibilityAction` for the default action, the escape gesture, and the magic tap                                                                                                                                   |
+| `a11yfocused`, `ona11yfocusedchange(focused)`      | `.accessibilityFocused`: whether VoiceOver focus is on the element. `bind:a11yfocused` keeps your state in sync in both directions                                                                                     |
+| `testid`                                           | `.accessibilityIdentifier`, for UI tests                                                                                                                                                                               |
 
-This star rating reads as one adjustable element, so VoiceOver users swipe up or down to change it:
+Because this star rating reads as one adjustable element, VoiceOver users swipe up or down to change it:
 
 ```svelte
 <hstack
   a11ychildren="ignore"
-  a11ylabel="Rating"
-  a11yvalue="{rating} of 5 stars"
+  aria-label="Rating"
+  aria-valuetext="{rating} of 5 stars"
   ona11yadjust={({ detail: direction }) =>
     (rating += direction === "increment" ? 1 : -1)}
 >
@@ -848,10 +851,12 @@ This star rating reads as one adjustable element, so VoiceOver users swipe up or
 </hstack>
 ```
 
+- The ARIA states take `true` or `false`, or the strings `"true"` and `"false"`, as they do on the web, so a bare `aria-hidden` with no value doesn't hide the element.
+- `role` on a `button` keeps its own meaning, which is the SwiftUI button role such as `destructive`, and since a `button` is already a button to VoiceOver, give it `aria-pressed` to make it a toggle button.
 - `testid` on a container applies to every element inside it, as `accessibilityIdentifier` does in SwiftUI. To give the container its own identifier and keep the identifiers of its children, add `a11ychildren="contain"`.
 - To move VoiceOver to an element, such as the first result after a search or an error message after a failed save, set `a11yfocused` to `true`, or bind it to your state with `bind:a11yfocused`. When VoiceOver moves on, `ona11yfocusedchange` runs with `false` and a bound value is set to `false`, so setting it to `true` again moves focus back, and without VoiceOver running, the value has no effect.
 - An `a11yrepresentation` inside an element replaces how assistive technologies see the element with its own children. A custom control can borrow the accessibility of a standard one this way: put an `input` with `type="range"`, with the same value and handler, inside the `a11yrepresentation` of a row of star buttons, and VoiceOver reads and adjusts the row as one slider, and the children are never drawn.
-- Custom rotors let VoiceOver users jump between related elements, such as the warnings in a long log. Set `a11yrotors` on a container to the names of its rotors, as in `a11yrotors={["Warnings"]}`, and set `a11yrotor="Warnings"` on each element inside it that belongs to that rotor, or an array of names for an element that belongs to more than one. VoiceOver reads each entry's `a11ylabel`, or its text if it has none, in the order the entries appear.
+- Custom rotors let VoiceOver users jump between related elements, such as the warnings in a long log. Set `a11yrotors` on a container to the names of its rotors, as in `a11yrotors={["Warnings"]}`, and set `a11yrotor="Warnings"` on each element inside it that belongs to that rotor, or an array of names for an element that belongs to more than one. VoiceOver reads each entry's `aria-label`, or its text if it has none, in the order the entries appear.
 - `a11ylinkedgroup` links elements that belong together but sit apart on screen, such as a column header and the cells under it. VoiceOver moves between elements with the same `a11ylinkedgroup` as if they were next to each other.
 - `announce(message)` from `@sveltenative/swiftui/app` makes VoiceOver speak a message, such as "Saved" after a background save, and pass `{ priority: "high" }` so that other speech can't interrupt it, or `{ priority: "low" }` to wait until current speech ends.
 - `env` reports whether VoiceOver or Switch Control is running and whether the user turned on the related display settings, as [Device environment](environment.md) describes.

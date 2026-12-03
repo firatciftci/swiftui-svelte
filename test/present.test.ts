@@ -79,9 +79,9 @@ describe("present", () => {
     flushSync();
     await settle();
     expect(byTestId("first")).toBeDefined();
-    expect(scrim?.attributes.get("a11yhidden")).toBe(true);
+    expect(scrim?.attributes.get("aria-hidden")).toBe(true);
     await tap("first lock");
-    expect(findAll("rectangle")[0]?.attributes.get("a11yhidden")).toBe(false);
+    expect(findAll("rectangle")[0]?.attributes.get("aria-hidden")).toBe(false);
     dispatch(findAll("rectangle")[0], "tap");
     flushSync();
     await settle();

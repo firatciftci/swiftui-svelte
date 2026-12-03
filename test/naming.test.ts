@@ -11,7 +11,7 @@ import { load } from "../scripts/elements.ts";
 
 const pending = new Set<string>();
 
-const lowercase = /^(?:bind:)?[a-z][a-z\d]*$/;
+const lowercase = /^(?:bind:)?(?:aria-)?[a-z][a-z\d]*$/;
 const camelCase = /^[a-z][a-z\d]*(?:[A-Z][a-z\d]*)*$/;
 const svgNames = new Set(["viewBox"]);
 const domNames = new Set(["URL"]);

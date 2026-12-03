@@ -648,6 +648,12 @@ const HANDLERS = new Map<string, Handler>([
     },
   ],
   [
+    "reading-order",
+    (_value, _context, raw) => {
+      return [{ attrs: { a11ysortpriority: -numberOf(raw) } }];
+    },
+  ],
+  [
     "box-shadow",
     (value, context, raw) => {
       return boxShadow(value, context, raw);

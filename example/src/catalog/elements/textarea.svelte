@@ -17,7 +17,7 @@
   <sn-section header="Notes" footer="{notes.length} characters">
     <textarea
       testid="notes"
-      a11ylabel="Notes"
+      aria-label="Notes"
       bind:value={notes}
       bind:selection
       height={160}
