@@ -104,7 +104,7 @@ A custom font can also list fallbacks with `fontfallbacks`, an array of PostScri
 
 An `a` with an `href` is a link that opens in the browser. Spans also take `italic`, `underline`, and `strikethrough`, and a span can turn a decoration back off with `underline={false}`.
 
-A span can also take `onclick` and the pointer events `onpointerenter`, `onpointermove`, and `onpointerleave`, so that a word or phrase can respond on its own while the paragraph still wraps as one `Text`. It also works for a `span` inside a `p`, and for the inline HTML elements such as `a`, `b`, and `span` inside a `p`. An `onclick` handler reads the span's bounds in window coordinates from `event.currentTarget`: `getBoundingClientRect()` covers the whole span, and `getClientRects()` has one rectangle per line, so a span that wraps onto two lines has two. An `onhover` handler gets the same bounds as `rect` and `rects` in its `detail`. Use them to place a popover or a highlight next to the span:
+A span can also take `onclick` and the pointer events `onpointerenter`, `onpointermove`, and `onpointerleave`, so that a word or phrase can respond on its own while the paragraph still wraps as one `Text`. It also works for a `span` inside a `p`, and for inline HTML elements such as `a`, `b`, and `span` inside a `p`. An `onclick` handler reads the span's bounds in window coordinates from `event.currentTarget`, where `getBoundingClientRect()` covers the whole span and `getClientRects()` has one rectangle per line, so a span that wraps onto two lines has two. A pointer event handler reads the same bounds from `event.currentTarget`, as of the latest tap or hover on the span. Use them to place a popover or a highlight next to the span:
 
 ```svelte
 <p>
