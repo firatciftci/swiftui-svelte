@@ -563,6 +563,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   icon: [],
   button: [
     "bordershape",
+    "name",
     "onclick",
     "onfocusin",
     "onfocusout",
@@ -570,6 +571,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "role",
     "shortcut",
     "type",
+    "value",
     "variant",
   ],
   "sn-icon": [

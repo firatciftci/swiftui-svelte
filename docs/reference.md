@@ -2369,12 +2369,9 @@ A `Form`: a screen with the grouped look of the Settings app that a `button` wit
 
 <form
   onsubmit={(event) => {
-    const { elements } = event.currentTarget;
-    const checkbox = elements.namedItem("notify");
-    submitted = JSON.stringify({
-      name: elements.namedItem("name")?.value,
-      notify: checkbox?.checked === true ? checkbox.value : undefined,
-    });
+    submitted = JSON.stringify(
+      Object.fromEntries(new FormData(event.currentTarget)),
+    );
   }}
   onreset={() => {
     name = "";
@@ -2851,6 +2848,8 @@ A `Button`: runs `onclick` when tapped.
 | Attribute     | Type                                                                                                 | Description                                                                                                                                                                                                                                                                                                                                                                                         |
 | ------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `type`        | `"submit" \| "reset" \| "button"`                                                                    | What the button does in a `form`: `submit` submits it, `reset` resets it, and `button` does neither, but inside a `form` it defaults to `submit`.                                                                                                                                                                                                                                                   |
+| `name`        | `string`                                                                                             | The name that `new FormData(form, submitter)` gives the button's `value` when the button submits the form.                                                                                                                                                                                                                                                                                          |
+| `value`       | `string`                                                                                             | The value that `new FormData(form, submitter)` records under the button's `name`.                                                                                                                                                                                                                                                                                                                   |
 | `variant`     | `"automatic" \| "borderless" \| "plain" \| "bordered" \| "prominent" \| "glass" \| "glassProminent"` | The button style:`automatic`, `borderless` (the default), `plain`, `bordered`, `prominent`, `glass`, or `glassProminent`. The glass styles need iOS 26 and fall back to `bordered` and `prominent` on earlier versions.                                                                                                                                                                             |
 | `role`        | `"destructive" \| "cancel" \| "confirm" \| "close"`                                                  | The role of the button: `destructive` or `cancel`, or `confirm` and `close` on iOS 26 and later.                                                                                                                                                                                                                                                                                                    |
 | `bordershape` | `"automatic" \| "capsule" \| "roundedRectangle" \| "circle" \| number`                               | The shape of a bordered or glass button: `automatic`, `capsule`, `roundedRectangle`, `circle`, or a corner radius in points.                                                                                                                                                                                                                                                                        |
@@ -7758,7 +7757,7 @@ type FormElement = EventElement & {
         })
       | null;
   };
-};
+} & HTMLFormElement;
 ```
 
 ### `FrameElement`

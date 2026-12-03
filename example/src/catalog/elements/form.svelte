@@ -7,12 +7,9 @@
 
 <form
   onsubmit={(event) => {
-    const { elements } = event.currentTarget;
-    const checkbox = elements.namedItem("notify");
-    submitted = JSON.stringify({
-      name: elements.namedItem("name")?.value,
-      notify: checkbox?.checked === true ? checkbox.value : undefined,
-    });
+    submitted = JSON.stringify(
+      Object.fromEntries(new FormData(event.currentTarget)),
+    );
   }}
   onreset={() => {
     name = "";

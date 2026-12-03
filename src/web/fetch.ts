@@ -9,6 +9,7 @@ import {
   latin1,
   TextDecoderShim,
 } from "./encoding.ts";
+import { formEntries, isFormEntrySource } from "./form.ts";
 import { isIterable } from "./iterable.ts";
 import { platformObject } from "./platform.ts";
 import {
@@ -197,6 +198,13 @@ export class FormDataShim {
   }
 
   #list: Array<[string, FormValue]> = [];
+
+  constructor(form?: unknown, submitter?: unknown) {
+    if (form === undefined) return;
+    if (!isFormEntrySource(form))
+      throw new TypeError("FormData needs a form element");
+    this.#list = form[formEntries](submitter);
+  }
 
   append(name: string, value: string | BlobShim, filename?: string): void {
     this.#list.push([name, toFormValue(value, filename)]);

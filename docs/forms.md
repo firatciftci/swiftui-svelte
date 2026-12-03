@@ -109,4 +109,4 @@ To validate against a schema, use Superforms with a schema library such as zod, 
 
 ## Saving the form
 
-To keep a draft when the user leaves the app, store it with `restorable` from `@sveltenative/swiftui/app`, which saves to `localStorage` whenever the value changes. In the form's `onsubmit`, read the values from your state, or find a control by its `name` with `event.currentTarget.elements.namedItem(name)`, and send them with `fetch`. [Loading data](loading-data.md) shows how to show progress and errors while the request runs.
+To keep a draft when the user leaves the app, store it with `restorable` from `@sveltenative/swiftui/app`, which saves to `localStorage` whenever the value changes. In the form's `onsubmit`, read the values from your state, or collect every named control with `new FormData(event.currentTarget)` as you would on the web, and then send them with `fetch`. [Loading data](loading-data.md) shows how to show progress and errors while the request runs.

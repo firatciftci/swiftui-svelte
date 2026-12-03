@@ -1,5 +1,6 @@
 import { flushSync } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FormDataShim } from "@sveltenative/swiftui/web/fetch";
 import {
   byTestId,
   dispatch,
@@ -10,7 +11,8 @@ import {
   settle,
 } from "./bridge.ts";
 import Events from "./components/Events.svelte";
-import { events, seen } from "./components/events.ts";
+import { entries, events, forms, seen } from "./components/events.ts";
+import FormEntries from "./components/FormEntries.svelte";
 
 let unmount: (() => void) | undefined;
 const opened: Array<unknown> = [];
@@ -161,5 +163,53 @@ describe("bindings next to handlers", () => {
     await act(() => edit(byTestId("bound"), "input", "value", "hi"));
     expect(state()).toBe("|false|hi|hi|");
     expect(byTestId("bound")?.attributes.get("value")).toBe("hi");
+  });
+});
+
+describe("the FormData of a form", () => {
+  beforeEach(async () => {
+    unmount?.();
+    reset();
+    entries.length = 0;
+    forms.length = 0;
+    vi.stubGlobal("FormData", FormDataShim);
+    unmount = mountComponent(FormEntries);
+    flushSync();
+    await settle();
+  });
+
+  it("collects the named, enabled, and checked controls in tree order", async () => {
+    await act(() => edit(byTestId("title"), "input", "value", "final"));
+    await act(() => edit(byTestId("on"), "change", "checked", true));
+    await act(() => dispatch(byTestId("entries"), "submit", {}));
+    expect(entries).toEqual([
+      "title=final",
+      "count=3",
+      "tags=news",
+      "plain=on",
+      "size=m",
+      "color=blue",
+      "days=mon",
+      "days=wed",
+      "notes=hi",
+    ]);
+  });
+
+  it("adds the submitter and checks that it submits this form", async () => {
+    await act(() => dispatch(byTestId("entries"), "submit", {}));
+    const form = forms[0];
+    if (form == null) throw new Error("the form didn't submit");
+    const save = form.elements.namedItem("action");
+    const title = form.elements.namedItem("title");
+    expect(
+      new FormData(form, save as HTMLButtonElement).getAll("action"),
+    ).toEqual(["save"]);
+    expect(new FormData(form).has("reset")).toBe(false);
+    expect(() => new FormData(form, title as HTMLInputElement)).toThrow(
+      TypeError,
+    );
+    expect(() => {
+      Reflect.construct(FormData, [save]);
+    }).toThrow(TypeError);
   });
 });

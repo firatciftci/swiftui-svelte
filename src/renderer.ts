@@ -31,9 +31,11 @@ import {
   inlineToken,
   resolveWith,
 } from "./tailwind/runtime.ts";
+import { FileShim } from "./web/blob.ts";
 import { environment, observeEnvironment } from "./web/environment.ts";
 import { ErrorEventShim, reportRejection } from "./web/errors.ts";
 import {
+  DOMExceptionShim,
   EventShim,
   EventTargetShim,
   FocusEventShim,
@@ -46,6 +48,7 @@ import {
   ToggleEventShim,
   trust,
 } from "./web/events.ts";
+import { formEntries } from "./web/form.ts";
 
 export { move } from "./move.ts";
 export { protocol } from "./protocol.ts";
@@ -1871,7 +1874,53 @@ function descendants(
   return found;
 }
 
+function isSubmitButton(element: ElementNode): boolean {
+  const type = typeOf(element);
+  return (
+    (element.name === "button" && type === "submit") ||
+    (element.name === "input" && (type === "submit" || type === "image"))
+  );
+}
+
+function isButton(element: ElementNode): boolean {
+  return (
+    element.name === "button" ||
+    (element.name === "input" &&
+      ["submit", "image", "reset", "button"].includes(typeOf(element)))
+  );
+}
+
+function firstLegend(fieldset: ElementNode): ElementNode | null {
+  for (let child = fieldset.first; child != null; child = child.next)
+    if (child.kind === "element" && child.name === "legend") return child;
+  return null;
+}
+
+function isBarred(element: ElementNode, form: ElementNode): boolean {
+  if (isOn(effective(element, "disabled"))) return true;
+  let inside: ElementNode = element;
+  for (
+    let node: ParentNode | null = element.parent;
+    node !== form && node != null && isElement(node);
+    node = node.parent
+  ) {
+    if (node.name === "datalist") return true;
+    if (
+      node.name === "fieldset" &&
+      isOn(effective(node, "disabled")) &&
+      firstLegend(node) !== inside
+    )
+      return true;
+    inside = node;
+  }
+  return false;
+}
+
 class ElementFacade extends EventTargetShim {
+  static nodeOf(facade: ElementFacade): ElementNode {
+    return facade.#node;
+  }
+
   readonly #node: ElementNode;
 
   constructor(node: ElementNode) {
@@ -2019,6 +2068,18 @@ class ElementFacade extends EventTargetShim {
     });
   }
 
+  [formEntries](submitter: unknown): Array<[string, string | FileShim]> {
+    const form = this.#node;
+    if (form.name !== "form")
+      throw new TypeError("FormData needs a form element");
+    const sender = submitterNode(form, submitter);
+    const entries: Array<[string, string | FileShim]> = [];
+    for (const node of descendants(form, controls))
+      if (!isBarred(node, form) && (node === sender || !isButton(node)))
+        entries.push(...controlEntries(node));
+    return entries;
+  }
+
   get parentElement(): ElementFacade | null {
     const { parent } = this.#node;
     return parent != null && isElement(parent) ? facadeOf(parent) : null;
@@ -2066,6 +2127,44 @@ class ElementFacade extends EventTargetShim {
   override dispatchEvent(event: EventShim | Event): boolean {
     return this.#node.dispatchEvent(event);
   }
+}
+
+function submitterNode(
+  form: ElementNode,
+  submitter: unknown,
+): ElementNode | null {
+  if (submitter == null) return null;
+  const node =
+    submitter instanceof ElementFacade ? ElementFacade.nodeOf(submitter) : null;
+  if (node == null || !isSubmitButton(node))
+    throw new TypeError("The FormData submitter isn't a submit button");
+  if (!isDescendant(node, form))
+    throw new DOMExceptionShim(
+      "The FormData submitter isn't in this form",
+      "NotFoundError",
+    );
+  return node;
+}
+
+function controlEntries(node: ElementNode): Array<[string, string | FileShim]> {
+  const control = facadeOf(node);
+  const { name, type } = control;
+  if (type === "image") {
+    const prefix = name === "" ? "" : `${name}.`;
+    return [
+      [`${prefix}x`, "0"],
+      [`${prefix}y`, "0"],
+    ];
+  }
+  if (name === "" || (isCheckable(node) && !control.checked)) return [];
+  if (node.name === "select")
+    return control.selectedOptions.map((option) => [
+      name,
+      String(option.value),
+    ]);
+  if (type === "file")
+    return [[name, new FileShim([], "", { type: "application/octet-stream" })]];
+  return [[name, String(control.value)]];
 }
 
 function facadeOf(node: ElementNode): ElementFacade {

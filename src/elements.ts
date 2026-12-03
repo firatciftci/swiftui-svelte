@@ -1648,7 +1648,7 @@ export type FormElement = EventElement & {
         })
       | null;
   };
-};
+} & HTMLFormElement;
 /** A `details` as an event's `currentTarget`. */
 export type DetailsElement = EventElement & {
   /** Whether the details are expanded. */
@@ -2549,6 +2549,10 @@ export interface NativeElements {
   button: HTMLModifiers & {
     /** What the button does in a `form`: `submit` submits it, `reset` resets it, and `button` does neither, but inside a `form` it defaults to `submit`. */
     type?: "submit" | "reset" | "button";
+    /** The name that `new FormData(form, submitter)` gives the button's `value` when the button submits the form. */
+    name?: string;
+    /** The value that `new FormData(form, submitter)` records under the button's `name`. */
+    value?: string;
     /** The button style:`automatic`, `borderless` (the default), `plain`, `bordered`, `prominent`, `glass`, or `glassProminent`. The glass styles need iOS 26 and fall back to `bordered` and `prominent` on earlier versions. */
     variant?:
       | "automatic"

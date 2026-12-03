@@ -101,6 +101,15 @@ describe("the attribute map", () => {
     expectTypeOf<
       Parameters<NonNullable<TextInput["oninput"]>>[0]["currentTarget"]["value"]
     >().toEqualTypeOf<string>();
+    type Submit = Parameters<
+      NonNullable<NativeElements["form"]["onsubmit"]>
+    >[0];
+    expectTypeOf<Submit["currentTarget"]>().toExtend<HTMLFormElement>();
+    const form = {} as Submit["currentTarget"];
+    expectTypeOf(form.elements.namedItem("name")).toExtend<{
+      readonly value: string | number;
+    } | null>();
+    expectTypeOf(new FormData(form)).toEqualTypeOf<FormData>();
     expectTypeOf<CheckboxInput["bind:checked"]>().toEqualTypeOf<
       boolean | undefined
     >();

@@ -3953,6 +3953,13 @@
           ]
         },
         {
+          "name": "name",
+          "description": {
+            "kind": "markdown",
+            "value": "The name that `new FormData(form, submitter)` gives the button's `value` when the button submits the form."
+          }
+        },
+        {
           "name": "onclick",
           "description": {
             "kind": "markdown",
@@ -4011,6 +4018,13 @@
             { "name": "submit" },
             { "name": "reset" }
           ]
+        },
+        {
+          "name": "value",
+          "description": {
+            "kind": "markdown",
+            "value": "The value that `new FormData(form, submitter)` records under the button's `name`."
+          }
         },
         {
           "name": "variant",
