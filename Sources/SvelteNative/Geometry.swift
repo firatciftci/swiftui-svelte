@@ -254,3 +254,31 @@ struct Margins: ViewModifier {
             }
     }
 }
+
+struct LineBoxLayout: Layout {
+    private static let roundingSlack: CGFloat = 1
+    private static let wrapThreshold: CGFloat = 0.5
+
+    var height: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Layout.Subviews, cache _: inout ()) -> CGSize {
+        guard let subview = subviews.first else { return .zero }
+        let ideal = subview.sizeThatFits(.unspecified)
+        let width = proposal.width.map { $0 + Self.roundingSlack >= ideal.width ? ideal.width : $0 }
+        let fitted = subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
+        return CGSize(
+            width: min(fitted.width, proposal.width ?? .infinity),
+            height: fitted.height > ideal.height + Self.wrapThreshold ? max(height, fitted.height) : height
+        )
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Layout.Subviews, cache _: inout ()) {
+        guard let subview = subviews.first else { return }
+        let ideal = subview.sizeThatFits(.unspecified).width
+        subview.place(
+            at: CGPoint(x: bounds.minX, y: bounds.midY),
+            anchor: .leading,
+            proposal: ProposedViewSize(width: bounds.width + Self.roundingSlack >= ideal ? ideal : bounds.width, height: nil)
+        )
+    }
+}

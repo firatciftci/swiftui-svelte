@@ -82,6 +82,16 @@ export const fixtures: Array<LayoutFixture> = [
     ]),
   },
   {
+    name: "flex row pushed apart by an empty growing div",
+    category: "flex",
+    width: 300,
+    root: box("flex items-center p-2", [
+      text("Total"),
+      box("flex-1"),
+      text("$42.00"),
+    ]),
+  },
+  {
     name: "flex row shares space by grow factors",
     category: "flex",
     width: 300,

@@ -59,294 +59,294 @@
     {
       "label": "Items: swap branches",
       "commits": [
-        "[3,41,7,\"spacer\",1,21,0,57,10,0,0]"
+        "[3,41,7,\"progress\",1,21,0,57,10,0,0]"
       ],
-      "tree": "#fragment\n  <sn-list padding=8>\n    <p>\n      #text \"0\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"5\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list padding=8>\n    <p>\n      #text \"0\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"5\"\n  <progress>"
     },
     {
       "label": "Items: remove padding",
       "commits": [
         "[5,24,8]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"0\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"5\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"0\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"5\"\n  <progress>"
     },
     {
       "label": "Items: random edit 0",
       "commits": [
         "[2,24,0,49]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"0\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"4\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"0\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"4\"\n  <progress>"
     },
     {
       "label": "Items: random edit 1",
       "commits": [
         "[2,24,0,53]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"0\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"5\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"0\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"5\"\n  <progress>"
     },
     {
       "label": "Items: random edit 2",
       "commits": [
         "[3,45]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"3\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"5\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"3\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"5\"\n  <progress>"
     },
     {
       "label": "Items: random edit 3",
       "commits": [
         "[1,24,29,59,2,0,1,-61,\"100\"]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"3\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"5\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"3\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"5\"\n  <progress>"
     },
     {
       "label": "Items: random edit 4",
       "commits": [
         "[1,24,0,63,2,0,1,-65,\"101\"]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"3\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"101\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"3\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"101\"\n  <progress>"
     },
     {
       "label": "Items: random edit 5",
       "commits": [
         "[2,24,29,53]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"3\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"101\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"3\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"101\"\n  <progress>"
     },
     {
       "label": "Items: random edit 6",
       "commits": [
         "[1,24,37,67,2,0,1,-69,\"102\"]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"101\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"101\"\n  <progress>"
     },
     {
       "label": "Items: random edit 7",
       "commits": [
         "[2,24,67,63,2,24,67,49,2,24,67,29,2,24,67,53,2,24,67,59,2,24,0,67]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"101\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"102\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"101\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"102\"\n  <progress>"
     },
     {
       "label": "Items: random edit 8",
       "commits": [
         "[2,24,63,67,2,24,63,37,2,24,63,59,2,24,63,53,2,24,63,29,2,24,0,63]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"101\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"101\"\n  <progress>"
     },
     {
       "label": "Items: random edit 9",
       "commits": [
         "[1,24,63,71,2,0,1,-73,\"103\"]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"103\"\n    <p>\n      #text \"101\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"103\"\n    <p>\n      #text \"101\"\n  <progress>"
     },
     {
       "label": "Items: random edit 10",
       "commits": [
         "[1,24,71,75,2,0,1,-77,\"104\"]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"103\"\n    <p>\n      #text \"101\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"103\"\n    <p>\n      #text \"101\"\n  <progress>"
     },
     {
       "label": "Items: random edit 11",
       "commits": [
         "[2,24,67,63,2,24,67,71,2,24,67,75,2,24,67,49,2,24,67,29,2,24,67,53,2,24,67,59,2,24,0,67]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"101\"\n    <p>\n      #text \"103\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"102\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"101\"\n    <p>\n      #text \"103\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"102\"\n  <progress>"
     },
     {
       "label": "Items: random edit 12",
       "commits": [
         "[1,24,49,79,2,0,1,-81,\"105\"]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"101\"\n    <p>\n      #text \"103\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"102\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"101\"\n    <p>\n      #text \"103\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"102\"\n  <progress>"
     },
     {
       "label": "Items: random edit 13",
       "commits": [
         "[2,24,79,63]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"103\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"102\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"103\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"3\"\n    <p>\n      #text \"102\"\n  <progress>"
     },
     {
       "label": "Items: random edit 14",
       "commits": [
         "[3,37]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"103\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"102\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"103\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"102\"\n  <progress>"
     },
     {
       "label": "Items: random edit 15",
       "commits": [
         "[1,24,29,83,2,0,1,-85,\"106\"]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"103\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"102\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"103\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"102\"\n  <progress>"
     },
     {
       "label": "Items: random edit 16",
       "commits": [
         "[1,24,29,87,2,0,1,-89,\"107\"]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"103\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"102\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"103\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"102\"\n  <progress>"
     },
     {
       "label": "Items: random edit 17",
       "commits": [],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"103\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"102\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"103\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"102\"\n  <progress>"
     },
     {
       "label": "Items: random edit 18",
       "commits": [
         "[2,24,71,67,2,24,71,59,2,24,71,53,2,24,71,29,2,24,71,87,2,24,71,83,2,24,71,49,2,24,71,79,2,24,71,63,2,24,0,71]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"103\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"103\"\n  <progress>"
     },
     {
       "label": "Items: random edit 19",
       "commits": [
         "[1,24,71,91,2,0,1,-93,\"108\"]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"103\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"103\"\n  <progress>"
     },
     {
       "label": "Items: random edit 20",
       "commits": [
         "[3,71]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"108\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"108\"\n  <progress>"
     },
     {
       "label": "Items: random edit 21",
       "commits": [
         "[1,24,91,95,2,0,1,-97,\"109\"]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"108\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"108\"\n  <progress>"
     },
     {
       "label": "Items: random edit 22",
       "commits": [
         "[1,24,67,99,2,0,1,-101,\"110\"]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"110\"\n    <p>\n      #text \"102\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"108\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"110\"\n    <p>\n      #text \"102\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"108\"\n  <progress>"
     },
     {
       "label": "Items: random edit 23",
       "commits": [
         "[3,99]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"108\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"108\"\n  <progress>"
     },
     {
       "label": "Items: random edit 24",
       "commits": [
         "[1,24,0,103,2,0,1,-105,\"111\"]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"111\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"111\"\n  <progress>"
     },
     {
       "label": "Items: random edit 25",
       "commits": [
         "[1,24,87,107,2,0,1,-109,\"112\"]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"111\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"111\"\n  <progress>"
     },
     {
       "label": "Items: random edit 26",
       "commits": [
         "[2,24,79,75]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"111\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"111\"\n  <progress>"
     },
     {
       "label": "Items: random edit 27",
       "commits": [
         "[2,24,67,103,2,24,67,91,2,24,67,95,2,24,67,63,2,24,67,79,2,24,67,75,2,24,67,49,2,24,67,83,2,24,67,87,2,24,67,107,2,24,67,29,2,24,67,53,2,24,0,67]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"111\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"102\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"111\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"102\"\n  <progress>"
     },
     {
       "label": "Items: random edit 28",
       "commits": [
         "[2,24,79,91]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"111\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"102\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"111\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"102\"\n  <progress>"
     },
     {
       "label": "Items: random edit 29",
       "commits": [
         "[1,24,67,111,2,0,1,-113,\"113\"]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"111\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"102\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"111\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"102\"\n  <progress>"
     },
     {
       "label": "Items: random edit 30",
       "commits": [
         "[2,24,103,67,2,24,103,111,2,24,103,59,2,24,103,53,2,24,103,29,2,24,103,107,2,24,103,87,2,24,103,83,2,24,103,49,2,24,103,75,2,24,103,79,2,24,103,91,2,24,103,63,2,24,0,103]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"111\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"111\"\n  <progress>"
     },
     {
       "label": "Items: random edit 31",
       "commits": [
         "[2,24,67,103,2,24,67,95,2,24,67,63,2,24,67,91,2,24,67,79,2,24,67,75,2,24,67,49,2,24,67,83,2,24,67,87,2,24,67,107,2,24,67,29,2,24,67,53,2,24,67,59,2,24,0,67]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"111\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"102\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"111\"\n    <p>\n      #text \"109\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"102\"\n  <progress>"
     },
     {
       "label": "Items: random edit 32",
       "commits": [
         "[3,95]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"111\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"102\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"111\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"102\"\n  <progress>"
     },
     {
       "label": "Items: random edit 33",
       "commits": [
         "[1,24,91,115,2,0,1,-117,\"114\"]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"111\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"114\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"102\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"111\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"114\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"107\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"102\"\n  <progress>"
     },
     {
       "label": "Items: random edit 34",
       "commits": [
         "[3,87]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"111\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"114\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"102\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"111\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"114\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"102\"\n  <progress>"
     },
     {
       "label": "Items: random edit 35",
       "commits": [
         "[2,24,103,67,2,24,103,111,2,24,103,59,2,24,103,53,2,24,103,29,2,24,103,107,2,24,103,83,2,24,103,49,2,24,103,75,2,24,103,79,2,24,103,91,2,24,103,115,2,24,0,103]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"114\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"111\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"112\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"114\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"111\"\n  <progress>"
     },
     {
       "label": "Items: random edit 36",
       "commits": [
         "[3,107]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"114\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"111\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"102\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"106\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"114\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"111\"\n  <progress>"
     },
     {
       "label": "Items: random edit 37",
       "commits": [
         "[2,24,67,83]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"106\"\n    <p>\n      #text \"102\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"114\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"111\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"106\"\n    <p>\n      #text \"102\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"114\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"111\"\n  <progress>"
     },
     {
       "label": "Items: random edit 38",
       "commits": [
         "[2,24,63,49]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"106\"\n    <p>\n      #text \"102\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"114\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"111\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"106\"\n    <p>\n      #text \"102\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"114\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"111\"\n  <progress>"
     },
     {
       "label": "Items: random edit 39",
       "commits": [
         "[1,24,115,119,2,0,1,-121,\"115\"]"
       ],
-      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"106\"\n    <p>\n      #text \"102\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"115\"\n    <p>\n      #text \"114\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"111\"\n  <spacer>"
+      "tree": "#fragment\n  <sn-list>\n    <p>\n      #text \"106\"\n    <p>\n      #text \"102\"\n    <p>\n      #text \"113\"\n    <p>\n      #text \"100\"\n    <p>\n      #text \"5\"\n    <p>\n      #text \"1\"\n    <p>\n      #text \"104\"\n    <p>\n      #text \"105\"\n    <p>\n      #text \"108\"\n    <p>\n      #text \"115\"\n    <p>\n      #text \"114\"\n    <p>\n      #text \"4\"\n    <p>\n      #text \"101\"\n    <p>\n      #text \"111\"\n  <progress>"
     },
     {
       "label": "Items: unmount",

@@ -15,6 +15,7 @@ import removed from "./removed-names.json" with { type: "json" };
 const root = path.resolve(import.meta.dirname, "..");
 const ignored = new Set([
   "CHANGELOG.md",
+  "test/doctor.test.ts",
   "test/components/NativeHover.svelte",
   "test/removed-names.json",
 ]);

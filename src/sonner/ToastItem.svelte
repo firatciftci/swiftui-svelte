@@ -188,7 +188,7 @@
               <p font="footnote">{toast.description}</p>
             {/if}
           </vstack>
-          <spacer minlength={0}></spacer>
+          <div class="flex-1"></div>
           {#if action != null}
             <button variant="borderless" onclick={() => runAction(action)}>
               {action.label}

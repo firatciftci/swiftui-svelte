@@ -10,5 +10,5 @@
 {#if state.show}
   <hr />
 {:else}
-  <spacer />
+  <progress />
 {/if}

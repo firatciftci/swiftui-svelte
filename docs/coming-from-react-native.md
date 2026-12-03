@@ -34,7 +34,7 @@ Svelte updates only the elements whose values changed, so there is no `memo`, `u
 
 ## Layout
 
-Stacks lay out the way SwiftUI's do, not with flexbox: each child takes the size it needs, and the stack places the children in a row or column with the `spacing` you set. Use `<spacer />` to push children apart and `maxwidth="infinity"` to let a child fill the width. The Tailwind `flex` and `grid` classes switch a stack to CSS layout, with `grow` and `shrink`; see [Layouts](layouts.md).
+Stacks lay out the way SwiftUI's do, not with flexbox: each child takes the size it needs, and the stack places the children in a row or column with the `spacing` you set. Put an empty `<div class="flex-1"></div>` between children to push them apart, and use `maxwidth="infinity"` for a child that should fill the width. The Tailwind `flex` and `grid` classes switch a stack to CSS layout, with `grow` and `shrink`; see [Layouts](layouts.md).
 
 ## Expo Router and Expo modules
 

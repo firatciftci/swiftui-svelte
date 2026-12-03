@@ -346,7 +346,7 @@
                 : `Refreshed ${refreshes} times`}
           </p>
         </vstack>
-        <spacer />
+        <div class="flex-1"></div>
         <button variant="borderless" onclick={() => loadStars()}>
           <sn-icon name="sf:arrow.clockwise" label="Refresh" />
         </button>

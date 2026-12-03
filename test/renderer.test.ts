@@ -826,7 +826,7 @@ describe("blocks", () => {
     expect(find("hr")).toBeDefined();
     await update(() => (state.show = false));
     expect(find("hr")).toBeUndefined();
-    expect(find("spacer")).toBeDefined();
+    expect(find("progress")).toBeDefined();
   });
 });
 
@@ -951,7 +951,7 @@ describe("withAnimation", () => {
     expect(JSON.parse(commits[0] ?? "[]")).toContain(4);
     expect(find("sn-list")?.attributes.get("padding")).toBe(4);
     expect(find("hr")).toBeUndefined();
-    expect(find("spacer")).toBeDefined();
+    expect(find("progress")).toBeDefined();
   });
 
   it("returns the callback's result and defaults to SwiftUI's animation", async () => {
@@ -1204,7 +1204,7 @@ describe("coalescing", () => {
       state.show = true;
     });
     expect(commits).toHaveLength(1);
-    expect(serialize()).not.toContain("spacer");
+    expect(serialize()).not.toContain("progress");
     expect(
       ops.flatMap((op) => (op.op === "insert" ? op.node.name : [])),
     ).toEqual(["hr"]);

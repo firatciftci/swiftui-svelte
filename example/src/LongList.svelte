@@ -45,7 +45,7 @@
       <button disabled={scrolling} onclick={scrollThrough}>
         Scroll through 3,000 rows
       </button>
-      <spacer />
+      <div class="flex-1"></div>
       <p>{memory === "" ? "Not measured" : memory}</p>
     </hstack>
   </safeareainset>

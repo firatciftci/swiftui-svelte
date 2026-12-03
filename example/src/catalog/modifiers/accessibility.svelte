@@ -129,7 +129,7 @@
   </vstack>
   <hstack spacing={24}>
     <p a11ylinkedgroup="total" weight="semibold">Total</p>
-    <spacer></spacer>
+    <div class="flex-1"></div>
     <p a11ylinkedgroup="total">$12.50</p>
   </hstack>
 </vstack>

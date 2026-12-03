@@ -27,6 +27,7 @@
     { name: "Pro", price: "$4.99" },
   ];
   const cells = Array.from({ length: 90 }, (_, index) => index + 1);
+  const tags = ["Svelte", "SwiftUI", "Layout", "Wrapping rows", "Spacing"];
 </script>
 
 <article class="flex flex-col gap-3">
@@ -44,6 +45,16 @@
       <p>Mathematician</p>
     </div>
   </section>
+  <div class="flex flex-wrap gap-x-2 gap-y-3" testid="tags">
+    {#each tags as tag (tag)}
+      <p class="rounded-lg bg-blue-500 px-2.5 py-1.5 text-white">{tag}</p>
+    {/each}
+  </div>
+  <hstack>
+    <p>Total</p>
+    <div class="flex-1"></div>
+    <p class="font-semibold">$42.00</p>
+  </hstack>
   <div class="grid grid-cols-[auto_auto] justify-items-start gap-x-6 gap-y-2">
     <p class="font-semibold">Plan</p>
     <p class="font-semibold" testid="price-heading">Price</p>

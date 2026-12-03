@@ -56,7 +56,7 @@
     <vstack spacing={10} labelshidden>
       <hstack>
         <p>Wi-Fi</p>
-        <spacer />
+        <div class="flex-1"></div>
         <label
           ><input
             type="checkbox"
@@ -67,7 +67,7 @@
       </hstack>
       <hstack>
         <p>Guests</p>
-        <spacer />
+        <div class="flex-1"></div>
         <p color="secondary" monospaceddigit>{guests}</p>
         <input
           type="number"

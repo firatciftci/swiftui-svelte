@@ -190,7 +190,7 @@
         {#each rows as row (row.id)}
           <hstack>
             <p>{row.label}</p>
-            <spacer />
+            <div class="flex-1"></div>
             <label
               ><input
                 type="checkbox"

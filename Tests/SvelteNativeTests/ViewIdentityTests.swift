@@ -238,7 +238,7 @@
             #expect(Set(samples.keys) == Set(ModifierSet.byAttribute.keys))
         }
 
-        @Test(arguments: ["group", "details", "sn-section", "sn-tab"])
+        @Test(arguments: ["details", "sn-section", "sn-tab"])
         func keepsSiblingsWhenAChildRendersSeveralViews(tag: String) async throws {
             let identities = Identities()
             let (runtime, host) = try await render(identities)

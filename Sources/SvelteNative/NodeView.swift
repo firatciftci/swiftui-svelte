@@ -7,7 +7,7 @@ struct NodeView: View {
     var stretches = false
 
     static let multiple: Set<String> = [
-        "dialog", "sn-inspector", "sn-swipe-actions", "sn-tab", "sn-toolbar", "sn-section", "group",
+        "dialog", "sn-inspector", "sn-swipe-actions", "sn-tab", "sn-toolbar", "sn-section",
     ]
 
     var body: AnyView {
@@ -176,9 +176,8 @@ enum NodeShape {
 
     private static func traits(of node: Node, _ content: any View) -> any View {
         var view = content
-        let isSpacer = node.name == "spacer"
-        if isSpacer || node.modifiers.contains(.framing) {
-            view = view.applying(LayoutPriority(priority: node.attributes["layoutpriority"]?.number ?? (isSpacer ? -1 : 0)))
+        if node.modifiers.contains(.framing) {
+            view = view.applying(LayoutPriority(priority: node.attributes["layoutpriority"]?.number ?? 0))
         }
         if node.modifiers.contains(.aligned) {
             view = view.applying(AlignmentGuides(node.attributes["alignmentguide"]) ?? AlignmentGuides(guides: []))
@@ -213,9 +212,15 @@ enum NodeShape {
         return view
     }
 
+    static func isGrowingGap(_ node: Node) -> Bool {
+        node.name == "div" && node.children.isEmpty
+            && BoxScroll.segments(of: BoxStyle.declared(node)).contains { $0.first == 14 && ($0.last ?? 0) > 0 }
+    }
+
     private static func element(of node: Node, isBoxItem: Bool) -> any View {
         if NodeView.multiple.contains(node.name) { return MultipleElement(node: node) }
         let attributes = node.attributes
+        if !isBoxItem, isGrowingGap(node) { return Spacer(minLength: 0).layoutPriority(-1) }
         if BoxElement.isBox(node) { return BoxElement(node: node, isNested: isBoxItem) }
         let alignment = attributes["alignment"]?.string
         let spacing = attributes["spacing"]?.number.map { CGFloat($0) }
@@ -232,13 +237,11 @@ enum NodeShape {
             return Container(node: node)
         case "rectangle", "roundedrectangle", "unevenroundedrectangle", "circleshape", "ellipseshape", "capsule", "pathshape":
             return ShapeElement(node: node)
-        case "flowstack": return FlowElement(node: node)
         case "ios:arrangement": return ArrangementElement(node: node)
         case "sn-list": return ListElement(node: node)
         case "ios:glass-effect": return GlassContainer(node: node)
         case "form":
             return Form { Children(node: node) }.modifier(ScrollContentBackground(value: attributes["scrollcontentbackground"]))
-        case "spacer": return Spacer(minLength: attributes["minlength"]?.number.map { CGFloat($0) })
         case "sn-edit-button": return EditButtonElement()
         case "img": return ImageElement(node: node)
         case "p", "h1", "h2", "h3", "h4", "h5", "h6": return TextView(node: node)

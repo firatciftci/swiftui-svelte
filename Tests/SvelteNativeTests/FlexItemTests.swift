@@ -69,4 +69,18 @@ final class FlexItemTests {
         #expect(FlexItem.resolved(["grow": .bool(true)], along: nil)["maxwidth"] == nil)
         #expect(FlexItem.resolved(["grow": .bool(true), "maxwidth": .number(80)], along: .horizontal)["maxwidth"] == .number(80))
     }
+
+    @Test func pushesSiblingsApartWithAnEmptyGrowingDiv() throws {
+        let gap = element("div", ["boxstyle": [14, 1, 15, 1, 16, 2, 0]])
+        let stack = element("hstack", ["spacing": .number(0)], [bar("red", 20, 10), gap, bar("blue", 20, 10)])
+        let content = AnyView(NodeShape.view(of: stack)).frame(width: 200, height: 10, alignment: .topLeading).background(.white)
+        let renderer = ImageRenderer(content: content)
+        renderer.scale = 1
+        let pixels = try Pixels(renderer)
+        let isBlue = { (x: Int) in pixels.pixel(x, 5)[2] > 200 && pixels.pixel(x, 5)[0] < 100 }
+        #expect(isBlue(190) && !isBlue(30))
+        #expect(NodeShape.isGrowingGap(gap))
+        #expect(!NodeShape.isGrowingGap(element("div", ["boxstyle": [14, 1]], [bar("red", 1, 1)])))
+        #expect(!NodeShape.isGrowingGap(element("div", ["boxstyle": [14, 0]])))
+    }
 }

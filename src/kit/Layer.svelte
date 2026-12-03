@@ -18,10 +18,10 @@
     <layer.component />
   {:else}
     <vstack>
-      <spacer></spacer>
+      <div class="flex-1"></div>
       <p font="largeTitle" weight="bold">{layer.status}</p>
       <p color="secondary">{layer.message}</p>
-      <spacer></spacer>
+      <div class="flex-1"></div>
     </vstack>
   {/if}
 {/if}

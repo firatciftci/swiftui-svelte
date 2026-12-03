@@ -14,7 +14,7 @@
     <hstack>
       <p>{message}</p>
       {#if flagged.includes(message)}
-        <spacer />
+        <div class="flex-1"></div>
         <sn-icon name="sf:flag.fill" color="orange" label="Flagged" />
       {/if}
       <sn-swipe-actions fullswipe={false}>

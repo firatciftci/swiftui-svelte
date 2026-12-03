@@ -1890,41 +1890,6 @@
       ]
     },
     {
-      "name": "flowstack",
-      "description": {
-        "kind": "markdown",
-        "value": "A wrapping layout: it puts its children in rows and starts a new row when the next child doesn't fit the width, the way words wrap in a paragraph. `spacing` sets the gap between children in a row, `linespacing` sets the gap between rows, and `alignment` sets how each row is aligned."
-      },
-      "attributes": [
-        {
-          "name": "alignment",
-          "description": {
-            "kind": "markdown",
-            "value": "How each row sits in the width: `leading`, `center`, or `trailing`."
-          },
-          "values": [
-            { "name": "center" },
-            { "name": "leading" },
-            { "name": "trailing" }
-          ]
-        },
-        {
-          "name": "linespacing",
-          "description": {
-            "kind": "markdown",
-            "value": "The space between rows, in points. Defaults to `spacing`."
-          }
-        },
-        {
-          "name": "spacing",
-          "description": {
-            "kind": "markdown",
-            "value": "The space between children in a row, in points. Defaults to 8."
-          }
-        }
-      ]
-    },
-    {
       "name": "ios:arrangement",
       "description": {
         "kind": "markdown",
@@ -3806,14 +3771,6 @@
       ]
     },
     {
-      "name": "group",
-      "description": {
-        "kind": "markdown",
-        "value": "A `Group`: applies its modifiers to its children without adding a container."
-      },
-      "attributes": []
-    },
-    {
       "name": "sn-control-group",
       "description": {
         "kind": "markdown",
@@ -4113,22 +4070,6 @@
         "value": "An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in an `sn-toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. iOS only."
       },
       "attributes": []
-    },
-    {
-      "name": "spacer",
-      "description": {
-        "kind": "markdown",
-        "value": "A `Spacer`: takes up the free space along the axis of its stack."
-      },
-      "attributes": [
-        {
-          "name": "minlength",
-          "description": {
-            "kind": "markdown",
-            "value": "The minimum length of the spacer in points. It never shrinks below this length."
-          }
-        }
-      ]
     },
     {
       "name": "sn-label",

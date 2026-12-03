@@ -13,7 +13,7 @@
   </sn-label>
   <hstack testid="row">
     <span class="font-bold" testid="sender">Ada</span>
-    <spacer></spacer>
+    <div class="flex-1"></div>
     <span testid="subject">Engine notes</span>
   </hstack>
   <zstack testid="layers">

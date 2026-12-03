@@ -48,7 +48,7 @@
         {#each phosphor as Icon, index (index)}
           <Icon size={28} {weight} aria-hidden="true" />
         {/each}
-        <spacer />
+        <div class="flex-1"></div>
         <p color="secondary">{weight}</p>
       </hstack>
     {/each}

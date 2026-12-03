@@ -13,6 +13,6 @@
 {#if shared.show}
   <p>shown</p>
 {:else}
-  <spacer />
+  <progress />
 {/if}
 <circle opacity={isRingShown ? 1 : 0} />

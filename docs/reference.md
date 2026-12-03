@@ -9,7 +9,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Navigation](#navigation): [`sn-stack`](#sn-stack), [`sn-link`](#sn-link), [`sn-screen`](#sn-screen), [`sn-split`](#sn-split), [`sn-tabs`](#sn-tabs), [`sn-tab`](#sn-tab), [`sn-tab-group`](#sn-tab-group), [`ios:tab-accessory`](#ios:tab-accessory), [`ios:sidebar-bottom-bar`](#ios:sidebar-bottom-bar)
 - [Toolbars and search](#toolbars-and-search): [`sn-toolbar`](#sn-toolbar), [`sn-toolbar-spacer`](#sn-toolbar-spacer), [`sn-search`](#sn-search)
 - [Presentations](#presentations): [`dialog`](#dialog), [`sn-inspector`](#sn-inspector), [`sn-context-menu`](#sn-context-menu), [`sn-drag-image`](#sn-drag-image), [`ios:scene-accessory`](#ios:scene-accessory)
-- [Stacks and grids](#stacks-and-grids): [`div`](#div), [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`hr`](#hr), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`ios:arrangement`](#ios:arrangement), [`primary`](#primary), [`secondary`](#secondary)
+- [Stacks and grids](#stacks-and-grids): [`div`](#div), [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`hr`](#hr), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`ios:arrangement`](#ios:arrangement), [`primary`](#primary), [`secondary`](#secondary)
 - [Lists and forms](#lists-and-forms): [`sn-list`](#sn-list), [`sn-table`](#sn-table), [`sn-table-column`](#sn-table-column), [`sn-table-row`](#sn-table-row), [`sn-edit-button`](#sn-edit-button), [`sn-section`](#sn-section), [`sn-swipe-actions`](#sn-swipe-actions), [`sn-section-actions`](#sn-section-actions), [`form`](#form), [`fieldset`](#fieldset), [`details`](#details), [`label`](#label), [`sn-control-group`](#sn-control-group)
 - [Text and images](#text-and-images): [`p`](#p), [`time`](#time), [`sn-timeline`](#sn-timeline), [`sn-icon`](#sn-icon), [`sn-label`](#sn-label), [`img`](#img), [`iframe`](#iframe), [`sn-empty`](#sn-empty)
 - [Controls](#controls): [`button`](#button), [`a`](#a), [`sn-share`](#sn-share), [`sn-menu`](#sn-menu), [`ios:tip`](#ios:tip), [`input`](#input), [`progress`](#progress), [`meter`](#meter)
@@ -400,7 +400,7 @@ This element doesn't take modifiers.
   </sn-toolbar>
   <input placeholder="Toolbar above the keyboard" value="" oninput={() => {}} />
   <sn-toolbar placement="keyboard">
-    <spacer />
+    <div class="flex-1"></div>
     <button>Done</button>
   </sn-toolbar>
 </vstack>
@@ -927,6 +927,7 @@ A CSS box that lays out its children with block, flexbox, or grid layout, based 
     { name: "Pro", price: "$4.99" },
   ];
   const cells = Array.from({ length: 90 }, (_, index) => index + 1);
+  const tags = ["Svelte", "SwiftUI", "Layout", "Wrapping rows", "Spacing"];
 </script>
 
 <article class="flex flex-col gap-3">
@@ -944,6 +945,16 @@ A CSS box that lays out its children with block, flexbox, or grid layout, based 
       <p>Mathematician</p>
     </div>
   </section>
+  <div class="flex flex-wrap gap-x-2 gap-y-3" testid="tags">
+    {#each tags as tag (tag)}
+      <p class="rounded-lg bg-blue-500 px-2.5 py-1.5 text-white">{tag}</p>
+    {/each}
+  </div>
+  <hstack>
+    <p>Total</p>
+    <div class="flex-1"></div>
+    <p class="font-semibold">$42.00</p>
+  </hstack>
   <div class="grid grid-cols-[auto_auto] justify-items-start gap-x-6 gap-y-2">
     <p class="font-semibold">Plan</p>
     <p class="font-semibold" testid="price-heading">Price</p>
@@ -1152,38 +1163,6 @@ A `ZStack`: layers its children on top of each other.
 </zstack>
 ```
 
-### `spacer`
-
-A `Spacer`: takes up the free space along the axis of its stack.
-
-| Attribute   | Type     | Description                                                                     |
-| ----------- | -------- | ------------------------------------------------------------------------------- |
-| `minlength` | `number` | The minimum length of the spacer in points. It never shrinks below this length. |
-
-```svelte
-<hstack padding>
-  <p>Total</p>
-  <spacer minlength={20} />
-  <p weight="semibold">$42.00</p>
-</hstack>
-```
-
-### `group`
-
-A `Group`: applies its modifiers to its children without adding a container.
-
-This element has no attributes of its own.
-
-```svelte
-<vstack spacing={8}>
-  <group font="headline" color="teal">
-    <p>Both lines</p>
-    <p>share one style</p>
-  </group>
-  <p>This one doesn't</p>
-</vstack>
-```
-
 ### `safeareabar`
 
 A `.safeAreaBar`: pins its content to one edge of its parent, like `safeareainset`, and on iOS 26 and later it also gives the bar the scroll edge effect, so the content that scrolls under it fades out. Earlier iOS versions draw it as a `safeareainset`.
@@ -1256,58 +1235,6 @@ This element doesn't take modifiers.
     </p>
   </safeareainset>
 </div>
-```
-
-### `flowstack`
-
-A wrapping layout: it puts its children in rows and starts a new row when the next child doesn't fit the width, the way words wrap in a paragraph. `spacing` sets the gap between children in a row, `linespacing` sets the gap between rows, and `alignment` sets how each row is aligned.
-
-| Attribute     | Type                                  | Description                                                         |
-| ------------- | ------------------------------------- | ------------------------------------------------------------------- |
-| `spacing`     | `number`                              | The space between children in a row, in points. Defaults to 8.      |
-| `linespacing` | `number`                              | The space between rows, in points. Defaults to `spacing`.           |
-| `alignment`   | `"leading" \| "center" \| "trailing"` | How each row sits in the width: `leading`, `center`, or `trailing`. |
-
-```svelte
-<script lang="ts">
-  const tags = [
-    "Svelte",
-    "SwiftUI",
-    "JavaScriptCore",
-    "Layout",
-    "Flow",
-    "Wrapping rows",
-    "Spacing",
-    "Alignment",
-  ];
-</script>
-
-<vstack spacing={16} alignment="leading">
-  <flowstack spacing={8} linespacing={12}>
-    {#each tags as tag (tag)}
-      <p
-        padding={{ horizontal: 10, vertical: 6 }}
-        background="blue"
-        color="white"
-        radius={8}
-      >
-        {tag}
-      </p>
-    {/each}
-  </flowstack>
-  <flowstack spacing={8} alignment="center">
-    {#each tags.slice(0, 5) as tag (tag)}
-      <p
-        padding={{ horizontal: 10, vertical: 6 }}
-        background="teal"
-        color="white"
-        radius={8}
-      >
-        {tag}
-      </p>
-    {/each}
-  </flowstack>
-</vstack>
 ```
 
 ### `ios:arrangement`
@@ -1769,7 +1696,7 @@ This element doesn't take modifiers.
     <hstack>
       <p>{message}</p>
       {#if flagged.includes(message)}
-        <spacer />
+        <div class="flex-1"></div>
         <sn-icon name="sf:flag.fill" color="orange" label="Flagged" />
       {/if}
       <sn-swipe-actions fullswipe={false}>
@@ -4862,7 +4789,7 @@ Every element takes these attributes, except the few whose entries say they don'
     </div>
     <hstack padding contentshape="rectangle" onclick={() => taps++}>
       <p>Tap anywhere in this row</p>
-      <spacer />
+      <div class="flex-1"></div>
       <p>{taps}</p>
     </hstack>
   </vstack>
@@ -5985,7 +5912,7 @@ Every element takes these attributes, except the few whose entries say they don'
   </vstack>
   <hstack spacing={24}>
     <p a11ylinkedgroup="total" weight="semibold">Total</p>
-    <spacer></spacer>
+    <div class="flex-1"></div>
     <p a11ylinkedgroup="total">$12.50</p>
   </hstack>
 </vstack>
@@ -6121,7 +6048,7 @@ Every element takes these attributes, except the few whose entries say they don'
     <vstack spacing={10} labelshidden>
       <hstack>
         <p>Wi-Fi</p>
-        <spacer />
+        <div class="flex-1"></div>
         <label
           ><input
             type="checkbox"
@@ -6132,7 +6059,7 @@ Every element takes these attributes, except the few whose entries say they don'
       </hstack>
       <hstack>
         <p>Guests</p>
-        <spacer />
+        <div class="flex-1"></div>
         <p color="secondary" monospaceddigit>{guests}</p>
         <input
           type="number"

@@ -2202,15 +2202,6 @@ export interface NativeElements {
     /** The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`. */
     alignment?: VerticalAlignment;
   };
-  /** A wrapping layout: it puts its children in rows and starts a new row when the next child doesn't fit the width, the way words wrap in a paragraph. `spacing` sets the gap between children in a row, `linespacing` sets the gap between rows, and `alignment` sets how each row is aligned. */
-  flowstack: Modifiers & {
-    /** The space between children in a row, in points. Defaults to 8. */
-    spacing?: number;
-    /** The space between rows, in points. Defaults to `spacing`. */
-    linespacing?: number;
-    /** How each row sits in the width: `leading`, `center`, or `trailing`. */
-    alignment?: "leading" | "center" | "trailing";
-  };
   /** An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside an `sn-list`, a scrolling `div`, or a `form`, or around an `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them. */
   "ios:arrangement": Modifiers & {
     /** How it arranges its parts: `split` (the default) puts them side by side or one above the other, and `overlay` layers the primary part over the secondary part and can move them side by side when there's room, as on an unfolded iPhone Duo. */
@@ -2280,8 +2271,6 @@ export interface NativeElements {
     viewBox?: string;
   };
 
-  /** A `Group`: applies its modifiers to its children without adding a container. */
-  group: Modifiers;
   /** A `ControlGroup`: joins its controls, such as buttons, into one control. */
   "sn-control-group": Modifiers & {
     /** The title of the group, which a `label` child that holds no control replaces when you want a custom title. */
@@ -2344,11 +2333,6 @@ export interface NativeElements {
   };
   /** An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in an `sn-toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. iOS only. */
   "sn-edit-button": Modifiers;
-  /** A `Spacer`: takes up the free space along the axis of its stack. */
-  spacer: Modifiers & {
-    /** The minimum length of the spacer in points. It never shrinks below this length. */
-    minlength?: number;
-  };
   /** A `Label` shows a title with an icon, which it takes from its `icon` attribute or an `sn-icon` child. */
   "sn-label": Modifiers & {
     /** The title of the label. */

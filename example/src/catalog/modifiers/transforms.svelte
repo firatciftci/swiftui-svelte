@@ -99,7 +99,7 @@
     </div>
     <hstack padding contentshape="rectangle" onclick={() => taps++}>
       <p>Tap anywhere in this row</p>
-      <spacer />
+      <div class="flex-1"></div>
       <p>{taps}</p>
     </hstack>
   </vstack>

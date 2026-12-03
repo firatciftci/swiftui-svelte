@@ -152,7 +152,7 @@
                 >
                   {item.title}
                 </p>
-                <spacer />
+                <div class="flex-1"></div>
                 <sn-icon
                   name={group.fullscreen
                     ? "sf:arrow.up.left.and.arrow.down.right"

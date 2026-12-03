@@ -14,7 +14,7 @@
   </sn-toolbar>
   <input placeholder="Toolbar above the keyboard" value="" oninput={() => {}} />
   <sn-toolbar placement="keyboard">
-    <spacer />
+    <div class="flex-1"></div>
     <button>Done</button>
   </sn-toolbar>
 </vstack>

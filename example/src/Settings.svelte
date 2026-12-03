@@ -158,7 +158,7 @@
 {#snippet row(label: string, value: string)}
   <hstack>
     <p>{label}</p>
-    <spacer />
+    <div class="flex-1"></div>
     <p color="secondary">{value}</p>
   </hstack>
 {/snippet}

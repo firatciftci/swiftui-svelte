@@ -66,7 +66,7 @@ Modifiers that attach something to a view, such as `.toolbar` and `.sheet`, beco
 | SwiftUI                                                         | Svelte Native                                                                                           |
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `VStack(alignment: .leading, spacing: 8)`                       | `<vstack alignment="leading" spacing={8}>`                                                              |
-| `HStack`, `ZStack`, `Spacer()`                                  | `<hstack>`, `<zstack>`, `<spacer />`                                                                    |
+| `HStack`, `ZStack`, `Spacer()`                                  | `<hstack>`, `<zstack>`, `<div class="flex-1"></div>`                                                    |
 | `Text("Hi").font(.headline)`                                    | `<p font="headline">Hi</p>`                                                                             |
 | `.font(.system(size: 17, weight: .semibold, design: .rounded))` | `size={17} weight="semibold" design="rounded"`                                                          |
 | `.foregroundStyle(.secondary)`                                  | `color="secondary"`                                                                                     |
