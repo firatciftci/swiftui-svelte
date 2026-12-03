@@ -84,7 +84,7 @@ final class Node: Identifiable {
     }
     private(set) var hasButtonFeedback = false
     var tracksPresses: Bool {
-        name != "btn" && ["tap", "longpress", "drag"].contains(where: listens(to:)) && hasButtonFeedback
+        name != "button" && ["tap", "longpress", "drag"].contains(where: listens(to:)) && hasButtonFeedback
     }
     var attributes: [String: JSONValue] {
         let owned = owned
@@ -129,7 +129,7 @@ final class Node: Identifiable {
         }
         set {
             withMutation(keyPath: \.presented) { extended().presented = newValue }
-            if !hostsInspector, newValue.contains(where: { $0.name == "inspector" }) { hostsInspector = true }
+            if !hostsInspector, newValue.contains(where: { $0.name == "sn-inspector" }) { hostsInspector = true }
         }
     }
     var focusRequest: FocusRequest {
@@ -179,28 +179,30 @@ final class Node: Identifiable {
         self.text = text
         isBlank = text.allSatisfy(\.isWhitespace)
         hostsPresentations = kind == .fragment || Presenting.hosts.contains(name)
-        hostsInspector = name == "screen"
+        hostsInspector = name == "sn-screen"
     }
 
     var location: String? { attributes["data-loc"]?.string }
 
     static let attachments: Set<String> = Presenting.names.union([
-        "background", "contextmenu", "dragpreview", "maskview", "overlay", "safeareabar", "safeareainset", "sceneaccessory", "searchable",
-        "swipeactions", "a11yrepresentation",
-        "toolbar",
-        "toolbarspacer",
+        "background", "contextmenu", "dragpreview", "maskview", "overlay", "safeareabar", "safeareainset", "ios:scene-accessory",
+        "sn-search",
+        "sn-swipe-actions", "a11yrepresentation",
+        "sn-toolbar",
+        "sn-toolbar-spacer",
     ])
     private static let slots: [String: Set<String>] = [
-        "arrangementview": ["primary", "secondary"], "asyncimage": ["placeholder", "failure"], "contextmenu": ["preview"],
-        "controlgroup": ["label"], "labelview": ["icon"],
+        "ios:arrangement": ["primary", "secondary"], "asyncimage": ["placeholder", "failure"], "contextmenu": ["preview"],
+        "sn-control-group": ["label"], "sn-label": ["icon"],
         "disclosuregroup": ["label"],
-        "groupbox": ["label"], "picker": ["label"], "labeledcontent": ["label"], "menuview": ["label"],
-        "contentunavailableview": ["label"],
-        "popover": ["dismissalconfirmation"], "sectionview": ["header", "footer", "sectionactions"], "tabsection": ["sectionactions"],
+        "groupbox": ["label"], "picker": ["label"], "labeledcontent": ["label"], "sn-menu": ["label"],
+        "sn-empty": ["label"],
+        "popover": ["dismissalconfirmation"], "sn-section": ["header", "footer", "sn-section-actions"],
+        "sn-tab-group": ["sn-section-actions"],
         "sheet": ["dismissalconfirmation"],
-        "tabview": ["bottomaccessory", "sidebarbottombar"],
+        "sn-tabs": ["ios:tab-accessory", "ios:sidebar-bottom-bar"],
     ]
-    static let childOnly = Set(slots.values.joined()).union(["choice", "tabsection", "tablecolumn", "tablerow"])
+    static let childOnly = Set(slots.values.joined()).union(["choice", "sn-tab-group", "sn-table-column", "sn-table-row"])
 
     func setOwnAttributes(_ attributes: [String: JSONValue]) {
         guard ownAttributes != attributes else { return }

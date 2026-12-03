@@ -13,9 +13,9 @@ struct ListTests {
 
     @Test func collectsTagsInRowOrder() {
         let list = element(
-            "list", [:],
+            "sn-list", [:],
             [
-                element("sectionview", [:], [element("txt", ["tag": .string("b")]), element("txt", ["tag": .number(3)])]),
+                element("sn-section", [:], [element("txt", ["tag": .string("b")]), element("txt", ["tag": .number(3)])]),
                 element("hstack", ["tag": .string("a")], [element("txt", ["tag": .string("nested")])]),
                 element("txt"),
             ])
@@ -24,11 +24,11 @@ struct ListTests {
 
     @Test func bindsSelectionWhenEitherTheValueOrTheHandlerIsThere() {
         let listens = JSONValue.array([.string("selectionchange")])
-        #expect(Lists.selection(of: element("list")) == .disabled)
-        #expect(Lists.selection(of: element("list", ["selection": .string("a")])) == .single)
-        #expect(Lists.selection(of: element("list", ["listens": listens])) == .single)
-        #expect(Lists.selection(of: element("list", ["multiple": .string("")])) == .multiple)
-        #expect(Lists.selection(of: element("list", ["multiple": .bool(true), "selection": .array([])])) == .multiple)
-        #expect(Lists.selection(of: element("list", ["multiple": .string("false"), "selection": .string("a")])) == .single)
+        #expect(Lists.selection(of: element("sn-list")) == .disabled)
+        #expect(Lists.selection(of: element("sn-list", ["selection": .string("a")])) == .single)
+        #expect(Lists.selection(of: element("sn-list", ["listens": listens])) == .single)
+        #expect(Lists.selection(of: element("sn-list", ["multiple": .string("")])) == .multiple)
+        #expect(Lists.selection(of: element("sn-list", ["multiple": .bool(true), "selection": .array([])])) == .multiple)
+        #expect(Lists.selection(of: element("sn-list", ["multiple": .string("false"), "selection": .string("a")])) == .single)
     }
 }

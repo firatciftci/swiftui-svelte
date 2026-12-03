@@ -18,14 +18,14 @@
 
 <vstack spacing={12} padding>
   {#each options as option (option.value)}
-    <btn
+    <button
       variant={userPrefersMode.current === option.value
         ? "prominent"
         : "bordered"}
       onclick={() => setMode(option.value)}
     >
       {option.label}
-    </btn>
+    </button>
   {/each}
   <txt font="footnote" color="secondary">
     The app is showing {mode.current ?? "light"} mode.

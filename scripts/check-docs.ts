@@ -73,6 +73,7 @@ function extract(): Map<string, Snippet> {
     path.join(out, "tsconfig.json"),
     JSON.stringify({
       extends: "../../tsconfig.json",
+      svelteOptions: { namespace: "svelteNative" },
       include: [".", "../../src/globals.d.ts", "../types"],
       exclude: [],
     }),

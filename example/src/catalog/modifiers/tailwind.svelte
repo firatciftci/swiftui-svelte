@@ -1,21 +1,21 @@
 <hstack class="items-center gap-2">
-  <btn
+  <button
     class="cursor-pointer p-2 text-neutral-800 opacity-80 transition-opacity hover:opacity-100 active:opacity-100 dark:text-neutral-50"
     onclick={() => {}}
   >
-    <sfsymbol
+    <sn-icon
       name="plus.diamond"
       size={20}
       weight="semibold"
       label="Suggest a word"
     />
-  </btn>
-  <btn
+  </button>
+  <button
     class="cursor-pointer p-2 text-neutral-800 opacity-80 transition-opacity hover:opacity-100 active:opacity-100 dark:text-neutral-50"
     onclick={() => {}}
   >
-    <sfsymbol name="envelope" size={20} weight="semibold" label="Contact us" />
-  </btn>
+    <sn-icon name="envelope" size={20} weight="semibold" label="Contact us" />
+  </button>
 </hstack>
 <vstack
   class="mt-2 gap-2 rounded-lg border-t border-neutral-300 pt-2 dark:border-neutral-700"

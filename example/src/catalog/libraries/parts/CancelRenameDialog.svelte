@@ -11,9 +11,11 @@
   message="The list keeps its old name."
 >
   <vstack spacing={8}>
-    <btn variant="bordered" onclick={presentation.close}>Keep the new name</btn>
-    <btn variant="prominent" role="destructive" onclick={ondiscard}>
+    <button variant="bordered" onclick={presentation.close}
+      >Keep the new name</button
+    >
+    <button variant="prominent" role="destructive" onclick={ondiscard}>
       Discard it
-    </btn>
+    </button>
   </vstack>
 </DialogCard>

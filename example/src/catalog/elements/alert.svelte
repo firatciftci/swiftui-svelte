@@ -7,13 +7,13 @@
 </script>
 
 <vstack spacing={12}>
-  <btn variant="bordered" role="destructive" onclick={() => (open = true)}>
+  <button variant="bordered" role="destructive" onclick={() => (open = true)}>
     Clear history
-  </btn>
+  </button>
   {#if cleared}
     <txt color="secondary">History cleared</txt>
   {/if}
-  <btn
+  <button
     variant="bordered"
     onclick={() => {
       draft = album;
@@ -21,20 +21,20 @@
     }}
   >
     Rename album
-  </btn>
+  </button>
   <txt color="secondary" testid="album-name">Album: {album}</txt>
 </vstack>
 {#if open}
   <alert title="Clear your history?" onpresentedchange={() => (open = false)}>
     <txt>This can't be undone.</txt>
-    <btn role="cancel">Cancel</btn>
-    <btn role="destructive" onclick={() => (cleared = true)}>Clear</btn>
+    <button role="cancel">Cancel</button>
+    <button role="destructive" onclick={() => (cleared = true)}>Clear</button>
   </alert>
 {/if}
 {#if renaming}
   <alert title="Rename the album" onpresentedchange={() => (renaming = false)}>
     <textfield placeholder="Album name" bind:value={draft} />
-    <btn role="cancel">Cancel</btn>
-    <btn onclick={() => (album = draft)}>Rename</btn>
+    <button role="cancel">Cancel</button>
+    <button onclick={() => (album = draft)}>Rename</button>
   </alert>
 {/if}

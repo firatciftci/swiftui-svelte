@@ -3,7 +3,7 @@ import XCTest
 extension SvelteHostUITests {
     func testKeepsTheSceneAccessoryOutOfTheAppWindow() {
         app.terminate()
-        app.launchArguments = ["-catalog", "sceneaccessory"]
+        app.launchArguments = ["-catalog", "ios:scene-accessory"]
         app.launch()
         let availability = app.staticTexts["accessory-availability"]
         waitFor(availability)

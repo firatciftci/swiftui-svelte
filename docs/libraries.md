@@ -22,7 +22,7 @@ These packages run unchanged. A test renders each one in JavaScriptCore, the eng
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@lucide/svelte` and `phosphor-svelte` | Icons, which render as `svg` with `path` and `rect` elements. Lucide's round caps and joins and its `strokeWidth`, and Phosphor's six weights, draw as they do on the web. Import each icon from its own path, such as `@lucide/svelte/icons/heart` or `phosphor-svelte/lib/Heart`, so the bundle includes only the icons you use. |
 | `@tanstack/svelte-form`                | `createForm`, fields, validators, and `form.Subscribe`. Connect a field to a `textfield` with `value` and `oninput`.                                                                                                                                                                                                               |
-| `@tanstack/svelte-table`               | Row models, sorting, and the rest of the headless API. Render the rows in a `list`.                                                                                                                                                                                                                                                |
+| `@tanstack/svelte-table`               | With the row models, sorting, and the rest of the headless API, you render the rows yourself in an `sn-list`.                                                                                                                                                                                                                      |
 | `svelte-exmarkdown`                    | Markdown strings, rendered as the HTML tags the host draws, the same tags that mdsvex writes.                                                                                                                                                                                                                                      |
 | `@unpic/svelte`                        | `Image` with a CDN URL, which renders an `img` with a sized `src`.                                                                                                                                                                                                                                                                 |
 | `valibot`                              | Schemas and validation.                                                                                                                                                                                                                                                                                                            |
@@ -149,9 +149,9 @@ See [Origins and CORS](web-apis.md#origins-and-cors) for when the host sends `Or
   $effect(() => onActive(() => void session.get().refetch()));
 </script>
 
-<navstack>
-  <screen title="Sign in">
-    <list>
+<sn-stack>
+  <sn-screen title="Sign in">
+    <sn-list>
       {#if $session.data}
         <txt>Signed in as {$session.data.user.email}</txt>
       {:else}
@@ -165,14 +165,14 @@ See [Origins and CORS](web-apis.md#origins-and-cors) for when the host sends `Or
           value={password}
           oninput={(value) => (password = value)}
         />
-        <btn variant="prominent" onclick={signIn}>Sign in</btn>
+        <button variant="prominent" onclick={signIn}>Sign in</button>
         {#if failure != null}
           <txt>{failure}</txt>
         {/if}
       {/if}
-    </list>
-  </screen>
-</navstack>
+    </sn-list>
+  </sn-screen>
+</sn-stack>
 ```
 
 The focus refetch in Better Auth's client never runs here, because it listens for `visibilitychange` on `document`. The `onActive` line above refetches the session when the app comes to the foreground.
@@ -247,7 +247,7 @@ d3's scale, shape, and array modules compute numbers and path strings without to
 </script>
 
 <svg width="300" height="150" viewBox="0 0 300 150" aria-label="Weekly visits">
-  <path d={path} fill="none" stroke="steelblue" stroke-width="2" />
+  <path d={path ?? ""} fill="none" stroke="steelblue" stroke-width="2" />
 </svg>
 ```
 
@@ -285,7 +285,7 @@ zod runs unchanged, and the client side of [Superforms](https://superforms.rocks
   {#if $errors.name}<txt color="red">{$errors.name[0]}</txt>{/if}
   <textfield placeholder="Email" bind:value={$form.email}></textfield>
   {#if $errors.email}<txt color="red">{$errors.email[0]}</txt>{/if}
-  <btn onclick={save}>Sign up</btn>
+  <button onclick={save}>Sign up</button>
 </formview>
 ```
 
@@ -318,11 +318,11 @@ The Vite plugin swaps Superforms' `SuperDebug` for a native view that shows the 
   </txt>
 {/each}
 <textfield bind:value={text} />
-<btn
+<button
   onclick={() => {
     chat.sendMessage({ text });
     text = "";
-  }}>Send</btn
+  }}>Send</button
 >
 ```
 
@@ -330,7 +330,7 @@ The server is an ordinary AI SDK route that returns `toUIMessageStreamResponse()
 
 ## wuchale
 
-[wuchale](https://wuchale.dev) finds the text in your components when the app builds and replaces it with lookups in a catalog for each locale. It finds the text inside native elements such as `txt` and `btn`. Install `wuchale` and `@wuchale/svelte`, and add its Vite plugin before `svelte()`:
+[wuchale](https://wuchale.dev) finds the text in your components when the app builds and replaces it with lookups in a catalog for each locale. It finds the text inside native elements such as `txt` and `button`. Install `wuchale` and `@wuchale/svelte`, and add its Vite plugin before `svelte()`:
 
 ```ts
 import { svelte } from "@sveltejs/vite-plugin-svelte";
@@ -395,7 +395,7 @@ Place `<Toaster />` in a `zstack` above the content it should cover, usually at 
 </script>
 
 <zstack>
-  <btn onclick={() => toast.success("Saved")}>Save</btn>
+  <button onclick={() => toast.success("Saved")}>Save</button>
   <Toaster richColors />
 </zstack>
 ```

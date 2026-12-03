@@ -24,25 +24,30 @@
   );
 </script>
 
-<tabview
+<sn-tabs
   bind:selection={tab.value}
   variant="sidebarAdaptable"
   customizationid="main"
   lang={language.locale}
   dir={language.dir}
 >
-  <tab title={m.tab_todos()} symbol="checklist" value="todos" badge={remaining}>
+  <sn-tab
+    title={m.tab_todos()}
+    symbol="checklist"
+    value="todos"
+    badge={remaining}
+  >
     <Router />
-  </tab>
-  <tabsection title={m.tab_section_examples()}>
-    <tab title={m.tab_catalog()} symbol="square.grid.2x2" value="catalog">
+  </sn-tab>
+  <sn-tab-group title={m.tab_section_examples()}>
+    <sn-tab title={m.tab_catalog()} symbol="square.grid.2x2" value="catalog">
       <Catalog initial={catalog} />
-    </tab>
-    <tab title={m.tab_playground()} symbol="sparkles" value="playground">
+    </sn-tab>
+    <sn-tab title={m.tab_playground()} symbol="sparkles" value="playground">
       <Playground />
-    </tab>
-  </tabsection>
-  <tab title={m.tab_settings()} symbol="gearshape" value="settings">
+    </sn-tab>
+  </sn-tab-group>
+  <sn-tab title={m.tab_settings()} symbol="gearshape" value="settings">
     <Settings />
-  </tab>
-</tabview>
+  </sn-tab>
+</sn-tabs>

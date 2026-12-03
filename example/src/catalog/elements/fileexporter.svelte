@@ -13,14 +13,14 @@
 </script>
 
 <vstack spacing={12} alignment="leading">
-  <texteditor testid="export-notes" bind:value={notes} height={88} />
+  <textarea testid="export-notes" bind:value={notes} height={88} />
   <textfield
     testid="export-name"
     placeholder="File name"
     autocorrect={false}
     bind:value={name}
   />
-  <btn testid="export-file" variant="bordered" onclick={save}>
+  <button testid="export-file" variant="bordered" onclick={save}>
     Save the notes as a file
     {#if file != null}
       <fileexporter
@@ -31,7 +31,7 @@
         onerror={(message) => (error = message)}
       />
     {/if}
-  </btn>
+  </button>
   <txt testid="export-result" font="caption" color="secondary"
     >{saved == null ? "Not saved yet" : `Saved as ${saved}`}</txt
   >

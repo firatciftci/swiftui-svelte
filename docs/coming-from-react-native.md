@@ -8,14 +8,14 @@ Like React Native, Svelte Native runs your JavaScript on the device and draws na
 | -------------------------------- | ------------------------------------------------------- |
 | `<View>`                         | `<vstack>`, `<hstack>`, or `<zstack>`                   |
 | `<Text>`                         | `<txt>`                                                 |
-| `<Pressable onPress>`            | `<btn onclick>`, or `ontap` on any element              |
+| `<Pressable onPress>`            | `<button onclick>`, or `ontap` on any element           |
 | `<TextInput value onChangeText>` | `<textfield bind:value>`                                |
 | `<Switch>`                       | `<toggle bind:checked>`                                 |
 | `<ScrollView>`                   | `<scrollview>`                                          |
-| `<FlatList data renderItem>`     | `<list>` with `{#each}`                                 |
+| `<FlatList data renderItem>`     | `<sn-list>` with `{#each}`                              |
 | `<Image source={{ uri }}>`       | `<img src>`                                             |
 | `<Modal>`                        | `<sheet>` or `<fullscreencover>`                        |
-| `<ActivityIndicator>`            | `<progressview>`                                        |
+| `<ActivityIndicator>`            | `<progress>`                                            |
 | `StyleSheet.create`              | Modifier attributes, such as `padding` and `background` |
 | NativeWind classes               | [Tailwind](tailwind.md) classes, which are built in     |
 

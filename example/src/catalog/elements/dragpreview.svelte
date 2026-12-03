@@ -12,10 +12,10 @@
     radius={8}
     draggable="Ticket 42"
   >
-    <sfsymbol name="ticket" />
+    <sn-icon name="ticket" />
     <txt>Ticket 42</txt>
     <dragpreview>
-      <labelview
+      <sn-label
         title="Moving ticket 42"
         symbol="arrow.up.and.down.and.arrow.left.and.right"
         padding

@@ -25,4 +25,4 @@
   </p>
 {/if}
 <txt testid="bound">{nameOf(chart)} {nameOf(paragraph)}</txt>
-<btn testid="swap" onclick={() => (version += 1)}>Swap</btn>
+<button testid="swap" onclick={() => (version += 1)}>Swap</button>

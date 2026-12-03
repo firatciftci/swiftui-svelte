@@ -26,8 +26,10 @@
       />
     </vstack>
     <hstack spacing={12}>
-      <btn variant="bordered" onclick={() => (field = "email")}>Edit email</btn>
-      <btn variant="bordered" onclick={() => (field = null)}>Done</btn>
+      <button variant="bordered" onclick={() => (field = "email")}
+        >Edit email</button
+      >
+      <button variant="bordered" onclick={() => (field = null)}>Done</button>
     </hstack>
     <txt testid="focus-result" font="caption" color="secondary"
       >Focused: {field ?? "none"}</txt

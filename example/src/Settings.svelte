@@ -36,10 +36,10 @@
   });
 </script>
 
-<navstack>
-  <screen title={m.settings_title()}>
+<sn-stack>
+  <sn-screen title={m.settings_title()}>
     <formview tint={accent} {@attach form}>
-      <sectionview header={m.language_header()} footer={m.language_footer()}>
+      <sn-section header={m.language_header()} footer={m.language_footer()}>
         <picker
           label={m.language_label()}
           variant="menu"
@@ -54,9 +54,9 @@
           <choice value="en">English</choice>
           <choice value="ar">العربية</choice>
         </picker>
-      </sectionview>
+      </sn-section>
 
-      <sectionview header={m.accent_header()}>
+      <sn-section header={m.accent_header()}>
         <picker
           label={m.accent_header()}
           variant="segmented"
@@ -71,18 +71,18 @@
           <choice value="green">{m.accent_green()}</choice>
           <choice value="pink">{m.accent_pink()}</choice>
         </picker>
-      </sectionview>
+      </sn-section>
 
-      <sectionview header={m.goal_header()} footer={m.goal_footer()}>
+      <sn-section header={m.goal_header()} footer={m.goal_footer()}>
         <stepper bind:value={goal} min={1} max={20}>
           <txt>{m.goal_count({ count: goal })}</txt>
         </stepper>
-        <progressview value={done} max={goal}>
+        <progress value={done} max={goal}>
           <txt>{m.goal_progress({ done: Math.min(done, goal), goal })}</txt>
-        </progressview>
-      </sectionview>
+        </progress>
+      </sn-section>
 
-      <sectionview header={m.reminders_header()}>
+      <sn-section header={m.reminders_header()}>
         <toggle bind:checked={reminds}>
           <txt>{m.remind_me()}</txt>
         </toggle>
@@ -96,27 +96,27 @@
             <choice value="weekends">{m.repeat_weekends()}</choice>
           </picker>
         {/if}
-      </sectionview>
+      </sn-section>
 
-      <sectionview header={m.sound_header()}>
+      <sn-section header={m.sound_header()}>
         <hstack spacing={12}>
-          <sfsymbol name="speaker.fill" color="secondary" />
+          <sn-icon name="speaker.fill" color="secondary" />
           <slider bind:value={volume}>
             <txt>{m.volume()}</txt>
           </slider>
-          <sfsymbol name="speaker.wave.3.fill" color="secondary" />
+          <sn-icon name="speaker.wave.3.fill" color="secondary" />
         </hstack>
         <picker label={m.tone()} variant="navigation" bind:value={tone}>
           <choice value="chime" symbol="bell">{m.tone_chime()}</choice>
           <choice value="glass" symbol="wineglass">{m.tone_glass()}</choice>
           <choice value="pulse" symbol="waveform">{m.tone_pulse()}</choice>
         </picker>
-      </sectionview>
+      </sn-section>
 
-      <sectionview footer={m.device_footer()}>
+      <sn-section footer={m.device_footer()}>
         <header>
           <hstack spacing={6}>
-            <sfsymbol name="iphone" />
+            <sn-icon name="iphone" />
             <txt>{m.device_header()}</txt>
           </hstack>
         </header>
@@ -139,10 +139,10 @@
           }),
         )}
         {@render row(m.form_size(), formSize)}
-      </sectionview>
+      </sn-section>
     </formview>
-  </screen>
-</navstack>
+  </sn-screen>
+</sn-stack>
 
 {#snippet row(label: string, value: string)}
   <hstack>

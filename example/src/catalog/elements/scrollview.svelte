@@ -38,18 +38,21 @@
   </scrollview>
   <txt font="caption" color="secondary">Scrolled {offset} points</txt>
   <hstack spacing={12}>
-    <btn variant="bordered" onclick={() => column.scrollTo({ y: 0 })}>Top</btn>
-    <btn
+    <button variant="bordered" onclick={() => column.scrollTo({ y: 0 })}
+      >Top</button
+    >
+    <button
       variant="bordered"
       onclick={() => column.scrollTo({ y: 400 }, { animated: false })}
-      >Offset 400</btn
+      >Offset 400</button
     >
-    <btn variant="bordered" onclick={() => (locked = !locked)}>
+    <button variant="bordered" onclick={() => (locked = !locked)}>
       {locked ? "Unlock" : "Lock"}
-    </btn>
+    </button>
   </hstack>
   <hstack spacing={12}>
-    <btn variant="bordered" onclick={() => (topRow = 15)}>Show row 15</btn>
+    <button variant="bordered" onclick={() => (topRow = 15)}>Show row 15</button
+    >
     <txt testid="scroll-top" font="caption" color="secondary"
       >Top row: {topRow ?? "none"}</txt
     >

@@ -6,18 +6,18 @@ Every element also takes the [modifiers](#modifiers), unless its entry says it d
 
 Descriptions that end in _iOS-specific_ use iOS names or features, so a host for another platform might not support them.
 
-- [Navigation](#navigation): [`navstack`](#navstack), [`navlink`](#navlink), [`screen`](#screen), [`navsplitview`](#navsplitview), [`tabview`](#tabview), [`tab`](#tab), [`tabsection`](#tabsection), [`bottomaccessory`](#bottomaccessory), [`sidebarbottombar`](#sidebarbottombar)
-- [Toolbars and search](#toolbars-and-search): [`toolbar`](#toolbar), [`toolbarspacer`](#toolbarspacer), [`searchable`](#searchable)
-- [Presentations](#presentations): [`sheet`](#sheet), [`dismissalconfirmation`](#dismissalconfirmation), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`a11yrepresentation`](#a11yrepresentation), [`preview`](#preview), [`dragpreview`](#dragpreview), [`sceneaccessory`](#sceneaccessory)
-- [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`divider`](#divider), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout), [`arrangementview`](#arrangementview), [`primary`](#primary), [`secondary`](#secondary)
+- [Navigation](#navigation): [`sn-stack`](#sn-stack), [`navlink`](#navlink), [`sn-screen`](#sn-screen), [`sn-split`](#sn-split), [`sn-tabs`](#sn-tabs), [`sn-tab`](#sn-tab), [`sn-tab-group`](#sn-tab-group), [`ios:tab-accessory`](#ios:tab-accessory), [`ios:sidebar-bottom-bar`](#ios:sidebar-bottom-bar)
+- [Toolbars and search](#toolbars-and-search): [`sn-toolbar`](#sn-toolbar), [`sn-toolbar-spacer`](#sn-toolbar-spacer), [`sn-search`](#sn-search)
+- [Presentations](#presentations): [`sheet`](#sheet), [`dismissalconfirmation`](#dismissalconfirmation), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`sn-inspector`](#sn-inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`a11yrepresentation`](#a11yrepresentation), [`preview`](#preview), [`dragpreview`](#dragpreview), [`ios:scene-accessory`](#ios:scene-accessory)
+- [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`hr`](#hr), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout), [`ios:arrangement`](#ios:arrangement), [`primary`](#primary), [`secondary`](#secondary)
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
-- [Lists and forms](#lists-and-forms): [`list`](#list), [`tableview`](#tableview), [`tablecolumn`](#tablecolumn), [`tablerow`](#tablerow), [`editbutton`](#editbutton), [`sectionview`](#sectionview), [`swipeactions`](#swipeactions), [`sectionactions`](#sectionactions), [`formview`](#formview), [`labeledcontent`](#labeledcontent), [`disclosuregroup`](#disclosuregroup), [`groupbox`](#groupbox), [`controlgroup`](#controlgroup)
-- [Text and images](#text-and-images): [`txt`](#txt), [`datetext`](#datetext), [`timelineview`](#timelineview), [`sfsymbol`](#sfsymbol), [`labelview`](#labelview), [`icon`](#icon), [`imageview`](#imageview), [`asyncimage`](#asyncimage), [`webpage`](#webpage), [`placeholder`](#placeholder), [`failure`](#failure), [`contentunavailableview`](#contentunavailableview)
-- [Controls](#controls): [`btn`](#btn), [`linkview`](#linkview), [`sharelink`](#sharelink), [`menuview`](#menuview), [`tipview`](#tipview), [`toggle`](#toggle), [`slider`](#slider), [`stepper`](#stepper), [`progressview`](#progressview), [`gauge`](#gauge)
-- [Text input](#text-input): [`textfield`](#textfield), [`securefield`](#securefield), [`texteditor`](#texteditor)
-- [Pickers](#pickers): [`picker`](#picker), [`choice`](#choice), [`datepicker`](#datepicker), [`multidatepicker`](#multidatepicker), [`colorpicker`](#colorpicker)
+- [Lists and forms](#lists-and-forms): [`sn-list`](#sn-list), [`sn-table`](#sn-table), [`sn-table-column`](#sn-table-column), [`sn-table-row`](#sn-table-row), [`sn-edit-button`](#sn-edit-button), [`sn-section`](#sn-section), [`sn-swipe-actions`](#sn-swipe-actions), [`sn-section-actions`](#sn-section-actions), [`formview`](#formview), [`labeledcontent`](#labeledcontent), [`disclosuregroup`](#disclosuregroup), [`groupbox`](#groupbox), [`sn-control-group`](#sn-control-group)
+- [Text and images](#text-and-images): [`txt`](#txt), [`datetext`](#datetext), [`sn-timeline`](#sn-timeline), [`sn-icon`](#sn-icon), [`sn-label`](#sn-label), [`icon`](#icon), [`imageview`](#imageview), [`asyncimage`](#asyncimage), [`webpage`](#webpage), [`placeholder`](#placeholder), [`failure`](#failure), [`sn-empty`](#sn-empty)
+- [Controls](#controls): [`button`](#button), [`linkview`](#linkview), [`sn-share`](#sn-share), [`sn-menu`](#sn-menu), [`ios:tip`](#ios:tip), [`toggle`](#toggle), [`slider`](#slider), [`stepper`](#stepper), [`progress`](#progress), [`meter`](#meter)
+- [Text input](#text-input): [`textfield`](#textfield), [`securefield`](#securefield), [`textarea`](#textarea)
+- [Pickers](#pickers): [`picker`](#picker), [`choice`](#choice), [`datepicker`](#datepicker), [`sn-date-picker`](#sn-date-picker), [`colorpicker`](#colorpicker)
 - [Shapes](#shapes): [`rectangle`](#rectangle), [`roundedrectangle`](#roundedrectangle), [`unevenroundedrectangle`](#unevenroundedrectangle), [`circleshape`](#circleshape), [`ellipseshape`](#ellipseshape), [`capsule`](#capsule), [`pathshape`](#pathshape), [`canvasview`](#canvasview)
-- [Layers and Liquid Glass](#layers-and-liquid-glass): [`background`](#background), [`overlay`](#overlay), [`maskview`](#maskview), [`glasseffectcontainer`](#glasseffectcontainer)
+- [Layers and Liquid Glass](#layers-and-liquid-glass): [`background`](#background), [`overlay`](#overlay), [`maskview`](#maskview), [`ios:glass-effect`](#ios:glass-effect)
 - [HTML and SVG](#html-and-svg)
 - [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [gesture composition](#gesture-composition), [drag and drop](#drag-and-drop), [hardware keyboards](#hardware-keyboards), [focus across fields](#focus-across-fields), [appearing, tasks, and size](#appearing-tasks-and-size), [accessibility](#accessibility), [grid cells](#grid-cells), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [phases and keyframes](#phases-and-keyframes), [metal shaders](#metal-shaders), [popover tips](#popover-tips), [toolbar roles and customization](#toolbar-roles-and-customization), [search suggestions](#search-suggestions), [css](#css), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
 - [Events](#events)
@@ -25,18 +25,18 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 
 ## Navigation
 
-### `navstack`
+### `sn-stack`
 
-A `NavigationStack`: the root of a navigation hierarchy, where each `screen` after the first is pushed on top of the stack.
+A `NavigationStack`: the root of a navigation hierarchy, where each `sn-screen` after the first is pushed on top of the stack.
 
-| Attribute             | Type                                      | Description                                                                                                                                                                                         |
-| --------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onpop`               | `(depth: number) => void`                 | Runs when the user pops a screen, with the number of pushed screens that are left, so you can trim your state to match.                                                                             |
-| `path`                | `Array<string \| number>`                 | The values of the pushed screens, one for each `screen` after the first. Render a `screen` for each value. A `navlink` with a `value` adds to the path, and going back removes values from the end. |
-| `onpathchange`        | `(path: Array<string \| number>) => void` | Runs when a `navlink` pushes a screen or the user goes back, with the new path.                                                                                                                     |
-| `bind:path`           | `Array<string \| number>`                 | Keeps your state in sync with `path`, in both directions.                                                                                                                                           |
-| `columnwidth`         | `ColumnWidth`                             | The width of the stack when it's a column of a `navsplitview`, in points, or `{ min, ideal, max }`.                                                                                                 |
-| `containerbackground` | `ShapeStyle`                              | The `containerbackground` for every screen in the stack. A `screen` with its own `containerbackground` uses that instead.                                                                           |
+| Attribute             | Type                                      | Description                                                                                                                                                                                                |
+| --------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onpop`               | `(depth: number) => void`                 | Runs when the user pops a screen, with the number of pushed screens that are left, so you can trim your state to match.                                                                                    |
+| `path`                | `Array<string \| number>`                 | The values of the pushed screens, one for each `sn-screen` after the first. Render an `sn-screen` for each value. A `navlink` with a `value` adds to the path, and going back removes values from the end. |
+| `onpathchange`        | `(path: Array<string \| number>) => void` | Runs when a `navlink` pushes a screen or the user goes back, with the new path.                                                                                                                            |
+| `bind:path`           | `Array<string \| number>`                 | Keeps your state in sync with `path`, in both directions.                                                                                                                                                  |
+| `columnwidth`         | `ColumnWidth`                             | The width of the stack when it's a column of an `sn-split`, in points, or `{ min, ideal, max }`.                                                                                                           |
+| `containerbackground` | `ShapeStyle`                              | The `containerbackground` for every screen in the stack. An `sn-screen` with its own `containerbackground` uses that instead.                                                                              |
 
 ```svelte
 <script lang="ts">
@@ -44,29 +44,29 @@ A `NavigationStack`: the root of a navigation hierarchy, where each `screen` aft
   let path: Array<string | number> = $state([]);
 </script>
 
-<navstack bind:path containerbackground="orange.gradient">
-  <screen title="Fruits">
-    <list scrollcontentbackground="hidden">
+<sn-stack bind:path containerbackground="orange.gradient">
+  <sn-screen title="Fruits">
+    <sn-list scrollcontentbackground="hidden">
       {#each fruits as fruit (fruit)}
         <navlink value={fruit}>{fruit}</navlink>
       {/each}
-    </list>
-  </screen>
+    </sn-list>
+  </sn-screen>
   {#each path as fruit, depth (depth)}
-    <screen title={String(fruit)}>
+    <sn-screen title={String(fruit)}>
       <txt>{fruit} are in season.</txt>
-    </screen>
+    </sn-screen>
   {/each}
-</navstack>
+</sn-stack>
 ```
 
 ### `navlink`
 
-A `NavigationLink`: a row that pushes a screen, with the disclosure chevron. Inside a `navstack`, tapping it adds `value` to the stack's `path` and runs `onclick`. Outside a `navstack`, it's a plain button that runs `onclick`.
+A `NavigationLink`: a row that pushes a screen, with the disclosure chevron. Inside an `sn-stack`, tapping it adds `value` to the stack's `path` and runs `onclick`. Outside an `sn-stack`, it's a plain button that runs `onclick`.
 
 | Attribute | Type               | Description                                                                             |
 | --------- | ------------------ | --------------------------------------------------------------------------------------- |
-| `value`   | `string \| number` | The value to add to the `path` of the `navstack` around the link when the user taps it. |
+| `value`   | `string \| number` | The value to add to the `path` of the `sn-stack` around the link when the user taps it. |
 | `onclick` | `() => void`       | Runs when the user taps the link.                                                       |
 
 ```svelte
@@ -75,67 +75,67 @@ A `NavigationLink`: a row that pushes a screen, with the disclosure chevron. Ins
   let path: Array<string | number> = $state([]);
 </script>
 
-<navstack bind:path>
-  <screen title="Files">
-    <list>
+<sn-stack bind:path>
+  <sn-screen title="Files">
+    <sn-list>
       {#each folders as folder (folder)}
         <navlink value={folder}>{folder}</navlink>
       {/each}
-    </list>
-  </screen>
+    </sn-list>
+  </sn-screen>
   {#each path as folder, depth (depth)}
-    <screen title={String(folder)}>
+    <sn-screen title={String(folder)}>
       {#if depth === 0}
-        <list>
+        <sn-list>
           <navlink value={`${folder} archive`}>Archive</navlink>
-        </list>
+        </sn-list>
       {:else}
         <txt padding
           >Each link you follow adds a level to the path, so you can go as deep
           as you like.</txt
         >
       {/if}
-    </screen>
+    </sn-screen>
   {/each}
-</navstack>
+</sn-stack>
 ```
 
-### `screen`
+### `sn-screen`
 
 A screen in a navigation stack, a tab, or a split view column, with options for its title and bars.
 
-| Attribute              | Type                                 | Description                                                                                                                                                                                                                                                                                                         |
-| ---------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `columnwidth`          | `ColumnWidth`                        | The width of the screen when it's a column of a `navsplitview`, in points, or `{ min, ideal, max }`.                                                                                                                                                                                                                |
-| `title`                | `string`                             | The title in the navigation bar.                                                                                                                                                                                                                                                                                    |
-| `subtitle`             | `string`                             | A line under the title, shown on iOS 26 and later.                                                                                                                                                                                                                                                                  |
-| `titledisplaymode`     | `"automatic" \| "inline" \| "large"` | How the title is displayed: `automatic`, `inline`, or `large`.                                                                                                                                                                                                                                                      |
-| `backbuttonhidden`     | `boolean`                            | Hides the back button.                                                                                                                                                                                                                                                                                              |
-| `navbarvisibility`     | `BarVisibility`                      | Shows, hides, or automates the navigation bar: `visible`, `hidden`, or `automatic`.                                                                                                                                                                                                                                 |
-| `tabbarvisibility`     | `BarVisibility`                      | Shows, hides, or automates the tab bar: `visible`, `hidden`, or `automatic`.                                                                                                                                                                                                                                        |
-| `navbarbackground`     | `ShapeStyle`                         | Fills the navigation bar with a color or a material.                                                                                                                                                                                                                                                                |
-| `containerbackground`  | `ShapeStyle`                         | Fills the navigation container behind the screen's content, including under the bars, with a color, a gradient, or a material, like SwiftUI's `containerBackground(_:for: .navigation)`. A `list` or `formview` draws its own background over it unless you set `scrollcontentbackground="hidden"` on it. iOS only. |
-| `navigationtransition` | `NavigationTransition`               | How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition.                                                                                 |
+| Attribute              | Type                                 | Description                                                                                                                                                                                                                                                                                                             |
+| ---------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `columnwidth`          | `ColumnWidth`                        | The width of the screen when it's a column of an `sn-split`, in points, or `{ min, ideal, max }`.                                                                                                                                                                                                                       |
+| `title`                | `string`                             | The title in the navigation bar.                                                                                                                                                                                                                                                                                        |
+| `subtitle`             | `string`                             | A line under the title, shown on iOS 26 and later.                                                                                                                                                                                                                                                                      |
+| `titledisplaymode`     | `"automatic" \| "inline" \| "large"` | How the title is displayed: `automatic`, `inline`, or `large`.                                                                                                                                                                                                                                                          |
+| `backbuttonhidden`     | `boolean`                            | Hides the back button.                                                                                                                                                                                                                                                                                                  |
+| `navbarvisibility`     | `BarVisibility`                      | Shows, hides, or automates the navigation bar: `visible`, `hidden`, or `automatic`.                                                                                                                                                                                                                                     |
+| `tabbarvisibility`     | `BarVisibility`                      | Shows, hides, or automates the tab bar: `visible`, `hidden`, or `automatic`.                                                                                                                                                                                                                                            |
+| `navbarbackground`     | `ShapeStyle`                         | Fills the navigation bar with a color or a material.                                                                                                                                                                                                                                                                    |
+| `containerbackground`  | `ShapeStyle`                         | Fills the navigation container behind the screen's content, including under the bars, with a color, a gradient, or a material, like SwiftUI's `containerBackground(_:for: .navigation)`. An `sn-list` or `formview` draws its own background over it unless you set `scrollcontentbackground="hidden"` on it. iOS only. |
+| `navigationtransition` | `NavigationTransition`               | How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition.                                                                                     |
 
 ```svelte
-<navstack>
-  <screen
+<sn-stack>
+  <sn-screen
     title="Library"
     subtitle="Three books"
     titledisplaymode="inline"
     navbarbackground="regularMaterial"
     containerbackground="mint.gradient"
   >
-    <list scrollcontentbackground="hidden">
+    <sn-list scrollcontentbackground="hidden">
       <txt>The Iliad</txt>
       <txt>The Odyssey</txt>
       <txt>The Aeneid</txt>
-    </list>
-  </screen>
-</navstack>
+    </sn-list>
+  </sn-screen>
+</sn-stack>
 ```
 
-### `navsplitview`
+### `sn-split`
 
 A `NavigationSplitView`: a sidebar, content, and detail layout that collapses into a stack on iPhone.
 
@@ -155,23 +155,23 @@ A `NavigationSplitView`: a sidebar, content, and detail layout that collapses in
   let folder = $state<string | number | null>("Inbox");
 </script>
 
-<navsplitview>
-  <screen title="Mail">
-    <list selection={folder} onselectionchange={(tag) => (folder = tag)}>
+<sn-split>
+  <sn-screen title="Mail">
+    <sn-list selection={folder} onselectionchange={(tag) => (folder = tag)}>
       {#each folders as name (name)}
-        <labelview tag={name} title={name} symbol="folder" />
+        <sn-label tag={name} title={name} symbol="folder" />
       {/each}
-    </list>
-  </screen>
-  <screen title={String(folder ?? "Mail")}>
+    </sn-list>
+  </sn-screen>
+  <sn-screen title={String(folder ?? "Mail")}>
     <txt color="secondary">No messages</txt>
-  </screen>
-</navsplitview>
+  </sn-screen>
+</sn-split>
 ```
 
-### `tabview`
+### `sn-tabs`
 
-A `TabView` that shows the `tab` whose `value` matches `selection`.
+A `TabView` that shows the `sn-tab` whose `value` matches `selection`.
 
 | Attribute           | Type                                                          | Description                                                                                                                                                                                                                                                                                                                                                                 |
 | ------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -190,7 +190,7 @@ A `TabView` that shows the `tab` whose `value` matches `selection`.
   let page = $state<string | number>("Welcome");
 </script>
 
-<tabview
+<sn-tabs
   variant="page"
   indexdisplay="visible"
   selection={page}
@@ -198,16 +198,16 @@ A `TabView` that shows the `tab` whose `value` matches `selection`.
   background="indigo"
 >
   {#each pages as title (title)}
-    <tab {title} value={title}>
+    <sn-tab {title} value={title}>
       <txt font="largeTitle" weight="bold" color="white">{title}</txt>
-    </tab>
+    </sn-tab>
   {/each}
-</tabview>
+</sn-tabs>
 ```
 
-### `tab`
+### `sn-tab`
 
-A `Tab` that appears in the nearest `tabview`.
+A `Tab` that appears in the nearest `sn-tabs`.
 
 | Attribute           | Type                                         | Description                                                                                                                                                                              |
 | ------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -217,7 +217,7 @@ A `Tab` that appears in the nearest `tabview`.
 | `badge`             | `string \| number`                           | A number or a short label shown on the tab. `0` or an empty string hides it.                                                                                                             |
 | `role`              | `"search"`                                   | `search` makes this the search tab, which iOS 26 sets apart at the end of the tab bar.                                                                                                   |
 | `defaultvisibility` | `"automatic" \| "visible" \| "hidden"`       | Whether the tab starts in the tab bar. `hidden` shows it only in the sidebar until the user adds it to the tab bar. _iOS-specific._                                                      |
-| `customization`     | `"automatic" \| "reorderable" \| "disabled"` | What the user can change about the tab when the `tabview` has a `customizationid`: `reorderable` lets them move it but not hide it, and `disabled` keeps it where it is. _iOS-specific._ |
+| `customization`     | `"automatic" \| "reorderable" \| "disabled"` | What the user can change about the tab when the `sn-tabs` has a `customizationid`: `reorderable` lets them move it but not hide it, and `disabled` keeps it where it is. _iOS-specific._ |
 
 ```svelte
 <script lang="ts">
@@ -225,39 +225,41 @@ A `Tab` that appears in the nearest `tabview`.
   let hasDrafts = $state(false);
 </script>
 
-<tabview>
+<sn-tabs>
   {#if hasDrafts}
-    <tab title="Drafts" symbol="doc">
+    <sn-tab title="Drafts" symbol="doc">
       <txt color="secondary">No drafts</txt>
-    </tab>
+    </sn-tab>
   {/if}
-  <tab title="Inbox" symbol="tray" badge={unread}>
-    <btn variant="bordered" onclick={() => (unread = 0)}>Mark all as read</btn>
-  </tab>
-  <tab title="Archive" symbol="archivebox">
+  <sn-tab title="Inbox" symbol="tray" badge={unread}>
+    <button variant="bordered" onclick={() => (unread = 0)}
+      >Mark all as read</button
+    >
+  </sn-tab>
+  <sn-tab title="Archive" symbol="archivebox">
     <vstack spacing={12}>
       <txt color="secondary">Nothing archived</txt>
       {#if !hasDrafts}
-        <btn variant="bordered" onclick={() => (hasDrafts = true)}>
+        <button variant="bordered" onclick={() => (hasDrafts = true)}>
           Add a Drafts tab
-        </btn>
+        </button>
       {/if}
     </vstack>
-  </tab>
-  <tab title="Search" symbol="magnifyingglass" role="search">
+  </sn-tab>
+  <sn-tab title="Search" symbol="magnifyingglass" role="search">
     <txt color="secondary">Search your mail</txt>
-  </tab>
-</tabview>
+  </sn-tab>
+</sn-tabs>
 ```
 
-### `tabsection`
+### `sn-tab-group`
 
-A `TabSection` that groups `tab` children under a heading.
+A `TabSection` that groups `sn-tab` children under a heading.
 
 | Attribute       | Type                                         | Description                                                                                                                                                                                  |
 | --------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `title`         | `string`                                     | The title of the section. On iPad with `sidebarAdaptable`, it's a group in the sidebar.                                                                                                      |
-| `customization` | `"automatic" \| "reorderable" \| "disabled"` | What the user can change about the section when the `tabview` has a `customizationid`: `reorderable` lets them move it but not hide it, and `disabled` keeps it where it is. _iOS-specific._ |
+| `customization` | `"automatic" \| "reorderable" \| "disabled"` | What the user can change about the section when the `sn-tabs` has a `customizationid`: `reorderable` lets them move it but not hide it, and `disabled` keeps it where it is. _iOS-specific._ |
 
 This element doesn't take modifiers.
 
@@ -266,42 +268,42 @@ This element doesn't take modifiers.
   let added = $state(0);
 </script>
 
-<tabview
+<sn-tabs
   variant="sidebarAdaptable"
   defaultplacement="sidebar"
-  customizationid="catalog-tabsection"
+  customizationid="catalog-tab-group"
 >
-  <tab title="Home" symbol="house" value="home" customization="disabled">
+  <sn-tab title="Home" symbol="house" value="home" customization="disabled">
     <txt>Home</txt>
     <txt testid="collections-added" color="secondary">Added: {added}</txt>
-  </tab>
-  <tabsection title="Collections">
-    <tab title="Favorites" symbol="star" value="favorites">
+  </sn-tab>
+  <sn-tab-group title="Collections">
+    <sn-tab title="Favorites" symbol="star" value="favorites">
       <txt>Favorites</txt>
-    </tab>
-    <tab title="Recent" symbol="clock" value="recent">
+    </sn-tab>
+    <sn-tab title="Recent" symbol="clock" value="recent">
       <txt>Recent</txt>
-    </tab>
-    <tab
+    </sn-tab>
+    <sn-tab
       title="Archive"
       symbol="archivebox"
       value="archive"
       defaultvisibility="hidden"
     >
       <txt>Archive</txt>
-    </tab>
-    <sectionactions>
-      <btn onclick={() => (added += 1)}>
-        <labelview title="New collection" symbol="plus"></labelview>
-      </btn>
-    </sectionactions>
-  </tabsection>
-</tabview>
+    </sn-tab>
+    <sn-section-actions>
+      <button onclick={() => (added += 1)}>
+        <sn-label title="New collection" symbol="plus"></sn-label>
+      </button>
+    </sn-section-actions>
+  </sn-tab-group>
+</sn-tabs>
 ```
 
-### `bottomaccessory`
+### `ios:tab-accessory`
 
-A `.tabViewBottomAccessory` on iOS 26: a bar above the tab bar, such as a now-playing control, that moves into the tab bar when the tab bar shrinks. Put it inside a `tabview`. Its children are its content, and it shows for as long as it's rendered. _iOS-specific._
+A `.tabViewBottomAccessory` on iOS 26: a bar above the tab bar, such as a now-playing control, that moves into the tab bar when the tab bar shrinks. Put it inside an `sn-tabs`. Its children are its content, and it shows for as long as it's rendered. _iOS-specific._
 
 | Attribute           | Type                                          | Description                                                                                                                                           |
 | ------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -315,20 +317,20 @@ This element doesn't take modifiers.
   const tracks = Array.from({ length: 40 }, (_, index) => `Track ${index + 1}`);
 </script>
 
-<tabview minimize="onScrollDown">
-  <tab title="Library" symbol="music.note.list">
-    <list>
+<sn-tabs minimize="onScrollDown">
+  <sn-tab title="Library" symbol="music.note.list">
+    <sn-list>
       {#each tracks as track (track)}
         <txt>{track}</txt>
       {/each}
-    </list>
-  </tab>
-  <tab title="Radio" symbol="dot.radiowaves.left.and.right">
+    </sn-list>
+  </sn-tab>
+  <sn-tab title="Radio" symbol="dot.radiowaves.left.and.right">
     <txt color="secondary">Nothing on the radio</txt>
-  </tab>
-  <bottomaccessory onplacementchange={(value) => (placement = value)}>
+  </sn-tab>
+  <ios:tab-accessory onplacementchange={(value) => (placement = value)}>
     <hstack spacing={8}>
-      <sfsymbol name="play.fill" />
+      <sn-icon name="play.fill" />
       <txt>Track 1</txt>
       {#if placement === "expanded"}
         <txt color="secondary">The Catalog Band</txt>
@@ -337,35 +339,35 @@ This element doesn't take modifiers.
         >{placement ?? "unknown"}</txt
       >
     </hstack>
-  </bottomaccessory>
-</tabview>
+  </ios:tab-accessory>
+</sn-tabs>
 ```
 
-### `sidebarbottombar`
+### `ios:sidebar-bottom-bar`
 
-A `.tabViewSidebarBottomBar`: content pinned to the bottom of a `tabview`'s sidebar on iPad, such as an account button. Its children are its content.
+A `.tabViewSidebarBottomBar`: content pinned to the bottom of an `sn-tabs`'s sidebar on iPad, such as an account button. Its children are its content.
 
 This element has no attributes of its own.
 
 This element doesn't take modifiers.
 
 ```svelte
-<tabview variant="sidebarAdaptable">
-  <tab title="Home" symbol="house">
+<sn-tabs variant="sidebarAdaptable">
+  <sn-tab title="Home" symbol="house">
     <txt>Home</txt>
-  </tab>
-  <tab title="Settings" symbol="gearshape">
+  </sn-tab>
+  <sn-tab title="Settings" symbol="gearshape">
     <txt>Settings</txt>
-  </tab>
-  <sidebarbottombar>
-    <labelview title="Signed in as Sam" symbol="person.crop.circle" />
-  </sidebarbottombar>
-</tabview>
+  </sn-tab>
+  <ios:sidebar-bottom-bar>
+    <sn-label title="Signed in as Sam" symbol="person.crop.circle" />
+  </ios:sidebar-bottom-bar>
+</sn-tabs>
 ```
 
 ## Toolbars and search
 
-### `toolbar`
+### `sn-toolbar`
 
 A `.toolbar` whose children become toolbar items of the element it sits in, such as a screen, a dialog, or a section of a page. Put it next to a `textfield` with `placement="keyboard"` to show a bar above the keyboard while the field has focus.
 
@@ -384,27 +386,27 @@ This element doesn't take modifiers.
 
 <vstack>
   <txt font="largeTitle" weight="bold">{count}</txt>
-  <toolbar>
-    <btn onclick={() => count++}>
-      <sfsymbol name="plus" label="Add one" />
-    </btn>
-  </toolbar>
-  <toolbar placement="bottom">
-    <btn onclick={() => (count = 0)}>Reset</btn>
-  </toolbar>
+  <sn-toolbar>
+    <button onclick={() => count++}>
+      <sn-icon name="plus" label="Add one" />
+    </button>
+  </sn-toolbar>
+  <sn-toolbar placement="bottom">
+    <button onclick={() => (count = 0)}>Reset</button>
+  </sn-toolbar>
   <textfield
     placeholder="Toolbar above the keyboard"
     value=""
     oninput={() => {}}
   />
-  <toolbar placement="keyboard">
+  <sn-toolbar placement="keyboard">
     <spacer />
-    <btn>Done</btn>
-  </toolbar>
+    <button>Done</button>
+  </sn-toolbar>
 </vstack>
 ```
 
-### `toolbarspacer`
+### `sn-toolbar-spacer`
 
 A `ToolbarSpacer` that separates toolbar items on iOS 26 and later.
 
@@ -418,20 +420,20 @@ This element doesn't take modifiers.
 ```svelte
 <vstack>
   <txt color="secondary">The bottom toolbar has two groups.</txt>
-  <toolbar placement="bottom">
-    <btn><sfsymbol name="square.and.arrow.up" label="Share" /></btn>
-  </toolbar>
-  <toolbarspacer placement="bottom" />
-  <toolbar placement="bottom">
-    <btn><sfsymbol name="heart" label="Like" /></btn>
-    <btn><sfsymbol name="bookmark" label="Save" /></btn>
-  </toolbar>
+  <sn-toolbar placement="bottom">
+    <button><sn-icon name="square.and.arrow.up" label="Share" /></button>
+  </sn-toolbar>
+  <sn-toolbar-spacer placement="bottom" />
+  <sn-toolbar placement="bottom">
+    <button><sn-icon name="heart" label="Like" /></button>
+    <button><sn-icon name="bookmark" label="Save" /></button>
+  </sn-toolbar>
 </vstack>
 ```
 
-### `searchable`
+### `sn-search`
 
-A `.searchable` search field, added to the navigation bar of the nearest screen.
+An `sn-search` search field, added to the navigation bar of the nearest screen.
 
 | Attribute           | Type                                                             | Description                                                                                                                                                                                                                              |
 | ------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -441,7 +443,7 @@ A `.searchable` search field, added to the navigation bar of the nearest screen.
 | `bind:value`        | `string`                                                         | Keeps your state in sync with `value`, in both directions.                                                                                                                                                                               |
 | `onsubmit`          | `() => void`                                                     | Runs when the user presses Search or picks a suggestion.                                                                                                                                                                                 |
 | `prompt`            | `string`                                                         | The placeholder text of the search field.                                                                                                                                                                                                |
-| `placement`         | `"automatic" \| "toolbar" \| "sidebar" \| "navigationBarDrawer"` | Where the search field appears: `automatic`, `toolbar`, `sidebar`, or `navigationBarDrawer`.                                                                                                                                             |
+| `placement`         | `"automatic" \| "toolbar" \| "sidebar" \| "navigationBarDrawer"` | Where the search field appears: `automatic`, `sn-toolbar`, `sidebar`, or `navigationBarDrawer`.                                                                                                                                          |
 | `drawer`            | `"automatic" \| "always"`                                        | In the `navigationBarDrawer` placement, `always` keeps the field showing on iOS 26 and later. `automatic` lets it hide until the user scrolls down.                                                                                      |
 | `presented`         | `boolean`                                                        | Whether the user is searching, such as after tapping the field.                                                                                                                                                                          |
 | `onpresentedchange` | `(presented: boolean) => void`                                   | Runs when the user starts or cancels a search, with the new `presented` value.                                                                                                                                                           |
@@ -471,16 +473,16 @@ This element doesn't take modifiers.
   );
 </script>
 
-<list>
+<sn-list>
   <txt testid="search-count">Searches: {searches}</txt>
   {#each matches as fruit (fruit)}
     <txt>{fruit}</txt>
   {/each}
   {#if matches.length === 0}
-    <contentunavailableview variant="search" {query} />
+    <sn-empty variant="search" {query} />
   {/if}
-</list>
-<searchable
+</sn-list>
+<sn-search
   value={query}
   debounce={1000}
   oninput={(value) => {
@@ -488,7 +490,7 @@ This element doesn't take modifiers.
     searches += 1;
   }}
   prompt="Fruits"
-></searchable>
+></sn-search>
 ```
 
 ## Presentations
@@ -516,7 +518,7 @@ A `.sheet` presented from the nearest screen, tab, or presentation for as long a
   let open = $state(false);
 </script>
 
-<btn variant="bordered" onclick={() => (open = true)}>Show the sheet</btn>
+<button variant="bordered" onclick={() => (open = true)}>Show the sheet</button>
 {#if open}
   <sheet
     detents={["medium", "large"]}
@@ -527,7 +529,7 @@ A `.sheet` presented from the nearest screen, tab, or presentation for as long a
     <vstack spacing={12} padding>
       <txt font="title2" weight="semibold">A sheet</txt>
       <txt color="secondary">Drag it up, or swipe it away.</txt>
-      <btn onclick={() => (open = false)}>Done</btn>
+      <button onclick={() => (open = false)}>Done</button>
     </vstack>
   </sheet>
 {/if}
@@ -535,7 +537,7 @@ A `.sheet` presented from the nearest screen, tab, or presentation for as long a
 
 ### `dismissalconfirmation`
 
-Shows a confirmation before the user swipes away the sheet or popover it's inside, or taps outside it, for as long as it's rendered, so render it only while there are unsaved changes. Its `btn` children are its actions: a `cancel` button keeps the presentation open, and any other button runs its `onclick` and then closes the presentation. Its `txt` children are its message. It works on every supported iOS version, and on macOS it uses `.dismissalConfirmationDialog`.
+Shows a confirmation before the user swipes away the sheet or popover it's inside, or taps outside it, for as long as it's rendered, so render it only while there are unsaved changes. Its `button` children are its actions: a `cancel` button keeps the presentation open, and any other button runs its `onclick` and then closes the presentation. Its `txt` children are its message. It works on every supported iOS version, and on macOS it uses `.dismissalConfirmationDialog`.
 
 | Attribute | Type     | Description              |
 | --------- | -------- | ------------------------ |
@@ -551,7 +553,7 @@ This element doesn't take modifiers.
 </script>
 
 <vstack spacing={12}>
-  <btn variant="bordered" onclick={() => (open = true)}>Write a note</btn>
+  <button variant="bordered" onclick={() => (open = true)}>Write a note</button>
   <txt testid="draft-outcome" color="secondary">{outcome}</txt>
 </vstack>
 {#if open}
@@ -561,10 +563,10 @@ This element doesn't take modifiers.
     contentinteraction="scrolls"
     onpresentedchange={() => (open = false)}
   >
-    <navstack>
-      <screen title="New note">
+    <sn-stack>
+      <sn-screen title="New note">
         <formview>
-          <sectionview>
+          <sn-section>
             <textfield
               testid="draft-field"
               placeholder="Note"
@@ -573,25 +575,27 @@ This element doesn't take modifiers.
             <txt color="secondary"
               >Swipe the sheet down while the note has text in it.</txt
             >
-          </sectionview>
-          <sectionview>
+          </sn-section>
+          <sn-section>
             {#each Array.from({ length: 20 }, (_, index) => index + 1) as line (line)}
               <txt>Line {line}</txt>
             {/each}
-          </sectionview>
+          </sn-section>
         </formview>
-      </screen>
-    </navstack>
+      </sn-screen>
+    </sn-stack>
     {#if draft !== ""}
       <dismissalconfirmation title="Discard this note?">
-        <btn
+        <button
           role="destructive"
           onclick={() => {
             draft = "";
             outcome = "discarded";
-          }}>Discard</btn
+          }}>Discard</button
         >
-        <btn role="cancel" onclick={() => (outcome = "kept")}>Keep editing</btn>
+        <button role="cancel" onclick={() => (outcome = "kept")}
+          >Keep editing</button
+        >
         <txt>The note hasn't been saved.</txt>
       </dismissalconfirmation>
     {/if}
@@ -616,7 +620,7 @@ A `.fullScreenCover` presented for as long as it's rendered.
   let open = $state(false);
 </script>
 
-<btn variant="bordered" onclick={() => (open = true)}>Show the cover</btn>
+<button variant="bordered" onclick={() => (open = true)}>Show the cover</button>
 {#if open}
   <fullscreencover
     dismissible={false}
@@ -625,7 +629,7 @@ A `.fullScreenCover` presented for as long as it's rendered.
   >
     <vstack spacing={16} padding>
       <txt font="title2" weight="semibold">A full-screen cover</txt>
-      <btn variant="prominent" onclick={() => (open = false)}>Close</btn>
+      <button variant="prominent" onclick={() => (open = false)}>Close</button>
     </vstack>
   </fullscreencover>
 {/if}
@@ -633,7 +637,7 @@ A `.fullScreenCover` presented for as long as it's rendered.
 
 ### `popover`
 
-A `.popover` anchored to the element it's inside, such as a `btn`.
+A `.popover` anchored to the element it's inside, such as a `button`.
 
 | Attribute                | Type                                                                 | Description                                                                                                                                                                                                               |
 | ------------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -654,7 +658,7 @@ A `.popover` anchored to the element it's inside, such as a `btn`.
   let open = $state(false);
 </script>
 
-<btn variant="bordered" onclick={() => (open = true)}>
+<button variant="bordered" onclick={() => (open = true)}>
   What's new?
   {#if open}
     <popover
@@ -667,10 +671,10 @@ A `.popover` anchored to the element it's inside, such as a `btn`.
       >
     </popover>
   {/if}
-</btn>
+</button>
 ```
 
-### `inspector`
+### `sn-inspector`
 
 An `.inspector` shown as a column beside the content on iPad and as a sheet on iPhone, for as long as it's rendered.
 
@@ -692,9 +696,11 @@ An `.inspector` shown as a column beside the content on iPad and as a sheet on i
   let open = $state(false);
 </script>
 
-<btn variant="bordered" onclick={() => (open = !open)}>Show the inspector</btn>
+<button variant="bordered" onclick={() => (open = !open)}
+  >Show the inspector</button
+>
 {#if open}
-  <inspector
+  <sn-inspector
     columnwidth={{ min: 240, ideal: 300 }}
     detents={["medium", "large"]}
     onpresentedchange={() => (open = false)}
@@ -703,13 +709,13 @@ An `.inspector` shown as a column beside the content on iPad and as a sheet on i
       <labeledcontent title="Kind" value="PNG image" />
       <labeledcontent title="Size" value="2.4 MB" />
     </formview>
-  </inspector>
+  </sn-inspector>
 {/if}
 ```
 
 ### `alert`
 
-An `.alert` presented for as long as it's rendered, with `txt` children as its message, `textfield` and `securefield` children as fields to type in, and `btn` children as its actions.
+An `.alert` presented for as long as it's rendered, with `txt` children as its message, `textfield` and `securefield` children as fields to type in, and `button` children as its actions.
 
 | Attribute           | Type                           | Description                                                                                                 |
 | ------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
@@ -729,13 +735,13 @@ This element doesn't take modifiers.
 </script>
 
 <vstack spacing={12}>
-  <btn variant="bordered" role="destructive" onclick={() => (open = true)}>
+  <button variant="bordered" role="destructive" onclick={() => (open = true)}>
     Clear history
-  </btn>
+  </button>
   {#if cleared}
     <txt color="secondary">History cleared</txt>
   {/if}
-  <btn
+  <button
     variant="bordered"
     onclick={() => {
       draft = album;
@@ -743,28 +749,28 @@ This element doesn't take modifiers.
     }}
   >
     Rename album
-  </btn>
+  </button>
   <txt color="secondary" testid="album-name">Album: {album}</txt>
 </vstack>
 {#if open}
   <alert title="Clear your history?" onpresentedchange={() => (open = false)}>
     <txt>This can't be undone.</txt>
-    <btn role="cancel">Cancel</btn>
-    <btn role="destructive" onclick={() => (cleared = true)}>Clear</btn>
+    <button role="cancel">Cancel</button>
+    <button role="destructive" onclick={() => (cleared = true)}>Clear</button>
   </alert>
 {/if}
 {#if renaming}
   <alert title="Rename the album" onpresentedchange={() => (renaming = false)}>
     <textfield placeholder="Album name" bind:value={draft} />
-    <btn role="cancel">Cancel</btn>
-    <btn onclick={() => (album = draft)}>Rename</btn>
+    <button role="cancel">Cancel</button>
+    <button onclick={() => (album = draft)}>Rename</button>
   </alert>
 {/if}
 ```
 
 ### `confirmationdialog`
 
-A `.confirmationDialog` anchored to the element it's inside, with `btn` children as its actions.
+A `.confirmationDialog` anchored to the element it's inside, with `button` children as its actions.
 
 | Attribute           | Type                           | Description                                                                                                 |
 | ------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
@@ -782,7 +788,7 @@ This element doesn't take modifiers.
 </script>
 
 <vstack spacing={12}>
-  <btn variant="bordered" onclick={() => (open = true)}>
+  <button variant="bordered" onclick={() => (open = true)}>
     Change the photo
     {#if open}
       <confirmationdialog
@@ -790,14 +796,14 @@ This element doesn't take modifiers.
         titlevisibility="visible"
         onpresentedchange={() => (open = false)}
       >
-        <btn onclick={() => (source = "the camera")}>Take a photo</btn>
-        <btn onclick={() => (source = "the library")}
-          >Choose from the library</btn
+        <button onclick={() => (source = "the camera")}>Take a photo</button>
+        <button onclick={() => (source = "the library")}
+          >Choose from the library</button
         >
-        <btn role="cancel">Cancel</btn>
+        <button role="cancel">Cancel</button>
       </confirmationdialog>
     {/if}
-  </btn>
+  </button>
   <txt color="secondary">Picked {source}</txt>
 </vstack>
 ```
@@ -841,7 +847,11 @@ This element doesn't take modifiers.
 </script>
 
 <vstack spacing={12} alignment="leading">
-  <btn testid="pick-photos" variant="bordered" onclick={() => (picking = true)}>
+  <button
+    testid="pick-photos"
+    variant="bordered"
+    onclick={() => (picking = true)}
+  >
     Choose up to three photos
     <photospicker
       bind:presented={picking}
@@ -850,7 +860,7 @@ This element doesn't take modifiers.
       encoding="compatible"
       onpick={show}
     />
-  </btn>
+  </button>
   <hstack spacing={8}>
     {#each photos as photo (photo.url)}
       <asyncimage
@@ -908,7 +918,7 @@ This element doesn't take modifiers.
 </script>
 
 <vstack spacing={12} alignment="leading">
-  <btn
+  <button
     testid="import-files"
     variant="bordered"
     onclick={() => (picking = true)}
@@ -921,7 +931,7 @@ This element doesn't take modifiers.
       onpick={read}
       onerror={(message) => (error = message)}
     />
-  </btn>
+  </button>
   {#each files as file (file.name)}
     <vstack spacing={2} alignment="leading">
       <txt testid="imported-name" font="headline">{file.name}</txt>
@@ -968,14 +978,14 @@ This element doesn't take modifiers.
 </script>
 
 <vstack spacing={12} alignment="leading">
-  <texteditor testid="export-notes" bind:value={notes} height={88} />
+  <textarea testid="export-notes" bind:value={notes} height={88} />
   <textfield
     testid="export-name"
     placeholder="File name"
     autocorrect={false}
     bind:value={name}
   />
-  <btn testid="export-file" variant="bordered" onclick={save}>
+  <button testid="export-file" variant="bordered" onclick={save}>
     Save the notes as a file
     {#if file != null}
       <fileexporter
@@ -986,7 +996,7 @@ This element doesn't take modifiers.
         onerror={(message) => (error = message)}
       />
     {/if}
-  </btn>
+  </button>
   <txt testid="export-result" font="caption" color="secondary"
     >{saved == null ? "Not saved yet" : `Saved as ${saved}`}</txt
   >
@@ -1010,16 +1020,16 @@ This element doesn't take modifiers.
 </script>
 
 <hstack spacing={8} padding background="secondarySystemBackground" radius={12}>
-  <sfsymbol name={pinned ? "pin.fill" : "doc"} color="accent" />
+  <sn-icon name={pinned ? "pin.fill" : "doc"} color="accent" />
   <txt>Quarterly report</txt>
   <contextmenu>
-    <btn onclick={() => (pinned = !pinned)}>
-      <labelview title={pinned ? "Unpin" : "Pin"} symbol="pin" />
-    </btn>
-    <divider />
-    <btn role="destructive">
-      <labelview title="Delete" symbol="trash" />
-    </btn>
+    <button onclick={() => (pinned = !pinned)}>
+      <sn-label title={pinned ? "Unpin" : "Pin"} symbol="pin" />
+    </button>
+    <hr />
+    <button role="destructive">
+      <sn-label title="Delete" symbol="trash" />
+    </button>
   </contextmenu>
 </hstack>
 ```
@@ -1040,14 +1050,14 @@ This element doesn't take modifiers.
 <vstack spacing={12} padding>
   <hstack spacing={4}>
     {#each [1, 2, 3, 4, 5] as star (star)}
-      <btn onclick={() => (rating = star)}>
-        <sfsymbol
+      <button onclick={() => (rating = star)}>
+        <sn-icon
           name={star <= rating ? "star.fill" : "star"}
           label="Star {star}"
           color="orange"
           font="title2"
-        ></sfsymbol>
-      </btn>
+        ></sn-icon>
+      </button>
     {/each}
     <a11yrepresentation>
       <slider
@@ -1076,12 +1086,12 @@ This element doesn't take modifiers.
 <vstack padding background="secondarySystemBackground" radius={12}>
   <txt>Touch and hold for a preview</txt>
   <contextmenu>
-    <btn>
-      <labelview title="Open" symbol="arrow.up.forward.app" />
-    </btn>
+    <button>
+      <sn-label title="Open" symbol="arrow.up.forward.app" />
+    </button>
     <preview>
       <vstack spacing={8} padding={24} width={260}>
-        <sfsymbol name="photo" font="largeTitle" color="accent" />
+        <sn-icon name="photo" font="largeTitle" color="accent" />
         <txt font="headline">Beach.jpg</txt>
       </vstack>
     </preview>
@@ -1112,10 +1122,10 @@ This element doesn't take modifiers.
     radius={8}
     draggable="Ticket 42"
   >
-    <sfsymbol name="ticket" />
+    <sn-icon name="ticket" />
     <txt>Ticket 42</txt>
     <dragpreview>
-      <labelview
+      <sn-label
         title="Moving ticket 42"
         symbol="arrow.up.and.down.and.arrow.left.and.right"
         padding
@@ -1137,7 +1147,7 @@ This element doesn't take modifiers.
 </vstack>
 ```
 
-### `sceneaccessory`
+### `ios:scene-accessory`
 
 A `.sceneAccessory`: content the system can show outside the app's window, on an external display (`external`) or while the app is capturing from the camera (`camera`). Put it inside any element, and its children become its content. The system decides when to show it, so the app must work without it. iOS 27 and later, and iOS 27.1 for `camera`. _iOS-specific._
 
@@ -1169,7 +1179,7 @@ This element doesn't take modifiers.
   <toggle testid="accessory-enabled" bind:checked={isEnabled}
     >Show on the external display</toggle
   >
-  <sceneaccessory
+  <ios:scene-accessory
     bind:enabled={isEnabled}
     onavailabilitychange={(available) => (isAvailable = available)}
   >
@@ -1178,7 +1188,7 @@ This element doesn't take modifiers.
         >Up next: Quarterly review</txt
       >
     </vstack>
-  </sceneaccessory>
+  </ios:scene-accessory>
 </vstack>
 ```
 
@@ -1251,20 +1261,6 @@ A `Spacer`: takes up the free space along the axis of its stack.
 </hstack>
 ```
 
-### `divider`
-
-A `Divider`: a thin line that separates content.
-
-This element has no attributes of its own.
-
-```svelte
-<vstack alignment="leading" spacing={12} padding>
-  <txt>Above the line</txt>
-  <divider />
-  <txt>Below the line</txt>
-</vstack>
-```
-
 ### `grid`
 
 A `Grid`: lays out its `gridrow` children as a table whose columns line up across rows.
@@ -1282,7 +1278,7 @@ A `Grid`: lays out its `gridrow` children as a table whose columns line up acros
     <txt weight="semibold">Plan</txt>
     <txt weight="semibold">Price</txt>
   </gridrow>
-  <divider />
+  <hr />
   <gridrow>
     <txt>Basic</txt>
     <txt>Free</txt>
@@ -1327,12 +1323,12 @@ A `ViewThatFits`: shows the first child that fits in the available space.
 ```svelte
 <viewthatfits axes="horizontal" padding>
   <hstack>
-    <btn variant="bordered">Save the draft</btn>
-    <btn variant="prominent">Publish it now</btn>
+    <button variant="bordered">Save the draft</button>
+    <button variant="prominent">Publish it now</button>
   </hstack>
   <vstack>
-    <btn variant="bordered">Save the draft</btn>
-    <btn variant="prominent">Publish it now</btn>
+    <button variant="bordered">Save the draft</button>
+    <button variant="prominent">Publish it now</button>
   </vstack>
 </viewthatfits>
 ```
@@ -1383,9 +1379,9 @@ This element doesn't take modifiers.
     {/each}
   </vstack>
   <safeareabar edge="bottom">
-    <btn variant="prominent" controlsize="large" onclick={() => {}}>
+    <button variant="prominent" controlsize="large" onclick={() => {}}>
       Check out
-    </btn>
+    </button>
   </safeareabar>
 </scrollview>
 ```
@@ -1554,11 +1550,11 @@ An `AnyLayout`: lays out its children as a `vstack`, `hstack`, `zstack`, or `flo
     framealignment="leading"
     padding
   >
-    <btn
+    <button
       variant="bordered"
       onclick={() =>
         withAnimation(() => (index = (index + 1) % layouts.length), "bouncy")}
-      >Switch layout</btn
+      >Switch layout</button
     >
     <txt font="headline" design="monospaced" testid="layout-name"
       >{layouts[index]}</txt
@@ -1582,9 +1578,9 @@ An `AnyLayout`: lays out its children as a `vstack`, `hstack`, `zstack`, or `flo
 </scrollview>
 ```
 
-### `arrangementview`
+### `ios:arrangement`
 
-An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside a `list`, `scrollview`, or `formview`, or around a `navstack`, `navsplitview`, or `tabview`; SwiftUI doesn't support those, and a debug build warns about them.
+An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside an `sn-list`, `scrollview`, or `formview`, or around an `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them.
 
 | Attribute | Type                   | Description                                                                                                                                                                                                                                   |
 | --------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1607,14 +1603,15 @@ An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary
 </script>
 
 <vstack spacing={12} padding maxwidth="infinity" maxheight="infinity">
-  <btn
+  <button
     variant="bordered"
-    onclick={() => (index = (index + 1) % variants.length)}>Switch variant</btn
+    onclick={() => (index = (index + 1) % variants.length)}
+    >Switch variant</button
   >
   <txt font="headline" design="monospaced" testid="arrangement-variant"
     >{variants[index]}</txt
   >
-  <arrangementview variant={variants[index]}>
+  <ios:arrangement variant={variants[index]}>
     <primary
       ratio={0.6}
       overlayedge="leading"
@@ -1644,7 +1641,7 @@ An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary
         testid="arrangement-secondary">Lyrics</txt
       >
     </secondary>
-  </arrangementview>
+  </ios:arrangement>
   <txt color="secondary" testid="primary-placement"
     >Primary: {describe(primary)}</txt
   >
@@ -1656,7 +1653,7 @@ An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary
 
 ### `primary`
 
-The main part of an `arrangementview`. In an `overlay` arrangement, it's in front.
+The main part of an `ios:arrangement`. In an `overlay` arrangement, it's in front.
 
 | Attribute             | Type                                                                                                                           | Description                                                                                                                                                                                                                                                                                                |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1670,7 +1667,7 @@ The main part of an `arrangementview`. In an `overlay` arrangement, it's in fron
 This element doesn't take modifiers.
 
 ```svelte
-<arrangementview variant="split" maxheight={320} padding>
+<ios:arrangement variant="split" maxheight={320} padding>
   <primary
     splitsize={{
       minWidth: 160,
@@ -1696,12 +1693,12 @@ This element doesn't take modifiers.
       maxheight="infinity">News</txt
     >
   </secondary>
-</arrangementview>
+</ios:arrangement>
 ```
 
 ### `secondary`
 
-The second part of an `arrangementview`. In an `overlay` arrangement, it's behind the primary part.
+The second part of an `ios:arrangement`. In an `overlay` arrangement, it's behind the primary part.
 
 | Attribute             | Type                                                                                                                           | Description                                                                                                                                                                                                                                                                                                |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1715,12 +1712,12 @@ The second part of an `arrangementview`. In an `overlay` arrangement, it's behin
 This element doesn't take modifiers.
 
 ```svelte
-<arrangementview variant="overlay" maxheight={320} padding>
+<ios:arrangement variant="overlay" maxheight={320} padding>
   <primary overlayedge="bottom">
     <hstack spacing={24} padding background="regularMaterial" radius={16}>
-      <sfsymbol name="backward.fill" />
-      <sfsymbol name="pause.fill" font="title" />
-      <sfsymbol name="forward.fill" />
+      <sn-icon name="backward.fill" />
+      <sn-icon name="pause.fill" font="title" />
+      <sn-icon name="forward.fill" />
     </hstack>
   </primary>
   <secondary overlayedge="top" fixedsize="vertical">
@@ -1733,7 +1730,7 @@ This element doesn't take modifiers.
       maxheight="infinity">Video</txt
     >
   </secondary>
-</arrangementview>
+</ios:arrangement>
 ```
 
 ## Scrolling and lazy containers
@@ -1750,7 +1747,7 @@ A `ScrollView`: scrolls its children, vertically by default.
 | `onscroll`         | `(scroll: ScrollGeometry) => void`                           | Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame. |
 | `onrefresh`        | `(signal: AbortSignal) => Promise<unknown> \| void`          | Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request.                                 |
 | `scrolldisabled`   | `boolean`                                                    | Stops the content from scrolling, and keeps it in place.                                                                                                                                                                                                       |
-| `scrollid`         | `string \| number \| null`                                   | The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of a `list`.        |
+| `scrollid`         | `string \| number \| null`                                   | The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of an `sn-list`.    |
 | `bind:scrollid`    | `string \| number \| null`                                   | Keeps your state in sync with `scrollid`, in both directions.                                                                                                                                                                                                  |
 | `onscrollidchange` | `(scrollid: string \| number \| null) => void`               | Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there.                                                                                                                             |
 | `onscrollphase`    | `(event: ScrollPhaseValue) => void`                          | Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`.                                                                                                              |
@@ -1798,18 +1795,21 @@ A `ScrollView`: scrolls its children, vertically by default.
   </scrollview>
   <txt font="caption" color="secondary">Scrolled {offset} points</txt>
   <hstack spacing={12}>
-    <btn variant="bordered" onclick={() => column.scrollTo({ y: 0 })}>Top</btn>
-    <btn
+    <button variant="bordered" onclick={() => column.scrollTo({ y: 0 })}
+      >Top</button
+    >
+    <button
       variant="bordered"
       onclick={() => column.scrollTo({ y: 400 }, { animated: false })}
-      >Offset 400</btn
+      >Offset 400</button
     >
-    <btn variant="bordered" onclick={() => (locked = !locked)}>
+    <button variant="bordered" onclick={() => (locked = !locked)}>
       {locked ? "Unlock" : "Lock"}
-    </btn>
+    </button>
   </hstack>
   <hstack spacing={12}>
-    <btn variant="bordered" onclick={() => (topRow = 15)}>Show row 15</btn>
+    <button variant="bordered" onclick={() => (topRow = 15)}>Show row 15</button
+    >
     <txt testid="scroll-top" font="caption" color="secondary"
       >Top row: {topRow ?? "none"}</txt
     >
@@ -1863,7 +1863,7 @@ A `LazyVStack`: a vertical stack that creates its children as they scroll into v
 <scrollview>
   <lazyvstack alignment="leading" spacing={8} pinned="headers">
     {#each letters as letter (letter)}
-      <sectionview>
+      <sn-section>
         <header>
           <txt
             font="headline"
@@ -1876,7 +1876,7 @@ A `LazyVStack`: a vertical stack that creates its children as they scroll into v
         {#each numbers as number (number)}
           <txt padding={{ horizontal: 8 }}>{letter}{number}</txt>
         {/each}
-      </sectionview>
+      </sn-section>
     {/each}
   </lazyvstack>
 </scrollview>
@@ -1942,7 +1942,7 @@ A `LazyVGrid`: a grid of columns that creates its children as they scroll into v
 <scrollview>
   <lazyvgrid columns={[{ adaptive: 80 }]} spacing={12} padding>
     {#each symbols as name (name)}
-      <sfsymbol
+      <sn-icon
         {name}
         font="title"
         width={80}
@@ -1982,7 +1982,7 @@ A `LazyHGrid`: a grid of rows that creates its children as they scroll into view
 
 ## Lists and forms
 
-### `list`
+### `sn-list`
 
 A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
 
@@ -1994,7 +1994,7 @@ A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
 | `onscroll`                | `(scroll: ScrollGeometry) => void`                                                                  | Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame. |
 | `onrefresh`               | `(signal: AbortSignal) => Promise<unknown> \| void`                                                 | Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request.                                 |
 | `scrolldisabled`          | `boolean`                                                                                           | Stops the content from scrolling, and keeps it in place.                                                                                                                                                                                                       |
-| `scrollid`                | `string \| number \| null`                                                                          | The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of a `list`.        |
+| `scrollid`                | `string \| number \| null`                                                                          | The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of an `sn-list`.    |
 | `bind:scrollid`           | `string \| number \| null`                                                                          | Keeps your state in sync with `scrollid`, in both directions.                                                                                                                                                                                                  |
 | `onscrollidchange`        | `(scrollid: string \| number \| null) => void`                                                      | Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there.                                                                                                                             |
 | `onscrollphase`           | `(event: ScrollPhaseValue) => void`                                                                 | Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`.                                                                                                              |
@@ -2026,7 +2026,7 @@ A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
   let topTask: string | number | null = $state(null);
 </script>
 
-<list
+<sn-list
   variant="insetGrouped"
   contentmargins={{ top: 24 }}
   testid="tasks"
@@ -2043,23 +2043,23 @@ A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
   {/each}
   <safeareainset edge="bottom">
     <hstack spacing={12} padding background="thinMaterial">
-      <btn variant="bordered" onclick={() => (topTask = "Task 25")}
-        >Show task 25</btn
+      <button variant="bordered" onclick={() => (topTask = "Task 25")}
+        >Show task 25</button
       >
       <txt testid="list-top" font="caption" color="secondary"
         >Top: {topTask ?? "none"}</txt
       >
     </hstack>
   </safeareainset>
-</list>
-<toolbar>
-  <editbutton />
-</toolbar>
+</sn-list>
+<sn-toolbar>
+  <sn-edit-button />
+</sn-toolbar>
 ```
 
-### `tableview`
+### `sn-table`
 
-A `Table`: rows of data in columns with headers, which the user can select and sort. Its `tablecolumn` children define the columns, and each `tablerow` child is a row. On iPhone and in other compact widths, a table shows only its first column.
+A `Table`: rows of data in columns with headers, which the user can select and sort. Its `sn-table-column` children define the columns, and each `sn-table-row` child is a row. On iPhone and in other compact widths, a table shows only its first column.
 
 | Attribute           | Type                                                                                                | Description                                                                                                                                                                                                                                                                                                  |
 | ------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -2095,32 +2095,32 @@ A `Table`: rows of data in columns with headers, which the user can select and s
 </script>
 
 <vstack spacing={0}>
-  <tableview
+  <sn-table
     bind:selection={selected}
     {sort}
     onsortchange={sortBy}
     maxheight="infinity"
   >
-    <tablecolumn id="name" title="Name" width={{ min: 160 }} />
-    <tablecolumn id="kind" title="Kind" />
-    <tablecolumn id="size" title="Size" width={80} />
+    <sn-table-column id="name" title="Name" width={{ min: 160 }} />
+    <sn-table-column id="kind" title="Kind" />
+    <sn-table-column id="size" title="Size" width={80} />
     {#each files as file (file.name)}
-      <tablerow tag={file.name}>
-        <labelview title={file.name} symbol="doc"></labelview>
+      <sn-table-row tag={file.name}>
+        <sn-label title={file.name} symbol="doc"></sn-label>
         <txt color="secondary">{file.kind}</txt>
         <txt monospaceddigit>{file.size} KB</txt>
-      </tablerow>
+      </sn-table-row>
     {/each}
-  </tableview>
+  </sn-table>
   <txt testid="table-status" font="footnote" color="secondary" padding
     >Selected: {selected ?? "nothing"}, first: {files[0]?.name}</txt
   >
 </vstack>
 ```
 
-### `tablecolumn`
+### `sn-table-column`
 
-A `TableColumn` in a `tableview`: a column with a header. Each row's child elements fill the columns in order.
+A `TableColumn` in an `sn-table`: a column with a header. Each row's child elements fill the columns in order.
 
 | Attribute | Type                                                        | Description                                                                                                     |
 | --------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -2131,23 +2131,23 @@ A `TableColumn` in a `tableview`: a column with a header. Each row's child eleme
 This element doesn't take modifiers.
 
 ```svelte
-<tableview>
-  <tablecolumn title="City" width={{ min: 120, ideal: 200 }} />
-  <tablecolumn title="Country" />
-  <tablecolumn title="Population" width={110} />
+<sn-table>
+  <sn-table-column title="City" width={{ min: 120, ideal: 200 }} />
+  <sn-table-column title="Country" />
+  <sn-table-column title="Population" width={110} />
   {#each [["Tokyo", "Japan", "37.1M"], ["Delhi", "India", "33.8M"], ["Shanghai", "China", "29.9M"]] as [city, country, population] (city)}
-    <tablerow>
+    <sn-table-row>
       <txt>{city}</txt>
       <txt color="secondary">{country}</txt>
       <txt monospaceddigit>{population}</txt>
-    </tablerow>
+    </sn-table-row>
   {/each}
-</tableview>
+</sn-table>
 ```
 
-### `tablerow`
+### `sn-table-row`
 
-A `TableRow` in a `tableview`. Its child elements are its cells, one for each `tablecolumn` in order.
+A `TableRow` in an `sn-table`. Its child elements are its cells, one for each `sn-table-column` in order.
 
 | Attribute | Type               | Description                                                        |
 | --------- | ------------------ | ------------------------------------------------------------------ |
@@ -2160,21 +2160,21 @@ This element doesn't take modifiers.
   let picked = $state<Array<string | number>>([]);
 </script>
 
-<tableview multiple bind:selection={picked}>
-  <tablecolumn title="Task" />
-  <tablecolumn title="Owner" />
+<sn-table multiple bind:selection={picked}>
+  <sn-table-column title="Task" />
+  <sn-table-column title="Owner" />
   {#each [["Draft the brief", "Ada"], ["Review the budget", "Grace"], ["Book the venue", "Alan"]] as [task, owner] (task)}
-    <tablerow tag={task}>
-      <labelview title={task} symbol="checklist"></labelview>
+    <sn-table-row tag={task}>
+      <sn-label title={task} symbol="checklist"></sn-label>
       <txt color="secondary">{owner}</txt>
-    </tablerow>
+    </sn-table-row>
   {/each}
-</tableview>
+</sn-table>
 ```
 
-### `editbutton`
+### `sn-edit-button`
 
-An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in a `toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. iOS only.
+An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in an `sn-toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. iOS only.
 
 This element has no attributes of its own.
 
@@ -2188,7 +2188,7 @@ This element has no attributes of its own.
   <txt testid="edit-status" padding font="footnote" color="secondary"
     >{editing ? "Editing" : "Not editing"}</txt
   >
-  <list
+  <sn-list
     bind:editing
     ondelete={(indices) =>
       (books = books.filter((_, index) => !indices.includes(index)))}
@@ -2196,16 +2196,16 @@ This element has no attributes of its own.
     {#each books as book (book)}
       <txt>{book}</txt>
     {/each}
-  </list>
+  </sn-list>
 </vstack>
-<toolbar>
-  <editbutton />
-</toolbar>
+<sn-toolbar>
+  <sn-edit-button />
+</sn-toolbar>
 ```
 
-### `sectionview`
+### `sn-section`
 
-A `Section`: groups rows under an optional `header` and `footer`, in a `formview` or a `list`.
+A `Section`: groups rows under an optional `header` and `footer`, in a `formview` or an `sn-list`.
 
 | Attribute          | Type                               | Description                                                                                                                                                                                                                                                           |
 | ------------------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -2219,23 +2219,23 @@ A `Section`: groups rows under an optional `header` and `footer`, in a `formview
 | `bind:expanded`    | `boolean`                          | Keeps your state in sync with `expanded`, in both directions.                                                                                                                                                                                                         |
 
 ```svelte
-<list rowspacing={8}>
-  <sectionview header="Fruits" footer="In season this week.">
+<sn-list rowspacing={8}>
+  <sn-section header="Fruits" footer="In season this week.">
     <txt>Apples</txt>
     <txt>Pears</txt>
-  </sectionview>
-  <sectionview>
+  </sn-section>
+  <sn-section>
     <header>
-      <labelview title="Vegetables" symbol="carrot"></labelview>
+      <sn-label title="Vegetables" symbol="carrot"></sn-label>
     </header>
     <txt>Carrots</txt>
-  </sectionview>
-</list>
+  </sn-section>
+</sn-list>
 ```
 
-### `swipeactions`
+### `sn-swipe-actions`
 
-A `.swipeActions` modifier that adds its `btn` children as the swipe actions of the enclosing list row. A row can have one for each edge.
+A `.swipeActions` modifier that adds its `button` children as the swipe actions of the enclosing list row. A row can have one for each edge.
 
 | Attribute   | Type                      | Description                                                                                                   |
 | ----------- | ------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -2256,36 +2256,36 @@ This element doesn't take modifiers.
   }
 </script>
 
-<list>
+<sn-list>
   {#each messages as message (message)}
     <hstack>
       <txt>{message}</txt>
       {#if flagged.includes(message)}
         <spacer />
-        <sfsymbol name="flag.fill" color="orange" label="Flagged" />
+        <sn-icon name="flag.fill" color="orange" label="Flagged" />
       {/if}
-      <swipeactions fullswipe={false}>
-        <btn
+      <sn-swipe-actions fullswipe={false}>
+        <button
           role="destructive"
           onclick={() =>
             (messages = messages.filter((other) => other !== message))}
         >
-          <labelview title="Delete" symbol="trash" />
-        </btn>
-      </swipeactions>
-      <swipeactions edge="leading">
-        <btn tint="orange" onclick={() => toggleFlag(message)}>
-          <labelview title="Flag" symbol="flag" />
-        </btn>
-      </swipeactions>
+          <sn-label title="Delete" symbol="trash" />
+        </button>
+      </sn-swipe-actions>
+      <sn-swipe-actions edge="leading">
+        <button tint="orange" onclick={() => toggleFlag(message)}>
+          <sn-label title="Flag" symbol="flag" />
+        </button>
+      </sn-swipe-actions>
     </hstack>
   {/each}
-</list>
+</sn-list>
 ```
 
-### `sectionactions`
+### `sn-section-actions`
 
-Buttons for a `sectionview` or `tabsection`, like SwiftUI's `sectionActions`. Its `btn` children appear after the section's rows on iOS, and when the pointer is over the section on macOS.
+Buttons for an `sn-section` or `sn-tab-group`, like SwiftUI's `sectionActions`. Its `button` children appear after the section's rows on iOS, and when the pointer is over the section on macOS.
 
 This element has no attributes of its own.
 
@@ -2296,21 +2296,21 @@ This element doesn't take modifiers.
   let vegetables = $state(["Carrots"]);
 </script>
 
-<list>
-  <sectionview header="Vegetables">
+<sn-list>
+  <sn-section header="Vegetables">
     {#each vegetables as vegetable (vegetable)}
       <txt>{vegetable}</txt>
     {/each}
-    <sectionactions>
-      <btn
+    <sn-section-actions>
+      <button
         onclick={() =>
           (vegetables = [...vegetables, `Vegetable ${vegetables.length + 1}`])}
       >
-        <labelview title="Add a vegetable" symbol="plus"></labelview>
-      </btn>
-    </sectionactions>
-  </sectionview>
-</list>
+        <sn-label title="Add a vegetable" symbol="plus"></sn-label>
+      </button>
+    </sn-section-actions>
+  </sn-section>
+</sn-list>
 ```
 
 ### `formview`
@@ -2328,18 +2328,18 @@ A `Form`: a screen with the grouped look of the Settings app.
 </script>
 
 <formview>
-  <sectionview header="Profile">
+  <sn-section header="Profile">
     <textfield
       placeholder="Name"
       value={name}
       oninput={(value) => (name = value)}
     />
-  </sectionview>
-  <sectionview header="Preferences" footer="You can change this later.">
+  </sn-section>
+  <sn-section header="Preferences" footer="You can change this later.">
     <toggle checked={notifications} onchange={(next) => (notifications = next)}>
       Notifications
     </toggle>
-  </sectionview>
+  </sn-section>
 </formview>
 ```
 
@@ -2399,11 +2399,11 @@ A `DisclosureGroup`: shows its children when the user expands it.
 {#snippet outline(items: Array<Item>)}
   {#each items as item (item.name)}
     {#if item.children == null}
-      <labelview tag={item.name} title={item.name} symbol="doc"></labelview>
+      <sn-label tag={item.name} title={item.name} symbol="doc"></sn-label>
     {:else}
       <disclosuregroup>
         <label>
-          <labelview title={item.name} symbol="folder"></labelview>
+          <sn-label title={item.name} symbol="folder"></sn-label>
         </label>
         {@render outline(item.children)}
       </disclosuregroup>
@@ -2411,14 +2411,14 @@ A `DisclosureGroup`: shows its children when the user expands it.
   {/each}
 {/snippet}
 
-<list variant="sidebar" bind:selection={selected}>
-  <sectionview header="Recents" bind:expanded={recents}>
-    <labelview tag="Notes.txt" title="Notes.txt" symbol="doc"></labelview>
-  </sectionview>
-  <sectionview header="Files">
+<sn-list variant="sidebar" bind:selection={selected}>
+  <sn-section header="Recents" bind:expanded={recents}>
+    <sn-label tag="Notes.txt" title="Notes.txt" symbol="doc"></sn-label>
+  </sn-section>
+  <sn-section header="Files">
     {@render outline(files)}
-  </sectionview>
-  <sectionview header="Settings">
+  </sn-section>
+  <sn-section header="Settings">
     <disclosuregroup title="Advanced" bind:expanded>
       <toggle bind:checked={logging}>Debug logging</toggle>
     </disclosuregroup>
@@ -2427,8 +2427,8 @@ A `DisclosureGroup`: shows its children when the user expands it.
         ? "shown"
         : "hidden"}</txt
     >
-  </sectionview>
-</list>
+  </sn-section>
+</sn-list>
 ```
 
 ### `groupbox`
@@ -2441,13 +2441,13 @@ A `GroupBox`: draws its children in a box.
 
 ```svelte
 <groupbox title="Storage" padding>
-  <progressview value={0.62}>
+  <progress value={0.62}>
     <txt>62 GB of 100 GB used</txt>
-  </progressview>
+  </progress>
 </groupbox>
 ```
 
-### `controlgroup`
+### `sn-control-group`
 
 A `ControlGroup`: joins its controls, such as buttons, into one control.
 
@@ -2461,14 +2461,14 @@ A `ControlGroup`: joins its controls, such as buttons, into one control.
 </script>
 
 <vstack spacing={12}>
-  <controlgroup title="Zoom">
-    <btn onclick={() => (zoom -= 10)}>
-      <sfsymbol name="minus.magnifyingglass" label="Zoom out" />
-    </btn>
-    <btn onclick={() => (zoom += 10)}>
-      <sfsymbol name="plus.magnifyingglass" label="Zoom in" />
-    </btn>
-  </controlgroup>
+  <sn-control-group title="Zoom">
+    <button onclick={() => (zoom -= 10)}>
+      <sn-icon name="minus.magnifyingglass" label="Zoom out" />
+    </button>
+    <button onclick={() => (zoom += 10)}>
+      <sn-icon name="plus.magnifyingglass" label="Zoom in" />
+    </button>
+  </sn-control-group>
   <txt color="secondary">{zoom}%</txt>
 </vstack>
 ```
@@ -2586,8 +2586,8 @@ A `Text`: displays text. Its `txt` children style spans of it, and it can render
       <choice value="word">Words</choice>
       <choice value="line">Lines</choice>
     </picker>
-    <btn testid="reveal-button" variant="bordered" onclick={toggleReveal}
-      >{revealed === 1 ? "Hide" : "Reveal"}</btn
+    <button testid="reveal-button" variant="bordered" onclick={toggleReveal}
+      >{revealed === 1 ? "Hide" : "Reveal"}</button
     >
   </hstack>
   <txt monospaceddigit font="title2">12:34</txt>
@@ -2600,12 +2600,12 @@ A `Text`: displays text. Its `txt` children style spans of it, and it can render
 
 ### `datetext`
 
-A `Text` that shows a date, formatted for the user's locale and time zone. Inside a `timelineview`, it shows the time of each tick unless `value` is set.
+A `Text` that shows a date, formatted for the user's locale and time zone. Inside an `sn-timeline`, it shows the time of each tick unless `value` is set.
 
 | Attribute         | Type                                                              | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ----------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `style`           | `string`                                                          | CSS declarations, such as `padding: 8px; background-color: #eee`, that set this element's attributes. A fixed string compiles at build time, and a value that changes, such as `style="width: {w}px"` or a `style:` directive, maps at run time. Explicit attributes on the element take precedence, and declarations without a native equivalent produce a warning. See [Styling](styling.md). Shows the date in one of SwiftUI's styles: `time`, `date`, `relative` (such as 2 minutes ago), `offset` (such as +2 minutes), or `timer` (a running count, such as 2:05). The `relative`, `offset`, and `timer` styles update by themselves. It overrides `date` and `time`. |
-| `value`           | `Date \| string`                                                  | The date to show, as a `Date` or an ISO 8601 string. Without it, the element shows the timeline's tick, or the time it was drawn outside a `timelineview`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `value`           | `Date \| string`                                                  | The date to show, as a `Date` or an ISO 8601 string. Without it, the element shows the timeline's tick, or the time it was drawn outside an `sn-timeline`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `date`            | `"numeric" \| "abbreviated" \| "long" \| "complete" \| "omitted"` | How the date part is written: `numeric`, `abbreviated`, `long`, `complete`, or `omitted`. Defaults to `numeric`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `time`            | `"shortened" \| "standard" \| "complete" \| "omitted"`            | How the time part is written: `shortened`, `standard`, `complete`, or `omitted`. Defaults to `shortened`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `monospaceddigit` | `boolean`                                                         | Uses digits of equal width, so the text doesn't shift as the time changes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -2633,7 +2633,7 @@ A `Text` that shows a date, formatted for the user's locale and time zone. Insid
 </formview>
 ```
 
-### `timelineview`
+### `sn-timeline`
 
 A `TimelineView`: redraws its children on a schedule that runs in Swift, so a clock can tick without JavaScript updating it each time. `datetext` children without a `value` show the time of each tick.
 
@@ -2648,7 +2648,7 @@ A `TimelineView`: redraws its children on a schedule that runs in Swift, so a cl
 </script>
 
 <vstack spacing={20} padding>
-  <timelineview {paused}>
+  <sn-timeline {paused}>
     <datetext
       date="omitted"
       time="standard"
@@ -2657,17 +2657,17 @@ A `TimelineView`: redraws its children on a schedule that runs in Swift, so a cl
       monospaceddigit
       testid="clock"
     />
-  </timelineview>
-  <timelineview schedule="everyminute">
+  </sn-timeline>
+  <sn-timeline schedule="everyminute">
     <datetext date="long" color="secondary" />
-  </timelineview>
+  </sn-timeline>
   <toggle checked={paused} onchange={(next) => (paused = next)}
     >Pause the clock</toggle
   >
 </vstack>
 ```
 
-### `sfsymbol`
+### `sn-icon`
 
 An SF Symbol, rendered as an `Image(systemName:)`. _iOS-specific._
 
@@ -2692,25 +2692,25 @@ An SF Symbol, rendered as an `Image(systemName:)`. _iOS-specific._
 
 <vstack alignment="leading" spacing={20}>
   <hstack spacing={20} font="largeTitle">
-    <sfsymbol name="heart" variant="circle fill" color="pink" />
-    <sfsymbol name="wifi" value={0.5} label="Wi-Fi at half strength" />
-    <sfsymbol
+    <sn-icon name="heart" variant="circle fill" color="pink" />
+    <sn-icon name="wifi" value={0.5} label="Wi-Fi at half strength" />
+    <sn-icon
       name="cloud.sun.rain"
       rendering="palette"
       colors={["gray", "yellow", "blue"]}
     />
-    <btn onclick={() => rings++}>
-      <sfsymbol name="bell" effect="bounce" trigger={rings} label="Ring" />
-    </btn>
-    <btn onclick={() => rings++}>
-      <sfsymbol name="star" effect="scale" trigger={rings} label="Grow" />
-    </btn>
+    <button onclick={() => rings++}>
+      <sn-icon name="bell" effect="bounce" trigger={rings} label="Ring" />
+    </button>
+    <button onclick={() => rings++}>
+      <sn-icon name="star" effect="scale" trigger={rings} label="Grow" />
+    </button>
   </hstack>
   <hstack spacing={20}>
-    <btn testid="appear-toggle" onclick={() => (shown = !shown)}
-      >Show or hide</btn
+    <button testid="appear-toggle" onclick={() => (shown = !shown)}
+      >Show or hide</button
     >
-    <sfsymbol
+    <sn-icon
       testid="appear-symbol"
       name="sparkles"
       font="largeTitle"
@@ -2719,8 +2719,8 @@ An SF Symbol, rendered as an `Image(systemName:)`. _iOS-specific._
       active={shown}
       label="Sparkles"
     />
-    <btn onclick={() => rings++}>
-      <sfsymbol
+    <button onclick={() => rings++}>
+      <sn-icon
         name="square.stack.3d.up"
         font="largeTitle"
         effect="bounce"
@@ -2728,12 +2728,12 @@ An SF Symbol, rendered as an `Image(systemName:)`. _iOS-specific._
         trigger={rings}
         label="Bounce each layer"
       />
-    </btn>
+    </button>
   </hstack>
 </vstack>
 ```
 
-### `labelview`
+### `sn-label`
 
 A `Label`: shows a title with an icon.
 
@@ -2746,26 +2746,26 @@ A `Label`: shows a title with an icon.
 
 ```svelte
 <vstack alignment="leading" spacing={12}>
-  <labelview title="Favorites" symbol="star.fill" />
-  <labelview title="Svelte Native" name="Logo" />
-  <labelview title="Alerts" symbol="bell" variant="iconOnly" />
+  <sn-label title="Favorites" symbol="star.fill" />
+  <sn-label title="Svelte Native" name="Logo" />
+  <sn-label title="Alerts" symbol="bell" variant="iconOnly" />
 </vstack>
 ```
 
 ### `icon`
 
-The icon of a `labelview`. Its children are the icon.
+The icon of an `sn-label`. Its children are the icon.
 
 This element has no attributes of its own.
 
 This element doesn't take modifiers.
 
 ```svelte
-<labelview title="Online">
+<sn-label title="Online">
   <icon>
     <circleshape fill="green" width={10} height={10} />
   </icon>
-</labelview>
+</sn-label>
 ```
 
 ### `imageview`
@@ -2843,7 +2843,7 @@ An `AsyncImage`: loads an image from `src` and shows it in the element's frame.
       >Loads: {loads}</txt
     >
   </hstack>
-  <list>
+  <sn-list>
     <vstack spacing={8}>
       <asyncimage
         src="https://github.com/sveltejs.png"
@@ -2860,7 +2860,7 @@ An `AsyncImage`: loads an image from `src` and shows it in the element's frame.
       <txt font="caption" color="secondary">{status}</txt>
       <asyncimage src="" width={60} height={60} onerror={() => (errors += 1)}>
         <failure>
-          <sfsymbol
+          <sn-icon
             testid="image-failure"
             name="photo.badge.exclamationmark"
             label="No image"
@@ -2879,7 +2879,7 @@ An `AsyncImage`: loads an image from `src` and shows it in the element's frame.
     {#each rows as row (row)}
       <txt>Row {row}</txt>
     {/each}
-  </list>
+  </sn-list>
 </vstack>
 ```
 
@@ -2980,7 +2980,7 @@ This element doesn't take modifiers.
 <asyncimage src="https://example.invalid/photo.jpg" width={120} height={120}>
   <failure>
     <vstack spacing={4}>
-      <sfsymbol
+      <sn-icon
         name="photo.badge.exclamationmark"
         font="title"
         color="secondary"
@@ -2991,7 +2991,7 @@ This element doesn't take modifiers.
 </asyncimage>
 ```
 
-### `contentunavailableview`
+### `sn-empty`
 
 A `ContentUnavailableView`: an empty state with a symbol, a title, a description, and optional action buttons.
 
@@ -3004,18 +3004,18 @@ A `ContentUnavailableView`: an empty state with a symbol, a title, a description
 | `query`       | `string`                  | The search text to mention in the `search` message.                                   |
 
 ```svelte
-<contentunavailableview
+<sn-empty
   title="No favorites"
   symbol="star"
   description="Tap the star on any item to keep it here."
 >
-  <btn variant="bordered">Browse items</btn>
-</contentunavailableview>
+  <button variant="bordered">Browse items</button>
+</sn-empty>
 ```
 
 ## Controls
 
-### `btn`
+### `button`
 
 A `Button`: runs `onclick` when tapped.
 
@@ -3035,13 +3035,19 @@ A `Button`: runs `onclick` when tapped.
 
 <vstack spacing={12}>
   <txt font="largeTitle" weight="bold">{count}</txt>
-  <btn variant="prominent" onclick={() => count++}>Add one</btn>
-  <btn variant="bordered" bordershape="capsule" repeat onclick={() => count++}>
-    Hold to keep adding
-  </btn>
-  <btn variant="glass" role="destructive" onclick={() => (count = 0)}>Reset</btn
+  <button variant="prominent" onclick={() => count++}>Add one</button>
+  <button
+    variant="bordered"
+    bordershape="capsule"
+    repeat
+    onclick={() => count++}
   >
-  <btn
+    Hold to keep adding
+  </button>
+  <button variant="glass" role="destructive" onclick={() => (count = 0)}
+    >Reset</button
+  >
+  <button
     pressed={{
       scale: 0.95,
       opacity: 0.8,
@@ -3069,8 +3075,8 @@ A `Button`: runs `onclick` when tapped.
     >
       Press feedback
     </txt>
-  </btn>
-  <btn onclick={() => count++}>
+  </button>
+  <button onclick={() => count++}>
     <zstack>
       <hstack
         spacing={8}
@@ -3082,7 +3088,7 @@ A `Button`: runs `onclick` when tapped.
         hovered={{ lighten: 0.125 }}
       >
         <txt color="black" pressed={{ color: "red" }}>Nested press</txt>
-        <sfsymbol name="arrow.right" hovered={{ offset: { x: 2 } }} />
+        <sn-icon name="arrow.right" hovered={{ offset: { x: 2 } }} />
       </hstack>
       <rectangle
         background="clear"
@@ -3092,7 +3098,7 @@ A `Button`: runs `onclick` when tapped.
         pressed={{ opacity: 1 }}
       />
     </zstack>
-  </btn>
+  </button>
   <txt
     testid="untracked-press"
     padding
@@ -3118,12 +3124,12 @@ A `Link`: opens its `href` in the browser when tapped.
 <vstack spacing={12}>
   <linkview href="https://svelte.dev" title="Svelte" />
   <linkview href="https://developer.apple.com/xcode/swiftui/">
-    <labelview title="SwiftUI" symbol="swift" />
+    <sn-label title="SwiftUI" symbol="swift" />
   </linkview>
 </vstack>
 ```
 
-### `sharelink`
+### `sn-share`
 
 A `ShareLink`: opens the share sheet for its `item` when tapped.
 
@@ -3155,21 +3161,21 @@ A `ShareLink`: opens the share sheet for its `item` when tapped.
 </script>
 
 <vstack spacing={16} alignment="leading">
-  <sharelink
+  <sn-share
     item="https://svelte.dev"
     subject="Svelte"
     message="Have a look at Svelte."
   >
-    <labelview title="Share Svelte" symbol="square.and.arrow.up" />
-  </sharelink>
-  <sharelink
+    <sn-label title="Share Svelte" symbol="square.and.arrow.up" />
+  </sn-share>
+  <sn-share
     testid="share-preview"
     item="https://svelte.dev"
     preview={{ title: "Svelte, in orange", image: swatch }}
     title="Share Svelte with a preview"
   />
-  <sharelink testid="share-notes" item={notes} title="Share the notes" />
-  <sharelink
+  <sn-share testid="share-notes" item={notes} title="Share the notes" />
+  <sn-share
     testid="share-all"
     item={[notes, swatch, "https://svelte.dev"]}
     title="Share the notes, the swatch, and the link"
@@ -3177,7 +3183,7 @@ A `ShareLink`: opens the share sheet for its `item` when tapped.
 </vstack>
 ```
 
-### `menuview`
+### `sn-menu`
 
 A `Menu`: opens a menu of its children when tapped.
 
@@ -3196,27 +3202,27 @@ A `Menu`: opens a menu of its children when tapped.
 </script>
 
 <vstack spacing={12}>
-  <menuview title="Options" symbol="ellipsis.circle">
-    <btn onclick={() => (action = "Duplicate")}>
-      <labelview title="Duplicate" symbol="plus.square.on.square" />
-    </btn>
+  <sn-menu title="Options" symbol="ellipsis.circle">
+    <button onclick={() => (action = "Duplicate")}>
+      <sn-label title="Duplicate" symbol="plus.square.on.square" />
+    </button>
     <picker label="Sort by" value={sort} onchange={(value) => (sort = value)}>
       <choice value="name">Name</choice>
       <choice value="date">Date</choice>
     </picker>
-    <menuview title="More">
-      <btn onclick={() => (action = "Archive")}>Archive</btn>
-    </menuview>
-    <divider />
-    <btn role="destructive" onclick={() => (action = "Delete")}>
-      <labelview title="Delete" symbol="trash" />
-    </btn>
-  </menuview>
+    <sn-menu title="More">
+      <button onclick={() => (action = "Archive")}>Archive</button>
+    </sn-menu>
+    <hr />
+    <button role="destructive" onclick={() => (action = "Delete")}>
+      <sn-label title="Delete" symbol="trash" />
+    </button>
+  </sn-menu>
   <txt font="caption" color="secondary">Last action: {action}</txt>
 </vstack>
 ```
 
-### `tipview`
+### `ios:tip`
 
 A `TipView`: shows a TipKit tip inline, with a button that closes it.
 
@@ -3231,7 +3237,7 @@ A `TipView`: shows a TipKit tip inline, with a button that closes it.
 </script>
 
 <vstack spacing={16} padding alignment="leading">
-  <tipview
+  <ios:tip
     testid="favorites-tip"
     tip={{
       id: "catalog-favorites",
@@ -3243,9 +3249,9 @@ A `TipView`: shows a TipKit tip inline, with a button that closes it.
     }}
     ontipaction={(id) => (action = id)}
   />
-  <btn variant="bordered" onclick={() => (saved = true)}>
-    <labelview title="Save to favorites" symbol="star"></labelview>
-  </btn>
+  <button variant="bordered" onclick={() => (saved = true)}>
+    <sn-label title="Save to favorites" symbol="star"></sn-label>
+  </button>
   <txt testid="tip-action" font="footnote" color="secondary"
     >Action: {action}</txt
   >
@@ -3272,7 +3278,7 @@ A `Toggle`: an on-off control, drawn as a switch or a button.
 <formview>
   <toggle checked={wifi} onchange={(next) => (wifi = next)}>Wi-Fi</toggle>
   <toggle checked={bold} variant="button" onchange={(next) => (bold = next)}>
-    <labelview title="Bold" symbol="bold" />
+    <sn-label title="Bold" symbol="bold" />
   </toggle>
 </formview>
 ```
@@ -3346,7 +3352,7 @@ A `Stepper`: changes a number by `step` with plus and minus buttons.
 </formview>
 ```
 
-### `progressview`
+### `progress`
 
 A `ProgressView`: shows a bar filled to `value` out of `max`, or a spinner when there's no `value`.
 
@@ -3361,21 +3367,21 @@ A `ProgressView`: shows a bar filled to `value` out of `max`, or a spinner when 
 </script>
 
 <vstack spacing={16} padding>
-  <progressview value={uploaded} max={10}>
+  <progress value={uploaded} max={10}>
     <txt>{uploaded} of 10 files</txt>
-  </progressview>
-  <btn variant="bordered" onclick={() => (uploaded = (uploaded + 1) % 11)}>
+  </progress>
+  <button variant="bordered" onclick={() => (uploaded = (uploaded + 1) % 11)}>
     Upload one more
-  </btn>
-  <progressview>
+  </button>
+  <progress>
     <txt>Loading</txt>
-  </progressview>
+  </progress>
 </vstack>
 ```
 
-### `gauge`
+### `meter`
 
-A `Gauge`: shows a value between `min` and `max` on a circular or linear scale.
+A `meter` shows a value between `min` and `max` on a circular or linear scale.
 
 | Attribute  | Type                                                                              | Description                                                                                  |
 | ---------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -3383,16 +3389,16 @@ A `Gauge`: shows a value between `min` and `max` on a circular or linear scale.
 | `min`      | `number`                                                                          | The lowest value. Defaults to 0.                                                             |
 | `max`      | `number`                                                                          | The highest value. Defaults to 1.                                                            |
 | `current`  | `string`                                                                          | Short text shown for the current value.                                                      |
-| `minlabel` | `string`                                                                          | Short text shown at the low end of the gauge.                                                |
-| `maxlabel` | `string`                                                                          | Short text shown at the high end of the gauge.                                               |
-| `variant`  | `"automatic" \| "circular" \| "circularCapacity" \| "linear" \| "linearCapacity"` | The gauge style: `automatic`, `circular`, `circularCapacity`, `linear`, or `linearCapacity`. |
+| `minlabel` | `string`                                                                          | Short text that appears at the low end of the meter.                                         |
+| `maxlabel` | `string`                                                                          | Short text that appears at the high end of the meter.                                        |
+| `variant`  | `"automatic" \| "circular" \| "circularCapacity" \| "linear" \| "linearCapacity"` | The meter style: `automatic`, `circular`, `circularCapacity`, `linear`, or `linearCapacity`. |
 
 ```svelte
 <hstack spacing={24} padding>
-  <gauge value={0.7} variant="circularCapacity" current="70%">
+  <meter value={0.7} variant="circularCapacity" current="70%">
     <txt>Battery</txt>
-  </gauge>
-  <gauge
+  </meter>
+  <meter
     value={21}
     min={0}
     max={40}
@@ -3402,10 +3408,10 @@ A `Gauge`: shows a value between `min` and `max` on a circular or linear scale.
     maxlabel="40"
   >
     <txt>Temperature</txt>
-  </gauge>
-  <gauge value={0.4} variant="linearCapacity" width={120}>
+  </meter>
+  <meter value={0.4} variant="linearCapacity" width={120}>
     <txt>Storage</txt>
-  </gauge>
+  </meter>
 </hstack>
 ```
 
@@ -3484,7 +3490,7 @@ A `TextField`: an editable text field, or a field for a number, a web address, o
     value={bio}
     oninput={(value) => (bio = value)}
   />
-  <btn onclick={() => (saved = bio)}>Save bio</btn>
+  <button onclick={() => (saved = bio)}>Save bio</button>
   <txt>Saved bio: {saved}</txt>
   <textfield
     testid="amount"
@@ -3555,7 +3561,7 @@ A `SecureField`: a text field that hides what the user types, for passwords.
 </formview>
 ```
 
-### `texteditor`
+### `textarea`
 
 A `TextEditor`: an editable area for many lines of text that scrolls. Give it a `height`.
 
@@ -3595,8 +3601,8 @@ A `TextEditor`: an editable area for many lines of text that scrolls. Give it a 
 </script>
 
 <formview>
-  <sectionview header="Notes" footer="{notes.length} characters">
-    <texteditor
+  <sn-section header="Notes" footer="{notes.length} characters">
+    <textarea
       testid="notes"
       a11ylabel="Notes"
       bind:value={notes}
@@ -3608,16 +3614,16 @@ A `TextEditor`: an editable area for many lines of text that scrolls. Give it a 
         ? `Cursor at ${selection.start}`
         : `Selected ${selection.start} to ${selection.end}`}
     </txt>
-  </sectionview>
-  <sectionview>
-    <btn onclick={() => (selection = { start: 0, end: 0 })}
-      >Move to the start</btn
+  </sn-section>
+  <sn-section>
+    <button onclick={() => (selection = { start: 0, end: 0 })}
+      >Move to the start</button
     >
-    <btn onclick={() => (selection = { start: 0, end: notes.length })}
-      >Select all</btn
+    <button onclick={() => (selection = { start: 0, end: notes.length })}
+      >Select all</button
     >
-    <btn onclick={sign}>Insert a signature</btn>
-  </sectionview>
+    <button onclick={sign}>Insert a signature</button>
+  </sn-section>
 </formview>
 ```
 
@@ -3627,14 +3633,14 @@ A `TextEditor`: an editable area for many lines of text that scrolls. Give it a 
 
 A `Picker`: lets the user choose one option, or several with `multiple`, from its `choice` children.
 
-| Attribute    | Type                                                                                | Description                                                                                                                                                                                                                                                         |
-| ------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `multiple`   | `false \| true`                                                                     | Leave it out, or set it to `false`, to let the user choose one option. Set it to `true` to let the user choose several options.                                                                                                                                     |
-| `label`      | `string`                                                                            | The label of the picker, shown next to the picked value. Use a `label` child for a custom label. The label of the picker, shown next to the picked values. Use a `label` child for a custom label.                                                                  |
-| `value`      | `string \| number \| Array<string \| number>`                                       | The `value` of the selected `choice`. The `value`s of the selected `choice`s, in the order of the choices.                                                                                                                                                          |
-| `variant`    | `"automatic" \| "menu" \| "segmented" \| "wheel" \| "inline" \| "navigation"`       | The picker style: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside a `navstack`. The picker style for several options: `inline`, `menu`, or `navigation`. |
-| `onchange`   | `((value: string \| number) => void) \| ((value: Array<string \| number>) => void)` | Runs when the user picks an option, with the option's `value`. Runs when the selection changes, with the new array of values.                                                                                                                                       |
-| `bind:value` | `string \| number \| Array<string \| number>`                                       | Keeps your state in sync with `value`, in both directions.                                                                                                                                                                                                          |
+| Attribute    | Type                                                                                | Description                                                                                                                                                                                                                                                          |
+| ------------ | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `multiple`   | `false \| true`                                                                     | Leave it out, or set it to `false`, to let the user choose one option. Set it to `true` to let the user choose several options.                                                                                                                                      |
+| `label`      | `string`                                                                            | The label of the picker, shown next to the picked value. Use a `label` child for a custom label. The label of the picker, shown next to the picked values. Use a `label` child for a custom label.                                                                   |
+| `value`      | `string \| number \| Array<string \| number>`                                       | The `value` of the selected `choice`. The `value`s of the selected `choice`s, in the order of the choices.                                                                                                                                                           |
+| `variant`    | `"automatic" \| "menu" \| "segmented" \| "wheel" \| "inline" \| "navigation"`       | The picker style: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside an `sn-stack`. The picker style for several options: `inline`, `menu`, or `navigation`. |
+| `onchange`   | `((value: string \| number) => void) \| ((value: Array<string \| number>) => void)` | Runs when the user picks an option, with the option's `value`. Runs when the selection changes, with the new array of values.                                                                                                                                        |
+| `bind:value` | `string \| number \| Array<string \| number>`                                       | Keeps your state in sync with `value`, in both directions.                                                                                                                                                                                                           |
 
 ```svelte
 <script lang="ts">
@@ -3731,7 +3737,7 @@ A `DatePicker`: lets the user pick a date, a time, or both.
 </formview>
 ```
 
-### `multidatepicker`
+### `sn-date-picker`
 
 A `MultiDatePicker`: a calendar where the user taps days on and off.
 
@@ -3749,9 +3755,9 @@ A `MultiDatePicker`: a calendar where the user taps days on and off.
 </script>
 
 <formview>
-  <multidatepicker value={days} onchange={(value) => (days = value)}>
+  <sn-date-picker value={days} onchange={(value) => (days = value)}>
     <txt>Delivery days</txt>
-  </multidatepicker>
+  </sn-date-picker>
   <txt color="secondary">
     {days.length}
     {days.length === 1 ? "day" : "days"} picked
@@ -4125,12 +4131,12 @@ This element doesn't take modifiers.
   height={120}
 >
   <maskview>
-    <sfsymbol name="heart.fill" size={110} />
+    <sn-icon name="heart.fill" size={110} />
   </maskview>
 </rectangle>
 ```
 
-### `glasseffectcontainer`
+### `ios:glass-effect`
 
 A `GlassEffectContainer`: renders the Liquid Glass of its children together on iOS 26 and later. _iOS-specific._
 
@@ -4148,23 +4154,23 @@ A `GlassEffectContainer`: renders the Liquid Glass of its children together on i
   }}
   radius={24}
 >
-  <glasseffectcontainer spacing={24}>
+  <ios:glass-effect spacing={24}>
     <hstack spacing={24}>
-      <sfsymbol
+      <sn-icon
         name="scribble.variable"
         font="title"
         width={64}
         height={64}
         glasseffect
       />
-      <sfsymbol
+      <sn-icon
         name="eraser.fill"
         font="title"
         width={64}
         height={64}
         glasseffect
       />
-      <sfsymbol
+      <sn-icon
         name="paintbrush.fill"
         font="title"
         width={64}
@@ -4172,7 +4178,7 @@ A `GlassEffectContainer`: renders the Liquid Glass of its children together on i
         glasseffect
       />
     </hstack>
-  </glasseffectcontainer>
+  </ios:glass-effect>
 </zstack>
 ```
 
@@ -5050,9 +5056,9 @@ Every element takes these attributes, except the few whose entries say they don'
     <txt textcase="none">Except This One</txt>
   </vstack>
   <hstack spacing={16}>
-    <labelview title="Small" symbol="star.fill" imagescale="small" />
-    <labelview title="Medium" symbol="star.fill" />
-    <labelview title="Large" symbol="star.fill" imagescale="large" />
+    <sn-label title="Small" symbol="star.fill" imagescale="small" />
+    <sn-label title="Medium" symbol="star.fill" />
+    <sn-label title="Large" symbol="star.fill" imagescale="large" />
   </hstack>
 </vstack>
 ```
@@ -5073,7 +5079,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `huerotation`      | `number`                                                                         | Shifts every color of the element around the color wheel by this many degrees, so 120 turns red into green. Defaults to 0.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `colorinvert`      | `boolean`                                                                        | Inverts every color of the element, so white becomes black and red becomes cyan.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `luminancetoalpha` | `boolean`                                                                        | Turns the element into a black mask whose opacity follows the brightness of each color: white becomes opaque black, and black becomes transparent.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `blendmode`        | `BlendMode`                                                                      | How the element's colors blend with the views behind it, such as `multiply` or `screen`. Defaults to `normal`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `blendmode`        | `BlendMode`                                                                      | How the element's colors blend with the views behind it, such as `multiply` or `sn-screen`. Defaults to `normal`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `compositinggroup` | `boolean`                                                                        | Draws the element and its children as one layer before blending, so `opacity` and `blendmode` apply to the group as a whole.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `drawinggroup`     | `boolean`                                                                        | Draws the element's content into one offscreen image with Metal before showing it, like SwiftUI's `drawingGroup`. This speeds up complex drawing, such as hundreds of shapes, but cuts off anything drawn outside the element's frame, such as an offset child. The element's own background, shadows, and transforms are drawn outside the image, so they aren't cut off.                                                                                                                                                                                                                                                        |
 | `lighten`          | `number`                                                                         | Brightens the element by multiplying its colors by one plus this amount, like CSS's `brightness()` filter, so 0.125 adds an eighth of each color again and leaves the alpha alone. Unlike `brightness`, which adds the same amount to every color, dark colors change less than light ones. The content is drawn once.                                                                                                                                                                                                                                                                                                            |
@@ -5298,9 +5304,9 @@ Every element takes these attributes, except the few whose entries say they don'
     <txt compositinggroup opacity={0.5}>
       <txt color="red">Grouped</txt> <txt color="blue">spans</txt>
     </txt>
-    <btn variant="prominent" tint="green" controlsize="large">
+    <button variant="prominent" tint="green" controlsize="large">
       Large green button
-    </btn>
+    </button>
   </vstack>
 </scrollview>
 ```
@@ -5329,7 +5335,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `containerrelativeframe` | `true \| ContainerAxes \| { axes?: ContainerAxes; count?: number; span?: number; spacing?: number; fraction?: number; alignment?: LayerAlignment; }` | Sizes the element relative to the nearest container around it, such as a scroll view or the window, like SwiftUI's `containerRelativeFrame`. `true` matches the container's width, and `vertical` or `both` selects the other axes. An object splits the container into columns or scales it by a fraction, such as `{ fraction: 0.8 }` for 80% of the width. The size includes the element's padding and border.                          |
 | `ignoressafearea`        | `SafeAreaIgnoring`                                                                                                                                   | Lets the element extend under the safe area: `true` for every edge, `keyboard` or `container` for only that region, an edge, an array of edges, or `{ regions, edges }`.                                                                                                                                                                                                                                                                   |
 | `safeareapadding`        | `Insets`                                                                                                                                             | Adds space to the safe area that the element's content sees, like SwiftUI's `safeAreaPadding`. It takes the same values as `padding`. Unlike `padding` on a scroll view, the content still scrolls into the extra space, so `{ horizontal: 20 }` on a horizontal `scrollview` starts the first item 20 points in and lets items scroll to the edge.                                                                                        |
-| `contentmargins`         | `Insets`                                                                                                                                             | Insets the content of a `scrollview` or `list`, or of the scroll views and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges.                                                                                                                               |
+| `contentmargins`         | `Insets`                                                                                                                                             | Insets the content of a `scrollview` or `sn-list`, or of the scroll views and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges.                                                                                                                            |
 | `zindex`                 | `number`                                                                                                                                             | The stacking order of the element among its siblings. Higher values draw in front.                                                                                                                                                                                                                                                                                                                                                         |
 | `hidden`                 | `boolean`                                                                                                                                            | Hides the element but keeps its space in the layout.                                                                                                                                                                                                                                                                                                                                                                                       |
 | `removed`                | `boolean`                                                                                                                                            | Takes the element out of the layout, as CSS `display: none` does.                                                                                                                                                                                                                                                                                                                                                                          |
@@ -5568,21 +5574,21 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ### Animation and transitions
 
-| Attribute                 | Type                                                                | Description                                                                                                                                                                                                                                                                                                                                                                                          |
-| ------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `animated`                | `boolean`                                                           | Animates the element's children as they're added, removed, or reordered, using the curve from `animation`.                                                                                                                                                                                                                                                                                           |
-| `animation`               | `AnimationOptions`                                                  | The animation curve for `animated` and `transition`: a curve name, or an object with `type`, `duration`, `delay`, `bounce`, `speed`, `repeat`, and `autoreverses`. `true` uses the default curve, and `false` turns the animation off.                                                                                                                                                               |
-| `disablesanimations`      | `boolean`                                                           | Turns off animations for the element and everything inside it, so its changes happen at once.                                                                                                                                                                                                                                                                                                        |
-| `contenttransition`       | `"identity" \| "opacity" \| "interpolate" \| "numeric" \| "symbol"` | How text and symbols inside the element change, like SwiftUI's `contentTransition`. `numeric` rolls the digits of a counter up or down, `symbol` replaces an `sfsymbol` with its replace effect, `interpolate` blends the glyphs, `opacity` crossfades, and `identity` switches at once. The element animates its own content changes with its `animation` curve, so you don't need `withAnimation`. |
-| `namespace`               | `boolean`                                                           | Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other.                                                                                                                                                                                                                          |
-| `matchedid`               | `string`                                                            | Matches this element with the element that has the same `matchedid` in the same namespace, so the two animate between their positions when one replaces the other.                                                                                                                                                                                                                                   |
-| `matchedtransitionsource` | `string \| number`                                                  | Marks this element as the source of a zoom transition, like SwiftUI's `matchedTransitionSource`. A `screen`, `sheet`, or `fullscreencover` with `navigationtransition={{ zoom }}` set to the same ID zooms out of this element when it appears, and back into it when it goes away. The zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID.              |
-| `geometrygroup`           | `boolean`                                                           | Animates the element's position and size as one unit, like SwiftUI's `geometryGroup`, so its children are laid out inside its current animated frame. A child that appears while the element grows then moves with it, instead of jumping to where it ends up.                                                                                                                                       |
-| `transition`              | `Transition`                                                        | The transition that plays when the element is added and removed: a part such as `scale`, or an array of parts that play together, such as `[{ move: "top" }, "opacity"]`.                                                                                                                                                                                                                            |
-| `in`                      | `Transition`                                                        | The transition that plays only when the element is added.                                                                                                                                                                                                                                                                                                                                            |
-| `out`                     | `Transition`                                                        | The transition that plays only when the element is removed.                                                                                                                                                                                                                                                                                                                                          |
-| `onintroend`              | `() => void`                                                        | Runs when the element's `transition` or `in` finishes playing after it's added. It runs right away when the transition doesn't animate.                                                                                                                                                                                                                                                              |
-| `onoutroend`              | `() => void`                                                        | Runs when the element's `transition` or `out` finishes playing after it's removed, so you can wait for it to leave the screen. It runs right away when the transition doesn't animate.                                                                                                                                                                                                               |
+| Attribute                 | Type                                                                | Description                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `animated`                | `boolean`                                                           | Animates the element's children as they're added, removed, or reordered, using the curve from `animation`.                                                                                                                                                                                                                                                                                          |
+| `animation`               | `AnimationOptions`                                                  | The animation curve for `animated` and `transition`: a curve name, or an object with `type`, `duration`, `delay`, `bounce`, `speed`, `repeat`, and `autoreverses`. `true` uses the default curve, and `false` turns the animation off.                                                                                                                                                              |
+| `disablesanimations`      | `boolean`                                                           | Turns off animations for the element and everything inside it, so its changes happen at once.                                                                                                                                                                                                                                                                                                       |
+| `contenttransition`       | `"identity" \| "opacity" \| "interpolate" \| "numeric" \| "symbol"` | How text and symbols inside the element change, like SwiftUI's `contentTransition`. `numeric` rolls the digits of a counter up or down, `symbol` replaces an `sn-icon` with its replace effect, `interpolate` blends the glyphs, `opacity` crossfades, and `identity` switches at once. The element animates its own content changes with its `animation` curve, so you don't need `withAnimation`. |
+| `namespace`               | `boolean`                                                           | Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other.                                                                                                                                                                                                                         |
+| `matchedid`               | `string`                                                            | Matches this element with the element that has the same `matchedid` in the same namespace, so the two animate between their positions when one replaces the other.                                                                                                                                                                                                                                  |
+| `matchedtransitionsource` | `string \| number`                                                  | Marks this element as the source of a zoom transition, like SwiftUI's `matchedTransitionSource`. An `sn-screen`, `sheet`, or `fullscreencover` with `navigationtransition={{ zoom }}` set to the same ID zooms out of this element when it appears, and back into it when it goes away. The zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID.         |
+| `geometrygroup`           | `boolean`                                                           | Animates the element's position and size as one unit, like SwiftUI's `geometryGroup`, so its children are laid out inside its current animated frame. A child that appears while the element grows then moves with it, instead of jumping to where it ends up.                                                                                                                                      |
+| `transition`              | `Transition`                                                        | The transition that plays when the element is added and removed: a part such as `scale`, or an array of parts that play together, such as `[{ move: "top" }, "opacity"]`.                                                                                                                                                                                                                           |
+| `in`                      | `Transition`                                                        | The transition that plays only when the element is added.                                                                                                                                                                                                                                                                                                                                           |
+| `out`                     | `Transition`                                                        | The transition that plays only when the element is removed.                                                                                                                                                                                                                                                                                                                                         |
+| `onintroend`              | `() => void`                                                        | Runs when the element's `transition` or `in` finishes playing after it's added. It runs right away when the transition doesn't animate.                                                                                                                                                                                                                                                             |
+| `onoutroend`              | `() => void`                                                        | Runs when the element's `transition` or `out` finishes playing after it's removed, so you can wait for it to leave the screen. It runs right away when the transition doesn't animate.                                                                                                                                                                                                              |
 
 ```svelte
 <script lang="ts">
@@ -5616,16 +5622,16 @@ Every element takes these attributes, except the few whose entries say they don'
     {/each}
   </hstack>
   <hstack>
-    <btn variant="bordered" onclick={() => items.push(next++)}>Add</btn>
-    <btn variant="bordered" onclick={() => items.shift()}>Remove</btn>
+    <button variant="bordered" onclick={() => items.push(next++)}>Add</button>
+    <button variant="bordered" onclick={() => items.shift()}>Remove</button>
   </hstack>
-  <btn
+  <button
     variant="prominent"
     onclick={() => withAnimation(() => (saved = !saved), "bouncy")}
   >
     Save
-  </btn>
-  <btn
+  </button>
+  <button
     variant="bordered"
     onclick={() =>
       withAnimation(() => (shifted = !shifted), {
@@ -5635,7 +5641,7 @@ Every element takes these attributes, except the few whose entries say they don'
       })}
   >
     Curved
-  </btn>
+  </button>
   <hstack spacing={16}>
     <txt
       width={96}
@@ -5655,13 +5661,13 @@ Every element takes these attributes, except the few whose entries say they don'
       offset={{ x: shifted ? 120 : 0 }}>Instant</txt
     >
   </hstack>
-  <btn
+  <button
     variant="bordered"
     onclick={() =>
       withAnimation(() => (sprung = !sprung), { stiffness: 170, damping: 8 })}
   >
     Spring
-  </btn>
+  </button>
   <txt
     width={96}
     height={40}
@@ -5692,25 +5698,25 @@ Every element takes these attributes, except the few whose entries say they don'
     {/if}
   </vstack>
   <hstack spacing={16}>
-    <btn variant="bordered" onclick={() => count--}>−</btn>
+    <button variant="bordered" onclick={() => count--}>−</button>
     <txt
       testid="rolling-count"
       font="title"
       monospaceddigit
       contenttransition="numeric">{count}</txt
     >
-    <btn variant="bordered" onclick={() => count++}>+</btn>
-    <btn onclick={() => (liked = !liked)}>
-      <sfsymbol
+    <button variant="bordered" onclick={() => count++}>+</button>
+    <button onclick={() => (liked = !liked)}>
+      <sn-icon
         name={liked ? "heart.fill" : "heart"}
         label={liked ? "Unlike" : "Like"}
         color="pink"
         font="title2"
         contenttransition="symbol"
-      ></sfsymbol>
-    </btn>
+      ></sn-icon>
+    </button>
   </hstack>
-  <btn
+  <button
     variant="bordered"
     onclick={() =>
       withAnimation(
@@ -5720,7 +5726,7 @@ Every element takes these attributes, except the few whose entries say they don'
           (growth = grown
             ? "The cards finished growing."
             : "The cards finished shrinking."),
-      )}>Grow the cards</btn
+      )}>Grow the cards</button
   >
   {#if growth != null}
     <txt testid="growth" font="footnote" color="secondary">{growth}</txt>
@@ -5758,9 +5764,9 @@ Every element takes these attributes, except the few whose entries say they don'
       </zstack>
     {/each}
   </hstack>
-  <btn variant="bordered" onclick={() => (noted = !noted)}>
+  <button variant="bordered" onclick={() => (noted = !noted)}>
     {noted ? "Hide the note" : "Show the note"}
-  </btn>
+  </button>
   <txt testid="note-status" font="footnote" color="secondary">{note}</txt>
   {#if noted}
     <txt
@@ -5775,7 +5781,7 @@ Every element takes these attributes, except the few whose entries say they don'
       >This note slides in and fades out.</txt
     >
   {/if}
-  <btn testid="zoom-card" onclick={() => (zoomed = true)}>
+  <button testid="zoom-card" onclick={() => (zoomed = true)}>
     <hstack
       spacing={12}
       padding={16}
@@ -5783,19 +5789,21 @@ Every element takes these attributes, except the few whose entries say they don'
       radius={16}
       matchedtransitionsource="trip"
     >
-      <sfsymbol name="airplane" font="title2" color="white"></sfsymbol>
+      <sn-icon name="airplane" font="title2" color="white"></sn-icon>
       <txt font="headline" color="white">Zoom into a sheet</txt>
     </hstack>
-  </btn>
+  </button>
   {#if zoomed}
     <sheet
       navigationtransition={{ zoom: "trip" }}
       onpresentedchange={() => (zoomed = false)}
     >
       <vstack spacing={12} padding>
-        <sfsymbol name="airplane" font="largeTitle" color="indigo"></sfsymbol>
+        <sn-icon name="airplane" font="largeTitle" color="indigo"></sn-icon>
         <txt font="title">Zoomed in</txt>
-        <btn variant="bordered" onclick={() => (zoomed = false)}>Close</btn>
+        <button variant="bordered" onclick={() => (zoomed = false)}
+          >Close</button
+        >
       </vstack>
     </sheet>
   {/if}
@@ -5813,23 +5821,23 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ### Gestures
 
-| Attribute             | Type                                              | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| --------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ontap`               | `(tap: TapValue) => void`                         | Runs when the element is tapped, with the tap's `{ x, y }` position in the element's coordinates. A span inside a `txt` or a `p` also gets its `rect` and `rects` in window coordinates, so a popover or a highlight can sit next to it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `tapcount`            | `number`                                          | The number of taps that trigger `ontap`. Defaults to 1, so 2 means a double tap.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `onlongpress`         | `() => void`                                      | Runs when the user holds a finger down on the element for `longpressduration` milliseconds.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `longpressduration`   | `number`                                          | How long the user must hold a finger down, in milliseconds, before `onlongpress` runs. Defaults to 500.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `ondrag`              | `(drag: DragValue) => void`                       | Runs as the user drags the element, with the drag's phase, position, and velocity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `dragdistance`        | `number`                                          | The distance in points the finger must move before a drag starts. Defaults to 10.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `onmagnify`           | `(magnify: MagnifyValue) => void`                 | Runs during a pinch gesture, with the pinch's phase, magnification, and velocity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `onrotate`            | `(rotate: RotateValue) => void`                   | Runs during a two-finger rotation, with the rotation's phase, angle, and velocity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `onhover`             | `(event: HoverValue) => void`                     | Runs as the pointer moves over the element: `enter` when it arrives, `move` as it moves, and `exit` when it leaves. `location` is the pointer's `{ x, y }` in points, and it's missing on `exit`. A span inside a `txt` or a `p` also gets its `rect` and `rects` in window coordinates.                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `hovereffect`         | `"automatic" \| "highlight" \| "lift" \| boolean` | The system effect that plays while the pointer is over the element on iPad, or while the user looks at it on Apple Vision Pro: `highlight`, `lift`, or `automatic`. `false` turns off the effect that buttons and other controls show by default. It does nothing on a Mac.                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `onscrollvisibility`  | `(event: { visible: boolean; }) => void`          | Runs when the element scrolls into or out of view in its `scrollview` or `list`, with `visible`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `visibilitythreshold` | `number`                                          | The share of the element that must be on screen to count as visible, from 0 to 1. Defaults to 0, which counts any part of the element.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `hittestable`         | `boolean`                                         | Whether the element responds to touches and the pointer. Set it to `false` to let touches pass through it to the views behind.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `pressed`             | `ButtonFeedback`                                  | The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed. A `btn` tracks presses, and so does any element with an `ontap`, `onlongpress`, or `ondrag` handler. Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `btn`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them. |
-| `hovered`             | `ButtonFeedback`                                  | The look of this element while the pointer is over it, or over an enclosing element that tracks presses. It takes the same values as `pressed`, and `pressed` wins while both apply.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Attribute             | Type                                              | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ontap`               | `(tap: TapValue) => void`                         | Runs when the element is tapped, with the tap's `{ x, y }` position in the element's coordinates. A span inside a `txt` or a `p` also gets its `rect` and `rects` in window coordinates, so a popover or a highlight can sit next to it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `tapcount`            | `number`                                          | The number of taps that trigger `ontap`. Defaults to 1, so 2 means a double tap.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `onlongpress`         | `() => void`                                      | Runs when the user holds a finger down on the element for `longpressduration` milliseconds.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `longpressduration`   | `number`                                          | How long the user must hold a finger down, in milliseconds, before `onlongpress` runs. Defaults to 500.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `ondrag`              | `(drag: DragValue) => void`                       | Runs as the user drags the element, with the drag's phase, position, and velocity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `dragdistance`        | `number`                                          | The distance in points the finger must move before a drag starts. Defaults to 10.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `onmagnify`           | `(magnify: MagnifyValue) => void`                 | Runs during a pinch gesture, with the pinch's phase, magnification, and velocity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `onrotate`            | `(rotate: RotateValue) => void`                   | Runs during a two-finger rotation, with the rotation's phase, angle, and velocity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `onhover`             | `(event: HoverValue) => void`                     | Runs as the pointer moves over the element: `enter` when it arrives, `move` as it moves, and `exit` when it leaves. `location` is the pointer's `{ x, y }` in points, and it's missing on `exit`. A span inside a `txt` or a `p` also gets its `rect` and `rects` in window coordinates.                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `hovereffect`         | `"automatic" \| "highlight" \| "lift" \| boolean` | The system effect that plays while the pointer is over the element on iPad, or while the user looks at it on Apple Vision Pro: `highlight`, `lift`, or `automatic`. `false` turns off the effect that buttons and other controls show by default. It does nothing on a Mac.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `onscrollvisibility`  | `(event: { visible: boolean; }) => void`          | Runs when the element scrolls into or out of view in its `scrollview` or `sn-list`, with `visible`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `visibilitythreshold` | `number`                                          | The share of the element that must be on screen to count as visible, from 0 to 1. Defaults to 0, which counts any part of the element.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `hittestable`         | `boolean`                                         | Whether the element responds to touches and the pointer. Set it to `false` to let touches pass through it to the views behind.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `pressed`             | `ButtonFeedback`                                  | The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed. A `button` tracks presses, and so does any element with an `ontap`, `onlongpress`, or `ondrag` handler. Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them. |
+| `hovered`             | `ButtonFeedback`                                  | The look of this element while the pointer is over it, or over an enclosing element that tracks presses. It takes the same values as `pressed`, and `pressed` wins while both apply.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 ```svelte
 <script lang="ts">
@@ -5952,7 +5960,7 @@ Every element takes these attributes, except the few whose entries say they don'
       </hstack>
     </scrollview>
     <txt font="caption" color="secondary">Last chip seen: {shown}</txt>
-    <btn pressed={{ scale: 0.95 }} hovered={{ opacity: 0.8 }}>
+    <button pressed={{ scale: 0.95 }} hovered={{ opacity: 0.8 }}>
       <txt
         padding
         background="blue"
@@ -5962,11 +5970,11 @@ Every element takes these attributes, except the few whose entries say they don'
       >
         Press or hover
       </txt>
-    </btn>
+    </button>
     <hstack spacing={12}>
-      <btn variant="bordered" hovereffect="lift">Lift</btn>
-      <btn variant="bordered" hovereffect="highlight">Highlight</btn>
-      <btn variant="bordered" hovereffect={false}>No effect</btn>
+      <button variant="bordered" hovereffect="lift">Lift</button>
+      <button variant="bordered" hovereffect="highlight">Highlight</button>
+      <button variant="bordered" hovereffect={false}>No effect</button>
     </hstack>
   </vstack>
 </scrollview>
@@ -6154,7 +6162,7 @@ Every element takes these attributes, except the few whose entries say they don'
       if (targeted) highlights += 1;
     }}
   >
-    <sfsymbol name="basket" font="largeTitle" color="secondary" />
+    <sn-icon name="basket" font="largeTitle" color="secondary" />
     <txt testid="basket-contents"
       >{basket.length === 0 ? "The basket is empty" : basket.join(", ")}</txt
     >
@@ -6197,11 +6205,11 @@ Every element takes these attributes, except the few whose entries say they don'
   <vstack spacing={16} padding alignment="leading">
     <txt font="headline">Shortcuts</txt>
     <hstack spacing={12}>
-      <btn variant="bordered" shortcut="cmd+s" onclick={() => (saves += 1)}
-        >Save</btn
+      <button variant="bordered" shortcut="cmd+s" onclick={() => (saves += 1)}
+        >Save</button
       >
-      <btn variant="bordered" shortcut="cancel" onclick={() => (closes += 1)}
-        >Close</btn
+      <button variant="bordered" shortcut="cancel" onclick={() => (closes += 1)}
+        >Close</button
       >
     </hstack>
     <txt testid="shortcut-result" font="caption" color="secondary"
@@ -6225,8 +6233,8 @@ Every element takes these attributes, except the few whose entries say they don'
     >
       <txt>Press ← or → to move: {position}</txt>
     </hstack>
-    <btn variant="bordered" onclick={() => (trackFocused = true)}
-      >Focus the track</btn
+    <button variant="bordered" onclick={() => (trackFocused = true)}
+      >Focus the track</button
     >
     <txt testid="keypress-result" font="caption" color="secondary"
       >Position: {position}, last key: {lastKey}</txt
@@ -6298,8 +6306,10 @@ Every element takes these attributes, except the few whose entries say they don'
       />
     </vstack>
     <hstack spacing={12}>
-      <btn variant="bordered" onclick={() => (field = "email")}>Edit email</btn>
-      <btn variant="bordered" onclick={() => (field = null)}>Done</btn>
+      <button variant="bordered" onclick={() => (field = "email")}
+        >Edit email</button
+      >
+      <button variant="bordered" onclick={() => (field = null)}>Done</button>
     </hstack>
     <txt testid="focus-result" font="caption" color="secondary"
       >Focused: {field ?? "none"}</txt
@@ -6463,7 +6473,7 @@ Every element takes these attributes, except the few whose entries say they don'
       ))}
   >
     {#each [1, 2, 3, 4, 5] as star (star)}
-      <sfsymbol name={star <= rating ? "star.fill" : "star"} color="yellow" />
+      <sn-icon name={star <= rating ? "star.fill" : "star"} color="yellow" />
     {/each}
   </hstack>
   <hstack
@@ -6478,14 +6488,14 @@ Every element takes these attributes, except the few whose entries say they don'
     ona11yactivate={() => (favorite = !favorite)}
     ontap={() => (favorite = !favorite)}
   >
-    <sfsymbol name={favorite ? "heart.fill" : "heart"} color="pink" />
+    <sn-icon name={favorite ? "heart.fill" : "heart"} color="pink" />
     <txt>Favorite</txt>
   </hstack>
   <txt a11ysortpriority={1}>VoiceOver reads this line first.</txt>
-  <sfsymbol name="sparkles" a11yhidden />
-  <btn variant="bordered" onclick={() => (isSummaryFocused = true)}>
+  <sn-icon name="sparkles" a11yhidden />
+  <button variant="bordered" onclick={() => (isSummaryFocused = true)}>
     Read the summary
-  </btn>
+  </button>
   <txt
     testid="summary"
     a11yfocused={isSummaryFocused}
@@ -6561,7 +6571,7 @@ Every element takes these attributes, except the few whose entries say they don'
   let selected = $state<string | number | null>(null);
 </script>
 
-<list
+<sn-list
   selection={selected}
   onselectionchange={(tag) => (selected = tag)}
   ondelete={(indices) =>
@@ -6588,7 +6598,7 @@ Every element takes these attributes, except the few whose entries say they don'
   >
     Selected: {selected ?? "nothing"}
   </txt>
-</list>
+</sn-list>
 ```
 
 ### Environment and feedback
@@ -6643,21 +6653,21 @@ Every element takes these attributes, except the few whose entries say they don'
     </vstack>
     <toggle checked={locked} onchange={(next) => (locked = next)}>Lock</toggle>
     <vstack disabled={locked}>
-      <btn
+      <button
         variant="bordered"
         sensoryfeedback="success"
         feedbacktrigger={taps}
         onclick={() => taps++}
       >
         Tap for a haptic ({taps})
-      </btn>
+      </button>
     </vstack>
     <textfield
       placeholder="Scroll to hide the keyboard"
       value={note}
       oninput={(value) => (note = value)}
     />
-    <btn onclick={() => (darkSheet = true)}>Show a dark sheet</btn>
+    <button onclick={() => (darkSheet = true)}>Show a dark sheet</button>
     <vstack spacing={10} labelshidden>
       <hstack>
         <txt>Wi-Fi</txt>
@@ -6714,8 +6724,8 @@ Every element takes these attributes, except the few whose entries say they don'
 | Attribute                   | Type                                                                                                                                                         | Description                                                                                                                                                                                                                                                                   |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `glasseffect`               | `boolean \| "regular" \| "clear" \| "identity" \| { variant?: "regular" \| "clear" \| "identity"; tint?: Color; interactive?: boolean; shape?: ClipShape; }` | Draws Liquid Glass behind the element on iOS 26 and later, in a capsule unless a `shape` is set. Earlier versions draw the element without glass. _iOS-specific._                                                                                                             |
-| `glassid`                   | `string \| number`                                                                                                                                           | Identifies a glass shape inside a `glasseffectcontainer`, so one shape can morph into another as elements appear and disappear. _iOS-specific._                                                                                                                               |
-| `glassunion`                | `string \| number`                                                                                                                                           | Groups elements inside a `glasseffectcontainer` so that they share one glass shape. _iOS-specific._                                                                                                                                                                           |
+| `glassid`                   | `string \| number`                                                                                                                                           | Identifies a glass shape inside an `ios:glass-effect`, so one shape can morph into another as elements appear and disappear. _iOS-specific._                                                                                                                                  |
+| `glassunion`                | `string \| number`                                                                                                                                           | Groups elements inside an `ios:glass-effect` so that they share one glass shape. _iOS-specific._                                                                                                                                                                              |
 | `backgroundextensioneffect` | `boolean`                                                                                                                                                    | Extends the element into the safe area around it on iOS 26 and later, with a mirrored, blurred copy of the element, like SwiftUI's `backgroundExtensionEffect`. Use it on a hero image under a sidebar or a navigation bar. Earlier iOS versions draw the element without it. |
 
 ```svelte
@@ -6742,10 +6752,10 @@ Every element takes these attributes, except the few whose entries say they don'
     }}
     radius={24}
   >
-    <glasseffectcontainer spacing={20}>
+    <ios:glass-effect spacing={20}>
       <hstack spacing={20}>
-        <btn onclick={() => (expanded = !expanded)}>
-          <sfsymbol
+        <button onclick={() => (expanded = !expanded)}>
+          <sn-icon
             name="paintbrush.fill"
             font="title"
             width={56}
@@ -6753,9 +6763,9 @@ Every element takes these attributes, except the few whose entries say they don'
             glasseffect={{ interactive: true }}
             glassid="brush"
           />
-        </btn>
+        </button>
         {#if expanded}
-          <sfsymbol
+          <sn-icon
             name="eraser.fill"
             font="title"
             width={56}
@@ -6763,7 +6773,7 @@ Every element takes these attributes, except the few whose entries say they don'
             glasseffect
             glassid="eraser"
           />
-          <sfsymbol
+          <sn-icon
             name="scissors"
             font="title"
             width={56}
@@ -6771,7 +6781,7 @@ Every element takes these attributes, except the few whose entries say they don'
             glasseffect="clear"
             glassunion="tools"
           />
-          <sfsymbol
+          <sn-icon
             name="ruler"
             font="title"
             width={56}
@@ -6781,7 +6791,7 @@ Every element takes these attributes, except the few whose entries say they don'
           />
         {/if}
       </hstack>
-    </glasseffectcontainer>
+    </ios:glass-effect>
   </zstack>
 </vstack>
 ```
@@ -6800,7 +6810,7 @@ Every element takes these attributes, except the few whose entries say they don'
 </script>
 
 <vstack spacing={32} padding>
-  <btn
+  <button
     testid="bounce-button"
     variant="prominent"
     onclick={() => bounces++}
@@ -6811,7 +6821,7 @@ Every element takes these attributes, except the few whose entries say they don'
         { scale: 1, animation: { type: "bouncy", duration: 500 } },
       ],
       trigger: bounces,
-    }}>Bounce</btn
+    }}>Bounce</button
   >
   <vstack spacing={12}>
     <txt
@@ -6826,12 +6836,12 @@ Every element takes these attributes, except the few whose entries say they don'
         trigger: shakes,
       }}>Shaken {shakes} times</txt
     >
-    <btn testid="shake-button" variant="bordered" onclick={() => shakes++}
-      >Shake</btn
+    <button testid="shake-button" variant="bordered" onclick={() => shakes++}
+      >Shake</button
     >
   </vstack>
   <hstack spacing={8}>
-    <sfsymbol
+    <sn-icon
       name="heart.fill"
       color="pink"
       font="title"
@@ -6912,7 +6922,7 @@ Every element takes these attributes, except the few whose entries say they don'
 </script>
 
 <vstack spacing={16} padding>
-  <btn
+  <button
     variant="bordered"
     popovertip={{
       id: "catalog-share",
@@ -6923,8 +6933,8 @@ Every element takes these attributes, except the few whose entries say they don'
     }}
     ontipaction={(id) => (action = id)}
   >
-    <labelview title="Share" symbol="square.and.arrow.up"></labelview>
-  </btn>
+    <sn-label title="Share" symbol="square.and.arrow.up"></sn-label>
+  </button>
   <txt testid="popover-tip-action" font="footnote" color="secondary"
     >Action: {action}</txt
   >
@@ -6936,7 +6946,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | Attribute     | Type                                                        | Description                                                                                                                                                                                   |
 | ------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `toolbarrole` | `"automatic" \| "navigationStack" \| "browser" \| "editor"` | The role of the toolbar in the screen that contains this element: `automatic`, `navigationStack`, `browser`, or `editor`. On iPad, `browser` and `editor` move the title to the leading edge. |
-| `id`          | `string \| number`                                          | Identifies the element as an item of a `toolbar` with a `customizationid`, so the user's customization stays with it.                                                                         |
+| `id`          | `string \| number`                                          | Identifies the element as an item of an `sn-toolbar` with a `customizationid`, so the user's customization stays with it.                                                                     |
 
 ```svelte
 <script lang="ts">
@@ -6947,22 +6957,22 @@ Every element takes these attributes, except the few whose entries say they don'
 <vstack toolbarrole="editor" spacing={8}>
   <txt font="largeTitle" weight="bold">{count}</txt>
   <txt testid="text-style">Style: {style}</txt>
-  <toolbar visibilitypriority="high">
-    <btn onclick={() => count++}>
-      <sfsymbol name="plus" label="Add one"></sfsymbol>
-    </btn>
-  </toolbar>
-  <toolbar placement="secondaryAction" customizationid="catalog-formatting">
-    <btn id="bold" onclick={() => (style = "Bold")}>
-      <labelview title="Bold" symbol="bold"></labelview>
-    </btn>
-    <btn id="italic" onclick={() => (style = "Italic")}>
-      <labelview title="Italic" symbol="italic"></labelview>
-    </btn>
-    <btn id="underline" onclick={() => (style = "Underline")}>
-      <labelview title="Underline" symbol="underline"></labelview>
-    </btn>
-  </toolbar>
+  <sn-toolbar visibilitypriority="high">
+    <button onclick={() => count++}>
+      <sn-icon name="plus" label="Add one"></sn-icon>
+    </button>
+  </sn-toolbar>
+  <sn-toolbar placement="secondaryAction" customizationid="catalog-formatting">
+    <button id="bold" onclick={() => (style = "Bold")}>
+      <sn-label title="Bold" symbol="bold"></sn-label>
+    </button>
+    <button id="italic" onclick={() => (style = "Italic")}>
+      <sn-label title="Italic" symbol="italic"></sn-label>
+    </button>
+    <button id="underline" onclick={() => (style = "Underline")}>
+      <sn-label title="Underline" symbol="underline"></sn-label>
+    </button>
+  </sn-toolbar>
 </vstack>
 ```
 
@@ -6970,7 +6980,7 @@ Every element takes these attributes, except the few whose entries say they don'
 
 | Attribute    | Type     | Description                                                                                    |
 | ------------ | -------- | ---------------------------------------------------------------------------------------------- |
-| `completion` | `string` | The text that fills the search field when the user taps this suggestion inside a `searchable`. |
+| `completion` | `string` | The text that fills the search field when the user taps this suggestion inside an `sn-search`. |
 
 ```svelte
 <script lang="ts">
@@ -6985,14 +6995,14 @@ Every element takes these attributes, except the few whose entries say they don'
   );
 </script>
 
-<list>
+<sn-list>
   <txt color="secondary">Type a letter to see suggestions.</txt>
-</list>
-<searchable value={query} oninput={(value) => (query = value)} prompt="Cities">
+</sn-list>
+<sn-search value={query} oninput={(value) => (query = value)} prompt="Cities">
   {#each suggestions as city (city)}
-    <labelview title={city} symbol="building.2" completion={city} />
+    <sn-label title={city} symbol="building.2" completion={city} />
   {/each}
-</searchable>
+</sn-search>
 ```
 
 ### CSS
@@ -7009,7 +7019,7 @@ Every element takes these attributes, except the few whose entries say they don'
 <vstack class="card">
   <txt class="title">Styled by a style block</txt>
   <txt>A descendant selector colors this text</txt>
-  <btn class="action" onclick={() => {}}>Hover or press</btn>
+  <button class="action" onclick={() => {}}>Hover or press</button>
 </vstack>
 <txt style="padding: 8px; background-color: lavender; border-radius: 8px">
   Styled by a style attribute
@@ -7072,23 +7082,23 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ```svelte
 <hstack class="items-center gap-2">
-  <btn
+  <button
     class="cursor-pointer p-2 text-neutral-800 opacity-80 transition-opacity hover:opacity-100 active:opacity-100 dark:text-neutral-50"
     onclick={() => {}}
   >
-    <sfsymbol
+    <sn-icon
       name="plus.diamond"
       size={20}
       weight="semibold"
       label="Suggest a word"
     />
-  </btn>
-  <btn
+  </button>
+  <button
     class="cursor-pointer p-2 text-neutral-800 opacity-80 transition-opacity hover:opacity-100 active:opacity-100 dark:text-neutral-50"
     onclick={() => {}}
   >
-    <sfsymbol name="envelope" size={20} weight="semibold" label="Contact us" />
-  </btn>
+    <sn-icon name="envelope" size={20} weight="semibold" label="Contact us" />
+  </button>
 </hstack>
 <vstack
   class="mt-2 gap-2 rounded-lg border-t border-neutral-300 pt-2 dark:border-neutral-700"
@@ -7184,12 +7194,12 @@ Every element takes these attributes, except the few whose entries say they don'
   </txt>
   <txt class="label-color">Label color from platformColor</txt>
   <hstack class="items-center gap-2">
-    <btn
+    <button
       class="cursor-pointer rounded-full bg-brand-500 p-2 text-white elevation-md ripple-brand-500"
       onclick={() => {}}
     >
-      <sfsymbol name="star.fill" size={16} label="favorite" />
-    </btn>
+      <sn-icon name="star.fill" size={16} label="favorite" />
+    </button>
     <txt color={theme.colorBrand600}>Brand color from the theme</txt>
   </hstack>
   <vstack class="hairline rounded-lg p-3">
@@ -7204,66 +7214,66 @@ Every element takes these attributes, except the few whose entries say they don'
 
 Every event that an element fires, with the elements that fire it and the type of its handler. Each element's entry describes when its events run.
 
-| Event                     | Elements                                                                                                                                                                                                                                                                                                   | Handler                                                                                |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `ona11yaction`            | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `(name: string) => void`                                                               |
-| `ona11yactivate`          | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `() => void`                                                                           |
-| `ona11yadjust`            | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `(direction: "increment" \| "decrement") => void`                                      |
-| `ona11yescape`            | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `() => void`                                                                           |
-| `ona11yfocusedchange`     | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `(focused: boolean) => void`                                                           |
-| `ona11ymagictap`          | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `() => void`                                                                           |
-| `onappear`                | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `() => void`                                                                           |
-| `onarrangementchange`     | [`primary`](#primary), [`secondary`](#secondary)                                                                                                                                                                                                                                                           | `(arrangement: { zindex: number; axis: "horizontal" \| "vertical" \| null; }) => void` |
-| `onavailabilitychange`    | [`sceneaccessory`](#sceneaccessory)                                                                                                                                                                                                                                                                        | `(available: boolean) => void`                                                         |
-| `onblur`                  | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `() => void`                                                                           |
-| `onchange`                | [`toggle`](#toggle), [`slider`](#slider), [`stepper`](#stepper), [`picker`](#picker), [`datepicker`](#datepicker), [`multidatepicker`](#multidatepicker), [`colorpicker`](#colorpicker)                                                                                                                    | Differs by element; see its entry                                                      |
-| `onclick`                 | [`navlink`](#navlink), [`btn`](#btn)                                                                                                                                                                                                                                                                       | `() => void`                                                                           |
-| `oncompactcolumnchange`   | [`navsplitview`](#navsplitview)                                                                                                                                                                                                                                                                            | `(column: SplitColumn) => void`                                                        |
-| `ondelete`                | [`list`](#list), [`sectionview`](#sectionview)                                                                                                                                                                                                                                                             | `(indices: Array<number>) => void`                                                     |
-| `ondisappear`             | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `() => void`                                                                           |
-| `ondrag`                  | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `(drag: DragValue) => void`                                                            |
-| `ondrop`                  | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `(drop: DropValue) => void`                                                            |
-| `ondroptargetchange`      | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `(targeted: boolean) => void`                                                          |
-| `oneditingchange`         | [`list`](#list)                                                                                                                                                                                                                                                                                            | `(editing: boolean) => void`                                                           |
-| `onenabledchange`         | [`sceneaccessory`](#sceneaccessory)                                                                                                                                                                                                                                                                        | `(enabled: boolean) => void`                                                           |
-| `onerror`                 | [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`asyncimage`](#asyncimage), [`webpage`](#webpage)                                                                                                                                                      | `(message: string) => void`                                                            |
-| `onexpandedchange`        | [`sectionview`](#sectionview), [`disclosuregroup`](#disclosuregroup)                                                                                                                                                                                                                                       | `(expanded: boolean) => void`                                                          |
-| `onexport`                | [`fileexporter`](#fileexporter)                                                                                                                                                                                                                                                                            | `(name: string) => void`                                                               |
-| `onfocus`                 | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `() => void`                                                                           |
-| `onfocuschange`           | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `(focus: string \| number \| null) => void`                                            |
-| `onhover`                 | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `(event: HoverValue) => void`                                                          |
-| `oninput`                 | [`searchable`](#searchable), [`slider`](#slider), [`textfield`](#textfield), [`securefield`](#securefield), [`texteditor`](#texteditor)                                                                                                                                                                    | Differs by element; see its entry                                                      |
-| `onintroend`              | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `() => void`                                                                           |
-| `onkeypress`              | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `(press: KeyPressValue) => void`                                                       |
-| `onload`                  | [`asyncimage`](#asyncimage), [`webpage`](#webpage)                                                                                                                                                                                                                                                         | Differs by element; see its entry                                                      |
-| `onlongpress`             | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `() => void`                                                                           |
-| `onmagnify`               | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `(magnify: MagnifyValue) => void`                                                      |
-| `onmove`                  | [`list`](#list), [`sectionview`](#sectionview)                                                                                                                                                                                                                                                             | `(move: RowMove) => void`                                                              |
-| `onoutroend`              | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `() => void`                                                                           |
-| `onpathchange`            | [`navstack`](#navstack)                                                                                                                                                                                                                                                                                    | `(path: Array<string \| number>) => void`                                              |
-| `onpick`                  | [`photospicker`](#photospicker), [`fileimporter`](#fileimporter)                                                                                                                                                                                                                                           | `(files: Array<File>) => void`                                                         |
-| `onplacementchange`       | [`bottomaccessory`](#bottomaccessory)                                                                                                                                                                                                                                                                      | `(placement: "expanded" \| "inline") => void`                                          |
-| `onpop`                   | [`navstack`](#navstack)                                                                                                                                                                                                                                                                                    | `(depth: number) => void`                                                              |
-| `onpresentedchange`       | [`searchable`](#searchable), [`sheet`](#sheet), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`inspector`](#inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter) | `(presented: boolean) => void`                                                         |
-| `onprimaryaction`         | [`menuview`](#menuview)                                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
-| `onrefresh`               | [`scrollview`](#scrollview), [`list`](#list)                                                                                                                                                                                                                                                               | `(signal: AbortSignal) => Promise<unknown> \| void`                                    |
-| `onreject`                | [`textfield`](#textfield)                                                                                                                                                                                                                                                                                  | `(text: string) => void`                                                               |
-| `onreservedregionschange` | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `(regions: Array<ReservedRegion>) => void`                                             |
-| `onresize`                | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `(size: Size) => void`                                                                 |
-| `onrotate`                | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `(rotate: RotateValue) => void`                                                        |
-| `onscopechange`           | [`searchable`](#searchable)                                                                                                                                                                                                                                                                                | `(scope: string) => void`                                                              |
-| `onscroll`                | [`scrollview`](#scrollview), [`list`](#list)                                                                                                                                                                                                                                                               | `(scroll: ScrollGeometry) => void`                                                     |
-| `onscrollidchange`        | [`scrollview`](#scrollview), [`list`](#list)                                                                                                                                                                                                                                                               | `(scrollid: string \| number \| null) => void`                                         |
-| `onscrollphase`           | [`scrollview`](#scrollview), [`list`](#list)                                                                                                                                                                                                                                                               | `(event: ScrollPhaseValue) => void`                                                    |
-| `onscrollvisibility`      | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `(event: { visible: boolean; }) => void`                                               |
-| `onselectionchange`       | [`tabview`](#tabview), [`list`](#list), [`tableview`](#tableview), [`textfield`](#textfield), [`texteditor`](#texteditor)                                                                                                                                                                                  | Differs by element; see its entry                                                      |
-| `onsortchange`            | [`tableview`](#tableview)                                                                                                                                                                                                                                                                                  | `(sort: TableSort) => void`                                                            |
-| `onsubmit`                | Every element (see [modifiers](#modifiers)), [`searchable`](#searchable), [`textfield`](#textfield), [`securefield`](#securefield), [`texteditor`](#texteditor)                                                                                                                                            | `() => void`                                                                           |
-| `ontap`                   | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `(tap: TapValue) => void`                                                              |
-| `ontask`                  | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `(signal: AbortSignal) => unknown`                                                     |
-| `ontipaction`             | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                | `(id: string) => void`                                                                 |
-| `ontokenschange`          | [`searchable`](#searchable)                                                                                                                                                                                                                                                                                | `(tokens: Array<SearchToken>) => void`                                                 |
-| `onvisibilitychange`      | [`navsplitview`](#navsplitview)                                                                                                                                                                                                                                                                            | `(visibility: SplitVisibility) => void`                                                |
+| Event                     | Elements                                                                                                                                                                                                                                                                                                       | Handler                                                                                |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `ona11yaction`            | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(name: string) => void`                                                               |
+| `ona11yactivate`          | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
+| `ona11yadjust`            | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(direction: "increment" \| "decrement") => void`                                      |
+| `ona11yescape`            | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
+| `ona11yfocusedchange`     | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(focused: boolean) => void`                                                           |
+| `ona11ymagictap`          | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
+| `onappear`                | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
+| `onarrangementchange`     | [`primary`](#primary), [`secondary`](#secondary)                                                                                                                                                                                                                                                               | `(arrangement: { zindex: number; axis: "horizontal" \| "vertical" \| null; }) => void` |
+| `onavailabilitychange`    | [`ios:scene-accessory`](#ios:scene-accessory)                                                                                                                                                                                                                                                                  | `(available: boolean) => void`                                                         |
+| `onblur`                  | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
+| `onchange`                | [`toggle`](#toggle), [`slider`](#slider), [`stepper`](#stepper), [`picker`](#picker), [`datepicker`](#datepicker), [`sn-date-picker`](#sn-date-picker), [`colorpicker`](#colorpicker)                                                                                                                          | Differs by element; see its entry                                                      |
+| `onclick`                 | [`navlink`](#navlink), [`button`](#button)                                                                                                                                                                                                                                                                     | `() => void`                                                                           |
+| `oncompactcolumnchange`   | [`sn-split`](#sn-split)                                                                                                                                                                                                                                                                                        | `(column: SplitColumn) => void`                                                        |
+| `ondelete`                | [`sn-list`](#sn-list), [`sn-section`](#sn-section)                                                                                                                                                                                                                                                             | `(indices: Array<number>) => void`                                                     |
+| `ondisappear`             | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
+| `ondrag`                  | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(drag: DragValue) => void`                                                            |
+| `ondrop`                  | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(drop: DropValue) => void`                                                            |
+| `ondroptargetchange`      | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(targeted: boolean) => void`                                                          |
+| `oneditingchange`         | [`sn-list`](#sn-list)                                                                                                                                                                                                                                                                                          | `(editing: boolean) => void`                                                           |
+| `onenabledchange`         | [`ios:scene-accessory`](#ios:scene-accessory)                                                                                                                                                                                                                                                                  | `(enabled: boolean) => void`                                                           |
+| `onerror`                 | [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`asyncimage`](#asyncimage), [`webpage`](#webpage)                                                                                                                                                          | `(message: string) => void`                                                            |
+| `onexpandedchange`        | [`sn-section`](#sn-section), [`disclosuregroup`](#disclosuregroup)                                                                                                                                                                                                                                             | `(expanded: boolean) => void`                                                          |
+| `onexport`                | [`fileexporter`](#fileexporter)                                                                                                                                                                                                                                                                                | `(name: string) => void`                                                               |
+| `onfocus`                 | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
+| `onfocuschange`           | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(focus: string \| number \| null) => void`                                            |
+| `onhover`                 | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: HoverValue) => void`                                                          |
+| `oninput`                 | [`sn-search`](#sn-search), [`slider`](#slider), [`textfield`](#textfield), [`securefield`](#securefield), [`textarea`](#textarea)                                                                                                                                                                              | Differs by element; see its entry                                                      |
+| `onintroend`              | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
+| `onkeypress`              | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(press: KeyPressValue) => void`                                                       |
+| `onload`                  | [`asyncimage`](#asyncimage), [`webpage`](#webpage)                                                                                                                                                                                                                                                             | Differs by element; see its entry                                                      |
+| `onlongpress`             | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
+| `onmagnify`               | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(magnify: MagnifyValue) => void`                                                      |
+| `onmove`                  | [`sn-list`](#sn-list), [`sn-section`](#sn-section)                                                                                                                                                                                                                                                             | `(move: RowMove) => void`                                                              |
+| `onoutroend`              | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
+| `onpathchange`            | [`sn-stack`](#sn-stack)                                                                                                                                                                                                                                                                                        | `(path: Array<string \| number>) => void`                                              |
+| `onpick`                  | [`photospicker`](#photospicker), [`fileimporter`](#fileimporter)                                                                                                                                                                                                                                               | `(files: Array<File>) => void`                                                         |
+| `onplacementchange`       | [`ios:tab-accessory`](#ios:tab-accessory)                                                                                                                                                                                                                                                                      | `(placement: "expanded" \| "inline") => void`                                          |
+| `onpop`                   | [`sn-stack`](#sn-stack)                                                                                                                                                                                                                                                                                        | `(depth: number) => void`                                                              |
+| `onpresentedchange`       | [`sn-search`](#sn-search), [`sheet`](#sheet), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`sn-inspector`](#sn-inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter) | `(presented: boolean) => void`                                                         |
+| `onprimaryaction`         | [`sn-menu`](#sn-menu)                                                                                                                                                                                                                                                                                          | `() => void`                                                                           |
+| `onrefresh`               | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                                                                                                                                                                             | `(signal: AbortSignal) => Promise<unknown> \| void`                                    |
+| `onreject`                | [`textfield`](#textfield)                                                                                                                                                                                                                                                                                      | `(text: string) => void`                                                               |
+| `onreservedregionschange` | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(regions: Array<ReservedRegion>) => void`                                             |
+| `onresize`                | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(size: Size) => void`                                                                 |
+| `onrotate`                | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(rotate: RotateValue) => void`                                                        |
+| `onscopechange`           | [`sn-search`](#sn-search)                                                                                                                                                                                                                                                                                      | `(scope: string) => void`                                                              |
+| `onscroll`                | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                                                                                                                                                                             | `(scroll: ScrollGeometry) => void`                                                     |
+| `onscrollidchange`        | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                                                                                                                                                                             | `(scrollid: string \| number \| null) => void`                                         |
+| `onscrollphase`           | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                                                                                                                                                                             | `(event: ScrollPhaseValue) => void`                                                    |
+| `onscrollvisibility`      | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: { visible: boolean; }) => void`                                               |
+| `onselectionchange`       | [`sn-tabs`](#sn-tabs), [`sn-list`](#sn-list), [`sn-table`](#sn-table), [`textfield`](#textfield), [`textarea`](#textarea)                                                                                                                                                                                      | Differs by element; see its entry                                                      |
+| `onsortchange`            | [`sn-table`](#sn-table)                                                                                                                                                                                                                                                                                        | `(sort: TableSort) => void`                                                            |
+| `onsubmit`                | Every element (see [modifiers](#modifiers)), [`sn-search`](#sn-search), [`textfield`](#textfield), [`securefield`](#securefield), [`textarea`](#textarea)                                                                                                                                                      | `() => void`                                                                           |
+| `ontap`                   | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(tap: TapValue) => void`                                                              |
+| `ontask`                  | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(signal: AbortSignal) => unknown`                                                     |
+| `ontipaction`             | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(id: string) => void`                                                                 |
+| `ontokenschange`          | [`sn-search`](#sn-search)                                                                                                                                                                                                                                                                                      | `(tokens: Array<SearchToken>) => void`                                                 |
+| `onvisibilitychange`      | [`sn-split`](#sn-split)                                                                                                                                                                                                                                                                                        | `(visibility: SplitVisibility) => void`                                                |
 
 ## Value types
 
@@ -8246,7 +8256,7 @@ type ScrollRange = [number, number] | [number, number, number];
 
 ### `SearchScope`
 
-A scope button for a `searchable` field: a string, or an object with a `value` and an optional `title`.
+A scope button for an `sn-search` field: a string, or an object with a `value` and an optional `title`.
 
 ```ts
 type SearchScope =
@@ -8261,7 +8271,7 @@ type SearchScope =
 
 ### `SearchToken`
 
-A token in a `searchable` field: a plain string, or an object with a `label`, and optionally an `id` and `symbol`.
+A token in an `sn-search` field: a plain string, or an object with a `label`, and optionally an `id` and `symbol`.
 
 ```ts
 type SearchToken =
@@ -8484,7 +8494,7 @@ type SystemColor =
 
 ### `TableSort`
 
-The column a `tableview` is sorted by: the column's `id`, or its position when it has none, and the direction.
+The column an `sn-table` is sorted by: the column's `id`, or its position when it has none, and the direction.
 
 ```ts
 type TableSort = {
@@ -8523,7 +8533,7 @@ type TextRange = {
 
 ### `Tip`
 
-A TipKit tip that `tipview` and `popovertip` show.
+A TipKit tip that `ios:tip` and `popovertip` show.
 
 ```ts
 type Tip = {
@@ -8537,7 +8547,7 @@ type Tip = {
   symbol?: string;
   /** Buttons at the bottom of the tip. Each one runs `ontipaction` with its `id`, or with its `title` when it has no `id`. */
   actions?: Array<{ id?: string; title: string }>;
-  /** The edge the tip's arrow points from: `top`, `bottom`, `leading`, or `trailing`. A `popovertip` points from the top by default, and a `tipview` shows an arrow only when `edge` is set. */
+  /** The edge the tip's arrow points from: `top`, `bottom`, `leading`, or `trailing`. A `popovertip` points from the top by default, and an `ios:tip` shows an arrow only when `edge` is set. */
   edge?: "top" | "bottom" | "leading" | "trailing";
   /** Set to `true` once the user does what the tip suggests. TipKit then hides the tip for good. */
   invalidated?: boolean;

@@ -434,7 +434,7 @@ type ButtonFeedback = Omit<Modifiers, "pressed" | "hovered">;
 type RedactionReason = "placeholder" | "privacy" | "invalidated";
 type ContainerAxes = "horizontal" | "vertical" | "both";
 
-/** One part of an `arrangementview`. Its children are its content, stacked vertically. */
+/** One part of an `ios:arrangement`. Its children are its content, stacked vertically. */
 type ArrangementPart = {
   /** The share of the split that this part prefers, from 0 to 1, such as `0.3`. */
   ratio?: number;
@@ -578,7 +578,7 @@ type ScrollOptions = {
   onrefresh?: (signal: AbortSignal) => Promise<unknown> | void;
   /** Stops the content from scrolling, and keeps it in place. */
   scrolldisabled?: boolean;
-  /** The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of a `list`. */
+  /** The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged elements inside, such as the children of the stack in a `scrollview` or the rows of an `sn-list`. */
   scrollid?: string | number | null;
   /** Keeps your state in sync with `scrollid`, in both directions. @bind scrollidchange */
   "bind:scrollid"?: string | number | null;
@@ -801,7 +801,7 @@ type PhotosFilter =
   | "panoramas"
   | "depthEffectPhotos"
   | "bursts";
-/** A token in a `searchable` field: a plain string, or an object with a `label`, and optionally an `id` and `symbol`. */
+/** A token in an `sn-search` field: a plain string, or an object with a `label`, and optionally an `id` and `symbol`. */
 export type SearchToken =
   | string
   | {
@@ -812,7 +812,7 @@ export type SearchToken =
       /** The SF Symbol name shown on the token. @platform ios */
       symbol?: string;
     };
-/** A scope button for a `searchable` field: a string, or an object with a `value` and an optional `title`. */
+/** A scope button for an `sn-search` field: a string, or an object with a `value` and an optional `title`. */
 export type SearchScope =
   | string
   | {
@@ -849,7 +849,7 @@ type PresentationOptions = {
   /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
   "bind:presented"?: boolean;
 };
-/** A TipKit tip that `tipview` and `popovertip` show. */
+/** A TipKit tip that `ios:tip` and `popovertip` show. */
 export type Tip = {
   /** Identifies the tip. TipKit remembers by this `id` that the user closed the tip, and doesn't show it again. */
   id: string;
@@ -861,12 +861,12 @@ export type Tip = {
   symbol?: string;
   /** Buttons at the bottom of the tip. Each one runs `ontipaction` with its `id`, or with its `title` when it has no `id`. */
   actions?: Array<{ id?: string; title: string }>;
-  /** The edge the tip's arrow points from: `top`, `bottom`, `leading`, or `trailing`. A `popovertip` points from the top by default, and a `tipview` shows an arrow only when `edge` is set. */
+  /** The edge the tip's arrow points from: `top`, `bottom`, `leading`, or `trailing`. A `popovertip` points from the top by default, and an `ios:tip` shows an arrow only when `edge` is set. */
   edge?: "top" | "bottom" | "leading" | "trailing";
   /** Set to `true` once the user does what the tip suggests. TipKit then hides the tip for good. */
   invalidated?: boolean;
 };
-/** The column a `tableview` is sorted by: the column's `id`, or its position when it has none, and the direction. */
+/** The column an `sn-table` is sorted by: the column's `id`, or its position when it has none, and the direction. */
 export type TableSort = {
   /** The column's `id`, or its position counting from 0. */
   column: string | number;
@@ -1172,7 +1172,7 @@ type Modifiers = {
   colorinvert?: boolean;
   /** Turns the element into a black mask whose opacity follows the brightness of each color: white becomes opaque black, and black becomes transparent. */
   luminancetoalpha?: boolean;
-  /** How the element's colors blend with the views behind it, such as `multiply` or `screen`. Defaults to `normal`. */
+  /** How the element's colors blend with the views behind it, such as `multiply` or `sn-screen`. Defaults to `normal`. */
   blendmode?: BlendMode;
   /** Draws the element and its children as one layer before blending, so `opacity` and `blendmode` apply to the group as a whole. */
   compositinggroup?: boolean;
@@ -1182,7 +1182,7 @@ type Modifiers = {
   geometrygroup?: boolean;
   /** Brightens the element by multiplying its colors by one plus this amount, like CSS's `brightness()` filter, so 0.125 adds an eighth of each color again and leaves the alpha alone. Unlike `brightness`, which adds the same amount to every color, dark colors change less than light ones. The content is drawn once. */
   lighten?: number;
-  /** The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed. A `btn` tracks presses, and so does any element with an `ontap`, `onlongpress`, or `ondrag` handler. Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `btn`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them. */
+  /** The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed. A `button` tracks presses, and so does any element with an `ontap`, `onlongpress`, or `ondrag` handler. Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them. */
   pressed?: ButtonFeedback;
   /** The look of this element while the pointer is over it, or over an enclosing element that tracks presses. It takes the same values as `pressed`, and `pressed` wins while both apply. */
   hovered?: ButtonFeedback;
@@ -1343,7 +1343,7 @@ type Modifiers = {
   ignoressafearea?: SafeAreaIgnoring;
   /** Adds space to the safe area that the element's content sees, like SwiftUI's `safeAreaPadding`. It takes the same values as `padding`. Unlike `padding` on a scroll view, the content still scrolls into the extra space, so `{ horizontal: 20 }` on a horizontal `scrollview` starts the first item 20 points in and lets items scroll to the edge. */
   safeareapadding?: Insets;
-  /** Insets the content of a `scrollview` or `list`, or of the scroll views and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges. */
+  /** Insets the content of a `scrollview` or `sn-list`, or of the scroll views and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges. */
   contentmargins?: Insets;
   /** Animates the element's children as they're added, removed, or reordered, using the curve from `animation`. */
   animated?: boolean;
@@ -1351,7 +1351,7 @@ type Modifiers = {
   animation?: AnimationOptions;
   /** Turns off animations for the element and everything inside it, so its changes happen at once. */
   disablesanimations?: boolean;
-  /** How text and symbols inside the element change, like SwiftUI's `contentTransition`. `numeric` rolls the digits of a counter up or down, `symbol` replaces an `sfsymbol` with its replace effect, `interpolate` blends the glyphs, `opacity` crossfades, and `identity` switches at once. The element animates its own content changes with its `animation` curve, so you don't need `withAnimation`. */
+  /** How text and symbols inside the element change, like SwiftUI's `contentTransition`. `numeric` rolls the digits of a counter up or down, `symbol` replaces an `sn-icon` with its replace effect, `interpolate` blends the glyphs, `opacity` crossfades, and `identity` switches at once. The element animates its own content changes with its `animation` curve, so you don't need `withAnimation`. */
   contenttransition?:
     | "identity"
     | "opacity"
@@ -1416,7 +1416,7 @@ type Modifiers = {
   columnalignment?: HorizontalAlignment;
   /** Where the element sits inside its grid cell, as a unit point such as `topLeading`. */
   cellanchor?: UnitPointName;
-  /** The text that fills the search field when the user taps this suggestion inside a `searchable`. */
+  /** The text that fills the search field when the user taps this suggestion inside an `sn-search`. */
   completion?: string;
   /** Identifies a list row for selection, as a string or a number. `onselectionchange` receives this tag. */
   tag?: string | number;
@@ -1497,15 +1497,15 @@ type Modifiers = {
   popovertip?: Tip | null;
   /** Runs when the user taps one of the tip's `actions`, with that action's `id`. */
   ontipaction?: (id: string) => void;
-  /** Identifies the element as an item of a `toolbar` with a `customizationid`, so the user's customization stays with it. */
+  /** Identifies the element as an item of an `sn-toolbar` with a `customizationid`, so the user's customization stays with it. */
   id?: string | number;
   /** Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other. */
   namespace?: boolean;
   /** Matches this element with the element that has the same `matchedid` in the same namespace, so the two animate between their positions when one replaces the other. */
   matchedid?: string;
-  /** Marks this element as the source of a zoom transition, like SwiftUI's `matchedTransitionSource`. A `screen`, `sheet`, or `fullscreencover` with `navigationtransition={{ zoom }}` set to the same ID zooms out of this element when it appears, and back into it when it goes away. The zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID. */
+  /** Marks this element as the source of a zoom transition, like SwiftUI's `matchedTransitionSource`. An `sn-screen`, `sheet`, or `fullscreencover` with `navigationtransition={{ zoom }}` set to the same ID zooms out of this element when it appears, and back into it when it goes away. The zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID. */
   matchedtransitionsource?: string | number;
-  /** Runs when the element scrolls into or out of view in its `scrollview` or `list`, with `visible`. */
+  /** Runs when the element scrolls into or out of view in its `scrollview` or `sn-list`, with `visible`. */
   onscrollvisibility?: (event: { visible: boolean }) => void;
   /** The share of the element that must be on screen to count as visible, from 0 to 1. Defaults to 0, which counts any part of the element. */
   visibilitythreshold?: number;
@@ -1570,9 +1570,9 @@ type Modifiers = {
         /** The shape of the glass, using the same values as `clipshape`. */
         shape?: ClipShape;
       };
-  /** Identifies a glass shape inside a `glasseffectcontainer`, so one shape can morph into another as elements appear and disappear. @platform ios */
+  /** Identifies a glass shape inside an `ios:glass-effect`, so one shape can morph into another as elements appear and disappear. @platform ios */
   glassid?: string | number;
-  /** Groups elements inside a `glasseffectcontainer` so that they share one glass shape. @platform ios */
+  /** Groups elements inside an `ios:glass-effect` so that they share one glass shape. @platform ios */
   glassunion?: string | number;
   /** Whether scrolling hides the keyboard: `automatic`, `immediately`, `interactively`, or `never`. @platform ios */
   scrolldismisseskeyboard?:
@@ -1606,30 +1606,30 @@ export type NativeElement<
 
 /** The native elements, by name. Augment it to add your own, which `NativeElement` types. */
 export interface NativeElements {
-  /** A `NavigationStack`: the root of a navigation hierarchy, where each `screen` after the first is pushed on top of the stack. */
-  navstack: Modifiers & {
+  /** A `NavigationStack`: the root of a navigation hierarchy, where each `sn-screen` after the first is pushed on top of the stack. */
+  "sn-stack": Modifiers & {
     /** Runs when the user pops a screen, with the number of pushed screens that are left, so you can trim your state to match. */
     onpop?: (depth: number) => void;
-    /** The values of the pushed screens, one for each `screen` after the first. Render a `screen` for each value. A `navlink` with a `value` adds to the path, and going back removes values from the end. */
+    /** The values of the pushed screens, one for each `sn-screen` after the first. Render an `sn-screen` for each value. A `navlink` with a `value` adds to the path, and going back removes values from the end. */
     path?: Array<string | number>;
     /** Runs when a `navlink` pushes a screen or the user goes back, with the new path. */
     onpathchange?: (path: Array<string | number>) => void;
     /** Keeps your state in sync with `path`, in both directions. @bind pathchange */
     "bind:path"?: Array<string | number>;
-    /** The width of the stack when it's a column of a `navsplitview`, in points, or `{ min, ideal, max }`. */
+    /** The width of the stack when it's a column of an `sn-split`, in points, or `{ min, ideal, max }`. */
     columnwidth?: ColumnWidth;
-    /** The `containerbackground` for every screen in the stack. A `screen` with its own `containerbackground` uses that instead. */
+    /** The `containerbackground` for every screen in the stack. An `sn-screen` with its own `containerbackground` uses that instead. */
     containerbackground?: ShapeStyle;
   };
-  /** A `NavigationLink`: a row that pushes a screen, with the disclosure chevron. Inside a `navstack`, tapping it adds `value` to the stack's `path` and runs `onclick`. Outside a `navstack`, it's a plain button that runs `onclick`. */
+  /** A `NavigationLink`: a row that pushes a screen, with the disclosure chevron. Inside an `sn-stack`, tapping it adds `value` to the stack's `path` and runs `onclick`. Outside an `sn-stack`, it's a plain button that runs `onclick`. */
   navlink: Modifiers & {
-    /** The value to add to the `path` of the `navstack` around the link when the user taps it. */
+    /** The value to add to the `path` of the `sn-stack` around the link when the user taps it. */
     value?: string | number;
     /** Runs when the user taps the link. */
     onclick?: () => void;
   };
   /** A `NavigationSplitView`: a sidebar, content, and detail layout that collapses into a stack on iPhone. */
-  navsplitview: Modifiers & {
+  "sn-split": Modifiers & {
     /** The visibility of the columns: `automatic`, `all`, `doubleColumn`, or `detailOnly`. */
     visibility?: SplitVisibility;
     /** Runs when SwiftUI or the user changes the column visibility, with the new value. */
@@ -1646,8 +1646,8 @@ export interface NativeElements {
     variant?: "automatic" | "balanced" | "prominentDetail";
   };
   /** A screen in a navigation stack, a tab, or a split view column, with options for its title and bars. */
-  screen: Modifiers & {
-    /** The width of the screen when it's a column of a `navsplitview`, in points, or `{ min, ideal, max }`. */
+  "sn-screen": Modifiers & {
+    /** The width of the screen when it's a column of an `sn-split`, in points, or `{ min, ideal, max }`. */
     columnwidth?: ColumnWidth;
     /** The title in the navigation bar. */
     title?: string;
@@ -1663,7 +1663,7 @@ export interface NativeElements {
     tabbarvisibility?: BarVisibility;
     /** Fills the navigation bar with a color or a material. */
     navbarbackground?: ShapeStyle;
-    /** Fills the navigation container behind the screen's content, including under the bars, with a color, a gradient, or a material, like SwiftUI's `containerBackground(_:for: .navigation)`. A `list` or `formview` draws its own background over it unless you set `scrollcontentbackground="hidden"` on it. iOS only. */
+    /** Fills the navigation container behind the screen's content, including under the bars, with a color, a gradient, or a material, like SwiftUI's `containerBackground(_:for: .navigation)`. An `sn-list` or `formview` draws its own background over it unless you set `scrollcontentbackground="hidden"` on it. iOS only. */
     containerbackground?: ShapeStyle;
     /** How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition. */
     navigationtransition?: NavigationTransition;
@@ -1689,7 +1689,7 @@ export interface NativeElements {
     /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
     "bind:presented"?: boolean;
   };
-  /** A `.popover` anchored to the element it's inside, such as a `btn`. */
+  /** A `.popover` anchored to the element it's inside, such as a `button`. */
   popover: Modifiers &
     PresentationOptions & {
       /** The edge of the anchor that the arrow points from: `top`, `bottom`, `leading`, or `trailing`. */
@@ -1703,12 +1703,12 @@ export interface NativeElements {
         | "fullScreenCover";
     };
   /** An `.inspector` shown as a column beside the content on iPad and as a sheet on iPhone, for as long as it's rendered. */
-  inspector: Modifiers &
+  "sn-inspector": Modifiers &
     PresentationOptions & {
       /** The width of the inspector column on iPad, in points, or `{ min, ideal, max }`. */
       columnwidth?: ColumnWidth;
     };
-  /** An `.alert` presented for as long as it's rendered, with `txt` children as its message, `textfield` and `securefield` children as fields to type in, and `btn` children as its actions. */
+  /** An `.alert` presented for as long as it's rendered, with `txt` children as its message, `textfield` and `securefield` children as fields to type in, and `button` children as its actions. */
   alert: {
     /** The title of the alert. */
     title: string;
@@ -1717,12 +1717,12 @@ export interface NativeElements {
     /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
     "bind:presented"?: boolean;
   };
-  /** Shows a confirmation before the user swipes away the sheet or popover it's inside, or taps outside it, for as long as it's rendered, so render it only while there are unsaved changes. Its `btn` children are its actions: a `cancel` button keeps the presentation open, and any other button runs its `onclick` and then closes the presentation. Its `txt` children are its message. It works on every supported iOS version, and on macOS it uses `.dismissalConfirmationDialog`. */
+  /** Shows a confirmation before the user swipes away the sheet or popover it's inside, or taps outside it, for as long as it's rendered, so render it only while there are unsaved changes. Its `button` children are its actions: a `cancel` button keeps the presentation open, and any other button runs its `onclick` and then closes the presentation. Its `txt` children are its message. It works on every supported iOS version, and on macOS it uses `.dismissalConfirmationDialog`. */
   dismissalconfirmation: {
     /** The title of the dialog. */
     title: string;
   };
-  /** A `.confirmationDialog` anchored to the element it's inside, with `btn` children as its actions. */
+  /** A `.confirmationDialog` anchored to the element it's inside, with `button` children as its actions. */
   confirmationdialog: {
     /** The title of the dialog. */
     title: string;
@@ -1780,8 +1780,8 @@ export interface NativeElements {
     /** Presents the picker while the bound value is true, and sets the value to false when it closes. @bind presentedchange */
     "bind:presented"?: boolean;
   };
-  /** A `.searchable` search field, added to the navigation bar of the nearest screen. */
-  searchable: {
+  /** An `sn-search` search field, added to the navigation bar of the nearest screen. */
+  "sn-search": {
     /** The text in the search field. */
     value?: string;
     /** Milliseconds to wait after the user stops typing before `oninput` runs, such as `300` for a search that calls a server. Defaults to 0, which runs it on every change. Pressing Search or picking a suggestion sends the text right away. */
@@ -1794,7 +1794,7 @@ export interface NativeElements {
     onsubmit?: () => void;
     /** The placeholder text of the search field. */
     prompt?: string;
-    /** Where the search field appears: `automatic`, `toolbar`, `sidebar`, or `navigationBarDrawer`. */
+    /** Where the search field appears: `automatic`, `sn-toolbar`, `sidebar`, or `navigationBarDrawer`. */
     placement?: "automatic" | "toolbar" | "sidebar" | "navigationBarDrawer";
     /** In the `navigationBarDrawer` placement, `always` keeps the field showing on iOS 26 and later. `automatic` lets it hide until the user scrolls down. */
     drawer?: "automatic" | "always";
@@ -1826,7 +1826,7 @@ export interface NativeElements {
     minimize?: "automatic" | "always";
   };
   /** A `.toolbar` whose children become toolbar items of the element it sits in, such as a screen, a dialog, or a section of a page. Put it next to a `textfield` with `placement="keyboard"` to show a bar above the keyboard while the field has focus. */
-  toolbar: {
+  "sn-toolbar": {
     /** Where the toolbar items go: `trailing` (the default), `leading`, `principal`, `bottom`, `keyboard`, or a semantic placement such as `primaryAction`. */
     placement?: ToolbarPlacement;
     /** Which items stay in the bar when it can't fit them all, on iOS 27 and later: `high` items stay longest, and `low` items move into the More menu first. */
@@ -1835,14 +1835,14 @@ export interface NativeElements {
     customizationid?: string;
   };
   /** A `ToolbarSpacer` that separates toolbar items on iOS 26 and later. */
-  toolbarspacer: {
+  "sn-toolbar-spacer": {
     /** The placement of the toolbar that the spacer sits in. Use the same placement as the toolbar items around it. */
     placement?: ToolbarPlacement;
     /** `flexible` pushes the items apart, and `fixed` leaves a fixed gap between them. */
     variant?: "flexible" | "fixed";
   };
-  /** A `TabView` that shows the `tab` whose `value` matches `selection`. */
-  tabview: Modifiers & {
+  /** A `TabView` that shows the `sn-tab` whose `value` matches `selection`. */
+  "sn-tabs": Modifiers & {
     /** The `value` of the selected tab. Without it, the first tab is selected. */
     selection?: string | number;
     /** Runs when the user switches tabs, with the `value` of the new tab. */
@@ -1860,22 +1860,22 @@ export interface NativeElements {
     /** Where the tabs start when `variant` is `sidebarAdaptable`: `sidebar`, `tabBar`, or `automatic` to let the system decide. On iPad the user can still switch between the two. On iOS 27, macOS 27, and visionOS 27 and later, devices that show only one of the two use it to pick which one, though an iPhone in compact width keeps the tab bar and macOS has no `sidebar`. */
     defaultplacement?: "automatic" | "tabBar" | "sidebar";
   };
-  /** A `.tabViewBottomAccessory` on iOS 26: a bar above the tab bar, such as a now-playing control, that moves into the tab bar when the tab bar shrinks. Put it inside a `tabview`. Its children are its content, and it shows for as long as it's rendered. @platform ios */
-  bottomaccessory: {
+  /** A `.tabViewBottomAccessory` on iOS 26: a bar above the tab bar, such as a now-playing control, that moves into the tab bar when the tab bar shrinks. Put it inside an `sn-tabs`. Its children are its content, and it shows for as long as it's rendered. @platform ios */
+  "ios:tab-accessory": {
     /** Runs with `expanded` when the accessory sits above the tab bar and with `inline` when it moves into the shrunken tab bar, so you can show less in it. */
     onplacementchange?: (placement: "expanded" | "inline") => void;
   };
-  /** A `.tabViewSidebarBottomBar`: content pinned to the bottom of a `tabview`'s sidebar on iPad, such as an account button. Its children are its content. */
-  sidebarbottombar: Record<string, never>;
-  /** A `TabSection` that groups `tab` children under a heading. */
-  tabsection: {
+  /** A `.tabViewSidebarBottomBar`: content pinned to the bottom of an `sn-tabs`'s sidebar on iPad, such as an account button. Its children are its content. */
+  "ios:sidebar-bottom-bar": Record<string, never>;
+  /** A `TabSection` that groups `sn-tab` children under a heading. */
+  "sn-tab-group": {
     /** The title of the section. On iPad with `sidebarAdaptable`, it's a group in the sidebar. */
     title: string;
-    /** What the user can change about the section when the `tabview` has a `customizationid`: `reorderable` lets them move it but not hide it, and `disabled` keeps it where it is. @platform ios */
+    /** What the user can change about the section when the `sn-tabs` has a `customizationid`: `reorderable` lets them move it but not hide it, and `disabled` keeps it where it is. @platform ios */
     customization?: "automatic" | "reorderable" | "disabled";
   };
-  /** A `Tab` that appears in the nearest `tabview`. */
-  tab: Modifiers & {
+  /** A `Tab` that appears in the nearest `sn-tabs`. */
+  "sn-tab": Modifiers & {
     /** The title of the tab. */
     title: string;
     /** The SF Symbol name for the tab's icon. @platform ios */
@@ -1888,18 +1888,18 @@ export interface NativeElements {
     role?: "search";
     /** Whether the tab starts in the tab bar. `hidden` shows it only in the sidebar until the user adds it to the tab bar. @platform ios */
     defaultvisibility?: "automatic" | "visible" | "hidden";
-    /** What the user can change about the tab when the `tabview` has a `customizationid`: `reorderable` lets them move it but not hide it, and `disabled` keeps it where it is. @platform ios */
+    /** What the user can change about the tab when the `sn-tabs` has a `customizationid`: `reorderable` lets them move it but not hide it, and `disabled` keeps it where it is. @platform ios */
     customization?: "automatic" | "reorderable" | "disabled";
   };
-  /** A `.swipeActions` modifier that adds its `btn` children as the swipe actions of the enclosing list row. A row can have one for each edge. */
-  swipeactions: {
+  /** A `.swipeActions` modifier that adds its `button` children as the swipe actions of the enclosing list row. A row can have one for each edge. */
+  "sn-swipe-actions": {
     /** The edge of the row that the swipe starts from: `leading` or `trailing`. */
     edge?: "leading" | "trailing";
     /** Set to `false` so a long swipe only reveals the actions instead of running the first one. Defaults to `true`. */
     fullswipe?: boolean;
   };
-  /** Buttons for a `sectionview` or `tabsection`, like SwiftUI's `sectionActions`. Its `btn` children appear after the section's rows on iOS, and when the pointer is over the section on macOS. */
-  sectionactions: Record<string, never>;
+  /** Buttons for an `sn-section` or `sn-tab-group`, like SwiftUI's `sectionActions`. Its `button` children appear after the section's rows on iOS, and when the pointer is over the section on macOS. */
+  "sn-section-actions": Record<string, never>;
   /** A `.contextMenu` that opens its children as a menu when the user touches and holds the element, or right-clicks it on Mac. */
   contextmenu: Record<string, never>;
   /** An `.accessibilityRepresentation`: Its children replace how assistive technologies see the element that contains it, and they are never drawn. For example, a `slider` inside it makes a custom rating control read and adjust as a slider. */
@@ -1909,7 +1909,7 @@ export interface NativeElements {
   /** The view under the finger while the user drags its parent, which has `draggable`, in place of the parent itself. */
   dragpreview: Record<string, never>;
   /** A `.sceneAccessory`: content the system can show outside the app's window, on an external display (`external`) or while the app is capturing from the camera (`camera`). Put it inside any element, and its children become its content. The system decides when to show it, so the app must work without it. iOS 27 and later, and iOS 27.1 for `camera`. @platform ios */
-  sceneaccessory: {
+  "ios:scene-accessory": {
     /** `external` shows non-interactive content on an external display or over AirPlay. `camera` shows content the user can interact with while the app captures from the camera, such as a teleprompter. Defaults to `external`. */
     variant?: "external" | "camera";
     /** Whether the system may show the accessory when it's available. Defaults to `true`. */
@@ -1957,16 +1957,16 @@ export interface NativeElements {
     /** Where the children sit, such as `topLeading`. A `vstack` uses the horizontal part, an `hstack` uses the vertical part, a `zstack` uses both, and a `flowstack` uses the horizontal part to align each row. Each layout defaults to `center`, except a `flowstack`, which defaults to `leading`. */
     alignment?: LayerAlignment;
   };
-  /** An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside a `list`, `scrollview`, or `formview`, or around a `navstack`, `navsplitview`, or `tabview`; SwiftUI doesn't support those, and a debug build warns about them. */
-  arrangementview: Modifiers & {
+  /** An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside an `sn-list`, `scrollview`, or `formview`, or around an `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them. */
+  "ios:arrangement": Modifiers & {
     /** How it arranges its parts: `split` (the default) puts them side by side or one above the other, and `overlay` layers the primary part over the secondary part and can move them side by side when there's room, as on an unfolded iPhone Duo. */
     variant?: "split" | "overlay";
     /** The directions it may split in: `horizontal`, `vertical`, or `both` (the default). */
     axes?: ContainerAxes;
   };
-  /** The main part of an `arrangementview`. In an `overlay` arrangement, it's in front. */
+  /** The main part of an `ios:arrangement`. In an `overlay` arrangement, it's in front. */
   primary: ArrangementPart;
-  /** The second part of an `arrangementview`. In an `overlay` arrangement, it's behind the primary part. */
+  /** The second part of an `ios:arrangement`. In an `overlay` arrangement, it's behind the primary part. */
   secondary: ArrangementPart;
   /** A layout that puts its children in one row when their ideal widths fit the width, and in a column otherwise. It keeps one set of children, so a child with a `matchedid` keeps morphing when the layout switches, which a `viewthatfits` with two copies of the children can't do. */
   reflowstack: Modifiers & {
@@ -2087,7 +2087,7 @@ export interface NativeElements {
     title?: string;
   };
   /** A `ControlGroup`: joins its controls, such as buttons, into one control. */
-  controlgroup: Modifiers & {
+  "sn-control-group": Modifiers & {
     /** The title of the group. Use a `label` child for a custom title. */
     title?: string;
   };
@@ -2111,7 +2111,7 @@ export interface NativeElements {
       snap?: "paging" | "view";
     };
   /** A `List`: a scrolling list of rows that can be selected, edited, and refreshed. */
-  list: Modifiers &
+  "sn-list": Modifiers &
     ScrollOptions &
     RowEdits &
     ListSelection & {
@@ -2136,8 +2136,8 @@ export interface NativeElements {
       /** The space between rows in points, like SwiftUI's `listRowSpacing`. iOS and visionOS only. */
       rowspacing?: number;
     };
-  /** A `Table`: rows of data in columns with headers, which the user can select and sort. Its `tablecolumn` children define the columns, and each `tablerow` child is a row. On iPhone and in other compact widths, a table shows only its first column. */
-  tableview: Modifiers &
+  /** A `Table`: rows of data in columns with headers, which the user can select and sort. Its `sn-table-column` children define the columns, and each `sn-table-row` child is a row. On iPhone and in other compact widths, a table shows only its first column. */
+  "sn-table": Modifiers &
     ListSelection & {
       /** The column the rows are sorted by, as `{ column, order }`: the column's `id` (or its position when it has none) and `forward` or `reverse`. Setting `sort`, `onsortchange`, or `bind:sort` makes the column headers sortable. The table doesn't reorder the rows itself, so sort your array when it changes. */
       sort?: TableSort | null;
@@ -2146,8 +2146,8 @@ export interface NativeElements {
       /** Keeps your state in sync with `sort`, in both directions. @bind sortchange */
       "bind:sort"?: TableSort | null;
     };
-  /** A `TableColumn` in a `tableview`: a column with a header. Each row's child elements fill the columns in order. */
-  tablecolumn: {
+  /** A `TableColumn` in an `sn-table`: a column with a header. Each row's child elements fill the columns in order. */
+  "sn-table-column": {
     /** Identifies the column in the table's `sort`. Without it, the column's position, counting from 0, identifies it. */
     id?: string;
     /** The header of the column. */
@@ -2155,25 +2155,24 @@ export interface NativeElements {
     /** The width of the column in points, or `{ min, ideal, max }` for a range. */
     width?: number | { min?: number; ideal?: number; max?: number };
   };
-  /** A `TableRow` in a `tableview`. Its child elements are its cells, one for each `tablecolumn` in order. */
-  tablerow: {
+  /** A `TableRow` in an `sn-table`. Its child elements are its cells, one for each `sn-table-column` in order. */
+  "sn-table-row": {
     /** The value the table's `selection` holds when this row is selected. */
     tag?: string | number;
   };
   /** A `TipView`: shows a TipKit tip inline, with a button that closes it. */
-  tipview: Modifiers & {
+  "ios:tip": Modifiers & {
     /** The tip to show. */
     tip: Tip;
   };
-  /** An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in a `toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. iOS only. */
-  editbutton: Modifiers;
+  /** An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in an `sn-toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. iOS only. */
+  "sn-edit-button": Modifiers;
   /** A `Spacer`: takes up the free space along the axis of its stack. */
   spacer: Modifiers & {
     /** The minimum length of the spacer in points. It never shrinks below this length. */
     minlength?: number;
   };
   /** A `Divider`: a thin line that separates content. */
-  divider: Modifiers;
   /** A `Text`: displays text. Its `txt` children style spans of it, and it can render Markdown. */
   txt: Modifiers & {
     /** The maximum number of lines. Leave it out for no limit. */
@@ -2271,7 +2270,7 @@ export interface NativeElements {
     decorative?: boolean;
   };
   /** A `Label`: shows a title with an icon. */
-  labelview: Modifiers & {
+  "sn-label": Modifiers & {
     /** The title of the label. */
     title?: string;
     /** The SF Symbol name for the icon. @platform ios */
@@ -2289,7 +2288,7 @@ export interface NativeElements {
     title?: string;
   };
   /** A `ShareLink`: opens the share sheet for its `item` when tapped. */
-  sharelink: Modifiers & {
+  "sn-share": Modifiers & {
     /** What to share: a URL or text, a `File` or `Blob`, or an array of them to share together. */
     item: string | Blob | Array<string | Blob>;
     /** The title and image that the share sheet shows when you share one item. `image` takes a `File`, a `Blob`, or a `blob:` or `file:` URL. A file's preview shows its name, and a photo is used as the image. */
@@ -2305,10 +2304,10 @@ export interface NativeElements {
   placeholder: Record<string, never>;
   /** The content that an `asyncimage` shows when the image can't be loaded. Its children are the content. */
   failure: Record<string, never>;
-  /** The icon of a `labelview`. Its children are the icon. */
+  /** The icon of an `sn-label`. Its children are the icon. */
   icon: Record<string, never>;
   /** A `Button`: runs `onclick` when tapped. */
-  btn: Modifiers & {
+  button: Modifiers & {
     /** The button style: `automatic`, `borderless` (the default), `plain`, `bordered`, `prominent`, `glass`, or `glassProminent`. The glass styles need iOS 26 and fall back to `bordered` and `prominent` on earlier versions. */
     variant?:
       | "automatic"
@@ -2335,7 +2334,7 @@ export interface NativeElements {
     onclick?: () => void;
   };
   /** An SF Symbol, rendered as an `Image(systemName:)`. @platform ios */
-  sfsymbol: Modifiers & {
+  "sn-icon": Modifiers & {
     /** The SF Symbol name, such as `trash` or `wifi`. */
     name: string;
     /** The accessibility label that VoiceOver reads, such as `Delete to-do`. Without it, VoiceOver reads the symbol's built-in description. */
@@ -2430,7 +2429,7 @@ export interface NativeElements {
       variant?: FieldVariant;
     };
   /** A `TextEditor`: an editable area for many lines of text that scrolls. Give it a `height`. */
-  texteditor: Omit<TextInput, "placeholder"> &
+  textarea: Omit<TextInput, "placeholder"> &
     TextValue &
     TextSelectable & {
       /** `hidden` or `false` removes the editor's system background so the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`. */
@@ -2452,8 +2451,8 @@ export interface NativeElements {
     /** `hidden` or `false` removes the system background behind the rows, so a `containerbackground` or the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`. */
     scrollcontentbackground?: BarVisibility;
   };
-  /** A `Section`: groups rows under an optional `header` and `footer`, in a `formview` or a `list`. */
-  sectionview: Modifiers &
+  /** A `Section`: groups rows under an optional `header` and `footer`, in a `formview` or an `sn-list`. */
+  "sn-section": Modifiers &
     RowEdits & {
       /** The header shown above the rows. A `header` child can replace it with custom content. */
       header?: string;
@@ -2488,7 +2487,7 @@ export interface NativeElements {
     alignment?: LayerAlignment;
   };
   /** A `GlassEffectContainer`: renders the Liquid Glass of its children together on iOS 26 and later. @platform ios */
-  glasseffectcontainer: Modifiers & {
+  "ios:glass-effect": Modifiers & {
     /** The distance in points at which nearby glass shapes blend into one. */
     spacing?: number;
   };
@@ -2520,7 +2519,7 @@ export interface NativeElements {
           label?: string;
           /** The `value` of the selected `choice`. */
           value?: string | number;
-          /** The picker style: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside a `navstack`. */
+          /** The picker style: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside an `sn-stack`. */
           variant?:
             | "automatic"
             | "menu"
@@ -2605,14 +2604,14 @@ export interface NativeElements {
     "bind:value"?: Date;
   };
   /** A `ProgressView`: shows a bar filled to `value` out of `max`, or a spinner when there's no `value`. */
-  progressview: Modifiers & {
+  progress: Modifiers & {
     /** The progress so far, up to `max`. Leave it out for a spinner. */
     value?: number;
     /** The value that means complete. Defaults to 1. */
     max?: number;
   };
   /** A `MultiDatePicker`: a calendar where the user taps days on and off. */
-  multidatepicker: Modifiers & {
+  "sn-date-picker": Modifiers & {
     /** The picked days, as `YYYY-MM-DD` strings. These don't depend on the time zone. */
     value?: Array<string>;
     /** The earliest day the user can pick, as a `Date` or an ISO 8601 string. */
@@ -2635,8 +2634,8 @@ export interface NativeElements {
     /** Keeps your state in sync with `value`, in both directions. @bind change */
     "bind:value"?: string;
   };
-  /** A `Gauge`: shows a value between `min` and `max` on a circular or linear scale. */
-  gauge: Modifiers & {
+  /** A `meter` shows a value between `min` and `max` on a circular or linear scale. */
+  meter: Modifiers & {
     /** The current value, kept between `min` and `max`. */
     value?: number;
     /** The lowest value. Defaults to 0. */
@@ -2645,11 +2644,11 @@ export interface NativeElements {
     max?: number;
     /** Short text shown for the current value. */
     current?: string;
-    /** Short text shown at the low end of the gauge. */
+    /** Short text that appears at the low end of the meter. */
     minlabel?: string;
-    /** Short text shown at the high end of the gauge. */
+    /** Short text that appears at the high end of the meter. */
     maxlabel?: string;
-    /** The gauge style: `automatic`, `circular`, `circularCapacity`, `linear`, or `linearCapacity`. */
+    /** The meter style: `automatic`, `circular`, `circularCapacity`, `linear`, or `linearCapacity`. */
     variant?:
       | "automatic"
       | "circular"
@@ -2658,7 +2657,7 @@ export interface NativeElements {
       | "linearCapacity";
   };
   /** A `TimelineView`: redraws its children on a schedule that runs in Swift, so a clock can tick without JavaScript updating it each time. `datetext` children without a `value` show the time of each tick. */
-  timelineview: Modifiers & {
+  "sn-timeline": Modifiers & {
     /** How often the children redraw: `everysecond`, `everyminute`, `animation` (every frame), or `{ periodic: seconds }`. Ticks land on whole intervals, so `everyminute` ticks as each minute starts. Defaults to `everysecond`. */
     schedule?:
       | "everysecond"
@@ -2668,9 +2667,9 @@ export interface NativeElements {
     /** Stops the ticks. The children keep showing the time of the last tick. */
     paused?: boolean;
   };
-  /** A `Text` that shows a date, formatted for the user's locale and time zone. Inside a `timelineview`, it shows the time of each tick unless `value` is set. */
+  /** A `Text` that shows a date, formatted for the user's locale and time zone. Inside an `sn-timeline`, it shows the time of each tick unless `value` is set. */
   datetext: Modifiers & {
-    /** The date to show, as a `Date` or an ISO 8601 string. Without it, the element shows the timeline's tick, or the time it was drawn outside a `timelineview`. */
+    /** The date to show, as a `Date` or an ISO 8601 string. Without it, the element shows the timeline's tick, or the time it was drawn outside an `sn-timeline`. */
     value?: Date | string;
     /** Shows the date in one of SwiftUI's styles: `time`, `date`, `relative` (such as 2 minutes ago), `offset` (such as +2 minutes), or `timer` (a running count, such as 2:05). The `relative`, `offset`, and `timer` styles update by themselves. It overrides `date` and `time`. */
     style?: "time" | "date" | "relative" | "offset" | "timer";
@@ -2689,7 +2688,7 @@ export interface NativeElements {
     value?: string | number;
   };
   /** A `ContentUnavailableView`: an empty state with a symbol, a title, a description, and optional action buttons. */
-  contentunavailableview: Modifiers & {
+  "sn-empty": Modifiers & {
     /** The title of the empty state. */
     title?: string;
     /** The SF Symbol shown above the title. @platform ios */
@@ -2702,7 +2701,7 @@ export interface NativeElements {
     query?: string;
   };
   /** A `Menu`: opens a menu of its children when tapped. */
-  menuview: Modifiers & {
+  "sn-menu": Modifiers & {
     /** The label of the menu, shown with `symbol`. Use a `label` child for a custom label. */
     title?: string;
     /** The SF Symbol shown beside the title. @platform ios */
@@ -2974,9 +2973,9 @@ export interface MarkupElements {
 
 /** The child elements that fill a slot of the element around them, whose names are also HTML elements. */
 interface SlotElements {
-  /** The header of a `sectionview`. */
+  /** The header of an `sn-section`. */
   header: Bare;
-  /** The footer of a `sectionview`. */
+  /** The footer of an `sn-section`. */
   footer: Bare;
   /** The custom label of the element around it, such as a `picker` or a `disclosuregroup`. */
   label: Bare;

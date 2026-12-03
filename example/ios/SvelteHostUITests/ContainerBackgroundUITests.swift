@@ -3,7 +3,7 @@ import XCTest
 extension SvelteHostUITests {
     func testFillsTheNavigationContainerBehindTheListAndTheBar() throws {
         app.terminate()
-        app.launchArguments = ["-catalog", "screen"]
+        app.launchArguments = ["-catalog", "sn-screen"]
         app.launch()
         let row = app.staticTexts["The Odyssey"]
         let bar = app.navigationBars.firstMatch
@@ -21,7 +21,7 @@ extension SvelteHostUITests {
 
     func testGivesEveryScreenInTheStackItsBackground() throws {
         app.terminate()
-        app.launchArguments = ["-catalog", "navstack"]
+        app.launchArguments = ["-catalog", "sn-stack"]
         app.launch()
         let pears = app.buttons["Pears"]
         waitFor(pears)

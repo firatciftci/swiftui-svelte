@@ -40,14 +40,14 @@ type Row = {
 const rows: Array<Row> = [
   {
     finding: "QA-1",
-    tag: "btn",
+    tag: "button",
     classes: "px-4 has-[>svg]:px-3",
     attrs: { padding: { leading: 16, trailing: 16 } },
     warns: ["has-[>svg]:px-3"],
   },
   {
     finding: "QA-1",
-    tag: "btn",
+    tag: "button",
     classes: "[&_svg]:pointer-events-none",
     attrs: {},
     warns: ["[&_svg]:pointer-events-none"],
@@ -198,13 +198,13 @@ const rows: Array<Row> = [
   },
   {
     finding: "QA-17",
-    tag: "btn",
+    tag: "button",
     classes: "group-hover/item:p-2 enabled:opacity-50",
     attrs: { hovered: { padding: edges(8) }, opacity: 0.5 },
   },
   {
     finding: "QA-17",
-    tag: "btn",
+    tag: "button",
     classes: "not-hover:p-2 not-active:p-3",
     attrs: {},
     warns: ["not-hover:p-2", "not-active:p-3"],

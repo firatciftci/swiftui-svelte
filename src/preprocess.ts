@@ -262,7 +262,7 @@ function removeHead(
   if (filename == null || /(?:^|\/)node_modules\//.test(filename)) return;
   warnOnce(
     `svelte:head ${filename}`,
-    `${filename}:${position(content, head.start)}: <svelte:head> renders nothing in a native app. To set a screen's title, use <screen title> or useScreen() from @sveltenative/swiftui/kit.`,
+    `${filename}:${position(content, head.start)}: <svelte:head> renders nothing in a native app. To set a screen's title, use <sn-screen title> or useScreen() from @sveltenative/swiftui/kit.`,
   );
 }
 

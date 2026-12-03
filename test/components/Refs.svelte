@@ -3,11 +3,11 @@
   import { state } from "./state.svelte.ts";
 </script>
 
-<list testid="list" {@attach list}>
+<sn-list testid="list" {@attach list}>
   {#each state.items as item (item)}
     <txt>{item}</txt>
   {/each}
-</list>
+</sn-list>
 {#if state.show}
   <textfield testid="field" {@attach field} />
 {/if}

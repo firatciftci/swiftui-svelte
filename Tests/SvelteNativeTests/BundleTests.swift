@@ -10,7 +10,7 @@ struct BundleTests {
     }
 
     private func greeting(_ text: String) -> String {
-        "#fragment\n  <txt>\n    #text \(quoted(text))\n  <btn>\n    #text \"Save\""
+        "#fragment\n  <txt>\n    #text \(quoted(text))\n  <button>\n    #text \"Save\""
     }
 
     @Test func mountsANamedComponentWithProps() throws {
@@ -75,10 +75,10 @@ struct BundleTests {
         runtime.dispatch(button.id, "click")
         runtime.settle()
         other.settle()
-        let tally = "#fragment\n  <btn>\n    #text \"Tally 1\""
+        let tally = "#fragment\n  <button>\n    #text \"Tally 1\""
         #expect(dump(runtime.store.root(for: first)) == tally)
         #expect(dump(runtime.store.root(for: second)) == tally)
-        #expect(dump(other.store.root(for: separate)) == "#fragment\n  <btn>\n    #text \"Tally 0\"")
+        #expect(dump(other.store.root(for: separate)) == "#fragment\n  <button>\n    #text \"Tally 0\"")
     }
 
     @Test func loadsTheBundleOnceWhenStartedBeforeItsFirstView() throws {

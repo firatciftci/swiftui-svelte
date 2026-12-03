@@ -16,7 +16,7 @@
       >Loads: {loads}</txt
     >
   </hstack>
-  <list>
+  <sn-list>
     <vstack spacing={8}>
       <asyncimage
         src="https://github.com/sveltejs.png"
@@ -33,7 +33,7 @@
       <txt font="caption" color="secondary">{status}</txt>
       <asyncimage src="" width={60} height={60} onerror={() => (errors += 1)}>
         <failure>
-          <sfsymbol
+          <sn-icon
             testid="image-failure"
             name="photo.badge.exclamationmark"
             label="No image"
@@ -52,5 +52,5 @@
     {#each rows as row (row)}
       <txt>Row {row}</txt>
     {/each}
-  </list>
+  </sn-list>
 </vstack>

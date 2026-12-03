@@ -41,7 +41,7 @@ final class RemovedTests {
 
     @Test func rendersAgainOnlyWhenAChildIsRemovedOrShown() {
         let row = element("hstack", ["rowbackground": .string("red")])
-        let rows = element("sectionview", [:], [row, element("hstack")])
+        let rows = element("sn-section", [:], [row, element("hstack")])
         func changes(_ change: () -> Void) -> Bool {
             let changed = Mutex(false)
             withObservationTracking {

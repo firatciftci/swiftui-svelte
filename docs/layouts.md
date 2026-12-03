@@ -32,11 +32,11 @@ Tailwind's width variants, such as `md:`, follow `viewportWidth`, and container 
 
 ## Let the safe area move
 
-The safe area isn't the same on every edge. On the closed Duo, the app's view is 382 by 644 points, and the 84 points along the trailing edge hold the camera, the status area, and the app's bars. A `list`, a `formview`, or a `scrollview` keeps its content inside the safe area on every edge, so prefer them over fixed padding. When you place content yourself, read `leading` and `trailing` from `env.safeAreaInsets` as well as `top` and `bottom`.
+The safe area isn't the same on every edge: on the closed Duo, the app's view is 382 by 644 points, and the 84 points along the trailing edge hold the camera, the status area, and the app's bars. An `sn-list`, a `formview`, or a `scrollview` keeps its content inside the safe area on every edge, so prefer them over fixed padding. When you place content yourself, read `leading` and `trailing` from `env.safeAreaInsets` as well as `top` and `bottom`.
 
 ## Expect vertical bars
 
-On the closed Duo, a `tabview`'s tab bar and a `screen`'s toolbar buttons and back button run down the trailing edge instead of across the top and bottom. Standard bars move on their own, so use `tabview`, `toolbar`, and `screen` rather than building a bar out of an `hstack` pinned to the bottom of the screen. A `tabview` with `variant="sidebarAdaptable"` can also take `defaultplacement="sidebar"` to start as a sidebar where there's room.
+On the closed Duo, an `sn-tabs`'s tab bar and an `sn-screen`'s toolbar buttons and back button run down the trailing edge instead of across the top and bottom. Standard bars move on their own, so use `sn-tabs`, `sn-toolbar`, and `sn-screen` rather than building a bar out of an `hstack` pinned to the bottom of the screen, and an `sn-tabs` with `variant="sidebarAdaptable"` can also take `defaultplacement="sidebar"` to start as a sidebar where there's room.
 
 ## Share the screen
 
@@ -44,7 +44,7 @@ When the app runs next to another app, its view gets only part of the screen, an
 
 ## Lay out two parts
 
-An `arrangementview` puts a `primary` and a `secondary` part side by side when there's room, such as on the open Duo, and one above the other when there isn't. Its `overlay` variant layers the primary part over the secondary one, like player controls over a video. [Elements](elements.md) covers its attributes.
+An `ios:arrangement` puts a `primary` and a `secondary` part side by side when there's room, such as on the open Duo, and one above the other when there isn't. Its `overlay` variant layers the primary part over the secondary one, like player controls over a video. [Elements](elements.md) covers its attributes.
 
 ## Keep content off the fold and the camera
 
@@ -52,7 +52,7 @@ An `arrangementview` puts a `primary` and a `secondary` part side by side when t
 
 ## Leave room for larger text
 
-Text grows with Dynamic Type, and at the accessibility sizes a screen that fit at the default size can be several times taller than the display. A `screen` doesn't scroll by itself, so SwiftUI squeezes content that doesn't fit, and text that should wrap ends after one line with an ellipsis. Put a screen's content in a `scrollview`, or use a `list` or a `formview`, which already scroll.
+Text grows with Dynamic Type, and at the accessibility sizes a screen that fit at the default size can be several times taller than the display. An `sn-screen` doesn't scroll by itself, so SwiftUI squeezes content that doesn't fit, which cuts text that should wrap down to one line with an ellipsis. Put a screen's content in a `scrollview`, or use an `sn-list` or a `formview`, which already scroll.
 
 To check, run the app at the largest text size. Add `-UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL` to the arguments in your Xcode scheme, or change the text size from Environment Overrides in Xcode's debug bar while the app runs.
 

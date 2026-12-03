@@ -341,7 +341,7 @@ struct NodeStoreRandomTests {
 extension NodeStoreTests {
     @Test func presentsFromTheNearestHost() {
         let store = self.store([
-            7, "screen", 7, "vstack", 7, "alert",
+            7, "sn-screen", 7, "vstack", 7, "alert",
             1, 2, 0, 10, 5, 0, 1, 11, 6, 0, 1, 12, 3, 0, 0,
             1, 2, 0, 13, 3, 0, 1, 14, 7, 0, 0,
         ])
@@ -363,7 +363,7 @@ extension NodeStoreTests {
 
     @Test func tracksButtonFeedbackAnywhereInASubtreeWithoutObservingTheSubtree() throws {
         let store = self.store([
-            7, "btn", 7, "pressed", 7, "color",
+            7, "button", 7, "pressed", 7, "color",
             1, 2, 0, 10, 5, 0, 1, 11, 4, 0, 1, 12, 4, 1, 7, "blue", 0,
         ])
         let button = try #require(store.node(10))
@@ -393,13 +393,13 @@ extension NodeStoreTests {
         #expect(store.node(11)?.hasButtonFeedback == true)
         store.apply(batch([3, 13]))
         #expect(!button.hasButtonFeedback)
-        let made = self.store([7, "btn", 7, "pressed", 1, 2, 0, 20, 5, 0, 1, 21, 4, 1, 6, ["opacity": 0.5], 0])
+        let made = self.store([7, "button", 7, "pressed", 1, 2, 0, 20, 5, 0, 1, 21, 4, 1, 6, ["opacity": 0.5], 0])
         #expect(made.node(20)?.hasButtonFeedback == true)
     }
 
     @Test func reassignsHostsOnlyWhenAPresentationCanChangeHost() {
         let store = self.store([
-            7, "screen", 7, "vstack", 7, "alert",
+            7, "sn-screen", 7, "vstack", 7, "alert",
             1, 1, 0, 10, 5, 0, 1, 11, 6, 0, 1, 12, 3, 0, 0,
         ])
         let passes = store.hostingPasses
@@ -447,7 +447,7 @@ extension NodeStoreTests {
     }
 
     @Test func rejectsAnInsertIntoAnUnknownParent() {
-        let store = self.store([7, "screen", 1, 999, 0, 20, 3, 0, 0])
+        let store = self.store([7, "sn-screen", 1, 999, 0, 20, 3, 0, 0])
         #expect(store.node(20) == nil)
         #expect(store.root?.presented.isEmpty == true)
         #expect(store.error?.contains("999") == true)

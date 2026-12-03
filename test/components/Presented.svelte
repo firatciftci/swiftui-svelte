@@ -11,13 +11,13 @@
 {/snippet}
 
 <zstack>
-  <btn
+  <button
     testid="open"
     onclick={() =>
       present(dialog, {
         dismissible,
         onclose: () => effects.push("first closed"),
-      })}><txt>Open</txt></btn
+      })}><txt>Open</txt></button
   >
   <Presenter />
 </zstack>

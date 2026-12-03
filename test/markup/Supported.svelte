@@ -42,9 +42,9 @@
         >A<tspan>B</tspan></text
       >
     </svg>
-    <sectionview
+    <sn-section
       ><header><txt>Header</txt></header>
-      <footer><txt>Footer</txt></footer></sectionview
+      <footer><txt>Footer</txt></footer></sn-section
     >
     <picker><label><txt>Pick</txt></label></picker>
     <colorpicker bind:value={color} />

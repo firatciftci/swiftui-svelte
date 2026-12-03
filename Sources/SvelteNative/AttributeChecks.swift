@@ -78,7 +78,7 @@ enum AttributeChecks {
             report(
                 "isn't a color or style, so it has no effect. Use a color name such as \"blue\", a system color such as \"systemGray4\", or a CSS color such as \"#3366ff\" or \"rgb(51 102 255)\".",
                 name, text, on: node, diagnostics: diagnostics)
-        } else if name == "symbol" || (name == "name" && node.name == "sfsymbol") {
+        } else if name == "symbol" || (name == "name" && node.name == "sn-icon") {
             guard !isSymbol(text) else { return }
             report(
                 "isn't an SF Symbol on this OS version, so nothing shows. Check the name in the SF Symbols app, which also lists the OS version each symbol needs.",

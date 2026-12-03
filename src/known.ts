@@ -183,7 +183,7 @@ export const modifiers: ReadonlySet<string> = new Set([
 ]);
 
 export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
-  navstack: [
+  "sn-stack": [
     "columnwidth",
     "containerbackground",
     "onpathchange",
@@ -191,14 +191,14 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "path",
   ],
   navlink: ["onclick", "value"],
-  navsplitview: [
+  "sn-split": [
     "compactcolumn",
     "oncompactcolumnchange",
     "onvisibilitychange",
     "variant",
     "visibility",
   ],
-  screen: [
+  "sn-screen": [
     "backbuttonhidden",
     "columnwidth",
     "containerbackground",
@@ -240,7 +240,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "onpresentedchange",
     "presentationbackground",
   ],
-  inspector: [
+  "sn-inspector": [
     "backgroundinteraction",
     "columnwidth",
     "contentinteraction",
@@ -276,7 +276,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "onexport",
     "onpresentedchange",
   ],
-  searchable: [
+  "sn-search": [
     "debounce",
     "drawer",
     "minimize",
@@ -294,9 +294,9 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "tokens",
     "value",
   ],
-  toolbar: ["customizationid", "placement", "visibilitypriority"],
-  toolbarspacer: ["placement", "variant"],
-  tabview: [
+  "sn-toolbar": ["customizationid", "placement", "visibilitypriority"],
+  "sn-toolbar-spacer": ["placement", "variant"],
+  "sn-tabs": [
     "customizationid",
     "defaultplacement",
     "indexdisplay",
@@ -305,10 +305,10 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "selection",
     "variant",
   ],
-  bottomaccessory: ["onplacementchange"],
-  sidebarbottombar: [],
-  tabsection: ["customization", "title"],
-  tab: [
+  "ios:tab-accessory": ["onplacementchange"],
+  "ios:sidebar-bottom-bar": [],
+  "sn-tab-group": ["customization", "title"],
+  "sn-tab": [
     "badge",
     "customization",
     "defaultvisibility",
@@ -317,13 +317,13 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "title",
     "value",
   ],
-  swipeactions: ["edge", "fullswipe"],
-  sectionactions: [],
+  "sn-swipe-actions": ["edge", "fullswipe"],
+  "sn-section-actions": [],
   contextmenu: [],
   a11yrepresentation: [],
   preview: [],
   dragpreview: [],
-  sceneaccessory: [
+  "ios:scene-accessory": [
     "enabled",
     "onavailabilitychange",
     "onenabledchange",
@@ -333,7 +333,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   hstack: ["alignment", "css", "direction", "spacing"],
   flowstack: ["alignment", "linespacing", "spacing"],
   anylayout: ["alignment", "layout", "linespacing", "spacing"],
-  arrangementview: ["axes", "variant"],
+  "ios:arrangement": ["axes", "variant"],
   primary: ["onarrangementchange", "overlayedge", "ratio", "splitsize"],
   secondary: ["onarrangementchange", "overlayedge", "ratio", "splitsize"],
   reflowstack: ["alignment", "spacing"],
@@ -432,7 +432,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   viewthatfits: ["axes"],
   group: [],
   groupbox: ["title"],
-  controlgroup: ["title"],
+  "sn-control-group": ["title"],
   disclosuregroup: ["expanded", "onexpandedchange", "title"],
   scrollview: [
     "anchor",
@@ -447,7 +447,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "scrollid",
     "snap",
   ],
-  list: [
+  "sn-list": [
     "anchor",
     "bounce",
     "editing",
@@ -469,19 +469,18 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "selection",
     "variant",
   ],
-  tableview: [
+  "sn-table": [
     "multiple",
     "onselectionchange",
     "onsortchange",
     "selection",
     "sort",
   ],
-  tablecolumn: ["title"],
-  tablerow: [],
-  tipview: ["tip"],
-  editbutton: [],
+  "sn-table-column": ["title"],
+  "sn-table-row": [],
+  "ios:tip": ["tip"],
+  "sn-edit-button": [],
   spacer: ["minlength"],
-  divider: [],
   txt: [
     "alignment",
     "balanced",
@@ -522,14 +521,14 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "name",
     "renderingmode",
   ],
-  labelview: ["name", "symbol", "title", "variant"],
+  "sn-label": ["name", "symbol", "title", "variant"],
   linkview: ["href", "title"],
-  sharelink: ["item", "message", "preview", "subject", "title"],
+  "sn-share": ["item", "message", "preview", "subject", "title"],
   placeholder: [],
   failure: [],
   icon: [],
-  btn: ["bordershape", "onclick", "repeat", "role", "shortcut", "variant"],
-  sfsymbol: [
+  button: ["bordershape", "onclick", "repeat", "role", "shortcut", "variant"],
+  "sn-icon": [
     "active",
     "colors",
     "effect",
@@ -575,7 +574,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "value",
     "variant",
   ],
-  texteditor: [
+  textarea: [
     "autocapitalize",
     "autocorrect",
     "contenttype",
@@ -592,7 +591,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   ],
   toggle: ["checked", "onchange", "variant"],
   formview: ["scrollcontentbackground"],
-  sectionview: [
+  "sn-section": [
     "expanded",
     "footer",
     "header",
@@ -604,7 +603,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   background: ["alignment", "anchor"],
   overlay: ["alignment", "anchor"],
   maskview: ["alignment"],
-  glasseffectcontainer: ["spacing"],
+  "ios:glass-effect": ["spacing"],
   safeareainset: ["alignment", "edge", "spacing"],
   safeareabar: ["alignment", "edge", "spacing"],
   picker: ["label", "multiple", "onchange", "value", "variant"],
@@ -612,58 +611,52 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   slider: ["max", "min", "onchange", "oninput", "step", "value"],
   stepper: ["max", "min", "onchange", "step", "value"],
   datepicker: ["components", "max", "min", "onchange", "value", "variant"],
-  progressview: ["max", "value"],
-  multidatepicker: ["max", "min", "onchange", "value"],
+  progress: ["max", "value"],
+  "sn-date-picker": ["max", "min", "onchange", "value"],
   colorpicker: ["onchange", "supportsopacity", "value"],
-  gauge: ["current", "max", "maxlabel", "min", "minlabel", "value", "variant"],
-  timelineview: ["paused", "schedule"],
+  meter: ["current", "max", "maxlabel", "min", "minlabel", "value", "variant"],
+  "sn-timeline": ["paused", "schedule"],
   datetext: ["date", "monospaceddigit", "time", "value"],
   labeledcontent: ["title", "value"],
-  contentunavailableview: [
-    "description",
-    "query",
-    "symbol",
-    "title",
-    "variant",
-  ],
-  menuview: ["onprimaryaction", "order", "symbol", "title", "variant"],
+  "sn-empty": ["description", "query", "symbol", "title", "variant"],
+  "sn-menu": ["onprimaryaction", "order", "symbol", "title", "variant"],
 };
 
 export const elementNames: ReadonlySet<string> = new Set([
-  "navstack",
+  "sn-stack",
   "navlink",
-  "navsplitview",
-  "screen",
+  "sn-split",
+  "sn-screen",
   "sheet",
   "fullscreencover",
   "popover",
-  "inspector",
+  "sn-inspector",
   "alert",
   "dismissalconfirmation",
   "confirmationdialog",
   "photospicker",
   "fileimporter",
   "fileexporter",
-  "searchable",
-  "toolbar",
-  "toolbarspacer",
-  "tabview",
-  "bottomaccessory",
-  "sidebarbottombar",
-  "tabsection",
-  "tab",
-  "swipeactions",
-  "sectionactions",
+  "sn-search",
+  "sn-toolbar",
+  "sn-toolbar-spacer",
+  "sn-tabs",
+  "ios:tab-accessory",
+  "ios:sidebar-bottom-bar",
+  "sn-tab-group",
+  "sn-tab",
+  "sn-swipe-actions",
+  "sn-section-actions",
   "contextmenu",
   "a11yrepresentation",
   "preview",
   "dragpreview",
-  "sceneaccessory",
+  "ios:scene-accessory",
   "vstack",
   "hstack",
   "flowstack",
   "anylayout",
-  "arrangementview",
+  "ios:arrangement",
   "primary",
   "secondary",
   "reflowstack",
@@ -685,39 +678,38 @@ export const elementNames: ReadonlySet<string> = new Set([
   "viewthatfits",
   "group",
   "groupbox",
-  "controlgroup",
+  "sn-control-group",
   "disclosuregroup",
   "scrollview",
-  "list",
-  "tableview",
-  "tablecolumn",
-  "tablerow",
-  "tipview",
-  "editbutton",
+  "sn-list",
+  "sn-table",
+  "sn-table-column",
+  "sn-table-row",
+  "ios:tip",
+  "sn-edit-button",
   "spacer",
-  "divider",
   "txt",
   "asyncimage",
   "webpage",
   "imageview",
-  "labelview",
+  "sn-label",
   "linkview",
-  "sharelink",
+  "sn-share",
   "placeholder",
   "failure",
   "icon",
-  "btn",
-  "sfsymbol",
+  "button",
+  "sn-icon",
   "textfield",
   "securefield",
-  "texteditor",
+  "textarea",
   "toggle",
   "formview",
-  "sectionview",
+  "sn-section",
   "background",
   "overlay",
   "maskview",
-  "glasseffectcontainer",
+  "ios:glass-effect",
   "safeareainset",
   "safeareabar",
   "picker",
@@ -725,15 +717,15 @@ export const elementNames: ReadonlySet<string> = new Set([
   "slider",
   "stepper",
   "datepicker",
-  "progressview",
-  "multidatepicker",
+  "progress",
+  "sn-date-picker",
   "colorpicker",
-  "gauge",
-  "timelineview",
+  "meter",
+  "sn-timeline",
   "datetext",
   "labeledcontent",
-  "contentunavailableview",
-  "menuview",
+  "sn-empty",
+  "sn-menu",
 ]);
 
 export const modifierValues: Readonly<Record<string, ReadonlyArray<string>>> = {
@@ -974,12 +966,12 @@ export const modifierValues: Readonly<Record<string, ReadonlyArray<string>>> = {
 export const elementValues: Readonly<
   Record<string, Readonly<Record<string, ReadonlyArray<string>>>>
 > = {
-  navsplitview: {
+  "sn-split": {
     visibility: ["all", "automatic", "doubleColumn", "detailOnly"],
     compactcolumn: ["sidebar", "content", "detail"],
     variant: ["automatic", "balanced", "prominentDetail"],
   },
-  screen: {
+  "sn-screen": {
     titledisplaymode: ["large", "automatic", "inline"],
     navbarvisibility: ["hidden", "automatic", "visible"],
     tabbarvisibility: ["hidden", "automatic", "visible"],
@@ -1011,7 +1003,7 @@ export const elementValues: Readonly<
     arrowedge: ["top", "bottom", "leading", "trailing"],
     adaptation: ["none", "automatic", "popover", "sheet", "fullScreenCover"],
   },
-  inspector: {
+  "sn-inspector": {
     detents: ["medium", "large"],
     dragindicator: ["hidden", "automatic", "visible"],
     backgroundinteraction: [
@@ -1040,13 +1032,13 @@ export const elementValues: Readonly<
     ],
     encoding: ["automatic", "current", "compatible"],
   },
-  searchable: {
+  "sn-search": {
     placement: ["automatic", "sidebar", "toolbar", "navigationBarDrawer"],
     drawer: ["automatic", "always"],
     scopeactivation: ["automatic", "onTextEntry", "onSearchPresentation"],
     minimize: ["automatic", "always"],
   },
-  toolbar: {
+  "sn-toolbar": {
     placement: [
       "bottom",
       "leading",
@@ -1064,7 +1056,7 @@ export const elementValues: Readonly<
     ],
     visibilitypriority: ["automatic", "low", "high"],
   },
-  toolbarspacer: {
+  "sn-toolbar-spacer": {
     placement: [
       "bottom",
       "leading",
@@ -1082,20 +1074,20 @@ export const elementValues: Readonly<
     ],
     variant: ["flexible", "fixed"],
   },
-  tabview: {
+  "sn-tabs": {
     variant: ["automatic", "page", "sidebarAdaptable", "tabBarOnly"],
     indexdisplay: ["hidden", "automatic", "visible"],
     minimize: ["automatic", "never", "onScrollDown", "onScrollUp"],
     defaultplacement: ["automatic", "sidebar", "tabBar"],
   },
-  tabsection: { customization: ["disabled", "automatic", "reorderable"] },
-  tab: {
+  "sn-tab-group": { customization: ["disabled", "automatic", "reorderable"] },
+  "sn-tab": {
     role: ["search"],
     defaultvisibility: ["hidden", "automatic", "visible"],
     customization: ["disabled", "automatic", "reorderable"],
   },
-  swipeactions: { edge: ["leading", "trailing"] },
-  sceneaccessory: { variant: ["external", "camera"] },
+  "sn-swipe-actions": { edge: ["leading", "trailing"] },
+  "ios:scene-accessory": { variant: ["external", "camera"] },
   vstack: {
     direction: ["horizontal", "vertical"],
     alignment: [
@@ -1140,7 +1132,7 @@ export const elementValues: Readonly<
       "--*",
     ],
   },
-  arrangementview: {
+  "ios:arrangement": {
     variant: ["overlay", "split"],
     axes: ["horizontal", "vertical", "both"],
   },
@@ -1315,7 +1307,7 @@ export const elementValues: Readonly<
     axes: ["horizontal", "vertical", "both"],
     snap: ["paging", "view"],
   },
-  list: {
+  "sn-list": {
     indicators: ["hidden", "automatic", "visible", "never"],
     bounce: ["automatic", "always", "basedOnSize"],
     anchor: [
@@ -1356,10 +1348,10 @@ export const elementValues: Readonly<
     renderingmode: ["original", "template"],
     interpolation: ["medium", "none", "low", "high"],
   },
-  labelview: {
+  "sn-label": {
     variant: ["automatic", "titleOnly", "iconOnly", "titleAndIcon"],
   },
-  btn: {
+  button: {
     variant: [
       "automatic",
       "plain",
@@ -1372,7 +1364,7 @@ export const elementValues: Readonly<
     role: ["destructive", "cancel", "confirm", "close"],
     bordershape: ["circle", "capsule", "automatic", "roundedRectangle"],
   },
-  sfsymbol: {
+  "sn-icon": {
     variant: [
       "rectangle",
       "circle",
@@ -1530,7 +1522,7 @@ export const elementValues: Readonly<
     ],
     variant: ["automatic", "plain", "roundedBorder"],
   },
-  texteditor: {
+  textarea: {
     keyboard: [
       "number",
       "default",
@@ -1691,7 +1683,7 @@ export const elementValues: Readonly<
     components: ["date", "time", "datetime"],
     variant: ["automatic", "wheel", "compact", "graphical"],
   },
-  gauge: {
+  meter: {
     variant: [
       "circular",
       "linear",
@@ -1700,14 +1692,14 @@ export const elementValues: Readonly<
       "linearCapacity",
     ],
   },
-  timelineview: { schedule: ["animation", "everysecond", "everyminute"] },
+  "sn-timeline": { schedule: ["animation", "everysecond", "everyminute"] },
   datetext: {
     style: ["offset", "date", "time", "relative", "timer"],
     date: ["numeric", "abbreviated", "long", "complete", "omitted"],
     time: ["complete", "omitted", "shortened", "standard"],
   },
-  contentunavailableview: { variant: ["automatic", "search"] },
-  menuview: {
+  "sn-empty": { variant: ["automatic", "search"] },
+  "sn-menu": {
     variant: ["button", "automatic", "borderlessButton"],
     order: ["automatic", "fixed", "priority"],
   },
@@ -1719,49 +1711,49 @@ export const bindings: Readonly<
     Readonly<Record<string, Readonly<Record<string, boolean | null>>>>
   >
 > = {
-  navstack: { path: { pathchange: null } },
-  navsplitview: {
+  "sn-stack": { path: { pathchange: null } },
+  "sn-split": {
     visibility: { visibilitychange: null },
     compactcolumn: { compactcolumnchange: null },
   },
   sheet: { presented: { presentedchange: null } },
   fullscreencover: { presented: { presentedchange: null } },
   popover: { presented: { presentedchange: null } },
-  inspector: { presented: { presentedchange: null } },
+  "sn-inspector": { presented: { presentedchange: null } },
   alert: { presented: { presentedchange: null } },
   confirmationdialog: { presented: { presentedchange: null } },
   photospicker: { presented: { presentedchange: null } },
   fileimporter: { presented: { presentedchange: null } },
   fileexporter: { presented: { presentedchange: null } },
-  searchable: {
+  "sn-search": {
     value: { input: null },
     presented: { presentedchange: null },
     tokens: { tokenschange: null },
     scope: { scopechange: null },
   },
-  tabview: { selection: { selectionchange: null } },
-  sceneaccessory: { enabled: { enabledchange: null } },
+  "sn-tabs": { selection: { selectionchange: null } },
+  "ios:scene-accessory": { enabled: { enabledchange: null } },
   disclosuregroup: { expanded: { expandedchange: null } },
   scrollview: { scrollid: { scrollidchange: null } },
-  list: {
+  "sn-list": {
     scrollid: { scrollidchange: null },
     selection: { selectionchange: null },
     editing: { editingchange: null },
   },
-  tableview: {
+  "sn-table": {
     selection: { selectionchange: null },
     sort: { sortchange: null },
   },
   textfield: { value: { input: null }, selection: { selectionchange: null } },
   securefield: { value: { input: null } },
-  texteditor: { value: { input: null }, selection: { selectionchange: null } },
+  textarea: { value: { input: null }, selection: { selectionchange: null } },
   toggle: { checked: { change: null } },
-  sectionview: { expanded: { expandedchange: null } },
+  "sn-section": { expanded: { expandedchange: null } },
   picker: { value: { change: null } },
   slider: { value: { input: null, change: null } },
   stepper: { value: { change: null } },
   datepicker: { value: { change: null } },
-  multidatepicker: { value: { change: null } },
+  "sn-date-picker": { value: { change: null } },
   colorpicker: { value: { change: null } },
 };
 

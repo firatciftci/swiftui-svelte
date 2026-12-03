@@ -103,7 +103,7 @@ describe("mounting", () => {
         <vstack spacing=8>
           <txt font="headline">
             #text "Count: 0"
-          <btn>
+          <button>
             #text "Increment"
           <textfield value="">"
     `);
@@ -179,7 +179,7 @@ describe("props and actions", () => {
     unmount = mountComponent(Greeting, { name: "Ada", count: 3 }, ["onsave"]);
     await update(() => {});
     native.actions.length = 0;
-    await update(() => dispatch(find("btn"), "click"));
+    await update(() => dispatch(find("button"), "click"));
     expect(native.actions).toEqual([
       {
         mountId: lastMount(),
@@ -199,7 +199,7 @@ describe("props and actions", () => {
       ),
     );
     native.actions.length = 0;
-    await update(() => dispatch(find("btn"), "click"));
+    await update(() => dispatch(find("button"), "click"));
     expect(native.actions.map((action) => action.name)).toEqual(["onsave"]);
   });
 
@@ -214,7 +214,7 @@ describe("props and actions", () => {
       ),
     );
     native.actions.length = 0;
-    await update(() => dispatch(find("btn"), "click"));
+    await update(() => dispatch(find("button"), "click"));
     expect(native.actions.map((action) => action.name)).toEqual(["onsave"]);
     await update(() =>
       globalThis.__svelteProps(
@@ -224,7 +224,7 @@ describe("props and actions", () => {
       ),
     );
     native.actions.length = 0;
-    await update(() => dispatch(find("btn"), "click"));
+    await update(() => dispatch(find("button"), "click"));
     expect(native.actions).toEqual([]);
   });
 
@@ -284,8 +284,8 @@ describe("props and actions", () => {
 describe("events", () => {
   it("runs handlers and sends the updated text", async () => {
     await render(Counter);
-    await update(() => dispatch(find("btn"), "click"));
-    await update(() => dispatch(find("btn"), "click"));
+    await update(() => dispatch(find("button"), "click"));
+    await update(() => dispatch(find("button"), "click"));
     expect(findAll("txt")[0]?.children[0]?.text).toBe("Count: 2");
   });
 
@@ -298,7 +298,7 @@ describe("events", () => {
 
   it("never sends handlers as attributes", async () => {
     await render(Counter);
-    expect([...(find("btn")?.attributes.keys() ?? [])]).toEqual([]);
+    expect([...(find("button")?.attributes.keys() ?? [])]).toEqual([]);
     expect(find("textfield")?.attributes.has("oninput")).toBe(false);
   });
 
@@ -310,7 +310,7 @@ describe("events", () => {
     await render(Counter);
     const before = commits.length;
     await update(() => {
-      dispatch(find("btn"), "click");
+      dispatch(find("button"), "click");
       dispatch(find("textfield"), "input", "x");
     });
     expect(commits.length - before).toBe(1);
@@ -798,9 +798,9 @@ describe("blocks", () => {
 
   it("swaps if and else branches", async () => {
     await render(Items);
-    expect(find("divider")).toBeDefined();
+    expect(find("hr")).toBeDefined();
     await update(() => (state.show = false));
-    expect(find("divider")).toBeUndefined();
+    expect(find("hr")).toBeUndefined();
     expect(find("spacer")).toBeDefined();
   });
 });
@@ -810,10 +810,10 @@ describe("slots", () => {
     await render(Slots);
     expect(serialize()).toMatchInlineSnapshot(`
       "#fragment
-        <sectionview>
+        <sn-section>
           <header>
             <hstack>
-              <sfsymbol name="leaf">
+              <sn-icon name="leaf">
               <txt>
                 #text "Fruit"
           <txt>
@@ -824,7 +824,7 @@ describe("slots", () => {
         <picker value="a">
           <label>
             <hstack>
-              <sfsymbol name="leaf">
+              <sn-icon name="leaf">
               <txt>
                 #text "Pick one"
           <choice value="a">
@@ -832,7 +832,7 @@ describe("slots", () => {
         <txt>
           #text "Badge "
           <overlay alignment="topTrailing">
-            <sfsymbol name="circle.fill">
+            <sn-icon name="circle.fill">
           #text " "
           <background>
             <zstack>"
@@ -856,8 +856,8 @@ describe("withAnimation", () => {
       JSON.stringify({ type: "bouncy", duration: 300 }),
     ]);
     expect(JSON.parse(commits[0] ?? "[]")).toContain(4);
-    expect(find("list")?.attributes.get("padding")).toBe(4);
-    expect(find("divider")).toBeUndefined();
+    expect(find("sn-list")?.attributes.get("padding")).toBe(4);
+    expect(find("hr")).toBeUndefined();
     expect(find("spacer")).toBeDefined();
   });
 
@@ -1064,7 +1064,7 @@ describe("controlled inputs", () => {
 
   it("keeps the search field's state when the handlers reject changes", async () => {
     await render(Controlled);
-    const search = find("searchable");
+    const search = find("sn-search");
     await update(() => edit(search, "input", "value", "other"));
     await update(() => edit(search, "presentedchange", "presented", true));
     await update(() => edit(search, "tokenschange", "tokens", []));
@@ -1104,7 +1104,7 @@ describe("coalescing", () => {
     expect(serialize()).not.toContain("spacer");
     expect(
       ops.flatMap((op) => (op.op === "insert" ? op.node.name : [])),
-    ).toEqual(["divider"]);
+    ).toEqual(["hr"]);
   });
 
   it("sends an attribute changed twice once, with its last value", async () => {
@@ -1116,7 +1116,7 @@ describe("coalescing", () => {
       state.padding = 2;
     });
     expect(ops.filter((op) => op.op === "attr")).toEqual([
-      { op: "attr", id: find("list")?.id, name: "padding", value: 2 },
+      { op: "attr", id: find("sn-list")?.id, name: "padding", value: 2 },
     ]);
   });
 
@@ -1124,9 +1124,9 @@ describe("coalescing", () => {
     await render(Counter);
     reset();
     await update(() => {
-      dispatch(find("btn"), "click");
+      dispatch(find("button"), "click");
       flushSync();
-      dispatch(find("btn"), "click");
+      dispatch(find("button"), "click");
     });
     expect(ops).toEqual([
       { op: "text", id: findAll("txt")[0]?.children[0]?.id, text: "Count: 2" },
@@ -1212,9 +1212,9 @@ describe("inserts", () => {
 describe("attributes", () => {
   it("removes an attribute that becomes undefined", async () => {
     await render(Items);
-    expect(find("list")?.attributes.get("padding")).toBe(8);
+    expect(find("sn-list")?.attributes.get("padding")).toBe(8);
     await update(() => (state.padding = undefined));
-    expect(find("list")?.attributes.has("padding")).toBe(false);
+    expect(find("sn-list")?.attributes.has("padding")).toBe(false);
   });
 
   it("passes values through JSON", async () => {

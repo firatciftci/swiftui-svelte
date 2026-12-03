@@ -2,11 +2,11 @@ import SwiftUI
 
 enum Presenting {
     static let names: Set<String> = hoisted.union(anchored).union(pickers)
-    static let hoisted: Set<String> = ["alert", "fullscreencover", "inspector", "sheet"]
+    static let hoisted: Set<String> = ["alert", "fullscreencover", "sn-inspector", "sheet"]
     static let anchored: Set<String> = ["confirmationdialog", "popover"]
     static let pickers: Set<String> = ["fileexporter", "fileimporter", "photospicker"]
-    static let hosts: Set<String> = ["screen", "tab", "sheet", "fullscreencover", "popover", "inspector"]
-    static let alertActions: Set<String> = ["btn", "textfield", "securefield"]
+    static let hosts: Set<String> = ["sn-screen", "sn-tab", "sheet", "fullscreencover", "popover", "sn-inspector"]
+    static let alertActions: Set<String> = ["button", "textfield", "securefield"]
 
     static func detents(_ attributes: [String: JSONValue]) -> Set<PresentationDetent> {
         guard case let .array(items) = attributes["detents"] else { return [.large] }
@@ -122,7 +122,7 @@ struct Presentations: ViewModifier {
         let dialog = presentation("confirmationdialog")
         let popover = node.attachment("popover")
         content
-            .sheet(item: presented(showsInspectorColumn ? ["sheet"] : ["sheet", "inspector"])) {
+            .sheet(item: presented(showsInspectorColumn ? ["sheet"] : ["sheet", "sn-inspector"])) {
                 NodeView(node: $0).modifier(SheetOptions(node: $0))
             }
             #if os(macOS)
@@ -135,10 +135,10 @@ struct Presentations: ViewModifier {
                     .modifier(SheetOptions(node: popover))
                     .presentationCompactAdaptation(Presenting.adaptation(popover.attributes["adaptation"]?.string) ?? .automatic)
             }
-            .modifier(InspectorHost(node: node, isColumn: showsInspectorColumn, isPresented: isPresented("inspector")))
+            .modifier(InspectorHost(node: node, isColumn: showsInspectorColumn, isPresented: isPresented("sn-inspector")))
             .alert(alert?.attributes["title"]?.string ?? "", isPresented: isPresented("alert"), presenting: alert) { alert in
                 ForEach(alert.renderedChildren.filter { Presenting.alertActions.contains($0.name) }) { child in
-                    if child.name == "btn" { ActionButton(node: child) } else { AlertField(node: child) }
+                    if child.name == "button" { ActionButton(node: child) } else { AlertField(node: child) }
                 }
             } message: { alert in
                 Text(Presenting.message(alert))
@@ -149,7 +149,7 @@ struct Presentations: ViewModifier {
                 titleVisibility: Bars.visibility(dialog?.attributes["titlevisibility"]) ?? .automatic,
                 presenting: dialog
             ) { dialog in
-                ForEach(dialog.renderedChildren.filter { $0.name == "btn" }) { ActionButton(node: $0) }
+                ForEach(dialog.renderedChildren.filter { $0.name == "button" }) { ActionButton(node: $0) }
             } message: { dialog in
                 let message = Presenting.message(dialog)
                 if !message.isEmpty { Text(message) }
@@ -195,7 +195,7 @@ private struct InspectorHost: ViewModifier {
         #else
             if node.hostsInspector, isColumn {
                 content.inspector(isPresented: isPresented) {
-                    if let inspector = node.presented.first(where: { $0.name == "inspector" }) {
+                    if let inspector = node.presented.first(where: { $0.name == "sn-inspector" }) {
                         NodeView(node: inspector)
                             .modifier(SheetOptions(node: inspector))
                             .modifier(ColumnWidth(value: inspector.attributes["columnwidth"], isInspector: true))
@@ -283,7 +283,7 @@ private struct DismissalConfirmation: ViewModifier {
 
     @ViewBuilder private func actions(dismissing: Bool) -> some View {
         if let node {
-            ForEach(node.renderedChildren.filter { $0.name == "btn" }) { button in
+            ForEach(node.renderedChildren.filter { $0.name == "button" }) { button in
                 let role = Inputs.role(button.attributes["role"]?.string)
                 Button(role: role) {
                     runtime.dispatch(button.id, "click")

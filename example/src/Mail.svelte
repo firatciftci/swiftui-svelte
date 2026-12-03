@@ -58,55 +58,55 @@
   );
 </script>
 
-<navsplitview
+<sn-split
   testid="mail"
   variant="balanced"
   bind:visibility
   bind:compactcolumn={column}
 >
-  <screen title="Mailboxes" columnwidth={{ min: 200, ideal: 240, max: 320 }}>
-    <list>
+  <sn-screen title="Mailboxes" columnwidth={{ min: 200, ideal: 240, max: 320 }}>
+    <sn-list>
       {#each mailboxes as box (box.id)}
-        <btn
+        <button
           onclick={() => {
             mailboxId = box.id;
             messageId = null;
             column = "content";
           }}
         >
-          <labelview title={box.title} symbol={box.symbol} />
-        </btn>
+          <sn-label title={box.title} symbol={box.symbol} />
+        </button>
       {/each}
-    </list>
-    <toolbar placement="cancellationAction">
-      <btn onclick={onclose}>Done</btn>
-    </toolbar>
-  </screen>
-  <screen title={mailbox?.title ?? ""}>
+    </sn-list>
+    <sn-toolbar placement="cancellationAction">
+      <button onclick={onclose}>Done</button>
+    </sn-toolbar>
+  </sn-screen>
+  <sn-screen title={mailbox?.title ?? ""}>
     {#if mailbox == null}
-      <contentunavailableview
+      <sn-empty
         title="No mailbox selected"
         symbol="tray"
         description="Pick a mailbox to see its messages."
       />
     {:else}
-      <list>
+      <sn-list>
         {#each mailbox.messages as item (item.id)}
-          <btn
+          <button
             onclick={() => {
               messageId = item.id;
               column = "detail";
             }}
           >
             {item.subject}
-          </btn>
+          </button>
         {/each}
-      </list>
+      </sn-list>
     {/if}
-  </screen>
-  <screen title={message?.subject ?? ""} titledisplaymode="inline">
+  </sn-screen>
+  <sn-screen title={message?.subject ?? ""} titledisplaymode="inline">
     {#if message == null}
-      <contentunavailableview
+      <sn-empty
         title="No message selected"
         symbol="envelope"
         description="Pick a message to read it here."
@@ -119,5 +119,5 @@
         <txt testid="message-body" padding>{message.body}</txt>
       </scrollview>
     {/if}
-  </screen>
-</navsplitview>
+  </sn-screen>
+</sn-split>

@@ -3,7 +3,7 @@ import XCTest
 extension SvelteHostUITests {
     func testDrawsInAnAppearingSymbolAndHidesItWhenInactive() throws {
         app.terminate()
-        app.launchArguments = ["-catalog", "sfsymbol"]
+        app.launchArguments = ["-catalog", "sn-icon"]
         app.launch()
         let symbol = app.descendants(matching: .any)["appear-symbol"]
         waitFor(symbol)

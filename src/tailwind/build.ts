@@ -57,7 +57,7 @@ type Group = {
 const SCRIPTS = new Set([".ts", ".js", ".tsx", ".jsx"]);
 const EXTENSIONS = new Set([".svelte", ".html", ...SCRIPTS]);
 const STRING = /(["'`])((?:\\.|(?!\1)[^\\\n])*)\1/g;
-const STATIC_CLASS = /<([a-z][\w-]*)\b[^>]*?\sclass=(?:"([^"]*)"|'([^']*)')/g;
+const STATIC_CLASS = /<([a-z][\w:-]*)\b[^>]*?\sclass=(?:"([^"]*)"|'([^']*)')/g;
 const EXPRESSION_CLASS = /\bclass=\{([^{}]*)\}/g;
 const CLASS_CALL = /\b(?:cn|clsx|cx|twMerge|twJoin|tv|cva)\(([^()]*)\)/g;
 const CLASS_HELPERS = new Set([

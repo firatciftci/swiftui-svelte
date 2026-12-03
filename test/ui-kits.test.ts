@@ -83,7 +83,7 @@ describe("daisyUI components", async () => {
       background: "#605dff",
       color: "#edf1fe",
     });
-    expect(resolveClasses(table, "btn", "btn-primary", light).attrs).toEqual(
+    expect(resolveClasses(table, "button", "btn-primary", light).attrs).toEqual(
       {},
     );
   });

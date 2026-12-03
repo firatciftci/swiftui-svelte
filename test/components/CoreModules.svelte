@@ -65,7 +65,7 @@
 >
 <txt>store {get(count)} {$doubled}</txt>
 <txt>global {globalEvents}</txt>
-<btn {@attach clicks}>clicks {nodeClicks}</btn>
+<button {@attach clicks}>clicks {nodeClicks}</button>
 <txt {@attach fromAction(label, () => "labeled")}>action {action}</txt>
 <txt {...spread}>keyed {keyed}</txt>
 <txt>wide {wide.current === matchMedia("(min-width: 600px)").matches}</txt>

@@ -55,7 +55,7 @@ struct LayoutTests {
     @Test func keepsLabelsOutOfGroupContent() {
         let label = Node(id: 1, kind: .element, name: "label", text: "")
         let row = Node(id: 2, kind: .element, name: "txt", text: "")
-        for name in ["groupbox", "controlgroup", "disclosuregroup"] {
+        for name in ["groupbox", "sn-control-group", "disclosuregroup"] {
             let group = Node(id: 0, kind: .element, name: name, text: "")
             group.children = [label, row]
             #expect(group.renderedChildren.map(\.id) == [2])

@@ -3,7 +3,7 @@ import XCTest
 extension SvelteHostUITests {
     func testReportsAndMovesTheSelectionInATextEditor() {
         app.terminate()
-        app.launchArguments = ["-catalog", "texteditor"]
+        app.launchArguments = ["-catalog", "textarea"]
         app.launch()
         let editor = app.textViews["notes"]
         let status = app.staticTexts["notes-selection"]

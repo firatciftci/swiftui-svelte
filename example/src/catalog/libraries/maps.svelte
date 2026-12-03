@@ -56,12 +56,12 @@
   </picker>
   <hstack spacing={8}>
     {#each places as place (place.name)}
-      <btn
+      <button
         variant="bordered"
         onclick={() => {
           latitude = place.latitude;
           longitude = place.longitude;
-        }}>{place.name}</btn
+        }}>{place.name}</button
       >
     {/each}
   </hstack>

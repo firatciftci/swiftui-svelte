@@ -32,7 +32,7 @@ describe("render", () => {
     await screen.dispatch(screen.getByTestId("name"), "input", "Ada");
     expect(screen.queryByText("Hello, Ada")).toBeDefined();
     await expect(screen.tap(screen.getByTestId("title"))).rejects.toThrow(
-      "tap() needs a btn or an element with ontap, but <txt> isn't inside one.",
+      "tap() needs a button or an element with ontap, but <txt> isn't inside one.",
     );
   });
 

@@ -39,7 +39,7 @@ function table(attributes: Array<Attribute>): Array<string> {
 }
 
 function example(folder: string, name: string, uses: Array<string>): string {
-  const file = path.join(catalog, folder, `${name}.svelte`);
+  const file = path.join(catalog, folder, `${name.replace(":", "-")}.svelte`);
   const source = readFileSync(file, "utf8").trim();
   for (const used of uses) {
     if (!new RegExp(String.raw`[\s{<]${used}[\s=/>}]`).test(source))
@@ -312,7 +312,9 @@ function read(): {
   checkListed(
     "element",
     new Set(entries.keys()),
-    sections.flatMap((section) => section.elements),
+    sections
+      .flatMap((section) => section.elements)
+      .filter((name) => !markup.has(name)),
   );
   checkListed(
     "modifier",

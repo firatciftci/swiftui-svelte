@@ -134,7 +134,7 @@ The bundle emits `move` for keyed reordering. Svelte's keyed `{#each}` blocks, a
 Attribute values are JSON values with these rules:
 
 - **Strings, numbers, and booleans** are used as given.
-- **Booleans follow HTML.** A bare attribute such as `<btn disabled>` arrives as the empty string, the same as `disabled=""` and `disabled={""}`, so where a host expects a boolean it must read the empty string as true. `false`, `0`, `null`, and the string `"false"` read as false, and every other value reads as true. Attributes that take either a flag or a value, such as `a11yheading` and `backgroundinteraction`, follow the same rule: the empty string means `true` and `"false"` means `false`.
+- **Booleans follow HTML.** A bare attribute such as `<button disabled>` arrives as the empty string, the same as `disabled=""` and `disabled={""}`, so where a host expects a boolean it must read the empty string as true. `false`, `0`, `null`, and the string `"false"` read as false, and every other value reads as true. Attributes that take either a flag or a value, such as `a11yheading` and `backgroundinteraction`, follow the same rule: the empty string means `true` and `"false"` means `false`.
 - **`null` is absence.** A host must treat a JSON `null` value the same as `unattr`. The bundle does not use `null` to mean "set to nothing." The host must not store `null` as a present value. In an `insert` record, a `null` value declares an attribute instead: the element's markup sets the attribute from an expression whose value is `undefined` for now. A host can use a declaration to prepare for the attribute, for example to set up the modifiers it will need, so that a value that arrives later doesn't rebuild the element's native view.
 - **Arrays and objects** are passed whole. Nested objects, such as a color stop list or a ShapeStyle, are encoded as JSON objects with the keys that `src/elements.ts` defines for that type. The host must not flatten them.
 - **Functions are never sent.** Event handlers and actions are handled through `listens` and `actions` (Sections 3.6 and 6.3.3).
@@ -438,7 +438,7 @@ The host must provide these modules and methods. Argument order matches the bund
 | `files`         | `write`        | path, bytes                                                                               | `null`                |
 | `files`         | `delete`       | path                                                                                      | `null`                |
 | `files`         | `exists`       | path                                                                                      | boolean               |
-| `files`         | `list`         | path (optional; empty or absent lists the file root)                                      | array of strings      |
+| `files`         | `sn-list`      | path (optional; empty or absent lists the file root)                                      | array of strings      |
 | `bundle`        | `isUpdated`    | none                                                                                      | boolean               |
 
 The `haptics` styles and notification types are named after UIKit feedback generators. A host that cannot produce a given style should use the nearest feedback it has. File paths are relative to the app's own file root. A host must reject any path that leaves that root, and an empty path given to a method that needs a file, with `invalidPath`. Listing with an empty or absent path lists the file root. `links.open` and `links.canOpen` must allow only `http`, `https`, `mailto`, and `tel` URLs, compared case-insensitively on the scheme. Any other URL, including `file:` URLs, must be refused with `invalidArguments`. `share` must report `completed` as `true` only when the user finished the share. A host that cannot tell whether the user finished must say so in its documentation. `bundle.isUpdated` must resolve `true` only when the source that the host loaded the running bundle from now serves a different bundle, and `false` otherwise, including when the host can't reach the source.
@@ -750,7 +750,7 @@ The bundle warns in development about unknown elements and attributes. A host's 
 
 Each enum value in `src/elements.ts` is part of the contract. A host must accept every value that the TypeScript type allows. For a value it cannot render, it must use the nearest equivalent and report it (Section 9.5). An unknown value must fall back to the attribute's documented default, not to an arbitrary branch.
 
-These enum values are iOS-only in this version: sensory feedback names (`sensoryfeedback`), navigation title display modes, tab bar minimization, the glass attributes (`glasseffect`, `glassid`, `glassunion`, `glasseffectcontainer`, and glass button styles), search placement `navigationBarDrawer`, popover adaptation, list styles `grouped` and `insetGrouped`, picker styles `wheel` and `navigation`, the date picker `wheel` style, keyboard types `twitter`, `webSearch`, `namePhone`, and `asciiNumber`, text content types, submit labels `join`, `route`, `continue`, and `return`, PostScript font names (`fontname` and `fontfallbacks`), and the symbol attributes (Section 9.7).
+These enum values are iOS-only in this version: sensory feedback names (`sensoryfeedback`), navigation title display modes, tab bar minimization, the glass attributes (`glasseffect`, `glassid`, `glassunion`, `ios:glass-effect`, and glass button styles), search placement `navigationBarDrawer`, popover adaptation, list styles `grouped` and `insetGrouped`, picker styles `wheel` and `navigation`, the date picker `wheel` style, keyboard types `twitter`, `webSearch`, `namePhone`, and `asciiNumber`, text content types, submit labels `join`, `route`, `continue`, and `return`, PostScript font names (`fontname` and `fontfallbacks`), and the symbol attributes (Section 9.7).
 
 The SwiftUI host builds for iOS, Mac Catalyst, macOS, and visionOS, and on visionOS it uses these fallbacks. visionOS has no Liquid Glass, so the glass attributes have no effect there, the `glass` and `glassProminent` button styles look like `bordered` and `borderedProminent`, and a sheet's glass background uses the regular material. Toolbar spacers, navigation subtitles, and `scrolldismisseskeyboard` have no effect, a toolbar item placed on the `keyboard` uses the `automatic` placement, and an inspector is presented as a sheet. Sensory feedback needs visionOS 26 or later.
 
@@ -758,8 +758,8 @@ The SwiftUI host builds for iOS, Mac Catalyst, macOS, and visionOS, and on visio
 
 Every host that does not have these concepts must document them as iOS-only, or give them a documented fallback:
 
-- **SF Symbols.** The `sfsymbol` element, and every attribute that takes a symbol name (tab icons, labels, search tokens, content unavailable views, and menus). The symbol names are Apple's, so a Compose host must map them to its own icon set and report the names it cannot map.
-- **Liquid Glass.** Glass material, glass effect containers, and glass button styles.
+- SF Symbols: the `sn-icon` element, and every attribute that takes a symbol name (tab icons, labels, search tokens, empty states, and menus). The symbol names are Apple's, so a Compose host has to map them to its own icon set and report the names it cannot map.
+- Liquid Glass: glass material, glass effect elements, and glass button styles.
 - **VoiceOver-only traits and gestures.** Traits such as `allowsDirectInteraction` and `causesPageTurn`, the escape and magic-tap gestures, and Voice Control labels.
 - **Haptics.** Sensory feedback is modeled on the UIKit feedback generators.
 - **Keyboard dismissal** modes and the keyboard safe-area region.
@@ -774,7 +774,7 @@ Each of these must be a documented no-op or fallback, not a failure.
 - `listens` is owned by the bundle (Section 3.6.1).
 - `disabled` is sent to the host as an attribute. The bundle also reads it to evaluate `disabled:` class conditions.
 - Event handler attributes (`on...`) are never sent. The bundle maps each one to its event type and sends the `listens` array.
-- Two-way bound attributes are written back by the host through events. A toggle sends its `change` event, and the bundle writes the new `checked` value back as an attribute. Tab views, lists, searchable fields, and split views follow the same pattern with their own event names.
+- Two-way bound attributes are written back by the host through events, as when a toggle sends its `change` event and the bundle writes the new `checked` value back as an attribute. Tab views, lists, search fields, and split views follow the same pattern, with each one using its own event names.
 - `ref` is not an attribute. It is a bundle-side handle that uses invocations (Section 4).
 - `format` on a text field selects a field that parses its text into a number, a web address, or a person's name, and `multiple` on a picker selects the multiple-selection style. The host must honor both.
 - `animation` accepts a curve name, an object, `true`, or `false`. `true` uses the default curve, and `false` turns the animation off. When the attribute is absent, `animated` and `transition` use the default curve, and images apply no animation.

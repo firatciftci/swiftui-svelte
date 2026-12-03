@@ -3,7 +3,7 @@ import XCTest
 extension SvelteHostUITests {
     func testTurnsEditModeOnAndOffFromTheToolbar() {
         app.terminate()
-        app.launchArguments = ["-catalog", "editbutton"]
+        app.launchArguments = ["-catalog", "sn-edit-button"]
         app.launch()
         let status = app.staticTexts["edit-status"]
         waitFor(app.staticTexts["The Iliad"])
@@ -26,7 +26,7 @@ extension SvelteHostUITests {
 
     func testTurnsEditModeOnFromAToolbarBesideTheList() {
         app.terminate()
-        app.launchArguments = ["-catalog", "list"]
+        app.launchArguments = ["-catalog", "sn-list"]
         app.launch()
         waitFor(app.staticTexts["Write"])
         let edit = app.navigationBars.buttons["Edit"]

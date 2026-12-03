@@ -195,7 +195,7 @@ struct Tabs: View {
     @Environment(SvelteRuntime.self) private var runtime
 
     var body: some View {
-        let entries = node.renderedChildren.filter { $0.name == "tab" || $0.name == "tabsection" }
+        let entries = node.renderedChildren.filter { $0.name == "sn-tab" || $0.name == "sn-tab-group" }
         let tabs = Self.tabs(in: entries)
         let selection = Binding {
             node.attributes["selection"] ?? tabs.first.map { Self.value(of: $0, in: tabs) } ?? .null
@@ -242,16 +242,16 @@ struct Tabs: View {
     private func tabView(_ entries: Array<Node>, _ tabs: Array<Node>, _ selection: Binding<JSONValue>) -> some View {
         customizing(
             tabs: TabView(selection: selection) {
-                if entries.contains(where: { $0.name == "tabsection" }) {
+                if entries.contains(where: { $0.name == "sn-tab-group" }) {
                     ForEach(entries) { entry in
-                        if entry.name == "tabsection" {
+                        if entry.name == "sn-tab-group" {
                             TabSection(entry.attributes["title"]?.string ?? "") {
-                                ForEach(entry.renderedChildren.filter { $0.name == "tab" }) { tab in
+                                ForEach(entry.renderedChildren.filter { $0.name == "sn-tab" }) { tab in
                                     TabEntry(node: tab, value: Self.value(of: tab, in: tabs))
                                 }
                             }
                             .sectionActions {
-                                ForEach(entry.attachment("sectionactions")?.renderedChildren ?? []) { ActionButton(node: $0) }
+                                ForEach(entry.attachment("sn-section-actions")?.renderedChildren ?? []) { ActionButton(node: $0) }
                             }
                             .customizationID("section-\(entry.attributes["title"]?.string ?? "")")
                             #if !os(macOS)
@@ -267,8 +267,8 @@ struct Tabs: View {
             }
         )
         .modifier(TabBarMinimizing(name: node.attributes["minimize"]?.string))
-        .modifier(BottomAccessory(node: node.attachment("bottomaccessory")))
-        .modifier(SidebarBottomBar(node: node.attachment("sidebarbottombar")))
+        .modifier(BottomAccessory(node: node.attachment("ios:tab-accessory")))
+        .modifier(SidebarBottomBar(node: node.attachment("ios:sidebar-bottom-bar")))
     }
 
     static func customizationKey(_ value: JSONValue?) -> String? {
@@ -312,8 +312,8 @@ struct Tabs: View {
     static func tabs(in entries: Array<Node>) -> Array<Node> {
         var tabs: Array<Node> = []
         for entry in entries {
-            if entry.name == "tabsection" {
-                tabs.append(contentsOf: entry.renderedChildren.filter { $0.name == "tab" })
+            if entry.name == "sn-tab-group" {
+                tabs.append(contentsOf: entry.renderedChildren.filter { $0.name == "sn-tab" })
             } else {
                 tabs.append(entry)
             }

@@ -3,7 +3,7 @@ import XCTest
 extension SvelteHostUITests {
     func testTicksTheCatalogClockEverySecondAndHoldsItWhilePaused() {
         app.terminate()
-        app.launchArguments = ["-catalog", "timelineview"]
+        app.launchArguments = ["-catalog", "sn-timeline"]
         app.launch()
         let clock = app.staticTexts["clock"]
         waitFor(clock)
