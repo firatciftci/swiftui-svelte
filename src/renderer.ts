@@ -2531,28 +2531,34 @@ function controlEntries(node: ElementNode): Array<[string, string | FileShim]> {
 }
 
 function warnOnGaps(): void {
-  for (const [name, kind] of Object.entries(handleGaps)) {
-    if (Reflect.has(ElementFacade.prototype, name)) continue;
-    const member = kind === "method" ? `${name}()` : name;
-    const warn = (handle: ElementFacade): void => {
-      const element = `<${handle.localName}>`;
-      warnOnce(
-        `handle ${element} ${member}`,
-        `Svelte Native doesn't implement ${member} on the ${element} handle from bind:this, so it does nothing and returns undefined.`,
-        { element: handle.localName },
-      );
-    };
-    Object.defineProperty(ElementFacade.prototype, name, {
-      configurable: true,
-      get(this: ElementFacade) {
-        warn(this);
-        return kind === "method" ? () => {} : undefined;
+  const base = Reflect.getPrototypeOf(ElementFacade.prototype);
+  const warn = (handle: unknown, name: string): void => {
+    if (!Object.hasOwn(handleGaps, name) || !(handle instanceof ElementFacade))
+      return;
+    const member =
+      Reflect.get(handleGaps, name) === "method" ? `${name}()` : name;
+    const element = `<${handle.localName}>`;
+    warnOnce(
+      `handle ${element} ${member}`,
+      `Svelte Native doesn't implement ${member} on the ${element} handle from bind:this, so the handle returns undefined for it, as in production builds.`,
+      { element: handle.localName },
+    );
+  };
+  Object.setPrototypeOf(
+    ElementFacade.prototype,
+    new Proxy(Object.create(base) as object, {
+      get(target, key, receiver) {
+        if (typeof key === "string" && !Reflect.has(target, key))
+          warn(receiver, key);
+        return Reflect.get(target, key, receiver) as unknown;
       },
-      set(this: ElementFacade) {
-        warn(this);
+      set(target, key, value, receiver) {
+        if (typeof key === "string" && !Reflect.has(target, key))
+          warn(receiver, key);
+        return Reflect.set(target, key, value, receiver);
       },
-    });
-  }
+    }),
+  );
 }
 
 if (isDevelopment) warnOnGaps();
