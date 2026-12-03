@@ -10,7 +10,6 @@
   testid="canvas"
   tapcount={2}
   onclick={() => taps++}
-  onlongpress={() => (taps = 0)}
   onpointerdown={(event) => (start = event.offsetX)}
   onpointerup={() => (start = 0)}
   onpointermove={(event) => (drag = event.offsetX - start)}

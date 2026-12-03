@@ -449,7 +449,6 @@ describe("gestures", () => {
     const canvas = byTestId("canvas");
     expect(canvas?.attributes.get("listens")).toEqual([
       "hover",
-      "longpress",
       "pinch",
       "pointer",
       "tap",
@@ -469,8 +468,6 @@ describe("gestures", () => {
       "Scale 1.5",
       "gesturestart gesturechange gestureend",
     ]);
-    await update(() => dispatch(canvas, "longpress"));
-    expect(labels()[0]).toBe("Taps 0");
   });
 });
 

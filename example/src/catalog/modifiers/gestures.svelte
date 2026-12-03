@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { longpress } from "@sveltenative/swiftui/gestures";
   import { drag as dragSignal } from "@sveltenative/swiftui/signals";
 
   const knob = dragSignal({ release: "bouncy" });
@@ -80,8 +81,7 @@
         padding
         background="orange"
         radius={8}
-        longpressduration={1000}
-        onlongpress={() => (last = "Long press")}
+        {@attach longpress(() => (last = "Long press"), { duration: 1000 })}
       >
         Hold me
       </p>

@@ -161,6 +161,10 @@ class ElementNode implements Container, Linked {
     if (event.type === "click" && !event.defaultPrevented) followLink(this);
     return !event.defaultPrevented;
   }
+
+  setPointerCapture(): void {
+    invoke(this, "setPointerCapture");
+  }
 }
 
 const objectHandlers = new WeakMap<object, Handler>();
@@ -842,7 +846,6 @@ const observedEvents = new Set([
   "focus",
   "focuschange",
   "introend",
-  "longpress",
   "move",
   "outroend",
   "primaryaction",
@@ -1899,7 +1902,6 @@ const payloadEvents = new Set([
   "a11ymagictap",
   "focuschange",
   "introend",
-  "longpress",
   "outroend",
   "refresh",
   "reservedregionschange",
@@ -2586,6 +2588,10 @@ class ElementFacade extends EventTargetShim {
 
   blur(): void {
     invoke(this.#node, "blur");
+  }
+
+  setPointerCapture(): void {
+    this.#node.setPointerCapture();
   }
 
   scrollIntoView(options?: boolean | ScrollIntoViewOptions): void {

@@ -66,8 +66,8 @@ struct ButtonFeedbackTests {
         #expect(node.attributes["opacity"] == .number(0.5))
     }
 
-    @Test func tracksPressesOnElementsWithTapLongPressOrDragHandlersAndFeedback() throws {
-        for type in ["tap", "longpress", "pointer"] {
+    @Test func tracksPressesOnElementsWithTapOrPointerHandlersAndFeedback() throws {
+        for type in ["tap", "pointer"] {
             let store = NodeStore()
             store.apply(
                 batch([

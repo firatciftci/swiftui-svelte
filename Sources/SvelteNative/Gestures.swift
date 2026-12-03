@@ -53,22 +53,16 @@ nonisolated enum GestureGroup: Sendable {
 
 nonisolated struct GestureRules: Equatable, Sendable {
     var priority: GesturePriority?
-    var holdsBeforeDrag = false
 
-    init(priority: GesturePriority? = nil, holdsBeforeDrag: Bool = false) {
+    init(priority: GesturePriority? = nil) {
         self.priority = priority
-        self.holdsBeforeDrag = holdsBeforeDrag
     }
 
     init?(_ value: JSONValue) {
-        guard case let .object(fields) = value, Set(fields.keys).isSubset(of: ["priority", "sequence"]) else { return nil }
+        guard case let .object(fields) = value, Set(fields.keys).isSubset(of: ["priority"]) else { return nil }
         if let priority = fields["priority"] {
             guard let parsed = priority.string.flatMap(GesturePriority.init(rawValue:)) else { return nil }
             self.priority = parsed
-        }
-        if let sequence = fields["sequence"] {
-            guard sequence == ["longpress", "drag"] else { return nil }
-            holdsBeforeDrag = true
         }
     }
 
@@ -85,7 +79,7 @@ struct GestureHandlers: ViewModifier {
     func body(content: Content) -> some View {
         let rules = node.attributes["gesture"].flatMap(GestureRules.init) ?? GestureRules()
         let groups: Array<(group: GestureGroup, gesture: AnyGesture<Void>?)> = [
-            (.presses, presses(rules)), (.motions, Self.together(rules.holdsBeforeDrag ? nil : drag(), pinch())),
+            (.presses, tap()), (.motions, Self.together(drag(), pinch())),
         ]
         func slot(_ priority: GesturePriority) -> AnyGesture<Void>? {
             var combined: AnyGesture<Void>?
@@ -121,38 +115,20 @@ struct GestureHandlers: ViewModifier {
         return AnyGesture(first.simultaneously(with: second).map { _ in () })
     }
 
-    private func presses(_ rules: GestureRules) -> AnyGesture<Void>? {
+    private func tap() -> AnyGesture<Void>? {
+        guard node.listens(to: "tap") else { return nil }
         let id = node.id
-        let attributes = node.attributes
-        let holds = node.listens(to: "longpress")
-        let duration = max(attributes["longpressduration"]?.number ?? 500, 0) / 1000
-        let press = LongPressGesture(minimumDuration: duration).onEnded { _ in
-            if holds { runtime.dispatch(id, "longpress") }
-        }
-        let heldDrag = drag(minimumDistance: 0) ?? AnyGesture(DragGesture(minimumDistance: 0).map { _ in () })
-        let hold: AnyGesture<Void>? =
-            if rules.holdsBeforeDrag, holds || dragSource != nil {
-                AnyGesture(press.sequenced(before: heldDrag).map { _ in () })
-            } else if holds {
-                AnyGesture(press.map { _ in () })
-            } else {
-                nil
-            }
-        let tap: AnyGesture<Void>? =
-            node.listens(to: "tap")
-            ? AnyGesture(
-                SpatialTapGesture(count: max(attributes["tapcount"]?.integer ?? 1, 1))
-                    .onEnded { runtime.dispatch(id, "tap", Gestures.point($0.location)) }
-                    .map { _ in () })
-            : nil
-        guard let hold, let tap else { return hold ?? tap }
-        return AnyGesture(hold.exclusively(before: tap).map { _ in () })
+        let runtime = runtime
+        return AnyGesture(
+            SpatialTapGesture(count: max(node.attributes["tapcount"]?.integer ?? 1, 1))
+                .onEnded { runtime.dispatch(id, "tap", Gestures.point($0.location)) }
+                .map { _ in () })
     }
 
-    private func drag(minimumDistance: Double = 10) -> AnyGesture<Void>? {
+    private func drag() -> AnyGesture<Void>? {
         guard let source = dragSource else { return nil }
         let signals = runtime.store.signals
-        let distance = node.attributes["dragdistance"]?.number ?? source.distance ?? minimumDistance
+        let distance = node.attributes["dragdistance"]?.number ?? source.distance ?? 10
         return AnyGesture(
             DragGesture(minimumDistance: max(distance, 0))
                 .updating($isDragging) { _, state, _ in state = true }

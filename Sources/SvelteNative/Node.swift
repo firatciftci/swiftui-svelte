@@ -22,6 +22,7 @@ final class Node: Identifiable {
         var presented: Array<Node> = []
         var focusRequest = FocusRequest()
         var pickerRequest = 0
+        var capturePointer: (() -> Void)?
         var frame: CGRect?
         var isFocused = false
         var isBadInput = false
@@ -99,7 +100,7 @@ final class Node: Identifiable {
     }
     private(set) var hasButtonFeedback = false
     var tracksPresses: Bool {
-        name != "button" && ["tap", "longpress", "pointer"].contains(where: listens(to:)) && hasButtonFeedback
+        name != "button" && ["tap", "pointer"].contains(where: listens(to:)) && hasButtonFeedback
     }
     var attributes: [String: JSONValue] {
         let owned = owned
@@ -161,6 +162,10 @@ final class Node: Identifiable {
             return extras?.pickerRequest ?? 0
         }
         set { withMutation(keyPath: \.pickerRequest) { extended().pickerRequest = newValue } }
+    }
+    @ObservationIgnored var capturePointer: (() -> Void)? {
+        get { extras?.capturePointer }
+        set { if newValue != nil || extras != nil { extended().capturePointer = newValue } }
     }
     var frame: CGRect? {
         get { extras?.frame }

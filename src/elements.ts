@@ -1050,7 +1050,7 @@ type Modifiers = {
   geometrygroup?: boolean;
   /** Brightens the element by multiplying its colors by one plus this amount, like CSS's `brightness()` filter, so 0.125 adds an eighth of each color again and leaves the alpha alone. Unlike `brightness`, which adds the same amount to every color, dark colors change less than light ones. The content is drawn once. @class ios */
   lighten?: number;
-  /** The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed. A `button` tracks presses, and so does any element with an `onclick`, `onlongpress`, or `onpointerdown` handler. Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them. @class css */
+  /** The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed (a `button` tracks presses, as does any element with an `onclick` or `onpointerdown` handler). Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them. @class css */
   pressed?: ButtonFeedback;
   /** The look of this element while the pointer is over it, or over an enclosing element that tracks presses. It takes the same values as `pressed`, and `pressed` wins while both apply. @class css */
   hovered?: ButtonFeedback;
@@ -1320,10 +1320,6 @@ type Modifiers = {
   onclick?: EventHandler<PointerEvent>;
   /** The number of taps that trigger `onclick`, which the event's `detail` reports, defaults to 1, with 2 meaning a double tap. @class ios */
   tapcount?: number;
-  /** Runs when the user holds a finger down on the element for `longpressduration` milliseconds. @class ios */
-  onlongpress?: DetailHandler;
-  /** How long the user must hold a finger down, in milliseconds, before `onlongpress` runs. Defaults to 500. @class ios */
-  longpressduration?: number;
   /** Runs as soon as a finger touches the element, before it moves, with the touch position in `offsetX` and `offsetY`. Scroll views around the element keep scrolling, and when one of them takes over the touch, `onpointercancel` runs in place of `onpointerup`. @class html */
   onpointerdown?: EventHandler<PointerEvent>;
   /** Runs when the finger lifts and gives the last position in `offsetX` and `offsetY`. @class html */
@@ -1332,11 +1328,8 @@ type Modifiers = {
   onpointercancel?: EventHandler<PointerEvent>;
   /** The distance in points the finger must move before a `drag` signal starts following it, which defaults to 10. @class ios */
   dragdistance?: number;
-  /** This sets how this element's gestures share a touch with gestures on the elements inside it. `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps and long presses are `normal`, while drags, pinches, and rotations are `simultaneous`. With `sequence: ["longpress", "drag"]`, a `drag` signal starts following the finger only after `onlongpress`, so that the user can hold the element to pick it up and then drag it. Where both gestures sit on one element, a long press always wins over a tap. @class ios */
-  gesture?: {
-    priority?: "normal" | "high" | "simultaneous";
-    sequence?: ["longpress", "drag"];
-  };
+  /** This sets how the gestures on this element share a touch with the gestures on the elements inside it: `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps are `normal`, while drags, pinches, and rotations are `simultaneous`. @class ios */
+  gesture?: { priority?: "normal" | "high" | "simultaneous" };
   /** Set `true` to turn dragging on, which lets the user touch and hold the element and drag it onto another element, the way it works on the web. `ondragstart` puts the data to carry in `event.dataTransfer`, and other apps also accept data in `text/plain` as dropped text. If you want to show something other than the element under the finger, add an `sn-drag-image` child. @class html */
   draggable?: boolean | "true" | "false";
   /** Runs when the user starts dragging the element, which needs `draggable`, so you can put the data to carry in `event.dataTransfer` with `setData(format, data)` (calling `preventDefault()` here sends the drag with no data). @class html */
@@ -1498,6 +1491,8 @@ export type EventElement = {
   getBoundingClientRect(): DOMRect;
   /** Returns one frame per line for a span inside a `p`, in window coordinates, so a span that wraps onto two lines gets two. On any other element, it returns a list with the element's one frame. */
   getClientRects(): ArrayLike<DOMRect>;
+  /** Gives the rest of the current touch to this element: the scroll views around it can no longer take the touch over, and the touch no longer counts as a tap on this element or on the elements around it. The `longpress` attachment calls it when the user has held the element long enough. */
+  setPointerCapture(pointerId: number): void;
 };
 /** A form control as an event's `currentTarget`. */
 export type ControlElement = EventElement & {
@@ -1627,7 +1622,7 @@ export type LinkElement = EventElement & {
 export type EventHandler<E extends Event = Event, Target = EventElement> = (
   event: E & { readonly currentTarget: Target; readonly target: EventElement },
 ) => void;
-/** A handler for a native event receives a `CustomEvent` whose `detail` holds the event's value, such as the new selection, and whose `currentTarget` is the element the handler is on (events such as `onlongpress` or a `sn-` element's `onchange` don't bubble). */
+/** A handler for a native event receives a `CustomEvent` whose `detail` holds the event's value, such as the new selection, and whose `currentTarget` is the element the handler is on (events such as `onresize` or a `sn-` element's `onchange` don't bubble). */
 export type DetailHandler<Detail = null, Result = void> = (
   event: CustomEvent<Detail> & {
     readonly currentTarget: EventElement;

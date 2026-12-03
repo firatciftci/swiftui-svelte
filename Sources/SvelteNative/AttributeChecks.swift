@@ -30,7 +30,7 @@ enum AttributeChecks {
         ),
         "gesture": (
             { GestureRules($0) != nil },
-            "isn't a gesture rule, so the element's gestures keep their defaults. Give it { priority, sequence }, where priority is normal, high, or simultaneous, and sequence is [\"longpress\", \"drag\"]."
+            "isn't a gesture rule, so the element's gestures keep their defaults. Give it { priority }, where priority is normal, high, or simultaneous."
         ),
         "shortcut": (
             { Keys.shortcut($0) != nil },

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { longpress } from "@sveltenative/swiftui/gestures";
+
   let taps = $state(0);
   let presses = $state(0);
   let knob = $state(0);
@@ -23,7 +25,7 @@
       background="mint"
       radius={8}
       onclick={() => (taps += 1)}
-      onlongpress={() => (presses += 1)}
+      {@attach longpress(() => (presses += 1))}
     >
       Tap or hold the card
     </p>
@@ -98,8 +100,7 @@
       background={lifted ? "orange" : "yellow"}
       radius={8}
       offset={lift}
-      gesture={{ sequence: ["longpress", "drag"] }}
-      onlongpress={() => (lifted = true)}
+      {@attach longpress(() => (lifted = true))}
       onpointerdown={(event) =>
         (liftStart = { x: event.offsetX, y: event.offsetY })}
       onpointermove={(event) => {

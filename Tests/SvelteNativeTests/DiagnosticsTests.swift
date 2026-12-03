@@ -129,7 +129,7 @@ struct DiagnosticsTests {
                 attr(2, "textreveal", { progress: 0.5, unit: "letter" });
                 attr(2, "alignmentguide", { id: "--value", at: "leading" });
                 attr(2, "alignmentguide", { id: "top", at: "leading" });
-                attr(2, "gesture", { priority: "high", sequence: ["longpress", "drag"] });
+                attr(2, "gesture", { priority: "high" });
                 attr(2, "gesture", { priority: "urgent" });
                 attr(2, "keys", ["left", "pageup"]);
                 attr(2, "keys", ["sideways"]);
@@ -160,7 +160,7 @@ struct DiagnosticsTests {
             Diagnostic(
                 element: "span", attribute: "gesture", value: #"{"priority":"urgent"}"#,
                 message:
-                    #"<span> gesture="{"priority":"urgent"}" isn't a gesture rule, so the element's gestures keep their defaults. Give it { priority, sequence }, where priority is normal, high, or simultaneous, and sequence is ["longpress", "drag"]."#
+                    #"<span> gesture="{"priority":"urgent"}" isn't a gesture rule, so the element's gestures keep their defaults. Give it { priority }, where priority is normal, high, or simultaneous."#
             ),
             Diagnostic(
                 element: "span", attribute: "keys", value: #"["sideways"]"#,

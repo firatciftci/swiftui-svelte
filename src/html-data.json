@@ -11081,7 +11081,7 @@
       "name": "gesture",
       "description": {
         "kind": "markdown",
-        "value": "This sets how this element's gestures share a touch with gestures on the elements inside it. `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps and long presses are `normal`, while drags, pinches, and rotations are `simultaneous`. With `sequence: [\"longpress\", \"drag\"]`, a `drag` signal starts following the finger only after `onlongpress`, so that the user can hold the element to pick it up and then drag it. Where both gestures sit on one element, a long press always wins over a tap."
+        "value": "This sets how the gestures on this element share a touch with the gestures on the elements inside it: `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps are `normal`, while drags, pinches, and rotations are `simultaneous`."
       }
     },
     {
@@ -11305,13 +11305,6 @@
       }
     },
     {
-      "name": "longpressduration",
-      "description": {
-        "kind": "markdown",
-        "value": "How long the user must hold a finger down, in milliseconds, before `onlongpress` runs. Defaults to 500."
-      }
-    },
-    {
       "name": "luminancetoalpha",
       "description": {
         "kind": "markdown",
@@ -11520,13 +11513,6 @@
       }
     },
     {
-      "name": "onlongpress",
-      "description": {
-        "kind": "markdown",
-        "value": "Runs when the user holds a finger down on the element for `longpressduration` milliseconds."
-      }
-    },
-    {
       "name": "onoutroend",
       "description": {
         "kind": "markdown",
@@ -11678,7 +11664,7 @@
       "name": "pressed",
       "description": {
         "kind": "markdown",
-        "value": "The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed. A `button` tracks presses, and so does any element with an `onclick`, `onlongpress`, or `onpointerdown` handler. Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them."
+        "value": "The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed (a `button` tracks presses, as does any element with an `onclick` or `onpointerdown` handler). Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them."
       }
     },
     {

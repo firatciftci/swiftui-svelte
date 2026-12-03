@@ -18,7 +18,7 @@ struct PointerTracking: ViewModifier {
         content
             .onGeometryChange(for: CGPoint.self, of: { $0.frame(in: .global).origin }, action: { self.origin = $0 })
             #if canImport(UIKit)
-                .background(TouchTracker(action: action, isOn: isOn, report: report))
+                .background(TouchTracker(node: node, action: action, isOn: isOn, report: report))
             #else
                 .simultaneousGesture(Self.tracker(isOn, report))
             #endif
@@ -37,6 +37,7 @@ struct PointerTracking: ViewModifier {
 
 #if canImport(UIKit)
     struct TouchTracker: UIViewRepresentable {
+        let node: Node
         let action: String?
         let isOn: Bool
         let report: (String, CGPoint) -> Void
@@ -56,6 +57,7 @@ struct PointerTracking: ViewModifier {
             anchor.recognizer.report = report
             anchor.recognizer.touchAction = action
             anchor.recognizer.isEnabled = isOn
+            node.capturePointer = { [weak recognizer = anchor.recognizer] in recognizer?.capture() }
         }
     }
 
@@ -75,6 +77,7 @@ struct PointerTracking: ViewModifier {
         var touchAction: String?
         weak var anchor: UIView?
         private var touch: UITouch?
+        private var isCaptured = false
         private var pans: Array<UIPanGestureRecognizer> = []
         private var held: Array<UIPanGestureRecognizer> = []
 
@@ -95,6 +98,7 @@ struct PointerTracking: ViewModifier {
 
         override func touchesMoved(_ touches: Set<UITouch>, with _: UIEvent) {
             guard let touch, touches.contains(touch) else { return }
+            if isCaptured { state = .changed }
             report?("move", touch.location(in: nil))
         }
 
@@ -109,12 +113,25 @@ struct PointerTracking: ViewModifier {
         }
 
         override func reset() {
+            isCaptured = false
             if let touch { finish("cancel", at: touch.location(in: nil)) }
             super.reset()
         }
 
-        func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
-            true
+        func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+            !isCaptured || other is TouchRecognizer
+        }
+
+        func capture() {
+            guard touch != nil, !isCaptured else { return }
+            for pan in pans {
+                pan.removeTarget(self, action: #selector(panChanged))
+                pan.isEnabled = false
+                held.append(pan)
+            }
+            pans = []
+            isCaptured = true
+            state = .began
         }
 
         func gestureRecognizer(_: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
@@ -165,7 +182,12 @@ struct PointerTracking: ViewModifier {
             pans = []
             held = []
             report?(phase, location)
-            if state == .possible { state = .failed }
+            if isCaptured {
+                isCaptured = false
+                state = phase == "up" ? .ended : .cancelled
+            } else if state == .possible {
+                state = .failed
+            }
         }
     }
 #endif

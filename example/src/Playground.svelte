@@ -3,6 +3,7 @@
   import { stats, withAnimation } from "@sveltenative/swiftui";
   import { announce, onBackground } from "@sveltenative/swiftui/app";
   import { env } from "@sveltenative/swiftui/env";
+  import { longpress } from "@sveltenative/swiftui/gestures";
   import {
     files,
     isNativeError,
@@ -1070,7 +1071,7 @@
           tapcount={2}
           onclick={(event) =>
             (lastGesture = `double tap at ${Math.round(event.offsetX)}, ${Math.round(event.offsetY)}`)}
-          onlongpress={() => (lastGesture = "long press")}
+          {@attach longpress(() => (lastGesture = "long press"))}
           onpointerdown={(event) => {
             dragStart = { x: event.offsetX, y: event.offsetY };
             isPinching = false;

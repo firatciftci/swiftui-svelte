@@ -107,7 +107,8 @@
     "supportsopacity",
     "titlevisibility",
     "taskid",
-    "visibilitythreshold"
+    "visibilitythreshold",
+    "longpressduration"
   ],
   "events": [
     "ona11yadjust",
@@ -125,7 +126,8 @@
     "onscrollphase",
     "onappear",
     "ondisappear",
-    "onscrollvisibility"
+    "onscrollvisibility",
+    "onlongpress"
   ],
   "elementAttributes": {
     "option": ["symbol"],

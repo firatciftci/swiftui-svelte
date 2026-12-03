@@ -3,21 +3,16 @@ import Testing
 @testable import SvelteNative
 
 struct GestureRulesTests {
-    @Test func readsAPriorityAndASequence() {
+    @Test func readsAPriority() {
         #expect(GestureRules(["priority": "high"]) == GestureRules(priority: .high))
         #expect(GestureRules(["priority": "simultaneous"]) == GestureRules(priority: .simultaneous))
-        #expect(GestureRules(["sequence": ["longpress", "drag"]]) == GestureRules(holdsBeforeDrag: true))
-        #expect(
-            GestureRules(["priority": "normal", "sequence": ["longpress", "drag"]])
-                == GestureRules(priority: .normal, holdsBeforeDrag: true))
         #expect(GestureRules([:]) == GestureRules())
     }
 
     @Test func rejectsRulesItCantFollow() {
         #expect(GestureRules("high") == nil)
         #expect(GestureRules(["priority": "urgent"]) == nil)
-        #expect(GestureRules(["sequence": ["drag", "longpress"]]) == nil)
-        #expect(GestureRules(["sequence": ["longpress"]]) == nil)
+        #expect(GestureRules(["sequence": ["longpress", "drag"]]) == nil)
         #expect(GestureRules(["exclusive": true]) == nil)
     }
 

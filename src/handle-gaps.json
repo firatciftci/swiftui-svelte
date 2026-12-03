@@ -490,7 +490,6 @@
   "setCurrentTime": "method",
   "setCustomValidity": "method",
   "setHTMLUnsafe": "method",
-  "setPointerCapture": "method",
   "setRangeText": "method",
   "setSelectionRange": "method",
   "shadowRoot": "property",

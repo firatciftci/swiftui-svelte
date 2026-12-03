@@ -244,8 +244,6 @@ export const modifierGroups: Array<{
     modifiers: [
       "onclick",
       "tapcount",
-      "onlongpress",
-      "longpressduration",
       "onpointerdown",
       "onpointerup",
       "onpointercancel",

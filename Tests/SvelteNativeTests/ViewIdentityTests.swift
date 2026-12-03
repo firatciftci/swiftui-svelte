@@ -55,7 +55,7 @@
         "focus": "\"email\"", "focusid": "\"email\"",
         "focusable": "true",
         "focused": "false", "keys": "[\"left\"]", "draggable": "true",
-        "submitscope": "true", "longpressduration": "1",
+        "submitscope": "true",
         "dir": "\"rtl\"", "lang": "\"tr\"", "colorscheme": "\"dark\"", "dynamictypesize": "\"large\"", "feedbacktrigger": "1",
         "preferredcolorscheme": "\"dark\"", "scrolldismisseskeyboard": "\"immediately\"", "sensoryfeedback": "\"success\"",
         "disabled": "true", "hidden": "true", "removed": "true", "ignoressafearea": "true", "hittestable": "false", "animated": "true",
