@@ -132,6 +132,7 @@ nonisolated final class NetworkClient {
         watchdogs += 1
         let sleep = ticker.sleep
         let wait = deadline - ticker.now()
+        let engine = engine
         Task { [weak engine] in
             try? await sleep(wait)
             engine?.async { $0.network.checkTimeout(task) }
@@ -593,10 +594,6 @@ nonisolated final class FetchFlow: Sendable {
     private static let strayLimit = 4 << 20
     private let states = Mutex<[ObjectIdentifier: State]>([:])
     let suspended = Atomic<Int>(0)
-
-    var heldCount: Int {
-        states.withLock { $0.values.count(where: \.isHeld) }
-    }
 
     func start(_ task: URLSessionTask) {
         states.withLock { $0[ObjectIdentifier(task)] = State() }

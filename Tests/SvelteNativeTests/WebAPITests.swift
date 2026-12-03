@@ -216,7 +216,7 @@ struct WebAPITests {
                 })().then(__nativeReport, (error) => __nativeReport(String(error)));
                 """)
         }
-        try await eventually { runtime.engine.fetchFlow.heldCount == 1 }
+        try await eventually { runtime.engine.fetchFlow.suspended.load(ordering: .relaxed) == 1 }
         runtime.engine.sync { _ in }
         clock.advance(by: .seconds(1))
         try await eventually { clock.sleepers == 0 }
