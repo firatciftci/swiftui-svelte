@@ -13,12 +13,22 @@ import {
 } from "./src/routes.ts";
 import { fixSvelte } from "./src/svelte-fixes.ts";
 import { styles } from "./src/tailwind/styles.ts";
+import { pluginCacheKey } from "./test/plugin-cache.ts";
 
 const source = path.resolve("test/router/src");
 const src = path.join(import.meta.dirname, "src");
 
 export default defineConfig({
   plugins: [
+    pluginCacheKey([
+      import.meta.filename,
+      path.join(src, "locations.ts"),
+      path.join(src, "svelte-fixes.ts"),
+      path.join(src, "tailwind", "styles.ts"),
+      path.join(src, "routes.ts"),
+      path.join(src, "superforms", "SuperDebug.svelte"),
+      path.resolve("test/ecosystem/wuchale/wuchale.config.ts"),
+    ]),
     paraglideVitePlugin({
       project: "./example/project.inlang",
       outdir: "./example/src/paraglide",

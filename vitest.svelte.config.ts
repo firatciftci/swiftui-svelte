@@ -3,6 +3,7 @@ import { realpathSync } from "node:fs";
 import path from "node:path";
 import { defineConfig } from "vitest/config";
 import { fixSvelte } from "./src/svelte-fixes.ts";
+import { pluginCacheKey } from "./test/plugin-cache.ts";
 import { cache } from "./test/svelte/download.ts";
 
 const src = path.join(import.meta.dirname, "src");
@@ -37,6 +38,7 @@ function sampleImport(id: string, importer: string): string | undefined {
 
 export default defineConfig({
   plugins: [
+    pluginCacheKey([import.meta.filename, path.join(src, "svelte-fixes.ts")]),
     sveltePlugin({
       exclude: [`${cache}/**`],
       experimental: { compileModule: { exclude: [`${cache}/**`] } },
