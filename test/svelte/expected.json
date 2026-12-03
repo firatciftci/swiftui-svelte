@@ -9,7 +9,7 @@
       "issue": 144
     },
     "html-controls": {
-      "reason": "input, select, textarea, and form aren't elements yet, so their bindings and attributes don't reach the host.",
+      "reason": "input, select, textarea, and form are host elements, but only bind:value, bind:checked, and the focus bindings reach the host. bind:group, bind:indeterminate, bind:files, contenteditable, and bind:open are rejected, and select options, default values, and form fields have no DOM state to read back.",
       "issue": 71
     },
     "html-tag": {
