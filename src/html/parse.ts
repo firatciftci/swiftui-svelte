@@ -49,6 +49,22 @@ const globalAttributes = new Set([
   "hidden",
   "role",
 ]);
+const sharedAttributes: Readonly<Record<string, ReadonlyArray<string>>> = {
+  img: ["width", "height"],
+  svg: ["width", "height", "opacity"],
+  rect: ["width", "height", "opacity"],
+  g: ["opacity"],
+  path: ["opacity"],
+  circle: ["opacity"],
+  ellipse: ["opacity"],
+  line: ["opacity"],
+  polyline: ["opacity"],
+  polygon: ["opacity"],
+  text: ["opacity"],
+  tspan: ["opacity"],
+  td: ["colspan"],
+  th: ["colspan"],
+};
 const svgAttributes = new Map(
   "attributeName baseFrequency clipPathUnits gradientTransform gradientUnits lengthAdjust markerHeight markerUnits markerWidth maskContentUnits maskUnits pathLength patternContentUnits patternTransform patternUnits preserveAspectRatio refX refY spreadMethod startOffset stdDeviation textLength viewBox"
     .split(" ")
@@ -242,7 +258,8 @@ function isAllowed(tag: string, name: string): boolean {
     globalAttributes.has(name) ||
     name.startsWith("aria-") ||
     name.startsWith("data-") ||
-    markupElements[tag]?.includes(name) === true
+    markupElements[tag]?.includes(name) === true ||
+    sharedAttributes[tag]?.includes(name) === true
   );
 }
 

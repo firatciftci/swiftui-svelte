@@ -222,6 +222,41 @@ describe("features that work", () => {
       },
     ]);
     expect(
+      parseHtml(
+        '<svg width="24" height="24" opacity="1"><rect width="18" height="18" opacity=".5" colspan="2"/></svg><img src="a.png" width="10" height="20"><table><tr><td colspan="2" width="5">x</td></tr></table>',
+      ),
+    ).toEqual([
+      {
+        tag: "svg",
+        attributes: { width: "24", height: "24", opacity: "1" },
+        children: [
+          {
+            tag: "rect",
+            attributes: { width: "18", height: "18", opacity: ".5" },
+            children: [],
+          },
+        ],
+      },
+      {
+        tag: "img",
+        attributes: { src: "a.png", width: "10", height: "20" },
+        children: [],
+      },
+      {
+        tag: "table",
+        attributes: {},
+        children: [
+          {
+            tag: "tr",
+            attributes: {},
+            children: [
+              { tag: "td", attributes: { colspan: "2" }, children: ["x"] },
+            ],
+          },
+        ],
+      },
+    ]);
+    expect(
       parseHtml('<svg viewBox="0 0 24 24"><path d="M0 0h24"/></svg>'),
     ).toEqual([
       {
