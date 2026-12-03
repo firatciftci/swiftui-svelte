@@ -7,13 +7,13 @@
   <sn-screen title="Fruits">
     <sn-list scrollcontentbackground="hidden">
       {#each fruits as fruit (fruit)}
-        <navlink value={fruit}>{fruit}</navlink>
+        <sn-link value={fruit}>{fruit}</sn-link>
       {/each}
     </sn-list>
   </sn-screen>
   {#each path as fruit, depth (depth)}
     <sn-screen title={String(fruit)}>
-      <txt>{fruit} are in season.</txt>
+      <p>{fruit} are in season.</p>
     </sn-screen>
   {/each}
 </sn-stack>

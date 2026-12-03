@@ -3,7 +3,7 @@ import XCTest
 extension SvelteHostUITests {
     func testTapsASpanInsideATextAndReportsItsBounds() {
         app.terminate()
-        app.launchArguments = ["-catalog", "txt"]
+        app.launchArguments = ["-catalog", "p"]
         app.launch()
         let text = app.staticTexts["span-text"]
         let result = app.staticTexts["span-result"]

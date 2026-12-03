@@ -18,7 +18,7 @@
     }}>Bounce</button
   >
   <vstack spacing={12}>
-    <txt
+    <p
       testid="shake-label"
       keyframes={{
         x: [
@@ -28,8 +28,10 @@
           { value: 0, duration: 150 },
         ],
         trigger: shakes,
-      }}>Shaken {shakes} times</txt
+      }}
     >
+      Shaken {shakes} times
+    </p>
     <button testid="shake-button" variant="bordered" onclick={() => shakes++}
       >Shake</button
     >
@@ -45,6 +47,6 @@
         { opacity: 1, scale: 1.1, animation: { duration: 700 } },
       ]}
     />
-    <txt color="secondary">Pulses on its own</txt>
+    <p color="secondary">Pulses on its own</p>
   </hstack>
 </vstack>

@@ -36,7 +36,7 @@
   </button>
   <hstack spacing={8}>
     {#each photos as photo (photo.url)}
-      <asyncimage
+      <img
         testid="picked-photo"
         src={photo.url}
         downsample={96}
@@ -48,10 +48,10 @@
     {/each}
   </hstack>
   {#each photos as photo (photo.url)}
-    <txt testid="picked-info" font="caption" color="secondary"
-      >{photo.name}, {photo.type}, {Math.round(photo.size / 1024)} KB</txt
-    >
+    <p testid="picked-info" font="caption" color="secondary">
+      {photo.name}, {photo.type}, {Math.round(photo.size / 1024)} KB
+    </p>
   {:else}
-    <txt color="secondary">No photos chosen yet</txt>
+    <p color="secondary">No photos chosen yet</p>
   {/each}
 </vstack>

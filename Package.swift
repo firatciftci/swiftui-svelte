@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "SvelteNative",
+    defaultLocalization: "en",
     platforms: [.iOS(.v18), .macOS(.v15), .visionOS(.v2)],
     products: [
         .library(name: "SvelteNative", targets: ["SvelteNative"]),
@@ -13,7 +14,7 @@ let package = Package(
     targets: [
         .target(
             name: "SvelteNative",
-            resources: [.copy("PrivacyInfo.xcprivacy"), .copy("TextEncodings.bin")],
+            resources: [.copy("PrivacyInfo.xcprivacy"), .copy("TextEncodings.bin"), .process("en.lproj")],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
         .target(

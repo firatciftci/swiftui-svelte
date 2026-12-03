@@ -1,7 +1,7 @@
-<txt testid="styled">Hi</txt>
+<p testid="styled">Hi</p>
 
 <style>
-  txt {
+  p {
     color: blue;
   }
 </style>

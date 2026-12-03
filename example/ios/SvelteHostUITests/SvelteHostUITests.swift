@@ -311,7 +311,7 @@ final class SvelteHostUITests: XCTestCase {
         attachScreenshot("content")
         let caption = app.staticTexts["The image didn't load, so its failure view is showing."]
         XCTAssertTrue(caption.appears(timeout: 15), "the failure caption never appeared")
-        XCTAssertTrue(app.images["Image failed to load"].exists)
+        XCTAssertTrue(app.images["Missing avatar"].exists)
     }
 }
 

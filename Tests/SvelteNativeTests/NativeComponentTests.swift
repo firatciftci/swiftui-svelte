@@ -28,7 +28,7 @@ struct NativeComponentTests {
     }
 
     @Test func tellsBuiltInElementNamesFromNativeComponentNames() throws {
-        for name in ["toggle", "txt", "sheet", "overlay", "textfield", "vstack", "label", "header"] {
+        for name in ["span", "sheet", "overlay", "input", "vstack", "label", "header"] {
             #expect(NodeShape.isBuiltIn(name), "\(name)")
         }
         for name in ["mapview", "probe", "chart"] { #expect(!NodeShape.isBuiltIn(name), "\(name)") }
@@ -37,7 +37,7 @@ struct NativeComponentTests {
         let start = try #require(known.range(of: "export const elements"))
         let end = try #require(known.range(of: "export const modifierValues"))
         let vocabulary = known[start.upperBound..<end.lowerBound].matches(of: /\n  "?([a-z0-9]+)"?: \[/).map { String($0.output.1) }
-        #expect(vocabulary.count > 70)
+        #expect(vocabulary.count > 50)
         let missing = vocabulary.filter { !NodeShape.isBuiltIn($0) }
         #expect(missing.isEmpty, "\(missing)")
     }

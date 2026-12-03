@@ -13,7 +13,7 @@
 
 <scrollview>
   <vstack spacing={16} padding alignment="leading">
-    <txt font="headline">Shortcuts</txt>
+    <p font="headline">Shortcuts</p>
     <hstack spacing={12}>
       <button variant="bordered" shortcut="cmd+s" onclick={() => (saves += 1)}
         >Save</button
@@ -22,10 +22,10 @@
         >Close</button
       >
     </hstack>
-    <txt testid="shortcut-result" font="caption" color="secondary"
-      >Saves: {saves}, closes: {closes}</txt
-    >
-    <txt font="headline">Key presses</txt>
+    <p testid="shortcut-result" font="caption" color="secondary">
+      Saves: {saves}, closes: {closes}
+    </p>
+    <p font="headline">Key presses</p>
     <hstack
       testid="track"
       focusable
@@ -41,38 +41,36 @@
       background={trackFocused ? "mint" : "quaternarySystemFill"}
       radius={8}
     >
-      <txt>Press ← or → to move: {position}</txt>
+      <p>Press ← or → to move: {position}</p>
     </hstack>
     <button variant="bordered" onclick={() => (trackFocused = true)}
       >Focus the track</button
     >
-    <txt testid="keypress-result" font="caption" color="secondary"
-      >Position: {position}, last key: {lastKey}</txt
-    >
-    <txt font="headline">Submitting a form</txt>
+    <p testid="keypress-result" font="caption" color="secondary">
+      Position: {position}, last key: {lastKey}
+    </p>
+    <p font="headline">Submitting a form</p>
     <vstack spacing={8} onsubmit={() => (saved = name)}>
-      <textfield
+      <input
         testid="name-field"
         placeholder="Name"
         bind:value={name}
         bind:focused={naming}
       />
       {#if naming}
-        <txt font="caption" color="secondary"
-          >Press Return to save the name.</txt
-        >
+        <p font="caption" color="secondary">Press Return to save the name.</p>
       {/if}
       <vstack submitscope>
-        <textfield
+        <input
           testid="search-field"
           placeholder="Search"
           bind:value={query}
-          onsubmit={() => (searches += 1)}
+          onchange={() => (searches += 1)}
         />
       </vstack>
     </vstack>
-    <txt testid="submit-result" font="caption" color="secondary"
-      >Saved: {saved}, searches: {searches}</txt
-    >
+    <p testid="submit-result" font="caption" color="secondary">
+      Saved: {saved}, searches: {searches}
+    </p>
   </vstack>
 </scrollview>

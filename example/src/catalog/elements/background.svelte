@@ -1,5 +1,5 @@
 <vstack padding={24}>
-  <txt font="title2" weight="bold" color="white">Background</txt>
+  <p font="title2" weight="bold" color="white">Background</p>
   <background>
     <roundedrectangle
       fill={{ linear: ["pink", "orange"], start: "leading", end: "trailing" }}

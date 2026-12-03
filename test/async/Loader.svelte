@@ -17,16 +17,14 @@
 
 <svelte:boundary>
   <vstack>
-    <txt testid="value">{await load(count)}</txt>
+    <p testid="value">{await load(count)}</p>
     <Doubled {count} />
     <button testid="next" onclick={() => (count += 1)}>Next</button>
   </vstack>
   {#snippet pending()}
-    <txt testid="pending">Loading</txt>
+    <p testid="pending">Loading</p>
   {/snippet}
   {#snippet failed(error)}
-    <txt testid="failed"
-      >{error instanceof Error ? error.message : "Failed"}</txt
-    >
+    <p testid="failed">{error instanceof Error ? error.message : "Failed"}</p>
   {/snippet}
 </svelte:boundary>

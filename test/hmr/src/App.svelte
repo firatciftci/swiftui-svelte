@@ -10,7 +10,7 @@
 <sn-stack>
   <sn-screen testid="home" title="Home">
     <vstack>
-      <txt testid="greeting">{greet("HMR")}</txt>
+      <p testid="greeting">{greet("HMR")}</p>
       <button testid="increment" onclick={() => count++}>Add</button>
       <button testid="details" onclick={() => (showsDetails = true)}
         >Details</button

@@ -1,15 +1,15 @@
 <grid alignment="leading" hspacing={24} vspacing={8} padding>
   <gridrow>
-    <txt weight="semibold">Plan</txt>
-    <txt weight="semibold">Price</txt>
+    <p weight="semibold">Plan</p>
+    <p weight="semibold">Price</p>
   </gridrow>
   <hr />
   <gridrow>
-    <txt>Basic</txt>
-    <txt>Free</txt>
+    <p>Basic</p>
+    <p>Free</p>
   </gridrow>
   <gridrow>
-    <txt>Pro</txt>
-    <txt>$4.99</txt>
+    <p>Pro</p>
+    <p>$4.99</p>
   </gridrow>
 </grid>

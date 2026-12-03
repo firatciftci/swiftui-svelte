@@ -6,7 +6,7 @@
 
 <vstack spacing={12}>
   <button variant="bordered" onclick={() => (open = true)}>Write a note</button>
-  <txt testid="draft-outcome" color="secondary">{outcome}</txt>
+  <p testid="draft-outcome" color="secondary">{outcome}</p>
 </vstack>
 {#if open}
   <sheet
@@ -17,23 +17,19 @@
   >
     <sn-stack>
       <sn-screen title="New note">
-        <formview>
+        <form>
           <sn-section>
-            <textfield
-              testid="draft-field"
-              placeholder="Note"
-              bind:value={draft}
-            />
-            <txt color="secondary"
-              >Swipe the sheet down while the note has text in it.</txt
-            >
+            <input testid="draft-field" placeholder="Note" bind:value={draft} />
+            <p color="secondary">
+              Swipe the sheet down while the note has text in it.
+            </p>
           </sn-section>
           <sn-section>
             {#each Array.from({ length: 20 }, (_, index) => index + 1) as line (line)}
-              <txt>Line {line}</txt>
+              <p>Line {line}</p>
             {/each}
           </sn-section>
-        </formview>
+        </form>
       </sn-screen>
     </sn-stack>
     {#if draft !== ""}
@@ -48,7 +44,7 @@
         <button role="cancel" onclick={() => (outcome = "kept")}
           >Keep editing</button
         >
-        <txt>The note hasn't been saved.</txt>
+        <p>The note hasn't been saved.</p>
       </dismissalconfirmation>
     {/if}
   </sheet>

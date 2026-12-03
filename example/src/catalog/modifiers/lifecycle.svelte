@@ -32,28 +32,28 @@
   onresize={(size) => (width = Math.round(size.width))}
   onreservedregionschange={(found) => (regions = found)}
 >
-  <txt>This stack is {width} points wide.</txt>
-  <picker value={city} variant="segmented" onchange={(value) => (city = value)}>
-    <choice value="Paris">Paris</choice>
-    <choice value="Tokyo">Tokyo</choice>
-  </picker>
-  <txt ontask={load} taskid={city}>{status}</txt>
+  <p>This stack is {width} points wide.</p>
+  <select value={city} variant="segmented" onchange={(value) => (city = value)}>
+    <option value="Paris">Paris</option>
+    <option value="Tokyo">Tokyo</option>
+  </select>
+  <p ontask={load} taskid={city}>{status}</p>
   <scrollview height={120}>
     <lazyvstack>
       {#each rows as row (row)}
-        <txt onappear={() => visible++} ondisappear={() => visible--}>
+        <p onappear={() => visible++} ondisappear={() => visible--}>
           Row {row}
-        </txt>
+        </p>
       {/each}
     </lazyvstack>
   </scrollview>
-  <txt color="secondary">{visible} rows on screen</txt>
-  <txt testid="root-regions"
-    >Screen, {Math.round(env.viewportWidth)}×{Math.round(env.viewportHeight)}: {describe(
+  <p color="secondary">{visible} rows on screen</p>
+  <p testid="root-regions">
+    Screen, {Math.round(env.viewportWidth)}×{Math.round(env.viewportHeight)}: {describe(
       env.reservedRegions,
-    )}</txt
-  >
-  <txt testid="stack-regions"
-    >This stack: {regions == null ? "waiting" : describe(regions)}</txt
-  >
+    )}
+  </p>
+  <p testid="stack-regions">
+    This stack: {regions == null ? "waiting" : describe(regions)}
+  </p>
 </vstack>

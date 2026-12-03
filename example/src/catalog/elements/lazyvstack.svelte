@@ -8,16 +8,18 @@
     {#each letters as letter (letter)}
       <sn-section>
         <header>
-          <txt
+          <p
             font="headline"
             padding={8}
             maxwidth="infinity"
             framealignment="leading"
-            background="bar">{letter}</txt
+            background="bar"
           >
+            {letter}
+          </p>
         </header>
         {#each numbers as number (number)}
-          <txt padding={{ horizontal: 8 }}>{letter}{number}</txt>
+          <p padding={{ horizontal: 8 }}>{letter}{number}</p>
         {/each}
       </sn-section>
     {/each}

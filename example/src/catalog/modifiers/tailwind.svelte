@@ -23,26 +23,22 @@
   direction="vertical"
   container=""
 >
-  <txt
-    boxsizing="border-box"
-    width={160}
-    border={{ width: 2, color: "orange" }}
-  >
+  <p boxsizing="border-box" width={160} border={{ width: 2, color: "orange" }}>
     Sized with its border inside
-  </txt>
-  <txt
+  </p>
+  <p
     margin={{ horizontal: "auto" }}
     balanced
     class="text-sm text-neutral-600 dark:text-neutral-300"
   >
     Centered with margin, and balanced across its lines
-  </txt>
-  <txt selfalign="end" class="text-sm text-neutral-600 dark:text-neutral-300">
+  </p>
+  <p selfalign="end" class="text-sm text-neutral-600 dark:text-neutral-300">
     Aligned to the end of the stack
-  </txt>
-  <txt class="text-sm text-neutral-600 dark:text-neutral-300">
+  </p>
+  <p class="text-sm text-neutral-600 dark:text-neutral-300">
     Borders take space, like padding
-  </txt>
+  </p>
 </vstack>
 <hstack class="mt-2 items-start gap-3">
   <vstack class="items-center gap-1">
@@ -51,7 +47,7 @@
       testid="original-tile"
       a11ylabel="Red tile"
     />
-    <txt class="text-xs">Original</txt>
+    <p class="text-xs">Original</p>
   </vstack>
   <vstack class="items-center gap-1">
     <vstack
@@ -59,19 +55,19 @@
       testid="grayscale-tile"
       a11ylabel="Red tile in grayscale"
     />
-    <txt class="text-xs">grayscale</txt>
+    <p class="text-xs">grayscale</p>
   </vstack>
   <vstack class="items-center gap-1">
     <vstack class="h-12 w-12 rounded-lg bg-red-500 saturate-50" />
-    <txt class="text-xs">saturate-50</txt>
+    <p class="text-xs">saturate-50</p>
   </vstack>
   <vstack class="items-center gap-1">
     <vstack class="h-12 w-12 rounded-lg bg-red-500 hue-rotate-90" />
-    <txt class="text-xs">hue-rotate-90</txt>
+    <p class="text-xs">hue-rotate-90</p>
   </vstack>
   <vstack class="items-center gap-1">
     <vstack class="h-12 w-12 rounded-lg bg-red-500 invert" />
-    <txt class="text-xs">invert</txt>
+    <p class="text-xs">invert</p>
   </vstack>
 </hstack>
 <zstack class="mt-2">
@@ -80,11 +76,13 @@
     <circleshape fill="teal" width={64} height={64} />
     <circleshape fill="purple" width={64} height={64} />
   </hstack>
-  <txt
+  <p
     class="rounded-xl bg-white/30 px-4 py-2 backdrop-blur-md"
-    testid="frosted-glass">Frosted with backdrop-blur-md</txt
+    testid="frosted-glass"
   >
+    Frosted with backdrop-blur-md
+  </p>
 </zstack>
-<txt class="mt-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase"
-  >Uppercase with Tailwind</txt
->
+<p class="mt-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
+  Uppercase with Tailwind
+</p>

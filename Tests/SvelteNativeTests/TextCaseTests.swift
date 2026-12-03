@@ -30,12 +30,12 @@ struct TextCaseTests {
 
     @Test func capitalizesAcrossSpansAndKeepsTheirStyles() {
         let node = element(
-            "txt", ["textcase": .string("capitalize")],
+            "span", ["textcase": .string("capitalize")],
             [text("hello "), element("b", [:], [text("big")]), text(" world")])
         let string = Styles.attributedString(node)
         #expect(String(string.characters) == "Hello Big World")
         #expect(string.runs.count == 3)
-        let plain = element("txt", ["textcase": .string("capitalize")], [text("plain words")])
+        let plain = element("span", ["textcase": .string("capitalize")], [text("plain words")])
         let inherited = Styles.attributedString(plain, base: TextBase().merged(["textcase": .string("capitalize")]))
         #expect(String(inherited.characters) == "Plain Words")
         let reset = TextBase().merged(["textcase": .string("capitalize")]).merged(["textcase": .string("none")])
@@ -43,16 +43,16 @@ struct TextCaseTests {
     }
 
     @Test func drawsUppercaseAndLowercaseAndInheritsThem() throws {
-        let plain = try width(element("txt", [:], [text("Swift words")]))
-        let upper = try width(element("txt", ["textcase": .string("uppercase")], [text("Swift words")]))
-        let lower = try width(element("txt", ["textcase": .string("lowercase")], [text("SWIFT WORDS")]))
-        let shouting = try width(element("txt", [:], [text("SWIFT WORDS")]))
+        let plain = try width(element("span", [:], [text("Swift words")]))
+        let upper = try width(element("span", ["textcase": .string("uppercase")], [text("Swift words")]))
+        let lower = try width(element("span", ["textcase": .string("lowercase")], [text("SWIFT WORDS")]))
+        let shouting = try width(element("span", [:], [text("SWIFT WORDS")]))
         let inherited = try width(
-            element("vstack", ["textcase": .string("uppercase")], [element("txt", [:], [text("Swift words")])]))
+            element("vstack", ["textcase": .string("uppercase")], [element("span", [:], [text("Swift words")])]))
         let reset = try width(
             element(
                 "vstack", ["textcase": .string("uppercase")],
-                [element("txt", ["textcase": .string("none")], [text("Swift words")])]))
+                [element("span", ["textcase": .string("none")], [text("Swift words")])]))
         #expect(upper > plain + 10)
         #expect(abs(upper - shouting) <= 1)
         #expect(lower < shouting - 10)

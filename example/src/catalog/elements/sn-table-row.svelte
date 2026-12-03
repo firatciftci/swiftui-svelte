@@ -8,7 +8,7 @@
   {#each [["Draft the brief", "Ada"], ["Review the budget", "Grace"], ["Book the venue", "Alan"]] as [task, owner] (task)}
     <sn-table-row tag={task}>
       <sn-label title={task} symbol="checklist"></sn-label>
-      <txt color="secondary">{owner}</txt>
+      <p color="secondary">{owner}</p>
     </sn-table-row>
   {/each}
 </sn-table>

@@ -7,9 +7,9 @@
     containerbackground="mint.gradient"
   >
     <sn-list scrollcontentbackground="hidden">
-      <txt>The Iliad</txt>
-      <txt>The Odyssey</txt>
-      <txt>The Aeneid</txt>
+      <p>The Iliad</p>
+      <p>The Odyssey</p>
+      <p>The Aeneid</p>
     </sn-list>
   </sn-screen>
 </sn-stack>

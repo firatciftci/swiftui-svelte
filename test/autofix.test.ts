@@ -66,9 +66,9 @@ const component = [
   "</script>",
   "",
   "<vstak spacing={8}>",
-  '  <txt font="headlin" colr="red" transition={["fade"]}>{doubled()} {initial}</txt>',
+  '  <p font="headlin" colr="red" transition={["fade"]}>{doubled()} {initial}</p>',
   "  <chart bind:xselection={picked}></chart>",
-  '  <textfield bind:value={picked} font="body" size={14}></textfield>',
+  '  <input bind:value={picked} font="body" size={14} />',
   '  <button onclick={bump} class="p-2" data-loc="x">Bump</button>',
   "</vstak>",
   "",
@@ -82,10 +82,10 @@ describe("autofix", () => {
         /^This reference only captures the initial value of `count`\. .+\nhttps:\/\/svelte\.dev\/e\/state_referenced_locally at line 6, column 19$/,
       ),
       "There's no element named <vstak>. Did you mean <vstack>? If <vstak> is a native component, register it with SvelteView(components:). at line 12, column 1",
-      `<txt> font="headlin" isn't a value font accepts, so it has no effect. Did you mean "headline"? at line 13, column 8`,
-      `<txt> doesn't have an attribute named "colr". Did you mean "color"? at line 13, column 23`,
-      `<txt> transition has a part, "fade", that isn't a transition, so that part doesn't play. Use "opacity", "scale", "slide", "blur", "move", "push", { move: edge }, { push: edge }, or { scale: size }, where edge is "top", "bottom", "leading", or "trailing", and size is a number such as 0.95. To play parts together, pass an array such as ["scale", "opacity"]. at line 13, column 34`,
-      `<textfield> has both font and size, so it ignores font="body" and uses a fixed-size system font that doesn't follow Dynamic Type. Remove one of them, or set fontname to scale a custom font relative to that text style. at line 15, column 3`,
+      `<p> font="headlin" isn't a value font accepts, so it has no effect. Did you mean "headline"? at line 13, column 6`,
+      `<p> doesn't have an attribute named "colr". Did you mean "color"? at line 13, column 21`,
+      `<p> transition has a part, "fade", that isn't a transition, so that part doesn't play. Use "opacity", "scale", "slide", "blur", "move", "push", { move: edge }, { push: edge }, or { scale: size }, where edge is "top", "bottom", "leading", or "trailing", and size is a number such as 0.95. To play parts together, pass an array such as ["scale", "opacity"]. at line 13, column 32`,
+      `<input> has both font and size, so it ignores font="body" and uses a fixed-size system font that doesn't follow Dynamic Type. Remove one of them, or set fontname to scale a custom font relative to that text style. at line 15, column 3`,
       "'unused' is assigned a value but never used. at line 5, column 7",
     ]);
     expect(result.suggestions).toEqual([
@@ -98,12 +98,12 @@ describe("autofix", () => {
     const result = await autofix({
       code: write(
         "Broken.svelte",
-        "<script>\n  let x = $state('');\n</script>\n\n<txt bind:value={x}></txt>\n",
+        "<script>\n  let x = $state('');\n</script>\n\n<p bind:value={x}></p>\n",
       ),
     });
     expect(result).toEqual({
       issues: [
-        "<txt> supports bind:a11yfocused, bind:focused, or bind:focus, not bind:value. at line 5, column 6",
+        "<p> has no bindable attributes, so bind:value doesn't work on it. at line 5, column 4",
       ],
       suggestions: [],
       require_another_tool_call_after_fixing: true,
@@ -131,8 +131,8 @@ describe("autofix", () => {
       "</script>",
       "",
       "<vstack>",
-      '  <textfield bind:value={text} placeholder="Name" />',
-      '  <txt font="headline">{text}</txt>',
+      '  <input bind:value={text} placeholder="Name" />',
+      '  <p font="headline">{text}</p>',
       "</vstack>",
       "",
     ].join("\n");
@@ -155,13 +155,13 @@ describe("autofix", () => {
     try {
       const result = await autofix(
         {
-          code: '<script>\n  let on = $state(false);\n</script>\n\n<toggle bind:checked={on} variant="swich">Wi-Fi</toggle>\n',
+          code: '<script>\n  let text = $state("");\n</script>\n\n<input bind:value={text} variant="roundedBordr" />\n',
           filename: "Outside.svelte",
         },
         outside,
       );
       expect(result.issues).toEqual([
-        `<toggle> variant="swich" isn't a value variant accepts, so it has no effect. Did you mean "switch"? at line 5, column 27`,
+        `<input> variant="roundedBordr" isn't a value variant accepts, so it has no effect. Did you mean "roundedBorder"? at line 5, column 26`,
       ]);
     } finally {
       rmSync(outside, { recursive: true, force: true });
@@ -209,15 +209,12 @@ describe("sveltenative fix", () => {
     output.on("data", (chunk: Buffer) => (text += chunk.toString()));
     const broken = write(
       "Typo.svelte",
-      '<vstack>\n  <txt colr="red">Hi</txt>\n</vstack>\n',
+      '<vstack>\n  <p colr="red">Hi</p>\n</vstack>\n',
     );
-    const clean = write(
-      "Fine.svelte",
-      "<vstack>\n  <txt>Hi</txt>\n</vstack>\n",
-    );
+    const clean = write("Fine.svelte", "<vstack>\n  <p>Hi</p>\n</vstack>\n");
     expect(await fix([broken, clean], output)).toBe(1);
     expect(text).toBe(
-      `${broken}\n  ✖ <txt> doesn't have an attribute named "colr". Did you mean "color"? at line 2, column 8\nChecked 2 files and found 1 issue and 0 suggestions.\n`,
+      `${broken}\n  ✖ <p> doesn't have an attribute named "colr". Did you mean "color"? at line 2, column 6\nChecked 2 files and found 1 issue and 0 suggestions.\n`,
     );
     await expect(fix([])).rejects.toThrow(
       "Pass the files to check, such as sveltenative fix src/App.svelte.",
@@ -232,7 +229,7 @@ describe("sveltenative mcp", () => {
     let text = "";
     output.on("data", (chunk: Buffer) => (text += chunk.toString()));
     const done = serve({ version: "9.9.9", input, output, cwd: app });
-    const file = write("Served.svelte", '<txt colr="red">Hi</txt>\n');
+    const file = write("Served.svelte", '<p colr="red">Hi</p>\n');
     for (const message of [
       {
         jsonrpc: "2.0",
@@ -283,7 +280,7 @@ describe("sveltenative mcp", () => {
     expect(byId.get(3)?.result).toMatchObject({
       structuredContent: {
         issues: [
-          `<txt> doesn't have an attribute named "colr". Did you mean "color"? at line 1, column 6`,
+          `<p> doesn't have an attribute named "colr". Did you mean "color"? at line 1, column 4`,
         ],
         suggestions: [],
         require_another_tool_call_after_fixing: true,

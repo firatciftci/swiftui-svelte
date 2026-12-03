@@ -19,8 +19,8 @@
   {:else}
     <vstack>
       <spacer></spacer>
-      <txt font="largeTitle" weight="bold">{layer.status}</txt>
-      <txt color="secondary">{layer.message}</txt>
+      <p font="largeTitle" weight="bold">{layer.status}</p>
+      <p color="secondary">{layer.message}</p>
       <spacer></spacer>
     </vstack>
   {/if}

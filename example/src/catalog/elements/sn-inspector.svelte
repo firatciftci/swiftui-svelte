@@ -11,9 +11,9 @@
     detents={["medium", "large"]}
     onpresentedchange={() => (open = false)}
   >
-    <formview>
-      <labeledcontent title="Kind" value="PNG image" />
-      <labeledcontent title="Size" value="2.4 MB" />
-    </formview>
+    <form>
+      <label>Kind <output>PNG image</output></label>
+      <label>Size <output>2.4 MB</output></label>
+    </form>
   </sn-inspector>
 {/if}

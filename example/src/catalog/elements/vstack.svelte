@@ -1,4 +1,4 @@
 <vstack alignment="leading" spacing={4}>
-  <txt font="headline">Ada Lovelace</txt>
-  <txt color="secondary">Mathematician</txt>
+  <p font="headline">Ada Lovelace</p>
+  <p color="secondary">Mathematician</p>
 </vstack>

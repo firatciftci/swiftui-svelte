@@ -158,10 +158,10 @@
           {/if}
           <vstack alignment="leading" spacing={2}>
             {#if toast.title != null}
-              <txt font="subheadline" weight="semibold">{toast.title}</txt>
+              <p font="subheadline" weight="semibold">{toast.title}</p>
             {/if}
             {#if toast.description != null}
-              <txt font="footnote">{toast.description}</txt>
+              <p font="footnote">{toast.description}</p>
             {/if}
           </vstack>
           <spacer minlength={0}></spacer>

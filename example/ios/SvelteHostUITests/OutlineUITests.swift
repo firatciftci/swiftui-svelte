@@ -3,7 +3,7 @@ import XCTest
 extension SvelteHostUITests {
     func testExpandsAnOutlineAndSelectsANestedRow() {
         app.terminate()
-        app.launchArguments = ["-catalog", "disclosuregroup"]
+        app.launchArguments = ["-catalog", "details"]
         app.launch()
         let status = app.staticTexts["outline-status"]
         waitFor(status)

@@ -45,7 +45,7 @@ it("evaluates each module natively under its file URL, with a source map that li
   const entry = map.findEntry(before.length - 1, before.at(-1)?.length ?? 0);
   const line = readFileSync(file, "utf8")
     .split("\n")
-    .indexOf('      <txt testid="greeting">{greet("HMR")}</txt>');
+    .indexOf('      <p testid="greeting">{greet("HMR")}</p>');
   expect(entry).toMatchObject({
     generatedLine: before.length - 1,
     originalSource: "App.svelte",

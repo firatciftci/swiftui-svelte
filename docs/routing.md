@@ -76,7 +76,7 @@ To show your own indicator, pass `progress={false}` to `<Router>` and read `navi
 {#if navigating.to != null}
   <hstack spacing={8} padding>
     <progress></progress>
-    <txt color="secondary">Loading…</txt>
+    <p color="secondary">Loading…</p>
   </hstack>
 {/if}
 ```
@@ -96,11 +96,11 @@ Import navigation helpers from `$app/navigation` and read the current route from
 - `history` from `@sveltenative/swiftui/kit` lists the screens that are open in the current tab, from the root to the top, with any sheet or full-screen cover last. Each entry in `history.entries` holds the screen's `url`, `params`, `route`, and `title`, the title that the screen's page set through `useScreen()`. `history.previous` is the screen that Back returns to, or `null` on the root screen. A custom back button can use it to show its title.
 - `updated.current` turns `true` once `updated.check()` finds that the server the app loaded its bundle from now serves a newer bundle. The app loads the newer bundle the next time it launches. A bundle inside the app never changes, so `updated.current` stays `false` for it.
 
-`Link` from `@sveltenative/swiftui/kit` renders a button that VoiceOver reads as a link. If `href` is a route, or a web URL on one of the router's `hosts`, the link pushes that route. Any other URL, such as another website or a `mailto:` link, opens through the system, as `links.open` from `@sveltenative/swiftui/native` does. `goto` throws for those URLs. Pass `preload="viewport"` to run the route's `load` functions when the link appears, or `preload="hover"` to run them when a pointer moves over it on iPad, Mac, or Apple Vision Pro.
+An `a` whose `href` is a route, or a web URL on one of the router's `hosts`, pushes that route when the user taps it, as in SvelteKit, and a relative `href` resolves against the current screen's URL. Any other URL, such as another website or a `mailto:` link, opens through the system, the same way `links.open` from `@sveltenative/swiftui/native` does, and `goto` throws for those URLs. Add `data-sveltekit-replacestate` when you want the link to replace the current screen instead of pushing a new one. VoiceOver reads the element as a link; its `onclick` runs before it navigates. To run a route's `load` functions before the user taps, call `preloadData` from `$app/navigation`.
 
 ```svelte
-<Link href="/todos/2" preload="viewport">Next to-do</Link>
-<Link href="https://svelte.dev/docs">Svelte docs</Link>
+<a href="/todos/2">Next to-do</a>
+<a href="https://svelte.dev/docs">Svelte docs</a>
 ```
 
 ## Hooks
@@ -172,7 +172,7 @@ The screens share a namespace, so elements with the same `matchedid` on two scre
 
 - The app has no server. There are no `+page.server.ts` or `+server.ts` files, server hooks, form actions, or remote functions, and the build stops with an error if `src/routes` has a server file. Fetch data from the device or from your own API.
 - Screens are native. Nested layouts render inside each screen, so they remount when the user pushes a page instead of staying mounted across navigations.
-- `$app/paths` exports `base` and `assets`, which are both empty strings, plus `resolve` and `asset`. `resolve("/items/[id]", { id })` fills in the parameters of a route ID. As in SvelteKit, it takes route IDs, optionally followed by a query string or a hash, such as `resolve("/search?q=fig")`, and not paths like `/items/7`. The app generates types from your routes, so `svelte-check` fails on an ID that no route has, on a missing parameter, and on parameters passed to a route that has none. `goto` and `Link` take any string, so build links with `resolve` to get that check. `$app/types` exports the generated types: `RouteId`, `RouteParams<"/items/[id]">`, and `Pathname`.
+- `$app/paths` exports `base` and `assets`, which are both empty strings, plus `resolve` and `asset`. `resolve("/items/[id]", { id })` fills in the parameters of a route ID. As in SvelteKit, it takes route IDs, optionally followed by a query string or a hash, such as `resolve("/search?q=fig")`, and not paths like `/items/7`. The app generates types from your routes, so `svelte-check` fails on an ID that no route has, on a missing parameter, and on parameters passed to a route that has none. `goto` and `a` take any string, so build links with `resolve` to get that check. `$app/types` exports the generated types: `RouteId`, `RouteParams<"/items/[id]">`, and `Pathname`.
 - Route IDs leave out `(group)` folders. The ID of `src/routes/(marketing)/about` is `/about`, where SvelteKit's is `/(marketing)/about`. That applies to `page.route.id`, `RouteId`, and `resolve`.
 - `page.data` is typed as `Record<string, unknown>` because the data from every level merges into one object.
 - Each tab has its own stack. Each sheet or full-screen page renders a single page inside its own navigation stack.

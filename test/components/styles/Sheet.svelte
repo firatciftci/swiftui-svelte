@@ -3,12 +3,10 @@
 </script>
 
 <vstack class="card" testid="card">
-  <txt testid="inside" class={styled.highlighted ? "title" : undefined}
-    >Inside</txt
-  >
+  <p testid="inside" class={styled.highlighted ? "title" : undefined}>Inside</p>
   <button testid="button" class="action">Go</button>
 </vstack>
-<txt testid="outside">Outside</txt>
+<p testid="outside">Outside</p>
 
 <style>
   .card {
@@ -16,7 +14,7 @@
     background: #eeeeee;
     border-radius: 12px;
   }
-  .card txt {
+  .card p {
     color: #0000ff;
   }
   .card > .action:hover {

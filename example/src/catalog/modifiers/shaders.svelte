@@ -1,21 +1,21 @@
 <scrollview>
   <vstack spacing={24} padding>
     <vstack spacing={8}>
-      <imageview
+      <img
         testid="duotone-logo"
-        name="Logo"
+        src="asset:Logo"
         fit="fit"
         height={120}
         shader={{
           function: "duotone",
           arguments: [{ color: "#1a0a3d" }, { color: "#00ff00" }],
         }}
-        label="Svelte Native logo in duotone"
+        alt="Svelte Native logo in duotone"
       />
-      <txt font="caption" color="secondary">Color shader: duotone</txt>
+      <p font="caption" color="secondary">Color shader: duotone</p>
     </vstack>
     <vstack spacing={8}>
-      <txt
+      <p
         font="largeTitle"
         weight="bold"
         padding={{ vertical: 12 }}
@@ -24,21 +24,23 @@
           type: "distortion",
           arguments: ["time", 6],
           maxSampleOffset: { width: 0, height: 6 },
-        }}>Waving text</txt
+        }}
       >
-      <txt font="caption" color="secondary"
-        >Distortion shader: a wave that moves over time</txt
-      >
+        Waving text
+      </p>
+      <p font="caption" color="secondary">
+        Distortion shader: a wave that moves over time
+      </p>
     </vstack>
     <vstack spacing={8}>
-      <imageview
-        name="Logo"
+      <img
+        src="asset:Logo"
         fit="fit"
         height={120}
         shader={{ function: "pixelate", type: "layer", arguments: [8] }}
-        label="Svelte Native logo, pixelated"
+        alt="Svelte Native logo, pixelated"
       />
-      <txt font="caption" color="secondary">Layer shader: pixelate</txt>
+      <p font="caption" color="secondary">Layer shader: pixelate</p>
     </vstack>
   </vstack>
 </scrollview>

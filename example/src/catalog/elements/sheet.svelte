@@ -11,8 +11,8 @@
     onpresentedchange={() => (open = false)}
   >
     <vstack spacing={12} padding>
-      <txt font="title2" weight="semibold">A sheet</txt>
-      <txt color="secondary">Drag it up, or swipe it away.</txt>
+      <p font="title2" weight="semibold">A sheet</p>
+      <p color="secondary">Drag it up, or swipe it away.</p>
       <button onclick={() => (open = false)}>Done</button>
     </vstack>
   </sheet>

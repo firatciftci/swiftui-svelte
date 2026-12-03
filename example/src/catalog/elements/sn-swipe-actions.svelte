@@ -12,7 +12,7 @@
 <sn-list>
   {#each messages as message (message)}
     <hstack>
-      <txt>{message}</txt>
+      <p>{message}</p>
       {#if flagged.includes(message)}
         <spacer />
         <sn-icon name="flag.fill" color="orange" label="Flagged" />

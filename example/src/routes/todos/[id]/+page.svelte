@@ -1,6 +1,6 @@
 <script lang="ts">
   import { back } from "$app/navigation";
-  import { Link, useScreen } from "@sveltenative/swiftui/kit";
+  import { useScreen } from "@sveltenative/swiftui/kit";
   import type { PageProps } from "./$types";
   import { removeTodo, todos } from "../../../todos.svelte";
 
@@ -19,14 +19,19 @@
 
 {#if todo}
   <sn-list>
-    <textfield
+    <input
       placeholder="Title"
       value={todo.title}
       oninput={(value) => (todo.title = value)}
-    ></textfield>
-    <toggle checked={todo.done} onchange={(checked) => (todo.done = checked)}>
+    />
+    <label
+      ><input
+        type="checkbox"
+        checked={todo.done}
+        onchange={(checked) => (todo.done = checked)}
+      />
       Done
-    </toggle>
+    </label>
     <button
       variant="automatic"
       role="destructive"
@@ -38,7 +43,7 @@
       Delete
     </button>
     {#if next != null}
-      <Link href="/todos/{next.id}" preload="viewport">Next: {next.title}</Link>
+      <a href="/todos/{next.id}">Next: {next.title}</a>
     {/if}
   </sn-list>
 {/if}

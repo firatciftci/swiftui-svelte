@@ -1,5 +1,6 @@
 import type {
   ElementModifiers,
+  MarkupElements,
   NativeElements,
 } from "@sveltenative/swiftui/elements";
 import type { Attributes, Expression } from "./runtime.ts";
@@ -49,6 +50,8 @@ const STACKS = [...VERTICAL, ...HORIZONTAL];
 type Modifier<Name extends keyof ElementModifiers> = NonNullable<
   ElementModifiers[Name]
 >;
+
+const TEXT_ELEMENTS = ["p", "h1", "h2", "h3", "h4", "h5", "h6", "span"];
 
 export const WEIGHTS: Readonly<Record<string, Modifier<"weight">>> = {
   "100": "ultraLight",
@@ -253,7 +256,7 @@ function reason(property: string): string {
     return "CSS grid and item distribution don't exist in SwiftUI. Use a grid, lazyvgrid, or lazyhgrid element, or a spacer";
   if (property === "content") return "Pseudo-elements don't exist in SwiftUI";
   if (property.startsWith("background"))
-    return "Background images and positions don't exist in SwiftUI. Use an imageview or asyncimage element";
+    return "Background images and positions don't exist in SwiftUI, which is why you should use an img element.";
   if (property.startsWith("animation"))
     return "CSS keyframe animations don't exist in SwiftUI. Use the animation attribute or a symbol effect";
   return `${property} has no native equivalent`;
@@ -612,10 +615,11 @@ const HANDLERS = new Map<string, Handler>([
     "text-wrap",
     (_value, _context, raw) => {
       if (raw === "balance")
-        return [{ attrs: { balanced: true }, only: ["txt"] }];
+        return [{ attrs: { balanced: true }, only: TEXT_ELEMENTS }];
       if (["wrap", "pretty", "stable"].includes(raw))
-        return [{ attrs: {}, only: ["txt"] }];
-      if (raw === "nowrap") return [{ attrs: { lines: 1 }, only: ["txt"] }];
+        return [{ attrs: {}, only: TEXT_ELEMENTS }];
+      if (raw === "nowrap")
+        return [{ attrs: { lines: 1 }, only: TEXT_ELEMENTS }];
       return null;
     },
   ],
@@ -766,13 +770,15 @@ const HANDLERS = new Map<string, Handler>([
     (value, context) => {
       if (!resolved(value, context).includes("tabular-nums"))
         return [{ attrs: {} }];
-      return [{ attrs: { monospaceddigit: true }, only: ["txt"] }];
+      return [{ attrs: { monospaceddigit: true }, only: TEXT_ELEMENTS }];
     },
   ],
   [
     "letter-spacing",
     (value, context) => {
-      return [{ attrs: { tracking: points(value, context) }, only: ["txt"] }];
+      return [
+        { attrs: { tracking: points(value, context) }, only: TEXT_ELEMENTS },
+      ];
     },
   ],
   [
@@ -790,7 +796,7 @@ const HANDLERS = new Map<string, Handler>([
             underline: raw.includes("underline"),
             strikethrough: raw.includes("line-through"),
           },
-          only: ["txt"],
+          only: TEXT_ELEMENTS,
         },
       ];
     },
@@ -799,7 +805,10 @@ const HANDLERS = new Map<string, Handler>([
     "text-decoration-color",
     (value, context) => {
       return [
-        { attrs: { underlinecolor: colorOf(value, context) }, only: ["txt"] },
+        {
+          attrs: { underlinecolor: colorOf(value, context) },
+          only: TEXT_ELEMENTS,
+        },
       ];
     },
   ],
@@ -807,7 +816,7 @@ const HANDLERS = new Map<string, Handler>([
     "text-decoration-style",
     (_value, _context, raw) => {
       return ["solid", "dotted", "dashed"].includes(raw)
-        ? [{ attrs: { underlinestyle: raw }, only: ["txt"] }]
+        ? [{ attrs: { underlinestyle: raw }, only: TEXT_ELEMENTS }]
         : null;
     },
   ],
@@ -822,18 +831,19 @@ const HANDLERS = new Map<string, Handler>([
     "text-overflow",
     (_value, _context, raw) => {
       return raw === "ellipsis"
-        ? [{ attrs: { truncation: "tail" }, only: ["txt"] }]
+        ? [{ attrs: { truncation: "tail" }, only: TEXT_ELEMENTS }]
         : null;
     },
   ],
   [
     "white-space",
     (_value, _context, raw) => {
-      if (raw === "nowrap") return [{ attrs: { lines: 1 }, only: ["txt"] }];
+      if (raw === "nowrap")
+        return [{ attrs: { lines: 1 }, only: TEXT_ELEMENTS }];
       if (raw === "pre" || raw === "pre-line")
-        return [{ attrs: { whitespace: raw }, only: ["txt"] }];
+        return [{ attrs: { whitespace: raw }, only: TEXT_ELEMENTS }];
       return raw === "normal"
-        ? [{ attrs: { whitespace: "normal" }, only: ["txt"] }]
+        ? [{ attrs: { whitespace: "normal" }, only: TEXT_ELEMENTS }]
         : null;
     },
   ],
@@ -841,16 +851,16 @@ const HANDLERS = new Map<string, Handler>([
     "-webkit-line-clamp",
     (_value, _context, raw) => {
       const lines = ["none", "unset"].includes(raw) ? null : numberOf(raw);
-      return [{ attrs: { lines }, only: ["txt"] }];
+      return [{ attrs: { lines }, only: TEXT_ELEMENTS }];
     },
   ],
   [
     "user-select",
     (_value, _context, raw) => {
       if (raw === "none")
-        return [{ attrs: { selectable: false }, only: ["txt"] }];
+        return [{ attrs: { selectable: false }, only: TEXT_ELEMENTS }];
       return raw === "text" || raw === "all"
-        ? [{ attrs: { selectable: true }, only: ["txt"] }]
+        ? [{ attrs: { selectable: true }, only: TEXT_ELEMENTS }]
         : null;
     },
   ],
@@ -1140,7 +1150,7 @@ function alignItems(raw: string): Array<Patch> | null {
 
 function textAlign(raw: string): Array<Patch> {
   const alignments: Readonly<
-    Record<string, NonNullable<NativeElements["txt"]["alignment"]>>
+    Record<string, NonNullable<MarkupElements["p"]["alignment"]>>
   > = {
     left: "leading",
     start: "leading",
@@ -1151,17 +1161,15 @@ function textAlign(raw: string): Array<Patch> {
   const alignment = alignments[raw];
   if (alignment == null)
     throw new Unsupported(`text-align: ${raw} has no native equivalent`);
-  return [{ attrs: { alignment }, only: ["txt"] }];
+  return [{ attrs: { alignment }, only: TEXT_ELEMENTS }];
 }
 
 function objectFit(raw: string): Array<Patch> | null {
   const fits: Readonly<
-    Record<string, NonNullable<NativeElements["asyncimage"]["fit"]>>
+    Record<string, NonNullable<MarkupElements["img"]["fit"]>>
   > = { cover: "fill", contain: "fit", fill: "stretch" };
   const fit = fits[raw];
-  return fit == null
-    ? null
-    : [{ attrs: { fit }, only: ["imageview", "asyncimage"] }];
+  return fit == null ? null : [{ attrs: { fit }, only: ["img"] }];
 }
 
 const SCREEN_SAFE =

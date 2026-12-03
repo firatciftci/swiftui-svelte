@@ -3,20 +3,23 @@
 </script>
 
 {#snippet heading(text: string)}
-  <hstack><sn-icon name="leaf" /><txt>{text}</txt></hstack>
+  <hstack
+    ><sn-icon name="leaf" />
+    <p>{text}</p></hstack
+  >
 {/snippet}
 
 <sn-section>
   <header>{@render heading(title)}</header>
-  <txt>Apple</txt>
-  <footer><txt>Seasonal</txt></footer>
+  <p>Apple</p>
+  <footer><p>Seasonal</p></footer>
 </sn-section>
-<picker value="a">
+<select value="a">
   <label>{@render heading("Pick one")}</label>
-  <choice value="a">A</choice>
-</picker>
-<txt>
+  <option value="a">A</option>
+</select>
+<p>
   Badge
   <overlay alignment="topTrailing"><sn-icon name="circle.fill" /></overlay>
   <background><zstack /></background>
-</txt>
+</p>

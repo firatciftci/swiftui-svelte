@@ -56,6 +56,15 @@ enum AttributeChecks {
             checkShader(value, on: node, diagnostics: diagnostics)
             return
         }
+        if name == "format", node.name == "input", node.attributes["type"]?.string == "number" {
+            let unsupported = NumberField.unsupportedOptions(value)
+            if !unsupported.isEmpty {
+                report(
+                    "has options this host doesn't support, so they have no effect. Use style (decimal, percent, or currency), currency, minimumFractionDigits, or maximumFractionDigits.",
+                    name, unsupported.joined(separator: ", "), on: node, diagnostics: diagnostics)
+            }
+            return
+        }
         if let structure = structured[name] {
             guard !structure.isValid(value) else { return }
             let encoder = JSONEncoder()
@@ -73,7 +82,7 @@ enum AttributeChecks {
             }
             return
         }
-        if styles.contains(name) || (name == "value" && node.name == "colorpicker") {
+        if styles.contains(name) || (name == "value" && node.name == "input" && node.attributes["type"]?.string == "color") {
             guard !isStyle(text) else { return }
             report(
                 "isn't a color or style, so it has no effect. Use a color name such as \"blue\", a system color such as \"systemGray4\", or a CSS color such as \"#3366ff\" or \"rgb(51 102 255)\".",

@@ -157,6 +157,107 @@ function bindingsOf(
   return found;
 }
 
+function valuesOf(
+  checker: ts.TypeChecker,
+  type: ts.Type,
+  node: ts.Node,
+): Record<string, Array<string>> {
+  const found = new Map<string, Set<string> | null>();
+  for (const member of variants(type)) {
+    for (const property of checker.getPropertiesOfType(member)) {
+      const name = property.getName();
+      const allowed = literals(
+        checker,
+        checker.getNonNullableType(
+          checker.getTypeOfSymbolAtLocation(property, node),
+        ),
+      );
+      const previous = found.get(name);
+      if (allowed == null || previous === null) found.set(name, null);
+      else found.set(name, new Set([...(previous ?? []), ...allowed]));
+    }
+  }
+  const table: Record<string, Array<string>> = {};
+  for (const [name, allowed] of found) {
+    if (allowed != null) table[name] = [...allowed];
+  }
+  return table;
+}
+
+function setUnlessEmpty<V extends Record<string, unknown>>(
+  target: Record<string, V>,
+  name: string,
+  values: V,
+): void {
+  if (Object.keys(values).length > 0) target[name] = values;
+}
+
+function differingBindings(
+  own: Record<string, Binding>,
+  shared: Record<string, Binding>,
+): Record<string, Binding> {
+  return Object.fromEntries(
+    Object.entries(own).filter(
+      ([attribute, events]) =>
+        JSON.stringify(events) !== JSON.stringify(shared[attribute]),
+    ),
+  );
+}
+
+function differingValues(
+  values: Record<string, Array<string>>,
+  shared: Record<string, Array<string>>,
+): Record<string, Array<string>> {
+  return Object.fromEntries(
+    Object.entries(values).filter(
+      ([attribute, allowed]) =>
+        !isBinding(attribute) &&
+        JSON.stringify(allowed) !== JSON.stringify(shared[attribute]),
+    ),
+  );
+}
+
+function typedTable(
+  checker: ts.TypeChecker,
+  type: ts.Type,
+  name: string,
+): Record<string, Record<string, Binding>> {
+  const table: Record<string, Record<string, Binding>> = {};
+  for (const variant of variants(type)) {
+    const property = checker.getPropertyOfType(variant, "type");
+    if (property == null) continue;
+    const values = literals(
+      checker,
+      checker.getNonNullableType(checker.getTypeOfSymbol(property)),
+    );
+    if (values == null) continue;
+    for (const value of values)
+      table[value] = bindingsOf(checker, variant, name);
+  }
+  return table;
+}
+
+function typedBindingsOf(
+  checker: ts.TypeChecker,
+  elements: ts.InterfaceDeclaration,
+  file: ts.SourceFile,
+): Record<string, Record<string, Record<string, Binding>>> {
+  const typedBindings: Record<
+    string,
+    Record<string, Record<string, Binding>>
+  > = {};
+  for (const member of elements.members) {
+    if (!ts.isPropertySignature(member) || member.type == null) continue;
+    const name = member.name.getText(file).replaceAll('"', "");
+    setUnlessEmpty(
+      typedBindings,
+      name,
+      typedTable(checker, checker.getTypeFromTypeNode(member.type), name),
+    );
+  }
+  return typedBindings;
+}
+
 export function generate(): string {
   const { checker, file, elements, modifiers } = load();
   const names = (type: ts.Type): Array<string> => [
@@ -168,36 +269,11 @@ export function generate(): string {
       ),
     ),
   ];
-  const valuesOf = (
-    type: ts.Type,
-    node: ts.Node,
-  ): Record<string, Array<string>> => {
-    const found = new Map<string, Set<string> | null>();
-    for (const member of variants(type)) {
-      for (const property of checker.getPropertiesOfType(member)) {
-        const name = property.getName();
-        const allowed = literals(
-          checker,
-          checker.getNonNullableType(
-            checker.getTypeOfSymbolAtLocation(property, node),
-          ),
-        );
-        const previous = found.get(name);
-        if (allowed == null || previous === null) found.set(name, null);
-        else found.set(name, new Set([...(previous ?? []), ...allowed]));
-      }
-    }
-    const table: Record<string, Array<string>> = {};
-    for (const [name, allowed] of found) {
-      if (allowed != null) table[name] = [...allowed];
-    }
-    return table;
-  };
   const modifierType = checker.getTypeAtLocation(modifiers);
   const shared = new Set(
     names(modifierType).filter((attribute) => !isBinding(attribute)),
   );
-  const sharedValues = valuesOf(modifierType, modifiers);
+  const sharedValues = valuesOf(checker, modifierType, modifiers);
   const sharedBindings = bindingsOf(checker, modifierType, "modifiers");
   const own: Record<string, Array<string>> = {};
   const ownValues: Record<string, Record<string, Array<string>>> = {};
@@ -209,18 +285,24 @@ export function generate(): string {
     own[name] = names(type)
       .filter((attribute) => !shared.has(attribute) && !isBinding(attribute))
       .toSorted((a, b) => a.localeCompare(b));
-    const values = Object.entries(valuesOf(type, member)).filter(
-      ([attribute, allowed]) =>
-        !isBinding(attribute) &&
-        JSON.stringify(allowed) !== JSON.stringify(sharedValues[attribute]),
+    setUnlessEmpty(
+      ownValues,
+      name,
+      differingValues(valuesOf(checker, type, member), sharedValues),
     );
-    if (values.length > 0) ownValues[name] = Object.fromEntries(values);
-    const found = Object.entries(bindingsOf(checker, type, name)).filter(
-      ([attribute, events]) =>
-        JSON.stringify(events) !== JSON.stringify(sharedBindings[attribute]),
+    setUnlessEmpty(
+      ownBindings,
+      name,
+      differingBindings(bindingsOf(checker, type, name), sharedBindings),
     );
-    if (found.length > 0) ownBindings[name] = Object.fromEntries(found);
   }
+  const typedBindings = typedBindingsOf(checker, elements, file);
+  const markupOwn = Object.fromEntries(
+    Object.entries(markupAttributes()).map(([element, attributes]) => [
+      element,
+      attributes.filter((attribute) => !shared.has(attribute)),
+    ]),
+  );
   const lines = [
     `export const modifiers: ReadonlySet<string> = new Set(${JSON.stringify([...shared].toSorted((a, b) => a.localeCompare(b)))});`,
     "",
@@ -236,6 +318,10 @@ export function generate(): string {
     "",
     `export const sharedBindings: Readonly<Record<string, Readonly<Record<string, boolean | null>>>> = ${JSON.stringify(sharedBindings)};`,
     "",
+    `export const typedBindings: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, boolean | null>>>>>>>> = ${JSON.stringify(typedBindings)};`,
+    "",
+    `export const markupElements: Readonly<Record<string, ReadonlyArray<string>>> = ${JSON.stringify(markupOwn)};`,
+    "",
   ];
   return lines.join("\n");
 }
@@ -247,7 +333,7 @@ type HtmlAttribute = {
 };
 
 export function htmlData(): string {
-  const { checker, elements, modifiers } = load();
+  const { checker, elements, markup, modifiers } = load();
   const described = (
     symbol: ts.Symbol | undefined,
   ): Pick<HtmlAttribute, "description"> => {
@@ -307,6 +393,18 @@ export function htmlData(): string {
       ),
     });
   }
+  for (const member of markup.members) {
+    if (!ts.isPropertySignature(member) || member.type == null) continue;
+    tags.push({
+      name: member.name.getText().replaceAll('"', ""),
+      ...described(checker.getSymbolAtLocation(member.name)),
+      attributes: attributes(
+        checker.getTypeFromTypeNode(member.type),
+        member,
+        shared,
+      ),
+    });
+  }
   return `${JSON.stringify({ version: 1.1, tags, globalAttributes }, null, 2)}\n`;
 }
 
@@ -319,7 +417,7 @@ function hasColorForm(type: ts.Type): boolean {
 }
 
 export function colorAttributes(): Array<string> {
-  const { checker, elements, modifiers } = load();
+  const { checker, elements, markup, modifiers } = load();
   const found = new Set<string>();
   const collect = (type: ts.Type, node: ts.Node): void => {
     for (const member of variants(type)) {
@@ -332,7 +430,7 @@ export function colorAttributes(): Array<string> {
     }
   };
   collect(checker.getTypeAtLocation(modifiers), modifiers);
-  for (const member of elements.members) {
+  for (const member of [...elements.members, ...markup.members]) {
     if (ts.isPropertySignature(member) && member.type != null)
       collect(checker.getTypeFromTypeNode(member.type), member);
   }

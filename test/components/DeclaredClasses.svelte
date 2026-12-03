@@ -3,5 +3,5 @@
 </script>
 
 <vstack class={on ? "bg-white" : ""} class:p-4={on}>
-  <txt>Classes</txt>
+  <p>Classes</p>
 </vstack>

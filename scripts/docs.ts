@@ -265,8 +265,14 @@ function eventsSection(
   ];
 }
 
+const examplePages = new Map([["input", "input-text"]]);
+
 function elementSection(name: string, entry: Entry): Array<string> {
-  return [...entrySection(name, entry), "", example("elements", name, [name])];
+  return [
+    ...entrySection(name, entry),
+    "",
+    example("elements", examplePages.get(name) ?? name, [name]),
+  ];
 }
 
 function read(): {
@@ -307,15 +313,26 @@ function read(): {
     }
     return found;
   };
+  const coveredElsewhere = new Set([
+    "option",
+    "optgroup",
+    "summary",
+    "legend",
+    "output",
+  ]);
   const entries = collect(elements);
   const markup = collect(markupElements);
-  checkListed(
-    "element",
-    new Set(entries.keys()),
-    sections
-      .flatMap((section) => section.elements)
-      .filter((name) => !markup.has(name)),
-  );
+  const knownElements = new Set<string>();
+  for (const name of entries.keys())
+    if (!coveredElsewhere.has(name)) knownElements.add(name);
+  checkListed("element", knownElements, [
+    ...new Set(
+      sections
+        .flatMap((section) => section.elements)
+        .filter((name) => !markup.has(name))
+        .map((name) => (name.startsWith("input-") ? "input" : name)),
+    ),
+  ]);
   checkListed(
     "modifier",
     new Set(modifierNames),
@@ -324,9 +341,27 @@ function read(): {
   return { entries, markup, shared, reader };
 }
 
+function documentedSections(): Array<{
+  title: string;
+  elements: Array<string>;
+}> {
+  const seen = new Set<string>();
+  return sections.map((section) => ({
+    title: section.title,
+    elements: section.elements
+      .map((name) => (name.startsWith("input-") ? "input" : name))
+      .filter((name) => {
+        if (seen.has(name)) return false;
+        seen.add(name);
+        return true;
+      }),
+  }));
+}
+
 export function generate(): string {
   const { entries, markup, shared, reader } = read();
-  const contents = sections.map((section) => {
+  const documented = documentedSections();
+  const contents = documented.map((section) => {
     const links = section.elements.map((name) => `[\`${name}\`](#${name})`);
     return `- [${section.title}](#${anchor(section.title)}): ${links.join(", ")}`;
   });
@@ -347,7 +382,7 @@ export function generate(): string {
     `- [Modifiers](#modifiers): ${groups.join(", ")}`,
     "- [Events](#events)",
     "- [Value types](#value-types)",
-    ...sections.flatMap((section) => [
+    ...documented.flatMap((section) => [
       "",
       `## ${section.title}`,
       ...section.elements.flatMap((name) => {

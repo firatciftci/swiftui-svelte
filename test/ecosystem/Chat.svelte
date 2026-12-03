@@ -11,11 +11,11 @@
 <button testid="send" onclick={() => chat.sendMessage({ text: "Hi" })}
   >Send</button
 >
-<txt testid="status">{chat.status}</txt>
+<p testid="status">{chat.status}</p>
 {#each chat.messages as message (message.id)}
-  <txt testid={message.role}>
+  <p testid={message.role}>
     {message.parts
       .map((part) => (part.type === "text" ? part.text : ""))
       .join("")}
-  </txt>
+  </p>
 {/each}

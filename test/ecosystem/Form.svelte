@@ -12,7 +12,7 @@
 
 <form.Field name="name">
   {#snippet children(field)}
-    <textfield
+    <input
       testid="name"
       value={field.state.value}
       oninput={(value) => field.handleChange(value)}
@@ -21,6 +21,6 @@
 </form.Field>
 <form.Subscribe selector={(state) => state.errors}>
   {#snippet children(errors)}
-    <txt testid="errors">{errors.join(", ")}</txt>
+    <p testid="errors">{errors.join(", ")}</p>
   {/snippet}
 </form.Subscribe>

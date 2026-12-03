@@ -114,9 +114,9 @@ The Swift host adds its own warnings in every build, for problems that only the 
 
 ## Misspelled elements, attributes, and values
 
-While the dev server or `vite build --watch` runs, or in a build with `--mode development`, the bundle also checks element and attribute names and reports a warning in the tray and in Xcode's console for any it doesn't recognize, such as `<txt> doesn't have an attribute named "paddng". Did you mean "padding"?`. Each name is reported once. An element name that isn't built in renders as a red "Unknown element" label, unless you registered a native component with that name. Release builds leave the checks out.
+While the dev server or `vite build --watch` runs, or in a build with `--mode development`, the bundle also checks element and attribute names and reports a warning in the tray and in Xcode's console for any it doesn't recognize, such as `<p> doesn't have an attribute named "paddng". Did you mean "padding"?`. Each name is reported once. An element name that isn't built in renders as a red "Unknown element" label, unless you registered a native component with that name. Release builds leave the checks out.
 
-The same builds also check the values of attributes that take one of a fixed set of words, such as `font`, `weight`, and `blendmode`, and they warn about a word that isn't in the set, such as `<txt> font="headlin" isn't a value font accepts, so it has no effect. Did you mean "headline"?`.
+The same builds also check the values of attributes that take one of a fixed set of words, such as `font`, `weight`, and `blendmode`, and they warn about a word that isn't in the set, such as `<p> font="headlin" isn't a value font accepts, so it has no effect. Did you mean "headline"?`.
 
 `svelte-check` catches most of these before you build, because every element and attribute is typed. Run it with the TypeScript preset from [Getting started](getting-started.md).
 
@@ -144,7 +144,7 @@ Svelte compiled a component without the Svelte Native preprocess. Add `preproces
 
 ### A control snaps back
 
-Elements are controlled, so a `textfield` shows `value` and a `toggle` shows `checked`. Use `bind:value` or `bind:checked`, or update your state in `oninput` or `onchange`.
+Elements are controlled, so a text `input` shows `value`, and a checkbox `input` shows `checked`; you can use `bind:value` or `bind:checked`, or update your state in `oninput` or `onchange`.
 
 ### `document` or `window.location` is undefined
 
@@ -172,7 +172,7 @@ Devices run JavaScriptCore without its JIT compiler. To see device-like speed in
 
 ### `checked` arrives as a string
 
-Svelte 5.59 sends `checked` the way it sends an HTML boolean attribute, as `""` or not at all. The host reads both, so a `toggle` works either way. The fix, [sveltejs/svelte#19437](https://github.com/sveltejs/svelte/pull/19437), is merged but not yet in a Svelte release.
+Svelte 5.59 sends `checked` the way it sends an HTML boolean attribute, as `""` or not at all. Since the host reads both, a checkbox `input` works either way. The fix, [sveltejs/svelte#19437](https://github.com/sveltejs/svelte/pull/19437), is merged but not yet in a Svelte release.
 
 ### Large lists take a few frames
 

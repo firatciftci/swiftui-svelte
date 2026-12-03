@@ -5,7 +5,7 @@
 <scrollview axes="horizontal">
   <lazyhgrid rows={3} spacing={12} padding height={240}>
     {#each numbers as number (number)}
-      <txt width={60} height={60} background="mint" radius={8}>{number}</txt>
+      <p width={60} height={60} background="mint" radius={8}>{number}</p>
     {/each}
   </lazyhgrid>
 </scrollview>

@@ -10,4 +10,4 @@
   });
 </script>
 
-<txt testid="guarded">Guarded</txt>
+<p testid="guarded">Guarded</p>

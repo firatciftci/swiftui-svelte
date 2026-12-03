@@ -18,44 +18,48 @@
     onclick={() => (index = (index + 1) % variants.length)}
     >Switch variant</button
   >
-  <txt font="headline" design="monospaced" testid="arrangement-variant"
-    >{variants[index]}</txt
-  >
+  <p font="headline" design="monospaced" testid="arrangement-variant">
+    {variants[index]}
+  </p>
   <ios:arrangement variant={variants[index]}>
     <primary
       ratio={0.6}
       overlayedge="leading"
       onarrangementchange={(placement) => (primary = placement)}
     >
-      <txt
+      <p
         font="title2"
         color="white"
         background="indigo"
         radius={12}
         maxwidth="infinity"
         maxheight="infinity"
-        testid="arrangement-primary">Now playing</txt
+        testid="arrangement-primary"
       >
+        Now playing
+      </p>
     </primary>
     <secondary
       overlayedge="trailing"
       onarrangementchange={(placement) => (secondary = placement)}
     >
-      <txt
+      <p
         font="title2"
         background="orange"
         radius={12}
         opacity={0.85}
         maxwidth="infinity"
         maxheight="infinity"
-        testid="arrangement-secondary">Lyrics</txt
+        testid="arrangement-secondary"
       >
+        Lyrics
+      </p>
     </secondary>
   </ios:arrangement>
-  <txt color="secondary" testid="primary-placement"
-    >Primary: {describe(primary)}</txt
-  >
-  <txt color="secondary" testid="secondary-placement"
-    >Secondary: {describe(secondary)}</txt
-  >
+  <p color="secondary" testid="primary-placement">
+    Primary: {describe(primary)}
+  </p>
+  <p color="secondary" testid="secondary-placement">
+    Secondary: {describe(secondary)}
+  </p>
 </vstack>

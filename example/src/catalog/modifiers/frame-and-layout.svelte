@@ -10,44 +10,52 @@
     <vstack spacing={12} padding={{ horizontal: 20, vertical: 12 }}>
       <vstack alignment="--value" spacing={4}>
         <hstack spacing={12}>
-          <txt color="secondary">Name</txt>
-          <txt
+          <p color="secondary">Name</p>
+          <p
             testid="guide-name"
-            alignmentguide={{ id: "--value", at: "leading" }}>Ada Lovelace</txt
+            alignmentguide={{ id: "--value", at: "leading" }}
           >
+            Ada Lovelace
+          </p>
         </hstack>
         <hstack spacing={12}>
-          <txt color="secondary">Occupation</txt>
-          <txt
+          <p color="secondary">Occupation</p>
+          <p
             testid="guide-job"
-            alignmentguide={{ id: "--value", at: "leading" }}>Mathematician</txt
+            alignmentguide={{ id: "--value", at: "leading" }}
           >
+            Mathematician
+          </p>
         </hstack>
       </vstack>
-      <txt width={200} height={44} background="mint">200 by 44 points</txt>
-      <txt linebox={32} background="yellow">One line, 32 points tall</txt>
-      <txt fixedsize layoutpriority={1} background="green"
-        >Keeps its ideal size</txt
-      >
+      <p width={200} height={44} background="mint">200 by 44 points</p>
+      <p linebox={32} background="yellow">One line, 32 points tall</p>
+      <p fixedsize layoutpriority={1} background="green">
+        Keeps its ideal size
+      </p>
       <hstack spacing={8}>
-        <txt shrink={false} background="orange">Never wraps</txt>
-        <txt grow background="brown">Takes the rest of the row</txt>
+        <p shrink={false} background="orange">Never wraps</p>
+        <p grow background="brown">Takes the rest of the row</p>
       </hstack>
-      <txt
+      <p
         maxwidth="infinity"
         framealignment="leading"
         padding={8}
-        background="teal">Fills the width</txt
+        background="teal"
       >
-      <txt
+        Fills the width
+      </p>
+      <p
         minwidth={80}
         idealwidth={160}
         maxwidth={240}
         minheight={32}
         idealheight={44}
         maxheight={60}
-        background="cyan">Flexible frame</txt
+        background="cyan"
       >
+        Flexible frame
+      </p>
       <roundedrectangle fill="indigo" aspectratio={16 / 9} maxwidth={200} />
       <scrollview
         axes="horizontal"
@@ -78,28 +86,42 @@
         <circleshape fill="blue" width={60} height={60} offset={{ x: 15 }} />
       </zstack>
       <hstack>
-        <toggle checked={hidden} onchange={(next) => (hidden = next)}>
+        <label
+          ><input
+            type="checkbox"
+            checked={hidden}
+            onchange={(next) => (hidden = next)}
+          />
           Hide the badge
-        </toggle>
-        <txt
+        </label>
+        <p
           {hidden}
           color="white"
           background="red"
           padding={{ horizontal: 8, vertical: 2 }}
-          clipshape="capsule">Badge</txt
+          clipshape="capsule"
         >
+          Badge
+        </p>
       </hstack>
       <hstack>
-        <toggle checked={removed} onchange={(next) => (removed = next)}>
+        <label
+          ><input
+            type="checkbox"
+            checked={removed}
+            onchange={(next) => (removed = next)}
+          />
           Remove the badge
-        </toggle>
-        <txt
+        </label>
+        <p
           {removed}
           color="white"
           background="blue"
           padding={{ horizontal: 8, vertical: 2 }}
-          clipshape="capsule">Badge</txt
+          clipshape="capsule"
         >
+          Badge
+        </p>
       </hstack>
     </vstack>
   </scrollview>

@@ -36,13 +36,13 @@
       />
       <circleshape fill="teal" width={24} height={24} offset={{ x: 40 }} />
     </zstack>
-    <imageview
-      name="Logo"
+    <img
+      src="asset:Logo"
       fit="fill"
       width={80}
       height={80}
       clipshape="circle"
-      label="Svelte Native logo"
+      alt="Svelte Native logo"
     />
     <hstack spacing={64} padding={{ vertical: 20 }}>
       <vstack spacing={32}>
@@ -55,7 +55,7 @@
         >
           <circleshape fill="orange" width={50} height={50} scale={2} />
         </zstack>
-        <txt font="caption">Not clipped</txt>
+        <p font="caption">Not clipped</p>
       </vstack>
       <vstack spacing={32}>
         <zstack
@@ -68,7 +68,7 @@
         >
           <circleshape fill="orange" width={50} height={50} scale={2} />
         </zstack>
-        <txt font="caption">Clipped</txt>
+        <p font="caption">Clipped</p>
       </vstack>
     </hstack>
     <scrollview
@@ -86,19 +86,21 @@
             radius={16}
             scrolltransition={{ opacity: [0.3, 1], scale: [0.85, 1] }}
           >
-            <txt
+            <p
               font="headline"
               color="white"
-              parallax={{ axis: "horizontal", factor: 0.3 }}>{color}</txt
+              parallax={{ axis: "horizontal", factor: 0.3 }}
             >
+              {color}
+            </p>
           </zstack>
         {/each}
       </hstack>
     </scrollview>
     <hstack padding contentshape="rectangle" ontap={() => taps++}>
-      <txt>Tap anywhere in this row</txt>
+      <p>Tap anywhere in this row</p>
       <spacer />
-      <txt>{taps}</txt>
+      <p>{taps}</p>
     </hstack>
   </vstack>
 </scrollview>

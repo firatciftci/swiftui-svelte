@@ -1,19 +1,19 @@
 <grid alignment="leading" hspacing={16} vspacing={12} padding>
   <gridrow>
-    <txt weight="semibold" columnalignment="trailing">Name</txt>
-    <txt>Ada Lovelace</txt>
+    <p weight="semibold" columnalignment="trailing">Name</p>
+    <p>Ada Lovelace</p>
   </gridrow>
   <gridrow>
-    <txt weight="semibold">Born</txt>
-    <txt>1815</txt>
+    <p weight="semibold">Born</p>
+    <p>1815</p>
   </gridrow>
   <gridrow>
     <circleshape fill="teal" width={12} height={12} cellanchor="topTrailing" />
-    <txt>Wrote the first published algorithm for a computing machine.</txt>
+    <p>Wrote the first published algorithm for a computing machine.</p>
   </gridrow>
   <gridrow>
-    <txt colspan={2} maxwidth="infinity" padding={8} background="yellow">
+    <p colspan={2} maxwidth="infinity" padding={8} background="yellow">
       Spans both columns
-    </txt>
+    </p>
   </gridrow>
 </grid>

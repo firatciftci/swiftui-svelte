@@ -34,47 +34,37 @@ enum Inputs {
         }
     }
 
-    static func submitLabel(_ name: String?) -> SubmitLabel? {
+    static func enterKeyHint(_ name: String?) -> SubmitLabel? {
         switch name {
+        case "enter": .return
         case "done": .done
         case "go": .go
-        case "send": .send
-        case "join": .join
-        case "route": .route
-        case "search": .search
-        case "return": .return
         case "next": .next
-        case "continue": .continue
+        case "search": .search
+        case "send": .send
         default: nil
         }
     }
 
-    static func lineLimit(_ value: JSONValue?) -> ClosedRange<Int>? {
-        let bounds: Array<Double> =
-            switch value {
-            case let .number(lines): [1, lines]
-            case let .array(items) where items.count == 2: items.compactMap(\.number)
-            default: []
-            }
-        guard bounds.count == 2, bounds[0] >= 1, bounds[1] >= 1 else { return nil }
-        return Int(bounds[0])...max(Int(bounds[0]), Int(bounds[1]))
+    static func numberMode(min: Double?, step: JSONValue?, format: JSONValue?) -> String {
+        if let min, min >= 0 {
+            let isWhole = format == nil && (step?.number ?? (step?.string == "any" ? 0.5 : 1)).truncatingRemainder(dividingBy: 1) == 0
+            return isWhole ? "numeric" : "decimal"
+        }
+        return "signed"
     }
 
     #if os(iOS) || os(visionOS)
         static func keyboardType(_ name: String?) -> UIKeyboardType? {
             switch name {
-            case "default": .default
-            case "ascii": .asciiCapable
-            case "numbersAndPunctuation": .numbersAndPunctuation
-            case "url": .URL
-            case "number": .numberPad
-            case "phone": .phonePad
-            case "namePhone": .namePhonePad
-            case "email": .emailAddress
+            case "text": .default
+            case "signed": .numbersAndPunctuation
+            case "numeric": .numberPad
             case "decimal": .decimalPad
-            case "twitter": .twitter
-            case "webSearch": .webSearch
-            case "asciiNumber": .asciiCapableNumberPad
+            case "tel": .phonePad
+            case "email": .emailAddress
+            case "url": .URL
+            case "search": .webSearch
             default: nil
             }
         }
@@ -82,38 +72,37 @@ enum Inputs {
         static func contentType(_ name: String?) -> UITextContentType? {
             switch name {
             case "name": .name
-            case "givenName": .givenName
-            case "middleName": .middleName
-            case "familyName": .familyName
+            case "given-name": .givenName
+            case "additional-name": .middleName
+            case "family-name": .familyName
             case "nickname": .nickname
-            case "jobTitle": .jobTitle
+            case "organization-title": .jobTitle
             case "organization": .organizationName
             case "email": .emailAddress
-            case "phone": .telephoneNumber
+            case "tel": .telephoneNumber
             case "url": .URL
             case "username": .username
-            case "password": .password
-            case "newPassword": .newPassword
-            case "oneTimeCode": .oneTimeCode
-            case "streetAddress": .fullStreetAddress
-            case "addressLine1": .streetAddressLine1
-            case "addressLine2": .streetAddressLine2
-            case "city": .addressCity
-            case "state": .addressState
-            case "postalCode": .postalCode
-            case "country": .countryName
-            case "creditCardNumber": .creditCardNumber
-            case "location": .location
-            case "birthdate": .birthdate
+            case "current-password": .password
+            case "new-password": .newPassword
+            case "one-time-code": .oneTimeCode
+            case "street-address": .fullStreetAddress
+            case "address-line1": .streetAddressLine1
+            case "address-line2": .streetAddressLine2
+            case "address-level2": .addressCity
+            case "address-level1": .addressState
+            case "postal-code": .postalCode
+            case "country-name": .countryName
+            case "cc-number": .creditCardNumber
+            case "bday": .birthdate
             default: nil
             }
         }
 
         static func autocapitalization(_ name: String?) -> TextInputAutocapitalization? {
             switch name {
-            case "never": .never
+            case "none", "off": .never
             case "words": .words
-            case "sentences": .sentences
+            case "on", "sentences": .sentences
             case "characters": .characters
             default: nil
             }
@@ -135,6 +124,7 @@ struct ButtonElement: View {
         styled(
             Button(role: Inputs.role(attributes["role"]?.string)) {
                 runtime.dispatch(node.id, "click")
+                Forms.press(node, in: runtime.store, runtime)
             } label: {
                 label
             },
@@ -190,28 +180,56 @@ struct ButtonElement: View {
     }
 }
 
-struct ToggleElement: View {
+struct CheckboxElement: View {
     let node: Node
+    let labelNodes: Array<Node>
     @Environment(SvelteRuntime.self) private var runtime
 
     var body: some View {
-        let toggle = Toggle(
-            isOn: Binding {
-                node.attributes["checked"]?.isTrue ?? false
-            } set: { value in
-                runtime.edit(node, "checked", to: .bool(value), event: "change")
+        let isOn = Binding {
+            node.attributes["checked"]?.isTrue ?? false
+        } set: { value in
+            runtime.commit(node, "checked", to: .bool(value))
+        }
+        let toggle = Toggle(isOn: isOn) {
+            Button {
+                isOn.wrappedValue.toggle()
+            } label: {
+                NodeList(nodes: labelNodes).contentShape(.rect)
             }
-        ) {
-            Children(node: node)
+            .buttonStyle(.plain)
+            .accessibilityRemoveTraits(.isButton)
         }
-        switch node.attributes["variant"]?.string {
-        case "switch": toggle.toggleStyle(.switch)
-        case "button": toggle.toggleStyle(.button)
-        #if os(macOS)
-            case "checkbox": toggle.toggleStyle(.checkbox)
-        #endif
-        default: toggle
+        if node.attributes["switch"]?.isTrue == true {
+            toggle.toggleStyle(.switch)
+        } else {
+            toggle
         }
+    }
+}
+
+struct RadioElement: View {
+    let node: Node
+    let labelNodes: Array<Node>
+    @Environment(SvelteRuntime.self) private var runtime
+
+    var body: some View {
+        let isChecked = node.attributes["checked"]?.isTrue == true
+        Button {
+            runtime.commit(node, "checked", to: .bool(true))
+        } label: {
+            HStack {
+                NodeList(nodes: labelNodes).foregroundStyle(Color.primary)
+                Spacer()
+                Image(systemName: "checkmark")
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.tint)
+                    .opacity(isChecked ? 1 : 0)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(.rect)
+        }
+        .accessibilityAddTraits(isChecked ? .isSelected : [])
     }
 }
 
@@ -219,31 +237,42 @@ struct TextInputControl: View {
     let node: Node
 
     var body: some View {
+        if node.attributes["readonly"]?.isTrue == true {
+            ReadOnlyText(text: node.attributes["value"]?.string ?? "", placeholder: placeholder, isMultiline: node.name == "textarea")
+                .modifier(Focusable(node: node))
+        } else {
+            editable.modifier(Focusable(node: node))
+        }
+    }
+
+    private var editable: some View {
         ControlledText(node: node, submits: .text) { text in
-            if node.name == "securefield" {
-                SecureField(placeholder, text: text, prompt: prompt)
+            if node.name == "textarea" {
+                ControlledSelection(node: node, text: text) { selection in
+                    TextEditor(text: text, selection: selection)
+                        .modifier(ScrollContentBackground(value: node.attributes["scrollcontentbackground"]))
+                        .modifier(TextInputTraits(attributes: node.attributes))
+                        .overlay(alignment: .topLeading) {
+                            if text.wrappedValue.isEmpty, !placeholder.isEmpty {
+                                editorPrompt
+                                    .padding(.horizontal, 5)
+                                    .padding(.vertical, 8)
+                                    .allowsHitTesting(false)
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                }
+            } else if node.attributes["type"]?.string == "password" {
+                SecureField(placeholder, text: text)
                     .modifier(FieldStyle(variant: node.attributes["variant"]?.string))
                     .modifier(TextInputTraits(attributes: node.attributes))
             } else {
-                ControlledSelection(node: node, text: text) { field(text, $0) }
-                    .modifier(TextInputTraits(attributes: node.attributes))
+                ControlledSelection(node: node, text: text) { selection in
+                    TextField(placeholder, text: text, selection: selection, prompt: prompt)
+                        .modifier(FieldStyle(variant: node.attributes["variant"]?.string))
+                        .modifier(TextInputTraits(attributes: node.attributes))
+                }
             }
-        }
-        .modifier(Focusable(node: node))
-    }
-
-    @ViewBuilder private func field(_ text: Binding<String>, _ selection: Binding<TextSelection?>) -> some View {
-        let attributes = node.attributes
-        if node.name == "textarea" {
-            TextEditor(text: text, selection: selection)
-                .modifier(ScrollContentBackground(value: attributes["scrollcontentbackground"]))
-        } else if attributes["axis"]?.string == "vertical" {
-            TextField(placeholder, text: text, selection: selection, prompt: prompt, axis: .vertical)
-                .ifLet(Inputs.lineLimit(attributes["lines"])) { $0.lineLimit($1) }
-                .modifier(FieldStyle(variant: attributes["variant"]?.string))
-        } else {
-            TextField(placeholder, text: text, selection: selection, prompt: prompt)
-                .modifier(FieldStyle(variant: attributes["variant"]?.string))
         }
     }
 
@@ -251,10 +280,127 @@ struct TextInputControl: View {
         node.attributes["placeholder"]?.string ?? ""
     }
 
+    @ViewBuilder private var editorPrompt: some View {
+        if let color = Palette.style(node.attributes["placeholdercolor"]) {
+            Text(placeholder).foregroundStyle(color)
+        } else {
+            Text(placeholder).foregroundStyle(.placeholder)
+        }
+    }
+
     private var prompt: Text {
         let text = Text(placeholder)
         guard let color = Palette.style(node.attributes["placeholdercolor"]) else { return text }
         return text.foregroundStyle(color)
+    }
+}
+
+struct NumberInputControl: View {
+    let node: Node
+    @Environment(SvelteRuntime.self) private var runtime
+    @Environment(\.locale) private var locale
+    @FocusState private var isEditing: Bool
+    @State private var draft = ""
+
+    var body: some View {
+        let attributes = node.attributes
+        let format = NumberField(locale: locale, format: attributes["format"])
+        if attributes["readonly"]?.isTrue == true {
+            ReadOnlyText(text: format.string(attributes["value"]), placeholder: attributes["placeholder"]?.string ?? "", isMultiline: false)
+                .modifier(Focusable(node: node))
+        } else {
+            editable(format)
+        }
+    }
+
+    private func editable(_ format: NumberField) -> some View {
+        let attributes = node.attributes
+        let lower = attributes["min"]?.number ?? -.infinity
+        let mode = Inputs.numberMode(min: attributes["min"]?.number, step: attributes["step"], format: attributes["format"])
+        return HStack {
+            TextField(attributes["placeholder"]?.string ?? "", text: $draft)
+                .modifier(TextInputTraits(attributes: ["inputmode": .string(mode)]))
+                .focused($isEditing)
+                .modifier(Focusable(node: node))
+                .onSubmit {
+                    commit(format)
+                    runtime.submit(node.id)
+                    if let form = Forms.enclosing(node, in: runtime.store) { Forms.submitImplicitly(form, runtime) }
+                }
+                .onChange(of: isEditing) { _, editing in
+                    if !editing { commit(format) }
+                }
+                .onChange(of: attributes["value"], initial: true) {
+                    draft = format.string(node.attributes["value"])
+                }
+            Stepper(
+                value: Binding {
+                    node.attributes["value"]?.number ?? (lower.isFinite ? lower : 0)
+                } set: { value in
+                    runtime.commit(node, "value", to: .number(value))
+                },
+                in: lower...max(lower, attributes["max"]?.number ?? .infinity),
+                step: attributes["step"]?.number ?? 1
+            ) {
+                EmptyView()
+            }
+            .labelsHidden()
+        }
+    }
+
+    private func commit(_ format: NumberField) {
+        if let shown = format.apply(draft, to: node, runtime) { draft = shown }
+    }
+}
+
+struct ReadOnlyText: View {
+    let text: String
+    let placeholder: String
+    let isMultiline: Bool
+
+    var body: some View {
+        let content = Group {
+            if text.isEmpty {
+                Text(placeholder).foregroundStyle(.placeholder)
+            } else {
+                Text(text).textSelection(.enabled)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        if isMultiline {
+            ScrollView { content }
+        } else {
+            content.lineLimit(1)
+        }
+    }
+}
+
+private struct FieldStyle: ViewModifier {
+    let variant: String?
+
+    func body(content: Content) -> some View {
+        switch variant {
+        case "plain": content.textFieldStyle(.plain)
+        case "roundedBorder": content.textFieldStyle(.roundedBorder)
+        default: content
+        }
+    }
+}
+
+private struct TextInputTraits: ViewModifier {
+    let attributes: [String: JSONValue]
+
+    func body(content: Content) -> some View {
+        content
+            #if os(iOS) || os(visionOS)
+                .keyboardType(Inputs.keyboardType(attributes["inputmode"]?.string ?? attributes["type"]?.string) ?? .default)
+                .textContentType(Inputs.contentType(attributes["autocomplete"]?.string))
+                .textInputAutocapitalization(Inputs.autocapitalization(attributes["autocapitalize"]?.string))
+            #endif
+            .ifLet(attributes["autocorrect"]?.string) { $0.autocorrectionDisabled($1 == "off") }
+            .ifLet(Inputs.enterKeyHint(attributes["enterkeyhint"]?.string) ?? (attributes["type"]?.string == "search" ? .search : nil)) {
+                $0.submitLabel($1)
+            }
     }
 }
 
@@ -301,20 +447,34 @@ struct ControlledText<Content: View>: View {
     @State private var isComposing = false
     @State private var sentBeforeChange: String?
     @State private var written: String?
+    @State private var committed: String
+    @FocusState private var isFocused: Bool
 
     init(node: Node, submits: SubmitTriggers, @ViewBuilder content: @escaping (Binding<String>) -> Content) {
         self.node = node
         self.submits = submits
         self.content = content
-        _text = State(initialValue: node.attributes["value"]?.string ?? "")
+        let value = node.attributes["value"]?.string ?? ""
+        _text = State(initialValue: value)
+        _committed = State(initialValue: value)
     }
 
     var body: some View {
         content($text)
+            .focused($isFocused)
             .onSubmit(of: submits, submit)
+            .onChange(of: isFocused) { _, focused in
+                guard !focused else { return }
+                flush()
+                change()
+            }
             .onReceive(NotificationCenter.default.publisher(for: Composition.fieldChange)) { composed($0) }
             .onReceive(NotificationCenter.default.publisher(for: Composition.editorChange)) { composed($0) }
             .onChange(of: text) { _, typed in
+                if !isComposing, let limit = node.attributes["maxlength"]?.integer, limit >= 0, typed.count > limit {
+                    text = String(typed.prefix(limit))
+                    return
+                }
                 let isSent = typed == sentBeforeChange
                 sentBeforeChange = nil
                 guard !isSent, typed != node.attributes["value"]?.string else { return }
@@ -329,7 +489,9 @@ struct ControlledText<Content: View>: View {
                 }
                 pending?.cancel()
                 runtime.inputs.discard(node.id)
+                let isClean = text == committed
                 adopt(value)
+                if isClean { committed = value }
             }
             .onDisappear {
                 pending?.cancel()
@@ -343,13 +505,24 @@ struct ControlledText<Content: View>: View {
     }
 
     private func submit() {
-        if !isComposing, text != node.attributes["value"]?.string {
-            write(text)
-            pending?.cancel()
-            runtime.deferInput(node.id, text)
-            sentBeforeChange = text
-        }
+        flush()
         runtime.submit(node.id)
+        change()
+        if let form = Forms.enclosing(node, in: runtime.store) { Forms.submitImplicitly(form, runtime) }
+    }
+
+    private func flush() {
+        guard !isComposing, text != node.attributes["value"]?.string else { return }
+        write(text)
+        pending?.cancel()
+        runtime.deferInput(node.id, text)
+        sentBeforeChange = text
+    }
+
+    private func change() {
+        guard text != committed else { return }
+        committed = text
+        runtime.dispatch(node.id, "change", .string(text), waits: true)
     }
 
     private func composed(_ notification: Notification) {
@@ -421,75 +594,4 @@ private enum Composition {
             }
         }
     #endif
-}
-
-struct FormattedFieldControl: View {
-    let node: Node
-    @Environment(SvelteRuntime.self) private var runtime
-    @Environment(\.locale) private var locale
-    @FocusState private var isEditing: Bool
-    @State private var draft = ""
-
-    var body: some View {
-        let attributes = node.attributes
-        let format = FieldFormat(attributes["format"], locale: locale)
-        TextField(attributes["placeholder"]?.string ?? "", text: $draft)
-            .modifier(FieldStyle(variant: attributes["variant"]?.string))
-            .modifier(TextInputTraits(attributes: format.traits.merging(attributes) { $1 }))
-            .focused($isEditing)
-            .onSubmit {
-                commit(format)
-                runtime.submit(node.id)
-            }
-            .onChange(of: isEditing) { _, editing in
-                if !editing { commit(format) }
-            }
-            .onChange(of: [attributes["value"], attributes["format"]], initial: true) {
-                draft = format.string(node.attributes["value"])
-            }
-            .modifier(Focusable(node: node))
-    }
-
-    private func commit(_ format: FieldFormat) {
-        let current = node.attributes["value"]
-        switch format.commit(draft) {
-        case let .value(value):
-            draft = format.string(value)
-            if value != current { runtime.edit(node, "value", to: value, event: "input") }
-        case .cleared:
-            draft = ""
-            if current != nil, current != .null { runtime.edit(node, "value", to: .null, event: "input") }
-        case .rejected:
-            let text = draft
-            draft = format.string(current)
-            runtime.dispatch(node.id, "reject", .string(text))
-        }
-    }
-}
-
-private struct FieldStyle: ViewModifier {
-    let variant: String?
-
-    func body(content: Content) -> some View {
-        switch variant {
-        case "plain": content.textFieldStyle(.plain)
-        case "roundedBorder": content.textFieldStyle(.roundedBorder)
-        default: content
-        }
-    }
-}
-
-private struct TextInputTraits: ViewModifier {
-    let attributes: [String: JSONValue]
-
-    func body(content: Content) -> some View {
-        content
-            #if os(iOS) || os(visionOS)
-                .keyboardType(Inputs.keyboardType(attributes["keyboard"]?.string) ?? .default)
-                .textContentType(Inputs.contentType(attributes["contenttype"]?.string))
-                .textInputAutocapitalization(Inputs.autocapitalization(attributes["autocapitalize"]?.string))
-            #endif
-            .ifLet(attributes["autocorrect"]) { $0.autocorrectionDisabled(!$1.isTrue) }
-            .ifLet(Inputs.submitLabel(attributes["submitlabel"]?.string)) { $0.submitLabel($1) }
-    }
 }

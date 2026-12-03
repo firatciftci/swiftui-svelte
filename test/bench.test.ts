@@ -37,9 +37,9 @@ describe("benchmarks", () => {
 const retainedBudget = 160;
 const rowBudgets: Record<string, number> = {
   "each-empty": 630,
-  "txt-static": 900,
-  txt: 1590,
-  "vstack-txt": 1710,
+  "p-static": 900,
+  p: 1590,
+  "vstack-p": 1710,
   attrs: 2100,
   class: 1800,
   snippet: 1730,

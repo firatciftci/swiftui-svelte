@@ -24,7 +24,7 @@
 
 <sn-list testid="rows">
   {#each table.getRowModel().rows as row (row.id)}
-    <txt>{row.original.name}: {row.original.age}</txt>
+    <p>{row.original.name}: {row.original.age}</p>
   {/each}
 </sn-list>
 <button onclick={() => table.getColumn("age")?.toggleSorting(true)}

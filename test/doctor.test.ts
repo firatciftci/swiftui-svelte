@@ -73,8 +73,8 @@ function app({
   writeFileSync(
     path.join(root, "src", "App.svelte"),
     [
-      router ? "<Router />" : "<txt>Hi</txt>",
-      ...(draggable ? ["<txt draggable={{ id: 1 }}>Card</txt>"] : []),
+      router ? "<Router />" : "<p>Hi</p>",
+      ...(draggable ? ["<p draggable={{ id: 1 }}>Card</p>"] : []),
     ].join("\n"),
   );
   mkdirSync(path.join(root, "ios", "HelloApp", "JavaScript"), {
@@ -351,7 +351,7 @@ describe("sveltenative doctor", () => {
     const other = app();
     writeFileSync(
       path.join(other, "src", "Tv.svelte"),
-      '{#if env.idiom === "tv"}<txt>Remote</txt>{/if}',
+      '{#if env.idiom === "tv"}<p>Remote</p>{/if}',
     );
     const unrelated = await report(other);
     expect(unrelated.lines.join("\n")).not.toContain("idiom");

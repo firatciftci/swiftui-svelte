@@ -11,7 +11,7 @@
 </script>
 
 <sn-list>
-  <txt color="secondary">Type a letter to see suggestions.</txt>
+  <p color="secondary">Type a letter to see suggestions.</p>
 </sn-list>
 <sn-search value={query} oninput={(value) => (query = value)} prompt="Cities">
   {#each suggestions as city (city)}

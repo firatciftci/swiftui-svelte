@@ -7,13 +7,15 @@
     </hstack>
   </primary>
   <secondary overlayedge="top" fixedsize="vertical">
-    <txt
+    <p
       font="largeTitle"
       color="white"
       background="indigo"
       radius={16}
       maxwidth="infinity"
-      maxheight="infinity">Video</txt
+      maxheight="infinity"
     >
+      Video
+    </p>
   </secondary>
 </ios:arrangement>

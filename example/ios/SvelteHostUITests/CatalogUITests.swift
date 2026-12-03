@@ -21,7 +21,7 @@ extension SvelteHostUITests {
         tab("Catalog")
         waitFor(app.navigationBars["Catalog"])
         let rows = catalogRows()
-        if end == nil { XCTAssertEqual(rows.count, 139, "Found \(rows)") }
+        if end == nil { XCTAssertEqual(rows.count, 133, "Found \(rows)") }
         for identifier in rows[start..<min(end ?? rows.count, rows.count)] {
             reach(identifier, in: rows)
             app.buttons[identifier].tap()
@@ -95,14 +95,13 @@ extension SvelteHostUITests {
             attachScreenshot("\(identifier) didn't open")
             XCTFail("\(identifier) didn't open")
         }
-        let back = titled.exists ? titled : vertical
         XCTAssertFalse(
             app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Unknown element'")).firstMatch.exists,
             "\(identifier) has an unknown element")
         audit(String(identifier.dropFirst("catalog-".count)))
-        let leave = { close.exists ? close.tap() : back.tap() }
+        let leave = { close.exists ? close.tap() : (titled.exists ? titled : vertical).tap() }
         leave()
-        if !app.navigationBars["Catalog"].appears(timeout: 2), close.exists || back.exists { leave() }
+        if !app.navigationBars["Catalog"].appears(timeout: 2), close.exists || titled.exists || vertical.exists { leave() }
         XCTAssertTrue(app.navigationBars["Catalog"].appears(), "\(identifier) didn't close")
     }
 

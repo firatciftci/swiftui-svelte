@@ -1,7 +1,7 @@
 <script lang="ts">
   const { extra }: { extra: Record<string, unknown> } = $props();
-  const typo: string = "txtt";
+  const typo: string = "pp";
 </script>
 
-<txt padding={4} {...extra}>Hello</txt>
+<p padding={4} {...extra}>Hello</p>
 <svelte:element this={typo}></svelte:element>

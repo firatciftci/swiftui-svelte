@@ -1,3 +1,3 @@
 <sn-screen testid="details-screen" title="Details">
-  <txt>Details</txt>
+  <p>Details</p>
 </sn-screen>

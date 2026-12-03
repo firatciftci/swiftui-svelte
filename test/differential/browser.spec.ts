@@ -320,7 +320,7 @@ const TEXT_ONLY =
   /^(?:underline|line-through|no-underline|tracking-|text-(?:left|center|right|start|end)$|truncate|line-clamp-)/;
 
 function tagOf(utility: string): string {
-  return TEXT_ONLY.test(utility) ? "txt" : "vstack";
+  return TEXT_ONLY.test(utility) ? "p" : "vstack";
 }
 
 const WEIGHT_NUMBERS: Record<string, string> = {
@@ -476,7 +476,7 @@ function stack(attrs: Attrs, tag: string): Entries {
       "flex-direction",
       attrs.direction === "vertical" ? "column" : "row",
     ]);
-  if (tag !== "txt" && typeof attrs.alignment === "string")
+  if (tag !== "p" && typeof attrs.alignment === "string")
     entries.push(["align-items", ALIGNMENT[attrs.alignment] ?? ""]);
   if (typeof attrs.framealignment === "string")
     entries.push(["justify-content", ALIGNMENT[attrs.framealignment] ?? ""]);
@@ -514,7 +514,7 @@ function text(attrs: Attrs, tag: string): Entries {
   );
   add(
     "text-align",
-    tag === "txt" && typeof attrs.alignment === "string",
+    tag === "p" && typeof attrs.alignment === "string",
     () => TEXT_ALIGNMENT[String(attrs.alignment)] ?? "",
   );
   add("text-overflow", attrs.truncation === "tail", () => "ellipsis");

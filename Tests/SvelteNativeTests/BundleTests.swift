@@ -10,7 +10,7 @@ struct BundleTests {
     }
 
     private func greeting(_ text: String) -> String {
-        "#fragment\n  <txt>\n    #text \(quoted(text))\n  <button>\n    #text \"Save\""
+        "#fragment\n  <p>\n    #text \(quoted(text))\n  <button>\n    #text \"Save\""
     }
 
     @Test func mountsANamedComponentWithProps() throws {

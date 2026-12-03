@@ -6,7 +6,7 @@ import Testing
 struct SelectionTests {
     private func choices(_ values: Array<JSONValue>) -> Array<Node> {
         values.enumerated().map { index, value in
-            let choice = Node(id: index, kind: .element, name: "choice", text: "")
+            let choice = Node(id: index, kind: .element, name: "option", text: "")
             choice.setOwnAttribute("value", value)
             return choice
         }
@@ -22,7 +22,7 @@ struct SelectionTests {
     }
 
     @Test func readsChoiceTitles() {
-        let choice = Node(id: 0, kind: .element, name: "choice", text: "")
+        let choice = Node(id: 0, kind: .element, name: "option", text: "")
         choice.children = [Node(id: 1, kind: .text, name: "", text: "Ol"), Node(id: 2, kind: .text, name: "", text: "ives")]
         #expect(Choices.title(choice) == "Olives")
     }
@@ -64,9 +64,9 @@ struct SelectionTests {
     }
 
     @Test func keepsLabelSlotsOutOfTheContent() {
-        for name in ["labeledcontent", "sn-menu", "sn-empty"] {
+        for name in ["sn-menu", "sn-empty"] {
             let label = Node(id: 1, kind: .element, name: "label", text: "")
-            let content = Node(id: 2, kind: .element, name: "txt", text: "")
+            let content = Node(id: 2, kind: .element, name: "span", text: "")
             let parent = Node(id: 0, kind: .element, name: name, text: "")
             parent.children = [label, content]
             #expect(parent.renderedChildren.map(\.id) == [2])

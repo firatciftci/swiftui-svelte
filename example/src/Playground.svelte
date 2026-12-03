@@ -255,84 +255,84 @@
   <sn-screen title="Playground">
     <sn-list onrefresh={refresh}>
       <vstack alignment="leading" spacing={8}>
-        <txt font="headline">Counter</txt>
+        <p font="headline">Counter</p>
         <hstack spacing={16}>
           <button onclick={() => withAnimation(() => count--, "bouncy")}>
             <sn-icon name="minus.circle.fill" label="Decrease" font="title" />
           </button>
-          <txt size={34} design="rounded" weight="heavy">{count}</txt>
+          <p size={34} design="rounded" weight="heavy">{count}</p>
           <button onclick={() => withAnimation(() => count++, "bouncy")}>
             <sn-icon name="plus.circle.fill" label="Increase" font="title" />
           </button>
         </hstack>
         <progress value={Math.min(Math.max(count, 0), 10)} max={10} />
-        <txt font="caption" color="secondary">Running for {seconds}s</txt>
+        <p font="caption" color="secondary">Running for {seconds}s</p>
         {#if returns > 0}
-          <txt font="caption" color="secondary">
+          <p font="caption" color="secondary">
             {returns === 1
               ? "Welcome back. You've come back once."
               : `Welcome back. You've come back ${returns} times.`}
-          </txt>
+          </p>
         {/if}
       </vstack>
 
       <vstack alignment="leading" spacing={8}>
-        <textfield
+        <input
           placeholder="Your name"
           debounce={150}
           bind:value={() => name, (value) => (name = value.slice(0, 12))}
           bind:focused={editingName}
-        ></textfield>
+        />
         {#if editingName}
           <button variant="borderless" onclick={() => (editingName = false)}>
             Done editing
           </button>
         {/if}
         {#if name.trim() !== ""}
-          <txt color="accent">Hello, {name.trim()}!</txt>
+          <p color="accent">Hello, {name.trim()}!</p>
         {/if}
         {#if env.keyboardHeight > 0}
-          <txt font="caption" color="secondary">
+          <p font="caption" color="secondary">
             Keyboard: {Math.round(env.keyboardHeight)} pt
-          </txt>
+          </p>
         {/if}
       </vstack>
 
       <hstack spacing={12} ontask={(signal) => loadStars(signal)}>
-        <asyncimage
-          src="https://github.com/sveltejs.png"
-          width={48}
-          height={48}
-          radius={10}
-        >
-          <overlay alignment="bottomTrailing">
-            <sn-icon
-              name="checkmark.seal.fill"
-              label="Verified"
-              color="accent"
-              background="white"
-              radius={8}
-            />
-          </overlay>
-        </asyncimage>
+        <zstack alignment="bottomTrailing">
+          <img
+            src="https://github.com/sveltejs.png"
+            alt="Svelte project avatar"
+            width={48}
+            height={48}
+            radius={10}
+          />
+          <sn-icon
+            name="checkmark.seal.fill"
+            label="Verified"
+            color="accent"
+            background="white"
+            radius={8}
+          />
+        </zstack>
         <vstack alignment="leading" spacing={2}>
-          <txt font="headline" selectable>sveltejs/svelte</txt>
+          <p font="headline" selectable>sveltejs/svelte</p>
           {#if fetchError != null}
-            <txt font="caption" color="red" lines={2}>{fetchError}</txt>
+            <p font="caption" color="red" lines={2}>{fetchError}</p>
           {:else if stars == null}
-            <txt font="caption" color="secondary">Loading stars…</txt>
+            <p font="caption" color="secondary">Loading stars…</p>
           {:else}
-            <txt font="caption" color="secondary">
+            <p font="caption" color="secondary">
               {stars.toLocaleString()} stars on GitHub
-            </txt>
+            </p>
           {/if}
-          <txt testid="refreshes" font="caption2" color="secondary">
+          <p testid="refreshes" font="caption2" color="secondary">
             {refreshes === 0
               ? "Pull down to refresh"
               : refreshes === 1
                 ? "Refreshed once"
                 : `Refreshed ${refreshes} times`}
-          </txt>
+          </p>
         </vstack>
         <spacer />
         <button variant="borderless" onclick={() => loadStars()}>
@@ -344,27 +344,28 @@
         Show a sheet
       </button>
 
-      <disclosuregroup title="Layouts" bind:expanded={showsLayouts}>
+      <details bind:open={showsLayouts}>
+        <summary>Layouts</summary>
         <lazyvgrid columns={[{ adaptive: 44 }]} spacing={8} padding={4}>
           {#each swatches as color, index (color)}
             <zstack width={44} height={44} background={color} radius={10}>
-              <txt font="caption" weight="bold" color="white">{index + 1}</txt>
+              <p font="caption" weight="bold" color="white">{index + 1}</p>
             </zstack>
           {/each}
         </lazyvgrid>
         <grid alignment="leading" hspacing={24} vspacing={6}>
           <gridrow>
-            <txt weight="semibold">Eager</txt>
-            <txt weight="semibold">Lazy</txt>
+            <p weight="semibold">Eager</p>
+            <p weight="semibold">Lazy</p>
           </gridrow>
           <hr colspan={2} />
           <gridrow>
-            <txt design="monospaced">vstack</txt>
-            <txt design="monospaced">lazyvstack</txt>
+            <p design="monospaced">vstack</p>
+            <p design="monospaced">lazyvstack</p>
           </gridrow>
           <gridrow>
-            <txt design="monospaced">hstack</txt>
-            <txt design="monospaced">lazyhstack</txt>
+            <p design="monospaced">hstack</p>
+            <p design="monospaced">lazyhstack</p>
           </gridrow>
         </grid>
         <hstack spacing={8} testid="shapes">
@@ -415,27 +416,33 @@
           />
         </hstack>
         <hstack spacing={20} testid="transforms" padding={{ vertical: 6 }}>
-          <txt
+          <p
             background="orange"
             color="white"
             padding={{ horizontal: 10, vertical: 4 }}
             radius={6}
-            rotation={-8}>Tilted</txt
+            rotation={-8}
           >
-          <txt
+            Tilted
+          </p>
+          <p
             background="teal"
             color="white"
             padding={{ horizontal: 10, vertical: 4 }}
             radius={6}
-            scale={1.2}>Scaled</txt
+            scale={1.2}
           >
-          <txt
+            Scaled
+          </p>
+          <p
             background="indigo"
             color="white"
             padding={{ horizontal: 10, vertical: 4 }}
             radius={6}
-            offset={{ y: -6 }}>Raised</txt
+            offset={{ y: -6 }}
           >
+            Raised
+          </p>
         </hstack>
         <rectangle
           fill={{ linear: ["mint", "teal"], start: "leading", end: "trailing" }}
@@ -444,21 +451,25 @@
           radius={8}
           onresize={(size) => (ratioSize = size)}
         />
-        <txt font="caption" color="secondary" testid="ratio"
-          >{Math.round(ratioSize.width)} × {Math.round(ratioSize.height)} pt at 4:1</txt
-        >
+        <p font="caption" color="secondary" testid="ratio">
+          {Math.round(ratioSize.width)} × {Math.round(ratioSize.height)} pt at 4:1
+        </p>
         <hstack spacing={14} padding={{ vertical: 6 }}>
-          <txt
+          <p
             background="white"
             color="black"
             padding={{ horizontal: 10, vertical: 6 }}
             clipshape="capsule"
-            shadow={{ radius: 6, y: 3 }}>Shadow</txt
+            shadow={{ radius: 6, y: 3 }}
           >
-          <txt
+            Shadow
+          </p>
+          <p
             padding={{ horizontal: 10, vertical: 6 }}
-            border={{ color: "blue", width: 2 }}>Bordered</txt
+            border={{ color: "blue", width: 2 }}
           >
+            Bordered
+          </p>
           <circleshape fill="pink" width={24} height={24} blur={3} />
           <rectangle
             fill={{ linear: ["red", "purple"], start: "top", end: "bottom" }}
@@ -469,18 +480,23 @@
           </rectangle>
         </hstack>
         <hstack spacing={12}>
-          <toggle
-            checked={badgeHidden}
-            onchange={(next) => (badgeHidden = next)}>Hide the badge</toggle
-          >
-          <txt
+          <label>
+            <input
+              type="checkbox"
+              checked={badgeHidden}
+              onchange={(next) => (badgeHidden = next)}
+            />Hide the badge
+          </label>
+          <p
             testid="badge"
             hidden={badgeHidden}
             background="red"
             color="white"
             padding={{ horizontal: 8, vertical: 2 }}
-            clipshape="capsule">Badge</txt
+            clipshape="capsule"
           >
+            Badge
+          </p>
         </hstack>
         <button disabled testid="disabled-button">Disabled</button>
         <scrollview
@@ -497,16 +513,18 @@
             framealignment="leading"
           >
             {#each [1, 2, 3, 4, 5, 6] as row (row)}
-              <txt>Row {row}</txt>
+              <p>Row {row}</p>
             {/each}
           </vstack>
           <safeareainset edge="bottom">
-            <txt
+            <p
               testid="inset-footer"
               maxwidth="infinity"
               padding={6}
-              background="thinMaterial">Pinned below the rows</txt
+              background="thinMaterial"
             >
+              Pinned below the rows
+            </p>
           </safeareainset>
         </scrollview>
         <scrollview
@@ -519,41 +537,35 @@
           <hstack spacing={12}>
             {#each swatches as color, index (color)}
               <zstack width={140} height={72} background={color} radius={12}>
-                <txt weight="bold" color="white">Card {index + 1}</txt>
+                <p weight="bold" color="white">Card {index + 1}</p>
               </zstack>
             {/each}
           </hstack>
         </scrollview>
-        <txt font="caption" color="secondary">
+        <p font="caption" color="secondary">
           Scrolled {carouselOffset} pt across a {carouselWidth} pt carousel
-        </txt>
+        </p>
         <viewthatfits axes="horizontal">
-          <txt lines={1}
-            >This whole sentence shows when it fits on one line.</txt
-          >
-          <txt lines={1}>A shorter fallback</txt>
+          <p lines={1}>This whole sentence shows when it fits on one line.</p>
+          <p lines={1}>A shorter fallback</p>
         </viewthatfits>
-        <groupbox title="GroupBox">
-          <txt>Content inside a GroupBox.</txt>
-        </groupbox>
-      </disclosuregroup>
+        <fieldset>
+          <legend>GroupBox</legend>
+          <p>Content inside a GroupBox.</p>
+        </fieldset>
+      </details>
 
-      <disclosuregroup title="Content" bind:expanded={showsContent}>
+      <details bind:open={showsContent}>
+        <summary>Content</summary>
         <hstack spacing={16}>
-          <imageview
-            name="Logo"
+          <img
+            src="asset:Logo"
             fit="fit"
             width={40}
             height={40}
-            label="Svelte Native logo"
+            alt="Svelte Native logo"
           />
-          <imageview
-            file="logo-mono.png"
-            fit="fit"
-            width={40}
-            height={40}
-            decorative
-          />
+          <img src="logo-mono.png" fit="fit" width={40} height={40} alt="" />
           <sn-icon
             name="wifi"
             value={0.5}
@@ -581,41 +593,34 @@
             color="accent"
           />
         </hstack>
-        <button variant="borderless" onclick={() => bells++}
-          >Ring the bell</button
-        >
+        <button variant="borderless" onclick={() => bells++}>
+          Ring the bell
+        </button>
         <sn-label title="Inbox" symbol="tray.fill" />
-        <linkview href="https://svelte.dev">Svelte docs</linkview>
+        <a href="https://svelte.dev">Svelte docs</a>
         <sn-share
           item="https://github.com/sveltenative/sveltenative"
           subject="Svelte Native"
           title="Share this project"
         />
         <hstack spacing={12}>
-          <asyncimage
+          <img
             src="https://github.com/sveltenative-missing-user-0000.png"
+            alt="Missing avatar"
             width={40}
             height={40}
             onerror={() => (imageFailed = true)}
-          >
-            <failure>
-              <sn-icon
-                name="photo.badge.exclamationmark"
-                color="red"
-                font="title"
-                label="Image failed to load"
-              />
-            </failure>
-          </asyncimage>
+          />
           {#if imageFailed}
-            <txt font="caption" color="secondary">
+            <p font="caption" color="secondary">
               The image didn't load, so its failure view is showing.
-            </txt>
+            </p>
           {/if}
         </hstack>
-      </disclosuregroup>
+      </details>
 
-      <disclosuregroup title="Inputs" bind:expanded={showsInputs}>
+      <details bind:open={showsInputs}>
+        <summary>Inputs</summary>
         <hstack spacing={12}>
           <button variant="glass">Glass</button>
           <button variant="glassProminent" bordershape="capsule">
@@ -634,115 +639,122 @@
           <button variant="bordered" repeat onclick={() => repeats++}>
             Hold to repeat
           </button>
-          <txt testid="repeats" color="secondary">Repeated {repeats} times</txt>
+          <p testid="repeats" color="secondary">Repeated {repeats} times</p>
         </hstack>
-        <toggle variant="button" bind:checked={isFavorite} testid="favorite">
+        <label>
+          <input type="checkbox" bind:checked={isFavorite} testid="favorite" />
           <sn-label
             title="Favorite"
             symbol={isFavorite ? "star.fill" : "star"}
           />
-        </toggle>
-        <textfield
+        </label>
+        <input
           placeholder="Email"
-          keyboard="email"
-          contenttype="email"
-          autocapitalize="never"
-          autocorrect={false}
-          submitlabel="next"
+          type="email"
+          autocomplete="email"
+          autocapitalize="none"
+          autocorrect="off"
+          enterkeyhint="next"
           bind:value={email}
           testid="email"
-        ></textfield>
-        <securefield
+        />
+        <input
+          type="password"
           placeholder="Password"
-          contenttype="password"
-          submitlabel="done"
           bind:value={password}
           testid="password"
-        ></securefield>
-        <textfield
+        />
+        <input
+          type="number"
           placeholder="Price"
-          format={{ currency: "USD" }}
-          submitlabel="done"
           bind:value={price}
           testid="price"
-        ></textfield>
-        <txt testid="price-value" color="secondary">
+        />
+        <p testid="price-value" color="secondary">
           {price == null ? "No price" : `Price: ${price}`}
-        </txt>
-        <textfield
-          placeholder="Notes, up to four lines"
-          axis="vertical"
-          lines={[2, 4]}
-          bind:value={notes}
-          testid="notes"
-        ></textfield>
+        </p>
+        <textarea height={60} bind:value={notes} testid="notes"></textarea>
         <textarea height={80} bind:value={journal} testid="journal"></textarea>
-        <txt testid="journal-count" font="caption" color="secondary">
+        <p testid="journal-count" font="caption" color="secondary">
           {journal.length} characters
-        </txt>
-        <txt font="headline">Limits</txt>
-        <toggle checked={false} onchange={() => {}} testid="locked">
+        </p>
+        <p font="headline">Limits</p>
+        <label>
+          <input
+            type="checkbox"
+            checked={false}
+            onchange={() => {}}
+            testid="locked"
+          />
           Notifications (turn on in Settings)
-        </toggle>
-        <slider
-          value={cappedVolume}
-          oninput={(value) => (cappedVolume = Math.min(value, 0.8))}
-          testid="capped-volume"
-        >
-          <txt>Volume, capped at 80%</txt>
-        </slider>
-        <txt testid="capped-volume-value" color="secondary">
+        </label>
+        <label>
+          <p>Volume, capped at 80%</p>
+          <input
+            type="range"
+            min={0}
+            max={1}
+            step={0.01}
+            value={cappedVolume}
+            oninput={(value) => (cappedVolume = Math.min(value, 0.8))}
+            testid="capped-volume"
+          />
+        </label>
+        <p testid="capped-volume-value" color="secondary">
           Volume {Math.round(cappedVolume * 100)}%
-        </txt>
-        <stepper
-          value={cappedGuests}
-          min={1}
-          max={10}
-          onchange={(value) => (cappedGuests = Math.min(value, 4))}
-          testid="capped-guests"
-        >
-          <txt>{cappedGuests} guests, up to 4</txt>
-        </stepper>
-      </disclosuregroup>
+        </p>
+        <label>
+          <p>{cappedGuests} guests, up to 4</p>
+          <input
+            type="number"
+            value={cappedGuests}
+            min={1}
+            max={10}
+            onchange={(value) => (cappedGuests = Math.min(value ?? 1, 4))}
+            testid="capped-guests"
+          />
+        </label>
+      </details>
 
-      <disclosuregroup title="Pickers and menus" bind:expanded={showsPickers}>
-        <picker
-          multiple
-          label="Toppings"
-          variant="navigation"
-          bind:value={toppings}
-        >
-          <choice value="cheese">Cheese</choice>
-          <choice value="olives">Olives</choice>
-          <choice value="peppers">Peppers</choice>
-          <choice value="mushrooms">Mushrooms</choice>
-        </picker>
-        <picker multiple label="Sides" variant="menu" bind:value={sides}>
-          <choice value="fries">Fries</choice>
-          <choice value="salad">Salad</choice>
-          <choice value="soup">Soup</choice>
-        </picker>
-        <colorpicker bind:value={highlight} supportsopacity={false}>
-          <sn-label title="Highlight color" symbol="paintpalette" />
-        </colorpicker>
+      <details bind:open={showsPickers}>
+        <summary>Pickers and menus</summary>
+        <label>
+          Toppings
+          <select multiple variant="navigation" bind:value={toppings}>
+            <option value="cheese">Cheese</option>
+            <option value="olives">Olives</option>
+            <option value="peppers">Peppers</option>
+            <option value="mushrooms">Mushrooms</option>
+          </select>
+        </label>
+        <label>
+          Sides
+          <select multiple variant="menu" bind:value={sides}>
+            <option value="fries">Fries</option>
+            <option value="salad">Salad</option>
+            <option value="soup">Soup</option>
+          </select>
+        </label>
+        <label>
+          Highlight color
+          <input type="color" bind:value={highlight} />
+        </label>
         <hstack spacing={8}>
           <circleshape fill={highlight} width={20} height={20} />
-          <txt testid="highlight" font="caption" color="secondary"
-            >{highlight}</txt
-          >
+          <p testid="highlight" font="caption" color="secondary">{highlight}</p>
         </hstack>
         <meter value={0.6} current="60%">
-          <txt>Storage</txt>
+          <p>Storage</p>
         </meter>
         <hstack spacing={16}>
           <meter value={0.6} current="60%" variant="circular">
-            <txt>Storage</txt>
+            <p>Storage</p>
           </meter>
           <meter value={0.25} variant="circularCapacity" tint="green">
-            <txt>Storage</txt>
+            <p>Storage</p>
           </meter>
         </hstack>
-        <labeledcontent title="Version" value="1.0.0" />
+        <label>Version <output>1.0.0</output></label>
         <hstack spacing={16}>
           <sn-menu
             title="Actions"
@@ -750,21 +762,27 @@
             testid="actions-menu"
           >
             <button onclick={() => (lastAction = "Copy")}>
-              <sn-icon name="doc.on.doc" /><txt>Copy</txt>
+              <sn-icon name="doc.on.doc" />
+              <p>Copy</p>
             </button>
-            <button onclick={() => (lastAction = "Duplicate")}>Duplicate</button
-            >
-            <toggle checked={isPinned} onchange={(next) => (isPinned = next)}>
+            <button onclick={() => (lastAction = "Duplicate")}>
+              Duplicate
+            </button>
+            <label>
+              <input
+                type="checkbox"
+                checked={isPinned}
+                onchange={(next) => (isPinned = next)}
+              />
               Pin
-            </toggle>
-            <picker
-              label="Sort by"
-              value={sortOrder}
-              onchange={(next) => (sortOrder = next)}
-            >
-              <choice value="name">Name</choice>
-              <choice value="date">Date</choice>
-            </picker>
+            </label>
+            <label>
+              Sort by
+              <select value={sortOrder} onchange={(next) => (sortOrder = next)}>
+                <option value="name">Name</option>
+                <option value="date">Date</option>
+              </select>
+            </label>
             <sn-menu title="Share" symbol="square.and.arrow.up">
               <button onclick={() => (lastAction = "Message")}>Message</button>
               <button onclick={() => (lastAction = "Mail")}>Mail</button>
@@ -788,16 +806,16 @@
             <button onclick={() => (lastAction = "File")}>File</button>
           </sn-menu>
         </hstack>
-        <txt testid="last-action" font="caption" color="secondary">
+        <p testid="last-action" font="caption" color="secondary">
           {lastAction == null ? "No action yet" : `Last action: ${lastAction}`}
-        </txt>
-        <sn-date-picker bind:value={deliveryDays}>
-          <txt>Delivery days</txt>
+        </p>
+        <sn-date-picker multiple bind:value={deliveryDays}>
+          <p>Delivery days</p>
         </sn-date-picker>
-        <txt testid="delivery-days" font="caption" color="secondary">
+        <p testid="delivery-days" font="caption" color="secondary">
           {deliveryDays.length}
           {deliveryDays.length === 1 ? "day" : "days"} picked
-        </txt>
+        </p>
         <sn-empty
           title="No favorites"
           symbol="star"
@@ -805,23 +823,24 @@
         >
           <button variant="bordered">Browse items</button>
         </sn-empty>
-      </disclosuregroup>
+      </details>
 
-      <disclosuregroup title="Presentations" bind:expanded={showsPresentations}>
-        <button onclick={() => (showsCover = true)}
-          >Show a full-screen cover</button
-        >
+      <details bind:open={showsPresentations}>
+        <summary>Presentations</summary>
+        <button onclick={() => (showsCover = true)}>
+          Show a full-screen cover
+        </button>
         <button onclick={() => (showsPopover = true)}>
           Show a popover
           <popover bind:presented={showsPopover} adaptation="popover">
-            <txt padding width={260}>
+            <p padding width={260}>
               Popovers point at the button that opened them.
-            </txt>
+            </p>
           </popover>
         </button>
-        <button onclick={() => (showsInspector = true)}
-          >Show the inspector</button
-        >
+        <button onclick={() => (showsInspector = true)}>
+          Show the inspector
+        </button>
         <button role="destructive" onclick={() => (confirmsDeletion = true)}>
           Delete all photos
           <confirmationdialog
@@ -829,27 +848,27 @@
             title="Delete all photos?"
             titlevisibility="visible"
           >
-            <txt>This can't be undone.</txt>
-            <button role="destructive" onclick={() => (deleted = true)}
-              >Delete</button
-            >
+            <p>This can't be undone.</p>
+            <button role="destructive" onclick={() => (deleted = true)}>
+              Delete
+            </button>
             <button role="cancel">Cancel</button>
           </confirmationdialog>
         </button>
         {#if deleted}
-          <txt font="caption" color="secondary">Photos deleted</txt>
+          <p font="caption" color="secondary">Photos deleted</p>
         {/if}
-        <button onclick={() => (showsShortSheet = true)}
-          >Show a short sheet</button
-        >
+        <button onclick={() => (showsShortSheet = true)}>
+          Show a short sheet
+        </button>
 
         <fullscreencover bind:presented={showsCover}>
           <vstack spacing={16} padding>
             <sn-icon name="rectangle.inset.filled" font="largeTitle" />
-            <txt font="title2" weight="semibold">A full-screen cover</txt>
-            <txt color="secondary" alignment="center">
+            <p font="title2" weight="semibold">A full-screen cover</p>
+            <p color="secondary" alignment="center">
               It covers the whole screen and doesn't close with a swipe.
-            </txt>
+            </p>
             <button variant="prominent" onclick={() => (showsCover = false)}>
               Close
             </button>
@@ -861,33 +880,34 @@
           dragindicator="visible"
           backgroundinteraction={{ fraction: 0.25 }}
         >
-          <txt padding color="secondary">
+          <p padding color="secondary">
             Drag the handle to resize this sheet. You can still use the list
             behind it.
-          </txt>
+          </p>
         </sheet>
-      </disclosuregroup>
+      </details>
 
-      <disclosuregroup title="Navigation" bind:expanded={showsNavigation}>
+      <details bind:open={showsNavigation}>
+        <summary>Navigation</summary>
         <button onclick={() => (showsToolbars = true)}>
           Open a screen with toolbars
         </button>
         <button onclick={() => (showsMail = true)}>Open a split view</button>
-        <button onclick={() => (showsSearch = true)}
-          >Open a search screen</button
-        >
+        <button onclick={() => (showsSearch = true)}>
+          Open a search screen
+        </button>
         <button onclick={() => soak(30)}>Push and pop a screen 30 times</button>
-        <txt testid="soak" font="caption" color="secondary">{soakStatus}</txt>
-        <button onclick={() => (longList = "sn-list")}
-          >Open 10,000 rows in a list</button
-        >
+        <p testid="soak" font="caption" color="secondary">{soakStatus}</p>
+        <button onclick={() => (longList = "sn-list")}>
+          Open 10,000 rows in a list
+        </button>
         <button onclick={() => (longList = "lazyvstack")}>
           Open 10,000 rows in a lazy stack
         </button>
         <fullscreencover bind:presented={showsMail}>
           <Mail onclose={() => (showsMail = false)} />
         </fullscreencover>
-        <txt font="caption" color="secondary">Swipe between pages</txt>
+        <p font="caption" color="secondary">Swipe between pages</p>
         <sn-tabs
           bind:selection={slide}
           variant="page"
@@ -899,16 +919,17 @@
             <sn-tab title={card.title} value={card.value}>
               <zstack>
                 <roundedrectangle cornerradius={16} fill={card.color} />
-                <txt font="title2" weight="semibold" color="white">
+                <p font="title2" weight="semibold" color="white">
                   {card.title}
-                </txt>
+                </p>
               </zstack>
             </sn-tab>
           {/each}
         </sn-tabs>
-      </disclosuregroup>
+      </details>
 
-      <disclosuregroup title="Accessibility" bind:expanded={showsAccessibility}>
+      <details bind:open={showsAccessibility}>
+        <summary>Accessibility</summary>
         <hstack
           spacing={4}
           testid="rating"
@@ -947,15 +968,16 @@
           a11ychildren="contain"
           a11ylabel="Grouped controls"
         >
-          <txt font="headline" a11yheading={2}>Grouped controls</txt>
+          <p font="headline" a11yheading={2}>Grouped controls</p>
           <hstack spacing={12}>
             <button variant="bordered" testid="grouped-first">First</button>
             <button variant="bordered" testid="grouped-second">Second</button>
           </hstack>
         </vstack>
-      </disclosuregroup>
+      </details>
 
-      <disclosuregroup title="Environment" bind:expanded={showsEnvironment}>
+      <details bind:open={showsEnvironment}>
+        <summary>Environment</summary>
         <vstack
           colorscheme="dark"
           background="secondarySystemBackground"
@@ -964,13 +986,11 @@
           maxwidth="infinity"
           testid="dark-card"
         >
-          <txt color="primary">This card always uses dark mode</txt>
+          <p color="primary">This card always uses dark mode</p>
         </vstack>
         <hstack spacing={16}>
-          <txt testid="regular-text">Regular text</txt>
-          <txt dynamictypesize="accessibility2" testid="large-text"
-            >Large text</txt
-          >
+          <p testid="regular-text">Regular text</p>
+          <p dynamictypesize="accessibility2" testid="large-text">Large text</p>
         </hstack>
         <ios:glass-effect spacing={24}>
           <hstack spacing={24} padding={8}>
@@ -1005,9 +1025,10 @@
         >
           Tap for a success haptic
         </button>
-      </disclosuregroup>
+      </details>
 
-      <disclosuregroup title="Gestures" bind:expanded={showsGestures}>
+      <details bind:open={showsGestures}>
+        <summary>Gestures</summary>
         <zstack
           testid="gesture-card"
           height={120}
@@ -1054,31 +1075,37 @@
             scale={cardScale}
             rotation={cardRotation}
           >
-            <txt color="white" weight="semibold" alignment="center" padding
-              >Double tap, long press, drag, pinch, or rotate this card</txt
-            >
+            <p color="white" weight="semibold" alignment="center" padding>
+              Double tap, long press, drag, pinch, or rotate this card
+            </p>
           </zstack>
         </zstack>
-        <txt font="caption" color="secondary" testid="last-gesture"
-          >Last gesture: {lastGesture}</txt
-        >
-      </disclosuregroup>
+        <p font="caption" color="secondary" testid="last-gesture">
+          Last gesture: {lastGesture}
+        </p>
+      </details>
 
-      <disclosuregroup title="Lifecycle" bind:expanded={showsLifecycle}>
-        <toggle checked={showsTicker} onchange={(next) => (showsTicker = next)}
-          >Show the ticker</toggle
-        >
+      <details bind:open={showsLifecycle}>
+        <summary>Lifecycle</summary>
+        <label>
+          <input
+            type="checkbox"
+            checked={showsTicker}
+            onchange={(next) => (showsTicker = next)}
+          />Show the ticker
+        </label>
         {#if showsTicker}
-          <txt testid="ticker" ontask={tick}
-            >Ticked {ticks} times in run {tickerRuns}</txt
-          >
+          <p testid="ticker" ontask={tick}>
+            Ticked {ticks} times in run {tickerRuns}
+          </p>
         {/if}
-        <txt font="caption" color="secondary" testid="ticker-status"
-          >{tickerStatus}</txt
-        >
-      </disclosuregroup>
+        <p font="caption" color="secondary" testid="ticker-status">
+          {tickerStatus}
+        </p>
+      </details>
 
-      <disclosuregroup title="Native" bind:expanded={showsNative}>
+      <details bind:open={showsNative}>
+        <summary>Native</summary>
         <mapview
           testid="map"
           latitude={place.latitude}
@@ -1096,30 +1123,31 @@
             tint={theme.colorBrand600}
           />
         </mapview>
-        <txt font="caption" color="secondary" testid="map-center"
-          >Map center: {mapCenter}</txt
-        >
+        <p font="caption" color="secondary" testid="map-center">
+          Map center: {mapCenter}
+        </p>
         <button
           onclick={() =>
             (place = { latitude: 35.6764, longitude: 139.65, name: "Tokyo" })}
-          >Go to Tokyo</button
         >
+          Go to Tokyo
+        </button>
         <button onclick={takePhoto}>Take photo</button>
         {#if cameraStatus !== ""}
-          <txt font="caption" color="secondary" testid="camera-status"
-            >{cameraStatus}</txt
-          >
+          <p font="caption" color="secondary" testid="camera-status">
+            {cameraStatus}
+          </p>
         {/if}
         {#if photo != null}
-          <asyncimage src={photo} height={120} />
+          <img src={photo} alt="Picked photo" height={120} />
         {/if}
         <button onclick={saveNote}>Save a note</button>
         {#if savedNote !== ""}
-          <txt font="caption" color="secondary" testid="saved-note"
-            >{savedNote}</txt
-          >
+          <p font="caption" color="secondary" testid="saved-note">
+            {savedNote}
+          </p>
         {/if}
-      </disclosuregroup>
+      </details>
     </sn-list>
 
     <sn-inspector
@@ -1128,23 +1156,23 @@
       dragindicator="visible"
     >
       <vstack spacing={12} padding>
-        <txt font="headline">Inspector</txt>
-        <txt color="secondary">
+        <p font="headline">Inspector</p>
+        <p color="secondary">
           On iPad, this opens as a column beside the content.
-        </txt>
-        <button onclick={() => (showsInspector = false)}
-          >Hide the inspector</button
-        >
+        </p>
+        <button onclick={() => (showsInspector = false)}>
+          Hide the inspector
+        </button>
       </vstack>
     </sn-inspector>
     <sheet detents={["medium", "large"]} bind:presented={showSheet}>
       <vstack spacing={16} padding>
         <sn-icon name="sparkles" font="largeTitle" color="accent" />
-        <txt font="title2" weight="semibold">Hello from a sheet</txt>
-        <txt color="secondary">
-          The counter is at <txt weight="bold" color="primary">{count}</txt>.
-        </txt>
-        <txt
+        <p font="title2" weight="semibold">Hello from a sheet</p>
+        <p color="secondary">
+          The counter is at <span weight="bold" color="primary">{count}</span>.
+        </p>
+        <p
           font="footnote"
           color="secondary"
           markdown="Rendered by **[Svelte](https://svelte.dev)** as native **SwiftUI**."
@@ -1180,17 +1208,28 @@
       navbarbackground={colorsNavBar ? "mint" : undefined}
     >
       <sn-list>
-        <txt color="secondary">
+        <p color="secondary">
           Toolbar items sit in the navigation bar, the bottom bar, and the More
           menu.
-        </txt>
-        <toggle bind:checked={hidesNavBar}>Hide the navigation bar</toggle>
-        <toggle bind:checked={hidesTabBar}>Hide the tab bar</toggle>
-        <toggle bind:checked={hidesBackButton}>Hide the back button</toggle>
-        <toggle bind:checked={colorsNavBar}>Color the navigation bar</toggle>
-        <txt testid="bar-action" font="caption" color="secondary">
+        </p>
+        <label>
+          <input type="checkbox" bind:checked={hidesNavBar} />Hide the
+          navigation bar
+        </label>
+        <label>
+          <input type="checkbox" bind:checked={hidesTabBar} />Hide the tab bar
+        </label>
+        <label>
+          <input type="checkbox" bind:checked={hidesBackButton} />Hide the back
+          button
+        </label>
+        <label>
+          <input type="checkbox" bind:checked={colorsNavBar} />Color the
+          navigation bar
+        </label>
+        <p testid="bar-action" font="caption" color="secondary">
           {barAction == null ? "No action yet" : `Last action: ${barAction}`}
-        </txt>
+        </p>
       </sn-list>
       <sn-toolbar placement="primaryAction">
         <sn-menu title="Edit" symbol="pencil.circle" testid="toolbar-menu">
@@ -1209,7 +1248,7 @@
       </sn-toolbar>
       <sn-toolbar-spacer placement="bottom" />
       <sn-toolbar placement="bottom">
-        <txt testid="page">Page {page} of 3</txt>
+        <p testid="page">Page {page} of 3</p>
       </sn-toolbar>
       <sn-toolbar-spacer placement="bottom" />
       <sn-toolbar placement="bottom">

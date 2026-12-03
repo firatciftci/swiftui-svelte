@@ -57,17 +57,15 @@
   };
 </script>
 
-<txt>{tween.current === 100 ? "tween settled" : "tween moving"}</txt>
-<txt
-  >{Math.abs(spring.current - 100) < 0.01
-    ? "spring settled"
-    : "spring moving"}</txt
->
-<txt>store {get(count)} {$doubled}</txt>
-<txt>global {globalEvents}</txt>
+<p>{tween.current === 100 ? "tween settled" : "tween moving"}</p>
+<p>
+  {Math.abs(spring.current - 100) < 0.01 ? "spring settled" : "spring moving"}
+</p>
+<p>store {get(count)} {$doubled}</p>
+<p>global {globalEvents}</p>
 <button {@attach clicks}>clicks {nodeClicks}</button>
-<txt {@attach fromAction(label, () => "labeled")}>action {action}</txt>
-<txt {...spread}>keyed {keyed}</txt>
-<txt>wide {wide.current === matchMedia("(min-width: 600px)").matches}</txt>
-<txt>url {url.href}</txt>
-<txt>ticks {ticker.value >= 3 ? "running" : "waiting"}</txt>
+<p {@attach fromAction(label, () => "labeled")}>action {action}</p>
+<p {...spread}>keyed {keyed}</p>
+<p>wide {wide.current === matchMedia("(min-width: 600px)").matches}</p>
+<p>url {url.href}</p>
+<p>ticks {ticker.value >= 3 ? "running" : "waiting"}</p>

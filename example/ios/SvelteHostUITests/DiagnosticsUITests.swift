@@ -10,7 +10,7 @@ extension SvelteHostUITests {
         XCTAssertTrue(tray.label.hasSuffix("warning") || tray.label.hasSuffix("warnings"), tray.label)
         tray.tap()
         let message = app.staticTexts.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "A <txt> has pressed styles that never apply")
+            NSPredicate(format: "label BEGINSWITH %@", "A <p> has pressed styles that never apply")
         ).firstMatch
         waitFor(message)
         app.buttons["Hide"].firstMatch.tap()

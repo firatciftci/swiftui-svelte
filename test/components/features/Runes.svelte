@@ -11,5 +11,5 @@
   });
 </script>
 
-<txt testid="pre">pre {history.join(",")}</txt>
+<p testid="pre">pre {history.join(",")}</p>
 <button testid="add" onclick={() => count++}>Add</button>

@@ -16,7 +16,7 @@
   >
     <sn-label title="Share" symbol="square.and.arrow.up"></sn-label>
   </button>
-  <txt testid="popover-tip-action" font="footnote" color="secondary"
-    >Action: {action}</txt
-  >
+  <p testid="popover-tip-action" font="footnote" color="secondary">
+    Action: {action}
+  </p>
 </vstack>

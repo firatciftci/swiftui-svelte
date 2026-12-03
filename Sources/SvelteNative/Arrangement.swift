@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Arrangement {
-    static let unsupportedAncestors: Set<String> = ["sn-list", "scrollview", "formview"]
+    static let unsupportedAncestors: Set<String> = ["sn-list", "scrollview", "form"]
     static let unsupportedDescendants: Set<String> = ["sn-stack", "sn-split", "sn-tabs"]
 
     static func isOverlay(_ value: JSONValue?) -> Bool {

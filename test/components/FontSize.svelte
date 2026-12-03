@@ -3,8 +3,8 @@
   let size: number | undefined = $state();
 </script>
 
-<txt font="headline" size={initial}>Created</txt>
+<p font="headline" size={initial}>Created</p>
 <vstack testid="updated" font="headline" {size} ontap={() => (size = 24)}>
-  <txt>Updated</txt>
+  <p>Updated</p>
 </vstack>
-<txt font="body" size={18} fontname="Georgia">Georgia</txt>
+<p font="body" size={18} fontname="Georgia">Georgia</p>

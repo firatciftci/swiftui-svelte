@@ -27,22 +27,77 @@ struct GaugeElement: View {
     }
 }
 
-struct LabeledContentElement: View {
+struct FormLabel: View {
     let node: Node
+    @Environment(SvelteRuntime.self) private var runtime
+    @Environment(\.labelsVisibility) private var labelsVisibility
 
     var body: some View {
-        if let value = node.attributes["value"]?.string {
-            LabeledContent {
-                Text(value)
-            } label: {
-                Title(node: node)
-            }
+        let children = node.renderedChildren
+        let control = children.first { Node.labeledControls.contains($0.name) }
+        let text = children.filter { $0.id != control?.id }
+        if let control, let labeled = Self.labeled(control, by: text) {
+            AnyView(NodeShape.view(of: control, rendering: labeled))
+        } else if let control, control.name == "select", SelectControl.listsChoices(control) {
+            if labelsVisibility != .hidden { HStack { NodeList(nodes: text) } }
+            AnyView(Self.content(control, labeledBy: text))
         } else {
             LabeledContent {
-                Children(node: node)
+                if let control { AnyView(Self.content(control, labeledBy: text)) }
             } label: {
-                Title(node: node)
+                let target = control ?? Forms.element(id: node.attributes["for"]?.string, in: Array(runtime.store.roots.values))
+                if let target, let activation = Self.activation(of: target) {
+                    Button {
+                        activate(target, activation)
+                    } label: {
+                        NodeList(nodes: text).contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityRemoveTraits(.isButton)
+                    .accessibilityAddTraits(.isStaticText)
+                } else {
+                    NodeList(nodes: text)
+                }
             }
+        }
+    }
+
+    private static func labeled(_ control: Node, by text: Array<Node>) -> (any View)? {
+        if control.name == "select", SelectControl.drawsLabel(control) { return SelectControl(node: control, labelNodes: text) }
+        guard control.name == "input", ["checkbox", "radio"].contains(control.attributes["type"]?.string) else { return nil }
+        return InputElement(node: control, labelNodes: text)
+    }
+
+    private static func content(_ control: Node, labeledBy text: Array<Node>) -> any View {
+        guard control.name == "select" else { return NodeShape.view(of: control) }
+        return NodeShape.view(of: control, rendering: SelectControl(node: control, labelNodes: text).labelsHidden())
+    }
+
+    enum Activation: Equatable {
+        case toggle, check, focus, click
+    }
+
+    private static let typed: Set<String?> = [nil, "text", "email", "password", "search", "tel", "url", "number"]
+
+    static func activation(of target: Node) -> Activation? {
+        let type = target.attributes["type"]?.string
+        let isEditable = target.attributes["readonly"]?.isTrue != true
+        switch target.name {
+        case "input" where type == "checkbox": return .toggle
+        case "input" where type == "radio": return .check
+        case "input" where typed.contains(type) && isEditable: return .focus
+        case "textarea" where isEditable: return .focus
+        case "button": return .click
+        default: return nil
+        }
+    }
+
+    private func activate(_ target: Node, _ activation: Activation) {
+        switch activation {
+        case .toggle: runtime.commit(target, "checked", to: .bool(target.attributes["checked"]?.isTrue != true))
+        case .check: runtime.commit(target, "checked", to: .bool(true))
+        case .focus: runtime.focus(target)
+        case .click: runtime.dispatch(target.id, "click")
         }
     }
 }
@@ -144,8 +199,9 @@ struct MenuItem: View {
     var body: some View {
         switch node.name {
         case "button": ActionButton(node: node)
-        case "toggle": MenuToggle(node: node)
-        case "picker": PickerControl(node: node)
+        case "input" where node.attributes["type"]?.string == "checkbox": MenuToggle(node: node)
+        case "select": SelectControl(node: node)
+        case "label": MenuLabel(node: node)
         case "hr": Divider()
         case "sn-menu": MenuElement(node: node)
         case "sn-section":
@@ -180,6 +236,19 @@ struct ContextMenu: ViewModifier {
     }
 }
 
+private struct MenuLabel: View {
+    let node: Node
+
+    var body: some View {
+        let children = node.renderedChildren
+        if let select = children.first(where: { $0.name == "select" }) {
+            AnyView(NodeShape.view(of: select, rendering: SelectControl(node: select, labelNodes: children.filter { $0.id != select.id })))
+        } else {
+            NodeView(node: node)
+        }
+    }
+}
+
 private struct MenuToggle: View {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
@@ -189,7 +258,7 @@ private struct MenuToggle: View {
             isOn: Binding {
                 node.attributes["checked"]?.isTrue ?? false
             } set: { value in
-                runtime.edit(node, "checked", to: .bool(value), event: "change")
+                runtime.commit(node, "checked", to: .bool(value))
             }
         ) {
             PlainLabel(node: node)
@@ -205,7 +274,7 @@ struct PlainLabel: View {
         ForEach(node.renderedChildren) { child in
             switch child.name {
             case "sn-icon": Symbol(node: child)
-            case "txt": Styles.text(child, base: base)
+            case "p", "span": Styles.text(child, base: base)
             case "sn-label": LabelElement(node: child)
             default: Text(Whitespace.normal.collapsed(child.text))
             }

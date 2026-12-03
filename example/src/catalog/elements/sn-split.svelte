@@ -12,6 +12,6 @@
     </sn-list>
   </sn-screen>
   <sn-screen title={String(folder ?? "Mail")}>
-    <txt color="secondary">No messages</txt>
+    <p color="secondary">No messages</p>
   </sn-screen>
 </sn-split>

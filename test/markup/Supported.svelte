@@ -1,14 +1,14 @@
 <script lang="ts">
   import { fade } from "svelte/transition";
   let presented = $state(false);
-  let color = $state("#FF9500");
-  let tag: string = "txt";
+  let color: `#${string}` = $state("#FF9500");
+  let tag: string = "p";
   let shown = $state(true);
 </script>
 
 <svelte:boundary>
   <vstack padding={8}>
-    {#if shown}<txt transition:fade>Saved</txt>{/if}
+    {#if shown}<vstack transition:fade><p>Saved</p></vstack>{/if}
     <h1 color="blue">Title</h1>
     <p font="body" whitespace="pre-line">
       Some <b>bold</b>, <a href="https://example.com" underline>a link</a>, and
@@ -22,7 +22,6 @@
     <img src="https://example.com/a.png" alt="A photo" fit="fill" />
     <hr padding={4} />
     <svg
-      xmlns="http://www.w3.org/2000/svg"
       width="24"
       height="24"
       viewBox="0 0 24 24"
@@ -43,12 +42,12 @@
       >
     </svg>
     <sn-section
-      ><header><txt>Header</txt></header>
-      <footer><txt>Footer</txt></footer></sn-section
+      ><header><p>Header</p></header>
+      <footer><p>Footer</p></footer></sn-section
     >
-    <picker><label><txt>Pick</txt></label></picker>
-    <colorpicker bind:value={color} />
+    <select><label><p>Pick</p></label></select>
+    <input type="color" bind:value={color} />
     <svelte:element this={tag}>Dynamic</svelte:element>
-    {#if presented}<sheet bind:presented><txt>Sheet</txt></sheet>{/if}
+    {#if presented}<sheet bind:presented><p>Sheet</p></sheet>{/if}
   </vstack>
 </svelte:boundary>

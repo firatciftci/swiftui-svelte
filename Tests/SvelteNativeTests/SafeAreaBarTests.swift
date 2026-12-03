@@ -31,8 +31,8 @@ struct SafeAreaBarTests {
 
     @Test func keepsBarsOutOfTheContent() {
         let bar = element("safeareabar")
-        let card = element("zstack", [:], [element("txt"), bar])
-        #expect(card.renderedChildren.map(\.name) == ["txt"])
+        let card = element("zstack", [:], [element("span"), bar])
+        #expect(card.renderedChildren.map(\.name) == ["span"])
         #expect(card.attachment("safeareabar") === bar)
         #expect(ModifierSet.byAttachment["safeareabar"] == .safeArea)
     }

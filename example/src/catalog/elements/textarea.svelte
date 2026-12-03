@@ -13,7 +13,7 @@
   }
 </script>
 
-<formview>
+<form>
   <sn-section header="Notes" footer="{notes.length} characters">
     <textarea
       testid="notes"
@@ -22,11 +22,11 @@
       bind:selection
       height={160}
     />
-    <txt testid="notes-selection" color="secondary">
+    <p testid="notes-selection" color="secondary">
       {selection.start === selection.end
         ? `Cursor at ${selection.start}`
         : `Selected ${selection.start} to ${selection.end}`}
-    </txt>
+    </p>
   </sn-section>
   <sn-section>
     <button onclick={() => (selection = { start: 0, end: 0 })}
@@ -37,4 +37,4 @@
     >
     <button onclick={sign}>Insert a signature</button>
   </sn-section>
-</formview>
+</form>

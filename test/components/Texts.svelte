@@ -2,4 +2,4 @@
   import { state } from "./state.svelte.ts";
 </script>
 
-<txt>{state.label}</txt>
+<p>{state.label}</p>

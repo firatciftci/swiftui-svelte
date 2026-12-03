@@ -21,7 +21,7 @@ These packages run unchanged. A test renders each one in JavaScriptCore, the eng
 | Package                                | What runs                                                                                                                                                                                                                                                                                                                          |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@lucide/svelte` and `phosphor-svelte` | Icons, which render as `svg` with `path` and `rect` elements. Lucide's round caps and joins and its `strokeWidth`, and Phosphor's six weights, draw as they do on the web. Import each icon from its own path, such as `@lucide/svelte/icons/heart` or `phosphor-svelte/lib/Heart`, so the bundle includes only the icons you use. |
-| `@tanstack/svelte-form`                | `createForm`, fields, validators, and `form.Subscribe`. Connect a field to a `textfield` with `value` and `oninput`.                                                                                                                                                                                                               |
+| `@tanstack/svelte-form`                | `createForm`, fields, validators, and `form.Subscribe`. Connect a field to an `input` with `value` and `oninput`.                                                                                                                                                                                                                  |
 | `@tanstack/svelte-table`               | With the row models, sorting, and the rest of the headless API, you render the rows yourself in an `sn-list`.                                                                                                                                                                                                                      |
 | `svelte-exmarkdown`                    | Markdown strings, rendered as the HTML tags the host draws, the same tags that mdsvex writes.                                                                                                                                                                                                                                      |
 | `@unpic/svelte`                        | `Image` with a CDN URL, which renders an `img` with a sized `src`.                                                                                                                                                                                                                                                                 |
@@ -153,21 +153,22 @@ See [Origins and CORS](web-apis.md#origins-and-cors) for when the host sends `Or
   <sn-screen title="Sign in">
     <sn-list>
       {#if $session.data}
-        <txt>Signed in as {$session.data.user.email}</txt>
+        <p>Signed in as {$session.data.user.email}</p>
       {:else}
-        <textfield
+        <input
           placeholder="Email"
           value={email}
           oninput={(value) => (email = value)}
         />
-        <securefield
+        <input
+          type="password"
           placeholder="Password"
           value={password}
           oninput={(value) => (password = value)}
         />
         <button variant="prominent" onclick={signIn}>Sign in</button>
         {#if failure != null}
-          <txt>{failure}</txt>
+          <p>{failure}</p>
         {/if}
       {/if}
     </sn-list>
@@ -280,18 +281,18 @@ zod runs unchanged, and the client side of [Superforms](https://superforms.rocks
   }
 </script>
 
-<formview>
-  <textfield placeholder="Name" bind:value={$form.name}></textfield>
-  {#if $errors.name}<txt color="red">{$errors.name[0]}</txt>{/if}
-  <textfield placeholder="Email" bind:value={$form.email}></textfield>
-  {#if $errors.email}<txt color="red">{$errors.email[0]}</txt>{/if}
+<form>
+  <input placeholder="Name" bind:value={$form.name} />
+  {#if $errors.name}<p color="red">{$errors.name[0]}</p>{/if}
+  <input placeholder="Email" bind:value={$form.email} />
+  {#if $errors.email}<p color="red">{$errors.email[0]}</p>{/if}
   <button onclick={save}>Sign up</button>
-</formview>
+</form>
 ```
 
-Errors update as the fields change, the way they do on the web. The app has no `<form>` element, so `use:enhance`, `submit()`, and `onUpdate` don't run. Call `validateForm()` and send the valid data yourself, for example with a tRPC or oRPC client. Import the adapter from its own path, such as `sveltekit-superforms/adapters/zod4`. Importing from `sveltekit-superforms/adapters` bundles the other adapters too. That adds about 15 KB.
+Errors update as the fields change, the way they do on the web. Since the app has no native form submission, `use:enhance`, `submit()`, and `onUpdate` don't run. Call `validateForm()` and send the valid data yourself, for example with a tRPC or oRPC client. Import the adapter from its own path, such as `sveltekit-superforms/adapters/zod4`. Importing from `sveltekit-superforms/adapters` bundles the other adapters too. That adds about 15 KB.
 
-The Vite plugin swaps Superforms' `SuperDebug` for a native view that shows the data as JSON. `$app/forms` is available too: `deserialize` reads a form action's response, and `applyAction` sets `page.form`, follows a redirect, or shows the error page. It has no `enhance`, because the app has no `<form>` element, and calling it is a type error that points you to `superForm`.
+The Vite plugin swaps Superforms' `SuperDebug` for a native view that shows the data as JSON. `$app/forms` is available too: `deserialize` reads a form action's response, and `applyAction` sets `page.form`, follows a redirect, or shows the error page. Since the app has no native form submission, there is no `enhance`, and calling it is a type error that points you to `superForm`.
 
 ## AI SDK
 
@@ -311,13 +312,13 @@ The Vite plugin swaps Superforms' `SuperDebug` for a native view that shows the 
 </script>
 
 {#each chat.messages as message (message.id)}
-  <txt>
+  <p>
     {#each message.parts as part, index (index)}
       {#if part.type === "text"}{part.text}{/if}
     {/each}
-  </txt>
+  </p>
 {/each}
-<textfield bind:value={text} />
+<input bind:value={text} />
 <button
   onclick={() => {
     chat.sendMessage({ text });
@@ -330,7 +331,7 @@ The server is an ordinary AI SDK route that returns `toUIMessageStreamResponse()
 
 ## wuchale
 
-[wuchale](https://wuchale.dev) finds the text in your components when the app builds and replaces it with lookups in a catalog for each locale. It finds the text inside native elements such as `txt` and `button`. Install `wuchale` and `@wuchale/svelte`, and add its Vite plugin before `svelte()`:
+[wuchale](https://wuchale.dev) finds the text in your components when the app builds and replaces it with lookups in a catalog for each locale. It finds the text inside native elements such as `p` and `button`. Install `wuchale` and `@wuchale/svelte`, and add its Vite plugin before `svelte()`:
 
 ```ts
 import { svelte } from "@sveltejs/vite-plugin-svelte";
@@ -373,7 +374,7 @@ The dev server writes a `.po` file for each locale to `src/locales`, along with 
 </script>
 
 {#await loadLocale(locale) then}
-  <txt>Hello!</txt>
+  <p>Hello!</p>
 {/await}
 ```
 

@@ -25,25 +25,29 @@
 </script>
 
 <vstack spacing={16} padding alignment="leading">
-  <txt font="headline">Drag a fruit into the basket</txt>
+  <p font="headline">Drag a fruit into the basket</p>
   <hstack spacing={8}>
     {#each fruits as fruit (fruit.name)}
-      <txt
+      <p
         testid={`fruit-${fruit.name}`}
         padding
         color="white"
         background={fruit.color}
         radius={8}
-        draggable={fruit}>{fruit.name}</txt
+        draggable={fruit}
       >
+        {fruit.name}
+      </p>
     {/each}
-    <txt
+    <p
       testid="fruit-word"
       padding
       background="secondarySystemBackground"
       radius={8}
-      draggable="Banana">Banana</txt
+      draggable="Banana"
     >
+      Banana
+    </p>
   </hstack>
   <vstack
     spacing={8}
@@ -59,11 +63,11 @@
     }}
   >
     <sn-icon name="basket" font="largeTitle" color="secondary" />
-    <txt testid="basket-contents"
-      >{basket.length === 0 ? "The basket is empty" : basket.join(", ")}</txt
-    >
+    <p testid="basket-contents">
+      {basket.length === 0 ? "The basket is empty" : basket.join(", ")}
+    </p>
   </vstack>
-  <txt testid="basket-highlights" font="caption" color="secondary"
-    >Highlights: {highlights}</txt
-  >
+  <p testid="basket-highlights" font="caption" color="secondary">
+    Highlights: {highlights}
+  </p>
 </vstack>

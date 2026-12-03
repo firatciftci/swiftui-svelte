@@ -73,7 +73,7 @@ struct DateText: View {
 
     var body: some View {
         let attributes = node.attributes
-        let date = attributes["value"]?.date ?? timelineDate ?? .now
+        let date = attributes["datetime"]?.date ?? timelineDate ?? .now
         Group {
             if let style = Self.style(attributes) {
                 Text(date, style: style)

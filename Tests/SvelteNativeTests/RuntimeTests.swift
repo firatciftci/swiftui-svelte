@@ -10,7 +10,7 @@ import Testing
 struct RuntimeTests {
     @Test func appliesCommitsFromTheBundle() throws {
         let runtime = try runtime(mountScript)
-        #expect(runtime.store.root?.children.first?.name == "txt")
+        #expect(runtime.store.root?.children.first?.name == "span")
         #expect(runtime.error == nil)
     }
 

@@ -4,7 +4,7 @@
 
 <sn-list padding={state.padding}>
   {#each state.items as item (item)}
-    <txt>{item}</txt>
+    <p>{item}</p>
   {/each}
 </sn-list>
 {#if state.show}

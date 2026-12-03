@@ -15,16 +15,15 @@ struct SlotTests {
     }
 
     @Test func keepsSlotsOutOfTheContentOfTheirParents() {
-        let slots = ["header", "footer", "label", "background", "overlay", "txt"]
-        #expect(names(element("sn-section", slots.map { element($0) })) == ["label", "txt"])
-        #expect(names(element("picker", slots.map { element($0) })) == ["header", "footer", "txt"])
-        #expect(names(element("vstack", slots.map { element($0) })) == ["header", "footer", "label", "txt"])
+        let slots = ["header", "footer", "label", "background", "overlay", "span"]
+        #expect(names(element("sn-section", slots.map { element($0) })) == ["label", "span"])
+        #expect(names(element("vstack", slots.map { element($0) })) == ["header", "footer", "label", "span"])
     }
 
     @Test func findsEachSlotByName() {
         let header = element("header", id: 1)
         let overlay = element("overlay", id: 2)
-        let section = element("sn-section", [element("txt"), header, overlay])
+        let section = element("sn-section", [element("span"), header, overlay])
         #expect(section.attachment("header") === header)
         #expect(section.attachment("overlay") === overlay)
         #expect(section.attachment("footer") == nil)
@@ -32,8 +31,8 @@ struct SlotTests {
 
     @Test func keepsMasksAndSafeAreaInsetsOutOfTheContent() {
         let mask = element("maskview", id: 1)
-        let card = element("zstack", [element("txt"), mask, element("safeareainset"), element("safeareainset")])
-        #expect(names(card) == ["txt"])
+        let card = element("zstack", [element("span"), mask, element("safeareainset"), element("safeareainset")])
+        #expect(names(card) == ["span"])
         #expect(card.attachment("maskview") === mask)
     }
 

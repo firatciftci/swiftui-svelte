@@ -4,10 +4,10 @@
 </script>
 
 <vstack spacing={8}>
-  <txt font="headline">Count: {count}</txt>
+  <p font="headline">Count: {count}</p>
   <button onclick={() => count++}>Increment</button>
-  <textfield value={name} oninput={(value) => (name = value)} />
+  <input value={name} oninput={(value) => (name = value)} />
   {#if name !== ""}
-    <txt>Hello, {name}!</txt>
+    <p>Hello, {name}!</p>
   {/if}
 </vstack>

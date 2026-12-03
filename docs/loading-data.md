@@ -30,7 +30,7 @@ export const load = async ({ params, fetch, depends }: PageLoadEvent) => {
 </script>
 
 <sn-screen title={data.repo.full_name}>
-  <txt>{data.repo.description}</txt>
+  <p>{data.repo.description}</p>
 </sn-screen>
 ```
 
@@ -84,11 +84,13 @@ This screen loads Svelte's repositories from GitHub 20 at a time. It shows a spi
   <sn-screen title="Repositories">
     <sn-list ontask={(signal) => load(signal)} onrefresh={refresh}>
       {#each repos as repo, index (repo.id)}
-        <labeledcontent
-          title={repo.full_name}
-          value={repo.stargazers_count}
+        <hstack
           onappear={index === repos.length - 1 ? () => load() : undefined}
-        />
+        >
+          <label
+            >{repo.full_name} <output>{repo.stargazers_count}</output></label
+          >
+        </hstack>
       {/each}
       {#if loading}
         <progress />

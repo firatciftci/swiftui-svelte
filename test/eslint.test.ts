@@ -111,7 +111,7 @@ describe("the ESLint preset", () => {
       {
         line: 4,
         message:
-          "'innerHTML' is restricted from being used. There's no DOM in a Svelte Native app. Use <txt markdown> for formatted text.",
+          "'innerHTML' is restricted from being used. There's no DOM in a Svelte Native app. Use <p markdown> for formatted text.",
       },
       {
         line: 5,

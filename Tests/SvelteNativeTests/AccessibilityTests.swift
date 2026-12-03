@@ -6,7 +6,7 @@ import Testing
 @MainActor
 struct AccessibilityTests {
     private func element(_ id: Int, _ attributes: [String: JSONValue] = [:], _ children: Array<Node> = []) -> Node {
-        let node = Node(id: id, kind: .element, name: "txt", text: "")
+        let node = Node(id: id, kind: .element, name: "span", text: "")
         node.setOwnAttributes(attributes)
         node.children = children
         return node

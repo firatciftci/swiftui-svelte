@@ -14,10 +14,10 @@
 
 <vstack spacing={12} alignment="leading">
   <textarea testid="export-notes" bind:value={notes} height={88} />
-  <textfield
+  <input
     testid="export-name"
     placeholder="File name"
-    autocorrect={false}
+    autocorrect="off"
     bind:value={name}
   />
   <button testid="export-file" variant="bordered" onclick={save}>
@@ -32,10 +32,10 @@
       />
     {/if}
   </button>
-  <txt testid="export-result" font="caption" color="secondary"
-    >{saved == null ? "Not saved yet" : `Saved as ${saved}`}</txt
-  >
+  <p testid="export-result" font="caption" color="secondary">
+    {saved == null ? "Not saved yet" : `Saved as ${saved}`}
+  </p>
   {#if error != null}
-    <txt testid="export-error" color="red">{error}</txt>
+    <p testid="export-error" color="red">{error}</p>
   {/if}
 </vstack>

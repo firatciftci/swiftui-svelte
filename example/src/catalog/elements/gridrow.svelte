@@ -1,11 +1,11 @@
 <grid spacing={8} padding>
   <gridrow alignment="bottom">
-    <txt font="largeTitle">A</txt>
-    <txt font="caption">b</txt>
-    <txt>c</txt>
+    <p font="largeTitle">A</p>
+    <p font="caption">b</p>
+    <p>c</p>
   </gridrow>
   <gridrow>
-    <txt colspan={2} maxwidth="infinity" background="yellow">Two columns</txt>
-    <txt>One</txt>
+    <p colspan={2} maxwidth="infinity" background="yellow">Two columns</p>
+    <p>One</p>
   </gridrow>
 </grid>

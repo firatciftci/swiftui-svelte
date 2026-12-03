@@ -23,15 +23,15 @@
 
 {#if showsScroll}
   <scrollview testid="scroller" onscroll={scrolled}>
-    <txt>Offset {offset}</txt>
+    <p>Offset {offset}</p>
   </scrollview>
 {:else}
-  <scrollview testid="scroller"><txt>Offset {offset}</txt></scrollview>
+  <scrollview testid="scroller"><p>Offset {offset}</p></scrollview>
 {/if}
 {#if watchesSize}
-  <vstack testid="box" onresize={resized}><txt>Width {width}</txt></vstack>
+  <vstack testid="box" onresize={resized}><p>Width {width}</p></vstack>
 {:else}
-  <vstack testid="box"><txt>Width {width}</txt></vstack>
+  <vstack testid="box"><p>Width {width}</p></vstack>
 {/if}
 <button testid="toggle-scroll" onclick={() => (showsScroll = !showsScroll)}
   >Scroll</button
@@ -43,7 +43,7 @@
   <button>Copy</button>
 </sn-menu>
 <sn-menu testid="plain-menu" title="More"><button>Paste</button></sn-menu>
-<txt>Primary {primaryActions}</txt>
+<p>Primary {primaryActions}</p>
 <vstack testid="regions" onreservedregionschange={(found) => (regions = found)}>
-  <txt>Regions {regions.map((region) => region.kind).join(",")}</txt>
+  <p>Regions {regions.map((region) => region.kind).join(",")}</p>
 </vstack>

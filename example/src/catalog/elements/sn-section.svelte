@@ -1,12 +1,12 @@
 <sn-list rowspacing={8}>
   <sn-section header="Fruits" footer="In season this week.">
-    <txt>Apples</txt>
-    <txt>Pears</txt>
+    <p>Apples</p>
+    <p>Pears</p>
   </sn-section>
   <sn-section>
     <header>
       <sn-label title="Vegetables" symbol="carrot"></sn-label>
     </header>
-    <txt>Carrots</txt>
+    <p>Carrots</p>
   </sn-section>
 </sn-list>

@@ -25,22 +25,22 @@
   let strokeWidth = $state(2);
 </script>
 
-<formview>
+<form>
   <sn-section header="Lucide">
     <hstack testid="lucide-icons" spacing={16}>
       {#each lucide as Icon, index (index)}
         <Icon size={28} {strokeWidth} />
       {/each}
     </hstack>
-    <slider
+    <input
+      type="range"
       value={strokeWidth}
       min={0.5}
       max={3}
       step={0.5}
       oninput={(value) => (strokeWidth = value)}
-    >
-      <txt>Stroke width</txt>
-    </slider>
+    />
+    <p>Stroke width</p>
   </sn-section>
   <sn-section header="Phosphor">
     {#each weights as weight (weight)}
@@ -49,8 +49,8 @@
           <Icon size={28} {weight} />
         {/each}
         <spacer />
-        <txt color="secondary">{weight}</txt>
+        <p color="secondary">{weight}</p>
       </hstack>
     {/each}
   </sn-section>
-</formview>
+</form>

@@ -4,7 +4,7 @@
 
 <vstack spacing={20} padding>
   <sn-timeline {paused}>
-    <datetext
+    <time
       date="omitted"
       time="standard"
       font="largeTitle"
@@ -14,9 +14,13 @@
     />
   </sn-timeline>
   <sn-timeline schedule="everyminute">
-    <datetext date="long" color="secondary" />
+    <time date="long" color="secondary" />
   </sn-timeline>
-  <toggle checked={paused} onchange={(next) => (paused = next)}
-    >Pause the clock</toggle
+  <label
+    ><input
+      type="checkbox"
+      checked={paused}
+      onchange={(next) => (paused = next)}
+    />Pause the clock</label
   >
 </vstack>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Component } from "svelte";
+  import { untrack } from "svelte";
   import { libraries, modifierGroups, sections } from "./catalog/sections";
   import { m } from "./paraglide/messages.js";
 
@@ -20,28 +21,35 @@
 
   const scrollsItself = new Set([
     "anylayout",
+    "a",
+    "iframe",
+    "img",
+    "time",
+    "details",
+    "fieldset",
+    "form",
+    "input-checkbox",
+    "input-color",
+    "input-date",
+    "input-number",
+    "input-text",
+    "label",
+    "select",
     "ios:arrangement",
-    "asyncimage",
     "charts",
     "color-and-style",
-    "colorpicker",
     "d3",
-    "datepicker",
-    "datetext",
-    "disclosuregroup",
     "drag-and-drop",
     "dragpreview",
     "sn-edit-button",
     "environment",
     "exmarkdown",
     "focus",
-    "formview",
     "frame-and-layout",
     "gesture-composition",
     "gestures",
     "icons",
     "keyboard",
-    "labeledcontent",
     "lazyhgrid",
     "lazyhstack",
     "lazyvgrid",
@@ -51,7 +59,6 @@
     "list-rows",
     "mdsvex",
     "sn-date-picker",
-    "picker",
     "present",
     "safeareabar",
     "safeareainset",
@@ -60,20 +67,14 @@
     "sn-search",
     "sn-section-actions",
     "sn-section",
-    "securefield",
     "shaders",
-    "slider",
-    "stepper",
     "superforms",
     "sn-swipe-actions",
     "sn-table-column",
     "sn-table-row",
     "sn-table",
     "textarea",
-    "textfield",
-    "toggle",
     "transforms",
-    "webpage",
   ]);
 
   function entry(key: string, title: string, component?: Component): Entry {
@@ -115,12 +116,15 @@
   ];
 
   const { initial }: { initial?: string } = $props();
+  const initialKey = untrack(() => initial);
   const initialGroup = groups.find((group) =>
-    group.entries.some((item) => item.key === initial),
+    group.entries.some((item) => item.key === initialKey),
   );
   const initialEntry = initialGroup?.entries.find(
-    (item) => item.key === initial,
+    (item) => item.key === initialKey,
   );
+  if (initialKey != null && initialEntry == null)
+    throw new Error(`The catalog has no ${initialKey} page.`);
 
   let stack: Array<Entry> = $state.raw(
     initialEntry == null || initialGroup?.fullscreen === true
@@ -146,12 +150,12 @@
               }}
             >
               <hstack>
-                <txt
+                <p
                   color="primary"
                   design={item.key === item.title ? "monospaced" : "default"}
                 >
                   {item.title}
-                </txt>
+                </p>
                 <spacer />
                 <sn-icon
                   name={group.fullscreen

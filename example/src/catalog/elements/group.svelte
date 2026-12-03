@@ -1,7 +1,7 @@
 <vstack spacing={8}>
   <group font="headline" color="teal">
-    <txt>Both lines</txt>
-    <txt>share one style</txt>
+    <p>Both lines</p>
+    <p>share one style</p>
   </group>
-  <txt>This one doesn't</txt>
+  <p>This one doesn't</p>
 </vstack>

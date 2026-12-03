@@ -45,7 +45,7 @@ struct ButtonFeedbackTests {
     }
 
     @Test func overridesTheLabelsAttributesOnlyWhileActive() {
-        let node = Node(id: 1, kind: .element, name: "txt", text: "")
+        let node = Node(id: 1, kind: .element, name: "span", text: "")
         node.setOwnAttributes(["background": .string("red"), "radius": .number(8), "shadow": .number(4)])
         node.feedback.label = ["background": .string("blue"), "shadow": .bool(false)]
         #expect(node.attributes["background"] == .string("blue"))
@@ -71,7 +71,7 @@ struct ButtonFeedbackTests {
             let store = NodeStore()
             store.apply(
                 batch([
-                    0, 1, NodeStore.protocolVersion, 0, 7, "vstack", 7, "txt", 7, "listens", 7, "hovered",
+                    0, 1, NodeStore.protocolVersion, 0, 7, "vstack", 7, "span", 7, "listens", 7, "hovered",
                     1, 1, 0, 2, 0, 1, 2, [type], 1, 3, 1, 0, 0,
                 ]))
             let card = try #require(store.node(2))
@@ -96,11 +96,11 @@ struct ButtonFeedbackTests {
         let store = NodeStore()
         store.apply(
             batch([
-                0, 1, NodeStore.protocolVersion, 0, 7, "button", 7, "hstack", 7, "txt", 7, "background", 7, "pressed",
+                0, 1, NodeStore.protocolVersion, 0, 7, "button", 7, "hstack", 7, "span", 7, "background", 7, "pressed",
                 1, 1, 0, 2, 0, 0, 1, 3, 1, 0, 1, 4, 2, 0, 1, 5, 3, 1, 4, ["shadow": false], 0,
             ]))
         #expect(store.node(2)?.hasButtonFeedback == true)
         #expect(store.node(3)?.ownsButtonFeedback == false)
-        #expect(!Node(id: 6, kind: .element, name: "txt", text: "").hasButtonFeedback)
+        #expect(!Node(id: 6, kind: .element, name: "span", text: "").hasButtonFeedback)
     }
 }

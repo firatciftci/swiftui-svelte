@@ -10,9 +10,7 @@
       arrowedge="top"
       onpresentedchange={() => (open = false)}
     >
-      <txt padding width={240}
-        >Popovers point at the button that opens them.</txt
-      >
+      <p padding width={240}>Popovers point at the button that opens them.</p>
     </popover>
   {/if}
 </button>

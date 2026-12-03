@@ -2,7 +2,7 @@ import SwiftUI
 
 enum Markup {
     static let inline: Set<String> = [
-        "txt", "a", "b", "br", "code", "del", "em", "i", "ins", "kbd", "mark", "s", "span", "strong", "sub", "sup", "u",
+        "a", "b", "br", "code", "del", "em", "i", "ins", "kbd", "mark", "s", "small", "span", "strong", "sub", "sup", "u",
     ]
 
     static let blocks: Set<String> = [
@@ -13,7 +13,7 @@ enum Markup {
         implied(node.name).merging(node.attributes) { _, own in own }
     }
 
-    private static func implied(_ name: String) -> [String: JSONValue] {
+    static func implied(_ name: String) -> [String: JSONValue] {
         switch name {
         case "strong", "b", "th": ["weight": .string("bold")]
         case "em", "i": ["italic": .bool(true)]
@@ -21,6 +21,7 @@ enum Markup {
         case "del", "s": ["strikethrough": .bool(true)]
         case "ins", "u": ["underline": .bool(true)]
         case "mark": ["background": .string("yellow")]
+        case "small": ["font": .string("footnote")]
         case "sup": ["baselineoffset": .number(6)]
         case "sub": ["baselineoffset": .number(-3)]
         case "h1": ["font": .string("title"), "weight": .string("bold")]
@@ -175,16 +176,5 @@ private struct MarkupRow: View {
         GridRow {
             ForEach(row.renderedChildren) { NodeView(node: $0) }
         }
-    }
-}
-
-struct MarkupImage: View {
-    let node: Node
-
-    var body: some View {
-        RemoteImage(node: node)
-            .ifLet(node.attributes["alt"]?.string) { view, alt in
-                view.accessibilityElement(children: .ignore).accessibilityLabel(alt).accessibilityAddTraits(.isImage)
-            }
     }
 }

@@ -28,8 +28,13 @@ const files = readdirSync(directory)
   }));
 const swift = files.map(({ text }) => text).join("\n");
 const quoted = new Set(captures(swift, /"([a-z][\w-]*)"/gi));
-const typed = new Set([...modifiers, ...Object.values(elements).flat()]);
+const typed = new Set([
+  ...modifiers,
+  ...Object.values(elements).flat(),
+  ...Object.values(markupAttributes()).flat(),
+]);
 const resolvedInJavaScript = new Set(["class", "style"]);
+const readInJavaScript = new Set(["href", "data-sveltekit-replacestate"]);
 const readByTheParent = new Set(["selfalign", "completion", "id"]);
 const readByStateFeedback = new Set(["pressed", "hovered"]);
 const dispatchedPerAction = new Set(["ona11yaction"]);
@@ -37,6 +42,114 @@ const dispatchedByTheStore = new Set(["onintroend", "onoutroend"]);
 const htmlAndSvgReaders = new Set(["Markup.swift", "Vector.swift"]);
 const internal = new Set(["listens"]);
 const stampedInDevelopment = new Set(["data-loc"]);
+
+function stringEnd(text: string, start: number): number {
+  if (text.startsWith('"""', start)) return text.indexOf('"""', start + 3) + 2;
+  let index = start + 1;
+  while (index < text.length && text[index] !== '"')
+    index += text[index] === "\\" ? 2 : 1;
+  return index;
+}
+
+function body(text: string, open: number): string {
+  let depth = 0;
+  for (let index = open; index < text.length; index++) {
+    const character = text[index];
+    if (character === '"') index = stringEnd(text, index);
+    else if (character === "{") depth++;
+    else if (character === "}" && --depth === 0)
+      return text.slice(open, index + 1);
+  }
+  return text.slice(open);
+}
+
+const types = new Map<string, string>();
+for (const { text } of files)
+  for (const match of text.matchAll(
+    /^[ \t]*(?:[\w@()]+[ \t]+)*(?:struct|enum|class|extension|actor)[ \t]+(\w+)(?:[^\w{\n][^{\n]*)?\{/gm,
+  )) {
+    const [declaration, name = ""] = match;
+    const span = body(text, match.index + declaration.length - 1);
+    types.set(name, `${types.get(name) ?? ""}\n${span}`);
+  }
+
+const hubs = new Set([
+  "NodeView",
+  "NodeShape",
+  "NodeList",
+  "Children",
+  "CustomElement",
+  "Node",
+  "NodeStore",
+  "SvelteRuntime",
+  "ModifierSet",
+]);
+
+function closure(seeds: Iterable<string>, text: string): Set<string> {
+  const pending = [...seeds];
+  const seen = new Set<string>();
+  const strings = new Set(captures(text, /"([a-z][\w:-]*)"/gi));
+  for (let name = pending.pop(); name != null; name = pending.pop()) {
+    if (seen.has(name) || hubs.has(name)) continue;
+    seen.add(name);
+    const span = types.get(name) ?? "";
+    for (const string of captures(span, /"([a-z][\w:-]*)"/gi))
+      strings.add(string);
+    if (span.includes("runtime.commit(")) {
+      strings.add("input");
+      strings.add("change");
+    }
+    for (const reference of captures(span, /\b([A-Z]\w+)\b/g))
+      if (types.has(reference)) pending.push(reference);
+  }
+  return strings;
+}
+
+const shape = types.get("NodeShape") ?? "";
+const prelude = shape.slice(
+  shape.indexOf("static func element(of node: Node"),
+  shape.indexOf("switch node.name {"),
+);
+const dispatch = (() => {
+  const start = shape.indexOf("switch node.name {");
+  return shape.slice(
+    start,
+    body(shape, shape.indexOf("{", start)).length + start,
+  );
+})();
+const formControls = new Set(["input", "select", "textarea", "button", "form"]);
+const parents: Record<string, string> = {
+  option: "select",
+  optgroup: "select",
+  "sn-stack": "sn-split",
+  "sn-screen": "sn-split",
+};
+
+function readBy(element: string): Set<string> {
+  const parent = parents[element];
+  const own = drawnBy(element);
+  return parent == null ? own : new Set([...own, ...readBy(parent)]);
+}
+
+function drawnBy(element: string): Set<string> {
+  const quotedName = `"${element}"`;
+  const arms = dispatch.split(/\n\s*case /).filter((arm) => {
+    const head = arm.slice(0, arm.search(/"\s*:/) + 1);
+    return head.split(",").some((label) => label.trim() === quotedName);
+  });
+  if (arms.length > 0) {
+    const arm = `${prelude}\n${arms.join("\n")}`;
+    const readers = captures(arm, /\b([A-Z]\w+)\b/g).filter((name) =>
+      types.has(name),
+    );
+    if (formControls.has(element)) readers.push("Forms");
+    return closure(readers, arm);
+  }
+  const readers: Array<string> = [];
+  for (const [name, span] of types)
+    if (!hubs.has(name) && span.includes(quotedName)) readers.push(name);
+  return closure(readers, "");
+}
 
 const modifierSet =
   files.find(({ file }) => file === "ModifierSet.swift")?.text ?? "";
@@ -53,13 +166,34 @@ const groupedAttributes = between("byAttribute", "byEvent");
 const groupedEvents = between("byEvent", "byAttachment");
 
 describe("the element schema and the Swift host", () => {
-  it("has a Swift reader for every typed attribute", () => {
-    const unread = [...typed].filter(
-      (name) =>
-        !resolvedInJavaScript.has(name) &&
-        !quoted.has(name.startsWith("on") ? name.slice(2) : name),
-    );
+  it("reads every attribute and event of an element in the Swift that draws it", () => {
+    const unread: Array<string> = [];
+    for (const [element, attributes] of Object.entries(elements)) {
+      const read = readBy(element);
+      for (const name of attributes) {
+        const key = name.startsWith("on") ? name.slice(2) : name;
+        if (!read.has(key) && !resolvedInJavaScript.has(name))
+          unread.push(`${element} ${name}`);
+      }
+    }
     expect(unread).toEqual([]);
+  });
+
+  it("finds only the Swift that draws an element", () => {
+    expect(readBy("textarea").has("srcdoc")).toBe(false);
+    expect(readBy("iframe").has("enterkeyhint")).toBe(false);
+    expect(readBy("img").has("novalidate")).toBe(false);
+    expect(readBy("textarea").has("enterkeyhint")).toBe(true);
+  });
+
+  it("has a Swift reader for every modifier", () => {
+    expect(
+      [...modifiers].filter(
+        (name) =>
+          !resolvedInJavaScript.has(name) &&
+          !quoted.has(name.startsWith("on") ? name.slice(2) : name),
+      ),
+    ).toEqual([]);
   });
 
   it("types every attribute that Swift reads", () => {
@@ -101,8 +235,12 @@ describe("the element schema and the Swift host", () => {
     );
     expect(
       captures(styles, /"([a-z]+)"/g).toSorted((a, b) => a.localeCompare(b)),
-    ).toEqual(colorAttributes().filter((name) => name !== "value"));
-    expect(checks).toContain('name == "value" && node.name == "colorpicker"');
+    ).toEqual(
+      colorAttributes().filter(
+        (name) => name !== "value" && !name.startsWith("bind:"),
+      ),
+    );
+    expect(checks).toContain('name == "value" && node.name == "input"');
   });
 
   it("tells Swift about every event that turns on a ModifierSet group", () => {
@@ -135,12 +273,7 @@ describe("the markup subset and the Swift host", () => {
       captures(text, /(?:attributes\[|value\(|first\(|offset\()\s*"([\w-]+)"/g),
     ),
   );
-  const inherited = new Set([
-    ...modifiers,
-    ...(elements.txt ?? []),
-    ...(elements.asyncimage ?? []),
-  ]);
-  const accepted = new Set(["xmlns"]);
+  const inherited = new Set(modifiers);
   const own = new Set(
     Object.values(markupAttributes())
       .flat()
@@ -149,7 +282,11 @@ describe("the markup subset and the Swift host", () => {
 
   it("has a Swift reader for every attribute the markup types add", () => {
     expect(
-      [...own].filter((name) => !quoted.has(name) && !accepted.has(name)),
+      [...own].filter(
+        (name) =>
+          !readInJavaScript.has(name) &&
+          !quoted.has(name.startsWith("on") ? name.slice(2) : name),
+      ),
     ).toEqual([]);
   });
 

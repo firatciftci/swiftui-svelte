@@ -23,6 +23,7 @@ final class Node: Identifiable {
         var focusRequest = FocusRequest()
         var frame: CGRect?
         var isFocused = false
+        var isBadInput = false
         var reportedRequest: AnyHashable?
     }
 
@@ -147,6 +148,10 @@ final class Node: Identifiable {
         get { extras?.isFocused ?? false }
         set { if newValue || extras != nil { extended().isFocused = newValue } }
     }
+    @ObservationIgnored var isBadInput: Bool {
+        get { extras?.isBadInput ?? false }
+        set { if newValue || extras != nil { extended().isBadInput = newValue } }
+    }
     @ObservationIgnored var reportedRequest: AnyHashable? {
         get { extras?.reportedRequest }
         set { if newValue != nil || extras != nil { extended().reportedRequest = newValue } }
@@ -192,17 +197,16 @@ final class Node: Identifiable {
         "sn-toolbar-spacer",
     ])
     private static let slots: [String: Set<String>] = [
-        "ios:arrangement": ["primary", "secondary"], "asyncimage": ["placeholder", "failure"], "contextmenu": ["preview"],
+        "ios:arrangement": ["primary", "secondary"], "contextmenu": ["preview"],
         "sn-control-group": ["label"], "sn-label": ["icon"],
-        "disclosuregroup": ["label"],
-        "groupbox": ["label"], "picker": ["label"], "labeledcontent": ["label"], "sn-menu": ["label"],
+        "details": ["summary"], "fieldset": ["legend"], "sn-menu": ["label"],
         "sn-empty": ["label"],
         "popover": ["dismissalconfirmation"], "sn-section": ["header", "footer", "sn-section-actions"],
         "sn-tab-group": ["sn-section-actions"],
         "sheet": ["dismissalconfirmation"],
         "sn-tabs": ["ios:tab-accessory", "ios:sidebar-bottom-bar"],
     ]
-    static let childOnly = Set(slots.values.joined()).union(["choice", "sn-tab-group", "sn-table-column", "sn-table-row"])
+    static let childOnly = Set(slots.values.joined()).union(["option", "optgroup", "sn-tab-group", "sn-table-column", "sn-table-row"])
 
     func setOwnAttributes(_ attributes: [String: JSONValue]) {
         guard ownAttributes != attributes else { return }
@@ -250,8 +254,14 @@ final class Node: Identifiable {
         if !modifiers.isSuperset(of: set) { modifiers.formUnion(set) }
     }
 
+    static let labeledControls: Set<String> = ["input", "select", "textarea", "output"]
+
+    private var labelsControl: Bool {
+        name == "label" && children.contains { Self.labeledControls.contains($0.name) }
+    }
+
     func attachment(_ name: String) -> Node? {
-        children.first { $0.kind == .element && $0.name == name }
+        children.first { $0.kind == .element && $0.name == name && !$0.labelsControl }
     }
 
     var renderedChildren: Array<Node> {
@@ -259,7 +269,7 @@ final class Node: Identifiable {
         return children.filter { child in
             switch child.kind {
             case .element:
-                !Self.attachments.contains(child.name) && !slots.contains(child.name) && !child.isRemoved
+                !Self.attachments.contains(child.name) && (!slots.contains(child.name) || child.labelsControl) && !child.isRemoved
             case .text: !child.isBlank
             case .fragment: false
             }

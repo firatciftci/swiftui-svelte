@@ -3,22 +3,27 @@
 </script>
 
 <vstack class="card">
-  <txt class="title">Styled by a style block</txt>
-  <txt>A descendant selector colors this text</txt>
+  <p class="title">Styled by a style block</p>
+  <p>A descendant selector colors this text</p>
   <button class="action" onclick={() => {}}>Hover or press</button>
 </vstack>
-<txt style="padding: 8px; background-color: lavender; border-radius: 8px">
+<p style="padding: 8px; background-color: lavender; border-radius: 8px">
   Styled by a style attribute
-</txt>
-<slider min={60} max={240} value={width} oninput={(value) => (width = value)}>
-  <txt>Bar width</txt>
-</slider>
+</p>
+<input
+  type="range"
+  min={60}
+  max={240}
+  value={width}
+  oninput={(value) => (width = value)}
+/>
+<p>Bar width</p>
 <vstack
   a11yhidden
   style="height: 8px; background-color: #0284c7; border-radius: 4px"
   style:width="{width}px"
 ></vstack>
-<txt class="caption">The bar's width changes with the slider</txt>
+<p class="caption">The bar's width changes with the slider</p>
 
 <style>
   .card {
@@ -27,7 +32,7 @@
     border-radius: 12px;
   }
 
-  .card txt {
+  .card p {
     color: #3f3f46;
   }
 
@@ -49,7 +54,7 @@
       background: #27272a;
     }
 
-    .card txt {
+    .card p {
       color: #e4e4e7;
     }
   }

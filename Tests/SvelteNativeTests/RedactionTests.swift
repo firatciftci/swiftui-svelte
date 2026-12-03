@@ -18,7 +18,7 @@ struct RedactionTests {
     }
 
     private func coverage(_ attributes: [String: JSONValue], child: [String: JSONValue] = [:]) throws -> Double {
-        let text = Node(id: 2, kind: .element, name: "txt", text: "")
+        let text = Node(id: 2, kind: .element, name: "span", text: "")
         text.setOwnAttributes(child.merging(["width": .number(120), "height": .number(30)]) { $1 })
         text.children = [Node(id: 3, kind: .text, name: "", text: "iiiiiiii")]
         let parent = Node(id: 1, kind: .element, name: "vstack", text: "")

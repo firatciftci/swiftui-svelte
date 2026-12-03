@@ -25,12 +25,12 @@
         withAnimation(() => (index = (index + 1) % layouts.length), "bouncy")}
       >Switch layout</button
     >
-    <txt font="headline" design="monospaced" testid="layout-name"
-      >{layouts[index]}</txt
-    >
+    <p font="headline" design="monospaced" testid="layout-name">
+      {layouts[index]}
+    </p>
     <anylayout layout={layouts[index]} spacing={12} alignment="topLeading">
       {#each tiles as tile (tile.title)}
-        <txt
+        <p
           width={tile.size}
           height={tile.size}
           font="subheadline"
@@ -38,10 +38,12 @@
           color="white"
           radius={10}
           testid="tile-{tile.title}"
-          onappear={() => created++}>{tile.title}</txt
+          onappear={() => created++}
         >
+          {tile.title}
+        </p>
       {/each}
     </anylayout>
-    <txt color="secondary" testid="tiles-created">Tiles created: {created}</txt>
+    <p color="secondary" testid="tiles-created">Tiles created: {created}</p>
   </vstack>
 </scrollview>

@@ -7,23 +7,23 @@
   <sn-tab title="Library" symbol="music.note.list">
     <sn-list>
       {#each tracks as track (track)}
-        <txt>{track}</txt>
+        <p>{track}</p>
       {/each}
     </sn-list>
   </sn-tab>
   <sn-tab title="Radio" symbol="dot.radiowaves.left.and.right">
-    <txt color="secondary">Nothing on the radio</txt>
+    <p color="secondary">Nothing on the radio</p>
   </sn-tab>
   <ios:tab-accessory onplacementchange={(value) => (placement = value)}>
     <hstack spacing={8}>
       <sn-icon name="play.fill" />
-      <txt>Track 1</txt>
+      <p>Track 1</p>
       {#if placement === "expanded"}
-        <txt color="secondary">The Catalog Band</txt>
+        <p color="secondary">The Catalog Band</p>
       {/if}
-      <txt testid="accessory-placement" font="caption" color="secondary"
-        >{placement ?? "unknown"}</txt
-      >
+      <p testid="accessory-placement" font="caption" color="secondary">
+        {placement ?? "unknown"}
+      </p>
     </hstack>
   </ios:tab-accessory>
 </sn-tabs>

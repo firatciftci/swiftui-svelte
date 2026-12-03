@@ -29,14 +29,14 @@ Svelte's own transition and animation directives need the DOM. `svelteNativePrep
 </script>
 
 {#if saved}
-  <txt transition:fade>Saved</txt>
-  <txt in:fly={{ y: 20, duration: 300 }} out:fade>Details</txt>
-  <txt transition:scale={{ easing: cubicIn, delay: 50 }}>New</txt>
+  <vstack transition:fade><p>Saved</p></vstack>
+  <vstack in:fly={{ y: 20, duration: 300 }} out:fade><p>Details</p></vstack>
+  <vstack transition:scale={{ easing: cubicIn, delay: 50 }}><p>New</p></vstack>
 {/if}
 
 <vstack>
   {#each items as item (item.id)}
-    <txt animate:flip={{ duration: 200 }}>{item.name}</txt>
+    <vstack animate:flip={{ duration: 200 }}><p>{item.name}</p></vstack>
   {/each}
 </vstack>
 ```
@@ -78,7 +78,7 @@ These features fail the build, and the error names the native alternative:
 
 | Feature                         | Use instead                                                                                                            |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `{@html}`                       | `<txt markdown>` for formatted text.                                                                                   |
+| `{@html}`                       | `<p markdown>` for formatted text.                                                                                     |
 | `<svelte:document>`             | `onActive`, `onInactive`, and `onBackground` from `@sveltenative/swiftui/app` for app lifecycle events.                |
 | `<svelte:body>`                 | `ontap` or another handler on an element.                                                                              |
 | `bind:this` on a native element | `ref()` from `@sveltenative/swiftui` with `{@attach}`. `bind:this` works on the HTML and SVG tags that the host draws. |
@@ -106,12 +106,12 @@ Put the component that awaits inside a `<svelte:boundary>` with a `pending` snip
 
 ```svelte
 <svelte:boundary>
-  <txt>{await loadGreeting()}</txt>
+  <p>{await loadGreeting()}</p>
   {#snippet pending()}
     <progress />
   {/snippet}
   {#snippet failed(error)}
-    <txt>Couldn't load the greeting.</txt>
+    <p>Couldn't load the greeting.</p>
   {/snippet}
 </svelte:boundary>
 ```

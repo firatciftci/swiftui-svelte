@@ -11,12 +11,12 @@
     framealignment="leading"
   >
     {#each rows as row (row)}
-      <txt>Row {row}</txt>
+      <p>Row {row}</p>
     {/each}
   </vstack>
   <safeareainset edge="bottom">
-    <txt maxwidth="infinity" padding background="thinMaterial">
+    <p maxwidth="infinity" padding background="thinMaterial">
       Pinned below the rows
-    </txt>
+    </p>
   </safeareainset>
 </scrollview>

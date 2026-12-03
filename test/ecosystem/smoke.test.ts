@@ -90,7 +90,7 @@ describe("phosphor-svelte", () => {
 });
 
 describe("@tanstack/svelte-form", () => {
-  it("updates a field from a textfield and validates it", async () => {
+  it("updates a field from an input and validates it", async () => {
     const screen = await render(Form);
     await screen.dispatch(screen.getByTestId("name"), "input", "A");
     expect(screen.getByTestId("errors").children[0]?.text).toBe("Too short");
@@ -146,7 +146,7 @@ describe("@wuchale/svelte", () => {
 });
 
 describe("valibot", () => {
-  it("validates a textfield's value with a schema", async () => {
+  it("validates an input's value with a schema", async () => {
     const screen = await render(Validation);
     expect(screen.getByTestId("issue").children[0]?.text).toBe(
       "Enter an email address",

@@ -18,7 +18,7 @@ struct RichTextTests {
     }
 
     private func txt(_ attributes: [String: JSONValue] = [:], _ children: Array<Node>) -> Node {
-        let node = Node(id: 0, kind: .element, name: "txt", text: "")
+        let node = Node(id: 0, kind: .element, name: "span", text: "")
         node.setOwnAttributes(attributes)
         node.children = children
         return node
@@ -75,13 +75,13 @@ struct RichTextTests {
     }
 
     @Test func decoratesWholeTextFromTheOuterElement() throws {
-        let string = Styles.attributedString(
-            txt(
-                ["underline": .bool(true)],
-                [text("Terms "), txt(["href": .string("https://svelte.dev"), "underline": .bool(false)], [text("link")])]))
+        let anchor = Node(id: 7, kind: .element, name: "a", text: "")
+        anchor.setOwnAttributes(["href": .string("https://svelte.dev"), "underline": .bool(false)])
+        anchor.children = [text("link")]
+        let string = Styles.attributedString(txt(["underline": .bool(true)], [text("Terms "), anchor]))
         #expect(run(string, "Terms ")?.swiftUI.underlineStyle == .single)
         let link = try #require(run(string, "link"))
-        #expect(link.link == URL(string: "https://svelte.dev"))
+        #expect(link.link == Links.url(for: 7))
         #expect(link.swiftUI.underlineStyle == nil)
     }
 

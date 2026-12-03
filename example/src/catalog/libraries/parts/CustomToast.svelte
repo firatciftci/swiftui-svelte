@@ -11,7 +11,7 @@
   background="regularMaterial"
 >
   <sn-icon name="sparkles" font="title3" color="purple"></sn-icon>
-  <txt font="headline">{title}</txt>
+  <p font="headline">{title}</p>
   <spacer minlength={0}></spacer>
   <button variant="plain" onclick={closeToast}>
     <sn-icon name="xmark" font="footnote" weight="semibold"></sn-icon>

@@ -18,13 +18,13 @@
 </script>
 
 {#if $books.error != null}
-  <txt testid="error">{$books.error.message}</txt>
+  <p testid="error">{$books.error.message}</p>
 {:else if $books.data != null}
   <sn-list testid="books">
     {#each $books.data.books as book (book.title)}
-      <txt>{book.title}</txt>
+      <p>{book.title}</p>
     {/each}
   </sn-list>
 {:else}
-  <txt>Loading</txt>
+  <p>Loading</p>
 {/if}

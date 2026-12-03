@@ -13,7 +13,7 @@ import {
   fontProblems,
   valueProblems,
 } from "./dev.ts";
-import { elementNames } from "./known.ts";
+import { elementNames, markupElements } from "./known.ts";
 import { svelteNativePreprocess } from "./preprocess.ts";
 
 export type AutofixInput = {
@@ -413,7 +413,8 @@ function elementFindings(
   );
   const events = natives.get(element.name);
   if (events != null) found.push(...nativeFindings(element, events));
-  if (!elementNames.has(element.name)) return found;
+  if (!elementNames.has(element.name) && markupElements[element.name] == null)
+    return found;
   const present = new Map<string, unknown>();
   for (const attribute of element.attributes) {
     if (attribute.type !== "Attribute" || !isChecked(attribute.name)) continue;

@@ -5,7 +5,7 @@
 <sn-list>
   <sn-section header="Vegetables">
     {#each vegetables as vegetable (vegetable)}
-      <txt>{vegetable}</txt>
+      <p>{vegetable}</p>
     {/each}
     <sn-section-actions>
       <button

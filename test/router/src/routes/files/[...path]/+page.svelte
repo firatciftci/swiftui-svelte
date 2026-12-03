@@ -4,4 +4,4 @@
   const { params }: PageProps = $props();
 </script>
 
-<txt testid="files">{params.path}</txt>
+<p testid="files">{params.path}</p>

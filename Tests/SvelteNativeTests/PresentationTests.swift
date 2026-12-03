@@ -122,9 +122,9 @@ struct PresentationTests {
 
     @Test func joinsMessageText() {
         let dialog = Node(id: 0, kind: .element, name: "confirmationdialog", text: "")
-        let first = Node(id: 1, kind: .element, name: "txt", text: "")
+        let first = Node(id: 1, kind: .element, name: "p", text: "")
         first.children = [Node(id: 2, kind: .text, name: "", text: "This can't\n   be undone.")]
-        let second = Node(id: 3, kind: .element, name: "txt", text: "")
+        let second = Node(id: 3, kind: .element, name: "p", text: "")
         second.children = [Node(id: 4, kind: .text, name: "", text: "Really?")]
         dialog.children = [first, Node(id: 5, kind: .element, name: "button", text: ""), second]
         #expect(Presenting.message(dialog) == "This can't be undone.\nReally?")

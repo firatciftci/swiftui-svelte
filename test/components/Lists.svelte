@@ -5,6 +5,9 @@
   let picked = $state<string | number | null>(null);
   let editing = $state(false);
   let moves = $state(0);
+  const pickedText = $derived(
+    [picked ?? "none", editing ? "editing" : "done", moves].join(" "),
+  );
 </script>
 
 <sn-list testid="rows" bind:selection={picked} bind:editing>
@@ -22,12 +25,10 @@
     }}
   >
     {#each rows as row (row)}
-      <txt tag={row} rowseparator="hidden">{row}</txt>
+      <p tag={row} rowseparator="hidden">{row}</p>
     {/each}
   </sn-section>
-  <txt testid="picked"
-    >{picked ?? "none"} {editing ? "editing" : "done"} {moves}</txt
-  >
+  <p testid="picked">{pickedText}</p>
 </sn-list>
 <sn-list
   testid="locked"

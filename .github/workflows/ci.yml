@@ -446,7 +446,7 @@ jobs:
             const { data }: PageProps = $props();
           </script>
 
-          <txt>{data.id}</txt>
+          <p>{data.id}</p>
           EOF
           npm run check
 

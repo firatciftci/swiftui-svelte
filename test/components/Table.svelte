@@ -7,7 +7,7 @@
 <sn-list>
   {#each table.rows as row (row.id)}
     <hstack>
-      <txt weight={selected === row.id ? "bold" : "regular"}>{row.label}</txt>
+      <p weight={selected === row.id ? "bold" : "regular"}>{row.label}</p>
       <button onclick={() => (selected = row.id)}>Select</button>
     </hstack>
   {/each}

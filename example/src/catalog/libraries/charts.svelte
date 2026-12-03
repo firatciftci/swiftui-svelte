@@ -51,7 +51,7 @@
 
 <scrollview>
   <vstack spacing={24} padding alignment="leading">
-    <txt font="headline">Sales by region</txt>
+    <p font="headline">Sales by region</p>
     <chart
       testid="sales-chart"
       height={220}
@@ -84,7 +84,7 @@
       onclick={() => (north = north.with(5, (north[5] ?? 0) * 2))}
       >Double June in the north</button
     >
-    <txt font="headline">Steps this week</txt>
+    <p font="headline">Steps this week</p>
     <chart
       testid="steps-chart"
       height={180}
@@ -111,12 +111,12 @@
         <rulemark x={pickedDay.date} color="green" opacity={0.5} />
       {/if}
     </chart>
-    <txt testid="steps-day" font="caption" color="secondary"
-      >{pickedDay == null
+    <p testid="steps-day" font="caption" color="secondary">
+      {pickedDay == null
         ? "Touch and hold the chart to pick a day."
-        : `${pickedDay.date.toLocaleDateString("en-US", { month: "short", day: "numeric" })}: ${pickedDay.steps.toLocaleString("en-US")} steps`}</txt
-    >
-    <txt font="headline">Price by weight</txt>
+        : `${pickedDay.date.toLocaleDateString("en-US", { month: "short", day: "numeric" })}: ${pickedDay.steps.toLocaleString("en-US")} steps`}
+    </p>
+    <p font="headline">Price by weight</p>
     <chart
       testid="price-chart"
       height={180}
@@ -133,7 +133,7 @@
         />
       {/each}
     </chart>
-    <txt font="headline">Spending</txt>
+    <p font="headline">Spending</p>
     <chart
       testid="spending-chart"
       height={220}
@@ -153,10 +153,10 @@
         />
       {/each}
     </chart>
-    <txt testid="spending-slice" font="caption" color="secondary"
-      >{picked == null
+    <p testid="spending-slice" font="caption" color="secondary">
+      {picked == null
         ? "Touch and hold a slice to see what it costs."
-        : `${picked.name}: $${picked.amount.toLocaleString("en-US")} a month`}</txt
-    >
+        : `${picked.name}: $${picked.amount.toLocaleString("en-US")} a month`}
+    </p>
   </vstack>
 </scrollview>

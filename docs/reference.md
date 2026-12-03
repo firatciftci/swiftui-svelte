@@ -6,16 +6,16 @@ Every element also takes the [modifiers](#modifiers), unless its entry says it d
 
 Descriptions that end in _iOS-specific_ use iOS names or features, so a host for another platform might not support them.
 
-- [Navigation](#navigation): [`sn-stack`](#sn-stack), [`navlink`](#navlink), [`sn-screen`](#sn-screen), [`sn-split`](#sn-split), [`sn-tabs`](#sn-tabs), [`sn-tab`](#sn-tab), [`sn-tab-group`](#sn-tab-group), [`ios:tab-accessory`](#ios:tab-accessory), [`ios:sidebar-bottom-bar`](#ios:sidebar-bottom-bar)
+- [Navigation](#navigation): [`sn-stack`](#sn-stack), [`sn-link`](#sn-link), [`sn-screen`](#sn-screen), [`sn-split`](#sn-split), [`sn-tabs`](#sn-tabs), [`sn-tab`](#sn-tab), [`sn-tab-group`](#sn-tab-group), [`ios:tab-accessory`](#ios:tab-accessory), [`ios:sidebar-bottom-bar`](#ios:sidebar-bottom-bar)
 - [Toolbars and search](#toolbars-and-search): [`sn-toolbar`](#sn-toolbar), [`sn-toolbar-spacer`](#sn-toolbar-spacer), [`sn-search`](#sn-search)
 - [Presentations](#presentations): [`sheet`](#sheet), [`dismissalconfirmation`](#dismissalconfirmation), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`sn-inspector`](#sn-inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`a11yrepresentation`](#a11yrepresentation), [`preview`](#preview), [`dragpreview`](#dragpreview), [`ios:scene-accessory`](#ios:scene-accessory)
 - [Stacks and grids](#stacks-and-grids): [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`hr`](#hr), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout), [`ios:arrangement`](#ios:arrangement), [`primary`](#primary), [`secondary`](#secondary)
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
-- [Lists and forms](#lists-and-forms): [`sn-list`](#sn-list), [`sn-table`](#sn-table), [`sn-table-column`](#sn-table-column), [`sn-table-row`](#sn-table-row), [`sn-edit-button`](#sn-edit-button), [`sn-section`](#sn-section), [`sn-swipe-actions`](#sn-swipe-actions), [`sn-section-actions`](#sn-section-actions), [`formview`](#formview), [`labeledcontent`](#labeledcontent), [`disclosuregroup`](#disclosuregroup), [`groupbox`](#groupbox), [`sn-control-group`](#sn-control-group)
-- [Text and images](#text-and-images): [`txt`](#txt), [`datetext`](#datetext), [`sn-timeline`](#sn-timeline), [`sn-icon`](#sn-icon), [`sn-label`](#sn-label), [`icon`](#icon), [`imageview`](#imageview), [`asyncimage`](#asyncimage), [`webpage`](#webpage), [`placeholder`](#placeholder), [`failure`](#failure), [`sn-empty`](#sn-empty)
-- [Controls](#controls): [`button`](#button), [`linkview`](#linkview), [`sn-share`](#sn-share), [`sn-menu`](#sn-menu), [`ios:tip`](#ios:tip), [`toggle`](#toggle), [`slider`](#slider), [`stepper`](#stepper), [`progress`](#progress), [`meter`](#meter)
-- [Text input](#text-input): [`textfield`](#textfield), [`securefield`](#securefield), [`textarea`](#textarea)
-- [Pickers](#pickers): [`picker`](#picker), [`choice`](#choice), [`datepicker`](#datepicker), [`sn-date-picker`](#sn-date-picker), [`colorpicker`](#colorpicker)
+- [Lists and forms](#lists-and-forms): [`sn-list`](#sn-list), [`sn-table`](#sn-table), [`sn-table-column`](#sn-table-column), [`sn-table-row`](#sn-table-row), [`sn-edit-button`](#sn-edit-button), [`sn-section`](#sn-section), [`sn-swipe-actions`](#sn-swipe-actions), [`sn-section-actions`](#sn-section-actions), [`form`](#form), [`fieldset`](#fieldset), [`details`](#details), [`label`](#label), [`sn-control-group`](#sn-control-group)
+- [Text and images](#text-and-images): [`p`](#p), [`time`](#time), [`sn-timeline`](#sn-timeline), [`sn-icon`](#sn-icon), [`sn-label`](#sn-label), [`icon`](#icon), [`img`](#img), [`iframe`](#iframe), [`sn-empty`](#sn-empty)
+- [Controls](#controls): [`button`](#button), [`a`](#a), [`sn-share`](#sn-share), [`sn-menu`](#sn-menu), [`ios:tip`](#ios:tip), [`input`](#input), [`progress`](#progress), [`meter`](#meter)
+- [Text input](#text-input): [`textarea`](#textarea)
+- [Pickers](#pickers): [`select`](#select), [`sn-date-picker`](#sn-date-picker)
 - [Shapes](#shapes): [`rectangle`](#rectangle), [`roundedrectangle`](#roundedrectangle), [`unevenroundedrectangle`](#unevenroundedrectangle), [`circleshape`](#circleshape), [`ellipseshape`](#ellipseshape), [`capsule`](#capsule), [`pathshape`](#pathshape), [`canvasview`](#canvasview)
 - [Layers and Liquid Glass](#layers-and-liquid-glass): [`background`](#background), [`overlay`](#overlay), [`maskview`](#maskview), [`ios:glass-effect`](#ios:glass-effect)
 - [HTML and SVG](#html-and-svg)
@@ -29,14 +29,14 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 
 A `NavigationStack`: the root of a navigation hierarchy, where each `sn-screen` after the first is pushed on top of the stack.
 
-| Attribute             | Type                                      | Description                                                                                                                                                                                                |
-| --------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onpop`               | `(depth: number) => void`                 | Runs when the user pops a screen, with the number of pushed screens that are left, so you can trim your state to match.                                                                                    |
-| `path`                | `Array<string \| number>`                 | The values of the pushed screens, one for each `sn-screen` after the first. Render an `sn-screen` for each value. A `navlink` with a `value` adds to the path, and going back removes values from the end. |
-| `onpathchange`        | `(path: Array<string \| number>) => void` | Runs when a `navlink` pushes a screen or the user goes back, with the new path.                                                                                                                            |
-| `bind:path`           | `Array<string \| number>`                 | Keeps your state in sync with `path`, in both directions.                                                                                                                                                  |
-| `columnwidth`         | `ColumnWidth`                             | The width of the stack when it's a column of an `sn-split`, in points, or `{ min, ideal, max }`.                                                                                                           |
-| `containerbackground` | `ShapeStyle`                              | The `containerbackground` for every screen in the stack. An `sn-screen` with its own `containerbackground` uses that instead.                                                                              |
+| Attribute             | Type                                      | Description                                                                                                                                                                                                 |
+| --------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onpop`               | `(depth: number) => void`                 | Runs when the user pops a screen, with the number of pushed screens that are left, so you can trim your state to match.                                                                                     |
+| `path`                | `Array<string \| number>`                 | The values of the pushed screens, one for each `sn-screen` after the first. Render an `sn-screen` for each value. An `sn-link` with a `value` adds to the path, and going back removes values from the end. |
+| `onpathchange`        | `(path: Array<string \| number>) => void` | Runs when an `sn-link` pushes a screen or the user goes back, with the new path.                                                                                                                            |
+| `bind:path`           | `Array<string \| number>`                 | Keeps your state in sync with `path`, in both directions.                                                                                                                                                   |
+| `columnwidth`         | `ColumnWidth`                             | The width of the stack when it's a column of an `sn-split`, in points, or `{ min, ideal, max }`.                                                                                                            |
+| `containerbackground` | `ShapeStyle`                              | The `containerbackground` for every screen in the stack. An `sn-screen` with its own `containerbackground` uses that instead.                                                                               |
 
 ```svelte
 <script lang="ts">
@@ -48,21 +48,21 @@ A `NavigationStack`: the root of a navigation hierarchy, where each `sn-screen` 
   <sn-screen title="Fruits">
     <sn-list scrollcontentbackground="hidden">
       {#each fruits as fruit (fruit)}
-        <navlink value={fruit}>{fruit}</navlink>
+        <sn-link value={fruit}>{fruit}</sn-link>
       {/each}
     </sn-list>
   </sn-screen>
   {#each path as fruit, depth (depth)}
     <sn-screen title={String(fruit)}>
-      <txt>{fruit} are in season.</txt>
+      <p>{fruit} are in season.</p>
     </sn-screen>
   {/each}
 </sn-stack>
 ```
 
-### `navlink`
+### `sn-link`
 
-A `NavigationLink`: a row that pushes a screen, with the disclosure chevron. Inside an `sn-stack`, tapping it adds `value` to the stack's `path` and runs `onclick`. Outside an `sn-stack`, it's a plain button that runs `onclick`.
+A link that adds its `value` to the `path` of the `sn-stack` around it. Outside a stack, it only runs `onclick`. For routes and web addresses, use `a`.
 
 | Attribute | Type               | Description                                                                             |
 | --------- | ------------------ | --------------------------------------------------------------------------------------- |
@@ -79,7 +79,7 @@ A `NavigationLink`: a row that pushes a screen, with the disclosure chevron. Ins
   <sn-screen title="Files">
     <sn-list>
       {#each folders as folder (folder)}
-        <navlink value={folder}>{folder}</navlink>
+        <sn-link value={folder}>{folder}</sn-link>
       {/each}
     </sn-list>
   </sn-screen>
@@ -87,13 +87,13 @@ A `NavigationLink`: a row that pushes a screen, with the disclosure chevron. Ins
     <sn-screen title={String(folder)}>
       {#if depth === 0}
         <sn-list>
-          <navlink value={`${folder} archive`}>Archive</navlink>
+          <sn-link value={`${folder} archive`}>Archive</sn-link>
         </sn-list>
       {:else}
-        <txt padding
-          >Each link you follow adds a level to the path, so you can go as deep
-          as you like.</txt
-        >
+        <p padding>
+          Each link you follow adds a level to the path, so you can go as deep
+          as you like.
+        </p>
       {/if}
     </sn-screen>
   {/each}
@@ -104,18 +104,18 @@ A `NavigationLink`: a row that pushes a screen, with the disclosure chevron. Ins
 
 A screen in a navigation stack, a tab, or a split view column, with options for its title and bars.
 
-| Attribute              | Type                                 | Description                                                                                                                                                                                                                                                                                                             |
-| ---------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `columnwidth`          | `ColumnWidth`                        | The width of the screen when it's a column of an `sn-split`, in points, or `{ min, ideal, max }`.                                                                                                                                                                                                                       |
-| `title`                | `string`                             | The title in the navigation bar.                                                                                                                                                                                                                                                                                        |
-| `subtitle`             | `string`                             | A line under the title, shown on iOS 26 and later.                                                                                                                                                                                                                                                                      |
-| `titledisplaymode`     | `"automatic" \| "inline" \| "large"` | How the title is displayed: `automatic`, `inline`, or `large`.                                                                                                                                                                                                                                                          |
-| `backbuttonhidden`     | `boolean`                            | Hides the back button.                                                                                                                                                                                                                                                                                                  |
-| `navbarvisibility`     | `BarVisibility`                      | Shows, hides, or automates the navigation bar: `visible`, `hidden`, or `automatic`.                                                                                                                                                                                                                                     |
-| `tabbarvisibility`     | `BarVisibility`                      | Shows, hides, or automates the tab bar: `visible`, `hidden`, or `automatic`.                                                                                                                                                                                                                                            |
-| `navbarbackground`     | `ShapeStyle`                         | Fills the navigation bar with a color or a material.                                                                                                                                                                                                                                                                    |
-| `containerbackground`  | `ShapeStyle`                         | Fills the navigation container behind the screen's content, including under the bars, with a color, a gradient, or a material, like SwiftUI's `containerBackground(_:for: .navigation)`. An `sn-list` or `formview` draws its own background over it unless you set `scrollcontentbackground="hidden"` on it. iOS only. |
-| `navigationtransition` | `NavigationTransition`               | How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition.                                                                                     |
+| Attribute              | Type                                 | Description                                                                                                                                                                                                                                                                                                         |
+| ---------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `columnwidth`          | `ColumnWidth`                        | The width of the screen when it's a column of an `sn-split`, in points, or `{ min, ideal, max }`.                                                                                                                                                                                                                   |
+| `title`                | `string`                             | The title in the navigation bar.                                                                                                                                                                                                                                                                                    |
+| `subtitle`             | `string`                             | A line under the title, shown on iOS 26 and later.                                                                                                                                                                                                                                                                  |
+| `titledisplaymode`     | `"automatic" \| "inline" \| "large"` | How the title is displayed: `automatic`, `inline`, or `large`.                                                                                                                                                                                                                                                      |
+| `backbuttonhidden`     | `boolean`                            | Hides the back button.                                                                                                                                                                                                                                                                                              |
+| `navbarvisibility`     | `BarVisibility`                      | Shows, hides, or automates the navigation bar: `visible`, `hidden`, or `automatic`.                                                                                                                                                                                                                                 |
+| `tabbarvisibility`     | `BarVisibility`                      | Shows, hides, or automates the tab bar: `visible`, `hidden`, or `automatic`.                                                                                                                                                                                                                                        |
+| `navbarbackground`     | `ShapeStyle`                         | Fills the navigation bar with a color or a material.                                                                                                                                                                                                                                                                |
+| `containerbackground`  | `ShapeStyle`                         | Fills the navigation container behind the screen's content, including under the bars, with a color, a gradient, or a material, like SwiftUI's `containerBackground(_:for: .navigation)`. An `sn-list` or `form` draws its own background over it unless you set `scrollcontentbackground="hidden"` on it. iOS only. |
+| `navigationtransition` | `NavigationTransition`               | How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition.                                                                                 |
 
 ```svelte
 <sn-stack>
@@ -127,9 +127,9 @@ A screen in a navigation stack, a tab, or a split view column, with options for 
     containerbackground="mint.gradient"
   >
     <sn-list scrollcontentbackground="hidden">
-      <txt>The Iliad</txt>
-      <txt>The Odyssey</txt>
-      <txt>The Aeneid</txt>
+      <p>The Iliad</p>
+      <p>The Odyssey</p>
+      <p>The Aeneid</p>
     </sn-list>
   </sn-screen>
 </sn-stack>
@@ -164,7 +164,7 @@ A `NavigationSplitView`: a sidebar, content, and detail layout that collapses in
     </sn-list>
   </sn-screen>
   <sn-screen title={String(folder ?? "Mail")}>
-    <txt color="secondary">No messages</txt>
+    <p color="secondary">No messages</p>
   </sn-screen>
 </sn-split>
 ```
@@ -199,7 +199,7 @@ A `TabView` that shows the `sn-tab` whose `value` matches `selection`.
 >
   {#each pages as title (title)}
     <sn-tab {title} value={title}>
-      <txt font="largeTitle" weight="bold" color="white">{title}</txt>
+      <p font="largeTitle" weight="bold" color="white">{title}</p>
     </sn-tab>
   {/each}
 </sn-tabs>
@@ -228,7 +228,7 @@ A `Tab` that appears in the nearest `sn-tabs`.
 <sn-tabs>
   {#if hasDrafts}
     <sn-tab title="Drafts" symbol="doc">
-      <txt color="secondary">No drafts</txt>
+      <p color="secondary">No drafts</p>
     </sn-tab>
   {/if}
   <sn-tab title="Inbox" symbol="tray" badge={unread}>
@@ -238,7 +238,7 @@ A `Tab` that appears in the nearest `sn-tabs`.
   </sn-tab>
   <sn-tab title="Archive" symbol="archivebox">
     <vstack spacing={12}>
-      <txt color="secondary">Nothing archived</txt>
+      <p color="secondary">Nothing archived</p>
       {#if !hasDrafts}
         <button variant="bordered" onclick={() => (hasDrafts = true)}>
           Add a Drafts tab
@@ -247,7 +247,7 @@ A `Tab` that appears in the nearest `sn-tabs`.
     </vstack>
   </sn-tab>
   <sn-tab title="Search" symbol="magnifyingglass" role="search">
-    <txt color="secondary">Search your mail</txt>
+    <p color="secondary">Search your mail</p>
   </sn-tab>
 </sn-tabs>
 ```
@@ -274,15 +274,15 @@ This element doesn't take modifiers.
   customizationid="catalog-tab-group"
 >
   <sn-tab title="Home" symbol="house" value="home" customization="disabled">
-    <txt>Home</txt>
-    <txt testid="collections-added" color="secondary">Added: {added}</txt>
+    <p>Home</p>
+    <p testid="collections-added" color="secondary">Added: {added}</p>
   </sn-tab>
   <sn-tab-group title="Collections">
     <sn-tab title="Favorites" symbol="star" value="favorites">
-      <txt>Favorites</txt>
+      <p>Favorites</p>
     </sn-tab>
     <sn-tab title="Recent" symbol="clock" value="recent">
-      <txt>Recent</txt>
+      <p>Recent</p>
     </sn-tab>
     <sn-tab
       title="Archive"
@@ -290,7 +290,7 @@ This element doesn't take modifiers.
       value="archive"
       defaultvisibility="hidden"
     >
-      <txt>Archive</txt>
+      <p>Archive</p>
     </sn-tab>
     <sn-section-actions>
       <button onclick={() => (added += 1)}>
@@ -321,23 +321,23 @@ This element doesn't take modifiers.
   <sn-tab title="Library" symbol="music.note.list">
     <sn-list>
       {#each tracks as track (track)}
-        <txt>{track}</txt>
+        <p>{track}</p>
       {/each}
     </sn-list>
   </sn-tab>
   <sn-tab title="Radio" symbol="dot.radiowaves.left.and.right">
-    <txt color="secondary">Nothing on the radio</txt>
+    <p color="secondary">Nothing on the radio</p>
   </sn-tab>
   <ios:tab-accessory onplacementchange={(value) => (placement = value)}>
     <hstack spacing={8}>
       <sn-icon name="play.fill" />
-      <txt>Track 1</txt>
+      <p>Track 1</p>
       {#if placement === "expanded"}
-        <txt color="secondary">The Catalog Band</txt>
+        <p color="secondary">The Catalog Band</p>
       {/if}
-      <txt testid="accessory-placement" font="caption" color="secondary"
-        >{placement ?? "unknown"}</txt
-      >
+      <p testid="accessory-placement" font="caption" color="secondary">
+        {placement ?? "unknown"}
+      </p>
     </hstack>
   </ios:tab-accessory>
 </sn-tabs>
@@ -354,10 +354,10 @@ This element doesn't take modifiers.
 ```svelte
 <sn-tabs variant="sidebarAdaptable">
   <sn-tab title="Home" symbol="house">
-    <txt>Home</txt>
+    <p>Home</p>
   </sn-tab>
   <sn-tab title="Settings" symbol="gearshape">
-    <txt>Settings</txt>
+    <p>Settings</p>
   </sn-tab>
   <ios:sidebar-bottom-bar>
     <sn-label title="Signed in as Sam" symbol="person.crop.circle" />
@@ -369,7 +369,7 @@ This element doesn't take modifiers.
 
 ### `sn-toolbar`
 
-A `.toolbar` whose children become toolbar items of the element it sits in, such as a screen, a dialog, or a section of a page. Put it next to a `textfield` with `placement="keyboard"` to show a bar above the keyboard while the field has focus.
+A `.toolbar` whose children become toolbar items of the element it sits in, such as a screen, a dialog, or a section of a page. Put it next to an `input` with `placement="keyboard"` to show a bar above the keyboard while the field has focus.
 
 | Attribute            | Type                             | Description                                                                                                                                            |
 | -------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -385,7 +385,7 @@ This element doesn't take modifiers.
 </script>
 
 <vstack>
-  <txt font="largeTitle" weight="bold">{count}</txt>
+  <p font="largeTitle" weight="bold">{count}</p>
   <sn-toolbar>
     <button onclick={() => count++}>
       <sn-icon name="plus" label="Add one" />
@@ -394,11 +394,7 @@ This element doesn't take modifiers.
   <sn-toolbar placement="bottom">
     <button onclick={() => (count = 0)}>Reset</button>
   </sn-toolbar>
-  <textfield
-    placeholder="Toolbar above the keyboard"
-    value=""
-    oninput={() => {}}
-  />
+  <input placeholder="Toolbar above the keyboard" value="" oninput={() => {}} />
   <sn-toolbar placement="keyboard">
     <spacer />
     <button>Done</button>
@@ -419,7 +415,7 @@ This element doesn't take modifiers.
 
 ```svelte
 <vstack>
-  <txt color="secondary">The bottom toolbar has two groups.</txt>
+  <p color="secondary">The bottom toolbar has two groups.</p>
   <sn-toolbar placement="bottom">
     <button><sn-icon name="square.and.arrow.up" label="Share" /></button>
   </sn-toolbar>
@@ -474,9 +470,9 @@ This element doesn't take modifiers.
 </script>
 
 <sn-list>
-  <txt testid="search-count">Searches: {searches}</txt>
+  <p testid="search-count">Searches: {searches}</p>
   {#each matches as fruit (fruit)}
-    <txt>{fruit}</txt>
+    <p>{fruit}</p>
   {/each}
   {#if matches.length === 0}
     <sn-empty variant="search" {query} />
@@ -527,8 +523,8 @@ A `.sheet` presented from the nearest screen, tab, or presentation for as long a
     onpresentedchange={() => (open = false)}
   >
     <vstack spacing={12} padding>
-      <txt font="title2" weight="semibold">A sheet</txt>
-      <txt color="secondary">Drag it up, or swipe it away.</txt>
+      <p font="title2" weight="semibold">A sheet</p>
+      <p color="secondary">Drag it up, or swipe it away.</p>
       <button onclick={() => (open = false)}>Done</button>
     </vstack>
   </sheet>
@@ -537,7 +533,7 @@ A `.sheet` presented from the nearest screen, tab, or presentation for as long a
 
 ### `dismissalconfirmation`
 
-Shows a confirmation before the user swipes away the sheet or popover it's inside, or taps outside it, for as long as it's rendered, so render it only while there are unsaved changes. Its `button` children are its actions: a `cancel` button keeps the presentation open, and any other button runs its `onclick` and then closes the presentation. Its `txt` children are its message. It works on every supported iOS version, and on macOS it uses `.dismissalConfirmationDialog`.
+Shows a confirmation before the user swipes away the sheet or popover it's inside, or taps outside it, for as long as it's rendered, so render it only while there are unsaved changes. Its `button` children are its actions: a `cancel` button keeps the presentation open, and any other button runs its `onclick` and then closes the presentation. Its `p` children are its message. It works on every supported iOS version, and on macOS it uses `.dismissalConfirmationDialog`.
 
 | Attribute | Type     | Description              |
 | --------- | -------- | ------------------------ |
@@ -554,7 +550,7 @@ This element doesn't take modifiers.
 
 <vstack spacing={12}>
   <button variant="bordered" onclick={() => (open = true)}>Write a note</button>
-  <txt testid="draft-outcome" color="secondary">{outcome}</txt>
+  <p testid="draft-outcome" color="secondary">{outcome}</p>
 </vstack>
 {#if open}
   <sheet
@@ -565,23 +561,19 @@ This element doesn't take modifiers.
   >
     <sn-stack>
       <sn-screen title="New note">
-        <formview>
+        <form>
           <sn-section>
-            <textfield
-              testid="draft-field"
-              placeholder="Note"
-              bind:value={draft}
-            />
-            <txt color="secondary"
-              >Swipe the sheet down while the note has text in it.</txt
-            >
+            <input testid="draft-field" placeholder="Note" bind:value={draft} />
+            <p color="secondary">
+              Swipe the sheet down while the note has text in it.
+            </p>
           </sn-section>
           <sn-section>
             {#each Array.from({ length: 20 }, (_, index) => index + 1) as line (line)}
-              <txt>Line {line}</txt>
+              <p>Line {line}</p>
             {/each}
           </sn-section>
-        </formview>
+        </form>
       </sn-screen>
     </sn-stack>
     {#if draft !== ""}
@@ -596,7 +588,7 @@ This element doesn't take modifiers.
         <button role="cancel" onclick={() => (outcome = "kept")}
           >Keep editing</button
         >
-        <txt>The note hasn't been saved.</txt>
+        <p>The note hasn't been saved.</p>
       </dismissalconfirmation>
     {/if}
   </sheet>
@@ -628,7 +620,7 @@ A `.fullScreenCover` presented for as long as it's rendered.
     onpresentedchange={() => (open = false)}
   >
     <vstack spacing={16} padding>
-      <txt font="title2" weight="semibold">A full-screen cover</txt>
+      <p font="title2" weight="semibold">A full-screen cover</p>
       <button variant="prominent" onclick={() => (open = false)}>Close</button>
     </vstack>
   </fullscreencover>
@@ -666,9 +658,7 @@ A `.popover` anchored to the element it's inside, such as a `button`.
       arrowedge="top"
       onpresentedchange={() => (open = false)}
     >
-      <txt padding width={240}
-        >Popovers point at the button that opens them.</txt
-      >
+      <p padding width={240}>Popovers point at the button that opens them.</p>
     </popover>
   {/if}
 </button>
@@ -705,17 +695,17 @@ An `.inspector` shown as a column beside the content on iPad and as a sheet on i
     detents={["medium", "large"]}
     onpresentedchange={() => (open = false)}
   >
-    <formview>
-      <labeledcontent title="Kind" value="PNG image" />
-      <labeledcontent title="Size" value="2.4 MB" />
-    </formview>
+    <form>
+      <label>Kind <output>PNG image</output></label>
+      <label>Size <output>2.4 MB</output></label>
+    </form>
   </sn-inspector>
 {/if}
 ```
 
 ### `alert`
 
-An `.alert` presented for as long as it's rendered, with `txt` children as its message, `textfield` and `securefield` children as fields to type in, and `button` children as its actions.
+An `.alert` presented for as long as it's rendered, with `p` children as its message, `input` children with a text `type` as fields to type in, and `button` children as its actions.
 
 | Attribute           | Type                           | Description                                                                                                 |
 | ------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
@@ -739,7 +729,7 @@ This element doesn't take modifiers.
     Clear history
   </button>
   {#if cleared}
-    <txt color="secondary">History cleared</txt>
+    <p color="secondary">History cleared</p>
   {/if}
   <button
     variant="bordered"
@@ -750,18 +740,18 @@ This element doesn't take modifiers.
   >
     Rename album
   </button>
-  <txt color="secondary" testid="album-name">Album: {album}</txt>
+  <p color="secondary" testid="album-name">Album: {album}</p>
 </vstack>
 {#if open}
   <alert title="Clear your history?" onpresentedchange={() => (open = false)}>
-    <txt>This can't be undone.</txt>
+    <p>This can't be undone.</p>
     <button role="cancel">Cancel</button>
     <button role="destructive" onclick={() => (cleared = true)}>Clear</button>
   </alert>
 {/if}
 {#if renaming}
   <alert title="Rename the album" onpresentedchange={() => (renaming = false)}>
-    <textfield placeholder="Album name" bind:value={draft} />
+    <input placeholder="Album name" bind:value={draft} />
     <button role="cancel">Cancel</button>
     <button onclick={() => (album = draft)}>Rename</button>
   </alert>
@@ -804,7 +794,7 @@ This element doesn't take modifiers.
       </confirmationdialog>
     {/if}
   </button>
-  <txt color="secondary">Picked {source}</txt>
+  <p color="secondary">Picked {source}</p>
 </vstack>
 ```
 
@@ -863,7 +853,7 @@ This element doesn't take modifiers.
   </button>
   <hstack spacing={8}>
     {#each photos as photo (photo.url)}
-      <asyncimage
+      <img
         testid="picked-photo"
         src={photo.url}
         downsample={96}
@@ -875,11 +865,11 @@ This element doesn't take modifiers.
     {/each}
   </hstack>
   {#each photos as photo (photo.url)}
-    <txt testid="picked-info" font="caption" color="secondary"
-      >{photo.name}, {photo.type}, {Math.round(photo.size / 1024)} KB</txt
-    >
+    <p testid="picked-info" font="caption" color="secondary">
+      {photo.name}, {photo.type}, {Math.round(photo.size / 1024)} KB
+    </p>
   {:else}
-    <txt color="secondary">No photos chosen yet</txt>
+    <p color="secondary">No photos chosen yet</p>
   {/each}
 </vstack>
 ```
@@ -934,15 +924,15 @@ This element doesn't take modifiers.
   </button>
   {#each files as file (file.name)}
     <vstack spacing={2} alignment="leading">
-      <txt testid="imported-name" font="headline">{file.name}</txt>
-      <txt font="caption" color="secondary">{file.size} bytes</txt>
-      <txt testid="imported-text">{file.text}</txt>
+      <p testid="imported-name" font="headline">{file.name}</p>
+      <p font="caption" color="secondary">{file.size} bytes</p>
+      <p testid="imported-text">{file.text}</p>
     </vstack>
   {:else}
-    <txt color="secondary">No files opened yet</txt>
+    <p color="secondary">No files opened yet</p>
   {/each}
   {#if error != null}
-    <txt color="red">{error}</txt>
+    <p color="red">{error}</p>
   {/if}
 </vstack>
 ```
@@ -979,10 +969,10 @@ This element doesn't take modifiers.
 
 <vstack spacing={12} alignment="leading">
   <textarea testid="export-notes" bind:value={notes} height={88} />
-  <textfield
+  <input
     testid="export-name"
     placeholder="File name"
-    autocorrect={false}
+    autocorrect="off"
     bind:value={name}
   />
   <button testid="export-file" variant="bordered" onclick={save}>
@@ -997,11 +987,11 @@ This element doesn't take modifiers.
       />
     {/if}
   </button>
-  <txt testid="export-result" font="caption" color="secondary"
-    >{saved == null ? "Not saved yet" : `Saved as ${saved}`}</txt
-  >
+  <p testid="export-result" font="caption" color="secondary">
+    {saved == null ? "Not saved yet" : `Saved as ${saved}`}
+  </p>
   {#if error != null}
-    <txt testid="export-error" color="red">{error}</txt>
+    <p testid="export-error" color="red">{error}</p>
   {/if}
 </vstack>
 ```
@@ -1021,7 +1011,7 @@ This element doesn't take modifiers.
 
 <hstack spacing={8} padding background="secondarySystemBackground" radius={12}>
   <sn-icon name={pinned ? "pin.fill" : "doc"} color="accent" />
-  <txt>Quarterly report</txt>
+  <p>Quarterly report</p>
   <contextmenu>
     <button onclick={() => (pinned = !pinned)}>
       <sn-label title={pinned ? "Unpin" : "Pin"} symbol="pin" />
@@ -1036,7 +1026,7 @@ This element doesn't take modifiers.
 
 ### `a11yrepresentation`
 
-An `.accessibilityRepresentation`: Its children replace how assistive technologies see the element that contains it, and they are never drawn. For example, a `slider` inside it makes a custom rating control read and adjust as a slider.
+An `.accessibilityRepresentation`: Its children replace how assistive technologies see the element that contains it, and they are never drawn. For example, an `input type="range"` inside it makes a custom rating control read and adjust as a slider.
 
 This element has no attributes of its own.
 
@@ -1060,17 +1050,18 @@ This element doesn't take modifiers.
       </button>
     {/each}
     <a11yrepresentation>
-      <slider
+      <input
+        type="range"
         a11ylabel="Rating"
         value={rating}
         min={0}
         max={5}
         step={1}
         oninput={(value) => (rating = value)}
-      ></slider>
+      />
     </a11yrepresentation>
   </hstack>
-  <txt testid="rating-value">{rating} of 5 stars</txt>
+  <p testid="rating-value">{rating} of 5 stars</p>
 </vstack>
 ```
 
@@ -1084,7 +1075,7 @@ This element doesn't take modifiers.
 
 ```svelte
 <vstack padding background="secondarySystemBackground" radius={12}>
-  <txt>Touch and hold for a preview</txt>
+  <p>Touch and hold for a preview</p>
   <contextmenu>
     <button>
       <sn-label title="Open" symbol="arrow.up.forward.app" />
@@ -1092,7 +1083,7 @@ This element doesn't take modifiers.
     <preview>
       <vstack spacing={8} padding={24} width={260}>
         <sn-icon name="photo" font="largeTitle" color="accent" />
-        <txt font="headline">Beach.jpg</txt>
+        <p font="headline">Beach.jpg</p>
       </vstack>
     </preview>
   </contextmenu>
@@ -1123,7 +1114,7 @@ This element doesn't take modifiers.
     draggable="Ticket 42"
   >
     <sn-icon name="ticket" />
-    <txt>Ticket 42</txt>
+    <p>Ticket 42</p>
     <dragpreview>
       <sn-label
         title="Moving ticket 42"
@@ -1142,7 +1133,7 @@ This element doesn't take modifiers.
     radius={12}
     ondrop={(drop) => (moved = `Moved ${drop.items.join(", ")} to the board`)}
   >
-    <txt testid="board-status">{moved}</txt>
+    <p testid="board-status">{moved}</p>
   </vstack>
 </vstack>
 ```
@@ -1168,25 +1159,27 @@ This element doesn't take modifiers.
 </script>
 
 <vstack spacing={16} padding>
-  <txt
-    >When an external display connects, the system can show this card on it.</txt
-  >
-  <txt testid="accessory-availability" color="secondary"
-    >{isAvailable
+  <p>When an external display connects, the system can show this card on it.</p>
+  <p testid="accessory-availability" color="secondary">
+    {isAvailable
       ? "An external display is connected."
-      : "No external display is connected."}</txt
-  >
-  <toggle testid="accessory-enabled" bind:checked={isEnabled}
-    >Show on the external display</toggle
+      : "No external display is connected."}
+  </p>
+  <label
+    ><input
+      type="checkbox"
+      testid="accessory-enabled"
+      bind:checked={isEnabled}
+    />Show on the external display</label
   >
   <ios:scene-accessory
     bind:enabled={isEnabled}
     onavailabilitychange={(available) => (isAvailable = available)}
   >
     <vstack padding background="indigo">
-      <txt testid="accessory-content" font="largeTitle" color="white"
-        >Up next: Quarterly review</txt
-      >
+      <p testid="accessory-content" font="largeTitle" color="white">
+        Up next: Quarterly review
+      </p>
     </vstack>
   </ios:scene-accessory>
 </vstack>
@@ -1207,8 +1200,8 @@ A `VStack`: lays out its children in a vertical column.
 
 ```svelte
 <vstack alignment="leading" spacing={4}>
-  <txt font="headline">Ada Lovelace</txt>
-  <txt color="secondary">Mathematician</txt>
+  <p font="headline">Ada Lovelace</p>
+  <p color="secondary">Mathematician</p>
 </vstack>
 ```
 
@@ -1225,8 +1218,8 @@ An `HStack`: lays out its children in a horizontal row.
 
 ```svelte
 <hstack alignment="firstTextBaseline" spacing={8}>
-  <txt font="largeTitle" weight="bold">72°</txt>
-  <txt color="secondary">Sunny</txt>
+  <p font="largeTitle" weight="bold">72°</p>
+  <p color="secondary">Sunny</p>
 </hstack>
 ```
 
@@ -1241,7 +1234,7 @@ A `ZStack`: layers its children on top of each other.
 ```svelte
 <zstack alignment="bottomTrailing">
   <roundedrectangle fill="blue.gradient" width={160} height={100} />
-  <txt color="white" weight="semibold" padding={8}>New</txt>
+  <p color="white" weight="semibold" padding={8}>New</p>
 </zstack>
 ```
 
@@ -1255,9 +1248,9 @@ A `Spacer`: takes up the free space along the axis of its stack.
 
 ```svelte
 <hstack padding>
-  <txt>Total</txt>
+  <p>Total</p>
   <spacer minlength={20} />
-  <txt weight="semibold">$42.00</txt>
+  <p weight="semibold">$42.00</p>
 </hstack>
 ```
 
@@ -1275,17 +1268,17 @@ A `Grid`: lays out its `gridrow` children as a table whose columns line up acros
 ```svelte
 <grid alignment="leading" hspacing={24} vspacing={8} padding>
   <gridrow>
-    <txt weight="semibold">Plan</txt>
-    <txt weight="semibold">Price</txt>
+    <p weight="semibold">Plan</p>
+    <p weight="semibold">Price</p>
   </gridrow>
   <hr />
   <gridrow>
-    <txt>Basic</txt>
-    <txt>Free</txt>
+    <p>Basic</p>
+    <p>Free</p>
   </gridrow>
   <gridrow>
-    <txt>Pro</txt>
-    <txt>$4.99</txt>
+    <p>Pro</p>
+    <p>$4.99</p>
   </gridrow>
 </grid>
 ```
@@ -1301,13 +1294,13 @@ A `GridRow`: one row of a `grid`.
 ```svelte
 <grid spacing={8} padding>
   <gridrow alignment="bottom">
-    <txt font="largeTitle">A</txt>
-    <txt font="caption">b</txt>
-    <txt>c</txt>
+    <p font="largeTitle">A</p>
+    <p font="caption">b</p>
+    <p>c</p>
   </gridrow>
   <gridrow>
-    <txt colspan={2} maxwidth="infinity" background="yellow">Two columns</txt>
-    <txt>One</txt>
+    <p colspan={2} maxwidth="infinity" background="yellow">Two columns</p>
+    <p>One</p>
   </gridrow>
 </grid>
 ```
@@ -1342,10 +1335,10 @@ This element has no attributes of its own.
 ```svelte
 <vstack spacing={8}>
   <group font="headline" color="teal">
-    <txt>Both lines</txt>
-    <txt>share one style</txt>
+    <p>Both lines</p>
+    <p>share one style</p>
   </group>
-  <txt>This one doesn't</txt>
+  <p>This one doesn't</p>
 </vstack>
 ```
 
@@ -1375,7 +1368,7 @@ This element doesn't take modifiers.
     framealignment="leading"
   >
     {#each rows as row (row)}
-      <txt>Row {row}</txt>
+      <p>Row {row}</p>
     {/each}
   </vstack>
   <safeareabar edge="bottom">
@@ -1412,13 +1405,13 @@ This element doesn't take modifiers.
     framealignment="leading"
   >
     {#each rows as row (row)}
-      <txt>Row {row}</txt>
+      <p>Row {row}</p>
     {/each}
   </vstack>
   <safeareainset edge="bottom">
-    <txt maxwidth="infinity" padding background="thinMaterial">
+    <p maxwidth="infinity" padding background="thinMaterial">
       Pinned below the rows
-    </txt>
+    </p>
   </safeareainset>
 </scrollview>
 ```
@@ -1450,26 +1443,26 @@ A wrapping layout: it puts its children in rows and starts a new row when the ne
 <vstack spacing={16} alignment="leading">
   <flowstack spacing={8} linespacing={12}>
     {#each tags as tag (tag)}
-      <txt
+      <p
         padding={{ horizontal: 10, vertical: 6 }}
         background="blue"
         color="white"
         radius={8}
       >
         {tag}
-      </txt>
+      </p>
     {/each}
   </flowstack>
   <flowstack spacing={8} alignment="center">
     {#each tags.slice(0, 5) as tag (tag)}
-      <txt
+      <p
         padding={{ horizontal: 10, vertical: 6 }}
         background="teal"
         color="white"
         radius={8}
       >
         {tag}
-      </txt>
+      </p>
     {/each}
   </flowstack>
 </vstack>
@@ -1487,32 +1480,40 @@ A layout that puts its children in one row when their ideal widths fit the width
 ```svelte
 <vstack spacing={16} alignment="leading">
   <reflowstack spacing={8}>
-    <txt
+    <p
       padding={{ horizontal: 10, vertical: 6 }}
       background="blue"
       color="white"
-      radius={8}>Fits</txt
+      radius={8}
     >
-    <txt
+      Fits
+    </p>
+    <p
       padding={{ horizontal: 10, vertical: 6 }}
       background="blue"
       color="white"
-      radius={8}>in a row</txt
+      radius={8}
     >
+      in a row
+    </p>
   </reflowstack>
   <reflowstack spacing={8} alignment="leading">
-    <txt
+    <p
       padding={{ horizontal: 10, vertical: 6 }}
       background="teal"
       color="white"
-      radius={8}>A label that is too long to share a row</txt
+      radius={8}
     >
-    <txt
+      A label that is too long to share a row
+    </p>
+    <p
       padding={{ horizontal: 10, vertical: 6 }}
       background="teal"
       color="white"
-      radius={8}>so the stack becomes a column</txt
+      radius={8}
     >
+      so the stack becomes a column
+    </p>
   </reflowstack>
 </vstack>
 ```
@@ -1556,12 +1557,12 @@ An `AnyLayout`: lays out its children as a `vstack`, `hstack`, `zstack`, or `flo
         withAnimation(() => (index = (index + 1) % layouts.length), "bouncy")}
       >Switch layout</button
     >
-    <txt font="headline" design="monospaced" testid="layout-name"
-      >{layouts[index]}</txt
-    >
+    <p font="headline" design="monospaced" testid="layout-name">
+      {layouts[index]}
+    </p>
     <anylayout layout={layouts[index]} spacing={12} alignment="topLeading">
       {#each tiles as tile (tile.title)}
-        <txt
+        <p
           width={tile.size}
           height={tile.size}
           font="subheadline"
@@ -1569,18 +1570,20 @@ An `AnyLayout`: lays out its children as a `vstack`, `hstack`, `zstack`, or `flo
           color="white"
           radius={10}
           testid="tile-{tile.title}"
-          onappear={() => created++}>{tile.title}</txt
+          onappear={() => created++}
         >
+          {tile.title}
+        </p>
       {/each}
     </anylayout>
-    <txt color="secondary" testid="tiles-created">Tiles created: {created}</txt>
+    <p color="secondary" testid="tiles-created">Tiles created: {created}</p>
   </vstack>
 </scrollview>
 ```
 
 ### `ios:arrangement`
 
-An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside an `sn-list`, `scrollview`, or `formview`, or around an `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them.
+An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside an `sn-list`, `scrollview`, or `form`, or around an `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them.
 
 | Attribute | Type                   | Description                                                                                                                                                                                                                                   |
 | --------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1608,46 +1611,50 @@ An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary
     onclick={() => (index = (index + 1) % variants.length)}
     >Switch variant</button
   >
-  <txt font="headline" design="monospaced" testid="arrangement-variant"
-    >{variants[index]}</txt
-  >
+  <p font="headline" design="monospaced" testid="arrangement-variant">
+    {variants[index]}
+  </p>
   <ios:arrangement variant={variants[index]}>
     <primary
       ratio={0.6}
       overlayedge="leading"
       onarrangementchange={(placement) => (primary = placement)}
     >
-      <txt
+      <p
         font="title2"
         color="white"
         background="indigo"
         radius={12}
         maxwidth="infinity"
         maxheight="infinity"
-        testid="arrangement-primary">Now playing</txt
+        testid="arrangement-primary"
       >
+        Now playing
+      </p>
     </primary>
     <secondary
       overlayedge="trailing"
       onarrangementchange={(placement) => (secondary = placement)}
     >
-      <txt
+      <p
         font="title2"
         background="orange"
         radius={12}
         opacity={0.85}
         maxwidth="infinity"
         maxheight="infinity"
-        testid="arrangement-secondary">Lyrics</txt
+        testid="arrangement-secondary"
       >
+        Lyrics
+      </p>
     </secondary>
   </ios:arrangement>
-  <txt color="secondary" testid="primary-placement"
-    >Primary: {describe(primary)}</txt
-  >
-  <txt color="secondary" testid="secondary-placement"
-    >Secondary: {describe(secondary)}</txt
-  >
+  <p color="secondary" testid="primary-placement">
+    Primary: {describe(primary)}
+  </p>
+  <p color="secondary" testid="secondary-placement">
+    Secondary: {describe(secondary)}
+  </p>
 </vstack>
 ```
 
@@ -1677,21 +1684,25 @@ This element doesn't take modifiers.
     }}
     layoutpriority={1}
   >
-    <txt
+    <p
       color="white"
       background="teal"
       radius={12}
       maxwidth="infinity"
-      maxheight="infinity">Chart</txt
+      maxheight="infinity"
     >
+      Chart
+    </p>
   </primary>
   <secondary>
-    <txt
+    <p
       background="secondary"
       radius={12}
       maxwidth="infinity"
-      maxheight="infinity">News</txt
+      maxheight="infinity"
     >
+      News
+    </p>
   </secondary>
 </ios:arrangement>
 ```
@@ -1721,14 +1732,16 @@ This element doesn't take modifiers.
     </hstack>
   </primary>
   <secondary overlayedge="top" fixedsize="vertical">
-    <txt
+    <p
       font="largeTitle"
       color="white"
       background="indigo"
       radius={16}
       maxwidth="infinity"
-      maxheight="infinity">Video</txt
+      maxheight="infinity"
     >
+      Video
+    </p>
   </secondary>
 </ios:arrangement>
 ```
@@ -1793,7 +1806,7 @@ A `ScrollView`: scrolls its children, vertically by default.
       {/each}
     </hstack>
   </scrollview>
-  <txt font="caption" color="secondary">Scrolled {offset} points</txt>
+  <p font="caption" color="secondary">Scrolled {offset} points</p>
   <hstack spacing={12}>
     <button variant="bordered" onclick={() => column.scrollTo({ y: 0 })}
       >Top</button
@@ -1810,9 +1823,9 @@ A `ScrollView`: scrolls its children, vertically by default.
   <hstack spacing={12}>
     <button variant="bordered" onclick={() => (topRow = 15)}>Show row 15</button
     >
-    <txt testid="scroll-top" font="caption" color="secondary"
-      >Top row: {topRow ?? "none"}</txt
-    >
+    <p testid="scroll-top" font="caption" color="secondary">
+      Top row: {topRow ?? "none"}
+    </p>
   </hstack>
   <scrollview
     {@attach column}
@@ -1824,21 +1837,23 @@ A `ScrollView`: scrolls its children, vertically by default.
   >
     <vstack spacing={8} padding>
       {#each Array.from({ length: 20 }, (_, index) => index + 1) as row (row)}
-        <txt
+        <p
           tag={row}
           padding
           background="secondarySystemBackground"
           radius={8}
           onscrollvisibility={(event) => {
             if (event.visible) lastShown = row;
-          }}>Row {row}</txt
+          }}
         >
+          Row {row}
+        </p>
       {/each}
     </vstack>
   </scrollview>
-  <txt font="caption" color="secondary">
+  <p font="caption" color="secondary">
     Phase: {phase}. Last row shown: {lastShown}.
-  </txt>
+  </p>
 </vstack>
 ```
 
@@ -1865,16 +1880,18 @@ A `LazyVStack`: a vertical stack that creates its children as they scroll into v
     {#each letters as letter (letter)}
       <sn-section>
         <header>
-          <txt
+          <p
             font="headline"
             padding={8}
             maxwidth="infinity"
             framealignment="leading"
-            background="bar">{letter}</txt
+            background="bar"
           >
+            {letter}
+          </p>
         </header>
         {#each numbers as number (number)}
-          <txt padding={{ horizontal: 8 }}>{letter}{number}</txt>
+          <p padding={{ horizontal: 8 }}>{letter}{number}</p>
         {/each}
       </sn-section>
     {/each}
@@ -1903,7 +1920,7 @@ A `LazyHStack`: a horizontal stack that creates its children as they scroll into
   <lazyhstack spacing={12} padding>
     {#each items as item (item)}
       <zstack width={100} height={100} background="orange.gradient" radius={16}>
-        <txt font="title" weight="bold" color="white">{item}</txt>
+        <p font="title" weight="bold" color="white">{item}</p>
       </zstack>
     {/each}
   </lazyhstack>
@@ -1974,7 +1991,7 @@ A `LazyHGrid`: a grid of rows that creates its children as they scroll into view
 <scrollview axes="horizontal">
   <lazyhgrid rows={3} spacing={12} padding height={240}>
     {#each numbers as number (number)}
-      <txt width={60} height={60} background="mint" radius={8}>{number}</txt>
+      <p width={60} height={60} background="mint" radius={8}>{number}</p>
     {/each}
   </lazyhgrid>
 </scrollview>
@@ -2039,16 +2056,16 @@ A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
   onrefresh={() => new Promise((resolve) => setTimeout(resolve, 1000))}
 >
   {#each tasks as task (task)}
-    <txt tag={task}>{task}</txt>
+    <p tag={task}>{task}</p>
   {/each}
   <safeareainset edge="bottom">
     <hstack spacing={12} padding background="thinMaterial">
       <button variant="bordered" onclick={() => (topTask = "Task 25")}
         >Show task 25</button
       >
-      <txt testid="list-top" font="caption" color="secondary"
-        >Top: {topTask ?? "none"}</txt
-      >
+      <p testid="list-top" font="caption" color="secondary">
+        Top: {topTask ?? "none"}
+      </p>
     </hstack>
   </safeareainset>
 </sn-list>
@@ -2107,14 +2124,14 @@ A `Table`: rows of data in columns with headers, which the user can select and s
     {#each files as file (file.name)}
       <sn-table-row tag={file.name}>
         <sn-label title={file.name} symbol="doc"></sn-label>
-        <txt color="secondary">{file.kind}</txt>
-        <txt monospaceddigit>{file.size} KB</txt>
+        <p color="secondary">{file.kind}</p>
+        <p monospaceddigit>{file.size} KB</p>
       </sn-table-row>
     {/each}
   </sn-table>
-  <txt testid="table-status" font="footnote" color="secondary" padding
-    >Selected: {selected ?? "nothing"}, first: {files[0]?.name}</txt
-  >
+  <p testid="table-status" font="footnote" color="secondary" padding>
+    Selected: {selected ?? "nothing"}, first: {files[0]?.name}
+  </p>
 </vstack>
 ```
 
@@ -2137,9 +2154,9 @@ This element doesn't take modifiers.
   <sn-table-column title="Population" width={110} />
   {#each [["Tokyo", "Japan", "37.1M"], ["Delhi", "India", "33.8M"], ["Shanghai", "China", "29.9M"]] as [city, country, population] (city)}
     <sn-table-row>
-      <txt>{city}</txt>
-      <txt color="secondary">{country}</txt>
-      <txt monospaceddigit>{population}</txt>
+      <p>{city}</p>
+      <p color="secondary">{country}</p>
+      <p monospaceddigit>{population}</p>
     </sn-table-row>
   {/each}
 </sn-table>
@@ -2166,7 +2183,7 @@ This element doesn't take modifiers.
   {#each [["Draft the brief", "Ada"], ["Review the budget", "Grace"], ["Book the venue", "Alan"]] as [task, owner] (task)}
     <sn-table-row tag={task}>
       <sn-label title={task} symbol="checklist"></sn-label>
-      <txt color="secondary">{owner}</txt>
+      <p color="secondary">{owner}</p>
     </sn-table-row>
   {/each}
 </sn-table>
@@ -2185,16 +2202,16 @@ This element has no attributes of its own.
 </script>
 
 <vstack spacing={0}>
-  <txt testid="edit-status" padding font="footnote" color="secondary"
-    >{editing ? "Editing" : "Not editing"}</txt
-  >
+  <p testid="edit-status" padding font="footnote" color="secondary">
+    {editing ? "Editing" : "Not editing"}
+  </p>
   <sn-list
     bind:editing
     ondelete={(indices) =>
       (books = books.filter((_, index) => !indices.includes(index)))}
   >
     {#each books as book (book)}
-      <txt>{book}</txt>
+      <p>{book}</p>
     {/each}
   </sn-list>
 </vstack>
@@ -2205,7 +2222,7 @@ This element has no attributes of its own.
 
 ### `sn-section`
 
-A `Section`: groups rows under an optional `header` and `footer`, in a `formview` or an `sn-list`.
+A `Section`: groups rows under an optional `header` and `footer`, in a `form` or an `sn-list`.
 
 | Attribute          | Type                               | Description                                                                                                                                                                                                                                                           |
 | ------------------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -2221,14 +2238,14 @@ A `Section`: groups rows under an optional `header` and `footer`, in a `formview
 ```svelte
 <sn-list rowspacing={8}>
   <sn-section header="Fruits" footer="In season this week.">
-    <txt>Apples</txt>
-    <txt>Pears</txt>
+    <p>Apples</p>
+    <p>Pears</p>
   </sn-section>
   <sn-section>
     <header>
       <sn-label title="Vegetables" symbol="carrot"></sn-label>
     </header>
-    <txt>Carrots</txt>
+    <p>Carrots</p>
   </sn-section>
 </sn-list>
 ```
@@ -2259,7 +2276,7 @@ This element doesn't take modifiers.
 <sn-list>
   {#each messages as message (message)}
     <hstack>
-      <txt>{message}</txt>
+      <p>{message}</p>
       {#if flagged.includes(message)}
         <spacer />
         <sn-icon name="flag.fill" color="orange" label="Flagged" />
@@ -2299,7 +2316,7 @@ This element doesn't take modifiers.
 <sn-list>
   <sn-section header="Vegetables">
     {#each vegetables as vegetable (vegetable)}
-      <txt>{vegetable}</txt>
+      <p>{vegetable}</p>
     {/each}
     <sn-section-actions>
       <button
@@ -2313,65 +2330,99 @@ This element doesn't take modifiers.
 </sn-list>
 ```
 
-### `formview`
+### `form`
 
-A `Form`: a screen with the grouped look of the Settings app.
+A `Form`: a screen with the grouped look of the Settings app that a `button` with `type="submit"` submits once its constraints pass.
 
-| Attribute                 | Type            | Description                                                                                                                                                                                                                           |
-| ------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scrollcontentbackground` | `BarVisibility` | `hidden` or `false` removes the system background behind the rows, so a `containerbackground` or the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`. |
+| Attribute    | Type                                                      | Description                                                                                                                                             |
+| ------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `novalidate` | `boolean`                                                 | Skips the constraint checks when the form submits.                                                                                                      |
+| `onsubmit`   | `(data: Record<string, string \| Array<string>>) => void` | Runs when the form submits, with the values of its named controls, keyed by `name`. A checkbox or radio button adds its `value` only when it's checked. |
+| `onreset`    | `() => void`                                              | Because the form doesn't restore values on its own, reset your state in the handler that runs when a `button` with `type="reset"` resets the form.      |
 
 ```svelte
 <script lang="ts">
   let name = $state("");
-  let notifications = $state(true);
+  let submitted = $state("");
+  let resets = $state(0);
+  let notify = $state(false);
 </script>
 
-<formview>
-  <sn-section header="Profile">
-    <textfield
-      placeholder="Name"
-      value={name}
-      oninput={(value) => (name = value)}
-    />
-  </sn-section>
-  <sn-section header="Preferences" footer="You can change this later.">
-    <toggle checked={notifications} onchange={(next) => (notifications = next)}>
-      Notifications
-    </toggle>
-  </sn-section>
-</formview>
+<form
+  onsubmit={(data: Record<string, string | Array<string>>) => {
+    submitted = JSON.stringify(data);
+  }}
+  onreset={() => {
+    name = "";
+    notify = false;
+    resets += 1;
+  }}
+>
+  <input
+    name="name"
+    placeholder="Name"
+    required
+    value={name}
+    oninput={(value: string) => (name = value)}
+  />
+  <label
+    ><input
+      name="notify"
+      type="checkbox"
+      checked={notify}
+      onchange={(next: boolean) => (notify = next)}
+    />Notify me</label
+  >
+  <button type="submit">Submit</button>
+  <button type="reset">Reset</button>
+  <p>Submitted: {submitted}</p>
+  <p>Resets: {resets}</p>
+</form>
 ```
 
-### `labeledcontent`
+### `fieldset`
 
-A `LabeledContent`: shows a title with a value on the trailing side, like a row in Settings.
+A group of controls under a `legend`, which draws a `Section` inside a `form`, and a `GroupBox` elsewhere.
 
-| Attribute | Type               | Description                                                               |
-| --------- | ------------------ | ------------------------------------------------------------------------- |
-| `title`   | `string`           | The label on the leading side. Use a `label` child for a custom label.    |
-| `value`   | `string \| number` | The value on the trailing side. Without it, the children are the content. |
+| Attribute  | Type      | Description                                                                                                     |
+| ---------- | --------- | --------------------------------------------------------------------------------------------------------------- |
+| `disabled` | `boolean` | Disables every control inside the element. Turns off every control in the group, so the user can't change them. |
+| `name`     | `string`  | The name of the group.                                                                                          |
 
 ```svelte
-<formview>
-  <labeledcontent title="Version" value="1.0.0" />
-  <labeledcontent title="Storage" value="12.4 GB" />
-  <labeledcontent title="Status">
-    <txt color="green">Up to date</txt>
-  </labeledcontent>
-</formview>
+<script lang="ts">
+  let locked = $state(false);
+  let city = $state("");
+</script>
+
+<form>
+  <fieldset disabled={locked}>
+    <legend>Address</legend>
+    <input
+      placeholder="City"
+      value={city}
+      oninput={(value: string) => (city = value)}
+    />
+  </fieldset>
+  <label
+    ><input
+      type="checkbox"
+      checked={locked}
+      onchange={(next: boolean) => (locked = next)}
+    />Lock the address</label
+  >
+</form>
 ```
 
-### `disclosuregroup`
+### `details`
 
-A `DisclosureGroup`: shows its children when the user expands it.
+A `DisclosureGroup` that shows its content when the user expands it, with its `summary` child as the title.
 
-| Attribute          | Type                          | Description                                                                       |
-| ------------------ | ----------------------------- | --------------------------------------------------------------------------------- |
-| `title`            | `string`                      | The title of the group. Use a `label` child for a custom title.                   |
-| `expanded`         | `boolean`                     | Whether the group is expanded.                                                    |
-| `onexpandedchange` | `(expanded: boolean) => void` | Runs when the user expands or collapses the group, with the new `expanded` value. |
-| `bind:expanded`    | `boolean`                     | Keeps your state in sync with `expanded`, in both directions.                     |
+| Attribute   | Type                      | Description                                                                     |
+| ----------- | ------------------------- | ------------------------------------------------------------------------------- |
+| `open`      | `boolean`                 | Whether the details are expanded.                                               |
+| `bind:open` | `boolean`                 | Keeps your state in sync with `open`, in both directions.                       |
+| `ontoggle`  | `(open: boolean) => void` | Runs when the user expands or collapses the details, with the new `open` value. |
 
 ```svelte
 <script lang="ts">
@@ -2392,68 +2443,97 @@ A `DisclosureGroup`: shows its children when the user expands it.
   ];
   let selected = $state<string | number | null>(null);
   let recents = $state(true);
-  let expanded = $state(false);
+  let open = $state(false);
   let logging = $state(false);
 </script>
 
 {#snippet outline(items: Array<Item>)}
   {#each items as item (item.name)}
     {#if item.children == null}
-      <sn-label tag={item.name} title={item.name} symbol="doc"></sn-label>
+      <sn-label tag={item.name} title={item.name} symbol="doc" />
     {:else}
-      <disclosuregroup>
-        <label>
-          <sn-label title={item.name} symbol="folder"></sn-label>
-        </label>
+      <details>
+        <summary><sn-label title={item.name} symbol="folder" /></summary>
         {@render outline(item.children)}
-      </disclosuregroup>
+      </details>
     {/if}
   {/each}
 {/snippet}
 
 <sn-list variant="sidebar" bind:selection={selected}>
   <sn-section header="Recents" bind:expanded={recents}>
-    <sn-label tag="Notes.txt" title="Notes.txt" symbol="doc"></sn-label>
+    <sn-label
+      testid="recent-file"
+      tag="Notes.txt"
+      title="Notes.txt"
+      symbol="doc"
+    />
   </sn-section>
   <sn-section header="Files">
     {@render outline(files)}
   </sn-section>
   <sn-section header="Settings">
-    <disclosuregroup title="Advanced" bind:expanded>
-      <toggle bind:checked={logging}>Debug logging</toggle>
-    </disclosuregroup>
-    <txt testid="outline-status" font="footnote" color="secondary"
-      >Selected: {selected ?? "nothing"}, recents {recents
-        ? "shown"
-        : "hidden"}</txt
-    >
+    <details {open} ontoggle={(next: boolean) => (open = next)}>
+      <summary>Advanced</summary>
+      <label>
+        Debug logging
+        <input type="checkbox" bind:checked={logging} />
+      </label>
+    </details>
+    <p testid="details-open" font="footnote" color="secondary">
+      Advanced: {open ? "open" : "closed"}
+    </p>
+    <p testid="outline-status" font="footnote" color="secondary">
+      Selected: {selected ?? "nothing"}, recents {recents ? "shown" : "hidden"}
+    </p>
   </sn-section>
 </sn-list>
 ```
 
-### `groupbox`
+### `label`
 
-A `GroupBox`: draws its children in a box.
+A label is the text of a control, or a row that holds one, and tapping the text activates the control with the `for` id, or the first control inside the label. Inside `sn-menu` and `sn-control-group`, a label draws a custom row, with its text on the leading side and its control on the trailing side.
 
-| Attribute | Type     | Description                                                            |
-| --------- | -------- | ---------------------------------------------------------------------- |
-| `title`   | `string` | The title shown above the box. Use a `label` child for a custom title. |
+| Attribute | Type     | Description                                    |
+| --------- | -------- | ---------------------------------------------- |
+| `for`     | `string` | The `id` of the control that the label is for. |
 
 ```svelte
-<groupbox title="Storage" padding>
-  <progress value={0.62}>
-    <txt>62 GB of 100 GB used</txt>
-  </progress>
-</groupbox>
+<script lang="ts">
+  let width = $state(40);
+  let wifi = $state(true);
+</script>
+
+<form>
+  <label>Width <output>{width}</output></label>
+  <input
+    id="width"
+    type="range"
+    min={0}
+    max={100}
+    value={width}
+    oninput={(value: number) => (width = value)}
+  />
+  <label for="wifi"
+    ><input
+      id="wifi"
+      type="checkbox"
+      checked={wifi}
+      onchange={(next: boolean) => (wifi = next)}
+    />Wi-Fi</label
+  >
+  <label>Nickname <input placeholder="Your nickname" /></label>
+  <label>Version <output>1.2</output></label>
+</form>
 ```
 
 ### `sn-control-group`
 
 A `ControlGroup`: joins its controls, such as buttons, into one control.
 
-| Attribute | Type     | Description                                                     |
-| --------- | -------- | --------------------------------------------------------------- |
-| `title`   | `string` | The title of the group. Use a `label` child for a custom title. |
+| Attribute | Type     | Description                                                                                                |
+| --------- | -------- | ---------------------------------------------------------------------------------------------------------- |
+| `title`   | `string` | The title of the group, which a `label` child that holds no control replaces when you want a custom title. |
 
 ```svelte
 <script lang="ts">
@@ -2469,173 +2549,49 @@ A `ControlGroup`: joins its controls, such as buttons, into one control.
       <sn-icon name="plus.magnifyingglass" label="Zoom in" />
     </button>
   </sn-control-group>
-  <txt color="secondary">{zoom}%</txt>
+  <p color="secondary">{zoom}%</p>
 </vstack>
 ```
 
 ## Text and images
 
-### `txt`
+### `time`
 
-A `Text`: displays text. Its `txt` children style spans of it, and it can render Markdown.
+A `Text` that shows a date, formatted for the user's locale and time zone. Inside an `sn-timeline`, it shows the time of each tick unless `datetime` is set.
 
-| Attribute         | Type                                                                      | Description                                                                                                                                                                                                                                                                              |
-| ----------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lines`           | `number`                                                                  | The maximum number of lines. Leave it out for no limit.                                                                                                                                                                                                                                  |
-| `balanced`        | `boolean`                                                                 | Balances the lines of the text, so they come out an even width. The text-balance class sets this.                                                                                                                                                                                        |
-| `alignment`       | `"leading" \| "center" \| "trailing"`                                     | The alignment of wrapped lines: `leading`, `center`, or `trailing`.                                                                                                                                                                                                                      |
-| `underline`       | `boolean`                                                                 | Underlines the text.                                                                                                                                                                                                                                                                     |
-| `strikethrough`   | `boolean`                                                                 | Draws a line through the text.                                                                                                                                                                                                                                                           |
-| `href`            | `string`                                                                  | Makes the text a link that opens this URL in the browser.                                                                                                                                                                                                                                |
-| `markdown`        | `boolean \| string`                                                       | Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source.                                                                                                                                     |
-| `whitespace`      | `"normal" \| "pre-line" \| "pre"`                                         | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space.                                                                                                                                                              |
-| `tracking`        | `number`                                                                  | Adjusts the tracking of the text, which is the space between letters, in points.                                                                                                                                                                                                         |
-| `baselineoffset`  | `number`                                                                  | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.                                                                                                                                                                |
-| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"`                                         | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                                                                                                                                                                                        |
-| `underlinecolor`  | `Color`                                                                   | The color of the underline. Applies when `underline` is set.                                                                                                                                                                                                                             |
-| `monospaceddigit` | `boolean`                                                                 | Uses digits of equal width, so numbers that change don't shift the text around them.                                                                                                                                                                                                     |
-| `linespacing`     | `number`                                                                  | The extra space between lines, in points.                                                                                                                                                                                                                                                |
-| `truncation`      | `"head" \| "middle" \| "tail"`                                            | Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`.                                                                                                                                                                                                              |
-| `minscale`        | `number`                                                                  | The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`.                                                                                                                                                                                 |
-| `selectable`      | `boolean`                                                                 | Lets the user select and copy the text.                                                                                                                                                                                                                                                  |
-| `textreveal`      | `number \| { progress: number; unit?: "character" \| "word" \| "line"; }` | Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text. |
+| Attribute         | Type                                                              | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ----------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `style`           | `string`                                                          | CSS declarations, such as `padding: 8px; background-color: #eee`, that set this element's attributes. A fixed string compiles at build time, and a value that changes, such as `style="width: {w}px"` or a `style:` directive, maps at run time. Explicit attributes on the element take precedence, and declarations without a native equivalent produce a warning. See [Styling](styling.md). Shows the date in one of SwiftUI's styles: `time`, `date`, `relative` (such as 2 minutes ago), `offset` (such as +2 minutes), or `timer` (a running count, such as 2:05), of which only the `relative`, `offset`, and `timer` styles keep updating. |
+| `datetime`        | `Date \| string`                                                  | The moment to show, as a `Date` or an ISO 8601 string. Without it, the element shows the timeline's tick, or the time it was drawn outside an `sn-timeline`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `date`            | `"numeric" \| "abbreviated" \| "long" \| "complete" \| "omitted"` | How the date part is written: `numeric`, `abbreviated`, `long`, `complete`, or `omitted`, defaulting to `numeric`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `time`            | `"shortened" \| "standard" \| "complete" \| "omitted"`            | How the time part is written: `shortened`, `standard`, `complete`, or `omitted`, defaulting to `shortened`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `monospaceddigit` | `boolean`                                                         | Uses digits of equal width, so the text doesn't shift as the time changes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 ```svelte
-<script lang="ts">
-  import type { TapValue } from "@sveltenative/swiftui";
-  import { withAnimation } from "@sveltenative/swiftui";
-
-  const units = ["character", "word", "line"] as const;
-
-  let tapped = $state("Nothing tapped yet");
-  let pointing = $state(false);
-  let revealed = $state(0);
-  let unit = $state<(typeof units)[number]>("character");
-
-  function toggleReveal() {
-    const target = revealed === 1 ? 0 : 1;
-    withAnimation(() => (revealed = target), {
-      type: "linear",
-      duration: 3000,
-    });
-  }
-
-  function measure(label: string, tap: TapValue) {
-    const count = tap.rects?.length ?? 0;
-    const lines = count === 1 ? "1 line" : `${count} lines`;
-    tapped = `Tapped “${label}” at ${tap.rect?.x ?? 0}, ${tap.rect?.y ?? 0} on ${lines}`;
-  }
-</script>
-
-<vstack alignment="leading" spacing={12} padding>
-  <txt font="title" weight="bold">Rich text</txt>
-  <txt color="secondary">
-    Spans can be <txt weight="bold" color="primary">bold</txt>,
-    <txt italic>italic</txt>, or
-    <txt href="https://svelte.dev" underline>links</txt>.
-  </txt>
-  <txt markdown="Markdown works **too**, with `code` and _emphasis_."></txt>
-  <txt lines={1} truncation="middle">
-    A long line of text that gets cut off in the middle when it doesn't fit
-  </txt>
-  <txt selectable font="footnote" tracking={2}>SELECT AND COPY ME</txt>
-  <txt font="body"
-    >Footnote<txt baselineoffset={6} font="caption">1</txt> and
-    <txt underline underlinestyle="dotted" underlinecolor="red">dotted</txt>
-    and
-    <txt underline underlinestyle="dashed" underlinecolor="blue">dashed</txt>
-    underlines.</txt
+<form>
+  <label
+    >Start <time
+      datetime="2026-12-01T09:30:00Z"
+      style="date"
+      date="long"
+    /></label
   >
-  <txt font="body" testid="span-text"
-    ><txt
-      underline
-      underlinestyle="dotted"
-      color="accent"
-      ontap={(tap) => measure("This word", tap)}>This word</txt
-    >
-    and
-    <txt
-      underline
-      underlinestyle="dotted"
-      color="accent"
-      ontap={(tap) => measure("this longer phrase", tap)}
-      >this longer phrase, which wraps onto the next line,</txt
-    >
-    report where they are when you tap them, and
-    <txt
-      background={pointing ? "yellow" : "clear"}
-      onhover={(hover) => (pointing = hover.phase !== "exit")}>this one</txt
-    >
-    lights up under a trackpad pointer.</txt
+  <label
+    >Updated <time datetime="2026-12-01T09:30:00Z" style="relative" /></label
   >
-  <txt testid="span-result" font="caption" color="secondary">{tapped}</txt>
-  <txt
-    testid="reveal-text"
-    font="title3"
-    textreveal={{ progress: revealed, unit }}
-    >Each piece of this sentence fades in as the reveal reaches it.</txt
+  <label
+    >Clock <time
+      datetime="2026-12-01T09:30:00Z"
+      style="time"
+      time="standard"
+    /></label
   >
-  <hstack spacing={8}>
-    <picker
-      value={unit}
-      variant="segmented"
-      onchange={(value) =>
-        (unit = units.find((name) => name === value) ?? unit)}
-    >
-      <choice value="character">Characters</choice>
-      <choice value="word">Words</choice>
-      <choice value="line">Lines</choice>
-    </picker>
-    <button testid="reveal-button" variant="bordered" onclick={toggleReveal}
-      >{revealed === 1 ? "Hide" : "Reveal"}</button
-    >
-  </hstack>
-  <txt monospaceddigit font="title2">12:34</txt>
-  <txt font="body"
-    >Spans can use <txt fontname="Georgia-Italic">Georgia italic</txt> too.</txt
-  >
-  <txt fontname="Georgia" size={20} lang="tr">grafik geçmiş</txt>
-</vstack>
-```
-
-### `datetext`
-
-A `Text` that shows a date, formatted for the user's locale and time zone. Inside an `sn-timeline`, it shows the time of each tick unless `value` is set.
-
-| Attribute         | Type                                                              | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ----------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `style`           | `string`                                                          | CSS declarations, such as `padding: 8px; background-color: #eee`, that set this element's attributes. A fixed string compiles at build time, and a value that changes, such as `style="width: {w}px"` or a `style:` directive, maps at run time. Explicit attributes on the element take precedence, and declarations without a native equivalent produce a warning. See [Styling](styling.md). Shows the date in one of SwiftUI's styles: `time`, `date`, `relative` (such as 2 minutes ago), `offset` (such as +2 minutes), or `timer` (a running count, such as 2:05). The `relative`, `offset`, and `timer` styles update by themselves. It overrides `date` and `time`. |
-| `value`           | `Date \| string`                                                  | The date to show, as a `Date` or an ISO 8601 string. Without it, the element shows the timeline's tick, or the time it was drawn outside an `sn-timeline`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `date`            | `"numeric" \| "abbreviated" \| "long" \| "complete" \| "omitted"` | How the date part is written: `numeric`, `abbreviated`, `long`, `complete`, or `omitted`. Defaults to `numeric`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `time`            | `"shortened" \| "standard" \| "complete" \| "omitted"`            | How the time part is written: `shortened`, `standard`, `complete`, or `omitted`. Defaults to `shortened`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `monospaceddigit` | `boolean`                                                         | Uses digits of equal width, so the text doesn't shift as the time changes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-
-```svelte
-<script lang="ts">
-  const opened = new Date();
-  const launch = new Date(Date.UTC(2026, 5, 8, 17));
-  const start = new Date(opened.getTime() + 2 * 60 * 60 * 1000);
-</script>
-
-<formview>
-  <labeledcontent title="Launch">
-    <datetext value={launch} date="long" />
-  </labeledcontent>
-  <labeledcontent title="Opened">
-    <datetext value={opened} style="relative" />
-  </labeledcontent>
-  <labeledcontent title="Starts in">
-    <datetext value={start} style="relative" />
-  </labeledcontent>
-  <labeledcontent title="Time on this page">
-    <datetext value={opened} style="timer" monospaceddigit />
-  </labeledcontent>
-</formview>
+</form>
 ```
 
 ### `sn-timeline`
 
-A `TimelineView`: redraws its children on a schedule that runs in Swift, so a clock can tick without JavaScript updating it each time. `datetext` children without a `value` show the time of each tick.
+A `TimelineView`: redraws its children on a schedule that runs in Swift, so a clock can tick without JavaScript updating it each time. `time` children without a `value` show the time of each tick.
 
 | Attribute  | Type                                                                     | Description                                                                                                                                                                                                                 |
 | ---------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -2649,7 +2605,7 @@ A `TimelineView`: redraws its children on a schedule that runs in Swift, so a cl
 
 <vstack spacing={20} padding>
   <sn-timeline {paused}>
-    <datetext
+    <time
       date="omitted"
       time="standard"
       font="largeTitle"
@@ -2659,10 +2615,14 @@ A `TimelineView`: redraws its children on a schedule that runs in Swift, so a cl
     />
   </sn-timeline>
   <sn-timeline schedule="everyminute">
-    <datetext date="long" color="secondary" />
+    <time date="long" color="secondary" />
   </sn-timeline>
-  <toggle checked={paused} onchange={(next) => (paused = next)}
-    >Pause the clock</toggle
+  <label
+    ><input
+      type="checkbox"
+      checked={paused}
+      onchange={(next) => (paused = next)}
+    />Pause the clock</label
   >
 </vstack>
 ```
@@ -2737,17 +2697,17 @@ An SF Symbol, rendered as an `Image(systemName:)`. _iOS-specific._
 
 A `Label`: shows a title with an icon.
 
-| Attribute | Type                                                         | Description                                                                    |
-| --------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| `title`   | `string`                                                     | The title of the label.                                                        |
-| `symbol`  | `string`                                                     | The SF Symbol name for the icon. _iOS-specific._                               |
-| `name`    | `string`                                                     | The name of an asset-catalog image for the icon.                               |
-| `variant` | `"automatic" \| "titleOnly" \| "iconOnly" \| "titleAndIcon"` | What the label shows: `automatic`, `titleOnly`, `iconOnly`, or `titleAndIcon`. |
+| Attribute | Type                                                         | Description                                                                         |
+| --------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `title`   | `string`                                                     | The title of the label.                                                             |
+| `symbol`  | `string`                                                     | The SF Symbol name for the icon. _iOS-specific._                                    |
+| `src`     | `string`                                                     | The icon as an `asset:` URL of an image in the asset catalog, such as `asset:Logo`. |
+| `variant` | `"automatic" \| "titleOnly" \| "iconOnly" \| "titleAndIcon"` | What the label shows: `automatic`, `titleOnly`, `iconOnly`, or `titleAndIcon`.      |
 
 ```svelte
 <vstack alignment="leading" spacing={12}>
   <sn-label title="Favorites" symbol="star.fill" />
-  <sn-label title="Svelte Native" name="Logo" />
+  <sn-label title="Svelte Native" src="asset:Logo" />
   <sn-label title="Alerts" symbol="bell" variant="iconOnly" />
 </vstack>
 ```
@@ -2768,133 +2728,18 @@ This element doesn't take modifiers.
 </sn-label>
 ```
 
-### `imageview`
+### `iframe`
 
-An `Image`: shows an image from the asset catalog or the app bundle.
+A `WKWebView` that shows the web page at `src`, or the HTML in `srcdoc`. It needs iOS 26 or later, and on earlier versions it stays empty and runs `onerror`.
 
-| Attribute       | Type                                     | Description                                                                                                                                                                                                              |
-| --------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `name`          | `string`                                 | The name of an image in the asset catalog.                                                                                                                                                                               |
-| `file`          | `string`                                 | The path of an image file in the app bundle, such as `photos/beach.jpg`. The file decodes in the background, and until it's ready, an empty space the size of the image holds its place.                                 |
-| `downsample`    | `number`                                 | Decodes the image so its longest side is at most this many points, at the screen's pixel density. Use it for large photos shown small, so a 6000 by 4000 pixel photo in a 120-point row takes the memory of a thumbnail. |
-| `fit`           | `"fit" \| "fill" \| "stretch" \| "tile"` | How the image is scaled into its frame: `fit`, `fill`, `stretch`, or `tile`. Without it, the image keeps its own size.                                                                                                   |
-| `renderingmode` | `"original" \| "template"`               | `template` draws the image in the foreground color, and `original` draws it as it is.                                                                                                                                    |
-| `interpolation` | `"none" \| "low" \| "medium" \| "high"`  | How smoothly the image is scaled: `none`, `low`, `medium`, or `high`. Use `high` for logos and other raster art drawn much smaller than its pixel size.                                                                  |
-| `label`         | `string`                                 | The accessibility label that VoiceOver reads. Without it, VoiceOver reads the name of an asset-catalog image.                                                                                                            |
-| `decorative`    | `boolean`                                | Hides the image from VoiceOver.                                                                                                                                                                                          |
-
-```svelte
-<hstack spacing={16}>
-  <imageview
-    name="Logo"
-    fit="fit"
-    width={64}
-    height={64}
-    label="Svelte Native logo"
-  />
-  <imageview
-    file="logo-mono.png"
-    fit="fit"
-    width={64}
-    height={64}
-    renderingmode="template"
-    color="teal"
-    decorative
-  />
-  <imageview
-    file="logo-mono.png"
-    downsample={16}
-    testid="downsampled-logo"
-    label="Downsampled logo"
-  />
-</hstack>
-```
-
-### `asyncimage`
-
-An `AsyncImage`: loads an image from `src` and shows it in the element's frame.
-
-| Attribute    | Type                                     | Description                                                                                                                                                                                                                                                                                                |
-| ------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src`        | `string`                                 | The URL of the image to load.                                                                                                                                                                                                                                                                              |
-| `fit`        | `"fit" \| "fill" \| "stretch" \| "tile"` | Scales the image: `fit` keeps its proportions inside the frame, `fill` covers the frame, `stretch` fills it exactly, and `tile` repeats it. Defaults to `fit`.                                                                                                                                             |
-| `cache`      | `"default" \| "memory" \| "none"`        | How the image is cached. `default` uses the shared URL cache, which follows the server's caching headers. `memory` also keeps the decoded image in memory, so it shows right away when the same `src` appears again, as in a scrolling list. `none` always downloads the image again and doesn't store it. |
-| `label`      | `string`                                 | The accessibility label that VoiceOver reads for the loaded image.                                                                                                                                                                                                                                         |
-| `downsample` | `number`                                 | Decodes the image so its longest side is at most this many points, at the screen's pixel density. Use it for large photos shown small, so a 6000 by 4000 pixel photo in a 120-point row takes the memory of a thumbnail.                                                                                   |
-| `onload`     | `() => void`                             | Runs once when the image has loaded and appears, and again only when `src` or another request attribute changes. Scrolling the image out of view and back doesn't run it again; use `onappear` for that.                                                                                                   |
-| `onerror`    | `(message: string) => void`              | Runs once when the image can't be loaded, with the error message, and again only when the request changes. An empty `src`, or one that isn't a full URL, runs it too.                                                                                                                                      |
-
-```svelte
-<script lang="ts">
-  const swatch =
-    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR42mP4b8eAFTEMLQkAN1lPQb7z0+8AAAAASUVORK5CYII=";
-  const rows = Array.from({ length: 40 }, (_, index) => index + 1);
-  let status = $state("Loading");
-  let errors = $state(0);
-  let loads = $state(0);
-</script>
-
-<vstack spacing={0}>
-  <hstack spacing={16} padding>
-    <txt testid="image-errors" font="caption" color="secondary"
-      >Errors: {errors}</txt
-    >
-    <txt testid="image-loads" font="caption" color="secondary"
-      >Loads: {loads}</txt
-    >
-  </hstack>
-  <sn-list>
-    <vstack spacing={8}>
-      <asyncimage
-        src="https://github.com/sveltejs.png"
-        label="Svelte logo"
-        cache="memory"
-        downsample={120}
-        fit="fill"
-        width={120}
-        height={120}
-        radius={24}
-        onload={() => (status = "Loaded")}
-        onerror={(message) => (status = message)}
-      />
-      <txt font="caption" color="secondary">{status}</txt>
-      <asyncimage src="" width={60} height={60} onerror={() => (errors += 1)}>
-        <failure>
-          <sn-icon
-            testid="image-failure"
-            name="photo.badge.exclamationmark"
-            label="No image"
-          />
-        </failure>
-      </asyncimage>
-    </vstack>
-    <asyncimage
-      testid="swatch"
-      src={swatch}
-      label="Orange swatch"
-      width={44}
-      height={44}
-      onload={() => (loads += 1)}
-    />
-    {#each rows as row (row)}
-      <txt>Row {row}</txt>
-    {/each}
-  </sn-list>
-</vstack>
-```
-
-### `webpage`
-
-A WebKit `WebView`: shows the web page at `src`, or the HTML in `html`. It needs iOS 26 or later. On earlier versions it stays empty and runs `onerror`.
-
-| Attribute           | Type                          | Description                                                                                                                                                                      |
-| ------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src`               | `string`                      | The URL of the page, such as `https://example.com`. It must be a full `http` or `https` URL. When it changes, the new page loads.                                                |
-| `html`              | `string`                      | HTML to show instead of a page from `src`. When it changes, the new HTML loads.                                                                                                  |
-| `baseurl`           | `string`                      | The URL that relative links and resources in `html` resolve against. Without it, they resolve against `about:blank`.                                                             |
-| `contentbackground` | `BarVisibility`               | `hidden` or `false` removes the page's default background, so the element's own background shows through wherever the page is transparent. Also takes `automatic` and `visible`. |
-| `onload`            | `(page: WebPageLoad) => void` | Runs when the page from `src` or `html` finishes loading, with its URL and title.                                                                                                |
-| `onerror`           | `(message: string) => void`   | Runs when the page can't load, with the error message. A missing or invalid `src`, or both `src` and `html`, run it too.                                                         |
+| Attribute           | Type                          | Description                                                                                                                                                                                        |
+| ------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src`               | `string`                      | The URL of the page, such as `https://example.com`, which must be a full `http` or `https` URL. Each time it changes, a new page loads.                                                            |
+| `srcdoc`            | `string`                      | HTML to show instead of a page from `src`, which loads again each time it changes, with `srcdoc` winning when both are set, as on the web.                                                         |
+| `loading`           | `"eager" \| "lazy"`           | When to load the page: `eager` (loads it right away) or `lazy` (waits until it's near the screen).                                                                                                 |
+| `contentbackground` | `BarVisibility`               | `hidden` or `false` removes the page's default background, so the element's own background shows through wherever the page is transparent, and the attribute also takes `automatic` and `visible`. |
+| `onload`            | `(page: WebPageLoad) => void` | Runs when the page finishes loading, with its URL and title.                                                                                                                                       |
+| `onerror`           | `(message: string) => void`   | Runs with the error message when the page can't load, and it also runs when neither `src` nor `srcdoc` is set, when `src` isn't a full `http` or `https` URL, and on versions before iOS 26.       |
 
 ```svelte
 <script lang="ts">
@@ -2913,82 +2758,40 @@ A WebKit `WebView`: shows the web page at `src`, or the HTML in `html`. It needs
     notes: page(
       "Notes",
       "Release notes",
-      "Switching the picker swaps the html attribute, and the new page loads in place.",
+      "Switching the picker swaps the srcdoc attribute and loads the new page in place.",
     ),
   };
+  const absoluteBase = `<base href="https://example.com/docs/"><p id="out"></p><script>document.getElementById("out").textContent = "Absolute base: " + document.baseURI;<\/script>`;
+  const relativeBase = `<base href="/docs/"><p id="out"></p><script>document.getElementById("out").textContent = "Relative base: " + document.baseURI;<\/script>`;
 
   let source: (typeof sources)[number] = $state("html");
   let status = $state("Loading…");
 </script>
 
-<vstack spacing={12} padding>
-  <picker
+<form>
+  <select
     value={source}
     variant="segmented"
-    onchange={(value) => {
+    onchange={(value: string | number) => {
       source = sources.find((name) => name === value) ?? source;
       status = "Loading…";
     }}
   >
-    <choice value="html">HTML</choice>
-    <choice value="notes">Notes</choice>
-    <choice value="site">swift.org</choice>
-  </picker>
-  <txt testid="webpage-status" font="footnote" color="secondary">{status}</txt>
-  <webpage
-    testid="webpage"
-    height={320}
-    html={source === "site" ? undefined : pages[source]}
-    src={source === "site" ? "https://www.swift.org" : undefined}
+    <option value="html">HTML</option>
+    <option value="notes">Notes</option>
+    <option value="site">example.com</option>
+  </select>
+  <p testid="iframe-status" font="footnote" color="secondary">{status}</p>
+  <iframe
+    height={240}
+    srcdoc={source === "site" ? undefined : pages[source]}
+    src={source === "site" ? "https://example.com" : undefined}
     onload={(loaded) => (status = `Loaded “${loaded.title}”`)}
-    onerror={(message) => (status = message)}
-  />
-</vstack>
-```
-
-### `placeholder`
-
-The content that an `asyncimage` shows while the image loads. Its children are the content.
-
-This element has no attributes of its own.
-
-This element doesn't take modifiers.
-
-```svelte
-<asyncimage
-  src="https://github.com/sveltejs.png?size=480"
-  label="Svelte logo"
-  width={120}
-  height={120}
-  radius={24}
->
-  <placeholder>
-    <roundedrectangle fill="quaternarySystemFill" cornerradius={24} />
-  </placeholder>
-</asyncimage>
-```
-
-### `failure`
-
-The content that an `asyncimage` shows when the image can't be loaded. Its children are the content.
-
-This element has no attributes of its own.
-
-This element doesn't take modifiers.
-
-```svelte
-<asyncimage src="https://example.invalid/photo.jpg" width={120} height={120}>
-  <failure>
-    <vstack spacing={4}>
-      <sn-icon
-        name="photo.badge.exclamationmark"
-        font="title"
-        color="secondary"
-      />
-      <txt font="caption" color="secondary">Couldn't load the photo</txt>
-    </vstack>
-  </failure>
-</asyncimage>
+    onerror={(message: string) => (status = message)}
+  ></iframe>
+  <iframe srcdoc={absoluteBase} height={60}></iframe>
+  <iframe srcdoc={relativeBase} height={60}></iframe>
+</form>
 ```
 
 ### `sn-empty`
@@ -3021,7 +2824,8 @@ A `Button`: runs `onclick` when tapped.
 
 | Attribute     | Type                                                                                                 | Description                                                                                                                                                                                                                                                                                                                                                                                         |
 | ------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `variant`     | `"automatic" \| "borderless" \| "plain" \| "bordered" \| "prominent" \| "glass" \| "glassProminent"` | The button style: `automatic`, `borderless` (the default), `plain`, `bordered`, `prominent`, `glass`, or `glassProminent`. The glass styles need iOS 26 and fall back to `bordered` and `prominent` on earlier versions.                                                                                                                                                                            |
+| `type`        | `"submit" \| "reset" \| "button"`                                                                    | What the button does in a `form`: `submit` submits it, `reset` resets it, and `button` does neither, but inside a `form` it defaults to `submit`.                                                                                                                                                                                                                                                   |
+| `variant`     | `"automatic" \| "borderless" \| "plain" \| "bordered" \| "prominent" \| "glass" \| "glassProminent"` | The button style:`automatic`, `borderless` (the default), `plain`, `bordered`, `prominent`, `glass`, or `glassProminent`. The glass styles need iOS 26 and fall back to `bordered` and `prominent` on earlier versions.                                                                                                                                                                             |
 | `role`        | `"destructive" \| "cancel" \| "confirm" \| "close"`                                                  | The role of the button: `destructive` or `cancel`, or `confirm` and `close` on iOS 26 and later.                                                                                                                                                                                                                                                                                                    |
 | `bordershape` | `"automatic" \| "capsule" \| "roundedRectangle" \| "circle" \| number`                               | The shape of a bordered or glass button: `automatic`, `capsule`, `roundedRectangle`, `circle`, or a corner radius in points.                                                                                                                                                                                                                                                                        |
 | `repeat`      | `boolean`                                                                                            | Runs `onclick` again and again while the button is held down, as a stepper does.                                                                                                                                                                                                                                                                                                                    |
@@ -3034,7 +2838,7 @@ A `Button`: runs `onclick` when tapped.
 </script>
 
 <vstack spacing={12}>
-  <txt font="largeTitle" weight="bold">{count}</txt>
+  <p font="largeTitle" weight="bold">{count}</p>
   <button variant="prominent" onclick={() => count++}>Add one</button>
   <button
     variant="bordered"
@@ -3066,7 +2870,7 @@ A `Button`: runs `onclick` when tapped.
     }}
     onclick={() => count++}
   >
-    <txt
+    <p
       color="white"
       background="blue"
       radius={8}
@@ -3074,7 +2878,7 @@ A `Button`: runs `onclick` when tapped.
       padding={{ horizontal: 16, vertical: 8 }}
     >
       Press feedback
-    </txt>
+    </p>
   </button>
   <button onclick={() => count++}>
     <zstack>
@@ -3087,7 +2891,7 @@ A `Button`: runs `onclick` when tapped.
         pressed={{ shadow: false }}
         hovered={{ lighten: 0.125 }}
       >
-        <txt color="black" pressed={{ color: "red" }}>Nested press</txt>
+        <p color="black" pressed={{ color: "red" }}>Nested press</p>
         <sn-icon name="arrow.right" hovered={{ offset: { x: 2 } }} />
       </hstack>
       <rectangle
@@ -3099,33 +2903,16 @@ A `Button`: runs `onclick` when tapped.
       />
     </zstack>
   </button>
-  <txt
+  <p
     testid="untracked-press"
     padding
     font="caption"
     color="secondary"
     pressed={{ color: "red" }}
-    >This text has pressed styles, but nothing tracks presses on it, so Debug
-    builds show a warning on the left edge of the screen.</txt
   >
-</vstack>
-```
-
-### `linkview`
-
-A `Link`: opens its `href` in the browser when tapped.
-
-| Attribute | Type     | Description                                                       |
-| --------- | -------- | ----------------------------------------------------------------- |
-| `href`    | `string` | The URL to open in the browser.                                   |
-| `title`   | `string` | The text of the link. Use children instead to set a custom label. |
-
-```svelte
-<vstack spacing={12}>
-  <linkview href="https://svelte.dev" title="Svelte" />
-  <linkview href="https://developer.apple.com/xcode/swiftui/">
-    <sn-label title="SwiftUI" symbol="swift" />
-  </linkview>
+    This text has pressed styles, but nothing tracks presses on it, so Debug
+    builds show a warning on the left edge of the screen.
+  </p>
 </vstack>
 ```
 
@@ -3187,13 +2974,13 @@ A `ShareLink`: opens the share sheet for its `item` when tapped.
 
 A `Menu`: opens a menu of its children when tapped.
 
-| Attribute         | Type                                            | Description                                                                             |
-| ----------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `title`           | `string`                                        | The label of the menu, shown with `symbol`. Use a `label` child for a custom label.     |
-| `symbol`          | `string`                                        | The SF Symbol shown beside the title. _iOS-specific._                                   |
-| `variant`         | `"automatic" \| "button" \| "borderlessButton"` | The menu button style: `automatic`, `button`, or `borderlessButton`.                    |
-| `order`           | `"automatic" \| "fixed" \| "priority"`          | The order of the menu items: `automatic`, `fixed`, or `priority`.                       |
-| `onprimaryaction` | `() => void`                                    | Runs when the menu is tapped, instead of opening it. A long press still opens the menu. |
+| Attribute         | Type                                            | Description                                                                                                                 |
+| ----------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `title`           | `string`                                        | The menu shows its label with `symbol`, and a `label` child that holds no control replaces it when you want a custom label. |
+| `symbol`          | `string`                                        | The SF Symbol shown beside the title. _iOS-specific._                                                                       |
+| `variant`         | `"automatic" \| "button" \| "borderlessButton"` | The menu button style: `automatic`, `button`, or `borderlessButton`.                                                        |
+| `order`           | `"automatic" \| "fixed" \| "priority"`          | The order of the menu items: `automatic`, `fixed`, or `priority`.                                                           |
+| `onprimaryaction` | `() => void`                                    | Runs when the menu is tapped, instead of opening it. A long press still opens the menu.                                     |
 
 ```svelte
 <script lang="ts">
@@ -3206,10 +2993,13 @@ A `Menu`: opens a menu of its children when tapped.
     <button onclick={() => (action = "Duplicate")}>
       <sn-label title="Duplicate" symbol="plus.square.on.square" />
     </button>
-    <picker label="Sort by" value={sort} onchange={(value) => (sort = value)}>
-      <choice value="name">Name</choice>
-      <choice value="date">Date</choice>
-    </picker>
+    <label>
+      Sort by
+      <select value={sort} onchange={(value) => (sort = value)}>
+        <option value="name">Name</option>
+        <option value="date">Date</option>
+      </select>
+    </label>
     <sn-menu title="More">
       <button onclick={() => (action = "Archive")}>Archive</button>
     </sn-menu>
@@ -3218,7 +3008,7 @@ A `Menu`: opens a menu of its children when tapped.
       <sn-label title="Delete" symbol="trash" />
     </button>
   </sn-menu>
-  <txt font="caption" color="secondary">Last action: {action}</txt>
+  <p font="caption" color="secondary">Last action: {action}</p>
 </vstack>
 ```
 
@@ -3252,104 +3042,114 @@ A `TipView`: shows a TipKit tip inline, with a button that closes it.
   <button variant="bordered" onclick={() => (saved = true)}>
     <sn-label title="Save to favorites" symbol="star"></sn-label>
   </button>
-  <txt testid="tip-action" font="footnote" color="secondary"
-    >Action: {action}</txt
-  >
+  <p testid="tip-action" font="footnote" color="secondary">Action: {action}</p>
 </vstack>
 ```
 
-### `toggle`
+### `input`
 
-A `Toggle`: an on-off control, drawn as a switch or a button.
+A `TextField` or `SecureField` is a form control for one line of text. Its `type` picks the keyboard, the autofill, and whether the text is hidden.
 
-| Attribute      | Type                                  | Description                                                                                                                                             |
-| -------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `checked`      | `boolean`                             | Whether the toggle is on.                                                                                                                               |
-| `variant`      | `"automatic" \| "switch" \| "button"` | The toggle style: `automatic`, `switch`, or `button`. `switch` always draws a switch, and `button` draws a button that stays highlighted while it's on. |
-| `onchange`     | `(checked: boolean) => void`          | Runs when the user turns the toggle on or off, with the new `checked` value.                                                                            |
-| `bind:checked` | `boolean`                             | Keeps your state in sync with `checked`, in both directions.                                                                                            |
-
-```svelte
-<script lang="ts">
-  let wifi = $state(true);
-  let bold = $state(false);
-</script>
-
-<formview>
-  <toggle checked={wifi} onchange={(next) => (wifi = next)}>Wi-Fi</toggle>
-  <toggle checked={bold} variant="button" onchange={(next) => (bold = next)}>
-    <sn-label title="Bold" symbol="bold" />
-  </toggle>
-</formview>
-```
-
-### `slider`
-
-A `Slider`: lets the user pick a number between `min` and `max`.
-
-| Attribute    | Type                      | Description                                                     |
-| ------------ | ------------------------- | --------------------------------------------------------------- |
-| `value`      | `number`                  | The current value of the slider.                                |
-| `min`        | `number`                  | The lowest value. Defaults to 0.                                |
-| `max`        | `number`                  | The highest value. Defaults to 1.                               |
-| `step`       | `number`                  | Snaps the value to multiples of this number.                    |
-| `oninput`    | `(value: number) => void` | Runs while the user drags the slider, with the new value.       |
-| `onchange`   | `(value: number) => void` | Runs when the user lets go of the slider, with the final value. |
-| `bind:value` | `number`                  | Keeps your state in sync with `value`, in both directions.      |
-
-```svelte
-<script lang="ts">
-  let volume = $state(0.5);
-  let rating = $state(3);
-</script>
-
-<formview>
-  <slider value={volume} oninput={(value) => (volume = value)}>
-    <txt>Volume</txt>
-  </slider>
-  <slider
-    value={rating}
-    min={1}
-    max={5}
-    step={1}
-    onchange={(value) => (rating = value)}
-  >
-    <txt>Rating</txt>
-  </slider>
-  <txt color="secondary">
-    Volume {Math.round(volume * 100)}%, rating {rating}
-  </txt>
-</formview>
-```
-
-### `stepper`
-
-A `Stepper`: changes a number by `step` with plus and minus buttons.
-
-| Attribute    | Type                      | Description                                                  |
-| ------------ | ------------------------- | ------------------------------------------------------------ |
-| `value`      | `number`                  | The current value of the stepper.                            |
-| `min`        | `number`                  | The lowest value. Without it, there's no lower limit.        |
-| `max`        | `number`                  | The highest value. Without it, there's no upper limit.       |
-| `step`       | `number`                  | The amount that each press adds or subtracts. Defaults to 1. |
-| `onchange`   | `(value: number) => void` | Runs when the value changes, with the new value.             |
-| `bind:value` | `number`                  | Keeps your state in sync with `value`, in both directions.   |
+| Attribute           | Type                                                                                                                                                                                    | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `disabled`          | `boolean`                                                                                                                                                                               | Disables every control inside the element. Turns the control off, so the user can't change it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `name`              | `string`                                                                                                                                                                                | The name of the control, which its `form`'s `onsubmit` data uses as the `name` key.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `required`          | `boolean`                                                                                                                                                                               | Requires a value, so the `form` doesn't submit while the control is empty.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `oninvalid`         | `(message: string) => void`                                                                                                                                                             | Runs when the control fails its constraints at submit, with the message, and the `form` doesn't submit.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `value`             | `string \| number \| null \| `#${string}``                                                                                                                                              | The text in the field. Leave it out to let the field keep whatever the user types. The number in the field, which is `null` when the field is empty. The current value of the slider. The value that the `form`'s `onsubmit` data gets when the box is checked, which defaults to `on`. The value that the `form`'s `onsubmit` data gets when this button is picked. The picked value, in the format of `type`. The picked color, as `#rrggbb`.                                                                                                                                                                                                                                                                                                                              |
+| `bind:value`        | `string \| number \| null \| `#${string}``                                                                                                                                              | Keeps your state in sync with `value`, in both directions.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `debounce`          | `number`                                                                                                                                                                                | Milliseconds to wait after the user stops typing before `oninput` runs. Defaults to 0, which runs it on every keystroke.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `oninput`           | `((value: string) => void) \| ((value: number \| null) => void) \| ((value: number) => void) \| ((checked: boolean) => void) \| ((value: `#${string}`) => void)`                        | Runs with the new text on each keystroke, or after the `debounce` delay. Runs on each change, with the number, or `null` when the field is empty or doesn't hold a number. Runs while the user drags the slider, with the new value. Runs when the user checks or unchecks the box, with the new `checked` value. Runs when the user picks this button, with its new `checked` value. Runs on each change, with the new value. Runs on each change, with the hex color.                                                                                                                                                                                                                                                                                                      |
+| `selection`         | `TextRange`                                                                                                                                                                             | The selected text, or the insertion point when `start` and `end` are equal. Set it to move the cursor or select part of the text, such as `{ start: 0, end: value.length }` to select everything.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `bind:selection`    | `TextRange`                                                                                                                                                                             | Keeps your state in sync with `selection`, in both directions.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `onselectionchange` | `(selection: TextRange) => void`                                                                                                                                                        | Runs when the user moves the insertion point or changes the selection, with the new range.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `placeholder`       | `string`                                                                                                                                                                                | The text shown while the control is empty. The text shown in the field while it's empty.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `placeholdercolor`  | `ShapeStyle`                                                                                                                                                                            | Sets the color of the placeholder text, such as a named color or a CSS color. If you leave it out, the placeholder uses the system's secondary color.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `readonly`          | `boolean`                                                                                                                                                                               | Lets the user read, select, and copy the text but not change it, and as on the web, a read-only control skips validation. Lets the user read and copy the number but not change it, and as on the web, a read-only control skips validation. Shows the value as text that the user can read but not change, and as on the web, a read-only control skips validation.                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `autocomplete`      | `FullAutoFill`                                                                                                                                                                          | What the text is, such as `email`, `username`, `current-password`, `new-password`, or `one-time-code`, so the system can offer autofill.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `autocapitalize`    | `"off" \| "none" \| "on" \| "sentences" \| "words" \| "characters"`                                                                                                                     | Sets how the text is capitalized: `off` or `none`, `on` or `sentences`, `words`, or `characters`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `autocorrect`       | `"on" \| "off"`                                                                                                                                                                         | Whether autocorrection is on: `on` or `off`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `inputmode`         | `"text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"`                                                                                                             | Sets the keyboard to show: `text`, `decimal`, `numeric`, `tel`, `search`, `email`, or `url`. The `type` of an `input` already picks a keyboard, so set this only when you want to override it. _iOS-specific._                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `enterkeyhint`      | `"enter" \| "done" \| "go" \| "next" \| "search" \| "send"`                                                                                                                             | The label on the Return key: `enter`, `done`, `go`, `next`, `search`, or `send`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `minlength`         | `number`                                                                                                                                                                                | The fewest characters the text can have to pass validation.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `maxlength`         | `number`                                                                                                                                                                                | The most characters the user can type.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `donelabel`         | `string`                                                                                                                                                                                | Shows a button with this label above the keyboard while the control has focus, such as `Done`, where tapping it hides the keyboard. _iOS-specific._ Shows a button with this label above the keyboard while the field has focus, such as `Done`, where tapping it hides the keyboard, which matters for number keyboards that have no Return key. _iOS-specific._                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `pattern`           | `string`                                                                                                                                                                                | A regular expression that the whole text must match to pass validation, such as `[A-Z]{3}`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `variant`           | `FieldVariant \| "automatic" \| "compact" \| "graphical" \| "wheel"`                                                                                                                    | The look of the field: `automatic`, `plain`, or `roundedBorder`. The look of the picker: `automatic`, `compact`, `graphical`, or `wheel`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `onchange`          | `((value: string) => void) \| ((value: number \| null) => void) \| ((value: number) => void) \| ((checked: boolean) => void) \| ((value: `#${string}`) => void)`                        | Runs with the value when the user presses Return or leaves the field after changing the text. Runs when the user presses Return or leaves the field, with the number or `null`. Runs when the user lets go of the slider, with the final value. Runs when the user checks or unchecks the box, with the new `checked` value. Runs when the user picks this button, with its new `checked` value. Runs when the user picks a value, with the new value. Runs when the user picks a color, with the hex color.                                                                                                                                                                                                                                                                 |
+| `type`              | `"text" \| "email" \| "search" \| "tel" \| "url" \| "password" \| "number" \| "range" \| "checkbox" \| "radio" \| "date" \| "time" \| "datetime-local" \| "month" \| "week" \| "color"` | The kind of text: `text`, `email`, `search`, `tel`, or `url`. Hides what the user types, and a password field doesn't report its selection, because the system's secure field doesn't expose one. A number field, with a stepper beside it. A slider that lets the user pick a number between `min` and `max`. A `Toggle` that the user turns on or off. One choice in a group of radio buttons: every button in the group takes the same `name`, with `checked` set on the one that's picked. A date, time, or month picker, which uses the value format of its `type`: `date` as `YYYY-MM-DD`, `time` as `HH:mm`, `datetime-local` as `YYYY-MM-DDTHH:mm`, `month` as `YYYY-MM`, or `week` as `YYYY-Www`. A `ColorPicker` that lets the user pick a color, as a hex string. |
+| `min`               | `number \| string`                                                                                                                                                                      | The lowest number that passes validation, which is also the stepper's lower limit. The lowest value, which defaults to 0. The earliest value the user can pick, in the format of `type`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `max`               | `number \| string`                                                                                                                                                                      | The highest number that passes validation, which is also the stepper's upper limit. The highest value, which defaults to 100. The latest value the user can pick, in the format of `type`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `step`              | `number \| "any"`                                                                                                                                                                       | The amount that each stepper press adds or subtracts, which defaults to 1. Set it to `any` to allow any number. Snaps the value to multiples of this number, which defaults to 1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `format`            | `NumberFormat`                                                                                                                                                                          | How the number is shown and parsed, with the `Intl.NumberFormatOptions` names: `style` as `decimal`, `percent`, or `currency`, with `currency` such as `USD`, and the fraction digit bounds. Text that doesn't parse under it makes the field invalid at submit.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `checked`           | `boolean`                                                                                                                                                                               | Whether the box is checked. Whether this button is picked, which your state decides, so set it on every button in the group.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `bind:checked`      | `boolean`                                                                                                                                                                               | Keeps your state in sync with `checked`, in both directions.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `switch`            | `boolean`                                                                                                                                                                               | Draws the box as a switch, which forms already do by default, so this matters only where the default is a checkbox. _iOS-specific._                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 ```svelte
 <script lang="ts">
-  let guests = $state(2);
+  let email = $state("");
+  let code = $state("");
+  let bio = $state("");
+  let saved = $state("");
+  let secret = $state("");
+  let search = $state("");
+  let status = $state("");
 </script>
 
-<formview>
-  <stepper
-    value={guests}
-    min={1}
-    max={10}
-    onchange={(value) => (guests = value)}
-  >
-    <txt>{guests} guests</txt>
-  </stepper>
-</formview>
+<form onsubmit={() => (status = "Submitted")}>
+  <input
+    type="email"
+    placeholder="Email"
+    autocomplete="email"
+    autocapitalize="none"
+    autocorrect="off"
+    enterkeyhint="next"
+    value={email}
+    oninput={(value: string) => (email = value)}
+  />
+  <input
+    placeholder="Code"
+    autocapitalize="characters"
+    minlength={4}
+    maxlength={4}
+    value={code}
+    oninput={(value: string) => (code = value.toUpperCase())}
+  />
+  <input
+    placeholder="Secret"
+    type="password"
+    autocomplete="new-password"
+    value={secret}
+    oninput={(value: string) => (secret = value)}
+  />
+  <input
+    type="search"
+    placeholder="Search"
+    enterkeyhint="search"
+    value={search}
+    oninput={(value: string) => (search = value)}
+  />
+  <input
+    type="url"
+    placeholder="Website"
+    required
+    pattern="https://.*"
+    oninvalid={(message: string) => (status = message)}
+  />
+  <input
+    placeholder="Bio"
+    debounce={1000}
+    value={bio}
+    oninput={(value: string) => (bio = value)}
+  />
+  <button type="button" onclick={() => (saved = bio)}>Save bio</button>
+  <p>Saved bio: {saved}</p>
+  <button>Sign up</button>
+  {#if status !== ""}
+    <p>Status: {status}</p>
+  {/if}
+</form>
 ```
 
 ### `progress`
@@ -3368,13 +3168,13 @@ A `ProgressView`: shows a bar filled to `value` out of `max`, or a spinner when 
 
 <vstack spacing={16} padding>
   <progress value={uploaded} max={10}>
-    <txt>{uploaded} of 10 files</txt>
+    <p>{uploaded} of 10 files</p>
   </progress>
   <button variant="bordered" onclick={() => (uploaded = (uploaded + 1) % 11)}>
     Upload one more
   </button>
   <progress>
-    <txt>Loading</txt>
+    <p>Loading</p>
   </progress>
 </vstack>
 ```
@@ -3396,7 +3196,7 @@ A `meter` shows a value between `min` and `max` on a circular or linear scale.
 ```svelte
 <hstack spacing={24} padding>
   <meter value={0.7} variant="circularCapacity" current="70%">
-    <txt>Battery</txt>
+    <p>Battery</p>
   </meter>
   <meter
     value={21}
@@ -3407,182 +3207,46 @@ A `meter` shows a value between `min` and `max` on a circular or linear scale.
     minlabel="0"
     maxlabel="40"
   >
-    <txt>Temperature</txt>
+    <p>Temperature</p>
   </meter>
   <meter value={0.4} variant="linearCapacity" width={120}>
-    <txt>Storage</txt>
+    <p>Storage</p>
   </meter>
 </hstack>
 ```
 
 ## Text input
 
-### `textfield`
-
-A `TextField`: an editable text field, or a field for a number, a web address, or a person's name when `format` is set.
-
-| Attribute           | Type                                                                                                                                                                                                                                                                                                                                                           | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onsubmit`          | `() => void`                                                                                                                                                                                                                                                                                                                                                   | Runs when the user presses Return in a text field inside the element, like `onsubmit` on the field itself. Runs when the user presses Return, after any pending input is sent.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `placeholder`       | `string`                                                                                                                                                                                                                                                                                                                                                       | The text shown in the field while it's empty.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `donelabel`         | `string`                                                                                                                                                                                                                                                                                                                                                       | Shows a button with this label above the keyboard while the field has focus, such as `Done`. Tapping it hides the keyboard. _iOS-specific._                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `placeholdercolor`  | `ShapeStyle`                                                                                                                                                                                                                                                                                                                                                   | The color of the placeholder text, such as a named color or a CSS color. Without it, the placeholder uses the system's secondary color.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `keyboard`          | `"default" \| "ascii" \| "numbersAndPunctuation" \| "url" \| "number" \| "phone" \| "namePhone" \| "email" \| "decimal" \| "twitter" \| "webSearch" \| "asciiNumber"`                                                                                                                                                                                          | The keyboard to show, such as `email`, `url`, `number`, `decimal`, or `phone`. _iOS-specific._                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `contenttype`       | `"name" \| "givenName" \| "middleName" \| "familyName" \| "nickname" \| "jobTitle" \| "organization" \| "email" \| "phone" \| "url" \| "username" \| "password" \| "newPassword" \| "oneTimeCode" \| "streetAddress" \| "addressLine1" \| "addressLine2" \| "city" \| "state" \| "postalCode" \| "country" \| "creditCardNumber" \| "location" \| "birthdate"` | What the text is, such as `email`, `username`, `password`, or `oneTimeCode`, so iOS can offer AutoFill and saved passwords. _iOS-specific._                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `autocapitalize`    | `"never" \| "words" \| "sentences" \| "characters"`                                                                                                                                                                                                                                                                                                            | How the text is capitalized: `never`, `words`, `sentences`, or `characters`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `autocorrect`       | `boolean`                                                                                                                                                                                                                                                                                                                                                      | Whether autocorrection is on. Set it to `false` to turn it off.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `submitlabel`       | `"done" \| "go" \| "send" \| "join" \| "route" \| "search" \| "return" \| "next" \| "continue"`                                                                                                                                                                                                                                                                | The label on the Return key, such as `done`, `go`, `next`, `search`, or `send`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `value`             | `string \| number \| null \| PersonName`                                                                                                                                                                                                                                                                                                                       | The text in the field. Leave it out to let the field keep whatever the user types. The number in the field, or `null` when it's empty. The address in the field, or `null` when it's empty. The name in the field, as its parts, or `null` when it's empty.                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `bind:value`        | `string \| number \| null \| PersonName`                                                                                                                                                                                                                                                                                                                       | Keeps your state in sync with `value`, in both directions.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `debounce`          | `number`                                                                                                                                                                                                                                                                                                                                                       | Milliseconds to wait after the user stops typing before `oninput` runs. Defaults to 0, which runs it on every keystroke.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `oninput`           | `((value: string) => void) \| ((value: number \| null) => void) \| ((value: string \| null) => void) \| ((value: PersonName \| null) => void)`                                                                                                                                                                                                                 | Runs with the new text on each keystroke, or after the `debounce` delay. Runs when the user presses Return or leaves the field, with the parsed number, or `null` if they cleared it. Runs when the user presses Return or leaves the field, with the full address, or `null` if they cleared it. Runs when the user presses Return or leaves the field, with the parts of the name, or `null` if they cleared it.                                                                                                                                                                                                                                                      |
-| `selection`         | `TextRange`                                                                                                                                                                                                                                                                                                                                                    | The selected text, or the insertion point when `start` and `end` are equal. Set it to move the cursor or select part of the text, such as `{ start: 0, end: value.length }` to select everything.                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `bind:selection`    | `TextRange`                                                                                                                                                                                                                                                                                                                                                    | Keeps your state in sync with `selection`, in both directions.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `onselectionchange` | `(selection: TextRange) => void`                                                                                                                                                                                                                                                                                                                               | Runs when the user moves the insertion point or changes the selection, with the new range.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `format`            | `NumberFormat \| "url" \| "name"`                                                                                                                                                                                                                                                                                                                              | Leave out `format` for a text field. How the number is formatted: `number`, `integer`, `percent`, or `{ currency }` with an ISO currency code, such as `EUR`. With `percent`, the value is a fraction, so `0.5` shows as 50%. `url` edits a web address. When the user leaves out the scheme, the field adds `https://`, so `example.com` becomes `https://example.com`. The keyboard shows URL keys, and autocapitalization and autocorrection start off. `name` edits a person's name and splits it into parts the way the user's locale orders them, so `Dr. Grace Hopper` reads as a prefix, a first name, and a last name. Each word starts with a capital letter. |
-| `variant`           | `FieldVariant`                                                                                                                                                                                                                                                                                                                                                 | The look of the field: `automatic`, `plain`, or `roundedBorder`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `axis`              | `"horizontal" \| "vertical"`                                                                                                                                                                                                                                                                                                                                   | Set to `vertical` to let the field grow as the user types more lines, up to `lines`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `lines`             | `number \| [ number, number ]`                                                                                                                                                                                                                                                                                                                                 | The maximum number of lines when `axis` is `vertical`, such as `4`, or a range such as `[2, 4]` for a minimum and a maximum.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `onreject`          | `(text: string) => void`                                                                                                                                                                                                                                                                                                                                       | Runs with the text the user typed when it isn't a number in the field's format, such as `12abc`. The field then shows its last number again. Runs with the text the user typed when it isn't a web address, such as `not a url`. The field then shows its last address again. Runs with the text the user typed when the field can't read a name from it. The field then shows the last name it accepted.                                                                                                                                                                                                                                                               |
-
-```svelte
-<script lang="ts">
-  import type { PersonName } from "@sveltenative/swiftui";
-
-  let email = $state("");
-  let bio = $state("");
-  let saved = $state("");
-  let code = $state("");
-  let price: number | null = $state(9.99);
-  let rejected = $state("");
-  let website: string | null = $state(null);
-  let name: PersonName | null = $state(null);
-</script>
-
-<formview>
-  <textfield
-    placeholder="Email"
-    keyboard="email"
-    contenttype="email"
-    autocapitalize="never"
-    autocorrect={false}
-    submitlabel="next"
-    value={email}
-    oninput={(value) => (email = value)}
-  />
-  <textfield
-    placeholder="Code"
-    autocapitalize="characters"
-    value={code}
-    oninput={(value) => (code = value.toUpperCase())}
-  />
-  <textfield
-    placeholder="Styled placeholder"
-    placeholdercolor="red"
-    value=""
-    oninput={() => {}}
-  />
-  <textfield
-    placeholder="Bio"
-    axis="vertical"
-    lines={[2, 4]}
-    debounce={1000}
-    value={bio}
-    oninput={(value) => (bio = value)}
-  />
-  <button onclick={() => (saved = bio)}>Save bio</button>
-  <txt>Saved bio: {saved}</txt>
-  <textfield
-    testid="amount"
-    placeholder="Price"
-    format={{ currency: "USD" }}
-    value={price}
-    oninput={(value: number | null) => (price = value)}
-    onreject={(text) => (rejected = text)}
-  />
-  {#if rejected !== ""}
-    <txt>Not a price: {rejected}</txt>
-  {/if}
-  <textfield
-    testid="website"
-    placeholder="Website"
-    format="url"
-    bind:value={website}
-  />
-  <txt testid="website-value">Website: {website ?? "none"}</txt>
-  <textfield
-    testid="name"
-    placeholder="Full name"
-    format="name"
-    bind:value={name}
-  />
-  <txt testid="name-value"
-    >First: {name?.givenName ?? "none"}, last: {name?.familyName ?? "none"}</txt
-  >
-</formview>
-```
-
-### `securefield`
-
-A `SecureField`: a text field that hides what the user types, for passwords.
-
-| Attribute          | Type                                                                                                                                                                                                                                                                                                                                                           | Description                                                                                                                                                                    |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `onsubmit`         | `() => void`                                                                                                                                                                                                                                                                                                                                                   | Runs when the user presses Return in a text field inside the element, like `onsubmit` on the field itself. Runs when the user presses Return, after any pending input is sent. |
-| `placeholder`      | `string`                                                                                                                                                                                                                                                                                                                                                       | The text shown in the field while it's empty.                                                                                                                                  |
-| `donelabel`        | `string`                                                                                                                                                                                                                                                                                                                                                       | Shows a button with this label above the keyboard while the field has focus, such as `Done`. Tapping it hides the keyboard. _iOS-specific._                                    |
-| `placeholdercolor` | `ShapeStyle`                                                                                                                                                                                                                                                                                                                                                   | The color of the placeholder text, such as a named color or a CSS color. Without it, the placeholder uses the system's secondary color.                                        |
-| `keyboard`         | `"default" \| "ascii" \| "numbersAndPunctuation" \| "url" \| "number" \| "phone" \| "namePhone" \| "email" \| "decimal" \| "twitter" \| "webSearch" \| "asciiNumber"`                                                                                                                                                                                          | The keyboard to show, such as `email`, `url`, `number`, `decimal`, or `phone`. _iOS-specific._                                                                                 |
-| `contenttype`      | `"name" \| "givenName" \| "middleName" \| "familyName" \| "nickname" \| "jobTitle" \| "organization" \| "email" \| "phone" \| "url" \| "username" \| "password" \| "newPassword" \| "oneTimeCode" \| "streetAddress" \| "addressLine1" \| "addressLine2" \| "city" \| "state" \| "postalCode" \| "country" \| "creditCardNumber" \| "location" \| "birthdate"` | What the text is, such as `email`, `username`, `password`, or `oneTimeCode`, so iOS can offer AutoFill and saved passwords. _iOS-specific._                                    |
-| `autocapitalize`   | `"never" \| "words" \| "sentences" \| "characters"`                                                                                                                                                                                                                                                                                                            | How the text is capitalized: `never`, `words`, `sentences`, or `characters`.                                                                                                   |
-| `autocorrect`      | `boolean`                                                                                                                                                                                                                                                                                                                                                      | Whether autocorrection is on. Set it to `false` to turn it off.                                                                                                                |
-| `submitlabel`      | `"done" \| "go" \| "send" \| "join" \| "route" \| "search" \| "return" \| "next" \| "continue"`                                                                                                                                                                                                                                                                | The label on the Return key, such as `done`, `go`, `next`, `search`, or `send`.                                                                                                |
-| `value`            | `string`                                                                                                                                                                                                                                                                                                                                                       | The text in the field. Leave it out to let the field keep whatever the user types.                                                                                             |
-| `bind:value`       | `string`                                                                                                                                                                                                                                                                                                                                                       | Keeps your state in sync with `value`, in both directions.                                                                                                                     |
-| `debounce`         | `number`                                                                                                                                                                                                                                                                                                                                                       | Milliseconds to wait after the user stops typing before `oninput` runs. Defaults to 0, which runs it on every keystroke.                                                       |
-| `oninput`          | `(value: string) => void`                                                                                                                                                                                                                                                                                                                                      | Runs with the new text on each keystroke, or after the `debounce` delay.                                                                                                       |
-| `variant`          | `FieldVariant`                                                                                                                                                                                                                                                                                                                                                 | The look of the field: `automatic`, `plain`, or `roundedBorder`.                                                                                                               |
-
-```svelte
-<script lang="ts">
-  let password = $state("");
-</script>
-
-<formview>
-  <securefield
-    placeholder="Password"
-    contenttype="newPassword"
-    value={password}
-    oninput={(value) => (password = value)}
-  />
-  <txt font="caption" color={password.length >= 8 ? "green" : "secondary"}>
-    At least 8 characters
-  </txt>
-</formview>
-```
-
 ### `textarea`
 
 A `TextEditor`: an editable area for many lines of text that scrolls. Give it a `height`.
 
-| Attribute                 | Type                                                                                                                                                                                                                                                                                                                                                           | Description                                                                                                                                                                                        |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onsubmit`                | `() => void`                                                                                                                                                                                                                                                                                                                                                   | Runs when the user presses Return in a text field inside the element, like `onsubmit` on the field itself. Runs when the user presses Return, after any pending input is sent.                     |
-| `donelabel`               | `string`                                                                                                                                                                                                                                                                                                                                                       | Shows a button with this label above the keyboard while the field has focus, such as `Done`. Tapping it hides the keyboard. _iOS-specific._                                                        |
-| `placeholdercolor`        | `ShapeStyle`                                                                                                                                                                                                                                                                                                                                                   | The color of the placeholder text, such as a named color or a CSS color. Without it, the placeholder uses the system's secondary color.                                                            |
-| `keyboard`                | `"default" \| "ascii" \| "numbersAndPunctuation" \| "url" \| "number" \| "phone" \| "namePhone" \| "email" \| "decimal" \| "twitter" \| "webSearch" \| "asciiNumber"`                                                                                                                                                                                          | The keyboard to show, such as `email`, `url`, `number`, `decimal`, or `phone`. _iOS-specific._                                                                                                     |
-| `contenttype`             | `"name" \| "givenName" \| "middleName" \| "familyName" \| "nickname" \| "jobTitle" \| "organization" \| "email" \| "phone" \| "url" \| "username" \| "password" \| "newPassword" \| "oneTimeCode" \| "streetAddress" \| "addressLine1" \| "addressLine2" \| "city" \| "state" \| "postalCode" \| "country" \| "creditCardNumber" \| "location" \| "birthdate"` | What the text is, such as `email`, `username`, `password`, or `oneTimeCode`, so iOS can offer AutoFill and saved passwords. _iOS-specific._                                                        |
-| `autocapitalize`          | `"never" \| "words" \| "sentences" \| "characters"`                                                                                                                                                                                                                                                                                                            | How the text is capitalized: `never`, `words`, `sentences`, or `characters`.                                                                                                                       |
-| `autocorrect`             | `boolean`                                                                                                                                                                                                                                                                                                                                                      | Whether autocorrection is on. Set it to `false` to turn it off.                                                                                                                                    |
-| `submitlabel`             | `"done" \| "go" \| "send" \| "join" \| "route" \| "search" \| "return" \| "next" \| "continue"`                                                                                                                                                                                                                                                                | The label on the Return key, such as `done`, `go`, `next`, `search`, or `send`.                                                                                                                    |
-| `value`                   | `string`                                                                                                                                                                                                                                                                                                                                                       | The text in the field. Leave it out to let the field keep whatever the user types.                                                                                                                 |
-| `bind:value`              | `string`                                                                                                                                                                                                                                                                                                                                                       | Keeps your state in sync with `value`, in both directions.                                                                                                                                         |
-| `debounce`                | `number`                                                                                                                                                                                                                                                                                                                                                       | Milliseconds to wait after the user stops typing before `oninput` runs. Defaults to 0, which runs it on every keystroke.                                                                           |
-| `oninput`                 | `(value: string) => void`                                                                                                                                                                                                                                                                                                                                      | Runs with the new text on each keystroke, or after the `debounce` delay.                                                                                                                           |
-| `selection`               | `TextRange`                                                                                                                                                                                                                                                                                                                                                    | The selected text, or the insertion point when `start` and `end` are equal. Set it to move the cursor or select part of the text, such as `{ start: 0, end: value.length }` to select everything.  |
-| `bind:selection`          | `TextRange`                                                                                                                                                                                                                                                                                                                                                    | Keeps your state in sync with `selection`, in both directions.                                                                                                                                     |
-| `onselectionchange`       | `(selection: TextRange) => void`                                                                                                                                                                                                                                                                                                                               | Runs when the user moves the insertion point or changes the selection, with the new range.                                                                                                         |
-| `scrollcontentbackground` | `BarVisibility`                                                                                                                                                                                                                                                                                                                                                | `hidden` or `false` removes the editor's system background so the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`. |
+| Attribute                 | Type                                                                        | Description                                                                                                                                                                                                    |
+| ------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `disabled`                | `boolean`                                                                   | Disables every control inside the element. Turns the control off, so the user can't change it.                                                                                                                 |
+| `name`                    | `string`                                                                    | The name of the control, which its `form`'s `onsubmit` data uses as the `name` key.                                                                                                                            |
+| `required`                | `boolean`                                                                   | Requires a value, so the `form` doesn't submit while the control is empty.                                                                                                                                     |
+| `oninvalid`               | `(message: string) => void`                                                 | Runs when the control fails its constraints at submit, with the message, and the `form` doesn't submit.                                                                                                        |
+| `value`                   | `string`                                                                    | The text in the field. Leave it out to let the field keep whatever the user types.                                                                                                                             |
+| `bind:value`              | `string`                                                                    | Keeps your state in sync with `value`, in both directions.                                                                                                                                                     |
+| `debounce`                | `number`                                                                    | Milliseconds to wait after the user stops typing before `oninput` runs. Defaults to 0, which runs it on every keystroke.                                                                                       |
+| `oninput`                 | `(value: string) => void`                                                   | Runs with the new text on each keystroke, or after the `debounce` delay.                                                                                                                                       |
+| `selection`               | `TextRange`                                                                 | The selected text, or the insertion point when `start` and `end` are equal. Set it to move the cursor or select part of the text, such as `{ start: 0, end: value.length }` to select everything.              |
+| `bind:selection`          | `TextRange`                                                                 | Keeps your state in sync with `selection`, in both directions.                                                                                                                                                 |
+| `onselectionchange`       | `(selection: TextRange) => void`                                            | Runs when the user moves the insertion point or changes the selection, with the new range.                                                                                                                     |
+| `placeholder`             | `string`                                                                    | The text shown while the control is empty.                                                                                                                                                                     |
+| `placeholdercolor`        | `ShapeStyle`                                                                | Sets the color of the placeholder text, such as a named color or a CSS color. If you leave it out, the placeholder uses the system's secondary color.                                                          |
+| `readonly`                | `boolean`                                                                   | Lets the user read, select, and copy the text but not change it, and as on the web, a read-only control skips validation.                                                                                      |
+| `autocomplete`            | `FullAutoFill`                                                              | What the text is, such as `email`, `username`, `current-password`, `new-password`, or `one-time-code`, so the system can offer autofill.                                                                       |
+| `autocapitalize`          | `"off" \| "none" \| "on" \| "sentences" \| "words" \| "characters"`         | Sets how the text is capitalized: `off` or `none`, `on` or `sentences`, `words`, or `characters`.                                                                                                              |
+| `autocorrect`             | `"on" \| "off"`                                                             | Whether autocorrection is on: `on` or `off`.                                                                                                                                                                   |
+| `inputmode`               | `"text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | Sets the keyboard to show: `text`, `decimal`, `numeric`, `tel`, `search`, `email`, or `url`. The `type` of an `input` already picks a keyboard, so set this only when you want to override it. _iOS-specific._ |
+| `enterkeyhint`            | `"enter" \| "done" \| "go" \| "next" \| "search" \| "send"`                 | The label on the Return key: `enter`, `done`, `go`, `next`, `search`, or `send`.                                                                                                                               |
+| `minlength`               | `number`                                                                    | The fewest characters the text can have to pass validation.                                                                                                                                                    |
+| `maxlength`               | `number`                                                                    | The most characters the user can type.                                                                                                                                                                         |
+| `donelabel`               | `string`                                                                    | Shows a button with this label above the keyboard while the control has focus, such as `Done`, where tapping it hides the keyboard. _iOS-specific._                                                            |
+| `scrollcontentbackground` | `BarVisibility`                                                             | `hidden` or `false` removes the editor's system background so the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`.             |
+| `onchange`                | `(value: string) => void`                                                   | Runs with the value when the editor loses focus after the user changed the text.                                                                                                                               |
 
 ```svelte
 <script lang="ts">
@@ -3600,7 +3264,7 @@ A `TextEditor`: an editable area for many lines of text that scrolls. Give it a 
   }
 </script>
 
-<formview>
+<form>
   <sn-section header="Notes" footer="{notes.length} characters">
     <textarea
       testid="notes"
@@ -3609,11 +3273,11 @@ A `TextEditor`: an editable area for many lines of text that scrolls. Give it a 
       bind:selection
       height={160}
     />
-    <txt testid="notes-selection" color="secondary">
+    <p testid="notes-selection" color="secondary">
       {selection.start === selection.end
         ? `Cursor at ${selection.start}`
         : `Selected ${selection.start} to ${selection.end}`}
-    </txt>
+    </p>
   </sn-section>
   <sn-section>
     <button onclick={() => (selection = { start: 0, end: 0 })}
@@ -3624,173 +3288,111 @@ A `TextEditor`: an editable area for many lines of text that scrolls. Give it a 
     >
     <button onclick={sign}>Insert a signature</button>
   </sn-section>
-</formview>
+</form>
 ```
 
 ## Pickers
 
-### `picker`
+### `select`
 
-A `Picker`: lets the user choose one option, or several with `multiple`, from its `choice` children.
+A `Picker` that lets the user choose one `option`, or several when `multiple` is set, which you can wrap in a `label` to give the row a title.
 
-| Attribute    | Type                                                                                | Description                                                                                                                                                                                                                                                          |
-| ------------ | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `multiple`   | `false \| true`                                                                     | Leave it out, or set it to `false`, to let the user choose one option. Set it to `true` to let the user choose several options.                                                                                                                                      |
-| `label`      | `string`                                                                            | The label of the picker, shown next to the picked value. Use a `label` child for a custom label. The label of the picker, shown next to the picked values. Use a `label` child for a custom label.                                                                   |
-| `value`      | `string \| number \| Array<string \| number>`                                       | The `value` of the selected `choice`. The `value`s of the selected `choice`s, in the order of the choices.                                                                                                                                                           |
-| `variant`    | `"automatic" \| "menu" \| "segmented" \| "wheel" \| "inline" \| "navigation"`       | The picker style: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside an `sn-stack`. The picker style for several options: `inline`, `menu`, or `navigation`. |
-| `onchange`   | `((value: string \| number) => void) \| ((value: Array<string \| number>) => void)` | Runs when the user picks an option, with the option's `value`. Runs when the selection changes, with the new array of values.                                                                                                                                        |
-| `bind:value` | `string \| number \| Array<string \| number>`                                       | Keeps your state in sync with `value`, in both directions.                                                                                                                                                                                                           |
-
-```svelte
-<script lang="ts">
-  let flavor = $state<string | number>("vanilla");
-  let toppings = $state<Array<string | number>>(["sprinkles"]);
-</script>
-
-<formview>
-  <picker label="Flavor" value={flavor} onchange={(value) => (flavor = value)}>
-    <choice value="vanilla">Vanilla</choice>
-    <choice value="chocolate">Chocolate</choice>
-    <choice value="strawberry">Strawberry</choice>
-  </picker>
-  <picker
-    label="Toppings"
-    multiple
-    variant="inline"
-    value={toppings}
-    onchange={(value) => (toppings = value)}
-  >
-    <choice value="sprinkles">Sprinkles</choice>
-    <choice value="nuts">Nuts</choice>
-  </picker>
-</formview>
-```
-
-### `choice`
-
-One option of a `picker`: its text is the title, and its `value` is what the picker's `onchange` receives.
-
-| Attribute | Type               | Description                                                                 |
-| --------- | ------------------ | --------------------------------------------------------------------------- |
-| `value`   | `string \| number` | The value that the picker's `onchange` receives when this option is picked. |
-| `symbol`  | `string`           | The SF Symbol shown beside the option's title. _iOS-specific._              |
-
-This element doesn't take modifiers.
+| Attribute    | Type                                                                                | Description                                                                                                                                                                                                                                                  |
+| ------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `disabled`   | `boolean`                                                                           | Disables every control inside the element. Turns the control off, so the user can't change it.                                                                                                                                                               |
+| `name`       | `string`                                                                            | The name of the control, which its `form`'s `onsubmit` data uses as the `name` key.                                                                                                                                                                          |
+| `required`   | `boolean`                                                                           | Requires a value, so the `form` doesn't submit while the control is empty.                                                                                                                                                                                   |
+| `oninvalid`  | `(message: string) => void`                                                         | Runs when the control fails its constraints at submit, with the message, and the `form` doesn't submit.                                                                                                                                                      |
+| `multiple`   | `false \| true`                                                                     | Leave it out, or set it to `false`, to let the user choose one option. Set it to `true` to let the user choose several options.                                                                                                                              |
+| `value`      | `string \| number \| Array<string \| number>`                                       | The `value` of the selected `option`. The `value`s of the selected `option`s, in the order of the options.                                                                                                                                                   |
+| `bind:value` | `string \| number \| Array<string \| number>`                                       | Keeps your state in sync with `value`, in both directions.                                                                                                                                                                                                   |
+| `variant`    | `"automatic" \| "menu" \| "segmented" \| "wheel" \| "inline" \| "navigation"`       | The look of the picker: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside an `sn-stack`. The look of the picker: `inline`, `menu`, or `navigation`. |
+| `oninput`    | `((value: string \| number) => void) \| ((value: Array<string \| number>) => void)` | Runs on each change, with the new `value`. Runs on each change, with the new array of values.                                                                                                                                                                |
+| `onchange`   | `((value: string \| number) => void) \| ((value: Array<string \| number>) => void)` | Runs when the user picks an option, with the new `value`. Runs when the selection changes, with the new array of values.                                                                                                                                     |
 
 ```svelte
 <script lang="ts">
-  let layout = $state<string | number>("list");
+  let fruit = $state("apple");
+  let sizes: Array<string> = $state(["m"]);
+  let sort = $state<string | number>("name");
 </script>
 
-<picker
-  value={layout}
-  variant="segmented"
-  padding
-  onchange={(value) => (layout = value)}
->
-  <choice value="list" symbol="list.bullet">List</choice>
-  <choice value="grid" symbol="square.grid.2x2">Grid</choice>
-</picker>
-```
-
-### `datepicker`
-
-A `DatePicker`: lets the user pick a date, a time, or both.
-
-| Attribute    | Type                                                 | Description                                                                                                                                                                |
-| ------------ | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`      | `Date \| string`                                     | The date to show, as a `Date` or an ISO 8601 string. Without it, the picker shows the date and time when it appeared, and `onchange` runs only once the user picks a date. |
-| `min`        | `Date \| string`                                     | The earliest date the user can pick, as a `Date` or an ISO 8601 string.                                                                                                    |
-| `max`        | `Date \| string`                                     | The latest date the user can pick, as a `Date` or an ISO 8601 string.                                                                                                      |
-| `components` | `"date" \| "time" \| "datetime"`                     | Which parts the user picks: `date`, `time`, or `datetime`. Defaults to `datetime`.                                                                                         |
-| `variant`    | `"automatic" \| "compact" \| "graphical" \| "wheel"` | The picker style: `automatic`, `compact`, `graphical`, or `wheel`.                                                                                                         |
-| `onchange`   | `(value: Date) => void`                              | Runs when the user picks a date, with a `Date`.                                                                                                                            |
-| `bind:value` | `Date`                                               | Keeps your state in sync with `value`, in both directions.                                                                                                                 |
-
-```svelte
-<script lang="ts">
-  let date = $state(new Date());
-</script>
-
-<formview>
-  <datepicker
-    value={date}
-    components="date"
-    onchange={(value) => (date = value)}
-  >
-    <txt>Check-in</txt>
-  </datepicker>
-  <datepicker
-    value={date}
-    components="time"
-    onchange={(value) => (date = value)}
-  >
-    <txt>Arrival</txt>
-  </datepicker>
-  <datepicker
-    value={date}
-    components="date"
-    variant="graphical"
-    onchange={(value) => (date = value)}
-  />
-</formview>
+<form>
+  <label>
+    Fruit
+    <select
+      value={fruit}
+      onchange={(value: string | number) => (fruit = String(value))}
+    >
+      <optgroup label="Pomes">
+        <option value="apple">Apple</option>
+        <option value="pear">Pear</option>
+      </optgroup>
+      <option value="plum" disabled>Plum (out of season)</option>
+    </select>
+  </label>
+  <label>
+    Sizes
+    <select
+      multiple
+      value={sizes}
+      onchange={(value: Array<string | number>) => (sizes = value.map(String))}
+    >
+      <option value="s">Small</option>
+      <option value="m">Medium</option>
+      <option value="l">Large</option>
+    </select>
+  </label>
+  <label>
+    Sort
+    <select bind:value={sort} variant="segmented">
+      <option value="name">Name</option>
+      <option value="date">Date</option>
+    </select>
+  </label>
+  <p>{fruit}, {sizes.join(", ")}, {sort}</p>
+</form>
 ```
 
 ### `sn-date-picker`
 
-A `MultiDatePicker`: a calendar where the user taps days on and off.
+Shows a calendar where the user picks one day, or several days when `multiple` is set.
 
-| Attribute    | Type                             | Description                                                                    |
-| ------------ | -------------------------------- | ------------------------------------------------------------------------------ |
-| `value`      | `Array<string>`                  | The picked days, as `YYYY-MM-DD` strings. These don't depend on the time zone. |
-| `min`        | `Date \| string`                 | The earliest day the user can pick, as a `Date` or an ISO 8601 string.         |
-| `max`        | `Date \| string`                 | The latest day the user can pick, as a `Date` or an ISO 8601 string.           |
-| `onchange`   | `(value: Array<string>) => void` | Runs when the user taps a day on or off, with the new array of days.           |
-| `bind:value` | `Array<string>`                  | Keeps your state in sync with `value`, in both directions.                     |
+| Attribute    | Type                                                            | Description                                                                                                                                               |
+| ------------ | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `min`        | `Date \| string`                                                | The earliest day the user can pick, as a `Date` or an ISO 8601 string.                                                                                    |
+| `max`        | `Date \| string`                                                | The latest day the user can pick, as a `Date` or an ISO 8601 string.                                                                                      |
+| `multiple`   | `false \| true`                                                 | Leave it out, or set it to `false`, to pick one day. Set it to `true` to let the user tap several days on and off, as a `MultiDatePicker`.                |
+| `value`      | `string \| Array<string>`                                       | The picked day as a `YYYY-MM-DD` string that doesn't depend on the time zone. The picked days as `YYYY-MM-DD` strings that don't depend on the time zone. |
+| `bind:value` | `string \| Array<string>`                                       | Keeps your state in sync with `value`, in both directions.                                                                                                |
+| `onchange`   | `((value: string) => void) \| ((value: Array<string>) => void)` | Runs with the day when the user picks one. Runs when the user taps a day on or off, with the new array of days.                                           |
 
 ```svelte
 <script lang="ts">
+  let day = $state("");
   let days: Array<string> = $state([]);
 </script>
 
-<formview>
-  <sn-date-picker value={days} onchange={(value) => (days = value)}>
-    <txt>Delivery days</txt>
+<form>
+  <sn-date-picker testid="pickup-calendar" bind:value={day}>
+    <p>Pickup day</p>
   </sn-date-picker>
-  <txt color="secondary">
+  <p testid="pickup-day" color="secondary">
+    Pickup: {day === "" ? "none" : day}
+  </p>
+  <sn-date-picker
+    testid="delivery-calendar"
+    multiple
+    value={days}
+    onchange={(value) => (days = value)}
+  >
+    <p>Delivery days</p>
+  </sn-date-picker>
+  <p testid="delivery-days" color="secondary">
     {days.length}
     {days.length === 1 ? "day" : "days"} picked
-  </txt>
-</formview>
-```
-
-### `colorpicker`
-
-A `ColorPicker`: lets the user pick a color.
-
-| Attribute         | Type                            | Description                                                                                                                 |
-| ----------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `value`           | `Color`                         | The starting color, as any color value. Defaults to black.                                                                  |
-| `supportsopacity` | `boolean`                       | Whether the user can change the opacity. Defaults to `true`.                                                                |
-| `onchange`        | `(value: `#${string}`) => void` | Runs when the user picks a color, with a hex string such as `#FF9500`, or `#FF950080` when the color is partly transparent. |
-| `bind:value`      | `string`                        | Keeps your state in sync with `value`, in both directions.                                                                  |
-
-```svelte
-<script lang="ts">
-  let color: `#${string}` = $state("#FF9500");
-</script>
-
-<formview>
-  <colorpicker
-    value={color}
-    supportsopacity={false}
-    onchange={(value) => (color = value)}
-  >
-    <txt>Highlight</txt>
-  </colorpicker>
-  <roundedrectangle fill={color} height={44} />
-</formview>
+  </p>
+</form>
 ```
 
 ## Shapes
@@ -3984,7 +3586,7 @@ A `Capsule` shape, with fully rounded ends.
 ```svelte
 <capsule fill="green" width={160} height={44}>
   <overlay>
-    <txt color="white" weight="semibold">Capsule</txt>
+    <p color="white" weight="semibold">Capsule</p>
   </overlay>
 </capsule>
 ```
@@ -4044,16 +3646,16 @@ A `Canvas` that draws its SVG children, such as `path`, `rect`, `circle`, and `t
 </script>
 
 <vstack alignment="leading" spacing={12} padding>
-  <txt font="title" weight="bold">Canvas</txt>
+  <p font="title" weight="bold">Canvas</p>
   <canvasview testid="sunflower-canvas" height={260} viewBox="0 0 260 260">
     <title>A sunflower made of 500 dots</title>
     {#each dots as dot (dot.index)}
       <circle cx={dot.x} cy={dot.y} r={dot.size} fill={dot.color} />
     {/each}
   </canvasview>
-  <txt font="caption" color="secondary"
-    >500 circles, drawn in one pass by a single Canvas.</txt
-  >
+  <p font="caption" color="secondary">
+    500 circles, drawn in one pass by a single Canvas.
+  </p>
 </vstack>
 ```
 
@@ -4072,7 +3674,7 @@ This element doesn't take modifiers.
 
 ```svelte
 <vstack padding={24}>
-  <txt font="title2" weight="bold" color="white">Background</txt>
+  <p font="title2" weight="bold" color="white">Background</p>
   <background>
     <roundedrectangle
       fill={{ linear: ["pink", "orange"], start: "leading", end: "trailing" }}
@@ -4094,24 +3696,27 @@ The overlay of its parent element, drawn in front of the parent at its size. The
 This element doesn't take modifiers.
 
 ```svelte
-<imageview
-  name="Logo"
-  fit="fit"
-  width={96}
-  height={96}
-  label="Svelte Native logo"
->
+<zstack>
+  <img
+    src="asset:Logo"
+    fit="fit"
+    width={96}
+    height={96}
+    alt="Svelte Native logo"
+  />
   <overlay alignment="topTrailing">
-    <txt
+    <p
       font="caption"
       weight="bold"
       color="white"
       padding={{ horizontal: 6, vertical: 2 }}
       background="red"
-      clipshape="capsule">3</txt
+      clipshape="capsule"
     >
+      3
+    </p>
   </overlay>
-</imageview>
+</zstack>
 ```
 
 ### `maskview`
@@ -4188,38 +3793,40 @@ Besides its own elements, Svelte Native draws the HTML and SVG elements below, a
 
 ### `a`
 
-A link inside text, which opens `href`. Inside an `svg`, a group.
+A link inside an `svg` is a group, but elsewhere it pushes its screen through the file router, as in SvelteKit, when it points at a route `href` or at a web URL on one of the router's `hosts`, and it opens any other URL through the system.
 
-| Attribute           | Type                                                                                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| ------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `style`             | `string`                                                                             | CSS declarations, such as `padding: 8px; background-color: #eee`, that set this element's attributes. A fixed string compiles at build time, and a value that changes, such as `style="width: {w}px"` or a `style:` directive, maps at run time. Explicit attributes on the element take precedence, and declarations without a native equivalent produce a warning. See [Styling](styling.md). Presentation attributes as CSS declarations, such as `fill: red; stroke-width: 2`. |
-| `opacity`           | `number`                                                                             | The opacity of the element, from 0 (transparent) to 1 (opaque). Defaults to 1. The opacity of the element and its children, from 0 to 1.                                                                                                                                                                                                                                                                                                                                           |
-| `underline`         | `boolean`                                                                            | Underlines the text.                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `strikethrough`     | `boolean`                                                                            | Draws a line through the text.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `tracking`          | `number`                                                                             | Adjusts the tracking of the text, which is the space between letters, in points.                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `baselineoffset`    | `number`                                                                             | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.                                                                                                                                                                                                                                                                                                                                                          |
-| `underlinestyle`    | `"solid" \| "dotted" \| "dashed"`                                                    | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                                                                                                                                                                                                                                                                                                                                                                                  |
-| `underlinecolor`    | `Color`                                                                              | The color of the underline. Applies when `underline` is set.                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `monospaceddigit`   | `boolean`                                                                            | Uses digits of equal width, so numbers that change don't shift the text around them.                                                                                                                                                                                                                                                                                                                                                                                               |
-| `fill`              | `SVGPaint`                                                                           | The paint inside a shape. Defaults to black.                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `fill-opacity`      | `SVGNumber`                                                                          | The opacity of the fill, from 0 to 1.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `fill-rule`         | `"nonzero" \| "evenodd"`                                                             | How a path that crosses itself is filled: `nonzero` or `evenodd`.                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `stroke`            | `SVGPaint`                                                                           | The paint along a shape's outline. Defaults to none.                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `stroke-opacity`    | `SVGNumber`                                                                          | The opacity of the stroke, from 0 to 1.                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `stroke-width`      | `SVGNumber`                                                                          | The width of the stroke. Defaults to 1.                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `stroke-linecap`    | `"butt" \| "round" \| "square"`                                                      | The shape of the stroke's ends: `butt`, `round`, or `square`.                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `stroke-linejoin`   | `"miter" \| "round" \| "bevel"`                                                      | The shape of the stroke's corners: `miter`, `round`, or `bevel`.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `stroke-dasharray`  | `number \| string`                                                                   | The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`.                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `stroke-dashoffset` | `SVGNumber`                                                                          | How far into the dash pattern the stroke starts.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `font-size`         | `SVGLength`                                                                          | The size of `text`, in points or `em`. Defaults to 16.                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `font-weight`       | `SVGNumber \| "normal" \| "bold" \| "lighter" \| "bolder"`                           | The weight of `text`: `normal`, `bold`, or a number from 100 to 900.                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `font-family`       | `string`                                                                             | The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font.                                                                                                                                                                                                                                                                                                                                                |
-| `text-anchor`       | `"start" \| "middle" \| "end"`                                                       | Where `text` sits relative to its `x`: `start`, `middle`, or `end`.                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `dominant-baseline` | `"auto" \| "alphabetic" \| "middle" \| "central" \| "hanging" \| "text-before-edge"` | Where `text` sits relative to its `y`.                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `transform`         | `string`                                                                             | An SVG transform list, such as `translate(10 20) rotate(45)`.                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `display`           | `"none" \| "inline"`                                                                 | `none` hides the element and its children.                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `visibility`        | `"visible" \| "hidden"`                                                              | `hidden` hides the element and its children.                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `href`              | `string`                                                                             | The URL that the link opens.                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Attribute                     | Type                                                                                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `style`                       | `string`                                                                             | CSS declarations, such as `padding: 8px; background-color: #eee`, that set this element's attributes. A fixed string compiles at build time, and a value that changes, such as `style="width: {w}px"` or a `style:` directive, maps at run time. Explicit attributes on the element take precedence, and declarations without a native equivalent produce a warning. See [Styling](styling.md). Presentation attributes as CSS declarations, such as `fill: red; stroke-width: 2`. |
+| `opacity`                     | `number`                                                                             | The opacity of the element, from 0 (transparent) to 1 (opaque). Defaults to 1. The opacity of the element and its children, from 0 to 1.                                                                                                                                                                                                                                                                                                                                           |
+| `underline`                   | `boolean`                                                                            | Underlines the text.                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `strikethrough`               | `boolean`                                                                            | Draws a line through the text.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `tracking`                    | `number`                                                                             | Adjusts the tracking of the text, which is the space between letters, in points.                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `baselineoffset`              | `number`                                                                             | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.                                                                                                                                                                                                                                                                                                                                                          |
+| `underlinestyle`              | `"solid" \| "dotted" \| "dashed"`                                                    | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                                                                                                                                                                                                                                                                                                                                                                                  |
+| `underlinecolor`              | `Color`                                                                              | The color of the underline. Applies when `underline` is set.                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `monospaceddigit`             | `boolean`                                                                            | Uses digits of equal width, so numbers that change don't shift the text around them.                                                                                                                                                                                                                                                                                                                                                                                               |
+| `fill`                        | `SVGPaint`                                                                           | The paint inside a shape. Defaults to black.                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `fill-opacity`                | `SVGNumber`                                                                          | The opacity of the fill, from 0 to 1.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `fill-rule`                   | `"nonzero" \| "evenodd"`                                                             | How a path that crosses itself is filled: `nonzero` or `evenodd`.                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `stroke`                      | `SVGPaint`                                                                           | The paint along a shape's outline. Defaults to none.                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `stroke-opacity`              | `SVGNumber`                                                                          | The opacity of the stroke, from 0 to 1.                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `stroke-width`                | `SVGNumber`                                                                          | The width of the stroke. Defaults to 1.                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `stroke-linecap`              | `"butt" \| "round" \| "square"`                                                      | The shape of the stroke's ends: `butt`, `round`, or `square`.                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `stroke-linejoin`             | `"miter" \| "round" \| "bevel"`                                                      | The shape of the stroke's corners: `miter`, `round`, or `bevel`.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `stroke-dasharray`            | `number \| string`                                                                   | The lengths of the stroke's dashes and gaps, such as `4 2`, or `none`.                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `stroke-dashoffset`           | `SVGNumber`                                                                          | How far into the dash pattern the stroke starts.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `font-size`                   | `SVGLength`                                                                          | The size of `text`, in points or `em`. Defaults to 16.                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `font-weight`                 | `SVGNumber \| "normal" \| "bold" \| "lighter" \| "bolder"`                           | The weight of `text`: `normal`, `bold`, or a number from 100 to 900.                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `font-family`                 | `string`                                                                             | The font family of `text`. A family whose name contains `mono` uses the monospaced system font, and any other uses the system font.                                                                                                                                                                                                                                                                                                                                                |
+| `text-anchor`                 | `"start" \| "middle" \| "end"`                                                       | Where `text` sits relative to its `x`: `start`, `middle`, or `end`.                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `dominant-baseline`           | `"auto" \| "alphabetic" \| "middle" \| "central" \| "hanging" \| "text-before-edge"` | Where `text` sits relative to its `y`.                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `transform`                   | `string`                                                                             | An SVG transform list, such as `translate(10 20) rotate(45)`.                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `display`                     | `"none" \| "inline"`                                                                 | `none` hides the element and its children.                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `visibility`                  | `"visible" \| "hidden"`                                                              | `hidden` hides the element and its children.                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `href`                        | `string`                                                                             | The URL that the link opens, or a route path such as `/items/1`, which the file router pushes.                                                                                                                                                                                                                                                                                                                                                                                     |
+| `data-sveltekit-replacestate` | `"" \| "off" \| true`                                                                | When the link navigates to a route, this replaces the current screen instead of pushing a new one, the same way SvelteKit does. Set it to `off` to push as usual.                                                                                                                                                                                                                                                                                                                  |
+| `onclick`                     | `() => void`                                                                         | Runs when the user taps the link, before it navigates.                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 ### `b`
 
@@ -4239,16 +3846,25 @@ Bold text.
 
 A quotation, indented with a bar beside it.
 
-| Attribute         | Type                              | Description                                                                                                                 |
-| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
-| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
-| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
-| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
-| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
-| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
-| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
-| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+| Attribute         | Type                                                                      | Description                                                                                                                                                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lines`           | `number`                                                                  | The maximum number of lines. Leave it out for no limit.                                                                                                                                                                                                                                  |
+| `balanced`        | `boolean`                                                                 | Balances the lines of the text, so they come out an even width. The text-balance class sets this.                                                                                                                                                                                        |
+| `alignment`       | `"leading" \| "center" \| "trailing"`                                     | The alignment of wrapped lines: `leading`, `center`, or `trailing`.                                                                                                                                                                                                                      |
+| `underline`       | `boolean`                                                                 | Underlines the text.                                                                                                                                                                                                                                                                     |
+| `strikethrough`   | `boolean`                                                                 | Draws a line through the text.                                                                                                                                                                                                                                                           |
+| `markdown`        | `boolean \| string`                                                       | Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source.                                                                                                                                     |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"`                                         | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space.                                                                                                                                                              |
+| `tracking`        | `number`                                                                  | Adjusts the tracking of the text, which is the space between letters, in points.                                                                                                                                                                                                         |
+| `baselineoffset`  | `number`                                                                  | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.                                                                                                                                                                |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"`                                         | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                                                                                                                                                                                        |
+| `underlinecolor`  | `Color`                                                                   | The color of the underline. Applies when `underline` is set.                                                                                                                                                                                                                             |
+| `monospaceddigit` | `boolean`                                                                 | Uses digits of equal width, so numbers that change don't shift the text around them.                                                                                                                                                                                                     |
+| `linespacing`     | `number`                                                                  | The extra space between lines, in points.                                                                                                                                                                                                                                                |
+| `truncation`      | `"head" \| "middle" \| "tail"`                                            | Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`.                                                                                                                                                                                                              |
+| `minscale`        | `number`                                                                  | The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`.                                                                                                                                                                                 |
+| `selectable`      | `boolean`                                                                 | Lets the user select and copy the text.                                                                                                                                                                                                                                                  |
+| `textreveal`      | `number \| { progress: number; unit?: "character" \| "word" \| "line"; }` | Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text. |
 
 ### `br`
 
@@ -4304,91 +3920,145 @@ Italic text.
 
 A heading in the `title` text style.
 
-| Attribute         | Type                              | Description                                                                                                                 |
-| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
-| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
-| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
-| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
-| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
-| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
-| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
-| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+| Attribute         | Type                                                                      | Description                                                                                                                                                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lines`           | `number`                                                                  | The maximum number of lines. Leave it out for no limit.                                                                                                                                                                                                                                  |
+| `balanced`        | `boolean`                                                                 | Balances the lines of the text, so they come out an even width. The text-balance class sets this.                                                                                                                                                                                        |
+| `alignment`       | `"leading" \| "center" \| "trailing"`                                     | The alignment of wrapped lines: `leading`, `center`, or `trailing`.                                                                                                                                                                                                                      |
+| `underline`       | `boolean`                                                                 | Underlines the text.                                                                                                                                                                                                                                                                     |
+| `strikethrough`   | `boolean`                                                                 | Draws a line through the text.                                                                                                                                                                                                                                                           |
+| `markdown`        | `boolean \| string`                                                       | Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source.                                                                                                                                     |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"`                                         | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space.                                                                                                                                                              |
+| `tracking`        | `number`                                                                  | Adjusts the tracking of the text, which is the space between letters, in points.                                                                                                                                                                                                         |
+| `baselineoffset`  | `number`                                                                  | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.                                                                                                                                                                |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"`                                         | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                                                                                                                                                                                        |
+| `underlinecolor`  | `Color`                                                                   | The color of the underline. Applies when `underline` is set.                                                                                                                                                                                                                             |
+| `monospaceddigit` | `boolean`                                                                 | Uses digits of equal width, so numbers that change don't shift the text around them.                                                                                                                                                                                                     |
+| `linespacing`     | `number`                                                                  | The extra space between lines, in points.                                                                                                                                                                                                                                                |
+| `truncation`      | `"head" \| "middle" \| "tail"`                                            | Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`.                                                                                                                                                                                                              |
+| `minscale`        | `number`                                                                  | The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`.                                                                                                                                                                                 |
+| `selectable`      | `boolean`                                                                 | Lets the user select and copy the text.                                                                                                                                                                                                                                                  |
+| `textreveal`      | `number \| { progress: number; unit?: "character" \| "word" \| "line"; }` | Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text. |
 
 ### `h2`
 
 A heading in the `title2` text style.
 
-| Attribute         | Type                              | Description                                                                                                                 |
-| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
-| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
-| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
-| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
-| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
-| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
-| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
-| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+| Attribute         | Type                                                                      | Description                                                                                                                                                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lines`           | `number`                                                                  | The maximum number of lines. Leave it out for no limit.                                                                                                                                                                                                                                  |
+| `balanced`        | `boolean`                                                                 | Balances the lines of the text, so they come out an even width. The text-balance class sets this.                                                                                                                                                                                        |
+| `alignment`       | `"leading" \| "center" \| "trailing"`                                     | The alignment of wrapped lines: `leading`, `center`, or `trailing`.                                                                                                                                                                                                                      |
+| `underline`       | `boolean`                                                                 | Underlines the text.                                                                                                                                                                                                                                                                     |
+| `strikethrough`   | `boolean`                                                                 | Draws a line through the text.                                                                                                                                                                                                                                                           |
+| `markdown`        | `boolean \| string`                                                       | Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source.                                                                                                                                     |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"`                                         | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space.                                                                                                                                                              |
+| `tracking`        | `number`                                                                  | Adjusts the tracking of the text, which is the space between letters, in points.                                                                                                                                                                                                         |
+| `baselineoffset`  | `number`                                                                  | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.                                                                                                                                                                |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"`                                         | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                                                                                                                                                                                        |
+| `underlinecolor`  | `Color`                                                                   | The color of the underline. Applies when `underline` is set.                                                                                                                                                                                                                             |
+| `monospaceddigit` | `boolean`                                                                 | Uses digits of equal width, so numbers that change don't shift the text around them.                                                                                                                                                                                                     |
+| `linespacing`     | `number`                                                                  | The extra space between lines, in points.                                                                                                                                                                                                                                                |
+| `truncation`      | `"head" \| "middle" \| "tail"`                                            | Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`.                                                                                                                                                                                                              |
+| `minscale`        | `number`                                                                  | The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`.                                                                                                                                                                                 |
+| `selectable`      | `boolean`                                                                 | Lets the user select and copy the text.                                                                                                                                                                                                                                                  |
+| `textreveal`      | `number \| { progress: number; unit?: "character" \| "word" \| "line"; }` | Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text. |
 
 ### `h3`
 
 A heading in the `title3` text style.
 
-| Attribute         | Type                              | Description                                                                                                                 |
-| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
-| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
-| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
-| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
-| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
-| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
-| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
-| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+| Attribute         | Type                                                                      | Description                                                                                                                                                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lines`           | `number`                                                                  | The maximum number of lines. Leave it out for no limit.                                                                                                                                                                                                                                  |
+| `balanced`        | `boolean`                                                                 | Balances the lines of the text, so they come out an even width. The text-balance class sets this.                                                                                                                                                                                        |
+| `alignment`       | `"leading" \| "center" \| "trailing"`                                     | The alignment of wrapped lines: `leading`, `center`, or `trailing`.                                                                                                                                                                                                                      |
+| `underline`       | `boolean`                                                                 | Underlines the text.                                                                                                                                                                                                                                                                     |
+| `strikethrough`   | `boolean`                                                                 | Draws a line through the text.                                                                                                                                                                                                                                                           |
+| `markdown`        | `boolean \| string`                                                       | Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source.                                                                                                                                     |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"`                                         | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space.                                                                                                                                                              |
+| `tracking`        | `number`                                                                  | Adjusts the tracking of the text, which is the space between letters, in points.                                                                                                                                                                                                         |
+| `baselineoffset`  | `number`                                                                  | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.                                                                                                                                                                |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"`                                         | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                                                                                                                                                                                        |
+| `underlinecolor`  | `Color`                                                                   | The color of the underline. Applies when `underline` is set.                                                                                                                                                                                                                             |
+| `monospaceddigit` | `boolean`                                                                 | Uses digits of equal width, so numbers that change don't shift the text around them.                                                                                                                                                                                                     |
+| `linespacing`     | `number`                                                                  | The extra space between lines, in points.                                                                                                                                                                                                                                                |
+| `truncation`      | `"head" \| "middle" \| "tail"`                                            | Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`.                                                                                                                                                                                                              |
+| `minscale`        | `number`                                                                  | The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`.                                                                                                                                                                                 |
+| `selectable`      | `boolean`                                                                 | Lets the user select and copy the text.                                                                                                                                                                                                                                                  |
+| `textreveal`      | `number \| { progress: number; unit?: "character" \| "word" \| "line"; }` | Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text. |
 
 ### `h4`
 
 A heading in the `headline` text style.
 
-| Attribute         | Type                              | Description                                                                                                                 |
-| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
-| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
-| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
-| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
-| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
-| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
-| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
-| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+| Attribute         | Type                                                                      | Description                                                                                                                                                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lines`           | `number`                                                                  | The maximum number of lines. Leave it out for no limit.                                                                                                                                                                                                                                  |
+| `balanced`        | `boolean`                                                                 | Balances the lines of the text, so they come out an even width. The text-balance class sets this.                                                                                                                                                                                        |
+| `alignment`       | `"leading" \| "center" \| "trailing"`                                     | The alignment of wrapped lines: `leading`, `center`, or `trailing`.                                                                                                                                                                                                                      |
+| `underline`       | `boolean`                                                                 | Underlines the text.                                                                                                                                                                                                                                                                     |
+| `strikethrough`   | `boolean`                                                                 | Draws a line through the text.                                                                                                                                                                                                                                                           |
+| `markdown`        | `boolean \| string`                                                       | Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source.                                                                                                                                     |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"`                                         | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space.                                                                                                                                                              |
+| `tracking`        | `number`                                                                  | Adjusts the tracking of the text, which is the space between letters, in points.                                                                                                                                                                                                         |
+| `baselineoffset`  | `number`                                                                  | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.                                                                                                                                                                |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"`                                         | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                                                                                                                                                                                        |
+| `underlinecolor`  | `Color`                                                                   | The color of the underline. Applies when `underline` is set.                                                                                                                                                                                                                             |
+| `monospaceddigit` | `boolean`                                                                 | Uses digits of equal width, so numbers that change don't shift the text around them.                                                                                                                                                                                                     |
+| `linespacing`     | `number`                                                                  | The extra space between lines, in points.                                                                                                                                                                                                                                                |
+| `truncation`      | `"head" \| "middle" \| "tail"`                                            | Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`.                                                                                                                                                                                                              |
+| `minscale`        | `number`                                                                  | The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`.                                                                                                                                                                                 |
+| `selectable`      | `boolean`                                                                 | Lets the user select and copy the text.                                                                                                                                                                                                                                                  |
+| `textreveal`      | `number \| { progress: number; unit?: "character" \| "word" \| "line"; }` | Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text. |
 
 ### `h5`
 
 A heading in the `subheadline` text style.
 
-| Attribute         | Type                              | Description                                                                                                                 |
-| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
-| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
-| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
-| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
-| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
-| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
-| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
-| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+| Attribute         | Type                                                                      | Description                                                                                                                                                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lines`           | `number`                                                                  | The maximum number of lines. Leave it out for no limit.                                                                                                                                                                                                                                  |
+| `balanced`        | `boolean`                                                                 | Balances the lines of the text, so they come out an even width. The text-balance class sets this.                                                                                                                                                                                        |
+| `alignment`       | `"leading" \| "center" \| "trailing"`                                     | The alignment of wrapped lines: `leading`, `center`, or `trailing`.                                                                                                                                                                                                                      |
+| `underline`       | `boolean`                                                                 | Underlines the text.                                                                                                                                                                                                                                                                     |
+| `strikethrough`   | `boolean`                                                                 | Draws a line through the text.                                                                                                                                                                                                                                                           |
+| `markdown`        | `boolean \| string`                                                       | Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source.                                                                                                                                     |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"`                                         | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space.                                                                                                                                                              |
+| `tracking`        | `number`                                                                  | Adjusts the tracking of the text, which is the space between letters, in points.                                                                                                                                                                                                         |
+| `baselineoffset`  | `number`                                                                  | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.                                                                                                                                                                |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"`                                         | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                                                                                                                                                                                        |
+| `underlinecolor`  | `Color`                                                                   | The color of the underline. Applies when `underline` is set.                                                                                                                                                                                                                             |
+| `monospaceddigit` | `boolean`                                                                 | Uses digits of equal width, so numbers that change don't shift the text around them.                                                                                                                                                                                                     |
+| `linespacing`     | `number`                                                                  | The extra space between lines, in points.                                                                                                                                                                                                                                                |
+| `truncation`      | `"head" \| "middle" \| "tail"`                                            | Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`.                                                                                                                                                                                                              |
+| `minscale`        | `number`                                                                  | The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`.                                                                                                                                                                                 |
+| `selectable`      | `boolean`                                                                 | Lets the user select and copy the text.                                                                                                                                                                                                                                                  |
+| `textreveal`      | `number \| { progress: number; unit?: "character" \| "word" \| "line"; }` | Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text. |
 
 ### `h6`
 
 A heading in the `footnote` text style.
 
-| Attribute         | Type                              | Description                                                                                                                 |
-| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
-| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
-| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
-| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
-| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
-| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
-| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
-| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+| Attribute         | Type                                                                      | Description                                                                                                                                                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lines`           | `number`                                                                  | The maximum number of lines. Leave it out for no limit.                                                                                                                                                                                                                                  |
+| `balanced`        | `boolean`                                                                 | Balances the lines of the text, so they come out an even width. The text-balance class sets this.                                                                                                                                                                                        |
+| `alignment`       | `"leading" \| "center" \| "trailing"`                                     | The alignment of wrapped lines: `leading`, `center`, or `trailing`.                                                                                                                                                                                                                      |
+| `underline`       | `boolean`                                                                 | Underlines the text.                                                                                                                                                                                                                                                                     |
+| `strikethrough`   | `boolean`                                                                 | Draws a line through the text.                                                                                                                                                                                                                                                           |
+| `markdown`        | `boolean \| string`                                                       | Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source.                                                                                                                                     |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"`                                         | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space.                                                                                                                                                              |
+| `tracking`        | `number`                                                                  | Adjusts the tracking of the text, which is the space between letters, in points.                                                                                                                                                                                                         |
+| `baselineoffset`  | `number`                                                                  | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.                                                                                                                                                                |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"`                                         | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                                                                                                                                                                                        |
+| `underlinecolor`  | `Color`                                                                   | The color of the underline. Applies when `underline` is set.                                                                                                                                                                                                                             |
+| `monospaceddigit` | `boolean`                                                                 | Uses digits of equal width, so numbers that change don't shift the text around them.                                                                                                                                                                                                     |
+| `linespacing`     | `number`                                                                  | The extra space between lines, in points.                                                                                                                                                                                                                                                |
+| `truncation`      | `"head" \| "middle" \| "tail"`                                            | Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`.                                                                                                                                                                                                              |
+| `minscale`        | `number`                                                                  | The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`.                                                                                                                                                                                 |
+| `selectable`      | `boolean`                                                                 | Lets the user select and copy the text.                                                                                                                                                                                                                                                  |
+| `textreveal`      | `number \| { progress: number; unit?: "character" \| "word" \| "line"; }` | Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text. |
 
 ### `hr`
 
@@ -4412,18 +4082,20 @@ Italic text.
 
 ### `img`
 
-An image from a URL, like an `asyncimage`, with `alt` as its VoiceOver label.
+An image from the app bundle, the asset catalog, or a URL, drawn in its frame, or as an inline image when it sits inside text.
 
-| Attribute    | Type                                     | Description                                                                                                                                                                                                                                                                                                |
-| ------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src`        | `string`                                 | The URL of the image to load.                                                                                                                                                                                                                                                                              |
-| `fit`        | `"fit" \| "fill" \| "stretch" \| "tile"` | Scales the image: `fit` keeps its proportions inside the frame, `fill` covers the frame, `stretch` fills it exactly, and `tile` repeats it. Defaults to `fit`.                                                                                                                                             |
-| `cache`      | `"default" \| "memory" \| "none"`        | How the image is cached. `default` uses the shared URL cache, which follows the server's caching headers. `memory` also keeps the decoded image in memory, so it shows right away when the same `src` appears again, as in a scrolling list. `none` always downloads the image again and doesn't store it. |
-| `label`      | `string`                                 | The accessibility label that VoiceOver reads for the loaded image.                                                                                                                                                                                                                                         |
-| `downsample` | `number`                                 | Decodes the image so its longest side is at most this many points, at the screen's pixel density. Use it for large photos shown small, so a 6000 by 4000 pixel photo in a 120-point row takes the memory of a thumbnail.                                                                                   |
-| `onload`     | `() => void`                             | Runs once when the image has loaded and appears, and again only when `src` or another request attribute changes. Scrolling the image out of view and back doesn't run it again; use `onappear` for that.                                                                                                   |
-| `onerror`    | `(message: string) => void`              | Runs once when the image can't be loaded, with the error message, and again only when the request changes. An empty `src`, or one that isn't a full URL, runs it too.                                                                                                                                      |
-| `alt`        | `string`                                 | The label that VoiceOver reads for the image.                                                                                                                                                                                                                                                              |
+| Attribute       | Type                                     | Description                                                                                                                                                                                                                                      |
+| --------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src`           | `string`                                 | The path of an image in the app bundle, such as `photos/beach.jpg`, an `asset:` URL of an image in the asset catalog, such as `asset:Logo`, or the URL of an image, such as `https://example.com/beach.jpg`.                                     |
+| `alt`           | `string`                                 | The label that VoiceOver reads for the image. An empty `alt` marks the image as decorative.                                                                                                                                                      |
+| `loading`       | `"eager" \| "lazy"`                      | When to load a remote image: `eager` loads it right away, and `lazy` waits until it's near the screen.                                                                                                                                           |
+| `fit`           | `"fit" \| "fill" \| "stretch" \| "tile"` | Scales the image: `fit` keeps its proportions inside the frame, `fill` covers the frame, `stretch` fills it exactly, and `tile` repeats it. Defaults to `fit`.                                                                                   |
+| `cache`         | `"default" \| "memory" \| "none"`        | How the image is cached. `default` uses the shared URL cache, which follows the server's caching headers. `memory` also keeps the decoded image in memory, so it shows right away when the same `src` appears again. `none` loads it every time. |
+| `downsample`    | `number`                                 | Decodes the image so its longest side is at most this many points, at the screen's pixel density. Use it for large photos shown small, so a 6000 by 4000 pixel photo in a 120-point row takes the memory of a thumbnail.                         |
+| `renderingmode` | `"original" \| "template"`               | `template` draws the image in the foreground color, and `original` draws it as it is.                                                                                                                                                            |
+| `interpolation` | `"none" \| "low" \| "medium" \| "high"`  | How smoothly the image is scaled: `none`, `low`, `medium`, or `high`. Use `high` for logos and other raster art drawn much smaller than its pixel size.                                                                                          |
+| `onload`        | `() => void`                             | Runs once when the image has loaded and appears, and again only when `src` or another request attribute changes.                                                                                                                                 |
+| `onerror`       | `(message: string) => void`              | Runs once when the image can't be loaded, with the error message, and again only when the request changes.                                                                                                                                       |
 
 ### `ins`
 
@@ -4457,16 +4129,25 @@ Monospaced text, for keys.
 
 An item of a `ul` or `ol`.
 
-| Attribute         | Type                              | Description                                                                                                                 |
-| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
-| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
-| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
-| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
-| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
-| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
-| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
-| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+| Attribute         | Type                                                                      | Description                                                                                                                                                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lines`           | `number`                                                                  | The maximum number of lines. Leave it out for no limit.                                                                                                                                                                                                                                  |
+| `balanced`        | `boolean`                                                                 | Balances the lines of the text, so they come out an even width. The text-balance class sets this.                                                                                                                                                                                        |
+| `alignment`       | `"leading" \| "center" \| "trailing"`                                     | The alignment of wrapped lines: `leading`, `center`, or `trailing`.                                                                                                                                                                                                                      |
+| `underline`       | `boolean`                                                                 | Underlines the text.                                                                                                                                                                                                                                                                     |
+| `strikethrough`   | `boolean`                                                                 | Draws a line through the text.                                                                                                                                                                                                                                                           |
+| `markdown`        | `boolean \| string`                                                       | Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source.                                                                                                                                     |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"`                                         | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space.                                                                                                                                                              |
+| `tracking`        | `number`                                                                  | Adjusts the tracking of the text, which is the space between letters, in points.                                                                                                                                                                                                         |
+| `baselineoffset`  | `number`                                                                  | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.                                                                                                                                                                |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"`                                         | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                                                                                                                                                                                        |
+| `underlinecolor`  | `Color`                                                                   | The color of the underline. Applies when `underline` is set.                                                                                                                                                                                                                             |
+| `monospaceddigit` | `boolean`                                                                 | Uses digits of equal width, so numbers that change don't shift the text around them.                                                                                                                                                                                                     |
+| `linespacing`     | `number`                                                                  | The extra space between lines, in points.                                                                                                                                                                                                                                                |
+| `truncation`      | `"head" \| "middle" \| "tail"`                                            | Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`.                                                                                                                                                                                                              |
+| `minscale`        | `number`                                                                  | The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`.                                                                                                                                                                                 |
+| `selectable`      | `boolean`                                                                 | Lets the user select and copy the text.                                                                                                                                                                                                                                                  |
+| `textreveal`      | `number \| { progress: number; unit?: "character" \| "word" \| "line"; }` | Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text. |
 
 ### `mark`
 
@@ -4494,35 +4175,67 @@ A numbered list.
 
 A paragraph.
 
-| Attribute         | Type                              | Description                                                                                                                 |
-| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
-| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
-| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
-| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
-| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
-| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
-| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
-| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+| Attribute         | Type                                                                      | Description                                                                                                                                                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lines`           | `number`                                                                  | The maximum number of lines. Leave it out for no limit.                                                                                                                                                                                                                                  |
+| `balanced`        | `boolean`                                                                 | Balances the lines of the text, so they come out an even width. The text-balance class sets this.                                                                                                                                                                                        |
+| `alignment`       | `"leading" \| "center" \| "trailing"`                                     | The alignment of wrapped lines: `leading`, `center`, or `trailing`.                                                                                                                                                                                                                      |
+| `underline`       | `boolean`                                                                 | Underlines the text.                                                                                                                                                                                                                                                                     |
+| `strikethrough`   | `boolean`                                                                 | Draws a line through the text.                                                                                                                                                                                                                                                           |
+| `markdown`        | `boolean \| string`                                                       | Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source.                                                                                                                                     |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"`                                         | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space.                                                                                                                                                              |
+| `tracking`        | `number`                                                                  | Adjusts the tracking of the text, which is the space between letters, in points.                                                                                                                                                                                                         |
+| `baselineoffset`  | `number`                                                                  | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.                                                                                                                                                                |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"`                                         | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                                                                                                                                                                                        |
+| `underlinecolor`  | `Color`                                                                   | The color of the underline. Applies when `underline` is set.                                                                                                                                                                                                                             |
+| `monospaceddigit` | `boolean`                                                                 | Uses digits of equal width, so numbers that change don't shift the text around them.                                                                                                                                                                                                     |
+| `linespacing`     | `number`                                                                  | The extra space between lines, in points.                                                                                                                                                                                                                                                |
+| `truncation`      | `"head" \| "middle" \| "tail"`                                            | Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`.                                                                                                                                                                                                              |
+| `minscale`        | `number`                                                                  | The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`.                                                                                                                                                                                 |
+| `selectable`      | `boolean`                                                                 | Lets the user select and copy the text.                                                                                                                                                                                                                                                  |
+| `textreveal`      | `number \| { progress: number; unit?: "character" \| "word" \| "line"; }` | Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text. |
 
 ### `pre`
 
 Preformatted text, monospaced and kept as written, which scrolls sideways.
 
-| Attribute         | Type                              | Description                                                                                                                 |
-| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
-| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
-| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
-| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
-| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
-| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
-| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
-| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+| Attribute         | Type                                                                      | Description                                                                                                                                                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lines`           | `number`                                                                  | The maximum number of lines. Leave it out for no limit.                                                                                                                                                                                                                                  |
+| `balanced`        | `boolean`                                                                 | Balances the lines of the text, so they come out an even width. The text-balance class sets this.                                                                                                                                                                                        |
+| `alignment`       | `"leading" \| "center" \| "trailing"`                                     | The alignment of wrapped lines: `leading`, `center`, or `trailing`.                                                                                                                                                                                                                      |
+| `underline`       | `boolean`                                                                 | Underlines the text.                                                                                                                                                                                                                                                                     |
+| `strikethrough`   | `boolean`                                                                 | Draws a line through the text.                                                                                                                                                                                                                                                           |
+| `markdown`        | `boolean \| string`                                                       | Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source.                                                                                                                                     |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"`                                         | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space.                                                                                                                                                              |
+| `tracking`        | `number`                                                                  | Adjusts the tracking of the text, which is the space between letters, in points.                                                                                                                                                                                                         |
+| `baselineoffset`  | `number`                                                                  | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.                                                                                                                                                                |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"`                                         | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                                                                                                                                                                                        |
+| `underlinecolor`  | `Color`                                                                   | The color of the underline. Applies when `underline` is set.                                                                                                                                                                                                                             |
+| `monospaceddigit` | `boolean`                                                                 | Uses digits of equal width, so numbers that change don't shift the text around them.                                                                                                                                                                                                     |
+| `linespacing`     | `number`                                                                  | The extra space between lines, in points.                                                                                                                                                                                                                                                |
+| `truncation`      | `"head" \| "middle" \| "tail"`                                            | Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`.                                                                                                                                                                                                              |
+| `minscale`        | `number`                                                                  | The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`.                                                                                                                                                                                 |
+| `selectable`      | `boolean`                                                                 | Lets the user select and copy the text.                                                                                                                                                                                                                                                  |
+| `textreveal`      | `number \| { progress: number; unit?: "character" \| "word" \| "line"; }` | Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text. |
 
 ### `s`
 
 Struck-through text.
+
+| Attribute         | Type                              | Description                                                                                                               |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `underline`       | `boolean`                         | Underlines the text.                                                                                                      |
+| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                            |
+| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                          |
+| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it. |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                         |
+| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                              |
+| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                      |
+
+### `small`
+
+Smaller text, such as fine print.
 
 | Attribute         | Type                              | Description                                                                                                               |
 | ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -4608,16 +4321,25 @@ This element doesn't take modifiers.
 
 A cell of a `tr`.
 
-| Attribute         | Type                              | Description                                                                                                                 |
-| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
-| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
-| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
-| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
-| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
-| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
-| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
-| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+| Attribute         | Type                                                                      | Description                                                                                                                                                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lines`           | `number`                                                                  | The maximum number of lines. Leave it out for no limit.                                                                                                                                                                                                                                  |
+| `balanced`        | `boolean`                                                                 | Balances the lines of the text, so they come out an even width. The text-balance class sets this.                                                                                                                                                                                        |
+| `alignment`       | `"leading" \| "center" \| "trailing"`                                     | The alignment of wrapped lines: `leading`, `center`, or `trailing`.                                                                                                                                                                                                                      |
+| `underline`       | `boolean`                                                                 | Underlines the text.                                                                                                                                                                                                                                                                     |
+| `strikethrough`   | `boolean`                                                                 | Draws a line through the text.                                                                                                                                                                                                                                                           |
+| `markdown`        | `boolean \| string`                                                       | Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source.                                                                                                                                     |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"`                                         | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space.                                                                                                                                                              |
+| `tracking`        | `number`                                                                  | Adjusts the tracking of the text, which is the space between letters, in points.                                                                                                                                                                                                         |
+| `baselineoffset`  | `number`                                                                  | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.                                                                                                                                                                |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"`                                         | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                                                                                                                                                                                        |
+| `underlinecolor`  | `Color`                                                                   | The color of the underline. Applies when `underline` is set.                                                                                                                                                                                                                             |
+| `monospaceddigit` | `boolean`                                                                 | Uses digits of equal width, so numbers that change don't shift the text around them.                                                                                                                                                                                                     |
+| `linespacing`     | `number`                                                                  | The extra space between lines, in points.                                                                                                                                                                                                                                                |
+| `truncation`      | `"head" \| "middle" \| "tail"`                                            | Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`.                                                                                                                                                                                                              |
+| `minscale`        | `number`                                                                  | The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`.                                                                                                                                                                                 |
+| `selectable`      | `boolean`                                                                 | Lets the user select and copy the text.                                                                                                                                                                                                                                                  |
+| `textreveal`      | `number \| { progress: number; unit?: "character" \| "word" \| "line"; }` | Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text. |
 
 ### `tfoot`
 
@@ -4631,16 +4353,25 @@ This element doesn't take modifiers.
 
 A header cell of a `tr`, in bold.
 
-| Attribute         | Type                              | Description                                                                                                                 |
-| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `underline`       | `boolean`                         | Underlines the text.                                                                                                        |
-| `strikethrough`   | `boolean`                         | Draws a line through the text.                                                                                              |
-| `tracking`        | `number`                          | Adjusts the tracking of the text, which is the space between letters, in points.                                            |
-| `baselineoffset`  | `number`                          | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.   |
-| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"` | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                           |
-| `underlinecolor`  | `Color`                           | The color of the underline. Applies when `underline` is set.                                                                |
-| `monospaceddigit` | `boolean`                         | Uses digits of equal width, so numbers that change don't shift the text around them.                                        |
-| `whitespace`      | `"normal" \| "pre-line" \| "pre"` | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space. |
+| Attribute         | Type                                                                      | Description                                                                                                                                                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lines`           | `number`                                                                  | The maximum number of lines. Leave it out for no limit.                                                                                                                                                                                                                                  |
+| `balanced`        | `boolean`                                                                 | Balances the lines of the text, so they come out an even width. The text-balance class sets this.                                                                                                                                                                                        |
+| `alignment`       | `"leading" \| "center" \| "trailing"`                                     | The alignment of wrapped lines: `leading`, `center`, or `trailing`.                                                                                                                                                                                                                      |
+| `underline`       | `boolean`                                                                 | Underlines the text.                                                                                                                                                                                                                                                                     |
+| `strikethrough`   | `boolean`                                                                 | Draws a line through the text.                                                                                                                                                                                                                                                           |
+| `markdown`        | `boolean \| string`                                                       | Renders the text as inline Markdown: bold, italic, strikethrough, code, and links. Set it with no value to use the element's own text as the source.                                                                                                                                     |
+| `whitespace`      | `"normal" \| "pre-line" \| "pre"`                                         | How spaces and line breaks are handled: `normal` collapses them, `pre-line` keeps line breaks, and `pre` keeps every space.                                                                                                                                                              |
+| `tracking`        | `number`                                                                  | Adjusts the tracking of the text, which is the space between letters, in points.                                                                                                                                                                                                         |
+| `baselineoffset`  | `number`                                                                  | Moves the text up or down from the baseline, in points. A positive value raises the text, and a negative value lowers it.                                                                                                                                                                |
+| `underlinestyle`  | `"solid" \| "dotted" \| "dashed"`                                         | The line style of the underline: `solid`, `dotted`, or `dashed`. Applies when `underline` is set.                                                                                                                                                                                        |
+| `underlinecolor`  | `Color`                                                                   | The color of the underline. Applies when `underline` is set.                                                                                                                                                                                                                             |
+| `monospaceddigit` | `boolean`                                                                 | Uses digits of equal width, so numbers that change don't shift the text around them.                                                                                                                                                                                                     |
+| `linespacing`     | `number`                                                                  | The extra space between lines, in points.                                                                                                                                                                                                                                                |
+| `truncation`      | `"head" \| "middle" \| "tail"`                                            | Where the text is cut off when it doesn't fit: `head`, `middle`, or `tail`.                                                                                                                                                                                                              |
+| `minscale`        | `number`                                                                  | The smallest fraction of the font size that the text can shrink to before it's truncated, such as `0.5`.                                                                                                                                                                                 |
+| `selectable`      | `boolean`                                                                 | Lets the user select and copy the text.                                                                                                                                                                                                                                                  |
+| `textreveal`      | `number \| { progress: number; unit?: "character" \| "word" \| "line"; }` | Reveals the text up to a progress from 0 to 1, one character at a time. Pass { progress, unit } to reveal it by `character`, `word`, or `line` instead. Each piece fades in as the progress passes it, and a change animates with `withAnimation`. VoiceOver still reads the whole text. |
 
 ### `thead`
 
@@ -4707,7 +4438,6 @@ A vector graphic, drawn natively. Without `width` or `height`, it fills the widt
 | `x`                   | `SVGLength \| `${number}%``                                                          | Where a `svg` nested in another `svg` starts, from the left of the outer drawing's coordinates, as a number or a percentage. The outermost `svg` ignores it.                                                                                                                                                                                                                                                                                                                       |
 | `y`                   | `SVGLength \| `${number}%``                                                          | Where a `svg` nested in another `svg` starts, from the top of the outer drawing's coordinates, as a number or a percentage. The outermost `svg` ignores it.                                                                                                                                                                                                                                                                                                                        |
 | `overflow`            | `"hidden" \| "visible"`                                                              | `visible` lets a nested `svg` draw outside its `x`, `y`, `width`, and `height`. By default it clips to them, as in a browser.                                                                                                                                                                                                                                                                                                                                                      |
-| `xmlns`               | `"http://www.w3.org/2000/svg"`                                                       | The SVG namespace, which the host doesn't need.                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `aria-hidden`         | `boolean \| "true" \| "false"`                                                       | Hides the drawing from VoiceOver.                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `aria-label`          | `string`                                                                             | The label that VoiceOver reads for the drawing. Defaults to the text of its `title`.                                                                                                                                                                                                                                                                                                                                                                                               |
 
@@ -5018,42 +4748,40 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ### Typography
 
-| Attribute       | Type                                                   | Description                                                                                                                                                                                                                                                                                                                              |
-| --------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `font`          | `Font`                                                 | The text style, which follows Dynamic Type, such as `headline` or `caption`. Applies to all the text inside the element.                                                                                                                                                                                                                 |
-| `fontname`      | `string`                                               | The PostScript name of a font to use instead of a system font, such as `Georgia-Bold`. With `size`, the font has that fixed size. With `font`, the size scales with Dynamic Type relative to that text style. _iOS-specific._                                                                                                            |
-| `fontfallbacks` | `Array<string>`                                        | PostScript names of fonts to try, in order, for characters that `fontname` doesn't have, such as an Arabic font for Arabic text. Each fallback is used when the font before it lacks the character. _iOS-specific._                                                                                                                      |
-| `size`          | `number`                                               | A font size in points. Without `fontname`, it's a fixed size, like `.system(size:)`, and it doesn't follow Dynamic Type. When an element has both, it replaces `font`, and development builds warn. With `fontname` and `font`, it's the base size that scales with Dynamic Type relative to that text style.                            |
-| `design`        | `"default" \| "rounded" \| "serif" \| "monospaced"`    | The font design: `default`, `rounded`, `serif`, or `monospaced`.                                                                                                                                                                                                                                                                         |
-| `weight`        | `Weight`                                               | The font weight, from `ultraLight` through `black`.                                                                                                                                                                                                                                                                                      |
-| `italic`        | `boolean`                                              | Draws the text in italics.                                                                                                                                                                                                                                                                                                               |
-| `textcase`      | `"uppercase" \| "lowercase" \| "capitalize" \| "none"` | Changes the case of the text in the element and its children: `uppercase`, `lowercase`, `capitalize` (the first letter of each word), or `none` to turn off a case set by an enclosing element. It changes how the text is drawn; the text itself stays the same. `capitalize` applies to `txt` elements, including those inside labels. |
-| `imagescale`    | `"small" \| "medium" \| "large"`                       | Sizes the SF Symbols in the element and its children relative to the font: `small`, `medium` (the default), or `large`. Label and button icons take it too.                                                                                                                                                                              |
+| Attribute       | Type                                                   | Description                                                                                                                                                                                                                                                                                                                                                      |
+| --------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `font`          | `Font`                                                 | The text style, which follows Dynamic Type, such as `headline` or `caption`. Applies to all the text inside the element.                                                                                                                                                                                                                                         |
+| `fontname`      | `string`                                               | The PostScript name of a font to use instead of a system font, such as `Georgia-Bold`. With `size`, the font has that fixed size. With `font`, the size scales with Dynamic Type relative to that text style. _iOS-specific._                                                                                                                                    |
+| `fontfallbacks` | `Array<string>`                                        | PostScript names of fonts to try, in order, for characters that `fontname` doesn't have, such as an Arabic font for Arabic text. Each fallback is used when the font before it lacks the character. _iOS-specific._                                                                                                                                              |
+| `size`          | `number`                                               | A font size in points. Without `fontname`, it's a fixed size, like `.system(size:)`, and it doesn't follow Dynamic Type. When an element has both, it replaces `font`, and development builds warn. With `fontname` and `font`, it's the base size that scales with Dynamic Type relative to that text style.                                                    |
+| `design`        | `"default" \| "rounded" \| "serif" \| "monospaced"`    | The font design: `default`, `rounded`, `serif`, or `monospaced`.                                                                                                                                                                                                                                                                                                 |
+| `weight`        | `Weight`                                               | The font weight, from `ultraLight` through `black`.                                                                                                                                                                                                                                                                                                              |
+| `italic`        | `boolean`                                              | Draws the text in italics.                                                                                                                                                                                                                                                                                                                                       |
+| `textcase`      | `"uppercase" \| "lowercase" \| "capitalize" \| "none"` | Changes the case of the text in the element and its children: `uppercase`, `lowercase`, `capitalize` (the first letter of each word), or `none` to turn off a case set by an enclosing element. It changes how the text is drawn; the text itself stays the same. `capitalize` applies to `p`, `h1` to `h6`, and `span` elements, including those inside labels. |
+| `imagescale`    | `"small" \| "medium" \| "large"`                       | Sizes the SF Symbols in the element and its children relative to the font: `small`, `medium` (the default), or `large`. Label and button icons take it too.                                                                                                                                                                                                      |
 
 ```svelte
 <vstack alignment="leading" spacing={8} padding>
-  <txt font="largeTitle">Large title</txt>
-  <txt font="headline" weight="black">Black headline</txt>
-  <txt size={28} design="rounded">Rounded at 28 points</txt>
-  <txt font="callout" design="monospaced">let monospaced = true</txt>
-  <txt design="serif" weight="light">Light serif</txt>
-  <txt fontname="Georgia-Bold" size={24}>Georgia Bold at 24 points</txt>
-  <txt fontname="Georgia" font="body" italic
-    >Georgia italic, scaled with Dynamic Type</txt
-  >
-  <txt fontname="Georgia" size={24} weight="bold"
-    >Georgia family, weight bold</txt
-  >
-  <txt fontname="Georgia" size={20} fontfallbacks={["GeezaPro"]}
-    >Georgia with a fallback: مرحبا</txt
-  >
-  <txt font="caption" weight="semibold" color="secondary" textcase="uppercase"
-    >Section label in capitals</txt
-  >
-  <txt textcase="capitalize">every word starts with a capital</txt>
+  <p font="largeTitle">Large title</p>
+  <p font="headline" weight="black">Black headline</p>
+  <p size={28} design="rounded">Rounded at 28 points</p>
+  <p font="callout" design="monospaced">let monospaced = true</p>
+  <p design="serif" weight="light">Light serif</p>
+  <p fontname="Georgia-Bold" size={24}>Georgia Bold at 24 points</p>
+  <p fontname="Georgia" font="body" italic>
+    Georgia italic, scaled with Dynamic Type
+  </p>
+  <p fontname="Georgia" size={24} weight="bold">Georgia family, weight bold</p>
+  <p fontname="Georgia" size={20} fontfallbacks={["GeezaPro"]}>
+    Georgia with a fallback: مرحبا
+  </p>
+  <p font="caption" weight="semibold" color="secondary" textcase="uppercase">
+    Section label in capitals
+  </p>
+  <p textcase="capitalize">every word starts with a capital</p>
   <vstack alignment="leading" spacing={4} textcase="lowercase">
-    <txt>LOWERCASE FROM THE STACK</txt>
-    <txt textcase="none">Except This One</txt>
+    <p>LOWERCASE FROM THE STACK</p>
+    <p textcase="none">Except This One</p>
   </vstack>
   <hstack spacing={16}>
     <sn-label title="Small" symbol="star.fill" imagescale="small" />
@@ -5079,7 +4807,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `huerotation`      | `number`                                                                         | Shifts every color of the element around the color wheel by this many degrees, so 120 turns red into green. Defaults to 0.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `colorinvert`      | `boolean`                                                                        | Inverts every color of the element, so white becomes black and red becomes cyan.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `luminancetoalpha` | `boolean`                                                                        | Turns the element into a black mask whose opacity follows the brightness of each color: white becomes opaque black, and black becomes transparent.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `blendmode`        | `BlendMode`                                                                      | How the element's colors blend with the views behind it, such as `multiply` or `sn-screen`. Defaults to `normal`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `blendmode`        | `BlendMode`                                                                      | How the element's colors blend with the views behind it, such as `multiply` or `screen`. Defaults to `normal`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `compositinggroup` | `boolean`                                                                        | Draws the element and its children as one layer before blending, so `opacity` and `blendmode` apply to the group as a whole.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `drawinggroup`     | `boolean`                                                                        | Draws the element's content into one offscreen image with Metal before showing it, like SwiftUI's `drawingGroup`. This speeds up complex drawing, such as hundreds of shapes, but cuts off anything drawn outside the element's frame, such as an offset child. The element's own background, shadows, and transforms are drawn outside the image, so they aren't cut off.                                                                                                                                                                                                                                                        |
 | `lighten`          | `number`                                                                         | Brightens the element by multiplying its colors by one plus this amount, like CSS's `brightness()` filter, so 0.125 adds an eighth of each color again and leaves the alpha alone. Unlike `brightness`, which adds the same amount to every color, dark colors change less than light ones. The content is drawn once.                                                                                                                                                                                                                                                                                                            |
@@ -5095,54 +4823,60 @@ Every element takes these attributes, except the few whose entries say they don'
 ```svelte
 <scrollview>
   <vstack spacing={16} padding>
-    <txt
+    <p
       font="title"
       weight="bold"
       color={{ linear: ["pink", "purple"], start: "leading", end: "trailing" }}
     >
       Gradient text
-    </txt>
-    <txt
+    </p>
+    <p
       padding
       background="yellow"
       radius={8}
-      border={{ color: "orange", width: 2 }}>Bordered</txt
+      border={{ color: "orange", width: 2 }}
     >
-    <txt
+      Bordered
+    </p>
+    <p
       padding
       background="systemBackground"
       radius={12}
-      shadow={{ color: "#00000033", radius: 8, y: 4 }}>Shadow</txt
+      shadow={{ color: "#00000033", radius: 8, y: 4 }}
     >
+      Shadow
+    </p>
     <hstack spacing={16}>
-      <txt padding background="yellow" radius={16} cornerstyle="continuous"
-        >Continuous</txt
-      >
-      <txt padding background="yellow" radius={16} cornerstyle="circular"
-        >Circular</txt
-      >
+      <p padding background="yellow" radius={16} cornerstyle="continuous">
+        Continuous
+      </p>
+      <p padding background="yellow" radius={16} cornerstyle="circular">
+        Circular
+      </p>
     </hstack>
     <hstack spacing={16}>
-      <txt opacity={0.4}>Faded</txt>
-      <txt blur={2}>Blurred</txt>
+      <p opacity={0.4}>Faded</p>
+      <p blur={2}>Blurred</p>
     </hstack>
     <hstack spacing={8} font="subheadline">
-      <txt padding={8} background="orange" radius={8} brightness={0.3}
-        >Brighter</txt
-      >
-      <txt padding={8} background="orange" radius={8} lighten={0.125}
-        >Lightened</txt
-      >
-      <txt padding={8} background="orange" radius={8} colormultiply="blue"
-        >Tinted</txt
-      >
-      <txt
+      <p padding={8} background="orange" radius={8} brightness={0.3}>
+        Brighter
+      </p>
+      <p padding={8} background="orange" radius={8} lighten={0.125}>
+        Lightened
+      </p>
+      <p padding={8} background="orange" radius={8} colormultiply="blue">
+        Tinted
+      </p>
+      <p
         padding={8}
         background="white"
         radius={8}
         blendmode="multiply"
-        color="red">Multiplied</txt
+        color="red"
       >
+        Multiplied
+      </p>
     </hstack>
     <hstack spacing={12} alignment="top">
       <vstack spacing={4}>
@@ -5156,7 +4890,7 @@ Every element takes these attributes, except the few whose entries say they don'
             end: "bottomTrailing",
           }}
         />
-        <txt font="caption2">Original</txt>
+        <p font="caption2">Original</p>
       </vstack>
       <vstack spacing={4}>
         <rectangle
@@ -5170,7 +4904,7 @@ Every element takes these attributes, except the few whose entries say they don'
           }}
           grayscale
         />
-        <txt font="caption2">Grayscale</txt>
+        <p font="caption2">Grayscale</p>
       </vstack>
       <vstack spacing={4}>
         <rectangle
@@ -5184,7 +4918,7 @@ Every element takes these attributes, except the few whose entries say they don'
           }}
           saturation={1.8}
         />
-        <txt font="caption2">Saturated</txt>
+        <p font="caption2">Saturated</p>
       </vstack>
       <vstack spacing={4}>
         <rectangle
@@ -5198,7 +4932,7 @@ Every element takes these attributes, except the few whose entries say they don'
           }}
           contrast={0.5}
         />
-        <txt font="caption2">Low contrast</txt>
+        <p font="caption2">Low contrast</p>
       </vstack>
     </hstack>
     <hstack spacing={12} alignment="top">
@@ -5214,7 +4948,7 @@ Every element takes these attributes, except the few whose entries say they don'
           }}
           huerotation={120}
         />
-        <txt font="caption2">Hue +120°</txt>
+        <p font="caption2">Hue +120°</p>
       </vstack>
       <vstack spacing={4}>
         <rectangle
@@ -5228,7 +4962,7 @@ Every element takes these attributes, except the few whose entries say they don'
           }}
           colorinvert
         />
-        <txt font="caption2">Inverted</txt>
+        <p font="caption2">Inverted</p>
       </vstack>
       <vstack spacing={4}>
         <rectangle
@@ -5242,7 +4976,7 @@ Every element takes these attributes, except the few whose entries say they don'
           }}
           luminancetoalpha
         />
-        <txt font="caption2">Luminance</txt>
+        <p font="caption2">Luminance</p>
       </vstack>
     </hstack>
     <hstack
@@ -5252,7 +4986,7 @@ Every element takes these attributes, except the few whose entries say they don'
       radius={12}
       hovered={{ lighten: 0.125 }}
     >
-      <txt>Lightened on hover</txt>
+      <p>Lightened on hover</p>
       <rectangle
         fill="clear"
         radius={12}
@@ -5264,17 +4998,18 @@ Every element takes these attributes, except the few whose entries say they don'
         }}
       />
     </hstack>
-    <txt
+    <p
       padding
       background="white"
       radius={12}
       boxshadow={[
         { y: 4, blur: 6, spread: -1, color: "#0000001a" },
         { y: 2, blur: 4, spread: -2, color: "#0000001a" },
-      ]}>Two-layer box shadow</txt
+      ]}
     >
-    <txt ring={{ width: 2, color: "orange" }} radius={8} padding={8}>Ringed</txt
-    >
+      Two-layer box shadow
+    </p>
+    <p ring={{ width: 2, color: "orange" }} radius={8} padding={8}>Ringed</p>
     <zstack drawinggroup width={160} height={60}>
       {#each Array.from({ length: 24 }, (_, index) => index) as index (index)}
         <circleshape
@@ -5297,13 +5032,13 @@ Every element takes these attributes, except the few whose entries say they don'
       >
         <rectangle width={40} height={40} fill="red" offset={{ x: 30, y: 0 }} />
       </zstack>
-      <txt font="footnote" color="secondary"
-        >A drawing group cuts off what's outside its frame</txt
-      >
+      <p font="footnote" color="secondary">
+        A drawing group cuts off what's outside its frame
+      </p>
     </hstack>
-    <txt compositinggroup opacity={0.5}>
-      <txt color="red">Grouped</txt> <txt color="blue">spans</txt>
-    </txt>
+    <hstack compositinggroup opacity={0.5}>
+      <span color="red">Grouped</span> <span color="blue">spans</span>
+    </hstack>
     <button variant="prominent" tint="green" controlsize="large">
       Large green button
     </button>
@@ -5353,44 +5088,52 @@ Every element takes these attributes, except the few whose entries say they don'
     <vstack spacing={12} padding={{ horizontal: 20, vertical: 12 }}>
       <vstack alignment="--value" spacing={4}>
         <hstack spacing={12}>
-          <txt color="secondary">Name</txt>
-          <txt
+          <p color="secondary">Name</p>
+          <p
             testid="guide-name"
-            alignmentguide={{ id: "--value", at: "leading" }}>Ada Lovelace</txt
+            alignmentguide={{ id: "--value", at: "leading" }}
           >
+            Ada Lovelace
+          </p>
         </hstack>
         <hstack spacing={12}>
-          <txt color="secondary">Occupation</txt>
-          <txt
+          <p color="secondary">Occupation</p>
+          <p
             testid="guide-job"
-            alignmentguide={{ id: "--value", at: "leading" }}>Mathematician</txt
+            alignmentguide={{ id: "--value", at: "leading" }}
           >
+            Mathematician
+          </p>
         </hstack>
       </vstack>
-      <txt width={200} height={44} background="mint">200 by 44 points</txt>
-      <txt linebox={32} background="yellow">One line, 32 points tall</txt>
-      <txt fixedsize layoutpriority={1} background="green"
-        >Keeps its ideal size</txt
-      >
+      <p width={200} height={44} background="mint">200 by 44 points</p>
+      <p linebox={32} background="yellow">One line, 32 points tall</p>
+      <p fixedsize layoutpriority={1} background="green">
+        Keeps its ideal size
+      </p>
       <hstack spacing={8}>
-        <txt shrink={false} background="orange">Never wraps</txt>
-        <txt grow background="brown">Takes the rest of the row</txt>
+        <p shrink={false} background="orange">Never wraps</p>
+        <p grow background="brown">Takes the rest of the row</p>
       </hstack>
-      <txt
+      <p
         maxwidth="infinity"
         framealignment="leading"
         padding={8}
-        background="teal">Fills the width</txt
+        background="teal"
       >
-      <txt
+        Fills the width
+      </p>
+      <p
         minwidth={80}
         idealwidth={160}
         maxwidth={240}
         minheight={32}
         idealheight={44}
         maxheight={60}
-        background="cyan">Flexible frame</txt
+        background="cyan"
       >
+        Flexible frame
+      </p>
       <roundedrectangle fill="indigo" aspectratio={16 / 9} maxwidth={200} />
       <scrollview
         axes="horizontal"
@@ -5421,28 +5164,42 @@ Every element takes these attributes, except the few whose entries say they don'
         <circleshape fill="blue" width={60} height={60} offset={{ x: 15 }} />
       </zstack>
       <hstack>
-        <toggle checked={hidden} onchange={(next) => (hidden = next)}>
+        <label
+          ><input
+            type="checkbox"
+            checked={hidden}
+            onchange={(next) => (hidden = next)}
+          />
           Hide the badge
-        </toggle>
-        <txt
+        </label>
+        <p
           {hidden}
           color="white"
           background="red"
           padding={{ horizontal: 8, vertical: 2 }}
-          clipshape="capsule">Badge</txt
+          clipshape="capsule"
         >
+          Badge
+        </p>
       </hstack>
       <hstack>
-        <toggle checked={removed} onchange={(next) => (removed = next)}>
+        <label
+          ><input
+            type="checkbox"
+            checked={removed}
+            onchange={(next) => (removed = next)}
+          />
           Remove the badge
-        </toggle>
-        <txt
+        </label>
+        <p
           {removed}
           color="white"
           background="blue"
           padding={{ horizontal: 8, vertical: 2 }}
-          clipshape="capsule">Badge</txt
+          clipshape="capsule"
         >
+          Badge
+        </p>
       </hstack>
     </vstack>
   </scrollview>
@@ -5504,13 +5261,13 @@ Every element takes these attributes, except the few whose entries say they don'
       />
       <circleshape fill="teal" width={24} height={24} offset={{ x: 40 }} />
     </zstack>
-    <imageview
-      name="Logo"
+    <img
+      src="asset:Logo"
       fit="fill"
       width={80}
       height={80}
       clipshape="circle"
-      label="Svelte Native logo"
+      alt="Svelte Native logo"
     />
     <hstack spacing={64} padding={{ vertical: 20 }}>
       <vstack spacing={32}>
@@ -5523,7 +5280,7 @@ Every element takes these attributes, except the few whose entries say they don'
         >
           <circleshape fill="orange" width={50} height={50} scale={2} />
         </zstack>
-        <txt font="caption">Not clipped</txt>
+        <p font="caption">Not clipped</p>
       </vstack>
       <vstack spacing={32}>
         <zstack
@@ -5536,7 +5293,7 @@ Every element takes these attributes, except the few whose entries say they don'
         >
           <circleshape fill="orange" width={50} height={50} scale={2} />
         </zstack>
-        <txt font="caption">Clipped</txt>
+        <p font="caption">Clipped</p>
       </vstack>
     </hstack>
     <scrollview
@@ -5554,19 +5311,21 @@ Every element takes these attributes, except the few whose entries say they don'
             radius={16}
             scrolltransition={{ opacity: [0.3, 1], scale: [0.85, 1] }}
           >
-            <txt
+            <p
               font="headline"
               color="white"
-              parallax={{ axis: "horizontal", factor: 0.3 }}>{color}</txt
+              parallax={{ axis: "horizontal", factor: 0.3 }}
             >
+              {color}
+            </p>
           </zstack>
         {/each}
       </hstack>
     </scrollview>
     <hstack padding contentshape="rectangle" ontap={() => taps++}>
-      <txt>Tap anywhere in this row</txt>
+      <p>Tap anywhere in this row</p>
       <spacer />
-      <txt>{taps}</txt>
+      <p>{taps}</p>
     </hstack>
   </vstack>
 </scrollview>
@@ -5611,14 +5370,16 @@ Every element takes these attributes, except the few whose entries say they don'
 <vstack spacing={16} padding>
   <hstack spacing={8} animated animation="snappy">
     {#each items as item (item)}
-      <txt
+      <p
         width={40}
         height={40}
         color="white"
         background="blue"
         radius={8}
-        transition={["scale", "opacity"]}>{item}</txt
+        transition={["scale", "opacity"]}
       >
+        {item}
+      </p>
     {/each}
   </hstack>
   <hstack>
@@ -5643,23 +5404,27 @@ Every element takes these attributes, except the few whose entries say they don'
     Curved
   </button>
   <hstack spacing={16}>
-    <txt
+    <p
       width={96}
       height={40}
       color="white"
       background="teal"
       radius={8}
-      offset={{ x: shifted ? 120 : 0 }}>Curved</txt
+      offset={{ x: shifted ? 120 : 0 }}
     >
-    <txt
+      Curved
+    </p>
+    <p
       disablesanimations
       width={96}
       height={40}
       color="white"
       background="orange"
       radius={8}
-      offset={{ x: shifted ? 120 : 0 }}>Instant</txt
+      offset={{ x: shifted ? 120 : 0 }}
     >
+      Instant
+    </p>
   </hstack>
   <button
     variant="bordered"
@@ -5668,43 +5433,51 @@ Every element takes these attributes, except the few whose entries say they don'
   >
     Spring
   </button>
-  <txt
+  <p
     width={96}
     height={40}
     color="white"
     background="pink"
     radius={8}
-    offset={{ x: sprung ? 120 : 0 }}>Sprung</txt
+    offset={{ x: sprung ? 120 : 0 }}
   >
+    Sprung
+  </p>
   <vstack spacing={12} namespace>
     {#if shifted}
-      <txt
+      <p
         matchedid="badge"
         font="title"
         color="white"
         background="purple"
         radius={16}
-        padding={16}>Badge</txt
+        padding={16}
       >
+        Badge
+      </p>
     {:else}
-      <txt
+      <p
         matchedid="badge"
         font="caption"
         color="white"
         background="purple"
         radius={8}
-        padding={4}>Badge</txt
+        padding={4}
       >
+        Badge
+      </p>
     {/if}
   </vstack>
   <hstack spacing={16}>
     <button variant="bordered" onclick={() => count--}>−</button>
-    <txt
+    <p
       testid="rolling-count"
       font="title"
       monospaceddigit
-      contenttransition="numeric">{count}</txt
+      contenttransition="numeric"
     >
+      {count}
+    </p>
     <button variant="bordered" onclick={() => count++}>+</button>
     <button onclick={() => (liked = !liked)}>
       <sn-icon
@@ -5729,7 +5502,7 @@ Every element takes these attributes, except the few whose entries say they don'
       )}>Grow the cards</button
   >
   {#if growth != null}
-    <txt testid="growth" font="footnote" color="secondary">{growth}</txt>
+    <p testid="growth" font="footnote" color="secondary">{growth}</p>
   {/if}
   <hstack spacing={12} alignment="top">
     {#each [true, false] as grouped (grouped)}
@@ -5741,16 +5514,18 @@ Every element takes these attributes, except the few whose entries say they don'
         radius={12}
         geometrygroup={grouped}
       >
-        <txt
+        <p
           color="white"
           weight="semibold"
           maxwidth="infinity"
           maxheight="infinity"
           framealignment="topLeading"
-          padding={10}>{grouped ? "Grouped" : "Not grouped"}</txt
+          padding={10}
         >
+          {grouped ? "Grouped" : "Not grouped"}
+        </p>
         {#if grown}
-          <txt
+          <p
             font="caption"
             weight="bold"
             color="orange"
@@ -5758,8 +5533,10 @@ Every element takes these attributes, except the few whose entries say they don'
             radius={6}
             padding={{ horizontal: 8, vertical: 4 }}
             offset={{ x: -8, y: -8 }}
-            transition="scale">New</txt
+            transition="scale"
           >
+            New
+          </p>
         {/if}
       </zstack>
     {/each}
@@ -5767,9 +5544,9 @@ Every element takes these attributes, except the few whose entries say they don'
   <button variant="bordered" onclick={() => (noted = !noted)}>
     {noted ? "Hide the note" : "Show the note"}
   </button>
-  <txt testid="note-status" font="footnote" color="secondary">{note}</txt>
+  <p testid="note-status" font="footnote" color="secondary">{note}</p>
   {#if noted}
-    <txt
+    <p
       padding={12}
       background="yellow"
       radius={8}
@@ -5778,8 +5555,9 @@ Every element takes these attributes, except the few whose entries say they don'
       animation={{ type: "easeInOut", duration: 600 }}
       onintroend={() => (note = "The note finished sliding in.")}
       onoutroend={() => (note = "The note finished fading out.")}
-      >This note slides in and fades out.</txt
     >
+      This note slides in and fades out.
+    </p>
   {/if}
   <button testid="zoom-card" onclick={() => (zoomed = true)}>
     <hstack
@@ -5790,7 +5568,7 @@ Every element takes these attributes, except the few whose entries say they don'
       matchedtransitionsource="trip"
     >
       <sn-icon name="airplane" font="title2" color="white"></sn-icon>
-      <txt font="headline" color="white">Zoom into a sheet</txt>
+      <p font="headline" color="white">Zoom into a sheet</p>
     </hstack>
   </button>
   {#if zoomed}
@@ -5800,7 +5578,7 @@ Every element takes these attributes, except the few whose entries say they don'
     >
       <vstack spacing={12} padding>
         <sn-icon name="airplane" font="largeTitle" color="indigo"></sn-icon>
-        <txt font="title">Zoomed in</txt>
+        <p font="title">Zoomed in</p>
         <button variant="bordered" onclick={() => (zoomed = false)}
           >Close</button
         >
@@ -5808,13 +5586,13 @@ Every element takes these attributes, except the few whose entries say they don'
     </sheet>
   {/if}
   {#if saved}
-    <txt
+    <p
       in={{ move: "top" }}
       out="opacity"
       animation={{ type: "spring", bounce: 0.4 }}
     >
       Saved!
-    </txt>
+    </p>
   {/if}
 </vstack>
 ```
@@ -5823,7 +5601,7 @@ Every element takes these attributes, except the few whose entries say they don'
 
 | Attribute             | Type                                              | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | --------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ontap`               | `(tap: TapValue) => void`                         | Runs when the element is tapped, with the tap's `{ x, y }` position in the element's coordinates. A span inside a `txt` or a `p` also gets its `rect` and `rects` in window coordinates, so a popover or a highlight can sit next to it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `ontap`               | `(tap: TapValue) => void`                         | Runs when the element is tapped, with the tap's `{ x, y }` position in the element's coordinates. A span inside a `p` also gets its `rect` and `rects` in window coordinates, so a popover or a highlight can sit next to it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `tapcount`            | `number`                                          | The number of taps that trigger `ontap`. Defaults to 1, so 2 means a double tap.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `onlongpress`         | `() => void`                                      | Runs when the user holds a finger down on the element for `longpressduration` milliseconds.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `longpressduration`   | `number`                                          | How long the user must hold a finger down, in milliseconds, before `onlongpress` runs. Defaults to 500.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -5831,7 +5609,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `dragdistance`        | `number`                                          | The distance in points the finger must move before a drag starts. Defaults to 10.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `onmagnify`           | `(magnify: MagnifyValue) => void`                 | Runs during a pinch gesture, with the pinch's phase, magnification, and velocity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `onrotate`            | `(rotate: RotateValue) => void`                   | Runs during a two-finger rotation, with the rotation's phase, angle, and velocity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `onhover`             | `(event: HoverValue) => void`                     | Runs as the pointer moves over the element: `enter` when it arrives, `move` as it moves, and `exit` when it leaves. `location` is the pointer's `{ x, y }` in points, and it's missing on `exit`. A span inside a `txt` or a `p` also gets its `rect` and `rects` in window coordinates.                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `onhover`             | `(event: HoverValue) => void`                     | Runs as the pointer moves over the element: `enter` when it arrives, `move` as it moves, and `exit` when it leaves. `location` is the pointer's `{ x, y }` in points, and it's missing on `exit`. A span inside a `p` also gets its `rect` and `rects` in window coordinates.                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `hovereffect`         | `"automatic" \| "highlight" \| "lift" \| boolean` | The system effect that plays while the pointer is over the element on iPad, or while the user looks at it on Apple Vision Pro: `highlight`, `lift`, or `automatic`. `false` turns off the effect that buttons and other controls show by default. It does nothing on a Mac.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `onscrollvisibility`  | `(event: { visible: boolean; }) => void`          | Runs when the element scrolls into or out of view in its `scrollview` or `sn-list`, with `visible`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `visibilitythreshold` | `number`                                          | The share of the element that must be on screen to count as visible, from 0 to 1. Defaults to 0, which counts any part of the element.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -5853,7 +5631,7 @@ Every element takes these attributes, except the few whose entries say they don'
 
 <scrollview>
   <vstack spacing={20} padding>
-    <txt font="headline">{last}</txt>
+    <p font="headline">{last}</p>
     <vstack
       testid="press-card"
       padding
@@ -5864,18 +5642,20 @@ Every element takes these attributes, except the few whose entries say they don'
       onresize={(size) => (widest = Math.max(widest, Math.round(size.width)))}
       ontap={() => (taps += 1)}
     >
-      <txt>Press the card</txt>
+      <p>Press the card</p>
     </vstack>
-    <txt testid="press-result" font="caption" color="secondary"
-      >Taps: {taps}, widest: {widest}</txt
-    >
+    <p testid="press-result" font="caption" color="secondary">
+      Taps: {taps}, widest: {widest}
+    </p>
     <zstack>
-      <txt
+      <p
         padding
         background="yellow"
         radius={8}
-        ontap={() => (last = "Under the cover")}>Tap under the cover</txt
+        ontap={() => (last = "Under the cover")}
       >
+        Tap under the cover
+      </p>
       <rectangle
         fill="red"
         width={180}
@@ -5886,7 +5666,7 @@ Every element takes these attributes, except the few whose entries say they don'
         ontap={() => (last = "Cover")}
       />
     </zstack>
-    <txt
+    <p
       padding
       width={240}
       background="quaternarySystemFill"
@@ -5896,23 +5676,28 @@ Every element takes these attributes, except the few whose entries say they don'
           event.phase === "exit"
             ? "Left the box"
             : `${event.phase} at ${Math.round(event.location?.x ?? 0)}, ${Math.round(event.location?.y ?? 0)}`)}
-      >{hovered}</txt
     >
+      {hovered}
+    </p>
     <hstack spacing={12}>
-      <txt
+      <p
         padding
         background="yellow"
         radius={8}
         tapcount={2}
-        ontap={() => (last = "Double tap")}>Double-tap me</txt
+        ontap={() => (last = "Double tap")}
       >
-      <txt
+        Double-tap me
+      </p>
+      <p
         padding
         background="orange"
         radius={8}
         longpressduration={1000}
-        onlongpress={() => (last = "Long press")}>Hold me</txt
+        onlongpress={() => (last = "Long press")}
       >
+        Hold me
+      </p>
     </hstack>
     <zstack
       width={240}
@@ -5946,7 +5731,7 @@ Every element takes these attributes, except the few whose entries say they don'
     <scrollview axes="horizontal" height={56} indicators={false}>
       <hstack spacing={8} padding>
         {#each Array.from({ length: 12 }, (_, index) => index + 1) as item (item)}
-          <txt
+          <p
             padding
             background="blue"
             color="white"
@@ -5954,14 +5739,16 @@ Every element takes these attributes, except the few whose entries say they don'
             visibilitythreshold={0.5}
             onscrollvisibility={(event) => {
               shown = event.visible ? item : shown;
-            }}>{item}</txt
+            }}
           >
+            {item}
+          </p>
         {/each}
       </hstack>
     </scrollview>
-    <txt font="caption" color="secondary">Last chip seen: {shown}</txt>
+    <p font="caption" color="secondary">Last chip seen: {shown}</p>
     <button pressed={{ scale: 0.95 }} hovered={{ opacity: 0.8 }}>
-      <txt
+      <p
         padding
         background="blue"
         color="white"
@@ -5969,7 +5756,7 @@ Every element takes these attributes, except the few whose entries say they don'
         pressed={{ color: "yellow" }}
       >
         Press or hover
-      </txt>
+      </p>
     </button>
     <hstack spacing={12}>
       <button variant="bordered" hovereffect="lift">Lift</button>
@@ -6003,19 +5790,21 @@ Every element takes these attributes, except the few whose entries say they don'
 
 <scrollview>
   <vstack spacing={16} padding alignment="leading">
-    <txt font="headline">Tap or hold</txt>
-    <txt
+    <p font="headline">Tap or hold</p>
+    <p
       testid="conflict-card"
       padding
       background="mint"
       radius={8}
       ontap={() => (taps += 1)}
-      onlongpress={() => (presses += 1)}>Tap or hold the card</txt
+      onlongpress={() => (presses += 1)}
     >
-    <txt testid="conflict-result" font="caption" color="secondary"
-      >Taps: {taps}, long presses: {presses}</txt
-    >
-    <txt font="headline">Drag inside a scroll view</txt>
+      Tap or hold the card
+    </p>
+    <p testid="conflict-result" font="caption" color="secondary">
+      Taps: {taps}, long presses: {presses}
+    </p>
+    <p font="headline">Drag inside a scroll view</p>
     <scrollview
       axes="horizontal"
       height={72}
@@ -6031,24 +5820,24 @@ Every element takes these attributes, except the few whose entries say they don'
           ondrag={(event) => (knob = Math.round(event.translation.x))}
         />
         {#each Array.from({ length: 10 }, (_, index) => index + 1) as item (item)}
-          <txt padding background="quaternarySystemFill" radius={8}>{item}</txt>
+          <p padding background="quaternarySystemFill" radius={8}>{item}</p>
         {/each}
       </hstack>
     </scrollview>
-    <txt testid="knob-result" font="caption" color="secondary"
-      >Knob distance: {knob}, scroll distance: {scrolled}</txt
-    >
-    <txt font="headline">A tap inside a tap</txt>
-    <picker
+    <p testid="knob-result" font="caption" color="secondary">
+      Knob distance: {knob}, scroll distance: {scrolled}
+    </p>
+    <p font="headline">A tap inside a tap</p>
+    <select
       value={priority}
       variant="segmented"
       onchange={(value) =>
         (priority = priorities.find((name) => name === value) ?? priority)}
     >
-      <choice value="normal">Normal</choice>
-      <choice value="high">High</choice>
-      <choice value="simultaneous">Simultaneous</choice>
-    </picker>
+      <option value="normal">Normal</option>
+      <option value="high">High</option>
+      <option value="simultaneous">Simultaneous</option>
+    </select>
     <vstack
       padding
       background="mint"
@@ -6056,19 +5845,21 @@ Every element takes these attributes, except the few whose entries say they don'
       gesture={{ priority }}
       ontap={() => (outer += 1)}
     >
-      <txt
+      <p
         testid="inner-card"
         padding
         background="yellow"
         radius={8}
-        ontap={() => (inner += 1)}>Tap the inner card</txt
+        ontap={() => (inner += 1)}
       >
+        Tap the inner card
+      </p>
     </vstack>
-    <txt testid="nested-result" font="caption" color="secondary"
-      >Outer taps: {outer}, inner taps: {inner}</txt
-    >
-    <txt font="headline">Hold, then drag</txt>
-    <txt
+    <p testid="nested-result" font="caption" color="secondary">
+      Outer taps: {outer}, inner taps: {inner}
+    </p>
+    <p font="headline">Hold, then drag</p>
+    <p
       testid="lift-card"
       padding
       background={lifted ? "orange" : "yellow"}
@@ -6084,11 +5875,13 @@ Every element takes these attributes, except the few whose entries say they don'
         } else {
           lift = event.translation;
         }
-      }}>Hold, then drag</txt
+      }}
     >
-    <txt testid="lift-result" font="caption" color="secondary"
-      >Picked up: {lifted ? "yes" : "no"}, drag events: {drags}</txt
-    >
+      Hold, then drag
+    </p>
+    <p testid="lift-result" font="caption" color="secondary">
+      Picked up: {lifted ? "yes" : "no"}, drag events: {drags}
+    </p>
   </vstack>
 </scrollview>
 ```
@@ -6129,25 +5922,29 @@ Every element takes these attributes, except the few whose entries say they don'
 </script>
 
 <vstack spacing={16} padding alignment="leading">
-  <txt font="headline">Drag a fruit into the basket</txt>
+  <p font="headline">Drag a fruit into the basket</p>
   <hstack spacing={8}>
     {#each fruits as fruit (fruit.name)}
-      <txt
+      <p
         testid={`fruit-${fruit.name}`}
         padding
         color="white"
         background={fruit.color}
         radius={8}
-        draggable={fruit}>{fruit.name}</txt
+        draggable={fruit}
       >
+        {fruit.name}
+      </p>
     {/each}
-    <txt
+    <p
       testid="fruit-word"
       padding
       background="secondarySystemBackground"
       radius={8}
-      draggable="Banana">Banana</txt
+      draggable="Banana"
     >
+      Banana
+    </p>
   </hstack>
   <vstack
     spacing={8}
@@ -6163,13 +5960,13 @@ Every element takes these attributes, except the few whose entries say they don'
     }}
   >
     <sn-icon name="basket" font="largeTitle" color="secondary" />
-    <txt testid="basket-contents"
-      >{basket.length === 0 ? "The basket is empty" : basket.join(", ")}</txt
-    >
+    <p testid="basket-contents">
+      {basket.length === 0 ? "The basket is empty" : basket.join(", ")}
+    </p>
   </vstack>
-  <txt testid="basket-highlights" font="caption" color="secondary"
-    >Highlights: {highlights}</txt
-  >
+  <p testid="basket-highlights" font="caption" color="secondary">
+    Highlights: {highlights}
+  </p>
 </vstack>
 ```
 
@@ -6203,7 +6000,7 @@ Every element takes these attributes, except the few whose entries say they don'
 
 <scrollview>
   <vstack spacing={16} padding alignment="leading">
-    <txt font="headline">Shortcuts</txt>
+    <p font="headline">Shortcuts</p>
     <hstack spacing={12}>
       <button variant="bordered" shortcut="cmd+s" onclick={() => (saves += 1)}
         >Save</button
@@ -6212,10 +6009,10 @@ Every element takes these attributes, except the few whose entries say they don'
         >Close</button
       >
     </hstack>
-    <txt testid="shortcut-result" font="caption" color="secondary"
-      >Saves: {saves}, closes: {closes}</txt
-    >
-    <txt font="headline">Key presses</txt>
+    <p testid="shortcut-result" font="caption" color="secondary">
+      Saves: {saves}, closes: {closes}
+    </p>
+    <p font="headline">Key presses</p>
     <hstack
       testid="track"
       focusable
@@ -6231,39 +6028,37 @@ Every element takes these attributes, except the few whose entries say they don'
       background={trackFocused ? "mint" : "quaternarySystemFill"}
       radius={8}
     >
-      <txt>Press ← or → to move: {position}</txt>
+      <p>Press ← or → to move: {position}</p>
     </hstack>
     <button variant="bordered" onclick={() => (trackFocused = true)}
       >Focus the track</button
     >
-    <txt testid="keypress-result" font="caption" color="secondary"
-      >Position: {position}, last key: {lastKey}</txt
-    >
-    <txt font="headline">Submitting a form</txt>
+    <p testid="keypress-result" font="caption" color="secondary">
+      Position: {position}, last key: {lastKey}
+    </p>
+    <p font="headline">Submitting a form</p>
     <vstack spacing={8} onsubmit={() => (saved = name)}>
-      <textfield
+      <input
         testid="name-field"
         placeholder="Name"
         bind:value={name}
         bind:focused={naming}
       />
       {#if naming}
-        <txt font="caption" color="secondary"
-          >Press Return to save the name.</txt
-        >
+        <p font="caption" color="secondary">Press Return to save the name.</p>
       {/if}
       <vstack submitscope>
-        <textfield
+        <input
           testid="search-field"
           placeholder="Search"
           bind:value={query}
-          onsubmit={() => (searches += 1)}
+          onchange={() => (searches += 1)}
         />
       </vstack>
     </vstack>
-    <txt testid="submit-result" font="caption" color="secondary"
-      >Saved: {saved}, searches: {searches}</txt
-    >
+    <p testid="submit-result" font="caption" color="secondary">
+      Saved: {saved}, searches: {searches}
+    </p>
   </vstack>
 </scrollview>
 ```
@@ -6289,16 +6084,17 @@ Every element takes these attributes, except the few whose entries say they don'
 
 <scrollview>
   <vstack spacing={16} padding alignment="leading">
-    <txt font="headline">Sign up</txt>
+    <p font="headline">Sign up</p>
     <vstack spacing={8} bind:focus={field}>
-      <textfield
+      <input
         testid="email-field"
         focusid="email"
         placeholder="Email"
         bind:value={email}
-        onsubmit={() => (field = "password")}
+        onchange={() => (field = "password")}
       />
-      <securefield
+      <input
+        type="password"
         testid="password-field"
         focusid="password"
         placeholder="Password"
@@ -6311,10 +6107,10 @@ Every element takes these attributes, except the few whose entries say they don'
       >
       <button variant="bordered" onclick={() => (field = null)}>Done</button>
     </hstack>
-    <txt testid="focus-result" font="caption" color="secondary"
-      >Focused: {field ?? "none"}</txt
-    >
-    <txt font="headline">Following focus</txt>
+    <p testid="focus-result" font="caption" color="secondary">
+      Focused: {field ?? "none"}
+    </p>
+    <p font="headline">Following focus</p>
     <vstack
       spacing={8}
       focus={null}
@@ -6323,16 +6119,16 @@ Every element takes these attributes, except the few whose entries say they don'
         last = String(value ?? "none");
       }}
     >
-      <textfield
+      <input
         testid="filter-field"
         focusid={1}
         placeholder="Filter"
         bind:value={filter}
       />
     </vstack>
-    <txt testid="follow-result" font="caption" color="secondary"
-      >Focus changes: {moves}, last: {last}</txt
-    >
+    <p testid="follow-result" font="caption" color="secondary">
+      Focus changes: {moves}, last: {last}
+    </p>
   </vstack>
 </scrollview>
 ```
@@ -6383,30 +6179,30 @@ Every element takes these attributes, except the few whose entries say they don'
   onresize={(size) => (width = Math.round(size.width))}
   onreservedregionschange={(found) => (regions = found)}
 >
-  <txt>This stack is {width} points wide.</txt>
-  <picker value={city} variant="segmented" onchange={(value) => (city = value)}>
-    <choice value="Paris">Paris</choice>
-    <choice value="Tokyo">Tokyo</choice>
-  </picker>
-  <txt ontask={load} taskid={city}>{status}</txt>
+  <p>This stack is {width} points wide.</p>
+  <select value={city} variant="segmented" onchange={(value) => (city = value)}>
+    <option value="Paris">Paris</option>
+    <option value="Tokyo">Tokyo</option>
+  </select>
+  <p ontask={load} taskid={city}>{status}</p>
   <scrollview height={120}>
     <lazyvstack>
       {#each rows as row (row)}
-        <txt onappear={() => visible++} ondisappear={() => visible--}>
+        <p onappear={() => visible++} ondisappear={() => visible--}>
           Row {row}
-        </txt>
+        </p>
       {/each}
     </lazyvstack>
   </scrollview>
-  <txt color="secondary">{visible} rows on screen</txt>
-  <txt testid="root-regions"
-    >Screen, {Math.round(env.viewportWidth)}×{Math.round(env.viewportHeight)}: {describe(
+  <p color="secondary">{visible} rows on screen</p>
+  <p testid="root-regions">
+    Screen, {Math.round(env.viewportWidth)}×{Math.round(env.viewportHeight)}: {describe(
       env.reservedRegions,
-    )}</txt
-  >
-  <txt testid="stack-regions"
-    >This stack: {regions == null ? "waiting" : describe(regions)}</txt
-  >
+    )}
+  </p>
+  <p testid="stack-regions">
+    This stack: {regions == null ? "waiting" : describe(regions)}
+  </p>
 </vstack>
 ```
 
@@ -6455,12 +6251,9 @@ Every element takes these attributes, except the few whose entries say they don'
   ona11ymagictap={() => (playing = !playing)}
   ona11yescape={() => (favorite = false)}
 >
-  <txt
-    font="title2"
-    weight="bold"
-    a11yheading={1}
-    bind:a11yfocused={isTitleFocused}>Accessibility</txt
-  >
+  <vstack bind:a11yfocused={isTitleFocused}>
+    <p font="title2" weight="bold" a11yheading={1}>Accessibility</p>
+  </vstack>
   <hstack
     font="title"
     a11ychildren="ignore"
@@ -6489,33 +6282,34 @@ Every element takes these attributes, except the few whose entries say they don'
     ontap={() => (favorite = !favorite)}
   >
     <sn-icon name={favorite ? "heart.fill" : "heart"} color="pink" />
-    <txt>Favorite</txt>
+    <p>Favorite</p>
   </hstack>
-  <txt a11ysortpriority={1}>VoiceOver reads this line first.</txt>
+  <p a11ysortpriority={1}>VoiceOver reads this line first.</p>
   <sn-icon name="sparkles" a11yhidden />
   <button variant="bordered" onclick={() => (isSummaryFocused = true)}>
     Read the summary
   </button>
-  <txt
+  <p
     testid="summary"
     a11yfocused={isSummaryFocused}
     ona11yfocusedchange={(focused) => (isSummaryFocused = focused)}
-    >3 items, $12.50 in total</txt
   >
-  <txt color="secondary">
+    3 items, $12.50 in total
+  </p>
+  <p color="secondary">
     {playing ? "Playing" : "Paused"}{shared ? ", shared" : ""}
-  </txt>
+  </p>
   <vstack spacing={4} a11yrotors={["Warnings"]}>
-    <txt a11yrotor="Warnings" color="orange">Battery is low</txt>
-    <txt>Backup finished</txt>
-    <txt a11yrotor="Warnings" a11ylabel="Storage almost full" color="orange"
-      >Storage: 95%</txt
-    >
+    <p a11yrotor="Warnings" color="orange">Battery is low</p>
+    <p>Backup finished</p>
+    <p a11yrotor="Warnings" a11ylabel="Storage almost full" color="orange">
+      Storage: 95%
+    </p>
   </vstack>
   <hstack spacing={24}>
-    <txt a11ylinkedgroup="total" weight="semibold">Total</txt>
+    <p a11ylinkedgroup="total" weight="semibold">Total</p>
     <spacer></spacer>
-    <txt a11ylinkedgroup="total">$12.50</txt>
+    <p a11ylinkedgroup="total">$12.50</p>
   </hstack>
 </vstack>
 ```
@@ -6531,21 +6325,21 @@ Every element takes these attributes, except the few whose entries say they don'
 ```svelte
 <grid alignment="leading" hspacing={16} vspacing={12} padding>
   <gridrow>
-    <txt weight="semibold" columnalignment="trailing">Name</txt>
-    <txt>Ada Lovelace</txt>
+    <p weight="semibold" columnalignment="trailing">Name</p>
+    <p>Ada Lovelace</p>
   </gridrow>
   <gridrow>
-    <txt weight="semibold">Born</txt>
-    <txt>1815</txt>
+    <p weight="semibold">Born</p>
+    <p>1815</p>
   </gridrow>
   <gridrow>
     <circleshape fill="teal" width={12} height={12} cellanchor="topTrailing" />
-    <txt>Wrote the first published algorithm for a computing machine.</txt>
+    <p>Wrote the first published algorithm for a computing machine.</p>
   </gridrow>
   <gridrow>
-    <txt colspan={2} maxwidth="infinity" padding={8} background="yellow">
+    <p colspan={2} maxwidth="infinity" padding={8} background="yellow">
       Spans both columns
-    </txt>
+    </p>
   </gridrow>
 </grid>
 ```
@@ -6579,16 +6373,18 @@ Every element takes these attributes, except the few whose entries say they don'
   onmove={({ from, to }) => move(rows, from, to)}
 >
   {#each rows as row (row)}
-    <txt
+    <p
       tag={row}
       deletedisabled={row === "Pinned"}
       selectiondisabled={row === "Pinned"}
       movedisabled={row === "Pinned"}
       rowbackground={row === "Pinned" ? "#FFCC0033" : undefined}
-      rowseparatortint="orange">{row}</txt
+      rowseparatortint="orange"
     >
+      {row}
+    </p>
   {/each}
-  <txt
+  <p
     testid="selected"
     color="secondary"
     rowinsets={{ vertical: 16, horizontal: 32 }}
@@ -6597,7 +6393,7 @@ Every element takes these attributes, except the few whose entries say they don'
     movedisabled
   >
     Selected: {selected ?? "nothing"}
-  </txt>
+  </p>
 </sn-list>
 ```
 
@@ -6633,25 +6429,32 @@ Every element takes these attributes, except the few whose entries say they don'
 
 <scrollview scrolldismisseskeyboard="interactively">
   <vstack spacing={16} padding>
-    <datepicker value="2026-03-14" components="date" lang="ja-JP">
-      <txt>Japanese dates</txt>
-    </datepicker>
+    <label>
+      <p>Japanese dates</p>
+      <input type="date" value="2026-03-14" lang="ja-JP" />
+    </label>
     <hstack dir="rtl" spacing={8}>
-      <txt>1</txt>
-      <txt>2</txt>
-      <txt>3</txt>
+      <p>1</p>
+      <p>2</p>
+      <p>3</p>
     </hstack>
-    <txt dynamictypesize="xxxLarge">Extra large text</txt>
-    <txt dynamictypesize={{ max: "large" }}>Never larger than Large</txt>
+    <p dynamictypesize="xxxLarge">Extra large text</p>
+    <p dynamictypesize={{ max: "large" }}>Never larger than Large</p>
     <vstack
       colorscheme="dark"
       padding
       background="systemBackground"
       radius={12}
     >
-      <txt>Always dark</txt>
+      <p>Always dark</p>
     </vstack>
-    <toggle checked={locked} onchange={(next) => (locked = next)}>Lock</toggle>
+    <label
+      ><input
+        type="checkbox"
+        checked={locked}
+        onchange={(next) => (locked = next)}
+      />Lock</label
+    >
     <vstack disabled={locked}>
       <button
         variant="bordered"
@@ -6662,7 +6465,7 @@ Every element takes these attributes, except the few whose entries say they don'
         Tap for a haptic ({taps})
       </button>
     </vstack>
-    <textfield
+    <input
       placeholder="Scroll to hide the keyboard"
       value={note}
       oninput={(value) => (note = value)}
@@ -6670,24 +6473,35 @@ Every element takes these attributes, except the few whose entries say they don'
     <button onclick={() => (darkSheet = true)}>Show a dark sheet</button>
     <vstack spacing={10} labelshidden>
       <hstack>
-        <txt>Wi-Fi</txt>
+        <p>Wi-Fi</p>
         <spacer />
-        <toggle checked={wifi} onchange={(next) => (wifi = next)}>Wi-Fi</toggle>
+        <label
+          ><input
+            type="checkbox"
+            checked={wifi}
+            onchange={(next) => (wifi = next)}
+          />Wi-Fi</label
+        >
       </hstack>
       <hstack>
-        <txt>Guests</txt>
+        <p>Guests</p>
         <spacer />
-        <txt color="secondary" monospaceddigit>{guests}</txt>
-        <stepper
+        <p color="secondary" monospaceddigit>{guests}</p>
+        <input
+          type="number"
           value={guests}
           min={1}
           max={10}
-          onchange={(value) => (guests = value)}>{guests} guests</stepper
-        >
+          onchange={(value: number | null) => (guests = value ?? 1)}
+        />
       </hstack>
     </vstack>
-    <toggle checked={loading} onchange={(next) => (loading = next)}
-      >Show placeholders</toggle
+    <label
+      ><input
+        type="checkbox"
+        checked={loading}
+        onchange={(next) => (loading = next)}
+      />Show placeholders</label
     >
     <vstack
       alignment="leading"
@@ -6695,26 +6509,32 @@ Every element takes these attributes, except the few whose entries say they don'
       redacted={loading ? "placeholder" : false}
       testid="order"
     >
-      <txt font="headline">Order #1042</txt>
-      <txt color="secondary">Three items, arriving Tuesday</txt>
-      <txt unredacted font="caption" color="secondary">Updated just now</txt>
+      <p font="headline">Order #1042</p>
+      <p color="secondary">Three items, arriving Tuesday</p>
+      <p unredacted font="caption" color="secondary">Updated just now</p>
     </vstack>
-    <toggle checked={hidden} onchange={(next) => (hidden = next)}
-      >Hide private details</toggle
+    <label
+      ><input
+        type="checkbox"
+        checked={hidden}
+        onchange={(next) => (hidden = next)}
+      />Hide private details</label
     >
     <vstack spacing={6} redacted={hidden ? "privacy" : false}>
-      <labeledcontent title="Name on card">
-        <txt>Alex Morgan</txt>
-      </labeledcontent>
-      <labeledcontent title="Card number">
-        <txt privacysensitive>•••• 4242</txt>
-      </labeledcontent>
+      <label>
+        Name on card
+        <output><p>Alex Morgan</p></output>
+      </label>
+      <label>
+        Card number
+        <output><p privacysensitive>•••• 4242</p></output>
+      </label>
     </vstack>
   </vstack>
 </scrollview>
 {#if darkSheet}
   <sheet detents={["medium"]} onpresentedchange={() => (darkSheet = false)}>
-    <txt preferredcolorscheme="dark">This sheet asks for dark mode.</txt>
+    <p preferredcolorscheme="dark">This sheet asks for dark mode.</p>
   </sheet>
 {/if}
 ```
@@ -6734,14 +6554,14 @@ Every element takes these attributes, except the few whose entries say they don'
 </script>
 
 <vstack spacing={24} maxheight="infinity" framealignment="top">
-  <imageview
-    name="Logo"
+  <img
+    src="asset:Logo"
     fit="fill"
     maxwidth="infinity"
     height={160}
     clipped
     backgroundextensioneffect
-    label="Svelte Native logo"
+    alt="Svelte Native logo"
   />
   <zstack
     padding={32}
@@ -6824,7 +6644,7 @@ Every element takes these attributes, except the few whose entries say they don'
     }}>Bounce</button
   >
   <vstack spacing={12}>
-    <txt
+    <p
       testid="shake-label"
       keyframes={{
         x: [
@@ -6834,8 +6654,10 @@ Every element takes these attributes, except the few whose entries say they don'
           { value: 0, duration: 150 },
         ],
         trigger: shakes,
-      }}>Shaken {shakes} times</txt
+      }}
     >
+      Shaken {shakes} times
+    </p>
     <button testid="shake-button" variant="bordered" onclick={() => shakes++}
       >Shake</button
     >
@@ -6851,7 +6673,7 @@ Every element takes these attributes, except the few whose entries say they don'
         { opacity: 1, scale: 1.1, animation: { duration: 700 } },
       ]}
     />
-    <txt color="secondary">Pulses on its own</txt>
+    <p color="secondary">Pulses on its own</p>
   </hstack>
 </vstack>
 ```
@@ -6866,21 +6688,21 @@ Every element takes these attributes, except the few whose entries say they don'
 <scrollview>
   <vstack spacing={24} padding>
     <vstack spacing={8}>
-      <imageview
+      <img
         testid="duotone-logo"
-        name="Logo"
+        src="asset:Logo"
         fit="fit"
         height={120}
         shader={{
           function: "duotone",
           arguments: [{ color: "#1a0a3d" }, { color: "#00ff00" }],
         }}
-        label="Svelte Native logo in duotone"
+        alt="Svelte Native logo in duotone"
       />
-      <txt font="caption" color="secondary">Color shader: duotone</txt>
+      <p font="caption" color="secondary">Color shader: duotone</p>
     </vstack>
     <vstack spacing={8}>
-      <txt
+      <p
         font="largeTitle"
         weight="bold"
         padding={{ vertical: 12 }}
@@ -6889,21 +6711,23 @@ Every element takes these attributes, except the few whose entries say they don'
           type: "distortion",
           arguments: ["time", 6],
           maxSampleOffset: { width: 0, height: 6 },
-        }}>Waving text</txt
+        }}
       >
-      <txt font="caption" color="secondary"
-        >Distortion shader: a wave that moves over time</txt
-      >
+        Waving text
+      </p>
+      <p font="caption" color="secondary">
+        Distortion shader: a wave that moves over time
+      </p>
     </vstack>
     <vstack spacing={8}>
-      <imageview
-        name="Logo"
+      <img
+        src="asset:Logo"
         fit="fit"
         height={120}
         shader={{ function: "pixelate", type: "layer", arguments: [8] }}
-        label="Svelte Native logo, pixelated"
+        alt="Svelte Native logo, pixelated"
       />
-      <txt font="caption" color="secondary">Layer shader: pixelate</txt>
+      <p font="caption" color="secondary">Layer shader: pixelate</p>
     </vstack>
   </vstack>
 </scrollview>
@@ -6935,9 +6759,9 @@ Every element takes these attributes, except the few whose entries say they don'
   >
     <sn-label title="Share" symbol="square.and.arrow.up"></sn-label>
   </button>
-  <txt testid="popover-tip-action" font="footnote" color="secondary"
-    >Action: {action}</txt
-  >
+  <p testid="popover-tip-action" font="footnote" color="secondary">
+    Action: {action}
+  </p>
 </vstack>
 ```
 
@@ -6955,8 +6779,8 @@ Every element takes these attributes, except the few whose entries say they don'
 </script>
 
 <vstack toolbarrole="editor" spacing={8}>
-  <txt font="largeTitle" weight="bold">{count}</txt>
-  <txt testid="text-style">Style: {style}</txt>
+  <p font="largeTitle" weight="bold">{count}</p>
+  <p testid="text-style">Style: {style}</p>
   <sn-toolbar visibilitypriority="high">
     <button onclick={() => count++}>
       <sn-icon name="plus" label="Add one"></sn-icon>
@@ -6996,7 +6820,7 @@ Every element takes these attributes, except the few whose entries say they don'
 </script>
 
 <sn-list>
-  <txt color="secondary">Type a letter to see suggestions.</txt>
+  <p color="secondary">Type a letter to see suggestions.</p>
 </sn-list>
 <sn-search value={query} oninput={(value) => (query = value)} prompt="Cities">
   {#each suggestions as city (city)}
@@ -7017,22 +6841,27 @@ Every element takes these attributes, except the few whose entries say they don'
 </script>
 
 <vstack class="card">
-  <txt class="title">Styled by a style block</txt>
-  <txt>A descendant selector colors this text</txt>
+  <p class="title">Styled by a style block</p>
+  <p>A descendant selector colors this text</p>
   <button class="action" onclick={() => {}}>Hover or press</button>
 </vstack>
-<txt style="padding: 8px; background-color: lavender; border-radius: 8px">
+<p style="padding: 8px; background-color: lavender; border-radius: 8px">
   Styled by a style attribute
-</txt>
-<slider min={60} max={240} value={width} oninput={(value) => (width = value)}>
-  <txt>Bar width</txt>
-</slider>
+</p>
+<input
+  type="range"
+  min={60}
+  max={240}
+  value={width}
+  oninput={(value) => (width = value)}
+/>
+<p>Bar width</p>
 <vstack
   a11yhidden
   style="height: 8px; background-color: #0284c7; border-radius: 4px"
   style:width="{width}px"
 ></vstack>
-<txt class="caption">The bar's width changes with the slider</txt>
+<p class="caption">The bar's width changes with the slider</p>
 
 <style>
   .card {
@@ -7041,7 +6870,7 @@ Every element takes these attributes, except the few whose entries say they don'
     border-radius: 12px;
   }
 
-  .card txt {
+  .card p {
     color: #3f3f46;
   }
 
@@ -7063,7 +6892,7 @@ Every element takes these attributes, except the few whose entries say they don'
       background: #27272a;
     }
 
-    .card txt {
+    .card p {
       color: #e4e4e7;
     }
   }
@@ -7106,26 +6935,22 @@ Every element takes these attributes, except the few whose entries say they don'
   direction="vertical"
   container=""
 >
-  <txt
-    boxsizing="border-box"
-    width={160}
-    border={{ width: 2, color: "orange" }}
-  >
+  <p boxsizing="border-box" width={160} border={{ width: 2, color: "orange" }}>
     Sized with its border inside
-  </txt>
-  <txt
+  </p>
+  <p
     margin={{ horizontal: "auto" }}
     balanced
     class="text-sm text-neutral-600 dark:text-neutral-300"
   >
     Centered with margin, and balanced across its lines
-  </txt>
-  <txt selfalign="end" class="text-sm text-neutral-600 dark:text-neutral-300">
+  </p>
+  <p selfalign="end" class="text-sm text-neutral-600 dark:text-neutral-300">
     Aligned to the end of the stack
-  </txt>
-  <txt class="text-sm text-neutral-600 dark:text-neutral-300">
+  </p>
+  <p class="text-sm text-neutral-600 dark:text-neutral-300">
     Borders take space, like padding
-  </txt>
+  </p>
 </vstack>
 <hstack class="mt-2 items-start gap-3">
   <vstack class="items-center gap-1">
@@ -7134,7 +6959,7 @@ Every element takes these attributes, except the few whose entries say they don'
       testid="original-tile"
       a11ylabel="Red tile"
     />
-    <txt class="text-xs">Original</txt>
+    <p class="text-xs">Original</p>
   </vstack>
   <vstack class="items-center gap-1">
     <vstack
@@ -7142,19 +6967,19 @@ Every element takes these attributes, except the few whose entries say they don'
       testid="grayscale-tile"
       a11ylabel="Red tile in grayscale"
     />
-    <txt class="text-xs">grayscale</txt>
+    <p class="text-xs">grayscale</p>
   </vstack>
   <vstack class="items-center gap-1">
     <vstack class="h-12 w-12 rounded-lg bg-red-500 saturate-50" />
-    <txt class="text-xs">saturate-50</txt>
+    <p class="text-xs">saturate-50</p>
   </vstack>
   <vstack class="items-center gap-1">
     <vstack class="h-12 w-12 rounded-lg bg-red-500 hue-rotate-90" />
-    <txt class="text-xs">hue-rotate-90</txt>
+    <p class="text-xs">hue-rotate-90</p>
   </vstack>
   <vstack class="items-center gap-1">
     <vstack class="h-12 w-12 rounded-lg bg-red-500 invert" />
-    <txt class="text-xs">invert</txt>
+    <p class="text-xs">invert</p>
   </vstack>
 </hstack>
 <zstack class="mt-2">
@@ -7163,14 +6988,16 @@ Every element takes these attributes, except the few whose entries say they don'
     <circleshape fill="teal" width={64} height={64} />
     <circleshape fill="purple" width={64} height={64} />
   </hstack>
-  <txt
+  <p
     class="rounded-xl bg-white/30 px-4 py-2 backdrop-blur-md"
-    testid="frosted-glass">Frosted with backdrop-blur-md</txt
+    testid="frosted-glass"
   >
+    Frosted with backdrop-blur-md
+  </p>
 </zstack>
-<txt class="mt-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase"
-  >Uppercase with Tailwind</txt
->
+<p class="mt-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
+  Uppercase with Tailwind
+</p>
 ```
 
 ### Tailwind native utilities
@@ -7183,16 +7010,16 @@ Every element takes these attributes, except the few whose entries say they don'
 <vstack
   class="gap-3 rounded-xl corner-squircle bg-neutral-100 p-4 dark:bg-neutral-900"
 >
-  <txt class="text-neutral-800 dark:text-neutral-50">Native variants</txt>
-  <txt class="ios:text-blue-600 android:text-green-600 web:text-red-600">
+  <p class="text-neutral-800 dark:text-neutral-50">Native variants</p>
+  <p class="ios:text-blue-600 android:text-green-600 web:text-red-600">
     Blue on iOS, green on Android
-  </txt>
-  <txt
+  </p>
+  <p
     class="contrast-more:font-bold portrait:text-neutral-700 landscape:text-neutral-500 dark:portrait:text-neutral-300 dark:landscape:text-neutral-400"
   >
     Bold with Increase Contrast
-  </txt>
-  <txt class="label-color">Label color from platformColor</txt>
+  </p>
+  <p class="label-color">Label color from platformColor</p>
   <hstack class="items-center gap-2">
     <button
       class="cursor-pointer rounded-full bg-brand-500 p-2 text-white elevation-md ripple-brand-500"
@@ -7200,12 +7027,12 @@ Every element takes these attributes, except the few whose entries say they don'
     >
       <sn-icon name="star.fill" size={16} label="favorite" />
     </button>
-    <txt color={theme.colorBrand600}>Brand color from the theme</txt>
+    <p color={theme.colorBrand600}>Brand color from the theme</p>
   </hstack>
   <vstack class="hairline rounded-lg p-3">
-    <txt class="text-sm text-neutral-600 dark:text-neutral-300"
-      >Hairline border</txt
-    >
+    <p class="text-sm text-neutral-600 dark:text-neutral-300">
+      Hairline border
+    </p>
   </vstack>
 </vstack>
 ```
@@ -7226,8 +7053,8 @@ Every event that an element fires, with the elements that fire it and the type o
 | `onarrangementchange`     | [`primary`](#primary), [`secondary`](#secondary)                                                                                                                                                                                                                                                               | `(arrangement: { zindex: number; axis: "horizontal" \| "vertical" \| null; }) => void` |
 | `onavailabilitychange`    | [`ios:scene-accessory`](#ios:scene-accessory)                                                                                                                                                                                                                                                                  | `(available: boolean) => void`                                                         |
 | `onblur`                  | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
-| `onchange`                | [`toggle`](#toggle), [`slider`](#slider), [`stepper`](#stepper), [`picker`](#picker), [`datepicker`](#datepicker), [`sn-date-picker`](#sn-date-picker), [`colorpicker`](#colorpicker)                                                                                                                          | Differs by element; see its entry                                                      |
-| `onclick`                 | [`navlink`](#navlink), [`button`](#button)                                                                                                                                                                                                                                                                     | `() => void`                                                                           |
+| `onchange`                | [`textarea`](#textarea), [`select`](#select), [`sn-date-picker`](#sn-date-picker)                                                                                                                                                                                                                              | Differs by element; see its entry                                                      |
+| `onclick`                 | [`sn-link`](#sn-link), [`button`](#button)                                                                                                                                                                                                                                                                     | `() => void`                                                                           |
 | `oncompactcolumnchange`   | [`sn-split`](#sn-split)                                                                                                                                                                                                                                                                                        | `(column: SplitColumn) => void`                                                        |
 | `ondelete`                | [`sn-list`](#sn-list), [`sn-section`](#sn-section)                                                                                                                                                                                                                                                             | `(indices: Array<number>) => void`                                                     |
 | `ondisappear`             | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
@@ -7236,16 +7063,17 @@ Every event that an element fires, with the elements that fire it and the type o
 | `ondroptargetchange`      | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(targeted: boolean) => void`                                                          |
 | `oneditingchange`         | [`sn-list`](#sn-list)                                                                                                                                                                                                                                                                                          | `(editing: boolean) => void`                                                           |
 | `onenabledchange`         | [`ios:scene-accessory`](#ios:scene-accessory)                                                                                                                                                                                                                                                                  | `(enabled: boolean) => void`                                                           |
-| `onerror`                 | [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`asyncimage`](#asyncimage), [`webpage`](#webpage)                                                                                                                                                          | `(message: string) => void`                                                            |
-| `onexpandedchange`        | [`sn-section`](#sn-section), [`disclosuregroup`](#disclosuregroup)                                                                                                                                                                                                                                             | `(expanded: boolean) => void`                                                          |
+| `onerror`                 | [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`iframe`](#iframe)                                                                                                                                                                                         | `(message: string) => void`                                                            |
+| `onexpandedchange`        | [`sn-section`](#sn-section)                                                                                                                                                                                                                                                                                    | `(expanded: boolean) => void`                                                          |
 | `onexport`                | [`fileexporter`](#fileexporter)                                                                                                                                                                                                                                                                                | `(name: string) => void`                                                               |
 | `onfocus`                 | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
 | `onfocuschange`           | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(focus: string \| number \| null) => void`                                            |
 | `onhover`                 | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: HoverValue) => void`                                                          |
-| `oninput`                 | [`sn-search`](#sn-search), [`slider`](#slider), [`textfield`](#textfield), [`securefield`](#securefield), [`textarea`](#textarea)                                                                                                                                                                              | Differs by element; see its entry                                                      |
+| `oninput`                 | [`sn-search`](#sn-search), [`textarea`](#textarea), [`select`](#select)                                                                                                                                                                                                                                        | Differs by element; see its entry                                                      |
 | `onintroend`              | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
+| `oninvalid`               | [`textarea`](#textarea), [`select`](#select)                                                                                                                                                                                                                                                                   | `(message: string) => void`                                                            |
 | `onkeypress`              | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(press: KeyPressValue) => void`                                                       |
-| `onload`                  | [`asyncimage`](#asyncimage), [`webpage`](#webpage)                                                                                                                                                                                                                                                             | Differs by element; see its entry                                                      |
+| `onload`                  | [`iframe`](#iframe)                                                                                                                                                                                                                                                                                            | `(page: WebPageLoad) => void`                                                          |
 | `onlongpress`             | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
 | `onmagnify`               | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(magnify: MagnifyValue) => void`                                                      |
 | `onmove`                  | [`sn-list`](#sn-list), [`sn-section`](#sn-section)                                                                                                                                                                                                                                                             | `(move: RowMove) => void`                                                              |
@@ -7257,8 +7085,8 @@ Every event that an element fires, with the elements that fire it and the type o
 | `onpresentedchange`       | [`sn-search`](#sn-search), [`sheet`](#sheet), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`sn-inspector`](#sn-inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter) | `(presented: boolean) => void`                                                         |
 | `onprimaryaction`         | [`sn-menu`](#sn-menu)                                                                                                                                                                                                                                                                                          | `() => void`                                                                           |
 | `onrefresh`               | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                                                                                                                                                                             | `(signal: AbortSignal) => Promise<unknown> \| void`                                    |
-| `onreject`                | [`textfield`](#textfield)                                                                                                                                                                                                                                                                                      | `(text: string) => void`                                                               |
 | `onreservedregionschange` | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(regions: Array<ReservedRegion>) => void`                                             |
+| `onreset`                 | [`form`](#form)                                                                                                                                                                                                                                                                                                | `() => void`                                                                           |
 | `onresize`                | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(size: Size) => void`                                                                 |
 | `onrotate`                | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(rotate: RotateValue) => void`                                                        |
 | `onscopechange`           | [`sn-search`](#sn-search)                                                                                                                                                                                                                                                                                      | `(scope: string) => void`                                                              |
@@ -7266,12 +7094,13 @@ Every event that an element fires, with the elements that fire it and the type o
 | `onscrollidchange`        | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                                                                                                                                                                             | `(scrollid: string \| number \| null) => void`                                         |
 | `onscrollphase`           | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                                                                                                                                                                             | `(event: ScrollPhaseValue) => void`                                                    |
 | `onscrollvisibility`      | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: { visible: boolean; }) => void`                                               |
-| `onselectionchange`       | [`sn-tabs`](#sn-tabs), [`sn-list`](#sn-list), [`sn-table`](#sn-table), [`textfield`](#textfield), [`textarea`](#textarea)                                                                                                                                                                                      | Differs by element; see its entry                                                      |
+| `onselectionchange`       | [`sn-tabs`](#sn-tabs), [`sn-list`](#sn-list), [`sn-table`](#sn-table), [`textarea`](#textarea)                                                                                                                                                                                                                 | Differs by element; see its entry                                                      |
 | `onsortchange`            | [`sn-table`](#sn-table)                                                                                                                                                                                                                                                                                        | `(sort: TableSort) => void`                                                            |
-| `onsubmit`                | Every element (see [modifiers](#modifiers)), [`sn-search`](#sn-search), [`textfield`](#textfield), [`securefield`](#securefield), [`textarea`](#textarea)                                                                                                                                                      | `() => void`                                                                           |
+| `onsubmit`                | Every element (see [modifiers](#modifiers)), [`sn-search`](#sn-search), [`form`](#form)                                                                                                                                                                                                                        | Differs by element; see its entry                                                      |
 | `ontap`                   | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(tap: TapValue) => void`                                                              |
 | `ontask`                  | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(signal: AbortSignal) => unknown`                                                     |
 | `ontipaction`             | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(id: string) => void`                                                                 |
+| `ontoggle`                | [`details`](#details)                                                                                                                                                                                                                                                                                          | `(open: boolean) => void`                                                              |
 | `ontokenschange`          | [`sn-search`](#sn-search)                                                                                                                                                                                                                                                                                      | `(tokens: Array<SearchToken>) => void`                                                 |
 | `onvisibilitychange`      | [`sn-split`](#sn-split)                                                                                                                                                                                                                                                                                        | `(visibility: SplitVisibility) => void`                                                |
 
@@ -8048,38 +7877,11 @@ type NavigationTransition = {
 
 ### `NumberFormat`
 
-How a number field shows its value: `number`, `integer`, `percent`, or `{ currency }` with an ISO currency code. With `percent`, the value is a fraction, so `0.5` shows as 50%.
-
 ```ts
-type NumberFormat =
-  | "number"
-  | "integer"
-  | "percent"
-  | {
-      /** An ISO 4217 currency code, such as `EUR`. */
-      currency: string;
-    };
-```
-
-### `PersonName`
-
-A person's name split into its parts, as a `name` field reads and shows it. Every part is optional.
-
-```ts
-type PersonName = {
-  /** A title before the name, such as `Dr.` */
-  namePrefix?: string;
-  /** The first name, such as `Grace`. */
-  givenName?: string;
-  /** The middle name, such as `Brewster`. */
-  middleName?: string;
-  /** The last name, such as `Hopper`. */
-  familyName?: string;
-  /** A suffix after the name, such as `Jr.` */
-  nameSuffix?: string;
-  /** A nickname, such as `Amazing Grace`. */
-  nickname?: string;
-};
+type NumberFormat = Pick<
+  Intl.NumberFormatOptions,
+  "currency" | "minimumFractionDigits" | "maximumFractionDigits"
+> & { style?: "decimal" | "percent" | "currency" };
 ```
 
 ### `PhaseStep`
@@ -8507,7 +8309,7 @@ type TableSort = {
 
 ### `TapValue`
 
-The payload of `ontap`: where the tap landed, in points from the element's top-left corner. A tap on a span, such as a `txt` inside a `txt` or a `span` inside a `p`, also gets the span's bounds.
+The payload of `ontap`: where the tap landed, in points from the element's top-left corner. A tap on a span, such as a `span` inside a `p` inside a `p`, also gets the span's bounds.
 
 ```ts
 type TapValue = GesturePoint & {
@@ -8636,7 +8438,7 @@ type VerticalAlignment =
 
 ### `WebPageLoad`
 
-The payload of a `webpage`'s `onload`: the page that finished loading.
+The payload of an `iframe`'s `onload`: the page that finished loading.
 
 ```ts
 type WebPageLoad = {

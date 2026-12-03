@@ -1,1 +1,1 @@
-<txt testid="redirect">Never shown</txt>
+<p testid="redirect">Never shown</p>

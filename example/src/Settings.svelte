@@ -8,15 +8,10 @@
 
   const accents = ["blue", "orange", "green", "pink"] as const;
 
-  function atNine() {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9);
-  }
-
   let accent = $state<(typeof accents)[number]>("blue");
   let goal = $state(3);
   let reminds = $state(true);
-  let reminderTime = $state(atNine());
+  let reminderTime = $state("09:00");
   let repeat = $state<string | number>("daily");
   let volume = $state(0.6);
   let tone = $state<string | number>("chime");
@@ -38,86 +33,108 @@
 
 <sn-stack>
   <sn-screen title={m.settings_title()}>
-    <formview tint={accent} {@attach form}>
+    <form tint={accent} {@attach form}>
       <sn-section header={m.language_header()} footer={m.language_footer()}>
-        <picker
-          label={m.language_label()}
-          variant="menu"
-          bind:value={
-            () => language.choice,
-            (value) =>
-              (language.choice =
-                typeof value === "string" && isLocale(value) ? value : "system")
-          }
-        >
-          <choice value="system">{m.language_system()}</choice>
-          <choice value="en">English</choice>
-          <choice value="ar">العربية</choice>
-        </picker>
+        <label>
+          {m.language_label()}
+          <select
+            variant="menu"
+            bind:value={
+              () => language.choice,
+              (value) =>
+                (language.choice =
+                  typeof value === "string" && isLocale(value)
+                    ? value
+                    : "system")
+            }
+          >
+            <option value="system">{m.language_system()}</option>
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+          </select>
+        </label>
       </sn-section>
 
       <sn-section header={m.accent_header()}>
-        <picker
-          label={m.accent_header()}
-          variant="segmented"
-          bind:value={
-            () => accent,
-            (value) =>
-              (accent = accents.find((name) => name === value) ?? "blue")
-          }
-        >
-          <choice value="blue">{m.accent_blue()}</choice>
-          <choice value="orange">{m.accent_orange()}</choice>
-          <choice value="green">{m.accent_green()}</choice>
-          <choice value="pink">{m.accent_pink()}</choice>
-        </picker>
+        <label>
+          {m.accent_header()}
+          <select
+            variant="segmented"
+            bind:value={
+              () => accent,
+              (value) =>
+                (accent = accents.find((name) => name === value) ?? "blue")
+            }
+          >
+            <option value="blue">{m.accent_blue()}</option>
+            <option value="orange">{m.accent_orange()}</option>
+            <option value="green">{m.accent_green()}</option>
+            <option value="pink">{m.accent_pink()}</option>
+          </select>
+        </label>
       </sn-section>
 
       <sn-section header={m.goal_header()} footer={m.goal_footer()}>
-        <stepper bind:value={goal} min={1} max={20}>
-          <txt>{m.goal_count({ count: goal })}</txt>
-        </stepper>
+        <label>
+          {m.goal_count({ count: goal })}
+          <input type="number" bind:value={goal} min={1} max={20} />
+        </label>
         <progress value={done} max={goal}>
-          <txt>{m.goal_progress({ done: Math.min(done, goal), goal })}</txt>
+          <p>{m.goal_progress({ done: Math.min(done, goal), goal })}</p>
         </progress>
       </sn-section>
 
       <sn-section header={m.reminders_header()}>
-        <toggle bind:checked={reminds}>
-          <txt>{m.remind_me()}</txt>
-        </toggle>
+        <label>
+          <input type="checkbox" bind:checked={reminds} />
+          <p>{m.remind_me()}</p>
+        </label>
         {#if reminds}
-          <datepicker components="time" bind:value={reminderTime}>
-            <txt>{m.time()}</txt>
-          </datepicker>
-          <picker label={m.repeat()} variant="menu" bind:value={repeat}>
-            <choice value="daily">{m.repeat_daily()}</choice>
-            <choice value="weekdays">{m.repeat_weekdays()}</choice>
-            <choice value="weekends">{m.repeat_weekends()}</choice>
-          </picker>
+          <label>
+            {m.time()}
+            <input type="time" bind:value={reminderTime} />
+          </label>
+          <label>
+            {m.repeat()}
+            <select variant="menu" bind:value={repeat}>
+              <option value="daily">{m.repeat_daily()}</option>
+              <option value="weekdays">{m.repeat_weekdays()}</option>
+              <option value="weekends">{m.repeat_weekends()}</option>
+            </select>
+          </label>
         {/if}
       </sn-section>
 
       <sn-section header={m.sound_header()}>
         <hstack spacing={12}>
           <sn-icon name="speaker.fill" color="secondary" />
-          <slider bind:value={volume}>
-            <txt>{m.volume()}</txt>
-          </slider>
+          <label>
+            {m.volume()}
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              bind:value={volume}
+            />
+          </label>
           <sn-icon name="speaker.wave.3.fill" color="secondary" />
         </hstack>
-        <picker label={m.tone()} variant="navigation" bind:value={tone}>
-          <choice value="chime" symbol="bell">{m.tone_chime()}</choice>
-          <choice value="glass" symbol="wineglass">{m.tone_glass()}</choice>
-          <choice value="pulse" symbol="waveform">{m.tone_pulse()}</choice>
-        </picker>
+        <label>
+          {m.tone()}
+          <select variant="navigation" bind:value={tone}>
+            <option value="chime" symbol="bell">{m.tone_chime()}</option>
+            <option value="glass" symbol="wineglass">{m.tone_glass()}</option>
+            <option value="pulse" symbol="waveform">{m.tone_pulse()}</option>
+          </select>
+        </label>
       </sn-section>
 
       <sn-section footer={m.device_footer()}>
         <header>
           <hstack spacing={6}>
             <sn-icon name="iphone" />
-            <txt>{m.device_header()}</txt>
+            <p>{m.device_header()}</p>
           </hstack>
         </header>
         {@render row(m.appearance(), env.colorScheme)}
@@ -140,14 +157,14 @@
         )}
         {@render row(m.form_size(), formSize)}
       </sn-section>
-    </formview>
+    </form>
   </sn-screen>
 </sn-stack>
 
 {#snippet row(label: string, value: string)}
   <hstack>
-    <txt>{label}</txt>
+    <p>{label}</p>
     <spacer />
-    <txt color="secondary">{value}</txt>
+    <p color="secondary">{value}</p>
   </hstack>
 {/snippet}

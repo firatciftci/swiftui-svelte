@@ -3,5 +3,5 @@
 </script>
 
 <vstack opacity={faded ? 0.5 : undefined} background={undefined} spacing={4}>
-  <txt>Declared</txt>
+  <p>Declared</p>
 </vstack>

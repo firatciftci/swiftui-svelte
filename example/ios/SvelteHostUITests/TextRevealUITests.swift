@@ -18,7 +18,7 @@ extension SvelteHostUITests {
 
     func testRevealsTextAsItsProgressAnimates() throws {
         app.terminate()
-        app.launchArguments = ["-catalog", "txt"]
+        app.launchArguments = ["-catalog", "p"]
         app.launch()
         let text = app.staticTexts["reveal-text"]
         waitFor(text)

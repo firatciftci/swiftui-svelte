@@ -5,11 +5,11 @@ import Taps from "./components/Taps.svelte";
 describe("render", () => {
   it("finds elements by their text and testid", async () => {
     const screen = await render(Taps, { label: "Count" });
-    expect(screen.getByText("Count: 0").name).toBe("txt");
+    expect(screen.getByText("Count: 0").name).toBe("p");
     expect(screen.getByTestId("title")).toBe(screen.getByText(/^Count/));
     expect(screen.queryByText("Missing")).toBeUndefined();
     expect(screen.getAllByText("Same")).toHaveLength(2);
-    expect(screen.getAllByName("txt")).toHaveLength(6);
+    expect(screen.getAllByName("p")).toHaveLength(6);
     expect(() => screen.getByText("Missing")).toThrow(
       /^Found no element with the text "Missing"\.\n\n#fragment\n {2}<vstack>/,
     );
@@ -32,7 +32,7 @@ describe("render", () => {
     await screen.dispatch(screen.getByTestId("name"), "input", "Ada");
     expect(screen.queryByText("Hello, Ada")).toBeDefined();
     await expect(screen.tap(screen.getByTestId("title"))).rejects.toThrow(
-      "tap() needs a button or an element with ontap, but <txt> isn't inside one.",
+      "tap() needs a button or an element with ontap, but <p> isn't inside one.",
     );
   });
 

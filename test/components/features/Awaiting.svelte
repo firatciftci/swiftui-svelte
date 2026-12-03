@@ -10,9 +10,9 @@
 </script>
 
 {#await value}
-  <txt testid="await">Loading</txt>
+  <p testid="await">Loading</p>
 {:then text}
-  <txt testid="await">{text}</txt>
+  <p testid="await">{text}</p>
 {:catch error}
-  <txt testid="await">{error instanceof Error ? error.message : "Failed"}</txt>
+  <p testid="await">{error instanceof Error ? error.message : "Failed"}</p>
 {/await}

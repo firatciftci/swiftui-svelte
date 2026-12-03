@@ -8,15 +8,15 @@
   customizationid="catalog-tab-group"
 >
   <sn-tab title="Home" symbol="house" value="home" customization="disabled">
-    <txt>Home</txt>
-    <txt testid="collections-added" color="secondary">Added: {added}</txt>
+    <p>Home</p>
+    <p testid="collections-added" color="secondary">Added: {added}</p>
   </sn-tab>
   <sn-tab-group title="Collections">
     <sn-tab title="Favorites" symbol="star" value="favorites">
-      <txt>Favorites</txt>
+      <p>Favorites</p>
     </sn-tab>
     <sn-tab title="Recent" symbol="clock" value="recent">
-      <txt>Recent</txt>
+      <p>Recent</p>
     </sn-tab>
     <sn-tab
       title="Archive"
@@ -24,7 +24,7 @@
       value="archive"
       defaultvisibility="hidden"
     >
-      <txt>Archive</txt>
+      <p>Archive</p>
     </sn-tab>
     <sn-section-actions>
       <button onclick={() => (added += 1)}>

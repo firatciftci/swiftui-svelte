@@ -14,7 +14,7 @@
   ondrag={(event) => (drag = event)}
   onmagnify={(event) => (scale = event.magnification)}
 >
-  <txt>Taps {taps}</txt>
-  <txt>Drag {drag?.translation.x ?? 0}</txt>
-  <txt>Scale {scale}</txt>
+  <p>Taps {taps}</p>
+  <p>Drag {drag?.translation.x ?? 0}</p>
+  <p>Scale {scale}</p>
 </zstack>

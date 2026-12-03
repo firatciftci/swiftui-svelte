@@ -11,5 +11,5 @@
   });
 </script>
 
-<txt testid="item">Item {data.id} loaded {data.runs} times</txt>
+<p testid="item">Item {data.id} loaded {data.runs} times</p>
 <button testid="back" onclick={() => back()}>Back</button>

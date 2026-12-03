@@ -7,7 +7,7 @@
   <sn-screen title="Files">
     <sn-list>
       {#each folders as folder (folder)}
-        <navlink value={folder}>{folder}</navlink>
+        <sn-link value={folder}>{folder}</sn-link>
       {/each}
     </sn-list>
   </sn-screen>
@@ -15,13 +15,13 @@
     <sn-screen title={String(folder)}>
       {#if depth === 0}
         <sn-list>
-          <navlink value={`${folder} archive`}>Archive</navlink>
+          <sn-link value={`${folder} archive`}>Archive</sn-link>
         </sn-list>
       {:else}
-        <txt padding
-          >Each link you follow adds a level to the path, so you can go as deep
-          as you like.</txt
-        >
+        <p padding>
+          Each link you follow adds a level to the path, so you can go as deep
+          as you like.
+        </p>
       {/if}
     </sn-screen>
   {/each}

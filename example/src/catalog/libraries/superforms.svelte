@@ -21,32 +21,32 @@
   }
 </script>
 
-<formview>
+<form>
   <sn-section>
-    <textfield
+    <input
       placeholder="Name"
       bind:value={$form.name}
       testid="superforms-name"
-    ></textfield>
+    />
     {#if $errors.name}
-      <txt color="red" font="footnote">{$errors.name[0]}</txt>
+      <p color="red" font="footnote">{$errors.name[0]}</p>
     {/if}
-    <textfield
+    <input
       placeholder="Email"
       bind:value={$form.email}
       testid="superforms-email"
-    ></textfield>
+    />
     {#if $errors.email}
-      <txt color="red" font="footnote">{$errors.email[0]}</txt>
+      <p color="red" font="footnote">{$errors.email[0]}</p>
     {/if}
   </sn-section>
   <sn-section>
     <button onclick={createAccount}>Create account</button>
     {#if created !== ""}
-      <txt>Account created for {created}.</txt>
+      <p>Account created for {created}.</p>
     {/if}
   </sn-section>
   <sn-section>
     <SuperDebug data={$form} />
   </sn-section>
-</formview>
+</form>

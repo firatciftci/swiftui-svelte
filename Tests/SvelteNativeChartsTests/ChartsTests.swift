@@ -58,7 +58,7 @@ struct ChartsTests {
             ("rulemark", ["label": "Nothing"]),
             ("barmark", ["x": 2, "y": 3]),
             ("areamark", ["x": "Mar", "y": 1, "interpolation": "wiggly"]),
-            ("txt", ["text": "Hi"]),
+            ("span", ["text": "Hi"]),
         ])
         #expect(reading.marks.map(\.id) == [2])
         #expect(
@@ -69,7 +69,7 @@ struct ChartsTests {
                 "<barmark>'s x is a number, but the chart's x axis already shows category values, and one axis can't mix them. The chart skips the mark.",
             ])
         #expect(reading.problems[4].error is DecodingError)
-        #expect(reading.problems[5].message == "<chart> draws only marks, such as <barmark> and <linemark>, so it skips <txt>.")
+        #expect(reading.problems[5].message == "<chart> draws only marks, such as <barmark> and <linemark>, so it skips <span>.")
     }
 
     @Test func drawsSectorsAsAPieThatAxisMarksCantJoin() throws {

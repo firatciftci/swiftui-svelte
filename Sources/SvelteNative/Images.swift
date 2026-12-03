@@ -167,9 +167,9 @@ private struct SymbolEffects: ViewModifier {
 
 enum BundleImages {
     static func url(_ file: String, in bundle: Bundle = .main) -> URL? {
-        guard let url = bundle.resourceURL?.appendingPathComponent(file), FileManager.default.fileExists(atPath: url.path) else {
-            return nil
-        }
+        guard !file.isEmpty, let url = bundle.resourceURL?.appendingPathComponent(file) else { return nil }
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory), !isDirectory.boolValue else { return nil }
         return url
     }
 
@@ -185,28 +185,49 @@ struct ImageElement: View {
 
     var body: some View {
         let attributes = node.attributes
-        if let name = attributes["name"]?.string {
-            Self.styled(attributes["decorative"]?.isTrue == true ? Image(decorative: name) : Image(name), attributes)
-        } else if let url = attributes["file"]?.string.flatMap({ BundleImages.url($0) }) {
+        if let name = Self.assetName(attributes["src"]) {
+            Self.styled(Image(name), attributes)
+        } else if RemoteImage.url(attributes["src"]) != nil {
+            RemoteImage(node: node)
+        } else if let url = attributes["src"]?.string.flatMap({ BundleImages.url($0) }) {
             FileImage(url: url, attributes: attributes)
+        } else if attributes["src"] != nil {
+            RemoteImage(node: node)
         } else {
             Self.styled(Image(systemName: "photo"), attributes)
         }
     }
 
-    static func styled(_ image: Image, _ attributes: [String: JSONValue]) -> some View {
+    static func assetName(_ src: JSONValue?) -> String? {
+        guard let src = src?.string, src.hasPrefix(assetScheme), src.count > assetScheme.count else { return nil }
+        return String(src.dropFirst(assetScheme.count))
+    }
+
+    private static let assetScheme = "asset:"
+
+    static func styled(_ image: Image, _ attributes: [String: JSONValue], fit: String? = nil) -> some View {
         let rendered = image.renderingMode(renderingMode(attributes["renderingmode"]?.string))
-        return sized(
-            interpolation(attributes["interpolation"]?.string).map { rendered.interpolation($0) } ?? rendered,
-            fit: attributes["fit"]?.string
+        return described(
+            sized(
+                interpolation(attributes["interpolation"]?.string).map { rendered.interpolation($0) } ?? rendered,
+                fit: fit ?? attributes["fit"]?.string),
+            attributes
         )
-        .ifLet(attributes["label"]?.string) { $0.accessibilityLabel($1) }
-        .gated(attributes["decorative"]?.isTrue == true) { $0.accessibilityHidden(true) }
+    }
+
+    static func described(_ image: some View, _ attributes: [String: JSONValue]) -> some View {
+        image
+            .ifLet(attributes["alt"]?.string) { $0.accessibilityLabel($1) }
+            .gated(isDecorative(attributes)) { $0.accessibilityHidden(true) }
+    }
+
+    static func isDecorative(_ attributes: [String: JSONValue]) -> Bool {
+        attributes["alt"]?.string?.isEmpty == true
     }
 
     static func image(_ image: CGImage, scale: CGFloat, _ attributes: [String: JSONValue]) -> Image {
-        attributes["decorative"]?.isTrue == true
-            ? Image(decorative: image, scale: scale) : Image(image, scale: scale, label: Text(attributes["label"]?.string ?? ""))
+        isDecorative(attributes)
+            ? Image(decorative: image, scale: scale) : Image(image, scale: scale, label: Text(attributes["alt"]?.string ?? ""))
     }
 
     @ViewBuilder static func sized(_ image: Image, fit: String?) -> some View {
@@ -244,13 +265,19 @@ struct FileImage: View {
     @Environment(\.displayScale) private var displayScale
     @State private var decoded: (request: ImageRequest, image: CGImage)?
 
+    private var isFramed: Bool { attributes["width"] != nil && attributes["height"] != nil }
+
     var body: some View {
         let pixels = ImagePipeline.pixels(attributes["downsample"], scale: displayScale)
         let request = ImageRequest(url: url, cache: .memory, pixels: pixels)
         let scale = pixels == nil ? BundleImages.scale(of: url) : displayScale
         Group {
             if let image = decoded?.request == request ? decoded?.image : ImagePipeline.cached(request) {
-                ImageElement.styled(ImageElement.image(image, scale: scale, attributes), attributes)
+                ImageElement.styled(
+                    ImageElement.image(image, scale: scale, attributes), attributes,
+                    fit: attributes["fit"]?.string ?? (isFramed ? "fit" : nil)
+                )
+                .gated(isFramed) { $0.clipped() }
             } else {
                 placeholder(scale: scale, pixels: pixels)
             }
@@ -299,28 +326,28 @@ struct RemoteImage: View {
         if let url = Self.url(attributes["src"]) {
             let pixels = ImagePipeline.pixels(attributes["downsample"], scale: displayScale)
             let request = ImageRequest(url: url, cache: ImageRequest.Cache(attributes["cache"]) ?? .default, pixels: pixels)
-            Group {
-                switch phase(of: request) {
-                case let .loaded(image):
-                    ImageElement.sized(
-                        ImageElement.image(image, scale: pixels == nil ? 1 : displayScale, attributes),
-                        fit: attributes["fit"]?.string ?? "fit"
-                    )
-                    .ifLet(attributes["label"]?.string) { $0.accessibilityLabel($1) }
-                    .onAppear { report(request, "load") }
-                case let .failed(message):
-                    failure(message, for: request)
-                case .loading:
-                    if let placeholder = node.attachment("placeholder") {
-                        Children(node: placeholder)
-                    } else {
+            LoadTiming(lazy: attributes["loading"]?.string == "lazy") {
+                Group {
+                    switch phase(of: request) {
+                    case let .loaded(image):
+                        ImageElement.described(
+                            ImageElement.sized(
+                                ImageElement.image(image, scale: pixels == nil ? 1 : displayScale, attributes),
+                                fit: attributes["fit"]?.string ?? "fit"),
+                            attributes
+                        )
+                        .onAppear { report(request, "load") }
+                    case let .failed(message):
+                        failure(message, for: request)
+                    case .loading:
                         ProgressView()
                     }
                 }
+                .task(id: request) { await load(request, animation: MotionCurve(attributes["animation"]).map(\.animation)) }
             }
-            .task(id: request) { await load(request, animation: MotionCurve(attributes["animation"]).map(\.animation)) }
         } else {
-            failure(Self.invalidSource, for: AnyHashable(attributes["src"])).id(attributes["src"])
+            failure(Self.invalidSource, for: AnyHashable(attributes["src"]))
+                .id(attributes["src"])
         }
     }
 
@@ -350,14 +377,8 @@ struct RemoteImage: View {
     }
 
     private func failure(_ message: String, for request: AnyHashable) -> some View {
-        Group {
-            if let failure = node.attachment("failure") {
-                Children(node: failure)
-            } else {
-                Image(systemName: "photo").foregroundStyle(.tertiary)
-            }
-        }
-        .onAppear { report(request, "error", .string(message)) }
+        ImageElement.described(Image(systemName: "photo").foregroundStyle(.tertiary), node.attributes)
+            .onAppear { report(request, "error", .string(message)) }
     }
 }
 
@@ -377,7 +398,7 @@ struct LabelElement: View {
                 Children(node: icon)
             } else if let symbol = attributes["symbol"]?.string {
                 Image(systemName: symbol)
-            } else if let name = attributes["name"]?.string {
+            } else if let name = ImageElement.assetName(attributes["src"]) {
                 Image(name)
             }
         }
@@ -392,17 +413,16 @@ struct LabelElement: View {
 
 struct LinkElement: View {
     let node: Node
+    @Environment(SvelteRuntime.self) private var runtime
 
     var body: some View {
-        let title = node.attributes["title"]?.string
-        if let url = node.attributes["href"]?.string.flatMap(URL.init(string:)) {
-            Link(destination: url) {
-                if let title { Text(title) } else { Children(node: node) }
-            }
-        } else if let title {
-            Text(title)
-        } else {
+        Button {
+            runtime.dispatch(node.id, "click")
+        } label: {
             Children(node: node)
         }
+        .buttonStyle(.borderless)
+        .accessibilityRemoveTraits(.isButton)
+        .accessibilityAddTraits(.isLink)
     }
 }

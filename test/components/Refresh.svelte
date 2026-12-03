@@ -16,7 +16,7 @@
         });
       })}
   >
-    <txt>Refreshes {refreshes}</txt>
+    <p>Refreshes {refreshes}</p>
   </sn-list>
 {/if}
 <scrollview

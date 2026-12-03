@@ -28,7 +28,7 @@ import type {
 } from "./types.ts";
 import { onOpenURL, restorable, routePath } from "../app.ts";
 import { launched } from "../launch.ts";
-import { withAnimation } from "../renderer.ts";
+import { routeLinks, withAnimation } from "../renderer.ts";
 import { isHttpError, isRedirect, Redirect } from "./errors.ts";
 import { resolveRoute } from "./match.ts";
 
@@ -707,6 +707,11 @@ export function preloadedData(entry: Entry): Data {
   return merge(router.rootData, entry.view.steps);
 }
 
+async function followRoute(target: URL, isReplacing: boolean): Promise<void> {
+  await ready.promise;
+  await navigate(target, "link", { replaceState: isReplacing });
+}
+
 export function start(
   hosts: () => ReadonlyArray<string> = () => [],
   shouldRestore = true,
@@ -747,6 +752,10 @@ export function start(
       router.open(restored.tab);
     })
     .then(() => ready.resolve());
+  routeLinks({
+    resolve: resolveHref,
+    follow: (target, isReplacing) => void followRoute(target, isReplacing),
+  });
   onOpenURL((url) => {
     if (!canRoute(url)) return;
     void ready.promise.then(async () =>

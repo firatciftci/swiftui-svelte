@@ -9,8 +9,6 @@ export type {
   JSONValue,
   KeyPressValue,
   MagnifyValue,
-  NumberFormat,
-  PersonName,
   Rect,
   RotateValue,
   RowMove,
