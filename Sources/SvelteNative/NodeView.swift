@@ -302,7 +302,6 @@ private struct MultipleElement: View {
                     header
                 })
         }
-        guard node.modifiers.contains(.sectionDecorated) else { return Section { Rows(node: node) } }
         return decorated(
             Section {
                 Rows(node: node)
@@ -318,13 +317,12 @@ private struct MultipleElement: View {
     }
 
     private func decorated(_ section: some View) -> any View {
-        var view: any View = section
-        if let actions = node.attachment("sn-section-actions") {
-            view = view.sectionActions { ForEach(actions.renderedChildren) { ActionButton(node: $0) } }
+        var view: any View = section.sectionActions {
+            ForEach(node.attachment("sn-section-actions")?.renderedChildren ?? []) { ActionButton(node: $0) }
         }
         #if os(iOS) || os(visionOS)
-            if let label = node.attributes["indexlabel"]?.string, #available(iOS 26, visionOS 26, *) {
-                view = view.sectionIndexLabel(Text(label))
+            if #available(iOS 26, visionOS 26, *) {
+                view = view.sectionIndexLabel(node.attributes["indexlabel"]?.string.map { Text($0) })
             }
         #endif
         return view

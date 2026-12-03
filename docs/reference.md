@@ -2257,6 +2257,10 @@ A `Section`: groups rows under an optional `header` and `footer`, in a `form` or
 | `bind:expanded`    | `boolean`                                     | Keeps your state in sync with `expanded`, in both directions.                                                                                                                                                                                                         |
 
 ```svelte
+<script lang="ts">
+  let note = $state("");
+</script>
+
 <sn-list rowspacing={8}>
   <sn-section header="Fruits" footer="In season this week.">
     <p>Apples</p>
@@ -2267,6 +2271,14 @@ A `Section`: groups rows under an optional `header` and `footer`, in a `form` or
       <sn-label title="Vegetables" symbol="carrot"></sn-label>
     </header>
     <p>Carrots</p>
+  </sn-section>
+  <sn-section>
+    <input placeholder="Note" bind:value={note} />
+    {#if note !== ""}
+      <footer>
+        <p>{note.length} characters</p>
+      </footer>
+    {/if}
   </sn-section>
 </sn-list>
 ```

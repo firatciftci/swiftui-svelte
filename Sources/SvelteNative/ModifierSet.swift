@@ -60,7 +60,6 @@ struct ModifierSet: OptionSet, Hashable {
     static let a11yHidden = Self(rawValue: 1 << 57)
     static let navigated = Self(rawValue: 1 << 58)
     static let inputTraits = Self(rawValue: 1 << 59)
-    static let sectionDecorated = Self(rawValue: 1 << 60)
     static let focusIdentified = Self(rawValue: 1 << 61)
     static let doneLabeled = Self(rawValue: 1 << 62)
     static let traits: Self = [.gridCell, .rowTraits, .aligned]
@@ -177,7 +176,6 @@ struct ModifierSet: OptionSet, Hashable {
         "sn-toolbar-spacer": .attachments,
         "ios:scene-accessory": .attachments,
         "a11yrepresentation": .attachments,
-        "header": .sectionDecorated, "footer": .sectionDecorated, "sn-section-actions": .sectionDecorated,
     ]
 
     private static let scrollStyles: Set<String> = ["indicators", "bounce", "anchor", "scrolldisabled", "snap", "rowspacing"]
@@ -191,7 +189,6 @@ struct ModifierSet: OptionSet, Hashable {
         case "sn-list", "scrollview":
             if attribute == "signals" { .scrollObserved } else { scrollStyles.contains(attribute) ? .scrollStyled : [] }
         case "sn-screen": ["backbuttonhidden", "titledisplaymode"].contains(attribute) ? .screenStyled : []
-        case "sn-section": ["header", "footer", "indexlabel"].contains(attribute) ? .sectionDecorated : []
         case "input", "textarea": ["inputmode", "autocomplete", "autocapitalize"].contains(attribute) ? .inputTraits : []
         default: []
         }

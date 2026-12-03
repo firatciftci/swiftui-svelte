@@ -27,6 +27,18 @@ final class FormControlsUITests: UITestCase {
         XCTAssertTrue(name.waitForValue("Name"), "\(name.value ?? "nil")")
     }
 
+    func testKeepsFocusWhenASectionFooterAppearsWhileTyping() {
+        openPage("sn-section")
+        let note = app.textFields["Note"]
+        waitFor(note)
+        note.tap()
+        XCTAssertTrue(note.waitForFocus(), "Tapping the field didn't focus it.")
+        note.typeText("Hello")
+        waitFor(app.staticTexts["5 characters"])
+        XCTAssertTrue(note.waitForFocus(), "The field lost focus when the footer appeared.")
+        XCTAssertTrue(note.waitForValue("Hello"), "\(note.value ?? "nil")")
+    }
+
     func testDisablesTheControlsInADisabledFieldset() {
         openPage("fieldset")
         let city = app.textFields["City"]
