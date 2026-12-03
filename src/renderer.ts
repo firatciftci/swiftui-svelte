@@ -454,6 +454,27 @@ function locationOf(element: ElementNode): string | undefined {
   return typeof location === "string" ? location : undefined;
 }
 
+function isNamedDrawing(element: ElementNode): boolean {
+  if (effective(element, "aria-label") != null) return true;
+  if (effective(element, "aria-labelledby") != null) return true;
+  for (let child = element.first; child != null; child = child.next) {
+    if (child.kind === "element" && child.name === "title") return true;
+  }
+  return false;
+}
+
+function checkDrawing(element: ElementNode): void {
+  if (element.name !== "svg" && element.name !== "canvasview") return;
+  if (effective(element, "role") !== "img" || isNamedDrawing(element)) return;
+  const location = locationOf(element);
+  if (location == null || location.includes("node_modules")) return;
+  warnOnce(
+    `<${element.name}> role img without a name at ${location}`,
+    `<${element.name}> has role="img" but no name, so VoiceOver skips it. Add an aria-label, an aria-labelledby, or a <title> child so it reads as an image, or remove role="img" if the drawing is decorative.`,
+    { element: element.name, attribute: "role", location },
+  );
+}
+
 function checkFonts(element: ElementNode): void {
   checkFont(
     element.name,
@@ -474,6 +495,7 @@ function encode(
     record.push(-node.id, node.data);
     return;
   }
+  if (isDevelopment) checkDrawing(node);
   record.push(node.id, nameRef(node.name));
   encodeAttributes(node, record);
   const childCount = record.length;

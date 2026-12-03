@@ -7,6 +7,7 @@ import {
 } from "@sveltenative/swiftui/dev";
 import { elements, modifiers } from "@sveltenative/swiftui/known";
 import { byTestId, dispatch, mountComponent, settle } from "./bridge.ts";
+import Drawing from "./components/Drawing.svelte";
 import FontSize from "./components/FontSize.svelte";
 import Located from "./components/Located.svelte";
 import Typo from "./components/Typo.svelte";
@@ -196,5 +197,24 @@ describe("development checks", () => {
     expect(modifiers.has("onclick")).toBe(true);
     expect(elements.button).toContain("type");
     expect(Object.keys(elements).length).toBeGreaterThan(70);
+  });
+
+  it("warns once about an app svg with role img and no name", async () => {
+    const message = `<svg> has role="img" but no name, so VoiceOver skips it. Add an aria-label, an aria-labelledby, or a <title> child so it reads as an image, or remove role="img" if the drawing is decorative.`;
+    const cases: Array<[string, Record<string, unknown>]> = [
+      ["src/Icon.svelte:3:1", {}],
+      ["src/Icon.svelte:3:1", {}],
+      ["node_modules/lib/Icon.svelte:1:1", {}],
+      ["src/Labeled.svelte:3:1", { label: "Chart" }],
+      ["src/Related.svelte:3:1", { labelledby: "heading" }],
+      ["src/Titled.svelte:3:1", { titled: true }],
+    ];
+    for (const [location, props] of cases) {
+      const stop = mountComponent(Drawing, { location, ...props });
+      flushSync();
+      await settle();
+      stop();
+    }
+    expect(warn.mock.calls).toEqual([[message]]);
   });
 });
