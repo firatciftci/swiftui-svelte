@@ -26,9 +26,9 @@ const output = path.join(cache, "report.json");
 
 const rules: Array<Rule> = [
   {
-    reason: "transitions",
+    reason: "transition-styles",
     message:
-      /`(?:transition|in|out|animate):` is not compatible|has no native equivalent|animate:flip needs an element/,
+      /reads getComputedStyle|has no native equivalent|animate:flip needs an element/,
   },
   {
     reason: "dom-only-elements",
@@ -78,6 +78,7 @@ const rules: Array<Rule> = [
   },
   { reason: "dom-nodes", source: /use:|\{@attach|bind:this/ },
   { reason: "html-tag", source: /\{@html/ },
+  { reason: "transition-styles", source: /\s(?:transition|in|out):[\w$]/ },
 ];
 
 function source(suite: string, sample: string): string {

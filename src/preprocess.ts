@@ -42,6 +42,7 @@ const componentTypes = new Set(["Component", "SvelteComponent", "SvelteSelf"]);
 const listenerTypes = new Set(["RegularElement", "SvelteElement"]);
 const ignoredModifiers = new Set(["capture", "passive", "nonpassive"]);
 const motionHelper = "__sveltenativeMotion";
+const transitionHelper = "__sveltenativeTransition";
 const windowHelper = "SvelteNativeWindow";
 const htmlHelper = "SvelteNativeHtml";
 const windowEvents = new Set(["onresize", "onkeydown", "onkeyup"]);
@@ -651,6 +652,7 @@ type Rewrite = {
   code: MagicString;
   imported: Map<string, string>;
   animated: Set<Element>;
+  helpers: Set<string>;
 };
 
 function motionCall(
@@ -699,23 +701,47 @@ function rewriteAnimation(
   code.appendLeft(parent.start + 1 + parent.name.length, additions);
 }
 
+const directives = { in: "in", out: "out", both: "transition" } as const;
+
+function directionOf(directive: Directive): keyof typeof directives {
+  if (directive.intro !== true) return "out";
+  return directive.outro === true ? "both" : "in";
+}
+
 function rewriteTransition(
   rewrite: Rewrite,
   element: Element,
   directive: Directive,
   isFirst: boolean,
 ): void {
-  const { content, filename, code, imported } = rewrite;
-  let attribute = "out";
-  if (directive.intro === true)
-    attribute = directive.outro === true ? "transition" : "in";
-  if (!transitions.has(imported.get(directive.name) ?? ""))
+  const { content, filename, code, imported, helpers } = rewrite;
+  const direction = directionOf(directive);
+  const kind = imported.get(directive.name);
+  if (kind == null) {
+    helpers.add(transitionHelper);
+    const params =
+      directive.expression == null
+        ? ""
+        : `, () => (${content.slice(directive.expression.start, directive.expression.end)})`;
+    const isGlobal = directive.modifiers?.includes("global") === true;
+    code.overwrite(
+      directive.start,
+      directive.end,
+      `{@attach ${transitionHelper}(${JSON.stringify(direction)}, ${isGlobal}, () => (${directive.name})${params})}`,
+    );
+    return;
+  }
+  const attribute = directives[direction];
+  if (!Object.hasOwn(elements, element.name) || !transitions.has(kind))
     fail(
       content,
       filename,
       directive.start,
-      `${attribute}:${directive.name} has no native equivalent. Use fade, fly, scale, slide, or blur from svelte/transition, or the transition attribute, which takes opacity, scale, slide, blur, move, and push.`,
+      transitions.has(kind)
+        ? `${attribute}:${directive.name} becomes a native transition only on an element such as vstack or div, and Svelte's own version reads getComputedStyle, which native apps don't have. Move the directive onto such an element, or set the transition attribute, which takes opacity, scale, slide, blur, move, and push.`
+        : `${attribute}:${directive.name} has no native equivalent, and Svelte's own version reads getComputedStyle, which native apps don't have. Use fade, fly, scale, slide, or blur from svelte/transition, a transition function of your own, or the transition attribute, which takes opacity, scale, slide, blur, move, and push.`,
     );
+  helpers.add(motionHelper);
   const timing =
     isFirst && !hasAttribute(element, "animation")
       ? ` animation=${motionCall(rewrite, directive, "animation")}`
@@ -725,6 +751,37 @@ function rewriteTransition(
     directive.end,
     `${attribute}=${motionCall(rewrite, directive, "transition")}${timing}`,
   );
+}
+
+function rewriteDirectives(
+  rewrite: Rewrite,
+  node: Element,
+  ancestors: Array<Node>,
+  groups: Groups,
+): void {
+  let isFirst = true;
+  for (const directive of node.attributes)
+    switch (directive.type) {
+      case "BindDirective": {
+        rewriteBind(
+          rewrite,
+          { node, directive, ancestors },
+          groups,
+          rewrite.helpers,
+        );
+        break;
+      }
+      case "AnimateDirective": {
+        rewrite.helpers.add(motionHelper);
+        rewriteAnimation(rewrite, directive, ancestors);
+        break;
+      }
+      case "TransitionDirective": {
+        rewriteTransition(rewrite, node, directive, isFirst);
+        if (rewrite.imported.has(directive.name)) isFirst = false;
+        break;
+      }
+    }
 }
 
 function htmlTag(expression: string, schemes: ReadonlyArray<string>): string {
@@ -842,6 +899,7 @@ const helperExports: ReadonlyArray<
   [groupHelper, "group", "renderer"],
   [groupCheckedHelper, "isCheckedIn", "renderer"],
   [motionHelper, "motion", "motion"],
+  [transitionHelper, "transition", "transition"],
   [onHelper, "on", "on"],
   [forwarderHelper, "forwarder", "on"],
   [windowHelper, "Window", "window"],
@@ -902,14 +960,15 @@ export function rewriteMarkup(
     return null;
   const root = parse(content, { modern: true, filename });
   const code = new MagicString(content);
+  const helpers = new Set<string>();
   const rewrite: Rewrite = {
     content,
     filename,
     code,
     imported: imports(root),
     animated: new Set(),
+    helpers,
   };
-  const helpers = new Set<string>();
   const groups: Groups = {
     names: new Map(),
     indexes: new Map(),
@@ -947,29 +1006,7 @@ export function rewriteMarkup(
     if (message != null) fail(content, filename, node.start, message);
     if (hasEvents(node)) rewriteEvents(content, code, node, helpers);
     fixSvgCasing(code, node, ancestors, isSvgRoot);
-    if (!isBindable(node)) return;
-    const isCore = Object.hasOwn(elements, node.name);
-    let isFirst = true;
-    for (const directive of node.attributes) {
-      if (!isCore && directive.type !== "BindDirective") continue;
-      switch (directive.type) {
-        case "BindDirective": {
-          rewriteBind(rewrite, { node, directive, ancestors }, groups, helpers);
-          break;
-        }
-        case "AnimateDirective": {
-          helpers.add(motionHelper);
-          rewriteAnimation(rewrite, directive, ancestors);
-          break;
-        }
-        case "TransitionDirective": {
-          helpers.add(motionHelper);
-          rewriteTransition(rewrite, node, directive, isFirst);
-          isFirst = false;
-          break;
-        }
-      }
-    }
+    if (isBindable(node)) rewriteDirectives(rewrite, node, ancestors, groups);
   });
   if (!code.hasChanged()) return null;
   addScripts(content, code, root, helpers, groups.declarations);

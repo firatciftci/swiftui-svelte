@@ -1,6 +1,7 @@
 import { JSDOM } from "jsdom";
 import { is_boolean_attribute } from "svelte/src/utils.js";
 import type { NodeRecord, Op } from "../../src/test-host.ts";
+import { handleOf } from "../../src/renderer.ts";
 import { decode, installBridge } from "../../src/test-host.ts";
 
 const dom = new JSDOM("<!doctype html><html><head></head><body></body></html>");
@@ -364,8 +365,39 @@ const events = [
   "CompositionEvent",
 ] as const;
 
+const handles = new WeakMap<Node, object>();
+
+function handleFor(node: Node): object | undefined {
+  const known = handles.get(node);
+  if (known != null) return known;
+  const id = ids.get(node);
+  const handle = id == null ? undefined : handleOf(id);
+  if (handle != null) handles.set(node, handle);
+  return handle;
+}
+
+function reflectHandles(): void {
+  const base = Object.getPrototypeOf(window.EventTarget.prototype) as object;
+  const fallback = new Proxy(base, {
+    get(target, key, receiver) {
+      if (
+        typeof key === "symbol" ||
+        Reflect.has(target, key) ||
+        !(receiver instanceof window.Node)
+      )
+        return Reflect.get(target, key, receiver) as unknown;
+      const handle = handleFor(receiver);
+      return handle != null && Object.hasOwn(handle, key)
+        ? (Reflect.get(handle, key) as unknown)
+        : undefined;
+    },
+  });
+  Object.setPrototypeOf(window.EventTarget.prototype, fallback);
+}
+
 export function install(): void {
   installBridge();
+  reflectHandles();
   for (const name of events)
     if (!Reflect.has(globalThis, name))
       Object.assign(globalThis, { [name]: window[name] as unknown });

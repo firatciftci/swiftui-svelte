@@ -29,3 +29,11 @@ The build resolves `class` and `style` into native style attributes, so the host
 ## `contenteditable`
 
 Native text fields only edit plain text, so the host ignores `contenteditable`, and `bind:innerHTML`, `bind:textContent`, and `bind:innerText` fail the build. To edit text, use `<input>` or `<textarea>` with `bind:value`; for rich text, keep the content in your own state and render it from there.
+
+## Transitions
+
+Your own transition functions run as they do on the web: each one gets the element's handle (the same one `bind:this` gives) and its parameters, `tick` runs on each frame of the display, and `delay`, `duration`, `easing`, `|global`, skipped intros on mount, and outros that keep the element until they end all behave the same, as do the `introstart`, `introend`, `outrostart`, and `outroend` events. Three things differ: `fade`, `fly`, `scale`, `slide`, and `blur` on an element such as `vstack` or `div` become native transitions that the host plays after Svelte has removed the element, `animate:flip` animates the element around the `{#each}` block, and the keyframes from a `css` function become a native keyframe animation of opacity, translation, scale, rotation, blur, and brightness; the host never receives the other properties or an inline style string. Svelte's own transition functions call `getComputedStyle`, and `animate:` functions other than `flip` measure the layout while it is changing, so they fail the build wherever no native transition applies, except for the `send` and `receive` functions from `crossfade`, which fail when they run.
+
+## Svelte's development checks
+
+When it compiles for a custom renderer, Svelte skips a few development checks: the warning for comparing a state proxy with its original, the errors for rendering a snippet without `{@render}` or calling it with the wrong arguments, the warnings for invalid event handlers, and the fixes the browser's HTML parser makes to SVG attribute names. The gap affects every custom renderer, and the issue stays open in [#213](https://github.com/sveltenative/sveltenative/issues/213) until Svelte fixes it.

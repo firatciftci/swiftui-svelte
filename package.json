@@ -121,6 +121,10 @@
       "types": "./dist/motion.d.ts",
       "default": "./dist/motion.js"
     },
+    "./transition": {
+      "types": "./dist/transition.d.ts",
+      "default": "./dist/transition.js"
+    },
     "./on": {
       "types": "./dist/on.d.ts",
       "default": "./dist/on.js"

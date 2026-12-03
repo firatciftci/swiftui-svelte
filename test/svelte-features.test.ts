@@ -103,13 +103,20 @@ describe("transitions and animations", () => {
         '<script>import { draw } from "svelte/transition";</script><pathshape transition:draw />',
       ),
     ).toBe(
-      "A.svelte:1:70: transition:draw has no native equivalent. Use fade, fly, scale, slide, or blur from svelte/transition, or the transition attribute, which takes opacity, scale, slide, blur, move, and push.",
+      "A.svelte:1:70: transition:draw has no native equivalent, and Svelte's own version reads getComputedStyle, which native apps don't have. Use fade, fly, scale, slide, or blur from svelte/transition, a transition function of your own, or the transition attribute, which takes opacity, scale, slide, blur, move, and push.",
+    );
+    expect(
+      rejects(
+        '<script>import { fade } from "svelte/transition";</script><span transition:fade>x</span>',
+      ),
+    ).toContain(
+      "transition:fade becomes a native transition only on an element such as vstack or div",
     );
     expect(
       rejects(
         "<script>function wipe() { return {}; }</script><vstack in:wipe><p>x</p></vstack>",
       ),
-    ).toContain("in:wipe has no native equivalent.");
+    ).toBe("");
     expect(
       rejects(
         '<script>import { flip } from "svelte/animate";</script>{#each items as item (item)}<vstack animate:spin>{item}</vstack>{/each}',

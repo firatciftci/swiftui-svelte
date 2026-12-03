@@ -1,12 +1,3 @@
-declare module "svelte/internal/client" {
-  export function proxy<T>(value: T): T;
-  export const raf: {
-    tick: (callback: (time: number) => void) => number;
-    now: () => number;
-    tasks: Set<unknown>;
-  };
-}
-
 declare module "svelte/src/utils.js" {
   export function is_boolean_attribute(name: string): boolean;
 }

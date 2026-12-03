@@ -104,6 +104,25 @@ const patches: Array<{
     ],
   },
   {
+    file: "client/index.js",
+    purpose:
+      "Svelte's client exports so that transition directives under a custom renderer can join Svelte's intros and outros",
+    marker: "export { should_intro } from './render.js';",
+    edits: [
+      [
+        "export { cross, is_crossing } from './custom-renderer/cross.js';",
+        [
+          "export { cross, is_crossing } from './custom-renderer/cross.js';",
+          "export { should_intro } from './render.js';",
+          "export { queue_micro_task } from './dom/task.js';",
+          "export { without_reactive_context } from './dom/elements/bindings/shared.js';",
+          "export { loop } from './loop.js';",
+          "export { BLOCK_EFFECT, EFFECT_TRANSPARENT, REACTION_RAN } from './constants.js';",
+        ].join("\n"),
+      ],
+    ],
+  },
+  {
     file: "flags/custom-renderer.js",
     purpose:
       "Svelte's flag for custom renderers so that development builds warn when code compares a state proxy with the value it proxies",

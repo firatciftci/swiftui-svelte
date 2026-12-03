@@ -19,7 +19,7 @@ Svelte Native compiles components with Svelte's custom renderer, so most of Svel
 
 ## What svelteNativePreprocess() translates
 
-Svelte's own transition and animation directives need the DOM. `svelteNativePreprocess()` turns the ones with a native equivalent into attributes before Svelte compiles the component:
+Svelte's transition and animation directives work in two ways; `svelteNativePreprocess()` turns the built-in ones that have a native equivalent into attributes before Svelte compiles the component:
 
 ```svelte
 <script lang="ts">
@@ -46,7 +46,7 @@ Svelte's own transition and animation directives need the DOM. `svelteNativePrep
 - The timing becomes the element's `animation` attribute, unless the element already sets one.
 - `animate:flip` in a keyed `{#each}` block sets `animated` on the element around the block, so SwiftUI animates the reordering. The `flip` options set that element's `animation`.
 
-Any other transition or animation fails the build. That includes `draw` and `crossfade` and your own transition functions. To get more out of SwiftUI's transitions, such as `push` or combined transitions, use the attributes that [Transitions and animation](elements.md#transitions-and-animation) describes.
+Your own transition functions run as they do on the web: each one gets the element's handle, the same one that `bind:this` gives, and its `tick` function runs on each frame of the display. The keyframes from a `css` function become a native keyframe animation of opacity, translation, scale, rotation, blur, and brightness, and the other properties are left out. Svelte's own transitions on other elements, `draw`, and `animate:` functions other than `flip` need `getComputedStyle` or the DOM's layout, so they fail the build, and the `send` and `receive` functions from `crossfade` fail when they run. To get more out of SwiftUI's transitions, such as `push` or combined transitions, use the attributes that [Transitions and animation](elements.md#transitions-and-animation) describes.
 
 ### `{@html}`
 

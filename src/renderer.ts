@@ -2694,6 +2694,42 @@ function facadeOf(node: ElementNode): ElementFacade {
   return facade;
 }
 
+export function motionTarget(
+  node: unknown,
+): {
+  handle: object;
+  dispatch: (type: string) => void;
+  get: (name: string) => unknown;
+  set: (name: string, value: unknown) => void;
+} | null {
+  if (!isElement(node)) return null;
+  return {
+    handle: facadeOf(node),
+    dispatch: (type) => {
+      node.dispatchEvent(new CustomEventShim(type));
+    },
+    get: (name) => node.attributes?.[name],
+    set: (name, value) => {
+      if (value == null) renderer.removeAttribute(node, name);
+      else renderer.setAttribute(node, name, value);
+    },
+  };
+}
+
+export function handleOf(id: number): object | undefined {
+  const pending: Array<FragmentNode | ChildNode> = [];
+  for (const { target } of mounted.values()) pending.push(target);
+  let node = pending.pop();
+  while (node != null) {
+    if (node.kind === "element" && node.id === id) return facadeOf(node);
+    if (node.kind === "element" || node.kind === "fragment")
+      for (let child = node.first; child != null; child = child.next)
+        pending.push(child);
+    node = pending.pop();
+  }
+  return undefined;
+}
+
 function keyboardEvent(type: string, payload: unknown): EventShim {
   const press =
     typeof payload === "object" && payload != null
