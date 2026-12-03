@@ -8,9 +8,11 @@ final class NotificationsUITests: UITestCase {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         app.buttons["Allow notifications"].tap()
         let allow = springboard.alerts.buttons["Allow"]
-        if allow.waitForExistence(timeout: 3) { allow.tap() }
+        if allow.waitForExistence(timeout: 10) { allow.tap() }
         waitFor(app.staticTexts["Permission: granted"])
         app.buttons["Notify me in 2 seconds"].tap()
+        let error = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Last error")).firstMatch
+        XCTAssertTrue(app.staticTexts["Scheduled: 1"].waitForExistence(timeout: 5), "The notification wasn't scheduled. \(error.label)")
         let banner = springboard.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "A to-do is waiting")).firstMatch
         XCTAssertTrue(banner.waitForExistence(timeout: 15), "The notification didn't show a banner.")

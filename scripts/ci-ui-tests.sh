@@ -66,6 +66,7 @@ if [ -z "${booted:-}" ]; then
   exit
 fi
 
+xcrun simctl install "$SIMULATOR_UDID" build/derived/Build/Products/Debug-iphonesimulator/SvelteHost.app
 status=0
 run_tests \
   -resultBundlePath build/UITests.xcresult \
@@ -73,7 +74,7 @@ run_tests \
   -parallel-testing-worker-count "$workers" \
   "-skip-testing:$booted" \
   "$@" || status=$?
-echo "The parallel clones boot after the tests start, before the notification center can authorize the app, so $booted runs on the booted simulator."
+echo "The notification center ignores an app for its first minute or so after install, so $booted runs last on the booted simulator, where the app was installed before the parallel run."
 run_tests \
   -resultBundlePath build/BootedUITests.xcresult \
   -parallel-testing-enabled NO \
