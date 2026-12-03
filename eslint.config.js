@@ -181,7 +181,7 @@ export default antfu({
       "scripts/local-ci.ts",
       "scripts/bench-native.ts",
       "scripts/timings.ts",
-      "scripts/layout-engine.ts",
+      "scripts/layout-build.ts",
       "src/create.ts",
       "src/ios.ts",
       "svelte.config.js",

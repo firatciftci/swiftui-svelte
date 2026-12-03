@@ -165,6 +165,7 @@
     "bench:layout": "node bench/layout/run.ts",
     "layout": "node scripts/layout-engine.ts",
     "layout:check": "node scripts/layout-hash.ts",
+    "layout:reproduce": "node scripts/layout-reproduce.ts",
     "layout:fixtures": "node scripts/layout-fixtures.ts",
     "package": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json && publint --strict && attw --pack --profile esm-only --exclude-entrypoints ./kit ./sonner ./mode-watcher ./present ./window ./html ./tailwind/theme.css",
     "prepack": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json",

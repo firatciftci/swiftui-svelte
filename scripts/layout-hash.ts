@@ -12,7 +12,13 @@ export const LAYOUT_FRAMEWORK = path.resolve(
 );
 export const LAYOUT_MANIFEST = path.join(LAYOUT_CRATE, "framework.sha256");
 
-const SOURCES = ["Cargo.toml", "Cargo.lock", "src", "include"];
+const SOURCES = [
+  "Cargo.toml",
+  "Cargo.lock",
+  "rust-toolchain.toml",
+  "src",
+  "include",
+];
 
 function files(root: string, entry: string): Array<string> {
   const full = path.join(root, entry);
@@ -41,14 +47,14 @@ function layoutSourceHash(): string {
   return hash.digest("hex");
 }
 
-export function layoutManifest(): string {
+export function layoutManifest(framework = LAYOUT_FRAMEWORK): string {
   const lines = [`${layoutSourceHash()}  sources`];
-  const libraries = sorted(files(LAYOUT_FRAMEWORK, ".")).filter((name) =>
+  const libraries = sorted(files(framework, ".")).filter((name) =>
     name.endsWith(".a"),
   );
   for (const name of libraries) {
     const hash = createHash("sha256")
-      .update(readFileSync(path.join(LAYOUT_FRAMEWORK, name)))
+      .update(readFileSync(path.join(framework, name)))
       .digest("hex");
     lines.push(`${hash}  ${name}`);
   }
