@@ -115,7 +115,9 @@
     "onpick",
     "onreject",
     "ontap",
-    "ontask"
+    "ontask",
+    "onmagnify",
+    "onrotate"
   ],
   "elementAttributes": {
     "option": ["symbol"],

@@ -5130,8 +5130,9 @@ Every element takes these attributes, except the few whose entries say they don'
 | `onpointerdown`       | `EventHandler<PointerEvent>`                          | Runs when the user starts dragging the element, once the finger has moved `dragdistance` points, and its `offsetX` and `offsetY` give the position where the touch started. An element with `onpointerdown` or `onpointerup` follows a drag, so its `onpointermove` also runs while the finger moves.                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `onpointerup`         | `EventHandler<PointerEvent>`                          | Runs when the finger lifts at the end of a drag and gives the last position in `offsetX` and `offsetY`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `dragdistance`        | `number`                                              | The distance in points the finger must move before a drag starts and `onpointerdown` runs, which defaults to 10.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `onmagnify`           | `(event: CustomEvent<MagnifyValue>) => void`          | Runs during a pinch gesture, with the pinch's phase, magnification, and velocity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `onrotate`            | `(event: CustomEvent<RotateValue>) => void`           | Runs during a two-finger rotation, with the rotation's phase, angle, and velocity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `ongesturestart`      | `EventHandler<GestureEvent>`                          | Runs when two fingers touch the element to pinch or rotate it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `ongesturechange`     | `EventHandler<GestureEvent>`                          | Runs as the fingers move, with the gesture's `scale` and `rotation`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `ongestureend`        | `EventHandler<GestureEvent>`                          | Runs when the fingers lift, with the final `scale` and `rotation`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `onpointerenter`      | `EventHandler<PointerEvent>`                          | Runs when the pointer moves onto the element from a trackpad or mouse on iPad or a Mac, with its position in the element's coordinates in `offsetX` and `offsetY` (it doesn't bubble, like the DOM's `pointerenter`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `onpointermove`       | `EventHandler<PointerEvent>`                          | Runs as the pointer moves over the element, including right after it arrives, and as the finger moves during a drag on an element with `onpointerdown` or `onpointerup`, with the position in the element's coordinates in `offsetX` and `offsetY`. It bubbles to the surrounding elements, except those that track the same pointer or drag themselves, which get their own events.                                                                                                                                                                                                                                                                                                                                   |
 | `onpointerleave`      | `EventHandler<PointerEvent>`                          | Runs when the pointer leaves the element (it doesn't bubble, like the DOM's `pointerleave`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -5252,10 +5253,16 @@ Every element takes these attributes, except the few whose entries say they don'
       height={160}
       background="quaternarySystemFill"
       radius={16}
-      onmagnify={({ detail: event }) =>
-        (zoom = event.phase === "ended" ? 1 : event.magnification)}
-      onrotate={({ detail: event }) =>
-        (angle = event.phase === "ended" ? 0 : event.degrees)}
+      ongesturestart={() => (last = "Pinch or rotate")}
+      ongesturechange={(event) => {
+        zoom = event.scale;
+        angle = event.rotation;
+      }}
+      ongestureend={(event) => {
+        last = `Scaled ${event.scale.toFixed(1)}×, turned ${Math.round(event.rotation)}°`;
+        zoom = 1;
+        angle = 0;
+      }}
     >
       <roundedrectangle
         fill="green"
@@ -6688,13 +6695,15 @@ Every event that an element fires, with the elements that fire it and the type o
 | `onerror`                 | [`iframe`](#iframe)                                                                                | `EventHandler<ErrorEvent, FrameElement>`                                                      |
 | `onexpandedchange`        | [`sn-section`](#sn-section)                                                                        | `(event: CustomEvent<boolean>) => void`                                                       |
 | `onfocus`                 | Every element (see [modifiers](#modifiers))                                                        | `(event: CustomEvent<null>) => void`                                                          |
+| `ongesturechange`         | Every element (see [modifiers](#modifiers))                                                        | `EventHandler<GestureEvent>`                                                                  |
+| `ongestureend`            | Every element (see [modifiers](#modifiers))                                                        | `EventHandler<GestureEvent>`                                                                  |
+| `ongesturestart`          | Every element (see [modifiers](#modifiers))                                                        | `EventHandler<GestureEvent>`                                                                  |
 | `oninput`                 | [`sn-search`](#sn-search), [`form`](#form), [`textarea`](#textarea), [`select`](#select)           | Differs by element; see its entry                                                             |
 | `onintroend`              | Every element (see [modifiers](#modifiers))                                                        | `(event: CustomEvent<null>) => void`                                                          |
 | `oninvalid`               | [`textarea`](#textarea), [`select`](#select)                                                       | `EventHandler<Event, ControlElement>`                                                         |
 | `onkeydown`               | Every element (see [modifiers](#modifiers))                                                        | `EventHandler<KeyboardEvent>`                                                                 |
 | `onload`                  | [`iframe`](#iframe)                                                                                | `EventHandler<Event, FrameElement>`                                                           |
 | `onlongpress`             | Every element (see [modifiers](#modifiers))                                                        | `(event: CustomEvent<null>) => void`                                                          |
-| `onmagnify`               | Every element (see [modifiers](#modifiers))                                                        | `(event: CustomEvent<MagnifyValue>) => void`                                                  |
 | `onmove`                  | [`sn-list`](#sn-list), [`sn-section`](#sn-section)                                                 | `(event: CustomEvent<RowMove>) => void`                                                       |
 | `onoutroend`              | Every element (see [modifiers](#modifiers))                                                        | `(event: CustomEvent<null>) => void`                                                          |
 | `onpathchange`            | [`sn-stack`](#sn-stack)                                                                            | `(event: CustomEvent<Array<string \| number>>) => void`                                       |
@@ -6711,7 +6720,6 @@ Every event that an element fires, with the elements that fire it and the type o
 | `onreservedregionschange` | Every element (see [modifiers](#modifiers))                                                        | `(event: CustomEvent<Array<ReservedRegion>>) => void`                                         |
 | `onreset`                 | [`form`](#form)                                                                                    | `EventHandler<Event, FormElement>`                                                            |
 | `onresize`                | Every element (see [modifiers](#modifiers))                                                        | `(event: CustomEvent<Size>) => void`                                                          |
-| `onrotate`                | Every element (see [modifiers](#modifiers))                                                        | `(event: CustomEvent<RotateValue>) => void`                                                   |
 | `onscopechange`           | [`sn-search`](#sn-search)                                                                          | `(event: CustomEvent<string>) => void`                                                        |
 | `onscroll`                | [`div`](#div), [`sn-list`](#sn-list)                                                               | `(event: CustomEvent<ScrollGeometry>) => void`                                                |
 | `onscrollidchange`        | [`div`](#div), [`sn-list`](#sn-list)                                                               | `(event: CustomEvent<string \| number \| null>) => void`                                      |
@@ -7378,10 +7386,17 @@ type FrameElement = EventElement & {
 };
 ```
 
-### `GesturePhase`
+### `GestureEvent`
+
+A pinch or two-finger rotation, as WebKit reports it in its gesture events.
 
 ```ts
-type GesturePhase = "changed" | "ended";
+type GestureEvent = UIEvent & {
+  /** The distance between the fingers relative to the start of the gesture, starting at 1. */
+  readonly scale: number;
+  /** The rotation in degrees since the gesture started, clockwise. */
+  readonly rotation: number;
+};
 ```
 
 ### `GradientStop`
@@ -7511,21 +7526,6 @@ type LayerAlignment =
 type Length = number | "infinity";
 ```
 
-### `MagnifyValue`
-
-The payload of `onmagnify`: the pinch's phase, its magnification, and its velocity.
-
-```ts
-type MagnifyValue = {
-  /** `changed` while the pinch continues, and `ended` when the fingers lift. */
-  phase: GesturePhase;
-  /** The scale of the pinch relative to its start. */
-  magnification: number;
-  /** The rate of change of the magnification per second. */
-  velocity: number;
-};
-```
-
 ### `Margin`
 
 ```ts
@@ -7642,21 +7642,6 @@ type Point = { x?: number; y?: number };
 
 ```ts
 type RedactionReason = "placeholder" | "privacy" | "invalidated";
-```
-
-### `RotateValue`
-
-The payload of `onrotate`: the rotation's phase, its angle, and its velocity.
-
-```ts
-type RotateValue = {
-  /** `changed` while the rotation continues, and `ended` when the fingers lift. */
-  phase: GesturePhase;
-  /** The angle of the rotation in degrees since it started. */
-  degrees: number;
-  /** The rate of rotation in degrees per second. */
-  velocity: number;
-};
 ```
 
 ### `RowMove`

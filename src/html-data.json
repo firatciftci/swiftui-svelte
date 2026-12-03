@@ -11495,6 +11495,27 @@
       }
     },
     {
+      "name": "ongesturechange",
+      "description": {
+        "kind": "markdown",
+        "value": "Runs as the fingers move, with the gesture's `scale` and `rotation`."
+      }
+    },
+    {
+      "name": "ongestureend",
+      "description": {
+        "kind": "markdown",
+        "value": "Runs when the fingers lift, with the final `scale` and `rotation`."
+      }
+    },
+    {
+      "name": "ongesturestart",
+      "description": {
+        "kind": "markdown",
+        "value": "Runs when two fingers touch the element to pinch or rotate it."
+      }
+    },
+    {
       "name": "onintroend",
       "description": {
         "kind": "markdown",
@@ -11513,13 +11534,6 @@
       "description": {
         "kind": "markdown",
         "value": "Runs when the user holds a finger down on the element for `longpressduration` milliseconds."
-      }
-    },
-    {
-      "name": "onmagnify",
-      "description": {
-        "kind": "markdown",
-        "value": "Runs during a pinch gesture, with the pinch's phase, magnification, and velocity."
       }
     },
     {
@@ -11576,13 +11590,6 @@
       "description": {
         "kind": "markdown",
         "value": "Runs with the element's `{ width, height }` in points when it first appears and whenever its size changes."
-      }
-    },
-    {
-      "name": "onrotate",
-      "description": {
-        "kind": "markdown",
-        "value": "Runs during a two-finger rotation, with the rotation's phase, angle, and velocity."
       }
     },
     {

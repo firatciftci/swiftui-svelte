@@ -44,15 +44,8 @@ enum Gestures {
         return ["phase": .string(phase), "location": point(location)]
     }
 
-    static func magnify(_ value: MagnifyGesture.Value, phase: String) -> JSONValue {
-        ["phase": .string(phase), "magnification": .number(rounded(value.magnification)), "velocity": .number(rounded(value.velocity))]
-    }
-
-    static func rotate(_ value: RotateGesture.Value, phase: String) -> JSONValue {
-        [
-            "phase": .string(phase), "degrees": .number(rounded(value.rotation.degrees)),
-            "velocity": .number(rounded(value.velocity.degrees)),
-        ]
+    static func pinch(scale: CGFloat?, rotation: Angle?, phase: String) -> JSONValue {
+        ["phase": .string(phase), "scale": .number(rounded(scale ?? 1)), "rotation": .number(rounded(rotation?.degrees ?? 0))]
     }
 }
 
@@ -183,18 +176,13 @@ struct GestureHandlers: ViewModifier {
     }
 
     private func pinch() -> AnyGesture<Void>? {
-        let magnifies = node.listens(to: "magnify")
-        let rotates = node.listens(to: "rotate")
-        guard magnifies || rotates else { return nil }
+        guard node.listens(to: "pinch") else { return nil }
         let id = node.id
         let runtime = runtime
         func send(_ value: SimultaneousGesture<MagnifyGesture, RotateGesture>.Value, _ phase: String) {
-            if magnifies, let magnify = value.first {
-                runtime.dispatch(id, "magnify", Gestures.magnify(magnify, phase: phase))
-            }
-            if rotates, let rotate = value.second {
-                runtime.dispatch(id, "rotate", Gestures.rotate(rotate, phase: phase))
-            }
+            runtime.dispatch(
+                id, "pinch",
+                Gestures.pinch(scale: value.first?.magnification, rotation: value.second?.rotation, phase: phase))
         }
         return AnyGesture(
             MagnifyGesture().simultaneously(with: RotateGesture())

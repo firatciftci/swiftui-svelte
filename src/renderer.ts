@@ -44,6 +44,7 @@ import {
   EventShim,
   EventTargetShim,
   FocusEventShim,
+  GestureEventShim,
   InputEventShim,
   isImmediatelyStopped,
   KeyboardEventShim,
@@ -844,14 +845,12 @@ const observedEvents = new Set([
   "focuschange",
   "introend",
   "longpress",
-  "magnify",
   "move",
   "outroend",
   "primaryaction",
   "refresh",
   "reservedregionschange",
   "resize",
-  "rotate",
   "scroll",
   "scrollidchange",
   "scrollphase",
@@ -1119,6 +1118,9 @@ const hostNames: Readonly<Record<string, string>> = {
   dragenter: "droptargetchange",
   dragleave: "droptargetchange",
   dragover: "droptargetchange",
+  gesturechange: "pinch",
+  gestureend: "pinch",
+  gesturestart: "pinch",
   keydown: "keypress",
   pointerdown: "drag",
   pointerenter: "hover",
@@ -1900,12 +1902,10 @@ const payloadEvents = new Set([
   "focuschange",
   "introend",
   "longpress",
-  "magnify",
   "outroend",
   "refresh",
   "reservedregionschange",
   "resize",
-  "rotate",
   "scroll",
   "scrollidchange",
   "scrollphase",
@@ -1920,6 +1920,9 @@ const bubblingEvents = new Set([
   "dragover",
   "dragstart",
   "drop",
+  "gesturechange",
+  "gestureend",
+  "gesturestart",
   "input",
   "pointerdown",
   "pointermove",
@@ -3028,6 +3031,15 @@ function createEvent(
     case "blur": {
       return new FocusEventShim(type, init);
     }
+    case "gesturechange":
+    case "gestureend":
+    case "gesturestart": {
+      return new GestureEventShim(type, {
+        ...init,
+        scale: numberIn(payload, "scale"),
+        rotation: numberIn(payload, "rotation"),
+      });
+    }
     case "input": {
       return isTextControl(element)
         ? new InputEventShim(type, init)
@@ -3328,6 +3340,30 @@ function deliverDrag(
   return results;
 }
 
+const pinching = new WeakSet<ElementNode>();
+
+function deliverPinch(
+  element: ElementNode,
+  payload: unknown,
+  request: number | undefined,
+): Array<unknown> {
+  const types: Array<string> = [];
+  if (!pinching.has(element)) {
+    pinching.add(element);
+    types.push("gesturestart");
+  }
+  if (fieldOf(payload, "phase") === "ended") {
+    pinching.delete(element);
+    types.push("gestureend");
+  } else types.push("gesturechange");
+  const results: Array<unknown> = [];
+  for (const type of types) {
+    dispatchState.gesture = "pinch";
+    results.push(...dispatchEvent(element, type, payload, request));
+  }
+  return results;
+}
+
 function deliverHover(
   element: ElementNode,
   payload: unknown,
@@ -3358,6 +3394,7 @@ const hostDeliveries: Readonly<
   droptargetchange: (element, payload, request) =>
     deliverDropTarget(element, payload === true, request),
   hover: deliverHover,
+  pinch: deliverPinch,
   keypress: (element, payload, request) =>
     dispatchEvent(element, "keydown", payload, request),
   tap: (element, payload, request) => {

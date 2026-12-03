@@ -936,7 +936,6 @@ type ShaderArgument =
   | "bounds"
   | { color: Color }
   | { floats: Array<number> };
-type GesturePhase = "changed" | "ended";
 /** A rectangle in points: its top-left corner and its size. */
 export type Rect = Size & {
   /** The distance of the left edge from the left of the window, in points. */
@@ -969,23 +968,12 @@ type KeyName =
   | "pagedown"
   | "clear"
   | (string & {});
-/** The payload of `onmagnify`: the pinch's phase, its magnification, and its velocity. */
-export type MagnifyValue = {
-  /** `changed` while the pinch continues, and `ended` when the fingers lift. */
-  phase: GesturePhase;
-  /** The scale of the pinch relative to its start. */
-  magnification: number;
-  /** The rate of change of the magnification per second. */
-  velocity: number;
-};
-/** The payload of `onrotate`: the rotation's phase, its angle, and its velocity. */
-export type RotateValue = {
-  /** `changed` while the rotation continues, and `ended` when the fingers lift. */
-  phase: GesturePhase;
-  /** The angle of the rotation in degrees since it started. */
-  degrees: number;
-  /** The rate of rotation in degrees per second. */
-  velocity: number;
+/** A pinch or two-finger rotation, as WebKit reports it in its gesture events. */
+export type GestureEvent = UIEvent & {
+  /** The distance between the fingers relative to the start of the gesture, starting at 1. */
+  readonly scale: number;
+  /** The rotation in degrees since the gesture started, clockwise. */
+  readonly rotation: number;
 };
 /** The attributes that every element accepts, mapped to SwiftUI view modifiers. */
 type Modifiers = {
@@ -1402,10 +1390,12 @@ type Modifiers = {
   onscrollvisibility?: DetailHandler<{ visible: boolean }>;
   /** The share of the element that must be on screen to count as visible, from 0 to 1. Defaults to 0, which counts any part of the element. @class ios */
   visibilitythreshold?: number;
-  /** Runs during a pinch gesture, with the pinch's phase, magnification, and velocity. @class ios */
-  onmagnify?: DetailHandler<MagnifyValue>;
-  /** Runs during a two-finger rotation, with the rotation's phase, angle, and velocity. @class ios */
-  onrotate?: DetailHandler<RotateValue>;
+  /** Runs when two fingers touch the element to pinch or rotate it. @class html */
+  ongesturestart?: EventHandler<GestureEvent>;
+  /** Runs as the fingers move, with the gesture's `scale` and `rotation`. @class html */
+  ongesturechange?: EventHandler<GestureEvent>;
+  /** Runs when the fingers lift, with the final `scale` and `rotation`. @class html */
+  ongestureend?: EventHandler<GestureEvent>;
   /** Runs when SwiftUI shows the element, such as when a list row scrolls into view. @class ios */
   onappear?: DetailHandler;
   /** Runs when SwiftUI hides the element. @class ios */

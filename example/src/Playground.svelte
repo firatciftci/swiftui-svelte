@@ -34,7 +34,6 @@
   let dragStart: { x: number; y: number } | null = null;
   let cardScale = $state(1);
   let cardRotation = $state(0);
-  let isPinched = false;
   let haptics = $state(0);
   let showsNative = $state(false);
   let longList: "sn-list" | "div" | null = $state(null);
@@ -1085,23 +1084,17 @@
             lastGesture = `drag by ${Math.round(cardOffset.x)}, ${Math.round(cardOffset.y)}`;
             withAnimation(() => (cardOffset = { x: 0, y: 0 }), "bouncy");
           }}
-          onmagnify={({ detail: magnify }) => {
-            cardScale = magnify.phase === "ended" ? 1 : magnify.magnification;
-            isPinched =
-              magnify.phase === "ended" &&
-              Math.abs(magnify.magnification - 1) > 0.2;
-            if (isPinched) {
-              lastGesture = `pinch to ${magnify.magnification.toFixed(1)}×`;
-            }
+          ongesturechange={(event) => {
+            cardScale = event.scale;
+            cardRotation = event.rotation;
           }}
-          onrotate={({ detail: rotate }) => {
-            cardRotation = rotate.phase === "ended" ? 0 : rotate.degrees;
-            if (
-              rotate.phase === "ended" &&
-              !isPinched &&
-              Math.abs(rotate.degrees) > 10
-            ) {
-              lastGesture = `rotation by ${Math.round(rotate.degrees)}°`;
+          ongestureend={(event) => {
+            cardScale = 1;
+            cardRotation = 0;
+            if (Math.abs(event.scale - 1) > 0.2) {
+              lastGesture = `pinch to ${event.scale.toFixed(1)}×`;
+            } else if (Math.abs(event.rotation) > 10) {
+              lastGesture = `rotation by ${Math.round(event.rotation)}°`;
             }
           }}
         >

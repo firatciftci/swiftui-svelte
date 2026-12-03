@@ -411,7 +411,7 @@ describe("gestures", () => {
       "drag",
       "hover",
       "longpress",
-      "magnify",
+      "pinch",
       "tap",
     ]);
     expect(canvas?.attributes.get("tapcount")).toBe(2);
@@ -426,13 +426,15 @@ describe("gestures", () => {
         velocity: { x: 120, y: 0 },
         predictedEnd: { x: 60, y: 0 },
       });
-      dispatch(canvas, "magnify", {
-        phase: "ended",
-        magnification: 1.5,
-        velocity: 0,
-      });
+      dispatch(canvas, "pinch", { phase: "changed", scale: 1.2, rotation: 5 });
+      dispatch(canvas, "pinch", { phase: "ended", scale: 1.5, rotation: 9 });
     });
-    expect(labels()).toEqual(["Taps 2", "Drag 30", "Scale 1.5"]);
+    expect(labels()).toEqual([
+      "Taps 2",
+      "Drag 30",
+      "Scale 1.5",
+      "gesturestart gesturechange gestureend",
+    ]);
     await update(() => dispatch(canvas, "longpress"));
     expect(labels()[0]).toBe("Taps 0");
   });

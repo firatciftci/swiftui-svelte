@@ -41,6 +41,7 @@ import {
   EventShim,
   EventTargetShim,
   FocusEventShim,
+  GestureEventShim,
   InputEventShim,
   KeyboardEventShim,
   MouseEventShim,
@@ -130,6 +131,7 @@ export function installWebAPIs(): void {
   define("DragEvent", () => DragEventShim);
   define("DataTransfer", () => DataTransferShim);
   define("FocusEvent", () => FocusEventShim);
+  define("GestureEvent", () => GestureEventShim);
   define("InputEvent", () => InputEventShim);
   define("SubmitEvent", () => SubmitEventShim);
   define("ToggleEvent", () => ToggleEventShim);

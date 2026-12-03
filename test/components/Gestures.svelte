@@ -3,6 +3,7 @@
   let start = 0;
   let drag = $state(0);
   let scale = $state(1);
+  const gestures: Array<string> = $state([]);
 </script>
 
 <zstack
@@ -13,9 +14,15 @@
   onpointerdown={(event) => (start = event.offsetX)}
   onpointerup={() => (start = 0)}
   onpointermove={(event) => (drag = event.offsetX - start)}
-  onmagnify={({ detail: event }) => (scale = event.magnification)}
+  ongesturestart={(event) => gestures.push(event.type)}
+  ongesturechange={(event) => gestures.push(event.type)}
+  ongestureend={(event) => {
+    gestures.push(event.type);
+    scale = event.scale;
+  }}
 >
   <p>Taps {taps}</p>
   <p>Drag {drag}</p>
   <p>Scale {scale}</p>
+  <p>{gestures.join(" ")}</p>
 </zstack>

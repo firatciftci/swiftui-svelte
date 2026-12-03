@@ -107,10 +107,16 @@
       height={160}
       background="quaternarySystemFill"
       radius={16}
-      onmagnify={({ detail: event }) =>
-        (zoom = event.phase === "ended" ? 1 : event.magnification)}
-      onrotate={({ detail: event }) =>
-        (angle = event.phase === "ended" ? 0 : event.degrees)}
+      ongesturestart={() => (last = "Pinch or rotate")}
+      ongesturechange={(event) => {
+        zoom = event.scale;
+        angle = event.rotation;
+      }}
+      ongestureend={(event) => {
+        last = `Scaled ${event.scale.toFixed(1)}×, turned ${Math.round(event.rotation)}°`;
+        zoom = 1;
+        angle = 0;
+      }}
     >
       <roundedrectangle
         fill="green"

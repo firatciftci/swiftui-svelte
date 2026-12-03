@@ -155,7 +155,7 @@ struct ModifierSet: OptionSet, Hashable {
         "a11ymagictap": [.accessible, .acted],
         "a11yfocusedchange": .accessibilityFocused,
         "appear": .lifecycle, "disappear": .lifecycle,
-        "longpress": .gestures, "tap": .gestures, "drag": .gestures, "magnify": .gestures, "rotate": .gestures,
+        "longpress": .gestures, "tap": .gestures, "drag": .gestures, "pinch": .gestures,
         "hover": .pointer,
         "keypress": [.keyboard, .accessible, .acted], "submit": .keyboard, "focus": .keyboard, "blur": .keyboard, "focuschange": .keyboard,
         "dragstart": .dragDrop, "drop": .dragDrop, "droptargetchange": .dragDrop,

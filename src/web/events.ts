@@ -399,6 +399,20 @@ export class PointerEventShim extends MouseEventShim {
   }
 }
 
+export class GestureEventShim extends UIEventShim {
+  readonly scale: number;
+  readonly rotation: number;
+
+  constructor(
+    type: string,
+    init: UIEventInit & { scale?: number; rotation?: number } = {},
+  ) {
+    super(type, init);
+    this.scale = init.scale ?? 1;
+    this.rotation = init.rotation ?? 0;
+  }
+}
+
 export class FocusEventShim extends UIEventShim {
   readonly relatedTarget: EventTargetShim | null;
 
