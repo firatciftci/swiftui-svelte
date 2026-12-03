@@ -5,7 +5,6 @@ export type {
   CustomAlignment,
   DragValue,
   DropValue,
-  HoverValue,
   JSONValue,
   MagnifyValue,
   Rect,

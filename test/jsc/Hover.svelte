@@ -6,7 +6,8 @@
 </script>
 
 <zstack
-  onhover={({ detail: event }) => (pointer.inside = event.phase !== "exit")}
+  onpointerenter={() => (pointer.inside = true)}
+  onpointerleave={() => (pointer.inside = false)}
 >
   {@render children()}
 </zstack>

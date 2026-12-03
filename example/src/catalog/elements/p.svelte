@@ -64,8 +64,8 @@
     report where they are when you tap them, and
     <span
       background={pointing ? "yellow" : "clear"}
-      onhover={({ detail: hover }) => (pointing = hover.phase !== "exit")}
-      >this one</span
+      onpointerenter={() => (pointing = true)}
+      onpointerleave={() => (pointing = false)}>this one</span
     >
     lights up under a trackpad pointer.
   </p>

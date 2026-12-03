@@ -799,7 +799,6 @@ const observedEvents = new Set([
   "expandedchange",
   "focus",
   "focuschange",
-  "hover",
   "introend",
   "longpress",
   "magnify",
@@ -1074,17 +1073,25 @@ const hostClicks: ReadonlySet<string> = new Set([
   "textarea",
 ]);
 
-function hasTapGesture(element: ElementNode): boolean {
-  return (
-    !hostClicks.has(element.name) && findListener(element, "click") != null
-  );
-}
-
-const hostNames: Readonly<Record<string, string>> = { keydown: "keypress" };
+const hostNames: Readonly<Record<string, string>> = {
+  keydown: "keypress",
+  pointerenter: "hover",
+  pointerleave: "hover",
+  pointermove: "hover",
+};
 
 function hostType(element: ElementNode, type: string): string {
+  if (isNative(element.name)) return type;
   if (type === "click") return hostClicks.has(element.name) ? type : "tap";
   return hostNames[type] ?? type;
+}
+
+function hasOwnGesture(element: ElementNode, gesture: string): boolean {
+  return (
+    element.listeners?.some(
+      ({ type }) => hostType(element, type) === gesture,
+    ) === true
+  );
 }
 
 function isObserved(element: ElementNode, type: string): boolean {
@@ -1847,7 +1854,6 @@ const payloadEvents = new Set([
   "drop",
   "droptargetchange",
   "focuschange",
-  "hover",
   "introend",
   "longpress",
   "magnify",
@@ -1865,6 +1871,7 @@ const bubblingEvents = new Set([
   "change",
   "click",
   "input",
+  "pointermove",
   "reset",
   "selectionchange",
   "submit",
@@ -1905,7 +1912,10 @@ type Live = {
   badInput?: unknown;
 };
 
-const dispatchState = { isCanceled: false, isTap: false };
+const dispatchState: { isCanceled: boolean; gesture: string | null } = {
+  isCanceled: false,
+  gesture: null,
+};
 const spanRects = new WeakMap<
   ElementNode,
   { bounds: DOMRectShim; lines: Array<DOMRectShim> }
@@ -2874,6 +2884,18 @@ function createEvent(
         pointerType: "touch",
       });
     }
+    case "pointerenter":
+    case "pointerleave":
+    case "pointermove": {
+      const location = fieldOf(payload, "location");
+      return new PointerEventShim(type, {
+        ...init,
+        clientX: numberIn(location, "x"),
+        clientY: numberIn(location, "y"),
+        isPrimary: true,
+        pointerType: "mouse",
+      });
+    }
     case "focus":
     case "blur": {
       return new FocusEventShim(type, init);
@@ -2943,14 +2965,15 @@ function propagate(
   results: Array<unknown>,
 ): void {
   const path = [target];
-  const isTap = dispatchState.isTap && event.type === "click";
-  dispatchState.isTap = false;
+  const { gesture } = dispatchState;
+  dispatchState.gesture = null;
   for (
     let node: ParentNode | null = target.parent;
     node != null && isElement(node);
     node = node.parent
   )
-    if (isHTML(node.name) && !(isTap && hasTapGesture(node))) path.push(node);
+    if (isHTML(node.name) && (gesture == null || !hasOwnGesture(node, gesture)))
+      path.push(node);
   event.target = facadeOf(target);
   setEventPath(
     event,
@@ -3103,20 +3126,43 @@ function keepSpanRects(element: ElementNode, payload: unknown): void {
     });
 }
 
+const hoverEvents: Readonly<Record<string, ReadonlyArray<string>>> = {
+  enter: ["pointerenter", "pointermove"],
+  exit: ["pointerleave"],
+  move: ["pointermove"],
+};
+
+function deliverHover(
+  element: ElementNode,
+  payload: unknown,
+  request: number | undefined,
+): Array<unknown> {
+  keepSpanRects(element, payload);
+  const results: Array<unknown> = [];
+  const types = hoverEvents[String(fieldOf(payload, "phase"))] ?? [];
+  for (const type of types) {
+    dispatchState.gesture = "hover";
+    results.push(...dispatchEvent(element, type, payload, request));
+  }
+  return results;
+}
+
 function deliver(
   element: ElementNode,
   type: string,
   payload: unknown,
   request: number | undefined,
 ): Array<unknown> {
-  if (type === "tap") {
-    keepSpanRects(element, payload);
-    dispatchState.isTap = true;
-    return dispatchEvent(element, "click", payload, request);
+  if (!isNative(element.name)) {
+    if (type === "tap") {
+      keepSpanRects(element, payload);
+      dispatchState.gesture = type;
+      return dispatchEvent(element, "click", payload, request);
+    }
+    if (type === "hover") return deliverHover(element, payload, request);
+    if (type === "keypress")
+      return dispatchEvent(element, "keydown", payload, request);
   }
-  if (type === "hover") keepSpanRects(element, payload);
-  else if (type === "keypress")
-    return dispatchEvent(element, "keydown", payload, request);
   if (type === "cancel" && element.name === "dialog")
     return requestDialogClose(
       element,

@@ -11260,13 +11260,6 @@
       }
     },
     {
-      "name": "onhover",
-      "description": {
-        "kind": "markdown",
-        "value": "Runs as the pointer moves over the element: `enter` when it arrives, `move` as it moves, and `exit` when it leaves. `location` is the pointer's `{ x, y }` in points, and it's missing on `exit`. A span inside a `p` also gets its `rect` and `rects` in window coordinates."
-      }
-    },
-    {
       "name": "onintroend",
       "description": {
         "kind": "markdown",
@@ -11299,6 +11292,27 @@
       "description": {
         "kind": "markdown",
         "value": "Runs when the element's `transition` or `out` finishes playing after it's removed, so you can wait for it to leave the screen. It runs right away when the transition doesn't animate."
+      }
+    },
+    {
+      "name": "onpointerenter",
+      "description": {
+        "kind": "markdown",
+        "value": "Runs when the pointer moves onto the element from a trackpad or mouse on iPad or a Mac, with its position in the element's coordinates in `offsetX` and `offsetY` (it doesn't bubble, like the DOM's `pointerenter`)."
+      }
+    },
+    {
+      "name": "onpointerleave",
+      "description": {
+        "kind": "markdown",
+        "value": "Runs when the pointer leaves the element (it doesn't bubble, like the DOM's `pointerleave`)."
+      }
+    },
+    {
+      "name": "onpointermove",
+      "description": {
+        "kind": "markdown",
+        "value": "Runs as the pointer moves over the element, including right after it arrives, with its position in the element's coordinates in `offsetX` and `offsetY`. It bubbles to the elements around it, except ones with their own pointer handlers, which get their own events."
       }
     },
     {
@@ -11425,7 +11439,7 @@
       "name": "pressed",
       "description": {
         "kind": "markdown",
-        "value": "The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed. A `button` tracks presses, and so does any element with an `ontap`, `onlongpress`, or `ondrag` handler. Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them."
+        "value": "The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed. A `button` tracks presses, and so does any element with an `onclick`, `onlongpress`, or `ondrag` handler. Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them."
       }
     },
     {

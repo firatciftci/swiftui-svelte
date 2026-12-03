@@ -969,17 +969,6 @@ export type Rect = Size & {
   /** The distance of the top edge from the top of the window, in points. */
   y: number;
 };
-/** The payload of `onhover`: the pointer's phase, and its position in points unless the phase is `exit`. */
-export type HoverValue = {
-  /** `enter` when the pointer arrives, `move` while it moves over the element, and `exit` when it leaves. */
-  phase: "enter" | "move" | "exit";
-  /** The pointer's `{ x, y }` in the element's coordinates. */
-  location?: GesturePoint;
-  /** The span's bounds in window coordinates. Only a span gets it, and not on `exit`. */
-  rect?: Rect;
-  /** The span's bounds on each of its lines, in window coordinates. Only a span gets it, and not on `exit`. */
-  rects?: Array<Rect>;
-};
 /** The payload of `ondrag`: the drag's phase, positions in points, and velocity in points per second. */
 export type DragValue = {
   /** `changed` while the finger moves, and `ended` when it lifts. */
@@ -1115,7 +1104,7 @@ type Modifiers = {
   geometrygroup?: boolean;
   /** Brightens the element by multiplying its colors by one plus this amount, like CSS's `brightness()` filter, so 0.125 adds an eighth of each color again and leaves the alpha alone. Unlike `brightness`, which adds the same amount to every color, dark colors change less than light ones. The content is drawn once. */
   lighten?: number;
-  /** The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed. A `button` tracks presses, and so does any element with an `ontap`, `onlongpress`, or `ondrag` handler. Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them. */
+  /** The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed. A `button` tracks presses, and so does any element with an `onclick`, `onlongpress`, or `ondrag` handler. Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them. */
   pressed?: ButtonFeedback;
   /** The look of this element while the pointer is over it, or over an enclosing element that tracks presses. It takes the same values as `pressed`, and `pressed` wins while both apply. */
   hovered?: ButtonFeedback;
@@ -1418,8 +1407,12 @@ type Modifiers = {
   onsubmit?: DetailHandler;
   /** Stops Return in the text fields inside this element from running `onsubmit` on elements around it. The fields' own `onsubmit`, and this element's, still run. */
   submitscope?: boolean;
-  /** Runs as the pointer moves over the element: `enter` when it arrives, `move` as it moves, and `exit` when it leaves. `location` is the pointer's `{ x, y }` in points, and it's missing on `exit`. A span inside a `p` also gets its `rect` and `rects` in window coordinates. */
-  onhover?: DetailHandler<HoverValue>;
+  /** Runs when the pointer moves onto the element from a trackpad or mouse on iPad or a Mac, with its position in the element's coordinates in `offsetX` and `offsetY` (it doesn't bubble, like the DOM's `pointerenter`). */
+  onpointerenter?: EventHandler<PointerEvent>;
+  /** Runs as the pointer moves over the element, including right after it arrives, with its position in the element's coordinates in `offsetX` and `offsetY`. It bubbles to the elements around it, except ones with their own pointer handlers, which get their own events. */
+  onpointermove?: EventHandler<PointerEvent>;
+  /** Runs when the pointer leaves the element (it doesn't bubble, like the DOM's `pointerleave`). */
+  onpointerleave?: EventHandler<PointerEvent>;
   /** The system effect that plays while the pointer is over the element on iPad, or while the user looks at it on Apple Vision Pro: `highlight`, `lift`, or `automatic`. `false` turns off the effect that buttons and other controls show by default. It does nothing on a Mac. */
   hovereffect?: "automatic" | "highlight" | "lift" | boolean;
   /** The role of the toolbar in the screen that contains this element: `automatic`, `navigationStack`, `browser`, or `editor`. On iPad, `browser` and `editor` move the title to the leading edge. */

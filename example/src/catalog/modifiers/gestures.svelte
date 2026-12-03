@@ -52,11 +52,10 @@
       width={240}
       background="quaternarySystemFill"
       radius={8}
-      onhover={({ detail: event }) =>
-        (hovered =
-          event.phase === "exit"
-            ? "Left the box"
-            : `${event.phase} at ${Math.round(event.location?.x ?? 0)}, ${Math.round(event.location?.y ?? 0)}`)}
+      onpointerenter={() => (hovered = "Entered the box")}
+      onpointermove={(event) =>
+        (hovered = `At ${Math.round(event.offsetX)}, ${Math.round(event.offsetY)}`)}
+      onpointerleave={() => (hovered = "Left the box")}
     >
       {hovered}
     </p>

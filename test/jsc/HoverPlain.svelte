@@ -3,10 +3,10 @@
 
   const { children }: { children: Snippet } = $props();
   const pointer = { inside: false };
+  const track = (event: PointerEvent) =>
+    (pointer.inside = event.type !== "pointerleave");
 </script>
 
-<zstack
-  onhover={({ detail: event }) => (pointer.inside = event.phase !== "exit")}
->
+<zstack onpointerenter={track} onpointerleave={track}>
   {@render children()}
 </zstack>

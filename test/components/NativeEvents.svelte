@@ -19,6 +19,16 @@
 </form>
 <input testid="own" name="own" onfocusin={record} />
 <a testid="link" href="https://example.com" onclick={record}>Example</a>
+<div testid="hover-card" onpointermove={record}>
+  <p
+    testid="hover-word"
+    onpointerenter={record}
+    onpointermove={record}
+    onpointerleave={record}
+  >
+    Hover
+  </p>
+</div>
 <div testid="card" onclick={record}>
   <p testid="word" tapcount={2} onclick={record}>Word</p>
   <button testid="action" type="button" onclick={record}>Action</button>

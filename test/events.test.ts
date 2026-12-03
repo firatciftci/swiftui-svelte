@@ -32,6 +32,7 @@ import Events from "./components/Events.svelte";
 import { entries, events, forms, seen } from "./components/events.ts";
 import FormEntries from "./components/FormEntries.svelte";
 import NativeEvents from "./components/NativeEvents.svelte";
+import NativeHover from "./components/NativeHover.svelte";
 import ValidityCases from "./components/ValidityCases.svelte";
 import cases from "./fixtures/validity.json";
 
@@ -399,6 +400,59 @@ describe("events of native elements", () => {
       ["click", "action", 0, 0, 1],
       ["click", "action", 0, 0, 1],
     ]);
+  });
+
+  it("turn the host's hover into pointer events that skip the elements around it with their own", async () => {
+    expect(byTestId("hover-card")?.attributes.get("listens")).toEqual([
+      "hover",
+    ]);
+    expect(byTestId("hover-word")?.attributes.get("listens")).toEqual([
+      "hover",
+    ]);
+    await act(() =>
+      dispatch(byTestId("hover-word"), "hover", {
+        phase: "enter",
+        location: { x: 3, y: 5 },
+      }),
+    );
+    await act(() =>
+      dispatch(byTestId("hover-word"), "hover", { phase: "exit" }),
+    );
+    await act(() =>
+      dispatch(byTestId("hover-card"), "hover", {
+        phase: "move",
+        location: { x: 2, y: 9 },
+      }),
+    );
+    expect(
+      seen.map((event) => {
+        const pointer = event as PointerEvent;
+        return [
+          pointer.type,
+          (event.target as HTMLElement | null)?.getAttribute("testid"),
+          pointer.offsetX,
+          pointer.pointerType,
+        ];
+      }),
+    ).toEqual([
+      ["pointerenter", "hover-word", 3, "mouse"],
+      ["pointermove", "hover-word", 3, "mouse"],
+      ["pointerleave", "hover-word", 0, "mouse"],
+      ["pointermove", "hover-card", 2, "mouse"],
+    ]);
+  });
+
+  it("leave a native component's own hover event as a CustomEvent", async () => {
+    unmount?.();
+    reset();
+    unmount = mountComponent(NativeHover);
+    flushSync();
+    await settle();
+    expect(byTestId("probe")?.attributes.get("listens")).toEqual(["hover"]);
+    await act(() => dispatch(byTestId("probe"), "hover", { phase: "enter" }));
+    expect(
+      seen.map((event) => [event.type, (event as CustomEvent<unknown>).detail]),
+    ).toEqual([["hover", { phase: "enter" }]]);
   });
 
   it("keep a span's bounds from its latest tap for getClientRects()", async () => {

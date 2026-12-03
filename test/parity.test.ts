@@ -180,6 +180,14 @@ function between(start: string, end: string): Set<string> {
 const groupedAttributes = between("byAttribute", "byEvent");
 const groupedEvents = between("byEvent", "byAttachment");
 
+const hostEvents: Readonly<Record<string, string>> = {
+  click: "tap",
+  keydown: "keypress",
+  pointerenter: "hover",
+  pointerleave: "hover",
+  pointermove: "hover",
+};
+
 describe("the element schema and the Swift host", () => {
   it("reads every attribute and event of an element in the Swift that draws it", () => {
     const unread: Array<string> = [];
@@ -212,7 +220,11 @@ describe("the element schema and the Swift host", () => {
       [...modifiers].filter(
         (name) =>
           !resolvedInJavaScript.has(name) &&
-          !quoted.has(name.startsWith("on") ? name.slice(2) : name),
+          !quoted.has(
+            name.startsWith("on")
+              ? (hostEvents[name.slice(2)] ?? name.slice(2))
+              : name,
+          ),
       ),
     ).toEqual([]);
   });
@@ -232,11 +244,6 @@ describe("the element schema and the Swift host", () => {
     }
     expect([...untyped]).toEqual([]);
   });
-
-  const hostEvents: Readonly<Record<string, string>> = {
-    click: "tap",
-    keydown: "keypress",
-  };
 
   it("puts every shared modifier in a ModifierSet group", () => {
     const ungrouped = [...modifiers].filter((name) =>
@@ -315,7 +322,11 @@ describe("the markup subset and the Swift host", () => {
         (name) =>
           !readInJavaScript.has(name) &&
           !dispatchedInJavaScript.has(name) &&
-          !quoted.has(name.startsWith("on") ? name.slice(2) : name),
+          !quoted.has(
+            name.startsWith("on")
+              ? (hostEvents[name.slice(2)] ?? name.slice(2))
+              : name,
+          ),
       ),
     ).toEqual([]);
   });

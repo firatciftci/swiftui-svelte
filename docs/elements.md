@@ -103,7 +103,7 @@ A custom font can also list fallbacks with `fontfallbacks`, an array of PostScri
 
 An `a` with an `href` is a link that opens in the browser. Spans also take `italic`, `underline`, and `strikethrough`, and a span can turn a decoration back off with `underline={false}`.
 
-A span can also take `onclick` and `onhover`, so a word or phrase responds on its own while the paragraph still wraps as one `Text`. It also works for a `span` inside a `p`, and for the inline HTML elements such as `a`, `b`, and `span` inside a `p`. An `onclick` handler reads the span's bounds in window coordinates from `event.currentTarget`: `getBoundingClientRect()` covers the whole span, and `getClientRects()` has one rectangle per line, so a span that wraps onto two lines has two. An `onhover` handler gets the same bounds as `rect` and `rects` in its `detail`. Use them to place a popover or a highlight next to the span:
+A span can also take `onclick` and the pointer events `onpointerenter`, `onpointermove`, and `onpointerleave`, so that a word or phrase can respond on its own while the paragraph still wraps as one `Text`. It also works for a `span` inside a `p`, and for the inline HTML elements such as `a`, `b`, and `span` inside a `p`. An `onclick` handler reads the span's bounds in window coordinates from `event.currentTarget`: `getBoundingClientRect()` covers the whole span, and `getClientRects()` has one rectangle per line, so a span that wraps onto two lines has two. An `onhover` handler gets the same bounds as `rect` and `rects` in its `detail`. Use them to place a popover or a highlight next to the span:
 
 ```svelte
 <p>
@@ -119,7 +119,7 @@ A span can also take `onclick` and `onhover`, so a word or phrase responds on it
 </p>
 ```
 
-Spans respond only to `onclick` and `onhover`; other gestures, such as `ondrag` and `onlongpress`, need their own element. When spans are nested, only the innermost span with a handler runs. VoiceOver lists each tappable span as an action on the text, named after the span's text.
+Spans respond only to `onclick` and the pointer events; other gestures, such as `ondrag` and `onlongpress`, need their own element. When spans are nested, only the innermost span with a handler runs. VoiceOver lists each tappable span as an action on the text, named after the span's text.
 
 `textreveal` draws only part of a `p`, for text that types itself out or appears as it streams in. Set it to a value from 0 to 1, and the characters up to that point show, each one fading in as the progress passes it. Pass `{ progress, unit }` to reveal the text a `word` or a `line` at a time instead. Change the progress inside `withAnimation`, and the reveal animates to the new value:
 

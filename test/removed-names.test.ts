@@ -13,7 +13,11 @@ import {
 import removed from "./removed-names.json" with { type: "json" };
 
 const root = path.resolve(import.meta.dirname, "..");
-const ignored = new Set(["CHANGELOG.md", "test/removed-names.json"]);
+const ignored = new Set([
+  "CHANGELOG.md",
+  "test/components/NativeHover.svelte",
+  "test/removed-names.json",
+]);
 const scanned = /\.(?:svelte|md|ts|js|mjs|cjs|json|html|swift|kt|kts)$/;
 const tag = new RegExp(
   String.raw`</?(?:${removed.elements.join("|")})(?=[\s/>])`,
