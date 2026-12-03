@@ -988,6 +988,6 @@ A tree dump starts at the root fragment of the mount, or of the mount with the h
 
 Canonical JSON writes integers without a decimal point, sorts object keys, and doesn't escape `/`.
 
-The iOS host replays both files in `ConformanceTests`, and the JavaScript test suite rewrites `renderer.json` whenever it runs. A new host should replay both files in its own test suite.
+The iOS host replays both files in `ConformanceTests`, and the JavaScript test suite rewrites `renderer.json` whenever it runs, and it also replays `batches.json` through the mirror host in `src/test-host.ts`, which the JavaScript tests render into. When you build a new host, you should replay both files in its own test suite.
 
 `signals.json` checks the expressions of Section 3.11.2, as Section 3.11.5 describes. The JavaScript test suite checks every result against the bundle's own evaluator, and the iOS host replays the file in `SignalTests`.

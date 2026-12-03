@@ -18,6 +18,7 @@
     throw new Error("rejected input");
   }}
 />
+<input testid="bare" value={rejected} />
 <label
   ><input
     type="checkbox"

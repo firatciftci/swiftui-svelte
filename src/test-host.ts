@@ -32,6 +32,8 @@ export type Op =
   | { op: "unattr"; id: number; name: string }
   | { op: "text"; id: number; text: string }
   | { op: "name"; name: string };
+type Ended = Array<[id: number, type: string]>;
+export type BatchResult = "applied" | "malformed" | "incompatible";
 
 const nodes = new Map<number, MirrorNode>();
 const signalValues = new Map<number, Record<string, unknown>>();
@@ -52,14 +54,39 @@ export const native = {
   roots: new Map<number, MirrorNode>(),
   frameRequests: 0,
   actions: [] as Array<{ mountId: number; name: string; payload: unknown }>,
+  error: null as string | null,
+  incompatible: null as number | null,
 };
+
+const maximumValueDepth = 512;
+const maximumRecordDepth = 1024;
+
+class Incompatible {
+  readonly version: number;
+
+  constructor(version: number) {
+    this.version = version;
+  }
+}
+
+function depthOf(value: unknown): number {
+  if (typeof value !== "object" || value == null) return 0;
+  let deepest = 0;
+  const items: Array<unknown> = Array.isArray(value)
+    ? value
+    : Object.values(value);
+  for (const item of items) deepest = Math.max(deepest, depthOf(item));
+  return deepest + 1;
+}
 
 class Cursor {
   index = 0;
   readonly tokens: Array<unknown>;
+  readonly names: Array<string>;
 
-  constructor(tokens: Array<unknown>) {
+  constructor(tokens: Array<unknown>, known: Array<string>) {
     this.tokens = tokens;
+    this.names = [...known];
   }
 
   get isDone(): boolean {
@@ -68,7 +95,12 @@ class Cursor {
 
   value(): unknown {
     if (this.isDone) throw new RangeError("truncated batch");
-    return this.tokens[this.index++];
+    const value = this.tokens[this.index++];
+    if (depthOf(value) > maximumValueDepth)
+      throw new RangeError(
+        `value nested more than ${maximumValueDepth} levels deep`,
+      );
+    return value;
   }
 
   int(): number {
@@ -87,13 +119,18 @@ class Cursor {
 
   name(): string {
     const ref = this.int();
-    const name = names[ref];
+    const name = this.names[ref];
     if (name == null) throw new RangeError(`unknown name ${ref}`);
     return name;
   }
 
-  record(): NodeRecord {
+  record(depth = 1): NodeRecord {
+    if (depth > maximumRecordDepth)
+      throw new RangeError(
+        `node record nested more than ${maximumRecordDepth} levels deep`,
+      );
     const id = this.int();
+    if (id === 0) throw new RangeError("node record with ID 0");
     if (id < 0) {
       return {
         id: -id,
@@ -112,7 +149,7 @@ class Cursor {
     const children: Array<NodeRecord> = [];
     const childCount = this.int();
     for (let index = 0; index < childCount; index++)
-      children.push(this.record());
+      children.push(this.record(depth + 1));
     return { id, kind: "element", name, text: "", attributes, children };
   }
 
@@ -120,12 +157,10 @@ class Cursor {
     const opcode = this.int();
     switch (opcode) {
       case opcodes.root: {
-        return {
-          op: "root",
-          id: this.int(),
-          protocol: this.int(),
-          mount: this.int(),
-        };
+        const id = this.int();
+        const version = this.int();
+        if (version !== protocol) throw new Incompatible(version);
+        return { op: "root", id, protocol: version, mount: this.int() };
       }
       case opcodes.insert: {
         return {
@@ -162,7 +197,7 @@ class Cursor {
       }
       case opcodes.name: {
         const name = this.string();
-        names.push(name);
+        this.names.push(name);
         return { op: "name", name };
       }
       default: {
@@ -172,15 +207,14 @@ class Cursor {
   }
 }
 
-export function decode(json: string): Array<Op> {
-  const cursor = new Cursor(JSON.parse(json) as Array<unknown>);
-  const decoded: Array<Op> = [];
-  while (!cursor.isDone) decoded.push(cursor.op());
-  return decoded;
+function checkFresh(record: NodeRecord, seen = new Set<number>()): void {
+  if (nodes.has(record.id) || seen.has(record.id))
+    throw new Error(`node ${record.id} sent twice`);
+  seen.add(record.id);
+  for (const child of record.children) checkFresh(child, seen);
 }
 
 function build(record: NodeRecord): MirrorNode {
-  if (nodes.has(record.id)) throw new Error(`node ${record.id} sent twice`);
   const node: MirrorNode = {
     id: record.id,
     kind: record.kind,
@@ -206,6 +240,11 @@ function forget(node: MirrorNode): void {
   for (const child of node.children) forget(child);
 }
 
+function remember(node: MirrorNode): void {
+  nodes.set(node.id, node);
+  for (const child of node.children) remember(child);
+}
+
 function detach(node: MirrorNode): void {
   const { parent } = node;
   if (parent == null) return;
@@ -220,68 +259,225 @@ function existing(id: number): MirrorNode {
 }
 
 function place(parent: MirrorNode, node: MirrorNode, before: number): void {
+  const anchor = before === 0 ? null : existing(before);
+  if (anchor != null && anchor.parent !== parent)
+    throw new Error(`anchor ${before} not in parent`);
   detach(node);
   const index =
-    before === 0
-      ? parent.children.length
-      : parent.children.indexOf(existing(before));
-  if (index === -1) throw new Error(`anchor ${before} not in parent`);
+    anchor == null ? parent.children.length : parent.children.indexOf(anchor);
   parent.children.splice(index, 0, node);
   node.parent = parent;
 }
 
-function apply(op: Op): void {
+function restorer(node: MirrorNode): () => void {
+  const { parent } = node;
+  const index = parent?.children.indexOf(node) ?? -1;
+  return () => {
+    detach(node);
+    if (parent == null) return;
+    parent.children.splice(index, 0, node);
+    node.parent = parent;
+  };
+}
+
+function rootsRestorer(): () => void {
+  const root = native.root;
+  const roots = new Map(native.roots);
+  return () => {
+    native.root = root;
+    native.roots = roots;
+  };
+}
+
+function isAncestor(ancestor: MirrorNode, node: MirrorNode): boolean {
+  for (let current: MirrorNode | null = node; current != null;) {
+    if (current === ancestor) return true;
+    current = current.parent;
+  }
+  return false;
+}
+
+type Undo = Array<() => void>;
+
+function performRoot(op: Extract<Op, { op: "root" }>, undo: Undo): undefined {
+  const previous = nodes.get(op.id);
+  undo.push(rootsRestorer(), () => {
+    if (previous == null) nodes.delete(op.id);
+  });
+  const root: MirrorNode = previous ?? {
+    id: op.id,
+    kind: "fragment",
+    name: "",
+    text: "",
+    attributes: new Map(),
+    children: [],
+    parent: null,
+  };
+  nodes.set(op.id, root);
+  native.roots.set(op.mount, root);
+  native.root = root;
+}
+
+function performInsert(
+  op: Extract<Op, { op: "insert" }>,
+  undo: Undo,
+): MirrorNode {
+  const parent = existing(op.parent);
+  checkFresh(op.node);
+  const node = build(op.node);
+  undo.push(() => {
+    detach(node);
+    forget(node);
+  });
+  place(parent, node, op.before);
+  return node;
+}
+
+function performMove(op: Extract<Op, { op: "move" }>, undo: Undo): undefined {
+  const parent = existing(op.parent);
+  const node = nodes.get(op.id);
+  if (node == null) return;
+  if (isAncestor(node, parent))
+    throw new Error(`move of node ${op.id} into its own subtree`);
+  undo.push(restorer(node));
+  place(parent, node, op.before);
+}
+
+function performRemove(
+  op: Extract<Op, { op: "remove" }>,
+  undo: Undo,
+): MirrorNode | undefined {
+  const node = nodes.get(op.id);
+  if (node == null) return undefined;
+  undo.push(restorer(node), rootsRestorer(), () => remember(node));
+  detach(node);
+  forget(node);
+  for (const [mount, root] of native.roots) {
+    if (root === node) native.roots.delete(mount);
+  }
+  if (native.root === node) native.root = null;
+  return node;
+}
+
+function performAttribute(
+  op: Extract<Op, { op: "attr" | "unattr" }>,
+  undo: Undo,
+): undefined {
+  const node = nodes.get(op.id);
+  if (node == null) return;
+  const hasPrevious = node.attributes.has(op.name);
+  const previous = node.attributes.get(op.name);
+  undo.push(() => {
+    if (hasPrevious) node.attributes.set(op.name, previous);
+    else node.attributes.delete(op.name);
+  });
+  if (op.op === "unattr" || op.value === null) node.attributes.delete(op.name);
+  else node.attributes.set(op.name, op.value);
+}
+
+function performText(op: Extract<Op, { op: "text" }>, undo: Undo): undefined {
+  const node = nodes.get(op.id);
+  if (node?.kind !== "text") return;
+  const previous = node.text;
+  undo.push(() => (node.text = previous));
+  node.text = op.text;
+}
+
+function perform(op: Op, undo: Undo): MirrorNode | undefined {
   switch (op.op) {
     case "root": {
-      if (op.protocol !== protocol) throw new Error(`protocol ${op.protocol}`);
-      const root: MirrorNode = {
-        id: op.id,
-        kind: "fragment",
-        name: "",
-        text: "",
-        attributes: new Map(),
-        children: [],
-        parent: null,
-      };
-      nodes.set(op.id, root);
-      native.roots.set(op.mount, root);
-      native.root = root;
-      break;
+      return performRoot(op, undo);
     }
     case "insert": {
-      place(existing(op.parent), build(op.node), op.before);
-      break;
+      return performInsert(op, undo);
     }
     case "move": {
-      place(existing(op.parent), existing(op.id), op.before);
-      break;
+      return performMove(op, undo);
     }
     case "remove": {
-      const node = existing(op.id);
-      detach(node);
-      forget(node);
-      for (const [mount, root] of native.roots) {
-        if (root === node) native.roots.delete(mount);
-      }
-      if (native.root === node) native.root = null;
-      break;
+      return performRemove(op, undo);
     }
-    case "attr": {
-      existing(op.id).attributes.set(op.name, op.value);
-      break;
-    }
+    case "attr":
     case "unattr": {
-      existing(op.id).attributes.delete(op.name);
-      break;
+      return performAttribute(op, undo);
     }
     case "text": {
-      existing(op.id).text = op.text;
-      break;
+      return performText(op, undo);
     }
     case "name": {
-      break;
+      return undefined;
     }
   }
+}
+
+function decodeBatch(json: string): { ops: Array<Op>; names: Array<string> } {
+  const tokens: unknown = JSON.parse(json);
+  if (!Array.isArray(tokens)) throw new TypeError("the batch isn't an array");
+  const cursor = new Cursor(tokens, names);
+  const decoded: Array<Op> = [];
+  while (!cursor.isDone) decoded.push(cursor.op());
+  return { ops: decoded, names: cursor.names };
+}
+
+function performAll(batch: Array<Op>, ended: Ended): void {
+  const undo: Undo = [];
+  try {
+    for (const op of batch) {
+      const node = perform(op, undo);
+      const type = op.op === "insert" ? "introend" : "outroend";
+      if (node != null && isTransitioned(node) && isListening(node, type))
+        ended.push([node.id, type]);
+    }
+  } catch (error) {
+    for (const step of undo.toReversed()) step();
+    throw error;
+  }
+}
+
+export function decode(json: string): Array<Op> {
+  const batch = decodeBatch(json);
+  names.length = 0;
+  for (const name of batch.names) names.push(name);
+  return batch.ops;
+}
+
+export function applyBatch(json: string, ended: Ended = []): BatchResult {
+  let batch: ReturnType<typeof decodeBatch>;
+  const finished: Ended = [];
+  try {
+    batch = decodeBatch(json);
+    performAll(batch.ops, finished);
+  } catch (error) {
+    if (error instanceof Incompatible) {
+      native.incompatible = error.version;
+      return "incompatible";
+    }
+    native.error = error instanceof Error ? error.message : String(error);
+    return "malformed";
+  }
+  names.length = 0;
+  for (const name of batch.names) names.push(name);
+  if (batch.ops.some((op) => op.op === "root")) native.incompatible = null;
+  native.error = null;
+  for (const op of batch.ops) ops.push(op);
+  for (const end of finished) ended.push(end);
+  return "applied";
+}
+
+export function restart(): void {
+  nodes.clear();
+  names.length = 0;
+  native.root = null;
+  native.roots = new Map();
+  native.error = null;
+  native.incompatible = null;
+}
+
+export function latestRoot(): MirrorNode | null {
+  let latest: number | undefined;
+  for (const mount of native.roots.keys())
+    if (latest == null || mount > latest) latest = mount;
+  return latest == null ? null : (native.roots.get(latest) ?? null);
 }
 
 function canonical(value: unknown): string {
@@ -455,16 +651,9 @@ export function installBridge(): void {
     ): void {
       commits.push(json);
       animations.push(animation);
-      const ended: Array<[id: number, type: string]> = [];
-      for (const op of decode(json)) {
-        ops.push(op);
-        const before = op.op === "remove" ? nodes.get(op.id) : undefined;
-        apply(op);
-        const node = op.op === "insert" ? nodes.get(op.node.id) : before;
-        const type = op.op === "insert" ? "introend" : "outroend";
-        if (node != null && isTransitioned(node) && isListening(node, type))
-          ended.push([node.id, type]);
-      }
+      const ended: Ended = [];
+      if (applyBatch(json, ended) === "malformed")
+        throw new Error(`The batch is malformed: ${native.error ?? ""}`);
       if (completion != null) completions.push(completion);
       if (completion == null && ended.length === 0) return;
       queueMicrotask(() => {

@@ -1028,6 +1028,12 @@ describe("controlled inputs", () => {
     }
   });
 
+  it("restores a value when no handler listens for the input", async () => {
+    await render(Controlled);
+    await update(() => edit(byTestId("bare"), "input", "value", "typed"));
+    expect(byTestId("bare")?.attributes.get("value")).toBe("");
+  });
+
   it("leaves a field without a value alone", async () => {
     await render(Controlled);
     await update(() => edit(byTestId("uncontrolled"), "input", "value", "x"));
