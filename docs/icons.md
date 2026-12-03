@@ -88,6 +88,8 @@ icons: {
 
 TypeScript narrows `name` to the aliases, the configured prefixes, and the names in `include`, and an unprefixed name that isn't an alias is a type error.
 
+The compiler only reads the app's own source folder, so it never sees the icon names inside a library's components. An SF Symbol name in a library component still resolves on iOS, because it needs no bundled data, but a vector icon name needs an entry in the app's `include`, so a library that draws vector icons should tell its users which names to add there.
+
 ## Icons in labels
 
 An `sn-label` takes the same names in its `icon` attribute, so `<sn-label title="Inbox" icon="lucide:inbox" />` draws a Lucide icon beside its title. If you want to draw a label's icon yourself, put an `sn-icon` without a `name` inside the label, with its children becoming the icon.

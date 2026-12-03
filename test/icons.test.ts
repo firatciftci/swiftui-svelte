@@ -218,6 +218,9 @@ describe("scanIconUses", () => {
       "material-symbols:star",
       "material-symbols:inbox",
     ]);
+    const registry = iconRegistry(context, uses, [], "ios");
+    expect(registry["sf:star.fill"]).toEqual({ name: "star.fill" });
+    expect(registry["material-symbols:star"]).toHaveProperty("vector");
     expect(uses[1]?.overrides).toEqual({
       android: "lucide:heart",
       web: "lucide:heart",

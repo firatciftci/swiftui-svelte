@@ -2,6 +2,7 @@ import { flushSync } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { move, protocol, withAnimation } from "@sveltenative/swiftui";
 import { registerClasses } from "@sveltenative/swiftui/renderer";
+import { toast } from "@sveltenative/swiftui/sonner";
 import {
   BlobShim,
   FileShim,
@@ -43,13 +44,14 @@ import ManyBlocks from "./components/ManyBlocks.svelte";
 import ManyRows from "./components/ManyRows.svelte";
 import NativeMap from "./components/NativeMap.svelte";
 import NestedAnimation from "./components/NestedAnimation.svelte";
-import "./components/native-elements.ts";
 import Refresh from "./components/Refresh.svelte";
+import "./components/native-elements.ts";
 import { pending, refreshSignals } from "./components/refresh.ts";
 import Scrolling from "./components/Scrolling.svelte";
 import Slots from "./components/Slots.svelte";
 import { effects, resetState, state } from "./components/state.svelte.ts";
 import Texts from "./components/Texts.svelte";
+import Toasts from "./components/Toasts.svelte";
 import Transitions from "./components/Transitions.svelte";
 import Values from "./components/Values.svelte";
 
@@ -852,6 +854,22 @@ describe("icons", () => {
       expect(inbox?.attributes.has("icon")).toBe(false);
       expect(pinned?.attributes.get("name")).toBe("pin.fill");
     } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("sends the SF Symbols of the package's own components when the app never names them", async () => {
+    vi.stubGlobal("__sveltenativeIcons", {});
+    try {
+      await render(Toasts);
+      toast.success("Saved");
+      flushSync();
+      await settle();
+      expect(
+        findAll("sn-icon").map((icon) => icon.attributes.get("name")),
+      ).toEqual(["checkmark.circle.fill", "xmark"]);
+    } finally {
+      toast.dismiss();
       vi.unstubAllGlobals();
     }
   });
