@@ -30,11 +30,16 @@ nonisolated final class LocalStorage {
         return items
     }
 
+    static func stored(_ name: String, group: String?) -> [String: String] {
+        if let group {
+            items(of: name, in: group)
+        } else {
+            (UserDefaults.standard.persistentDomain(forName: domain(for: name)) ?? [:]).compactMapValues { $0 as? String }
+        }
+    }
+
     func load() -> String {
-        known =
-            if let group { Self.items(of: name, in: group) } else {
-                (UserDefaults.standard.persistentDomain(forName: domain) ?? [:]).compactMapValues { $0 as? String }
-            }
+        known = Self.stored(name, group: group)
         guard let data = try? JSONEncoder().encode(known) else { return "{}" }
         return String(bytes: data, encoding: .utf8) ?? "{}"
     }

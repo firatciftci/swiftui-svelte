@@ -4,7 +4,7 @@ This document specifies what a host must implement to run a Svelte Native app. A
 
 The words "must," "must not," "should," and "may" are normative. Where a statement describes SwiftUI behavior, a Compose host must emulate the observable effect or document why it cannot.
 
-This is protocol version 4. Section 10 explains what the version means and when it changes.
+This is protocol version 5, and Section 10 explains what the version means and when it changes.
 
 ## 1. Overview
 
@@ -69,23 +69,24 @@ If the host receives a name index that it has not assigned, it must treat the ba
 
 Opcodes are integers. Each operation below starts with its opcode.
 
-| Opcode | Name     | Operands, in order                      | Meaning                                |
-| ------ | -------- | --------------------------------------- | -------------------------------------- |
-| 0      | `root`   | fragment ID, protocol version, mount ID | Starts a mounted app.                  |
-| 1      | `insert` | parent ID, before ID, node record       | Inserts a node under a parent.         |
-| 2      | `move`   | parent ID, before ID, node ID           | Moves an existing native node.         |
-| 3      | `remove` | node ID                                 | Removes a native node and its subtree. |
-| 4      | `attr`   | node ID, name index, value              | Sets an attribute.                     |
-| 5      | `unattr` | node ID, name index                     | Removes an attribute.                  |
-| 6      | `text`   | text node ID, string                    | Changes the string of a text node.     |
-| 7      | `name`   | name string                             | Adds the next entry to the name table. |
+| Opcode | Name     | Operands, in order                      | Meaning                                          |
+| ------ | -------- | --------------------------------------- | ------------------------------------------------ |
+| 0      | `root`   | fragment ID, protocol version, mount ID | Starts a mounted app.                            |
+| 1      | `insert` | parent ID, before ID, node record       | Inserts a node under a parent.                   |
+| 2      | `move`   | parent ID, before ID, node ID           | Moves an existing native node.                   |
+| 3      | `remove` | node ID                                 | Removes a native node and its subtree.           |
+| 4      | `attr`   | node ID, name index, value              | Sets an attribute.                               |
+| 5      | `unattr` | node ID, name index                     | Removes an attribute.                            |
+| 6      | `text`   | text node ID, string                    | Changes the string of a text node.               |
+| 7      | `name`   | name string                             | Adds the next entry to the name table.           |
+| 8      | `adopt`  | parent ID, before ID, node record       | Inserts a node and takes over prerendered nodes. |
 
 Rules that apply to all opcodes:
 
 - The fragment ID in `root` is the root container for that mount. Inserts into that fragment use its ID as the parent ID.
 - A before ID of 0 means "append at the end of the parent's children." A nonzero before ID names the sibling that the inserted or moved node must precede. The before ID is always a native node under the same parent.
 - The host must ignore an operation that names an unknown node ID for `remove`, `attr`, `unattr`, and `text`. This is required because the bundle may send removals for nodes that were removed earlier in the same batch.
-- The host must treat an insert or move whose parent ID is unknown as malformed.
+- The host must treat an insert, adopt, or move whose parent ID is unknown as malformed.
 
 #### 3.4.1 `root`
 
@@ -151,6 +152,12 @@ The bundle sends `listens` as an array of event type names, as Section 3.6.1 des
 #### 3.4.7 `name`
 
 `name` adds one string to the name table (Section 3.3). It has no node ID.
+
+#### 3.4.8 `adopt`
+
+`adopt` has the same operands as `insert`, and the bundle sends it only when it hydrates a snapshot (Section 3.12). The host reads the node record the same way, and it handles each record in it, in order, by its ID. When the host shows a prerendered node with that ID, and the node has the same kind and, for an element, the same name as the record, the host claims it: it keeps the native node and its native state, sets the node's attributes and text to the ones in the record, except the values that the user changed after the snapshot appeared (Section 3.11.4), and gives it the record's children. Otherwise the host builds the node from the record, as `insert` does, and drops the prerendered node with that ID, if there is one.
+
+An adopt of a node ID that is in the tree and isn't prerendered is malformed, and so is a record that holds the same ID twice. Prerendered nodes don't count as nodes in the tree for Section 3.4.2, so an `insert` of a prerendered node's ID is valid and builds a new node.
 
 ### 3.5 Order of operations
 
@@ -221,7 +228,7 @@ The host receives a rethrown error as an uncaught exception in the engine, the s
 
 ### 3.7 Malformed batches and recovery
 
-A host must check every batch before it applies any operation, or it must apply operations in a transaction that can be rolled back. A host that applies a partial batch leaves the name table and the node tree out of step with the bundle. Each of the following makes a batch malformed: an unknown opcode, a JSON syntax error, an operand of the wrong type, an integer operand outside the range from −(2^53 − 1) to 2^53 − 1, which JavaScript can represent exactly, an unknown name index, an element record with ID 0, an insert or move into an unknown parent, an insert of a node ID that is still in the tree, a move of a node into its own subtree, an attribute value with arrays or objects nested more than 512 levels deep, and a node record nested more than 1,024 levels deep, counting the inserted node as the first level. Anything that RFC 8259 doesn't allow counts as a JSON syntax error, such as a missing or trailing comma, a number with a leading zero or a plus sign, or a raw control character in a string. On a malformed batch, the host must apply none of its operations, including its `name` operations, and it must log the error. The host must then remount the app once, as a new engine instance, which resets the name table (Section 3.3). If the remounted app sends another malformed batch before it has applied a clean batch that it sent after mounting, the host must stop the engine, keep showing the error, and not apply further batches until the app restarts or the bundle changes. Once the remounted app applies such a clean batch, it has recovered, and a later malformed batch starts a new remount. The host should show the error in its development UI, and it should log it in release builds.
+A host must check every batch before it applies any operation, or it must apply operations in a transaction that can be rolled back. A host that applies a partial batch leaves the name table and the node tree out of step with the bundle. Each of the following makes a batch malformed: an unknown opcode, a JSON syntax error, an operand of the wrong type, an integer operand outside the range from −(2^53 − 1) to 2^53 − 1, which JavaScript can represent exactly, an unknown name index, an element record with ID 0, an insert, adopt, or move into an unknown parent, an insert of a node ID that is still in the tree, an adopt of a node ID that is in the tree and isn't prerendered, a move of a node into its own subtree, an attribute value with arrays or objects nested more than 512 levels deep, and a node record nested more than 1,024 levels deep, counting the inserted node as the first level. Anything that RFC 8259 doesn't allow counts as a JSON syntax error, such as a missing or trailing comma, a number with a leading zero or a plus sign, or a raw control character in a string. On a malformed batch, the host must apply none of its operations, including its `name` operations, and it must log the error. The host must then remount the app once, as a new engine instance, which resets the name table (Section 3.3). If the remounted app sends another malformed batch before it has applied a clean batch that it sent after mounting, the host must stop the engine, keep showing the error, and not apply further batches until the app restarts or the bundle changes. Once the remounted app applies such a clean batch, it has recovered, and a later malformed batch starts a new remount. The host should show the error in its development UI, and it should log it in release builds.
 
 ### 3.8 Mounts
 
@@ -233,9 +240,9 @@ __svelteMount(mountId, name, json)
 
 - `mountId` is an integer that the host chooses and keeps. Each mount has its own ID.
 - `name` is the name of a component that the bundle registered through `mountApp`. An unknown name throws an `Error` in the engine. The host must treat that as a failed mount: it must log the message and show an error in place of the view, in release builds too.
-- `json` is `{ "props": {...}, "actions": [...] }`. Props are the initial prop values. Each entry in `actions` is a prop name whose value is a function that the bundle calls back into the host with `__nativeAction` (Section 6.3.3).
+- `json` is `{ "props": {...}, "actions": [...] }`, with its props set to the initial prop values. Each entry in `actions` is a prop name whose value is a function that the bundle calls back into the host with `__nativeAction` (Section 6.3.3). When the host shows a snapshot for the mount, `json` also has `hydrate`, the fragment ID of the snapshot's root (Section 3.12.3).
 
-The bundle sends `root` (opcode 0) before it mounts the component, so the host receives the root record first.
+The bundle sends `root` (opcode 0) before it mounts the component when `hydrate` is absent, so the host receives the root record first. With `hydrate`, the bundle sends `root` in its hydration batch instead, after the component has mounted (Section 3.12.3).
 
 A host must not show a loading state forever. If the bundle has loaded and no `root` record for a mount arrives within two seconds, the host must show an error in place of the view that names the bundle's release and protocol (Section 10.3) and the host's own release and protocol.
 
@@ -356,6 +363,51 @@ The bundle sets `live` to `false` only when no JavaScript code reads the signal 
 #### 3.11.5 Conformance fixtures
 
 `conformance/signals.json` checks expressions against the results that JavaScript computes, and the inputs that every case reads come from three parts of it: `sources`, `environment`, and `time`. Each case has a `label`, the `javascript` that the binding was compiled from, the `binding`, and the `result`. Each entry in `errors` has a `label` and a `binding` whose evaluation must fail, and a host passes when it computes every result exactly and fails every error.
+
+### 3.12 Snapshots and hydration
+
+A build can prerender the first screen of a mount into a snapshot, so that the host can draw that screen before it loads the bundle, and the first frame runs no JavaScript. The bundle then mounts the component and hydrates the snapshot, taking over the native nodes that the host already shows, the way SvelteKit hydrates server-rendered HTML.
+
+#### 3.12.1 The snapshot file
+
+The `svelteNative()` plugin writes the snapshot next to the bundle, with the bundle's name and the extension `.snapshot` (for example `app.snapshot` next to `app.js`). The file is UTF-8 text with one JSON value on each line.
+
+The first line is a header object with these fields:
+
+- `format`: the version of the file format, which is `1`.
+- `protocol`: the protocol version of the bundle that rendered the snapshot.
+- `component` and `props`: the mount that the snapshot shows, as the host passes them to `__svelteMount`.
+- `bundle`: an object whose `bytes` field is the size in bytes of the bundle that rendered the snapshot.
+- `storage`: an object with one entry for each storage key (Section 8.6) that the first screen read. Each entry is an array of the values that give the snapshot's screen, where `null` stands for a missing key.
+- `keys`: the names of the environment fields that change the first screen. A name is a field of the environment snapshot (Section 7.1), or `localization`, the app's localization.
+- `variants`: an array with one object for each line after the header, in the same order. Each object gives the value of every name in `keys` that its line was rendered for.
+
+Each line after the header is a commit in the format of Section 3.2, which holds `name` operations, one `root` record, and `adopt` operations whose parent is that root; each line's name table starts empty and doesn't carry over to the engine.
+
+#### 3.12.2 Showing a snapshot
+
+A host may show a snapshot only for the first mount of a new engine instance, with a bundle that it loads from a file, and only before it loads the bundle. The host uses the snapshot only when all of the following hold:
+
+- The header's `format` and `protocol` are the ones that the host implements, and `bundle.bytes` is the size of the bundle that it is about to load.
+- Every key in `storage` has one of its listed values in the app's storage now.
+- The mount's component and props are equal to `component` and `props`.
+- One variant matches: each name in `keys` has the value that the host would send for it now. The host should look first for a variant whose `localization` is the app's localization exactly; failing that, it should look for one with the same language code.
+
+When any of these fails, the host ignores the snapshot and loads the bundle as usual. Otherwise it applies the variant's line as one batch into a separate name table, marks every node in it as prerendered, and shows the result in place of the mount. It must not load the bundle until the first frame that shows the snapshot has been drawn.
+
+#### 3.12.3 Hydrating
+
+Once the host has loaded the bundle, it calls `__svelteMount` with `hydrate` set to the fragment ID of the snapshot's root. The bundle gives its nodes IDs from that ID on, so a node that renders the same as in the snapshot has the same ID. After the component has mounted, the bundle sends one batch, the hydration batch, which starts with the `name` operations the batch needs, followed by the `root` record with the snapshot's fragment ID and one `adopt` for each child of the fragment.
+
+When the host applies the `root` record of a prerendered fragment, it keeps the fragment. At the end of the batch that carries that record, the host removes every prerendered node that no `adopt` claimed, and the snapshot ends. A host must not redraw a claimed node from scratch, so a screen that renders the same as its snapshot doesn't change on screen when it hydrates.
+
+#### 3.12.4 Events and input before hydration
+
+Because the user can touch the snapshot before the bundle has mounted, the host must hold each event on a prerendered node, in order, instead of sending it; when the snapshot ends, the host sends the held events of claimed nodes and drops the rest. The host must also keep each value that the user changes on a prerendered node, such as the text of a field, and keep it when an `adopt` claims the node. Once the node is claimed, the host sends those values as Section 3.6 describes, and it drops the values on nodes that no `adopt` claims.
+
+#### 3.12.5 Dropping a snapshot
+
+The host must drop the snapshot, with its prerendered nodes and held events, when the bundle fails to load or throws before the hydration batch, when it receives `remove` for the snapshot's fragment, and when the host unmounts the mount that shows it. A host that drops a snapshot shows the mount as it would without one; a batch for another mount doesn't end the snapshot.
 
 ## 4. Invocations
 
@@ -873,7 +925,7 @@ Each of these must be a documented no-op or fallback, not a failure.
 
 ### 10.1 What `protocol` means
 
-`protocol` is an integer that names the wire format of the render protocol (Section 3) and the `__native*` and `__svelte*` globals that carry it. It is sent in each `root` record. The `protocol` value in `src/protocol.ts` is `4`.
+`protocol` is an integer that names the wire format of the render protocol (Section 3) and the `__native*` and `__svelte*` globals that carry it. It is sent in each `root` record. The `protocol` value in `src/protocol.ts` is `5`.
 
 `protocol` does not describe the npm package version or the Swift package version. Those are separate, and a release may change one without changing the other.
 
@@ -907,18 +959,18 @@ When the bundle is evaluated, it sets the global `__svelteBundle` to `{ "version
 
 ### 10.4 Compatibility
 
-A host implements exactly one protocol version, and so does a bundle. A bundle runs only on a host with the same `protocol`. There are no version ranges and no support for the previous version, because the bundle always ships inside the app it was built with. Svelte Native 1.0 uses protocol 4, and a release that changes it is a major release of both the npm package and the Swift package.
+A host implements exactly one protocol version, and so does a bundle. A bundle runs only on a host with the same `protocol`. There are no version ranges and no support for the previous version, because the bundle always ships inside the app it was built with. Svelte Native 1.0 uses protocol 5, and a release that changes it is a major release of both the npm package and the Swift package.
 
 ## 11. Planned changes
 
-These are known gaps in protocol 4. Each one can be added later without a bump, as Section 10.2 describes, and a host must not depend on them until then.
+These are known gaps in protocol 5 that can be added later without a bump, as Section 10.2 describes; until then, a host must not depend on them.
 
 - A standard way for a host to report unsupported values to the bundle, in addition to logs.
 - Writing each storage key separately for `localStorage`, instead of saving the whole map at once.
 
 ## 12. Conformance
 
-A host conforms to protocol 4 when it does all of these:
+A host conforms to protocol 5 when it does all of these:
 
 1. It checks the `root` protocol version before it applies any operation from that batch, and it refuses mismatches without applying any of the batch.
 2. It keeps the name table for the life of the engine instance, and it resets it when the engine restarts.
@@ -938,6 +990,7 @@ A host conforms to protocol 4 when it does all of these:
 16. It ignores invocation methods that it doesn't implement, and it logs each unknown method once (Section 4).
 17. It passes uncaught exceptions from the engine to `reportError`, it logs the errors that reach `__nativeReportError`, and it keeps running (Sections 3.6.3 and 8.8).
 18. It evaluates bound values with the semantics in Section 3.11 on every frame that changes what they read, and it sends signal values to the bundle only as Section 3.11.4 allows.
+19. When it shows a snapshot, it claims prerendered nodes on `adopt`, removes the unclaimed ones at the end of the hydration batch, and holds events and input on prerendered nodes until then (Section 3.12).
 
 ### 12.1 Status of the iOS host
 
@@ -963,6 +1016,7 @@ The iOS host in `Sources/SvelteNative` meets every item. The table lists the tes
 | 16   | `RuntimeTests.remembersEachUnknownInvocationMethodOnceAndIgnoresIt`                                                                                                   |
 | 17   | `RecoveryTests.reportsExceptions`                                                                                                                                     |
 | 18   | `conformance/signals.json`, `SignalTests`, `testMovesTheCardAndTheHeaderWithNativeSignals`                                                                            |
+| 19   | `conformance/batches.json`, `HydrationTests`                                                                                                                          |
 
 No test makes the platform's random source fail, so the failure path of item 13 is checked by reading the code, not by a test.
 
@@ -976,6 +1030,10 @@ The `conformance` directory holds three JSON fixtures that any host can replay w
 - `rule`: the sections of this document that the case checks.
 - `batches`: an array of objects, applied in order to a new host. Each object's `commit` is the batch as the string that `__nativeCommit` receives, and its `result` is `"applied"`, `"malformed"`, or `"incompatible"`.
 - `tree`: the tree dump after the last batch.
+- `snapshot` (optional) is an object that holds the `commit` the host shows as a snapshot before the first batch, along with the `mount` of the mount that the host shows it for.
+- `held` (optional) holds events, each an array of a node ID and an event type, that the user sends after the snapshot appears and before the first batch.
+- `kept` (optional) holds node IDs whose native nodes must be the same objects after the last batch as in the snapshot.
+- `delivered` (optional) lists the held events that the host must send after the last batch, in order.
 
 `renderer.json` is an op log that the JavaScript test suite records from the renderer as it mounts and updates the components in `test/components`. It has a `steps` array. Each step has a `label`, the `commits` that the bundle sent for it, and the `tree` dump after the host applies them. A host passes when it reproduces every dump.
 

@@ -138,6 +138,9 @@ function apply(op: Op): void {
       parent.insertBefore(build(op.node, parent), anchor(op.before));
       break;
     }
+    case "adopt": {
+      throw new TypeError("The Svelte test host doesn't hydrate snapshots.");
+    }
     case "move": {
       existing(op.parent).insertBefore(existing(op.id), anchor(op.before));
       break;

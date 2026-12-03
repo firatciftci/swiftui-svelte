@@ -26,6 +26,7 @@ export type NodeRecord = {
 export type Op =
   | { op: "root"; id: number; protocol: number; mount: number }
   | { op: "insert"; parent: number; before: number; node: NodeRecord }
+  | { op: "adopt"; parent: number; before: number; node: NodeRecord }
   | { op: "move"; parent: number; before: number; id: number }
   | { op: "remove"; id: number }
   | { op: "attr"; id: number; name: string; value: unknown }
@@ -56,7 +57,17 @@ export const native = {
   actions: [] as Array<{ mountId: number; name: string; payload: unknown }>,
   error: null as string | null,
   incompatible: null as number | null,
+  delivered: [] as Array<[id: number, type: string]>,
 };
+
+type Prerendered = {
+  root: MirrorNode;
+  pending: Set<number>;
+  claimed: Set<number>;
+};
+
+const prerendered = new Map<number, Prerendered>();
+const held: Array<[id: number, type: string]> = [];
 
 const maximumValueDepth = 512;
 const maximumRecordDepth = 1024;
@@ -162,9 +173,10 @@ class Cursor {
         if (version !== protocol) throw new Incompatible(version);
         return { op: "root", id, protocol: version, mount: this.int() };
       }
-      case opcodes.insert: {
+      case opcodes.insert:
+      case opcodes.adopt: {
         return {
-          op: "insert",
+          op: opcode === opcodes.insert ? "insert" : "adopt",
           parent: this.int(),
           before: this.int(),
           node: this.record(),
@@ -207,11 +219,105 @@ class Cursor {
   }
 }
 
+function isPrerendered(id: number): boolean {
+  for (const { pending } of prerendered.values())
+    if (pending.has(id)) return true;
+  return false;
+}
+
+function unmark(id: number, undo: Undo, isClaimed: boolean): void {
+  for (const { pending, claimed } of prerendered.values()) {
+    if (!pending.delete(id)) continue;
+    undo.push(() => pending.add(id));
+    if (!isClaimed) continue;
+    claimed.add(id);
+    undo.push(() => claimed.delete(id));
+  }
+}
+
 function checkFresh(record: NodeRecord, seen = new Set<number>()): void {
-  if (nodes.has(record.id) || seen.has(record.id))
+  if (
+    (nodes.has(record.id) && !isPrerendered(record.id)) ||
+    seen.has(record.id)
+  )
     throw new Error(`node ${record.id} sent twice`);
   seen.add(record.id);
   for (const child of record.children) checkFresh(child, seen);
+}
+
+function release(id: number, undo: Undo): void {
+  const node = nodes.get(id);
+  unmark(id, undo, false);
+  if (node == null) return;
+  undo.push(restorer(node), () => nodes.set(id, node));
+  detach(node);
+  nodes.delete(id);
+}
+
+function releaseRecord(record: NodeRecord, undo: Undo): void {
+  if (isPrerendered(record.id)) release(record.id, undo);
+  for (const child of record.children) releaseRecord(child, undo);
+}
+
+function claim(record: NodeRecord, undo: Undo): MirrorNode | undefined {
+  const node = nodes.get(record.id);
+  if (node == null || !isPrerendered(record.id)) return undefined;
+  if (node.kind !== record.kind || node.name !== record.name) {
+    release(record.id, undo);
+    return undefined;
+  }
+  unmark(record.id, undo, true);
+  const { attributes, text } = node;
+  const children = [...node.children];
+  undo.push(() => {
+    node.attributes = attributes;
+    node.text = text;
+    node.children = children;
+    for (const child of children) child.parent = node;
+  });
+  node.attributes = new Map(
+    record.attributes.filter(([, value]) => value !== null),
+  );
+  node.text = record.text;
+  return node;
+}
+
+function adoptRecord(
+  record: NodeRecord,
+  undo: Undo,
+  seen: Set<number>,
+): MirrorNode {
+  if (seen.has(record.id)) throw new Error(`node ${record.id} sent twice`);
+  seen.add(record.id);
+  const claimed = claim(record, undo);
+  if (claimed == null && nodes.has(record.id))
+    throw new Error(`adopt of node ${record.id}, which already exists`);
+  const node: MirrorNode = claimed ?? {
+    id: record.id,
+    kind: record.kind,
+    name: record.name,
+    text: record.text,
+    attributes: new Map(
+      record.attributes.filter(([, value]) => value !== null),
+    ),
+    children: [],
+    parent: null,
+  };
+  if (claimed == null) {
+    nodes.set(node.id, node);
+    undo.push(() => nodes.delete(node.id));
+  }
+  const children: Array<MirrorNode> = [];
+  for (const child of record.children) {
+    const adopted = adoptRecord(child, undo, seen);
+    undo.push(restorer(adopted));
+    detach(adopted);
+    children.push(adopted);
+  }
+  for (const child of node.children) child.parent = null;
+  node.children = children;
+  for (const child of children) child.parent = node;
+  return node;
 }
 
 function build(record: NodeRecord): MirrorNode {
@@ -324,11 +430,23 @@ function performInsert(
 ): MirrorNode {
   const parent = existing(op.parent);
   checkFresh(op.node);
+  releaseRecord(op.node, undo);
   const node = build(op.node);
   undo.push(() => {
     detach(node);
     forget(node);
   });
+  place(parent, node, op.before);
+  return node;
+}
+
+function performAdopt(
+  op: Extract<Op, { op: "adopt" }>,
+  undo: Undo,
+): MirrorNode {
+  const parent = existing(op.parent);
+  const node = adoptRecord(op.node, undo, new Set());
+  undo.push(restorer(node));
   place(parent, node, op.before);
   return node;
 }
@@ -352,6 +470,17 @@ function performRemove(
   undo.push(restorer(node), rootsRestorer(), () => remember(node));
   detach(node);
   forget(node);
+  for (const [mount, entry] of prerendered) {
+    if (entry.root !== node) continue;
+    prerendered.delete(mount);
+    undo.push(() => prerendered.set(mount, entry));
+    for (const id of entry.pending) {
+      const prerenderedNode = nodes.get(id);
+      if (prerenderedNode == null) continue;
+      nodes.delete(id);
+      undo.push(() => nodes.set(id, prerenderedNode));
+    }
+  }
   for (const [mount, root] of native.roots) {
     if (root === node) native.roots.delete(mount);
   }
@@ -391,6 +520,9 @@ function perform(op: Op, undo: Undo): MirrorNode | undefined {
     case "insert": {
       return performInsert(op, undo);
     }
+    case "adopt": {
+      return performAdopt(op, undo);
+    }
     case "move": {
       return performMove(op, undo);
     }
@@ -424,6 +556,7 @@ function performAll(batch: Array<Op>, ended: Ended): void {
   try {
     for (const op of batch) {
       const node = perform(op, undo);
+      if (op.op === "adopt") continue;
       const type = op.op === "insert" ? "introend" : "outroend";
       if (node != null && isTransitioned(node) && isListening(node, type))
         ended.push([node.id, type]);
@@ -457,6 +590,7 @@ export function applyBatch(json: string, ended: Ended = []): BatchResult {
   }
   names.length = 0;
   for (const name of batch.names) names.push(name);
+  for (const op of batch.ops) if (op.op === "root") hydrated(op.mount);
   if (batch.ops.some((op) => op.op === "root")) native.incompatible = null;
   native.error = null;
   for (const op of batch.ops) ops.push(op);
@@ -464,9 +598,76 @@ export function applyBatch(json: string, ended: Ended = []): BatchResult {
   return "applied";
 }
 
+function hydrated(mount: number): void {
+  const entry = prerendered.get(mount);
+  if (entry == null) return;
+  prerendered.delete(mount);
+  for (const id of entry.pending) {
+    const node = nodes.get(id);
+    if (node == null) continue;
+    detach(node);
+    nodes.delete(id);
+  }
+  if (native.roots.get(mount) !== entry.root) nodes.delete(entry.root.id);
+  native.delivered = held.filter(([id]) => entry.claimed.has(id));
+  held.length = 0;
+}
+
+export function showSnapshot(commit: string, mount: number): void {
+  const tokens: unknown = JSON.parse(commit);
+  if (!Array.isArray(tokens))
+    throw new TypeError("the snapshot isn't an array");
+  const cursor = new Cursor(tokens, []);
+  const entry: Prerendered = {
+    root: {
+      id: 0,
+      kind: "fragment",
+      name: "",
+      text: "",
+      attributes: new Map(),
+      children: [],
+      parent: null,
+    },
+    pending: new Set(),
+    claimed: new Set(),
+  };
+  const mark = (node: MirrorNode): void => {
+    entry.pending.add(node.id);
+    for (const child of node.children) mark(child);
+  };
+  while (!cursor.isDone) {
+    const op = cursor.op();
+    if (op.op === "root") {
+      entry.root.id = op.id;
+      nodes.set(op.id, entry.root);
+    } else if (op.op === "insert" || op.op === "adopt") {
+      checkFresh(op.node);
+      const node = build(op.node);
+      place(existing(op.parent), node, op.before);
+      mark(node);
+    } else if (op.op !== "name") {
+      throw new Error(`a snapshot can't hold ${op.op}`);
+    }
+  }
+  prerendered.set(mount, entry);
+  native.roots.set(mount, entry.root);
+  native.root = entry.root;
+}
+
+export function nodeWithID(id: number): MirrorNode | undefined {
+  return nodes.get(id);
+}
+
+export function holdEvent(id: number, type: string): void {
+  if (isPrerendered(id)) held.push([id, type]);
+}
+
 export function restart(): void {
   nodes.clear();
   names.length = 0;
+  prerendered.clear();
+  held.length = 0;
+  native.delivered = [];
   native.root = null;
   native.roots = new Map();
   native.error = null;
@@ -628,11 +829,16 @@ export function mountComponent(
   component: Component<never>,
   props: Record<string, unknown> = {},
   actions: Array<string> = [],
+  hydrate?: number,
 ): () => void {
   const id = mounts.next++;
   const name = `component${id}`;
   mountApp({ [name]: component });
-  globalThis.__svelteMount(id, name, JSON.stringify({ props, actions }));
+  globalThis.__svelteMount(
+    id,
+    name,
+    JSON.stringify({ props, actions, hydrate }),
+  );
   globalThis.__svelteAppEvent("launch", null);
   return () => globalThis.__svelteUnmount(id);
 }

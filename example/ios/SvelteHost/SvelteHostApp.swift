@@ -10,6 +10,7 @@ struct SvelteHostApp: App {
     private let runtimes: SceneRuntimes
 
     init() {
+        FirstFrameMetrics.start()
         SvelteNotifications.install()
         if ProcessInfo.processInfo.arguments.contains("-resetStorage") {
             SvelteRuntime.clearStorage(SvelteRuntime.storageName(for: Self.source))
@@ -18,16 +19,19 @@ struct SvelteHostApp: App {
         runtimes = SceneRuntimes {
             SvelteRuntime(source: Self.source, modules: Self.modules, components: Self.components)
         }
-        if !Self.isNativeBench, !Self.isSignalsTwin, !Self.isNativeKitBench { runtimes.prepare() }
+        if !Self.isNativeBench, !Self.isSignalsTwin, !Self.isNativeKitBench, !Self.isSwiftUITwin { runtimes.prepare() }
     }
 
     private static let isNativeBench = ProcessInfo.processInfo.arguments.contains("-NativeBench")
     private static let isSignalsTwin = ProcessInfo.processInfo.arguments.contains("-SignalsTwin")
     private static let isNativeKitBench = ProcessInfo.processInfo.arguments.contains("-NativeKitBench")
+    private static let isSwiftUITwin = ProcessInfo.processInfo.arguments.contains("-SwiftUITwin")
     private static let modules = [CameraModule.module, DiagnosticsModule.module, SvelteNotifications.module]
     private static let components = SvelteCharts.components + SvelteMaps.components
 
-    private static var source: SvelteSource {
+    private static let source = currentSource
+
+    private static var currentSource: SvelteSource {
         #if DEBUG
             if let address = ProcessInfo.processInfo.environment["SVELTE_SOURCE"], let url = URL(string: address) {
                 return .devServer(url)
@@ -38,7 +42,12 @@ struct SvelteHostApp: App {
                 return .devServer(Bundle.main.bundleURL.appending(path: "app.js"))
             #endif
         #else
-            return .bundle(Bundle.main.bundleURL.appending(path: "app.js"))
+            let bundle = Bundle.main.bundleURL.appending(path: "app.js")
+            guard ProcessInfo.processInfo.arguments.contains("-NoSnapshot") else { return .bundle(bundle) }
+            let link = FileManager.default.temporaryDirectory.appending(path: "app.js")
+            try? FileManager.default.removeItem(at: link)
+            try? FileManager.default.createSymbolicLink(at: link, withDestinationURL: bundle)
+            return .bundle(link)
         #endif
     }
 
@@ -57,6 +66,8 @@ struct SvelteHostApp: App {
                     NativeBench()
                 } else if Self.isSignalsTwin {
                     SignalsTwin()
+                } else if Self.isSwiftUITwin {
+                    SwiftUITwin()
                 } else if Self.isNativeKitBench {
                     NativeKitBench().ignoresSafeArea()
                 } else {

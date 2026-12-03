@@ -19,3 +19,4 @@ example/project.inlang/cache/
 test/ecosystem/wuchale/locales/.wuchale
 /timings
 .claude/
+example/ios/SvelteHost/Resources/app.snapshot

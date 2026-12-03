@@ -13,6 +13,7 @@ const config: KnipConfig = {
         "test/ecosystem/wuchale/wuchale.config.ts",
         "test/size/main.ts",
         "test/jsc/main.ts",
+        "test/prerender/main.ts",
         "test/types.test-d.ts",
         "test/timings/js.spec.ts",
         "vitest.timings.config.ts",

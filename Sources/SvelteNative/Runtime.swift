@@ -12,7 +12,7 @@ import SwiftUI
 
 @Observable
 public final class SvelteRuntime {
-    private struct Mount {
+    struct Mount {
         let component: String
         var props: String
         var actions: [String: ActionBody]
@@ -28,7 +28,11 @@ public final class SvelteRuntime {
     private(set) var loads = 0
 
     @ObservationIgnored let engine: ScriptEngine
-    @ObservationIgnored private var isStarted = false
+    @ObservationIgnored private let storage: (name: String, group: String?)
+    @ObservationIgnored var snapshot: Snapshot?
+    @ObservationIgnored var held: Array<(id: Int, replay: (Bool) -> Void)> = []
+    @ObservationIgnored var heldInputs: Set<Int> = []
+    @ObservationIgnored private(set) var isStarted = false
     @ObservationIgnored private var isFrameRequested = false
     @ObservationIgnored private var inbox: Array<Inbound> = []
     @ObservationIgnored private var isDraining = false
@@ -36,8 +40,8 @@ public final class SvelteRuntime {
     @ObservationIgnored private var isFlushScheduled = false
     @ObservationIgnored var inputs = PendingInputs()
     @ObservationIgnored private var watchesFramesUntil = ContinuousClock.now
-    @ObservationIgnored private var mounts: [Int: Mount] = [:]
-    @ObservationIgnored private var nextMountID = 1
+    @ObservationIgnored var mounts: [Int: Mount] = [:]
+    @ObservationIgnored var nextMountID = 1
     @ObservationIgnored private let loaded: LoadedBundle
     @ObservationIgnored private var isLoaded = false
     @ObservationIgnored private var recoveringGeneration: Int?
@@ -63,7 +67,7 @@ public final class SvelteRuntime {
     @ObservationIgnored var credits: [Int: NativeStreamCredit] = [:]
     @ObservationIgnored let handles = NativeHandles()
     let windows = HostWindows()
-    private var ownedNames: [String: Set<String>] { components.mapValues(\.owned) }
+    var ownedNames: [String: Set<String>] { components.mapValues(\.owned) }
     @ObservationIgnored private(set) var generation = 0
     @ObservationIgnored private var renderedGeneration = 0
     var isCurrent: Bool { renderedGeneration == generation }
@@ -94,9 +98,10 @@ public final class SvelteRuntime {
         configurationWarnings += registry.warnings
         let diagnostics = Diagnostics()
         store = NodeStore(diagnostics: diagnostics)
+        self.storage = (storage ?? Self.storageName(for: source), group)
         engine = ScriptEngine(
-            storage: LocalStorage(name: storage ?? Self.storageName(for: source), group: group), diagnostics: diagnostics,
-            modules: Self.manifest(of: self.modules))
+            storage: LocalStorage(name: self.storage.name, group: group), diagnostics: diagnostics, modules: Self.manifest(of: self.modules)
+        )
         diagnostics.onReport { [weak self] diagnostic, generation in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.show(diagnostic, from: generation) } }
         }
@@ -137,6 +142,8 @@ public final class SvelteRuntime {
         emptyFrames.removeAll()
         settledFrames.removeAll()
         inbox.removeAll()
+        snapshot = nil
+        releaseHeld(claimed: [])
         engine.sync { $0.stop() }
     }
 
@@ -164,7 +171,14 @@ public final class SvelteRuntime {
         #if DEBUG
             if let route = Self.launchRoute { pendingURLs.insert(route, at: 0) }
         #endif
-        loadSource()
+        if generation == 0, !isDevServer, mounts.count <= 1 {
+            snapshot = Snapshot(beside: source, storage: LocalStorage.stored(storage.name, group: storage.group))
+        }
+        if snapshot == nil {
+            loadSource()
+        } else if let id = mounts.keys.first {
+            hydrate(id)
+        }
         guard isDevServer else { return }
         let source = devServer ?? source
         let initial = loaded.version
@@ -178,39 +192,6 @@ public final class SvelteRuntime {
                 await self?.reload(ifNewerThan: version)
             }
         }
-    }
-
-    func mount(_ component: String, props: String, actions: [String: ActionBody]) -> Int {
-        let id = nextMountID
-        nextMountID += 1
-        mounts[id] = Mount(component: component, props: props, actions: actions)
-        if isStarted { call("__svelteMount", arguments(for: id)) } else { start() }
-        return id
-    }
-
-    func update(_ id: Int, props: String, actions: [String: ActionBody]) {
-        guard let mount = mounts[id] else { return }
-        mounts[id]?.actions = actions
-        let names = actions.keys.sorted()
-        let namesChanged = names != mount.actions.keys.sorted()
-        guard mount.props != props || namesChanged else { return }
-        mounts[id]?.props = props
-        queueInputs()
-        let arguments: Array<JSONValue> = [JSONValue(id), .string(props)]
-        call("__svelteProps", namesChanged ? arguments + [.string(Self.json(names))] : arguments)
-    }
-
-    func unmount(_ id: Int) {
-        guard mounts.removeValue(forKey: id) != nil else { return }
-        call("__svelteUnmount", [JSONValue(id)], waits: false)
-    }
-
-    private func arguments(for id: Int) -> Array<JSONValue> {
-        guard let mount = mounts[id] else { return [] }
-        return [
-            JSONValue(id), .string(mount.component),
-            .string("{\"props\":\(mount.props),\"actions\":\(Self.json(mount.actions.keys.sorted()))}"),
-        ]
     }
 
     func drain() {
@@ -234,6 +215,7 @@ public final class SvelteRuntime {
                 engine.stats.withLock { $0.commits += 1 }
                 if store.apply(json, animation: animation, completion: completion) {
                     if isLoaded, let recovering = recoveringGeneration, generation > recovering { recoveringGeneration = nil }
+                    if let claimed = store.takeHydration() { releaseHeld(claimed: claimed) }
                     continue
                 }
                 onError?(ScriptError(kind: .bridge, message: store.error ?? "The bundle sent a malformed batch.", frames: []))
@@ -258,7 +240,9 @@ public final class SvelteRuntime {
             case let .watchFrames(milliseconds):
                 watchesFramesUntil = max(watchesFramesUntil, .now + .milliseconds(min(max(milliseconds, 0), 60_000)))
                 frames.resume()
-            case let .error(error): report(error)
+            case let .error(error):
+                if store.isHydrating { dropSnapshot() }
+                report(error)
             case .recovered where error?.kind == .script: dismissError()
             case let .loaded(identity):
                 bundleIdentity = identity
@@ -270,6 +254,7 @@ public final class SvelteRuntime {
             case let .failedToLoad(error):
                 bundleIdentity = nil
                 loads += 1
+                dropSnapshot()
                 report(error)
             default: break
             }
@@ -451,6 +436,10 @@ extension SvelteRuntime {
     }
 
     func dispatch(_ id: Int, _ type: String, argument: ScriptArgument, waits: Bool = false) {
+        if store.isPrerendered(id) {
+            held.append((id, { [weak self] isClaimed in if isClaimed { self?.dispatch(id, type, argument: argument, waits: waits) } }))
+            return
+        }
         guard isCurrent else { return }
         queueInputs()
         call("__svelteDispatch", [.json(JSONValue(id)), .json(.string(type)), argument], waits: waits)
@@ -466,6 +455,12 @@ extension SvelteRuntime {
     }
 
     func dispatchAndWait(_ id: Int, _ type: String) async {
+        if store.isPrerendered(id) {
+            let isClaimed = await withCheckedContinuation { continuation in
+                held.append((id, { continuation.resume(returning: $0) }))
+            }
+            guard isClaimed else { return }
+        }
         guard isCurrent, !Task.isCancelled else { return }
         queueInputs()
         requestSerial += 1
@@ -534,7 +529,7 @@ extension SvelteRuntime {
         loadSource()
     }
 
-    private func loadSource() {
+    func loadSource() {
         download?.cancel()
         download = nil
         guard isDevServer, let remote = devServer ?? (source.isFileURL ? nil : source) else {
@@ -574,7 +569,7 @@ extension SvelteRuntime {
         }
         isFrameRequested = false
         queuedCalls.removeAll()
-        inputs = PendingInputs()
+        inputs.keep(where: store.isPrerendered)
         for continuation in settlements.values { continuation.resume() }
         settlements.removeAll()
         measureRequests.removeAll()
@@ -618,7 +613,7 @@ extension SvelteRuntime {
         call("__svelteEnvironment", [.string(Self.json(changed))], waits: false)
     }
 
-    private static func json(_ value: some Encodable) -> String {
+    static func json(_ value: some Encodable) -> String {
         guard let data = try? BridgeJSON.encoder().encode(value) else { return "{}" }
         return String(bytes: data, encoding: .utf8) ?? "{}"
     }
