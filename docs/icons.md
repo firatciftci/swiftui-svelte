@@ -53,7 +53,7 @@ export default {
 The Iconify sets come from the `@iconify-json` packages, which are optional peer dependencies; install only the ones you use:
 
 ```sh
-ni -D @iconify-json/lucide
+npm install -D @iconify-json/lucide
 ```
 
 `folder("src/icons")` makes every `.svg` file in that folder an icon, named by its file name under the `app:` prefix, and a second argument lets you pick a different prefix.
