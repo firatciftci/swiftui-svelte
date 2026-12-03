@@ -123,8 +123,11 @@ struct ButtonElement: View {
         let attributes = node.attributes
         styled(
             Button(role: Inputs.role(attributes["role"]?.string)) {
-                runtime.dispatch(node.id, "click")
-                Forms.press(node, in: runtime.store, runtime)
+                if Forms.isInForm(node, in: runtime.store) {
+                    if !runtime.dispatchCancelable(node.id, "click") { Forms.press(node, in: runtime.store, runtime) }
+                } else {
+                    runtime.dispatch(node.id, "click")
+                }
             } label: {
                 label
             },

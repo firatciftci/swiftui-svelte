@@ -84,6 +84,21 @@ export function hasListenerFailed(event: EventShim): boolean {
 
 const trusted = new WeakSet<EventShim>();
 
+declare const __SVELTENATIVE_DEV__: boolean | undefined;
+
+const isDevelopment =
+  typeof __SVELTENATIVE_DEV__ !== "undefined" && __SVELTENATIVE_DEV__;
+
+const warnings = { isUncancelableWarned: false };
+
+function warnUncancelable(): void {
+  if (warnings.isUncancelableWarned) return;
+  warnings.isUncancelableWarned = true;
+  console.warn(
+    String.raw`This keydown can't be canceled, because the system handled the key before Svelte Native received it. To keep characters out of a text field, filter them in a function binding such as bind:value={() => code, (value) => (code = value.replaceAll(/\D/g, ""))}, which also works for the on-screen keyboard.`,
+  );
+}
+
 export function trust<T extends EventShim>(event: T): T {
   trusted.add(event);
   return event;
@@ -154,6 +169,8 @@ export class EventShim {
   preventDefault(): void {
     if (this.cancelable && dispatching.get(this)?.passive !== true) {
       canceled.add(this);
+    } else if (isDevelopment && this.type === "keydown" && trusted.has(this)) {
+      warnUncancelable();
     }
   }
 

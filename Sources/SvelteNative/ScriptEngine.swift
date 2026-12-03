@@ -197,11 +197,12 @@ actor ScriptEngine {
         if let context { JSGarbageCollect(context.jsGlobalContextRef) }
     }
 
-    func call(_ function: String, _ arguments: Array<ScriptArgument>) {
-        guard let context, let callee = context.objectForKeyedSubscript(function), !callee.isUndefined else { return }
+    @discardableResult func call(_ function: String, _ arguments: Array<ScriptArgument>) -> Bool {
+        guard let context, let callee = context.objectForKeyedSubscript(function), !callee.isUndefined else { return false }
         let interval = Diagnostics.signposter.beginInterval("Call", "\(function, privacy: .public)")
-        callee.call(withArguments: arguments.map { $0.bridged(in: context) })
+        let result = callee.call(withArguments: arguments.map { $0.bridged(in: context) })
         Diagnostics.signposter.endInterval("Call", interval)
+        return result?.isBoolean == true && result?.toBool() == true
     }
 
     private func install(into context: JSContext, maps: @escaping ScriptError.SourceMaps) {

@@ -2336,6 +2336,8 @@ function dispatchPayload(
   return run(handlers, argument, request);
 }
 
+const dispatchState = { isCanceled: false };
+
 function dispatchEvent(
   element: ElementNode,
   type: string,
@@ -2362,12 +2364,14 @@ function dispatchEvent(
       request,
       results,
     );
-  if (type === "click" && !event.defaultPrevented) followLink(element);
+  if (event.defaultPrevented) dispatchState.isCanceled = true;
+  else if (type === "click") followLink(element);
   return results;
 }
 
 globalThis.__svelteDispatch = (id, type, payload, request) => {
-  if (didDispatchWithoutElement(id, type, payload)) return;
+  dispatchState.isCanceled = false;
+  if (didDispatchWithoutElement(id, type, payload)) return false;
   const found = elements.get(id)?.deref();
   const element = found?.state === State.Native ? found : undefined;
   if (
@@ -2388,6 +2392,7 @@ globalThis.__svelteDispatch = (id, type, payload, request) => {
     else awaitHandlers(element, request, results);
   }
   if (element != null) resendControlled(element, type);
+  return dispatchState.isCanceled;
 };
 
 function resendControlled(element: ElementNode, type: string): void {

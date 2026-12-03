@@ -279,7 +279,7 @@ export default antfu({
   { files: ["src/web/events.ts"], rules: { "no-console": "off" } },
   { files: ["src/web/es.ts"], rules: { "no-extend-native": "off" } },
   {
-    files: ["src/web/indexeddb-keys.ts"],
+    files: ["src/web/indexeddb-keys.ts", "src/globals.d.ts"],
     rules: { "unicorn/consistent-boolean-name": "off" },
   },
   {

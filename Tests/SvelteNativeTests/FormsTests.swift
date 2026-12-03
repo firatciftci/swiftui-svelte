@@ -165,6 +165,29 @@ struct FormsTests {
         #expect(recorded(runtime) == #"[[100,"submit",{"q":"figs"}]]"#)
     }
 
+    @Test func skipsTheDefaultActionOfACanceledEvent() throws {
+        let runtime = try runtime(
+            mountScript + """
+                globalThis.events = [];
+                globalThis.__svelteDispatch = (id, type, payload) => {
+                  events.push([id, type, payload]);
+                  return type !== "keypress";
+                };
+
+                """)
+        #expect(runtime.dispatchCancelable(7, "click"))
+        #expect(!runtime.dispatchCancelable(7, "keypress"))
+        let name = element(1, "input", ["required": .bool(true)])
+        Forms.submit(element(100, "form", [:], [name]), runtime)
+        #expect(!name.focusRequest.isFocused)
+        let form = element(
+            100, "form", [:], [element(2, "input"), element(3, "input"), element(4, "button", ["type": .string("submit")])])
+        Forms.submitImplicitly(form, runtime)
+        #expect(
+            recorded(runtime)
+                == #"[[7,"click",null],[7,"keypress",null],[1,"invalid","Fill out this field."],[4,"click",null]]"#)
+    }
+
     @Test func activatesTheControlThatALabelNames() {
         #expect(FormLabel.activation(of: element(1, "input")) == .focus)
         #expect(FormLabel.activation(of: element(1, "input", ["type": .string("email")])) == .focus)

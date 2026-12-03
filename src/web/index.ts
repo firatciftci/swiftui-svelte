@@ -38,6 +38,7 @@ import {
   PointerEventShim,
   SubmitEventShim,
   ToggleEventShim,
+  trust,
   UIEventShim,
 } from "./events.ts";
 import { createEventSource } from "./eventsource.ts";
@@ -269,7 +270,10 @@ export function installWebAPIs(): void {
         return;
       const { type, ...init } = value as KeyboardEventInit & { type: unknown };
       if (typeof type === "string")
-        prototype.dispatchEvent.call(target, new KeyboardEventShim(type, init));
+        prototype.dispatchEvent.call(
+          target,
+          trust(new KeyboardEventShim(type, init)),
+        );
     };
     observeEnvironment((previous) => {
       if (previous.onLine !== environment.onLine) {

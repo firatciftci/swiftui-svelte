@@ -81,7 +81,7 @@ struct KeyboardHandlers: ViewModifier {
             .modifier(FocusScope(node: node))
             .onKeyPress(phases: [.down, .repeat]) { press in
                 guard node.listens(to: "keypress"), keys?.contains(press.key) ?? true else { return .ignored }
-                runtime.dispatch(node.id, "keypress", Keys.payload(press))
+                if runtime.dispatchCancelable(node.id, "keypress", Keys.payload(press)) { return .handled }
                 return keys == nil ? .ignored : .handled
             }
             .onSubmit(of: .text) {

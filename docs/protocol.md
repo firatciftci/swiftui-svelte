@@ -177,6 +177,7 @@ __svelteDispatch(id, type, payload, request?)
 - `type` is an event type string. The bundle runs the handlers it registered for that node and that type.
 - `payload` is the event's JSON-compatible payload. It is `null` for events without a payload. Section 6.3.3 defines native-component payloads. Each built-in event's payload is defined by the element's JSDoc in `src/elements.ts`.
 - `request` is an integer, and it appears only for events that expect a reply, such as `task` and `refresh`.
+- The call returns `true` when a handler canceled the event with `preventDefault()`, and `false` otherwise; only `click`, `keypress`, `invalid`, `submit`, and `reset` can be canceled. A host that waits for the answer calls `__svelteDispatch` synchronously and skips the event's default action when it returns `true`: the iOS host keeps a canceled key press out of the text field, doesn't submit the form for a canceled click on a submit button (including the click of an implicit submission), and doesn't focus the control for a canceled `invalid`.
 
 The payloads for the built-in event types that the iOS host sends are in this table. For any event that is not listed, the payload is `null`.
 

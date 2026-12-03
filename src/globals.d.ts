@@ -47,7 +47,7 @@ declare var __svelteDispatch: (
   type: string,
   payload: unknown,
   request?: number,
-) => void;
+) => boolean;
 declare var __svelteMount: (
   mountId: number,
   name: string,

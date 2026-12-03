@@ -114,5 +114,11 @@
     events.push(`key ${event.key} ${event.shiftKey}`);
   }}
 />
+<input
+  testid="digits"
+  onkeypress={(event) => {
+    if (/\d/.test(event.key)) event.preventDefault();
+  }}
+/>
 <sn-search oninput={(text) => events.push(`search ${typeof text}`)}></sn-search>
 <p testid="state">{name}|{agreed}|{bound}|{echoed}|{submitted}</p>

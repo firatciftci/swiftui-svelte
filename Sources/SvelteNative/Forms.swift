@@ -50,7 +50,7 @@ enum Forms {
 
     static func submitImplicitly(_ form: Node, _ runtime: SvelteRuntime) {
         guard let submission = implicitSubmission(of: form) else { return }
-        if case let .press(button) = submission { runtime.dispatch(button, "click") }
+        if case let .press(button) = submission, runtime.dispatchCancelable(button, "click") { return }
         submit(form, runtime)
     }
 
@@ -83,8 +83,9 @@ enum Forms {
 
     static func submit(_ form: Node, _ runtime: SvelteRuntime) {
         if form.attributes["novalidate"]?.isTrue != true, let invalid = firstInvalid(in: form) {
-            runtime.dispatch(invalid.control.id, "invalid", .string(invalid.message))
-            runtime.focus(invalid.control)
+            if !runtime.dispatchCancelable(invalid.control.id, "invalid", .string(invalid.message)) {
+                runtime.focus(invalid.control)
+            }
             return
         }
         runtime.dispatch(form.id, "submit", .object(data(of: form)))

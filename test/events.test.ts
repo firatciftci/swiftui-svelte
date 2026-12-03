@@ -21,6 +21,14 @@ function state(): unknown {
   return byTestId("state")?.children[0]?.text;
 }
 
+function isCanceled(
+  id: string,
+  type: string,
+  payload: unknown = null,
+): boolean {
+  return globalThis.__svelteDispatch(byTestId(id)?.id ?? -1, type, payload);
+}
+
 async function act(change: () => void): Promise<void> {
   change();
   flushSync();
@@ -89,6 +97,42 @@ describe("events on HTML elements", () => {
   it("reads checked from a checkbox target", async () => {
     await act(() => edit(byTestId("agree"), "change", "checked", true));
     expect(state()).toBe("|true|||");
+  });
+
+  it("tells the host when a handler cancels a key press", () => {
+    const isPressCanceled = (characters: string): boolean =>
+      isCanceled("digits", "keypress", {
+        key: characters,
+        characters,
+        modifiers: [],
+        phase: "down",
+      });
+    expect(isPressCanceled("7")).toBe(true);
+    expect(isPressCanceled("a")).toBe(false);
+    expect(isCanceled("name", "input", "ada")).toBe(false);
+    expect(isCanceled("link", "click")).toBe(true);
+    expect(isCanceled("inner", "click")).toBe(false);
+  });
+
+  it("warns once when a handler cancels a hardware keydown", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const trusted: Array<boolean> = [];
+    const cancel = (event: Event): void => {
+      trusted.push(event.isTrusted);
+      event.preventDefault();
+    };
+    addEventListener("keydown", cancel);
+    try {
+      const key = JSON.stringify({ type: "keydown", key: "a", code: "KeyA" });
+      globalThis.__svelteKey(key);
+      globalThis.__svelteKey(key);
+      expect(trusted).toEqual([true, true]);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0]?.[0]).toContain("bind:value");
+    } finally {
+      removeEventListener("keydown", cancel);
+      warn.mockRestore();
+    }
   });
 
   it("maps a key press onto a KeyboardEvent with DOM key names", async () => {
