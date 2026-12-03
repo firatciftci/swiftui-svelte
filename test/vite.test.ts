@@ -7,6 +7,7 @@ import {
   mkdtempSync,
   readFileSync,
   realpathSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { get } from "node:http";
@@ -434,15 +435,17 @@ describe("the Vite plugin", () => {
   }, 60_000);
 
   it("syncs route types when the project path goes through a symlink", async () => {
-    const folder = mkdtempSync(path.join(tmpdir(), "sveltenative-link-"));
-    mkdirSync(path.join(folder, "src", "routes"), { recursive: true });
-    writeFileSync(path.join(folder, "src", "main.ts"), "");
+    const root = realpathSync(
+      mkdtempSync(path.join(tmpdir(), "sveltenative-link-")),
+    );
+    const folder = `${root}-link`;
+    symlinkSync(root, folder);
+    mkdirSync(path.join(root, "src", "routes"), { recursive: true });
+    writeFileSync(path.join(root, "src", "main.ts"), "");
     writeFileSync(
-      path.join(folder, "src", "routes", "+page.svelte"),
+      path.join(root, "src", "routes", "+page.svelte"),
       "<p>Home</p>\n",
     );
-    const root = realpathSync(folder);
-    expect(root).not.toBe(folder);
     await build({
       root,
       configFile: false,
