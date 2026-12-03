@@ -10,6 +10,7 @@ import type {
   Resolution,
 } from "./tailwind/runtime.ts";
 import type { HostEnvironment } from "./web/environment.ts";
+import { afterMount } from "./after-mount.svelte.ts";
 import {
   checkAttribute,
   checkElement,
@@ -910,6 +911,12 @@ export function attachSignal(
   };
 }
 
+function isConnected(node: ChildNode): boolean {
+  let parent = node.parent;
+  while (parent?.kind === "element") parent = parent.parent;
+  return parent != null;
+}
+
 export function bind(
   attribute: string,
   set: (value: unknown) => void,
@@ -919,8 +926,11 @@ export function bind(
     if (!isElement(element)) return () => {};
     if (attribute === "this") {
       const handle = facadeOf(element);
-      untrack(() => set(handle));
+      untrack(() => {
+        if (get?.() !== handle) set(handle);
+      });
       return () => {
+        if (isConnected(element)) return;
         untrack(() => {
           if (get?.() === handle) set(null);
         });
@@ -930,6 +940,8 @@ export function bind(
       bindings[element.name]?.[attribute] ??
       sharedBindings[attribute] ??
       (isNative(element.name) ? { [`${attribute}change`]: null } : {});
+    if (get != null && attribute === "value" && element.name === "select")
+      settleSelect(element, get, set);
     const handlers: Array<[string, Handler]> = [];
     for (const [type, constant] of Object.entries(events)) {
       const handler: Handler = (payload) => {
@@ -940,6 +952,95 @@ export function bind(
     }
     return () => {
       for (const [type, handler] of handlers) unlisten(element, type, handler);
+    };
+  };
+}
+
+type GroupMember = { element: ElementNode; value: () => unknown };
+
+function ancestry(node: ChildNode): Array<ChildNode | ParentNode> {
+  const chain: Array<ChildNode | ParentNode> = [node];
+  for (
+    let parent = node.parent;
+    parent != null;
+    parent = parent.kind === "element" ? parent.parent : null
+  )
+    chain.push(parent);
+  return chain;
+}
+
+function isBefore(a: ElementNode, b: ElementNode): boolean {
+  const first = ancestry(a);
+  const second = ancestry(b);
+  for (const [depth, node] of second.entries()) {
+    const index = first.indexOf(node);
+    if (index === -1) continue;
+    if (index === 0) return true;
+    if (depth === 0) return false;
+    const left = first[index - 1];
+    const right = second[depth - 1];
+    for (
+      let sibling = left?.kind === "fragment" ? null : (left?.next ?? null);
+      sibling != null;
+      sibling = sibling.next
+    )
+      if (sibling === right) return true;
+    return false;
+  }
+  return false;
+}
+
+export function isCheckedIn(
+  kind: string,
+  value: unknown,
+  own: unknown,
+): boolean {
+  return kind === "checkbox"
+    ? Array.isArray(value) && value.includes(own)
+    : Object.is(value, own);
+}
+
+export function group(
+  groups: Map<string, Array<GroupMember>>,
+  indexes: Array<number>,
+  value: () => unknown,
+  get: () => unknown,
+  set: (value: unknown) => void,
+  kind: string,
+): (node: unknown) => () => void {
+  return (element) => {
+    if (!isElement(element)) return () => {};
+    const key = indexes.join(",");
+    const members = groups.get(key) ?? [];
+    groups.set(key, members);
+    const member: GroupMember = { element, value };
+    members.push(member);
+    const handler: Handler = (payload) => {
+      const own = value();
+      if (kind !== "checkbox") {
+        if (payload !== false) set(own);
+        return;
+      }
+      const current = get();
+      const checked = new Set<unknown>();
+      const ordered = members.toSorted((a, b) =>
+        isBefore(a.element, b.element) ? -1 : 1,
+      );
+      for (const entry of ordered) {
+        const isChecked =
+          entry === member
+            ? payload === true
+            : isCheckedIn(kind, current, entry.value());
+        if (isChecked) checked.add(entry.value());
+      }
+      if (payload !== true) checked.delete(own);
+      set([...checked]);
+    };
+    listen(element, "change", handler, { binding: true });
+    return () => {
+      unlisten(element, "change", handler);
+      members.splice(members.indexOf(member), 1);
+      if (members.length === 0) groups.delete(key);
     };
   };
 }
@@ -1274,6 +1375,28 @@ function containerResized(element: ElementNode, payload: unknown): void {
   reapplyReactive(element);
 }
 
+function isInvalidSelection(
+  element: ElementNode,
+  name: string,
+  value: unknown,
+): boolean {
+  if (
+    name !== "value" ||
+    value === "" ||
+    Array.isArray(value) ||
+    element.name !== "select" ||
+    !isOn(element.attributes?.multiple)
+  )
+    return false;
+  if (isDevelopment)
+    console.warn(
+      "%c[svelte] select_multiple_invalid_value\n%cThe `value` property of a `<select multiple>` element should be an array, but it received a non-array value. The selection will be kept as is.\nhttps://svelte.dev/e/select_multiple_invalid_value",
+      "bold",
+      "normal",
+    );
+  return true;
+}
+
 const renderer = createRenderer<{
   fragment: FragmentNode;
   element: ElementNode;
@@ -1351,7 +1474,11 @@ const renderer = createRenderer<{
         );
       return;
     }
-    if (didApplyStyling(element, name, value)) return;
+    if (
+      didApplyStyling(element, name, value) ||
+      isInvalidSelection(element, name, value)
+    )
+      return;
     if (isDevelopment && name !== "data-loc") {
       checkAttribute(element.name, name, locationOf(element));
       checkValue(element.name, name, value, locationOf(element));
@@ -2887,6 +3014,64 @@ export function mountApp(
   else
     for (const [name, component] of Object.entries(app))
       components.set(name, component);
+}
+
+function textContentOf(node: ParentNode): string {
+  let text = "";
+  for (let child = node.first; child != null; child = child.next)
+    text +=
+      child.kind === "element"
+        ? textContentOf(child)
+        : child.kind === "text"
+          ? child.data
+          : "";
+  return text;
+}
+
+function choicesOf(
+  node: ParentNode,
+  isDisabled = false,
+): Array<{ option: ElementNode; isDisabled: boolean }> {
+  const found: Array<{ option: ElementNode; isDisabled: boolean }> = [];
+  for (let child = node.first; child != null; child = child.next) {
+    if (child.kind !== "element") continue;
+    const isChildDisabled = isDisabled || isOn(child.attributes?.disabled);
+    if (child.name === "option")
+      found.push({ option: child, isDisabled: isChildDisabled });
+    else if (child.name === "optgroup")
+      found.push(...choicesOf(child, isChildDisabled));
+  }
+  return found;
+}
+
+function defaultChoice(select: ElementNode): unknown {
+  const choices = choicesOf(select);
+  const chosen =
+    choices.findLast(({ option }) => isOn(option.attributes?.selected)) ??
+    choices.find(({ isDisabled }) => !isDisabled);
+  if (chosen == null) return null;
+  const { option } = chosen;
+  return hasOwnAttribute(option, "value")
+    ? option.attributes?.value
+    : textContentOf(option).trim().replaceAll(/\s+/g, " ");
+}
+
+const settled = new WeakSet<ElementNode>();
+
+function settleSelect(
+  element: ElementNode,
+  get: () => unknown,
+  set: (value: unknown) => void,
+): void {
+  if (settled.has(element)) return;
+  settled.add(element);
+  afterMount(() => {
+    if (hasOwnAttribute(element, "value") || isOn(element.attributes?.multiple))
+      return;
+    const value = get();
+    if (value === undefined) set(defaultChoice(element));
+    else if (value === null) renderer.setAttribute(element, "value", "");
+  });
 }
 
 export default renderer;

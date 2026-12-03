@@ -33,6 +33,8 @@ type Element = Span & {
 type Node = Span & { type: string };
 
 const bindHelper = "__sveltenativeBind";
+const groupHelper = "__sveltenativeGroup";
+const groupCheckedHelper = "__sveltenativeIsCheckedIn";
 const onHelper = "__sveltenativeOn";
 const forwarderHelper = "__sveltenativeForwarder";
 const forwardHelper = "__sveltenativeForward";
@@ -50,6 +52,12 @@ const windowBindings = new Set([
   "devicePixelRatio",
 ]);
 const parameter = "__sveltenativeValue";
+const typeWrappers = new Set([
+  "TSAsExpression",
+  "TSNonNullExpression",
+  "TSSatisfiesExpression",
+  "TSTypeAssertion",
+]);
 const transitions = new Set(["fade", "fly", "scale", "slide", "blur"]);
 const triggers = [
   "bind:",
@@ -84,6 +92,13 @@ function isNode(value: unknown): value is Node {
 
 function isElement(node: Node): node is Element {
   return node.type === "RegularElement" && "attributes" in node;
+}
+
+function isBindable(node: Node): node is Element {
+  return (
+    (node.type === "RegularElement" || node.type === "SvelteElement") &&
+    "attributes" in node
+  );
 }
 
 function visit(
@@ -145,6 +160,12 @@ function imports(root: AST.Root): Map<string, string> {
   return found;
 }
 
+function field(value: unknown, key: string): unknown {
+  return value != null && typeof value === "object"
+    ? Reflect.get(value, key)
+    : undefined;
+}
+
 function accessors(
   content: string,
   filename: string | undefined,
@@ -159,13 +180,202 @@ function accessors(
       fail(content, filename, directive.start, message);
     return { get: `(${text(get)})()`, set: `(${text(set)})` };
   }
+  let inner: unknown = expression;
+  while (typeWrappers.has(String(field(inner, "type"))))
+    inner = field(inner, "expression");
+  const type = field(inner, "type");
+  const start = field(inner, "start");
+  const end = field(inner, "end");
   if (
     expression == null ||
-    (expression.type !== "Identifier" && expression.type !== "MemberExpression")
+    typeof start !== "number" ||
+    typeof end !== "number" ||
+    (type !== "Identifier" && type !== "MemberExpression")
   )
     fail(content, filename, directive.start, message);
-  const target = text(expression);
-  return { get: target, set: `(${parameter}) => {${target} = ${parameter};}` };
+  const target = content.slice(start, end);
+  return {
+    get: text(expression),
+    set: `(${parameter}) => {${target} = ${parameter};}`,
+  };
+}
+
+type Groups = {
+  names: Map<string, string>;
+  indexes: Map<Node, string>;
+  declarations: Array<string>;
+};
+
+function items(value: unknown): Array<unknown> {
+  return Array.isArray(value) ? value : [];
+}
+
+function patternNames(pattern: unknown, found: Set<string>): Set<string> {
+  switch (field(pattern, "type")) {
+    case "Identifier": {
+      const name = field(pattern, "name");
+      if (typeof name === "string") found.add(name);
+      break;
+    }
+    case "ObjectPattern": {
+      const properties = items(field(pattern, "properties"));
+      for (const property of properties)
+        patternNames(
+          field(property, "type") === "RestElement"
+            ? property
+            : field(property, "value"),
+          found,
+        );
+      break;
+    }
+    case "ArrayPattern": {
+      const elements = items(field(pattern, "elements"));
+      for (const element of elements) patternNames(element, found);
+      break;
+    }
+    case "AssignmentPattern": {
+      patternNames(field(pattern, "left"), found);
+      break;
+    }
+    case "RestElement": {
+      patternNames(field(pattern, "argument"), found);
+      break;
+    }
+  }
+  return found;
+}
+
+function referencedNames(node: unknown, found: Set<string>): Set<string> {
+  if (node == null || typeof node !== "object") return found;
+  if (Array.isArray(node)) {
+    for (const item of node) referencedNames(item, found);
+    return found;
+  }
+  const type = field(node, "type");
+  const name = field(node, "name");
+  if (type === "Identifier" && typeof name === "string") {
+    found.add(name);
+    return found;
+  }
+  if (type === "MemberExpression") {
+    referencedNames(field(node, "object"), found);
+    if (field(node, "computed") === true)
+      referencedNames(field(node, "property"), found);
+    return found;
+  }
+  for (const [key, value] of Object.entries(node))
+    if (key !== "loc" && key !== "metadata") referencedNames(value, found);
+  return found;
+}
+
+function eachIndex(code: MagicString, block: Node, groups: Groups): string {
+  const declared = field(block, "index");
+  if (typeof declared === "string") return declared;
+  const known = groups.indexes.get(block);
+  if (known != null) return known;
+  const name = `__sveltenativeIndex${groups.indexes.size}`;
+  const end = field(field(block, "context"), "end");
+  if (typeof end === "number") code.appendLeft(end, `, ${name}`);
+  groups.indexes.set(block, name);
+  return name;
+}
+
+function partsValue(content: string, parts: Array<Part>): string {
+  const pieces = parts.map((part) => {
+    const span = field(part, "expression");
+    const start = field(span, "start");
+    const end = field(span, "end");
+    return typeof start === "number" && typeof end === "number"
+      ? `\${${content.slice(start, end)}}`
+      : (part.data ?? "").replaceAll(/[`\\$]/g, (match) => `\\${match}`);
+  });
+  return `\`${pieces.join("")}\``;
+}
+
+function attributeValue(content: string, attribute: Directive): string {
+  const { value } = attribute;
+  if (value == null || value === true) return '""';
+  const parts = Array.isArray(value) ? value : [value];
+  const [only] = parts;
+  if (only == null || parts.length !== 1) return partsValue(content, parts);
+  if (only.type === "Text") return JSON.stringify(only.data ?? "");
+  const span = field(only, "expression");
+  const start = field(span, "start");
+  const end = field(span, "end");
+  return typeof start === "number" && typeof end === "number"
+    ? `(${content.slice(start, end)})`
+    : partsValue(content, parts);
+}
+
+function groupValue(
+  content: string,
+  code: MagicString,
+  element: Element,
+): string {
+  const parts: Array<string> = [];
+  let explicit: string | undefined;
+  let hasSpread = false;
+  for (const attribute of element.attributes) {
+    if (attribute.type === "SpreadAttribute" && attribute.expression != null) {
+      hasSpread = true;
+      parts.push(
+        `...(${content.slice(attribute.expression.start, attribute.expression.end)})`,
+      );
+    } else if (attribute.type === "Attribute" && attribute.name === "value") {
+      explicit = attributeValue(content, attribute);
+      parts.push(`value: ${explicit}`);
+      code.overwrite(
+        attribute.start,
+        attribute.end,
+        `value={String(${explicit} ?? "")}`,
+      );
+    }
+  }
+  if (!hasSpread) return explicit ?? '"on"';
+  return `(({ ${parts.join(", ")} }).value ?? "on")`;
+}
+
+function rewriteGroup(
+  { content, filename, code }: Pick<Rewrite, "content" | "filename" | "code">,
+  element: Element,
+  directive: Directive,
+  ancestors: Array<Node>,
+  groups: Groups,
+): void {
+  const type = staticType(element);
+  if (element.name !== "input" || (type !== "checkbox" && type !== "radio"))
+    fail(
+      content,
+      filename,
+      directive.start,
+      'bind:group works on an <input> with type="checkbox" or type="radio".',
+    );
+  const { get, set } = accessors(content, filename, directive);
+  const used = referencedNames(directive.expression, new Set());
+  const blocks = ancestors.filter((node) => {
+    if (node.type !== "EachBlock") return false;
+    const names = patternNames(field(node, "context"), new Set());
+    const index = field(node, "index");
+    if (typeof index === "string") names.add(index);
+    for (const name of names) if (used.has(name)) return true;
+    return false;
+  });
+  const indexes = blocks.map((block) => eachIndex(code, block, groups));
+  const expression = directive.expression ?? directive;
+  const key = `${content.slice(expression.start, expression.end)}@${blocks.map((block) => block.start).join(",")}`;
+  let name = groups.names.get(key);
+  if (name == null) {
+    name = `__sveltenativeGroup${groups.names.size}`;
+    groups.names.set(key, name);
+    groups.declarations.push(`const ${name} = new Map();`);
+  }
+  const value = groupValue(content, code, element);
+  const kind = JSON.stringify(type);
+  code.overwrite(
+    directive.start,
+    directive.end,
+    `checked={${groupCheckedHelper}(${kind}, ${get}, ${value})} {@attach ${groupHelper}(${name}, [${indexes.join(", ")}], () => ${value}, () => ${get}, ${set}, ${kind})}`,
+  );
 }
 
 function rewriteBinding(
@@ -192,9 +402,8 @@ function rewriteBinding(
         },
       }
     : {
-        ...(typedBindings[element.name]?.[
-          staticValue(element, "type") ?? "text"
-        ] ?? bindings[element.name]),
+        ...(typedBindings[element.name]?.[staticType(element) ?? "text"] ??
+          bindings[element.name]),
         ...(elements[element.name] != null && sharedBindings),
       };
   const events = table[directive.name];
@@ -210,7 +419,7 @@ function rewriteBinding(
     );
   }
   const { get, set } = accessors(content, filename, directive);
-  const attach = `{@attach ${bindHelper}(${JSON.stringify(directive.name)}, ${set})}`;
+  const attach = `{@attach ${bindHelper}(${JSON.stringify(directive.name)}, ${set}${element.name === "select" && directive.name === "value" ? `, () => ${get}` : ""})}`;
   const isAttribute =
     isNativeElement ||
     elements[element.name]?.includes(directive.name) === true ||
@@ -226,6 +435,32 @@ function rewriteBinding(
     code.prependLeft(element.start, `{#if ${get}}`);
     code.appendRight(element.end, "{/if}");
   }
+}
+
+function rewriteBind(
+  rewrite: Rewrite,
+  {
+    node,
+    directive,
+    ancestors,
+  }: { node: Element; directive: Directive; ancestors: Array<Node> },
+  groups: Groups,
+  helpers: Set<string>,
+): void {
+  if (directive.name !== "group") {
+    helpers.add(bindHelper);
+    rewriteBinding(
+      rewrite.content,
+      rewrite.filename,
+      rewrite.code,
+      node,
+      directive,
+    );
+    return;
+  }
+  helpers.add(groupHelper);
+  helpers.add(groupCheckedHelper);
+  rewriteGroup(rewrite, node, directive, ancestors, groups);
 }
 
 function rewriteWindow(
@@ -286,9 +521,9 @@ function removeHead(
   );
 }
 
-function staticValue(element: Element, name: string): string | undefined {
+function staticType(element: Element): string | undefined {
   for (const attribute of element.attributes) {
-    if (attribute.type !== "Attribute" || attribute.name !== name) continue;
+    if (attribute.type !== "Attribute" || attribute.name !== "type") continue;
     if (attribute.value === true) return "";
     if (!Array.isArray(attribute.value) || attribute.value.length !== 1)
       return undefined;
@@ -515,6 +750,8 @@ const helperExports: ReadonlyArray<
   [helper: string, name: string, module: string]
 > = [
   [bindHelper, "bind", "renderer"],
+  [groupHelper, "group", "renderer"],
+  [groupCheckedHelper, "isCheckedIn", "renderer"],
   [motionHelper, "motion", "motion"],
   [onHelper, "on", "on"],
   [forwarderHelper, "forwarder", "on"],
@@ -543,11 +780,15 @@ function addScripts(
   code: MagicString,
   root: AST.Root,
   helpers: Set<string>,
+  declarations: Array<string>,
 ): void {
   const imports = helperImports(helpers);
-  const forward = helpers.has(forwarderHelper)
-    ? `const ${forwardHelper} = ${forwarderHelper}();`
-    : "";
+  const forward = [
+    ...(helpers.has(forwarderHelper)
+      ? [`const ${forwardHelper} = ${forwarderHelper}();`]
+      : []),
+    ...declarations,
+  ].join("");
   const script = root.instance ?? root.module;
   if (script == null) {
     if (imports !== "" || forward !== "")
@@ -580,6 +821,11 @@ export function rewriteMarkup(
     animated: new Set(),
   };
   const helpers = new Set<string>();
+  const groups: Groups = {
+    names: new Map(),
+    indexes: new Map(),
+    declarations: [],
+  };
   for (const warning of placeExecution(content, root, code))
     warnOnce(
       `${filename ?? ""}:${warning.message}`,
@@ -610,15 +856,14 @@ export function rewriteMarkup(
     const message = unsupported[node.type];
     if (message != null) fail(content, filename, node.start, message);
     if (hasEvents(node)) rewriteEvents(content, code, node, helpers);
-    if (!isElement(node)) return;
+    if (!isBindable(node)) return;
     const isCore = Object.hasOwn(elements, node.name);
     let isFirst = true;
     for (const directive of node.attributes) {
       if (!isCore && directive.type !== "BindDirective") continue;
       switch (directive.type) {
         case "BindDirective": {
-          helpers.add(bindHelper);
-          rewriteBinding(content, filename, code, node, directive);
+          rewriteBind(rewrite, { node, directive, ancestors }, groups, helpers);
           break;
         }
         case "AnimateDirective": {
@@ -636,7 +881,7 @@ export function rewriteMarkup(
     }
   });
   if (!code.hasChanged()) return null;
-  addScripts(content, code, root, helpers);
+  addScripts(content, code, root, helpers, groups.declarations);
   return {
     code: code.toString(),
     map: code.generateMap({ hires: true, source: filename }),

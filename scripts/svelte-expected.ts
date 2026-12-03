@@ -36,7 +36,11 @@ const rules: Array<Rule> = [
       /<svelte:(?:document|body)> needs the DOM|<svelte:window> supports|`<svelte:(?:document|body|window|head)>` is not compatible/,
   },
   {
-    reason: "html-controls",
+    reason: "contenteditable",
+    message: /not bind:(?:innerHTML|textContent|innerText)\./,
+  },
+  {
+    reason: "controls",
     message:
       /has no bindable attributes|supports bind:|`bind:` is not compatible/,
   },
@@ -51,11 +55,6 @@ const rules: Array<Rule> = [
   },
   { reason: "head", source: /<svelte:head/ },
   { reason: "events", source: /on\w+capture=|\|capture/ },
-  {
-    reason: "html-controls",
-    source:
-      /bind:(?:value|checked|group|files|indeterminate|innerHTML|textContent|innerText|open)|contenteditable|<(?:input|select|textarea|form)\b/,
-  },
   { reason: "class", message: /differs from the DOM only in class\./ },
   {
     reason: "style",
@@ -69,6 +68,13 @@ const rules: Array<Rule> = [
     reason: "dom-nodes",
     message:
       /addEventListener is not a function|\.(?:focus|click|getBoundingClientRect) is not a function/,
+  },
+  { reason: "contenteditable", source: /contenteditable/ },
+  { reason: "harness-focus", source: /autofocus|bind:focused|\.focus\(\)/ },
+  {
+    reason: "controls",
+    source:
+      /bind:(?:value|checked|group|files|indeterminate|innerHTML|textContent|innerText|open)|contenteditable|<(?:input|select|textarea|form)\b/,
   },
   { reason: "dom-nodes", source: /use:|\{@attach|bind:this/ },
   { reason: "html-tag", source: /\{@html/ },

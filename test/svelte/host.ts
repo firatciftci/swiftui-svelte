@@ -51,13 +51,40 @@ function text(value: unknown): string {
   return typeof value === "object" ? JSON.stringify(value) : String(value);
 }
 
+const selectValues = new WeakMap<HTMLSelectElement, unknown>();
+
+function reconcile(select: HTMLSelectElement): void {
+  if (!selectValues.has(select)) return;
+  const value = selectValues.get(select);
+  if (!select.multiple) {
+    select.value = text(value);
+    return;
+  }
+  const values = Array.isArray(value)
+    ? value.map((item) => text(item))
+    : [text(value)];
+  for (const option of select.options)
+    option.selected = values.includes(option.value);
+}
+
 function project(element: Element, name: string, value: unknown): void {
+  if (name === "value" && element instanceof window.HTMLSelectElement) {
+    selectValues.set(element, value);
+    reconcile(element);
+    return;
+  }
   if (name === "listens") {
     listened.set(element, Array.isArray(value) ? value : []);
     return;
   }
   if (properties.has(name) && isControl(element)) {
-    Reflect.set(element, name, name === "value" ? text(value) : Boolean(value));
+    Reflect.set(
+      element,
+      name,
+      name === "value"
+        ? text(value)
+        : value != null && value !== false && value !== "false",
+    );
     return;
   }
   const isPresent = value != null && value !== false;
@@ -66,6 +93,8 @@ function project(element: Element, name: string, value: unknown): void {
 }
 
 function unproject(element: Element, name: string): void {
+  if (name === "value" && element instanceof window.HTMLSelectElement)
+    selectValues.delete(element);
   if (name === "listens") listened.delete(element);
   else if (properties.has(name) && isControl(element))
     Reflect.set(element, name, name === "value" ? "" : false);
@@ -295,9 +324,17 @@ window.EventTarget.prototype.dispatchEvent = function (
   this: EventTarget,
   event: Event,
 ): boolean {
+  const isCheckable =
+    this instanceof window.HTMLInputElement &&
+    (this.type === "checkbox" || this.type === "radio");
+  const wasChecked = isCheckable && this.checked;
   const isDispatched =
     !(event instanceof window.Event) || Reflect.apply(dispatch, this, [event]);
   if (this instanceof window.Node) forward(this, event.type);
+  if (isCheckable && event.type === "click" && this.checked !== wasChecked) {
+    forward(this, "input");
+    forward(this, "change");
+  }
   return isDispatched;
 };
 
@@ -353,6 +390,9 @@ export function install(): void {
           )
             ended.push([ids.get(node) ?? 0, type]);
         }
+        for (const root of roots.values())
+          for (const select of root.querySelectorAll("select"))
+            reconcile(select);
       } finally {
         reading.isApplying = false;
       }

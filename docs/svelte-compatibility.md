@@ -26,6 +26,10 @@ Text that holds only whitespace becomes a node only inside elements that hold te
 
 The build resolves `class` and `style` into native style attributes, so the host never receives the class string or the style string, and tests that read them back from an element see something else. Write `class` and `style` as you would on the web, and keep any value you need to read in your own state.
 
+## `contenteditable`
+
+Native text fields only edit plain text, so the host ignores `contenteditable`, and `bind:innerHTML`, `bind:textContent`, and `bind:innerText` fail the build. To edit text, use `<input>` or `<textarea>` with `bind:value`; for rich text, keep the content in your own state and render it from there.
+
 ## Svelte's development checks
 
 When it compiles for a custom renderer, Svelte skips a few development checks: the warning for comparing a state proxy with its original, the errors for rendering a snippet without `{@render}` or calling it with the wrong arguments, the warnings for invalid event handlers, and the fixes the browser's HTML parser makes to SVG attribute names. The gap affects every custom renderer, and the issue stays open in [#213](https://github.com/sveltenative/sveltenative/issues/213) until Svelte fixes it.
