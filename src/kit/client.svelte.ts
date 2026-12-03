@@ -31,7 +31,7 @@ import { withAnimation } from "../renderer.ts";
 import { isHttpError, isRedirect, Redirect } from "./errors.ts";
 import { resolveRoute } from "./match.ts";
 
-export const origin = "http://localhost";
+const origin = "http://localhost";
 
 export function appURL(path: string): SvelteURL {
   return new SvelteURL(`${origin}/${path.replace(/^\/+/, "")}`);

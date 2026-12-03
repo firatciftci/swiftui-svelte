@@ -1,4 +1,3 @@
-import { SvelteURL } from "svelte/reactivity";
 import { hooks as appHooks } from "virtual:sveltenative/routes";
 import { onOpenURL, routePath } from "../app.ts";
 import { launched } from "../launch.ts";
@@ -7,7 +6,6 @@ import {
   appURL,
   matchRoute,
   navigate,
-  origin,
   reloadRoot,
   resolveHref,
   router,
@@ -43,10 +41,10 @@ export function start(
   void Promise.resolve(appHooks.init?.())
     .then(async () => reloadRoot())
     .then(async () => {
-      const hasHome = matchRoute(new SvelteURL("/", origin)) != null;
+      const hasHome = matchRoute(appURL("/")) != null;
       const roots = !hasHome || tabs.length > 0 ? tabs : ["/"];
       for (const path of roots) {
-        await navigate(new SvelteURL(path, origin), "enter");
+        await navigate(appURL(path), "enter");
       }
       const links = await launched;
       if (links.some((link) => canRoute(link))) {
@@ -57,7 +55,7 @@ export function start(
         if (router.stacks[tab] == null) continue;
         router.open(tab);
         for (const { path, state } of stack) {
-          await navigate(new SvelteURL(path, origin), "enter", { state });
+          await navigate(appURL(path), "enter", { state });
         }
       }
       router.open(restored.tab);
