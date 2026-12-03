@@ -37,13 +37,15 @@ The #38 engine lays out one level of flex or grid children whose sizes are fixed
 
 | Engine | First layout | Relayout with no change | Relayout after one text changes | Relayout with every leaf dirty |
 | ------ | ------------ | ----------------------- | ------------------------------- | ------------------------------ |
-| Taffy  | 45.6 M       | 71 K                    | 748 K                           | 43.5 M                         |
+| Taffy  | 39.5 M       | 84 K                    | 777 K                           | 38.8 M                         |
 | Yoga   | 24.9 M       | 7.4 K                   | 1.52 M                          | 24.0 M                         |
 | #38    | 117.2 M      |                         | 2.16 M                          | 116.6 M                        |
 
 The #38 engine has no tree of its own, so its numbers come from a throwaway Swift test that runs its engine on the same scenario in a release build, where each node caches its measurements per proposal, the way SwiftUI caches a subview's size, and the single-text relayout clears only the changed text and its ancestors.
 
-Taffy's first layout costs 1.8 times as much as Yoga's, and its relayout after a single change costs half as much. Relayout after a change is the common case in an app, since a screen lays out once and then updates. In the app, `NodeStore` stamps a revision on each changed node and its ancestors, and the `Layout` cache keeps one leaf per child node, keyed by the node's ID, and marks only the leaves whose style, revision, or rendered content changed as dirty. It marks every leaf dirty when an environment value that affects measurement changes, such as the Dynamic Type size, the locale, the layout direction, or the font.
+Taffy's first layout costs 1.6 times as much as Yoga's, and its relayout after a single change costs half as much. Most of the difference is text measurement, which comes from CSS giving every flex item an automatic minimum size (`min-width: auto`), so Taffy needs the min-content width of each text in a flex row or column. The scenario measures text 1,800 times, while Yoga, which skips that rule and lets a flex item shrink below its longest word, measures it 900 times. With a measure function that costs nothing, Taffy's first layout takes 27.7 M instructions and Yoga's takes 22.4 M. The engine already reuses an earlier measurement whenever it returned the width that Taffy needs, and it skips the height when Taffy needs only a width, so what remains is the cost of the CSS minimum size, which the engine keeps because Chromium applies it too.
+
+Relayout after a change is the common case in an app, since a screen lays out once and then updates. In the app, `NodeStore` stamps a revision on each changed node and its ancestors, and the `Layout` cache keeps one leaf per child node, keyed by the node's ID, and marks only the leaves whose style, revision, or rendered content changed as dirty. When an environment value that affects measurement changes, such as the Dynamic Type size, the locale, the layout direction, or the font, the cache marks every leaf dirty.
 
 ## Size
 

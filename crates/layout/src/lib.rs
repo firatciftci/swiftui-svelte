@@ -280,16 +280,14 @@ impl Tree {
             }
             if node.is_order_dirty {
                 node.is_order_dirty = false;
-                node.ordered = node.children.clone();
-                let children = node.ordered.clone();
-                let mut keyed: Vec<(i32, NodeId)> = Vec::with_capacity(children.len());
-                for child in children {
-                    let order = self.nodes[usize::from(child)].as_ref().map_or(0, |node| node.order);
-                    keyed.push((order, child));
+                let mut ordered = node.children.clone();
+                let nodes = &self.nodes;
+                let order = |child: &NodeId| nodes[usize::from(*child)].as_ref().map_or(0, |node| node.order);
+                if ordered.iter().any(|child| order(child) != 0) {
+                    ordered.sort_by_key(order);
                 }
-                keyed.sort_by_key(|(order, _)| *order);
                 if let Some(node) = self.at(index) {
-                    node.ordered = keyed.into_iter().map(|(_, child)| child).collect();
+                    node.ordered = ordered;
                 }
             }
             let Some(node) = self.at(index) else { continue };
@@ -416,6 +414,15 @@ impl Tree {
         result
     }
 
+    fn fitted(&self, id: NodeId, width: f32, baseline: bool) -> Option<SNSize> {
+        self.node(id)
+            .probes
+            .iter()
+            .flatten()
+            .find(|probe| probe.height.is_nan() && probe.result.width == width && (probe.baseline || !baseline))
+            .map(|probe| probe.result)
+    }
+
     fn compute_measured(&mut self, id: NodeId, inputs: LayoutInput) -> LayoutOutput {
         let (edges, size, minimum, maximum, ratio, is_collapsible, is_adjoining) = {
             let style = &self.node(id).style;
@@ -448,27 +455,28 @@ impl Tree {
             Some(width) => width,
             None => match inputs.available_space.width {
                 AvailableSpace::MinContent => self.call_probe(id, 0.0, f32::NAN, false).width,
-                AvailableSpace::MaxContent => self.call_probe(id, f32::NAN, f32::NAN, false).width,
+                AvailableSpace::MaxContent => self.call_probe(id, f32::NAN, f32::NAN, wants_baseline).width,
                 AvailableSpace::Definite(available) => {
-                    let widest = self.call_probe(id, f32::NAN, f32::NAN, false).width;
-                    if widest <= available {
-                        widest
-                    } else {
-                        self.call_probe(id, 0.0, f32::NAN, false).width.max(available)
-                    }
+                    let widest = self.call_probe(id, f32::NAN, f32::NAN, wants_baseline).width;
+                    if widest <= available { widest } else { self.call_probe(id, 0.0, f32::NAN, false).width.max(available) }
                 }
             },
         }
         .maybe_clamp(minimum.width, maximum.width);
+        let is_width_only = inputs.axis == RequestedAxis::Horizontal;
         let mut baseline = f32::NAN;
+        let mut measured = None;
         let height = match size.height {
             Some(height) => height,
+            None if is_width_only => 0.0,
             None => match ratio {
                 Some(ratio) if ratio > 0.0 => width / ratio,
                 _ => {
-                    let measured = self.call_probe(id, width, f32::NAN, wants_baseline);
-                    baseline = measured.baseline;
-                    measured.height
+                    let probed =
+                        self.fitted(id, width, wants_baseline).unwrap_or_else(|| self.call_probe(id, width, f32::NAN, wants_baseline));
+                    baseline = probed.baseline;
+                    measured = Some(probed);
+                    probed.height
                 }
             },
         }
@@ -477,7 +485,13 @@ impl Tree {
             baseline = self.call_probe(id, width, height, true).baseline;
         }
         let size = Size { width: width.max(edges.width), height: height.max(edges.height) };
-        let margins = if is_adjoining { self.call_probe(id, width, f32::NAN, false) } else { SNSize::EMPTY };
+        let margins = match measured {
+            Some(probed) => probed,
+            None if is_adjoining && !is_width_only => {
+                self.fitted(id, width, false).unwrap_or_else(|| self.call_probe(id, width, f32::NAN, false))
+            }
+            None => SNSize::EMPTY,
+        };
         let mut output =
             LayoutOutput::from_sizes_and_baselines(size, ScrollableOverflow::ZERO, Baselines::from_first(baseline.is_finite().then_some(baseline)));
         output.top_margin = margins.top();
@@ -564,7 +578,9 @@ impl CacheTree for Tree {
 
     fn cache_store(&mut self, id: NodeId, inputs: &LayoutInput, output: LayoutOutput) {
         let node = self.node_mut(id);
-        node.margins = (output.top_margin, output.bottom_margin, output.margins_can_collapse_through);
+        if inputs.axis != RequestedAxis::Horizontal {
+            node.margins = (output.top_margin, output.bottom_margin, output.margins_can_collapse_through);
+        }
         node.cache.store(inputs, output);
     }
 
