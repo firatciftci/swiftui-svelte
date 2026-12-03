@@ -89,13 +89,28 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          QUEUE_REF: ${{ github.event.merge_group.head_ref }}
         run: |
-          if ! jobs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/statuses?per_page=100" | jq -c '
-            [.[] | select(.context == "local-ci/macos" and .creator.login == "firatciftci")][0]
-            | select(.state == "success")
-            | .description | sub(" \\(.*\\)$"; "") | split(", ") | map(split(" ")[0] | select(test("^[a-z0-9-]+$")))'); then
+          passed() {
+            gh api "repos/$GITHUB_REPOSITORY/commits/$1/statuses?per_page=100" | jq -c '
+              [.[] | select(.context == "local-ci/macos" and .creator.login == "firatciftci")][0]
+              | select(.state == "success")
+              | .description | sub(" \\(.*\\)$"; "") | split(", ") | map(split(" ")[0] | select(test("^[a-z0-9-]+$")))'
+          }
+          if ! jobs=$(passed "$SHA"); then
             echo "::warning::Couldn't read the local-ci/macos status, so every macOS job runs here."
             jobs=
+          fi
+          head=${QUEUE_REF##*-}
+          case $head in
+            *[!0-9a-f]* | "") head= ;;
+          esac
+          if [ -z "$jobs" ] && [ -n "$head" ]; then
+            git cat-file -e "$head^{commit}" 2>/dev/null || git fetch --quiet --depth=1 origin "$head" || true
+            if [ "$(git rev-parse --verify --quiet "$head^{tree}")" = "$(git rev-parse "$SHA^{tree}")" ]; then
+              jobs=$(passed "$head") || jobs=
+              echo "The queued pull request's head $head has this tree, so its local-ci/macos status applies."
+            fi
           fi
           echo "macOS jobs that passed locally: ${jobs:-none}"
           echo "jobs=${jobs:-[]}" >> "$GITHUB_OUTPUT"
