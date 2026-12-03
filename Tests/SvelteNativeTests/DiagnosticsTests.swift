@@ -19,9 +19,9 @@ struct DiagnosticsTests {
 
     @Test func dedupesByElementAttributeAndValueOrByMessageWithoutAnElement() {
         let diagnostics = Diagnostics()
-        #expect(diagnostics.report("Unknown <tx>, did you mean <txt>?", element: "tx"))
-        #expect(!diagnostics.report("Unknown <tx>, shown as a red label.", element: "tx"))
-        #expect(diagnostics.report("Bad pressed.", element: "tx", attribute: "pressed"))
+        #expect(diagnostics.report("Unknown <buton>, did you mean <button>?", element: "buton"))
+        #expect(!diagnostics.report("Unknown <buton>, shown as a red label.", element: "buton"))
+        #expect(diagnostics.report("Bad pressed.", element: "buton", attribute: "pressed"))
         #expect(diagnostics.report("The module a replaces another."))
         #expect(diagnostics.report("The module b replaces another."))
         #expect(!diagnostics.report("The module b replaces another."))

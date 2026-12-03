@@ -243,13 +243,13 @@ describe("the placement pass", () => {
     [
       "text",
       "",
-      "<txt>{card.translation.x}</txt>",
+      "<p>{card.translation.x}</p>",
       "shows it as text, which updates in JavaScript",
     ],
     [
       "a block",
       "",
-      "{#if card.active}<txt>Dragging</txt>{/if}",
+      "{#if card.active}<p>Dragging</p>{/if}",
       "uses it in {#if}, which runs in JavaScript",
     ],
     [
@@ -261,31 +261,31 @@ describe("the placement pass", () => {
     [
       "a function the template calls",
       "  function where() { return card.translation.x; }\n",
-      "<txt>{where()}</txt>",
+      "<p>{where()}</p>",
       "reads it in a function that template code or a $derived can call",
     ],
     [
       "a closure the pass can't follow",
       "  let where = () => card.translation.x;\n",
-      "<txt>{where()}</txt>",
+      "<p>{where()}</p>",
       "reads it in a function that template code or a $derived can call",
     ],
     [
       "an object method",
       "  const where = { x() { return card.translation.x; } };\n",
-      "<txt>{where.x()}</txt>",
+      "<p>{where.x()}</p>",
       "reads it in a function that template code or a $derived can call",
     ],
     [
       "a function passed on as a value",
       "  const where = () => card.translation.x;\n  const alias = where;\n",
-      "<txt>{alias()}</txt>",
+      "<p>{alias()}</p>",
       "reads it in a function that template code or a $derived can call",
     ],
     [
       "a function stored where template code can call it",
       "  const where = () => card.translation.x;\n  let holder = $state(() => 0);\n  function install() { holder = where; }\n",
-      "<zstack ontap={install}></zstack><txt>{holder()}</txt>",
+      "<zstack ontap={install}></zstack><p>{holder()}</p>",
       "reads it in a function that template code or a $derived can call",
     ],
     [
@@ -358,31 +358,31 @@ describe("the placement pass", () => {
     [
       "a {#key} block",
       "",
-      "{#key card.active}<txt>Key</txt>{/key}",
+      "{#key card.active}<p>Key</p>{/key}",
       "uses it in {#key}, which runs in JavaScript",
     ],
     [
       "an {#await} block",
       "",
-      "{#await card.active}<txt>Wait</txt>{:then value}<txt>{value}</txt>{:catch error}<txt>{error}</txt>{/await}",
+      "{#await card.active}<p>Wait</p>{:then value}<p>{value}</p>{:catch error}<p>{error}</p>{/await}",
       "uses it in {#await}, which runs in JavaScript",
     ],
     [
       "an {#each} default",
       "  const items = [{}];\n",
-      "{#each items as { o = card.translation.x }}<txt>{o}</txt>{/each}",
+      "{#each items as { o = card.translation.x }}<p>{o}</p>{/each}",
       "uses it in {#each}, which runs in JavaScript",
     ],
     [
       "a snippet parameter's default",
       "",
-      "{#snippet row(o = card.translation.x)}<txt>{o}</txt>{/snippet}{@render row()}",
+      "{#snippet row(o = card.translation.x)}<p>{o}</p>{/snippet}{@render row()}",
       "uses it in {#snippet}, which runs in JavaScript",
     ],
     [
       "an {:then} default",
       "  const p = Promise.resolve({});\n",
-      "{#await p then { o = card.translation.x }}<txt>{o}</txt>{/await}",
+      "{#await p then { o = card.translation.x }}<p>{o}</p>{/await}",
       "uses it in {#await}, which runs in JavaScript",
     ],
     [
@@ -450,7 +450,7 @@ describe("the placement pass", () => {
   it("follows scope, so a shadowing name is not a signal", () => {
     const { code, warnings } = place(
       "  const items = [{ card: 1 }];\n",
-      "{#each items as { card }}<txt>{card}</txt>{/each}<zstack {@attach page}></zstack>",
+      "{#each items as { card }}<p>{card}</p>{/each}<zstack {@attach page}></zstack>",
     );
     expect(warnings).toEqual([]);
     expect(code).toContain("const page = __sveltenativePlaced(scroll());");
@@ -459,14 +459,13 @@ describe("the placement pass", () => {
   it("follows scope through functions, loops, blocks, patterns, and snippets", () => {
     const { warnings } = place(
       "  function show(card: number) { return card; }\n  const arrow = ([card]: Array<number>) => card;\n  const fallback = ({ card = 1 }) => card;\n  const tail = (...card: Array<number>) => card;\n  for (const card of [1]) console.log(card);\n  for (let card = 0; card < 1; card++) console.log(card);\n  { const card = 2; console.log(card); }\n  class Box { card = 1; read() { return this.card; } }\n  console.log(show, arrow, fallback, tail, Box);\n",
-      "{#snippet row(card: number)}<txt>{card}</txt>{/snippet}{#each [1] as card, index (card)}<txt>{card}{index}</txt>{/each}{#await Promise.resolve(1) then card}<txt>{card}</txt>{/await}<zstack {@attach card} rotation={card.translation.x}></zstack>{@render row(1)}",
+      "{#snippet row(card: number)}<p>{card}</p>{/snippet}{#each [1] as card, index (card)}<p>{card}{index}</p>{/each}{#await Promise.resolve(1) then card}<p>{card}</p>{/await}<zstack {@attach card} rotation={card.translation.x}></zstack>{@render row(1)}",
     );
     expect(warnings).toEqual([]);
   });
 
   it("does nothing without the signals module", () => {
-    const content =
-      "<script>\n  let x = $state(0);\n</script>\n<txt>{x}</txt>\n";
+    const content = "<script>\n  let x = $state(0);\n</script>\n<p>{x}</p>\n";
     const code = new MagicString(content);
     expect(
       placeExecution(content, parse(content, { modern: true }), code),
