@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildClassTable } from "../src/tailwind/build.ts";
-import { lowerMarkup } from "../src/tailwind/lower.ts";
+import { globalSubjects, lowerMarkup } from "../src/tailwind/lower.ts";
 import { fixtures } from "./layout/fixtures.ts";
 import { OUTPUT, resolveFixtures } from "./layout/harness.ts";
 
@@ -65,6 +65,31 @@ describe("lowering", async () => {
     ).toBe(
       '<sn-section><header class="flex flex-col gap-2"><p>a</p></header></sn-section><vstack spacing={8} alignment="leading" maxwidth="infinity" framealignment="leading"><div class="h-5"></div></vstack><button class="flex flex-col gap-2"><div class="h-5"></div></button>',
     );
+  });
+
+  it("keeps a div that another component's global rule can select", () => {
+    const a = '<div class="flex flex-col gap-2"><div class="h-5"></div></div>';
+    const b =
+      '<style>\n  :global(div) .x { color: red; }\n</style>\n<p class="x">b</p>';
+    const global = globalSubjects(b);
+    expect(lowerMarkup(a, table, "A.svelte")?.code).toContain("<vstack");
+    expect(lowerMarkup(a, table, "A.svelte", global)).toBeNull();
+    expect(
+      lowerMarkup(
+        a,
+        table,
+        "A.svelte",
+        globalSubjects("<style>:global(.other) { }</style>"),
+      ),
+    ).not.toBeNull();
+    expect(
+      lowerMarkup(
+        a,
+        table,
+        "A.svelte",
+        globalSubjects("<style>:global { .flex.gap-2 { margin: 0 } }</style>"),
+      ),
+    ).toBeNull();
   });
 
   it("leaves boxes alone when a stack can't match them frame for frame", () => {

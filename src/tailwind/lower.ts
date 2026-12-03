@@ -99,6 +99,100 @@ function decode(layout: unknown): Layout | null {
   return entries;
 }
 
+export type Subjects = Array<ReadonlyArray<string>>;
+
+type Found = { scoped: Subjects; global: Subjects };
+
+function parseMarkup(source: string, filename?: string): AST.Root | null {
+  try {
+    return parse(source, { modern: true, filename });
+  } catch {
+    return null;
+  }
+}
+
+function isGlobalPseudo(
+  selector: AST.CSS.SimpleSelector,
+): selector is AST.CSS.PseudoClassSelector {
+  return selector.type === "PseudoClassSelector" && selector.name === "global";
+}
+
+function hasBareGlobal(
+  complexes: ReadonlyArray<AST.CSS.ComplexSelector>,
+): boolean {
+  return complexes.some((complex) =>
+    complex.children.some((relative) =>
+      relative.selectors.some(
+        (selector) => isGlobalPseudo(selector) && selector.args == null,
+      ),
+    ),
+  );
+}
+
+function collectRelative(
+  relative: AST.CSS.RelativeSelector,
+  isGlobal: boolean,
+  found: Found,
+): void {
+  const classes: Array<string> = [];
+  let type: string | null = null;
+  for (const selector of relative.selectors) {
+    if (selector.type === "TypeSelector") type = selector.name;
+    else if (selector.type === "ClassSelector") classes.push(selector.name);
+    else if (selector.type === "PseudoClassSelector" && selector.args != null)
+      collectSubjects(
+        selector.args,
+        isGlobal || selector.name === "global",
+        found,
+      );
+  }
+  if (relative.selectors.some((selector) => isGlobalPseudo(selector))) return;
+  if (type != null && type !== "div" && type !== "*") return;
+  if (isGlobal) found.global.push(classes);
+  else if (type === "div") found.scoped.push(classes);
+}
+
+function collectSubjects(
+  list: AST.CSS.SelectorList,
+  isGlobal: boolean,
+  found: Found,
+): void {
+  for (const complex of list.children) {
+    const isGlobalComplex = isGlobal || hasBareGlobal([complex]);
+    for (const relative of complex.children)
+      collectRelative(relative, isGlobalComplex, found);
+  }
+}
+
+function collectRules(
+  children: Array<AST.CSS.Declaration | AST.CSS.Rule | AST.CSS.Atrule>,
+  isGlobal: boolean,
+  found: Found,
+): void {
+  for (const node of children) {
+    if (node.type === "Rule") {
+      collectSubjects(node.prelude, isGlobal, found);
+      collectRules(
+        node.block.children,
+        isGlobal || hasBareGlobal(node.prelude.children),
+        found,
+      );
+    } else if (node.type === "Atrule" && node.block != null)
+      collectRules(node.block.children, isGlobal, found);
+  }
+}
+
+function subjectsOf({ css }: AST.Root): Found {
+  const found: Found = { scoped: [], global: [] };
+  if (css != null) collectRules(css.children, false, found);
+  return found;
+}
+
+export function globalSubjects(source: string): Subjects {
+  const root = parseMarkup(source);
+  return root == null ? [] : subjectsOf(root).global;
+}
+
 type TemplateNode = AST.Fragment["nodes"][number];
 
 const boxes = new Set(BOXES);
@@ -325,15 +419,25 @@ function keptClasses(table: ClassTable, classes: string): string | null {
   return kept.join(" ");
 }
 
+function isSelected(subjects: Subjects, classes: string): boolean {
+  const tokens = new Set(classes.split(/\s+/));
+  return subjects.some((subject) => subject.every((name) => tokens.has(name)));
+}
+
 function lowerElement(
   table: ClassTable,
   element: AST.RegularElement,
   output: MagicString,
-  source: string,
+  { source, subjects }: { source: string; subjects: Subjects },
 ): void {
   const classes = staticClass(element);
   const children: Array<AST.RegularElement> = [];
-  if (classes == null || !isElementList(element.fragment, children)) return;
+  if (
+    classes == null ||
+    !isElementList(element.fragment, children) ||
+    isSelected(subjects, classes)
+  )
+    return;
   const stack = stackOf(table, classes, children);
   const kept = stack == null ? null : keptClasses(table, classes);
   if (stack == null || kept == null) return;
@@ -365,7 +469,11 @@ function visit(
   table: ClassTable,
   fragment: AST.Fragment,
   output: MagicString,
-  { source, parent }: { source: string; parent?: string },
+  {
+    source,
+    subjects,
+    parent,
+  }: { source: string; subjects: Subjects; parent?: string },
 ): void {
   for (const node of fragment.nodes) {
     const isElement = node.type === "RegularElement";
@@ -374,10 +482,11 @@ function visit(
       boxes.has(node.name) &&
       !(parent === "sn-section" && sectionSlots.has(node.name))
     )
-      lowerElement(table, node, output, source);
+      lowerElement(table, node, output, { source, subjects });
     for (const inner of nestedFragments(node))
       visit(table, inner, output, {
         source,
+        subjects,
         parent: isElement ? node.name : parent,
       });
   }
@@ -387,15 +496,17 @@ export function lowerMarkup(
   source: string,
   table: ClassTable,
   filename?: string,
+  globals: Subjects = [],
 ): LoweredMarkup | null {
-  let root: AST.Root;
-  try {
-    root = parse(source, { modern: true, filename });
-  } catch {
-    return null;
-  }
+  const root = parseMarkup(source, filename);
   const output = new MagicString(source);
-  visit(table, root.fragment, output, { source });
+  if (root != null) {
+    const own = subjectsOf(root);
+    visit(table, root.fragment, output, {
+      source,
+      subjects: [...globals, ...own.global, ...own.scoped],
+    });
+  }
   if (!output.hasChanged()) return null;
   return {
     code: output.toString(),

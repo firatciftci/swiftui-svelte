@@ -2,7 +2,7 @@ import type { FSWatcher, Plugin } from "vite";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { BuildResult } from "./build.ts";
-import type { LoweredMarkup } from "./lower.ts";
+import type { LoweredMarkup, Subjects } from "./lower.ts";
 import { watchOutside } from "./watch.ts";
 
 export type TailwindOptions = {
@@ -34,7 +34,8 @@ export function tailwind({
   let root = "";
   let watched: Array<string> = [];
   let watcher: FSWatcher | null = null;
-  let lowering: Promise<BuildResult> | null = null;
+  let lowering: Promise<{ result: BuildResult; globals: Subjects }> | null =
+    null;
   const build = async (): Promise<BuildResult> => {
     const { buildClassTable } = await import("./build.ts");
     const result = await buildClassTable({
@@ -60,16 +61,26 @@ export function tailwind({
     }
     return result;
   };
+  const scan = async (): Promise<{
+    result: BuildResult;
+    globals: Subjects;
+  }> => {
+    const { globalSubjects } = await import("./lower.ts");
+    const result = await build();
+    const globals: Subjects = [];
+    for (const file of result.files)
+      if (file.endsWith(".svelte"))
+        globals.push(...globalSubjects(readFileSync(file, "utf8")));
+    return { result, globals };
+  };
   const lower = async (
     code: string,
     id: string,
   ): Promise<LoweredMarkup | null> => {
-    lowering ??= build();
-    const [{ lowerMarkup }, { table }] = await Promise.all([
-      import("./lower.ts"),
-      lowering,
-    ]);
-    return lowerMarkup(code, table, id);
+    const { lowerMarkup } = await import("./lower.ts");
+    lowering ??= scan();
+    const { result, globals } = await lowering;
+    return lowerMarkup(code, result.table, id, globals);
   };
   return {
     name: "sveltenative:tailwind",
