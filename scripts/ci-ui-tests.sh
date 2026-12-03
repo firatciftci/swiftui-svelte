@@ -25,6 +25,7 @@ case "$device" in
     ;;
   *)
     tests=
+    booted=SvelteHostUITests/NotificationsUITests
     ;;
 esac
 
@@ -56,8 +57,25 @@ if [ "${GITHUB_ACTIONS:-}" != true ]; then
 fi
 echo "This machine has $cores cores and $gigabytes GB of memory, so the UI tests run on $workers simulators."
 
+if [ -z "${booted:-}" ]; then
+  run_tests \
+    -resultBundlePath build/UITests.xcresult \
+    -parallel-testing-enabled YES \
+    -parallel-testing-worker-count "$workers" \
+    "$@"
+  exit
+fi
+
+status=0
 run_tests \
   -resultBundlePath build/UITests.xcresult \
   -parallel-testing-enabled YES \
   -parallel-testing-worker-count "$workers" \
-  "$@"
+  "-skip-testing:$booted" \
+  "$@" || status=$?
+echo "The parallel clones boot after the tests start, before the notification center can authorize the app, so $booted runs on the booted simulator."
+run_tests \
+  -resultBundlePath build/BootedUITests.xcresult \
+  -parallel-testing-enabled NO \
+  "-only-testing:$booted" || status=$?
+exit "$status"

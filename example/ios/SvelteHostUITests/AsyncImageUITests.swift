@@ -30,9 +30,10 @@ final class AsyncImageUITests: UITestCase {
         XCTAssertFalse(swatch.exists)
         for _ in 0..<8 where !swatch.exists { app.swipeDown() }
         XCTAssertTrue(swatch.waitForExistence(timeout: 5))
-        for _ in 0..<8 where !loads.exists { app.swipeDown() }
+        let errors = app.staticTexts["image-errors"]
+        for _ in 0..<8 where !loads.isHittable || !errors.isHittable { app.swipeDown() }
         RunLoop.current.run(until: .now.addingTimeInterval(1))
         XCTAssertEqual(loads.label, "Loads: 1")
-        XCTAssertEqual(app.staticTexts["image-errors"].label, "Errors: 1")
+        XCTAssertEqual(errors.label, "Errors: 1")
     }
 }
