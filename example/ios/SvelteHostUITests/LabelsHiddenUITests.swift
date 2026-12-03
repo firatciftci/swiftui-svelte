@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class LabelsHiddenUITests: UITestCase {
     func testHidesAControlsLabelAndKeepsItsSiblingText() {
         app.terminate()
         app.launchArguments = ["-catalog", "environment"]

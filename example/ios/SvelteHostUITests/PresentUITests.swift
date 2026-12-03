@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class PresentUITests: UITestCase {
     func testPresentsAndClosesStackedDialogs() {
         app.terminate()
         app.launchArguments = ["-catalog", "present"]

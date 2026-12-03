@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class TimelineUITests: UITestCase {
     func testTicksTheCatalogClockEverySecondAndHoldsItWhilePaused() {
         app.terminate()
         app.launchArguments = ["-catalog", "sn-timeline"]

@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class FormControlsUITests: UITestCase {
     private func openPage(_ page: String) {
         app.terminate()
         app.launchArguments = ["-resetStorage", "-catalog", page]

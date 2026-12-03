@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class MountFailureUITests: UITestCase {
     func testShowsABundleThatNeverMounts() throws {
         try launch(with: "globalThis.__svelteMount = () => {};")
         let view = app.descendants(matching: .any)["svelte-unresponsive"].firstMatch

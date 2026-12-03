@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class NativeUITests: UITestCase {
     func testRendersNativeComponentsAndCallsNativeModules() {
         tab("Playground")
         let section = app.buttons["Native"]

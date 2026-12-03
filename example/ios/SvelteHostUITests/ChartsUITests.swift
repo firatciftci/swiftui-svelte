@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class ChartsUITests: UITestCase {
     func testDrawsMarksFromEachBlocksAndUpdatesThem() {
         app.terminate()
         app.launchArguments = ["-catalog", "charts"]

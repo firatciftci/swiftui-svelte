@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class SequenceUITests: UITestCase {
     private func extremes(of element: XCUIElement, for seconds: Double, _ measure: (CGRect) -> CGFloat) -> (CGFloat, CGFloat) {
         var low = CGFloat.greatestFiniteMagnitude
         var high = -CGFloat.greatestFiniteMagnitude

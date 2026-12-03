@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+extension UITestCase {
     func reveal(_ element: XCUIElement, attempts: Int = 8) {
         scroll(to: element, attempts: attempts)
         for _ in 0..<attempts where element.frame.maxY > app.frame.maxY - 140 {

@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class CanvasUITests: UITestCase {
     func testDrawsFiveHundredCirclesOnOneCanvas() throws {
         app.terminate()
         app.launchArguments = ["-catalog", "canvasview"]

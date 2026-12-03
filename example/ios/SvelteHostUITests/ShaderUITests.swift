@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class ShaderUITests: UITestCase {
     func testRecolorsAnImageWithAMetalColorShader() throws {
         app.terminate()
         app.launchArguments = ["-catalog", "shaders"]

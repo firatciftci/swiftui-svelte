@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class WebPageUITests: UITestCase {
     func testLoadsSrcdocInAnIframeAndSwapsIt() {
         app.terminate()
         app.launchArguments = ["-catalog", "iframe"]

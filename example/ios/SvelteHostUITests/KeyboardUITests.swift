@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class KeyboardUITests: UITestCase {
     private func openKeyboard() {
         app.terminate()
         app.launchArguments = ["-catalog", "keyboard"]

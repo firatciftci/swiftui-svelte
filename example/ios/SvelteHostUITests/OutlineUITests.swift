@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class OutlineUITests: UITestCase {
     func testExpandsAnOutlineAndSelectsANestedRow() {
         app.terminate()
         app.launchArguments = ["-catalog", "details"]

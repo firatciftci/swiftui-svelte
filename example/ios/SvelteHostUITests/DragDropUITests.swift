@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class DragDropUITests: UITestCase {
     private func open(_ page: String) {
         app.terminate()
         app.launchArguments = ["-catalog", page]

@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class ListUITests: UITestCase {
     func testOpensAContextMenuWithAPreview() {
         let row = app.switches["Render Svelte with SwiftUI"]
         waitFor(row)

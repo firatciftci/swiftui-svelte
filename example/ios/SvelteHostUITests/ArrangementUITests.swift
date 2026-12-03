@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class ArrangementUITests: UITestCase {
     func testArrangesTwoPartsForTheSpaceItGets() {
         app.terminate()
         app.launchArguments = ["-catalog", "ios:arrangement"]

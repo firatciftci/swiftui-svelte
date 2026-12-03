@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class ScrollPositionUITests: UITestCase {
     func testScrollsToABoundRowAndReportsTheTopRow() {
         app.terminate()
         app.launchArguments = ["-catalog", "scrollview"]

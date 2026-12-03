@@ -1,11 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
-    private static let systemDrawn: Set<String> = [
-        "charts", "meter", "tips", "ios:tip",
-    ]
-    private static let systemCalendars: Set<String> = ["pickup-calendar", "delivery-calendar"]
-    private static let fixedSizes: Set<String> = ["environment", "tailwind", "tailwind-native", "typography"]
+final class AccessibilityAuditUITests: UITestCase {
     private static let largestSizePages = [
         "accessibility", "alert", "button", "details", "form", "grid", "label", "sn-label", "sn-list",
         "sn-menu", "sn-stack", "select", "sn-search", "sn-section", "sheet", "input-number", "sn-tabs",
@@ -25,6 +20,14 @@ extension SvelteHostUITests {
         }
         XCTAssertTrue(auditFindings.isEmpty, auditFindings.joined(separator: "\n"))
     }
+}
+
+extension UITestCase {
+    private static let systemDrawn: Set<String> = [
+        "charts", "meter", "tips", "ios:tip",
+    ]
+    private static let systemCalendars: Set<String> = ["pickup-calendar", "delivery-calendar"]
+    private static let fixedSizes: Set<String> = ["environment", "tailwind", "tailwind-native", "typography"]
 
     func audit(_ page: String, atLargestSize: Bool = false) {
         let device = ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] ?? ""

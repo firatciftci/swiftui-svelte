@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class SignalsUITests: UITestCase {
     func testMovesTheCardAndTheHeaderWithNativeSignals() {
         relaunch(["-catalog", "signals"])
         checkSignalsPage()

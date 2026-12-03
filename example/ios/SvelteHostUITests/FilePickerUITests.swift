@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class FilePickerUITests: UITestCase {
     func testExportsAFileAndImportsItBack() {
         let name = "Notes \(UUID().uuidString.prefix(8))"
         app.terminate()

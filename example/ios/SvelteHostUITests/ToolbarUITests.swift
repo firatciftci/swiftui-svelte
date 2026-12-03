@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class ToolbarUITests: UITestCase {
     func testRunsTheItemsOfACustomizableToolbar() {
         app.terminate()
         app.launchArguments = ["-catalog", "toolbar-roles"]

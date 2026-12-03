@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class SceneAccessoryUITests: UITestCase {
     func testKeepsTheSceneAccessoryOutOfTheAppWindow() {
         app.terminate()
         app.launchArguments = ["-catalog", "ios:scene-accessory"]

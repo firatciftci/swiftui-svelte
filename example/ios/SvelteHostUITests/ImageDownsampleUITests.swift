@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class ImageDownsampleUITests: UITestCase {
     func testDecodesABundledFileAtItsDownsampledSize() {
         app.terminate()
         app.launchArguments = ["-catalog", "img"]

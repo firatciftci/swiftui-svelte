@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class AlignmentGuideUITests: UITestCase {
     func testLinesUpValuesAfterLabelsOfDifferentWidths() {
         app.terminate()
         app.launchArguments = ["-catalog", "frame-and-layout"]

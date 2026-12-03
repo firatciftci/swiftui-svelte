@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class TailwindFilterUITests: UITestCase {
     func testDrainsTheColorOfATailwindGrayscaleTile() throws {
         app.terminate()
         app.launchArguments = ["-catalog", "tailwind"]

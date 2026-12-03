@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class SearchAndTabUITests: UITestCase {
     func testWaitsForTypingToStopBeforeSearching() {
         app.terminate()
         app.launchArguments = ["-catalog", "sn-search"]

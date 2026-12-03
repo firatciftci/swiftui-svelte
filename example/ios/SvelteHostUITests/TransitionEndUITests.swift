@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class TransitionEndUITests: UITestCase {
     func testReportsWhenATransitionAndAnAnimationFinish() {
         app.terminate()
         app.launchArguments = ["-catalog", "animation"]

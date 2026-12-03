@@ -1,6 +1,6 @@
 import XCTest
 
-extension SvelteHostUITests {
+final class FocusUITests: UITestCase {
     func testMovesFocusBetweenFieldsByValue() {
         app.terminate()
         app.launchArguments = ["-catalog", "focus"]
