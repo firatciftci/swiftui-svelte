@@ -10,6 +10,7 @@ function isCompatible(value: unknown, initial: unknown): boolean {
 }
 
 function read(key: string): unknown {
+  if (typeof localStorage === "undefined") return undefined;
   const saved = localStorage.getItem(prefix + key);
   if (saved == null) return undefined;
   try {

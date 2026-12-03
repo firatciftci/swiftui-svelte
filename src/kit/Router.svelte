@@ -3,8 +3,9 @@
   import { root } from "virtual:sveltenative/routes";
   import type { AnimationOptions } from "../elements.ts";
   import type { Entry } from "./client.svelte.ts";
-  import { router, start } from "./client.svelte.ts";
+  import { router } from "./client.svelte.ts";
   import EntryView from "./EntryView.svelte";
+  import { start } from "./start.svelte.ts";
 
   const {
     hosts = [],

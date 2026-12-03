@@ -26,13 +26,12 @@ import type {
   RouteDefinition,
   Screen,
 } from "./types.ts";
-import { onOpenURL, restorable, routePath } from "../app.ts";
-import { launched } from "../launch.ts";
-import { routeLinks, withAnimation } from "../renderer.ts";
+import { restorable, routePath } from "../app.ts";
+import { withAnimation } from "../renderer.ts";
 import { isHttpError, isRedirect, Redirect } from "./errors.ts";
 import { resolveRoute } from "./match.ts";
 
-const origin = "http://localhost";
+export const origin = "http://localhost";
 
 export const hooks = {
   before: new SvelteSet<(navigation: BeforeNavigate) => void>(),
@@ -118,7 +117,7 @@ function isSaved(value: unknown): value is Saved {
   return isData(value) && typeof value.path === "string" && isData(value.state);
 }
 
-const saved = restorable<SavedStacks>(
+export const saved = restorable<SavedStacks>(
   "sveltenative.routes",
   { tab: 0, stacks: [] },
   (value): value is SavedStacks =>
@@ -164,7 +163,7 @@ function isSameLocation(left: URL, right: URL): boolean {
 }
 
 const counters = { serial: 0, keys: 0 };
-const routing = { hosts: (): ReadonlyArray<string> => [] };
+export const routing = { hosts: (): ReadonlyArray<string> => [] };
 const preloads = new SvelteMap<string, Promise<Entry | Redirect>>();
 
 class Router {
@@ -334,9 +333,6 @@ export const router = new Router();
 
 export const updates = $state({ current: false });
 
-const lifecycle = { started: false };
-const ready = Promise.withResolvers<void>();
-
 function merge(base: Data, steps: Array<Data>): Data {
   const merged: Data = { ...base };
   for (const step of steps) Object.assign(merged, step);
@@ -350,6 +346,7 @@ async function loadSteps(
   params: Params,
   routeId: string,
   deps: Set<string>,
+  fetcher: typeof fetch = fetch,
 ): Promise<{
   data: Array<Data>;
   failure: { step: number; cause: unknown } | null;
@@ -364,7 +361,7 @@ async function loadSteps(
         fetch: async (input, init) => {
           const target = input instanceof Request ? input.url : input;
           deps.add(new URL(target, url).href);
-          return fetch(input, init);
+          return fetcher(input, init);
         },
         parent: async () => merge(base, data),
         depends: (...keys) => {
@@ -483,6 +480,7 @@ async function assemble(
   params: Params,
   deps: Set<string>,
   rootData: Data,
+  fetcher: typeof fetch = fetch,
 ): Promise<View | Redirect> {
   if (route == null) {
     const error = await unexpected(
@@ -500,6 +498,7 @@ async function assemble(
     params,
     route.id,
     deps,
+    fetcher,
   );
   if (failure == null) return successView(route, params, data);
   if (isRedirect(failure.cause)) return failure.cause;
@@ -522,27 +521,45 @@ async function assemble(
   return failureView(route, failure.step, 500, error, data, params);
 }
 
-async function reloadRoot(): Promise<void> {
+export async function loadRoot(
+  url: URL,
+  fetcher: typeof fetch = fetch,
+): Promise<{ data: Data; deps: SvelteSet<string> } | null> {
   const deps = new SvelteSet<string>();
   const { data, failure } = await loadSteps(
     [root],
     {},
-    router.top?.url ?? new SvelteURL(origin),
+    url,
     {},
     "/",
     deps,
+    fetcher,
   );
   if (failure != null) {
     console.warn(failure.cause);
-    return;
+    return null;
   }
-  router.rootData = data[0] ?? {};
-  router.rootDeps = deps;
+  return { data: data[0] ?? {}, deps };
 }
 
-async function visit(
+export async function reloadRoot(): Promise<void> {
+  const loaded = await loadRoot(router.top?.url ?? new SvelteURL(origin));
+  if (loaded == null) return;
+  router.rootData = loaded.data;
+  router.rootDeps = loaded.deps;
+}
+
+export function matchRoute(
   url: URL,
-  matched = resolveRoute(routes, routePath(url), matchers),
+): { route: RouteDefinition; params: Params } | null {
+  return resolveRoute(routes, routePath(url), matchers);
+}
+
+export async function visit(
+  url: URL,
+  matched = matchRoute(url),
+  rootData = router.rootData,
+  fetcher: typeof fetch = fetch,
 ): Promise<Entry | Redirect> {
   const deps = new SvelteSet<string>();
   const view = await assemble(
@@ -550,7 +567,8 @@ async function visit(
     url,
     matched?.params ?? {},
     deps,
-    router.rootData,
+    rootData,
+    fetcher,
   );
   if (view instanceof Redirect) return view;
   const entry = new Entry(
@@ -570,7 +588,7 @@ export async function navigate(
   options: NavigateOptions = {},
   redirects = 0,
 ): Promise<void> {
-  const matched = resolveRoute(routes, routePath(url), matchers);
+  const matched = matchRoute(url);
   const to: NavigationTarget = {
     url,
     params: matched?.params ?? {},
@@ -705,61 +723,4 @@ export async function preload(url: URL): Promise<Entry | Redirect> {
 
 export function preloadedData(entry: Entry): Data {
   return merge(router.rootData, entry.view.steps);
-}
-
-async function followRoute(target: URL, isReplacing: boolean): Promise<void> {
-  await ready.promise;
-  await navigate(target, "link", { replaceState: isReplacing });
-}
-
-export function start(
-  hosts: () => ReadonlyArray<string> = () => [],
-  shouldRestore = true,
-  tabs: ReadonlyArray<string> = [],
-): void {
-  if (lifecycle.started) return;
-  lifecycle.started = true;
-  routing.hosts = hosts;
-  router.tabs = tabs;
-  router.stacks = tabs.length > 0 ? tabs.map(() => []) : [[]];
-  const restored = shouldRestore
-    ? $state.snapshot(saved.value)
-    : { tab: 0, stacks: [] };
-  const canRoute = (url: URL): boolean => {
-    const isWeb = url.protocol === "http:" || url.protocol === "https:";
-    return !isWeb || hosts().includes(url.host);
-  };
-  void Promise.resolve(appHooks.init?.())
-    .then(async () => reloadRoot())
-    .then(async () => {
-      const hasHome = resolveRoute(routes, "/", matchers) != null;
-      const roots = !hasHome || tabs.length > 0 ? tabs : ["/"];
-      for (const path of roots) {
-        await navigate(new SvelteURL(path, origin), "enter");
-      }
-      const links = await launched;
-      if (links.some((link) => canRoute(link))) {
-        router.open(0);
-        return;
-      }
-      for (const [tab, stack] of restored.stacks.entries()) {
-        if (router.stacks[tab] == null) continue;
-        router.open(tab);
-        for (const { path, state } of stack) {
-          await navigate(new SvelteURL(path, origin), "enter", { state });
-        }
-      }
-      router.open(restored.tab);
-    })
-    .then(() => ready.resolve());
-  routeLinks({
-    resolve: resolveHref,
-    follow: (target, isReplacing) => void followRoute(target, isReplacing),
-  });
-  onOpenURL((url) => {
-    if (!canRoute(url)) return;
-    void ready.promise.then(async () =>
-      navigate(new SvelteURL(routePath(url) + url.search, origin), "goto"),
-    );
-  });
 }
