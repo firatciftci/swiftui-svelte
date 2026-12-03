@@ -301,7 +301,7 @@ export const modifierGroups: Array<{
   {
     name: "focus",
     title: "Focus across fields",
-    modifiers: ["focus", "bind:focus", "onfocuschange", "focusid"],
+    modifiers: ["focus", "bind:focus", "focusid"],
   },
   {
     name: "lifecycle",

@@ -117,7 +117,6 @@ export const modifiers: ReadonlySet<string> = new Set([
   "ondrop",
   "ondroptargetchange",
   "onfocus",
-  "onfocuschange",
   "onhover",
   "onintroend",
   "onkeydown",

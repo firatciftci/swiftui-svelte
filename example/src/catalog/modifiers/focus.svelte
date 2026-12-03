@@ -36,12 +36,15 @@
       Focused: {field ?? "none"}
     </p>
     <p font="headline">Following focus</p>
-    <vstack
-      spacing={8}
+    <div
       focus={null}
-      onfocuschange={({ detail: value }) => {
+      onfocusin={(event) => {
         moves += 1;
-        last = String(value ?? "none");
+        last = event.target.getAttribute("focusid") ?? "none";
+      }}
+      onfocusout={() => {
+        moves += 1;
+        last = "none";
       }}
     >
       <input
@@ -50,7 +53,7 @@
         placeholder="Filter"
         bind:value={filter}
       />
-    </vstack>
+    </div>
     <p testid="follow-result" font="caption" color="secondary">
       Focus changes: {moves}, last: {last}
     </p>

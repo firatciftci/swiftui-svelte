@@ -1408,8 +1408,6 @@ type Modifiers = {
   focus?: string | number | null;
   /** Keeps your state in sync with `focus`, in both directions. @bind focuschange */
   "bind:focus"?: string | number | null;
-  /** Runs with the `focusid` of the field inside this element that just took keyboard focus, or with `null` when focus leaves them all. */
-  onfocuschange?: DetailHandler<string | number | null>;
   /** The value that the `focus` of the element around this one takes while this field, or an element with `focusable`, has keyboard focus. */
   focusid?: string | number;
   /** Runs when the user presses a key on a hardware keyboard while this element or an element inside it has focus, and again while the key repeats, with `key` as the DOM key name (such as `ArrowLeft` or `Enter`), and `repeat` is `true` while it repeats. Calling `preventDefault()` handles the key, which keeps the elements around this one from seeing it. */
@@ -1671,7 +1669,7 @@ export type LinkElement = EventElement & {
 export type EventHandler<E extends Event = Event, Target = EventElement> = (
   event: E & { readonly currentTarget: Target; readonly target: EventElement },
 ) => void;
-/** A handler for a native event receives a `CustomEvent` whose `detail` holds the event's value, such as the new selection, and whose `currentTarget` is the element the handler is on (events such as `ontap` or a `sn-` element's `onchange` don't bubble). */
+/** A handler for a native event receives a `CustomEvent` whose `detail` holds the event's value, such as the new selection, and whose `currentTarget` is the element the handler is on (events such as `onlongpress` or a `sn-` element's `onchange` don't bubble). */
 export type DetailHandler<Detail = null, Result = void> = (
   event: CustomEvent<Detail> & {
     readonly currentTarget: EventElement;

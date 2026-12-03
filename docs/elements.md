@@ -412,7 +412,7 @@ For declarative focus, `input`, `textarea`, and the other form controls take a `
 {/if}
 ```
 
-To track focus across several fields, give each field a `focusid` and bind `focus` on an element around them, like SwiftUI's `focused(_:equals:)`, and `focus` holds the `focusid` of the field that has focus, or `null` when none does. Set it to move focus, such as to the next field when the user presses Return, or to `null` to dismiss the keyboard, and `onfocuschange` runs with the new value whenever focus moves:
+To track focus across several fields, give each field a `focusid` and bind `focus` on an element around them, like SwiftUI's `focused(_:equals:)`, where `focus` holds the `focusid` of the field that has focus, or `null` when none does. Set it to move focus, for example to the next field when the user presses Return, or to `null` to dismiss the keyboard. If you don't want to bind it, you can listen for `onfocusin` and `onfocusout` on the element around the fields instead. As in the DOM, they run when a field inside it gains or loses focus, with the field in `event.target`:
 
 ```svelte
 <script lang="ts">

@@ -5969,12 +5969,11 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ### Focus across fields
 
-| Attribute       | Type                                                     | Description                                                                                                                                                                 |
-| --------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `focus`         | `string \| number \| null`                               | The `focusid` of the field inside this element that has keyboard focus, or `null` when none does. Set it to move focus to that field, or to `null` to dismiss the keyboard. |
-| `bind:focus`    | `string \| number \| null`                               | Keeps your state in sync with `focus`, in both directions.                                                                                                                  |
-| `onfocuschange` | `(event: CustomEvent<string \| number \| null>) => void` | Runs with the `focusid` of the field inside this element that just took keyboard focus, or with `null` when focus leaves them all.                                          |
-| `focusid`       | `string \| number`                                       | The value that the `focus` of the element around this one takes while this field, or an element with `focusable`, has keyboard focus.                                       |
+| Attribute    | Type                       | Description                                                                                                                                                                 |
+| ------------ | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `focus`      | `string \| number \| null` | The `focusid` of the field inside this element that has keyboard focus, or `null` when none does. Set it to move focus to that field, or to `null` to dismiss the keyboard. |
+| `bind:focus` | `string \| number \| null` | Keeps your state in sync with `focus`, in both directions.                                                                                                                  |
+| `focusid`    | `string \| number`         | The value that the `focus` of the element around this one takes while this field, or an element with `focusable`, has keyboard focus.                                       |
 
 ```svelte
 <script lang="ts">
@@ -6015,12 +6014,15 @@ Every element takes these attributes, except the few whose entries say they don'
       Focused: {field ?? "none"}
     </p>
     <p font="headline">Following focus</p>
-    <vstack
-      spacing={8}
+    <div
       focus={null}
-      onfocuschange={({ detail: value }) => {
+      onfocusin={(event) => {
         moves += 1;
-        last = String(value ?? "none");
+        last = event.target.getAttribute("focusid") ?? "none";
+      }}
+      onfocusout={() => {
+        moves += 1;
+        last = "none";
       }}
     >
       <input
@@ -6029,7 +6031,7 @@ Every element takes these attributes, except the few whose entries say they don'
         placeholder="Filter"
         bind:value={filter}
       />
-    </vstack>
+    </div>
     <p testid="follow-result" font="caption" color="secondary">
       Focus changes: {moves}, last: {last}
     </p>
@@ -6983,7 +6985,6 @@ Every event that an element fires, with the elements that fire it and the type o
 | `onexpandedchange`        | [`sn-section`](#sn-section)                                                                                                                                   | `(event: CustomEvent<boolean>) => void`                                                       |
 | `onexport`                | [`fileexporter`](#fileexporter)                                                                                                                               | `(event: CustomEvent<string>) => void`                                                        |
 | `onfocus`                 | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<null>) => void`                                                          |
-| `onfocuschange`           | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<string \| number \| null>) => void`                                      |
 | `onhover`                 | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<HoverValue>) => void`                                                    |
 | `oninput`                 | [`sn-search`](#sn-search), [`form`](#form), [`textarea`](#textarea), [`select`](#select)                                                                      | Differs by element; see its entry                                                             |
 | `onintroend`              | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<null>) => void`                                                          |
@@ -7441,7 +7442,7 @@ type CustomAlignment = `--${string}`;
 
 ### `DetailHandler`
 
-A handler for a native event receives a `CustomEvent` whose `detail` holds the event's value, such as the new selection, and whose `currentTarget` is the element the handler is on (events such as `ontap` or a `sn-` element's `onchange` don't bubble).
+A handler for a native event receives a `CustomEvent` whose `detail` holds the event's value, such as the new selection, and whose `currentTarget` is the element the handler is on (events such as `onlongpress` or a `sn-` element's `onchange` don't bubble).
 
 ```ts
 type DetailHandler<Detail = null, Result = void> = (
