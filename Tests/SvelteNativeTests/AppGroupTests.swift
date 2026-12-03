@@ -34,26 +34,51 @@ struct AppGroupTests {
         #expect(evaluate(try runtime(name, group: group), "localStorage.length") == "0")
     }
 
-    @Test func writesFilesAndIndexedDBIntoTheGroupContainer() async throws {
-        let container = try #require(FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group))
-        let library = container.appending(path: "Library", directoryHint: .isDirectory)
-        #expect(AppFiles.root(group) == library.appending(path: "Application Support/SvelteNative", directoryHint: .isDirectory))
-        #expect(AppFiles.root(nil) == URL.applicationSupportDirectory.appending(path: "SvelteNative", directoryHint: .isDirectory))
-        #expect(IndexedDBStore.url(for: "app", group: group).path().hasPrefix(library.path()))
-        let folder = "tests-\(UUID().uuidString)"
-        defer { try? FileManager.default.removeItem(at: AppFiles.root(group).appending(path: folder)) }
-        let app = try runtime("app", group: group)
-        _ = evaluate(
-            app,
-            #"globalThis.__svelteNativeReply = () => {}; __nativeCall(1, "files", "writeText", JSON.stringify(["\#(folder)/note.txt", "hi"]), [])"#
-        )
-        var written: String?
-        try await eventually {
-            app.settle()
-            written = try? String(contentsOf: AppFiles.root(group).appending(path: "\(folder)/note.txt"), encoding: .utf8)
-            return written != nil
+    private func withContainer(_ container: URL, body: (String) async throws -> Void) async rethrows {
+        let group = "\(self.group).\(UUID().uuidString)"
+        AppGroup.containers.withLock { $0[group] = container }
+        defer { AppGroup.containers.withLock { $0[group] = nil } }
+        try await body(group)
+    }
+
+    @Test func placesFilesAndIndexedDBInTheGroupContainersLibrary() async {
+        let container = URL(filePath: "/Users/tester/Library/Group Containers/\(group)", directoryHint: .isDirectory)
+        await withContainer(container) { group in
+            #expect(AppGroup.library(group) == container.appending(path: "Library", directoryHint: .isDirectory))
+            #expect(
+                AppFiles.root(group).path(percentEncoded: false)
+                    == "/Users/tester/Library/Group Containers/\(self.group)/Library/Application Support/SvelteNative/"
+            )
+            #expect(
+                IndexedDBStore.url(for: "app", group: group).path(percentEncoded: false)
+                    == "/Users/tester/Library/Group Containers/\(self.group)/Library/SvelteNative/IndexedDB/app.sqlite"
+            )
+            var warnings: Array<String> = []
+            #expect(AppGroup.resolve(group, warnings: &warnings) == group)
+            #expect(warnings.isEmpty)
         }
-        #expect(written == "hi")
+        #expect(AppFiles.root(nil) == URL.applicationSupportDirectory.appending(path: "SvelteNative", directoryHint: .isDirectory))
+        #expect(AppGroup.library(nil) == .libraryDirectory)
+    }
+
+    @Test func writesFilesIntoTheGroupContainer() async throws {
+        let container = URL.temporaryDirectory.appending(path: "app-group-\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: container) }
+        try await withContainer(container) { group in
+            let app = try runtime("app", group: group)
+            _ = evaluate(
+                app,
+                #"globalThis.__svelteNativeReply = () => {}; __nativeCall(1, "files", "writeText", JSON.stringify(["notes/note.txt", "hi"]), [])"#
+            )
+            let note = container.appending(path: "Library/Application Support/SvelteNative/notes/note.txt")
+            var written: String?
+            try await eventually {
+                app.settle()
+                written = try? String(contentsOf: note, encoding: .utf8)
+                return written != nil
+            }
+            #expect(written == "hi")
+        }
     }
 
     @Test func keepsKeychainItemsInTheGroupsAccessGroup() {
