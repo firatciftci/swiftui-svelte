@@ -23,6 +23,7 @@ const sharedPrefix = "swiftui://";
 const viteClient = "swiftui://vite/client";
 const endpointPath = "/@sveltenative";
 const bootstrapId = "virtual:sveltenative/bootstrap";
+const devRuntimeId = "rolldown/experimental/runtime";
 const nested = "sveltenative:shared";
 const nodeOnly = new Set([
   "./create",
@@ -366,15 +367,24 @@ const routeSlot = path.join(
 function bootstrapPlugin(code: string): Plugin {
   return {
     name: bootstrapName,
-    config: () => ({ build: { lib: { entry: bootstrapId } } }),
+    config: () => ({
+      build: {
+        lib: { entry: bootstrapId },
+        rolldownOptions: { output: { comments: { jsdoc: false } } },
+      },
+    }),
     resolveId: {
       order: "pre",
       handler: (id) => {
         if (id === routesModuleId) return routeSlot;
+        if (id === devRuntimeId) return `\0${devRuntimeId}`;
         return id.endsWith(bootstrapId) ? `\0${bootstrapId}` : undefined;
       },
     },
-    load: (id) => (id === `\0${bootstrapId}` ? code : undefined),
+    load: (id) => {
+      if (id === `\0${devRuntimeId}`) return "export class DevRuntime {}";
+      return id === `\0${bootstrapId}` ? code : undefined;
+    },
   };
 }
 
