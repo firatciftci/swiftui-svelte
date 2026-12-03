@@ -135,6 +135,20 @@ describe("propagation", () => {
     expect(events).toEqual([`capture ${Event.CAPTURING_PHASE}`, "stopper"]);
   });
 
+  it("skips the target's own listeners when a capture listener on it stops propagation", async () => {
+    await act(() => dispatch(byTestId("halted"), "click"));
+    expect(events).toEqual([`capture ${Event.CAPTURING_PHASE}`, "halt"]);
+  });
+
+  it("calls a function handler with the element as this", async () => {
+    await act(() => dispatch(byTestId("self"), "click"));
+    expect(events).toEqual([
+      `capture ${Event.CAPTURING_PHASE}`,
+      "this true",
+      `box ${Event.BUBBLING_PHASE} `,
+    ]);
+  });
+
   it("stops at the target with stopPropagation", async () => {
     await act(() => edit(byTestId("bound"), "input", "value", "hi"));
     expect(events).toEqual([]);

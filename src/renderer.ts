@@ -1502,9 +1502,10 @@ function call(
   argument: unknown,
   request: number | undefined,
   results: Array<unknown>,
+  self?: unknown,
 ): void {
   try {
-    const result = handler(argument);
+    const result = handler.call(self, argument);
     if (request == null && result instanceof Promise)
       void result.then(undefined, (error: unknown) => {
         reportRejection(result, error);
@@ -2255,25 +2256,25 @@ function invokeListeners(
   node: ElementNode,
   event: EventShim,
   phase: number,
+  isCapture: boolean,
   request: number | undefined,
   results: Array<unknown>,
 ): void {
+  if (event.cancelBubble) return;
   const matching = (node.listeners ?? []).filter(
     (listener) =>
       !listener.binding &&
       listener.type === event.type &&
-      (phase === EventShim.AT_TARGET ||
-        listener.capture === (phase === EventShim.CAPTURING_PHASE)),
+      listener.capture === isCapture,
   );
-  if (phase === EventShim.AT_TARGET)
-    matching.sort((a, b) => Number(b.capture) - Number(a.capture));
-  event.currentTarget = facadeOf(node);
+  const currentTarget = facadeOf(node);
+  event.currentTarget = currentTarget;
   event.eventPhase = phase;
   for (const listener of matching) {
     if (node.listeners?.includes(listener) !== true) continue;
     if (listener.once)
       unlisten(node, listener.type, listener.handler, listener.capture);
-    call(listener.handler, event, request, results);
+    call(listener.handler, event, request, results, currentTarget);
     if (isImmediatelyStopped(event)) return;
   }
 }
@@ -2296,21 +2297,27 @@ function propagate(
     event,
     path.map((node) => facadeOf(node)),
   );
-  for (let index = path.length - 1; index > 0 && !event.cancelBubble; index--)
+  for (let index = path.length - 1; index > 0; index--)
     invokeListeners(
       path[index] ?? target,
       event,
       EventShim.CAPTURING_PHASE,
+      true,
       request,
       results,
     );
-  if (!event.cancelBubble)
-    invokeListeners(target, event, EventShim.AT_TARGET, request, results);
+  invokeListeners(target, event, EventShim.AT_TARGET, true, request, results);
+  invokeListeners(target, event, EventShim.AT_TARGET, false, request, results);
   if (event.bubbles)
-    for (const node of path.slice(1)) {
-      if (event.cancelBubble) break;
-      invokeListeners(node, event, EventShim.BUBBLING_PHASE, request, results);
-    }
+    for (const node of path.slice(1))
+      invokeListeners(
+        node,
+        event,
+        EventShim.BUBBLING_PHASE,
+        false,
+        request,
+        results,
+      );
   event.currentTarget = null;
   event.eventPhase = EventShim.NONE;
   setEventPath(event, null);

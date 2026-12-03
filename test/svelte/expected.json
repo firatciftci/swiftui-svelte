@@ -49,7 +49,7 @@
       "doc": "DOM globals"
     },
     "events": {
-      "reason": "Handlers receive the host's payload, not a DOM Event, so capture, currentTarget, delegation, and window events differ.",
+      "reason": "Handlers get DOM events, but these samples need DOM nodes that the host doesn't draw, such as a span inside a button, or window error events.",
       "issue": 212
     },
     "raw-snippets": {

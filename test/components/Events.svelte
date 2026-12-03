@@ -19,6 +19,16 @@
     );
   const second: Attachment = (node) =>
     on(node, "click", () => events.push("stopper second"));
+  const halt: Attachment = (node) =>
+    on(
+      node,
+      "click",
+      (event) => {
+        events.push("halt");
+        event.stopPropagation();
+      },
+      { capture: true },
+    );
 </script>
 
 <form
@@ -51,6 +61,19 @@
         events.push("stopper");
       }}
       {@attach second}>Stop</button
+    >
+    <button
+      testid="halted"
+      type="button"
+      onclick={() => events.push("halted")}
+      {@attach halt}>Halt</button
+    >
+    <button
+      testid="self"
+      type="button"
+      onclick={function (this: unknown, event) {
+        events.push(`this ${this === event.currentTarget}`);
+      }}>Self</button
     >
   </div>
   <input
