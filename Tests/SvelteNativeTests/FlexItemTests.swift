@@ -71,7 +71,7 @@ final class FlexItemTests {
     }
 
     @Test func pushesSiblingsApartWithAnEmptyGrowingDiv() throws {
-        let gap = element("div", ["boxstyle": [14, 1, 15, 1, 16, 2, 0]])
+        let gap = element("div", ["grow": .bool(true), "boxstyle": [14, 1, 15, 1, 16, 2, 0]])
         let stack = element("hstack", ["spacing": .number(0)], [bar("red", 20, 10), gap, bar("blue", 20, 10)])
         let content = AnyView(NodeShape.view(of: stack)).frame(width: 200, height: 10, alignment: .topLeading).background(.white)
         let renderer = ImageRenderer(content: content)
@@ -82,5 +82,12 @@ final class FlexItemTests {
         #expect(NodeShape.isGrowingGap(gap))
         #expect(!NodeShape.isGrowingGap(element("div", ["boxstyle": [14, 1]], [bar("red", 1, 1)])))
         #expect(!NodeShape.isGrowingGap(element("div", ["boxstyle": [14, 0]])))
+    }
+
+    @Test func splitsTheFreeSpaceBetweenAnEmptyGrowingDivAndAGrowingSibling() throws {
+        let gap = element("div", ["grow": .bool(true), "boxstyle": [14, 1, 15, 1, 16, 2, 0]])
+        let grower = element("vstack", ["background": .string("blue"), "grow": .bool(true)], [bar("red", 20, 10)])
+        let stack = element("hstack", ["spacing": .number(0)], [gap, grower])
+        #expect(try blues(in: stack, width: 200, height: 10, along: .horizontal) == 80)
     }
 }

@@ -441,7 +441,7 @@ function encodeAttributes(node: ElementNode, record: Array<unknown>): void {
   node.declared = null;
   for (const [name, value] of Object.entries(derived)) {
     if (!isSent(value) || hasOwnAttribute(node, name)) continue;
-    record.push(nameRef(name), sendable(node, name, value) ?? null);
+    record.push(nameRef(name), value);
     (record[count] as number)++;
   }
   if (!isDevelopment) return;
@@ -1366,7 +1366,7 @@ function resolveStyles(
   const resolution =
     tokens.trim() === ""
       ? noClasses
-      : resolveWith(element.name, tokens, classState(element));
+      : resolveWith(element.name, tokens, () => classState(element));
   if (isDevelopment && value != null && !isMarkup(element.name))
     reportResolution(element, resolution);
   follow(reactiveElements, element, resolution.reactive);

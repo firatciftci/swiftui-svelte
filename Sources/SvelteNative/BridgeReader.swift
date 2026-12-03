@@ -191,12 +191,21 @@ struct BridgeReader {
 
     private mutating func number() throws(BridgeError) -> JSONValue {
         let start = index
-        if current == UInt8(ascii: "-") { index += 1 }
+        let isNegative = current == UInt8(ascii: "-")
+        if isNegative { index += 1 }
+        var whole = 0
         if current == UInt8(ascii: "0") {
             index += 1
             guard !isDigit else { throw fail("Leading zero in a number") }
         } else {
-            try digits()
+            guard isDigit else { throw fail("Invalid number") }
+            while let byte = current, (0x30...0x39).contains(byte) {
+                if whole <= Self.maximumInteger { whole = whole * 10 + Int(byte - 0x30) }
+                index += 1
+            }
+        }
+        if whole <= Self.maximumInteger, current != UInt8(ascii: "."), current != UInt8(ascii: "e"), current != UInt8(ascii: "E") {
+            return .number(isNegative ? -Double(whole) : Double(whole))
         }
         if current == UInt8(ascii: ".") {
             index += 1

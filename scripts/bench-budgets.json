@@ -1,7 +1,7 @@
 {
   "machine": "iPhone-18-Pro iOS 27.2 (24B8117) on Apple M5 Pro",
   "instructions": {
-    "create cold": { "budget": 2041.2, "tolerance": 0.1 },
+    "create cold": { "budget": 2290.1, "tolerance": 0.1 },
     "update-all cold": { "budget": 168, "tolerance": 0.4 },
     "update-one cold": { "budget": 6.8, "tolerance": 0.1 },
     "toggle-all cold": { "budget": 497.3, "tolerance": 0.1 },

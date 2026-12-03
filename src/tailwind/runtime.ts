@@ -625,6 +625,7 @@ function layoutOf(segments: Attributes): Array<unknown> {
 type Parsed = Omit<Resolution, "attrs" | "signature"> & {
   rules: Array<Rule>;
   outputs: Map<string, Attributes>;
+  names?: ReadonlySet<string>;
 };
 
 const parsedTables = new WeakMap<ClassTable, Map<string, Parsed>>();
@@ -701,7 +702,7 @@ export function resolveClasses(
   next: ClassTable,
   tag: string,
   value: string,
-  state: State,
+  given: State | (() => State),
 ): Resolution {
   const statics = next.statics[classKey(tag, value)];
   if (statics != null)
@@ -713,6 +714,7 @@ export function resolveClasses(
       unmatched: [],
       misplaced: [],
     };
+  const state = typeof given === "function" ? given() : given;
   const parsed = parse(next, tag, value);
   const { reactive, contextual, unmatched, misplaced, outputs } = parsed;
   const { active, queried, signature, isDynamic } = activeRules(parsed, state);
@@ -881,22 +883,25 @@ export function classSignature(
   return activeRules(parse(registry.table, tag, value), state).signature;
 }
 
-export function attributesOf(tag: string, value: string): Set<string> {
+export function attributesOf(tag: string, value: string): ReadonlySet<string> {
+  const parsed = parse(registry.table, tag, value);
+  if (parsed.names != null) return parsed.names;
   const names = new Set<string>();
-  for (const rule of parse(registry.table, tag, value).rules) {
+  for (const rule of parsed.rules) {
     if (isQueried(rule)) names.add("boxqueries");
     for (const key of Object.keys(rule.attrs)) {
       const target = key.startsWith("$") ? composed[key] : key;
       if (target != null) names.add(target);
     }
   }
+  parsed.names = names;
   return names;
 }
 
 export function resolveWith(
   tag: string,
   value: string,
-  state: State,
+  state: () => State,
 ): Resolution {
   return resolveClasses(registry.table, tag, value, state);
 }
