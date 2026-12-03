@@ -5,7 +5,7 @@ import process from "node:process";
 import { cache, tests } from "../test/svelte/download.ts";
 
 type Expected = {
-  reasons: Record<string, { reason: string; issue: number }>;
+  reasons: Record<string, { reason: string; issue?: number; doc?: string }>;
   failures: Record<string, Record<string, string>>;
 };
 type Report = {

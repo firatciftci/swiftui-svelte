@@ -22,23 +22,23 @@
     },
     "dom-only-elements": {
       "reason": "<svelte:document>, <svelte:body>, and the DOM-only <svelte:window> events and bindings have no native equivalent.",
-      "issue": 212
+      "doc": "`<svelte:document>`, `<svelte:body>`, and DOM-only `<svelte:window>` features"
     },
     "head": {
       "reason": "<svelte:head> is removed, because native apps have no document head.",
-      "issue": 212
+      "doc": "`<svelte:head>`"
     },
     "class": {
       "reason": "class resolves to native style attributes, so the host never sees the class string.",
-      "issue": 212
+      "doc": "`class` and `style`"
     },
     "style": {
       "reason": "style resolves to native style attributes, so the host never sees the style string.",
-      "issue": 212
+      "doc": "`class` and `style`"
     },
     "whitespace": {
       "reason": "Whitespace-only text is only sent inside text containers.",
-      "issue": 212
+      "doc": "Whitespace"
     },
     "dom-nodes": {
       "reason": "Actions, attachments, and dev metadata get the renderer's nodes, which have no DOM methods or properties.",
@@ -46,7 +46,7 @@
     },
     "dom-globals": {
       "reason": "The native runtime has no document, customElements, HTMLElement, SVGElement, matchMedia, or window.name.",
-      "issue": 212
+      "doc": "DOM globals"
     },
     "events": {
       "reason": "Handlers receive the host's payload, not a DOM Event, so capture, currentTarget, delegation, and window events differ.",
@@ -54,10 +54,11 @@
     },
     "raw-snippets": {
       "reason": "createRawSnippet builds DOM nodes from HTML strings.",
-      "issue": 212
+      "doc": "`createRawSnippet`"
     },
     "upstream": {
       "reason": "Svelte skips this development check, or this DOM parser fix, under customRenderer.",
+      "doc": "Svelte's development checks",
       "issue": 213
     }
   },
@@ -736,6 +737,7 @@
       "component-css-props-falsy": "style",
       "component-let-directive": "on-directive",
       "component-transition-hmr": "transitions",
+      "contenteditable-state": "html-controls",
       "create-raw-snippet-invalid-render": "raw-snippets",
       "custom-element-attributes": "dom-globals",
       "custom-element-injected-styles": "dom-globals",
@@ -977,9 +979,6 @@
       "transition-if": "transitions",
       "transition-if-nested-access-property": "transitions",
       "transition-if-nested-static": "transitions",
-      "transition-intro-teardown-context": "transitions",
-      "transition-outro-cleanup-write": "transitions",
-      "transition-outro-teardown-context": "transitions",
       "transition-outro-teardown-derived-cache": "transitions",
       "transition-snippet": "transitions",
       "transition-static-subtree": "transitions",

@@ -1,0 +1,31 @@
+# Svelte compatibility
+
+Svelte Native runs Svelte's own runtime tests on every change, and a test may fail only for one of the differences below, each of which follows from drawing native views instead of a DOM. Anything else that behaves differently from Svelte on the web is a bug.
+
+## `<svelte:head>`
+
+`<svelte:head>` renders nothing, because an app has no document head, and packages that write meta tags still compile; to set a screen's title, use `<sn-screen title>` or `useScreen()` from `@sveltenative/swiftui/kit`.
+
+## `<svelte:document>`, `<svelte:body>`, and DOM-only `<svelte:window>` features
+
+`<svelte:document>` and `<svelte:body>` fail the build, because there's no document or body to listen to. `<svelte:window>` supports the view's size, the network state, the pixel ratio, and hardware keyboard events, and the rest of its events and bindings fail the build. [What needs the DOM](svelte-features.md#what-needs-the-dom) lists what to use instead.
+
+## DOM globals
+
+Because the JavaScript runtime has no DOM, `document`, `customElements`, `HTMLElement`, `SVGElement`, `getComputedStyle`, and `window.name` aren't defined. The web APIs that apps use without a DOM, such as `fetch`, storage, and timers, are there; see [Web APIs](web-apis.md). To reach an element, use `bind:this`, and keep the values you'd read back from the DOM in your own state.
+
+## `createRawSnippet`
+
+Svelte rejects `createRawSnippet` under a custom renderer, since it builds its content from an HTML string with DOM methods; write a regular snippet instead, or use `{@html}` when you need a string of markup.
+
+## Whitespace
+
+Text that holds only whitespace becomes a node only inside elements that hold text, such as `p` and `span`. Between other elements, layout comes from the elements themselves, so tests that count the text nodes between blocks see fewer of them. To keep line breaks or spaces inside text, set `whitespace="pre-line"` or `whitespace="pre"`.
+
+## `class` and `style`
+
+The build resolves `class` and `style` into native style attributes, so the host never receives the class string or the style string, and tests that read them back from an element see something else. Write `class` and `style` as you would on the web, and keep any value you need to read in your own state.
+
+## Svelte's development checks
+
+When it compiles for a custom renderer, Svelte skips a few development checks: the warning for comparing a state proxy with its original, the errors for rendering a snippet without `{@render}` or calling it with the wrong arguments, the warnings for invalid event handlers, and the fixes the browser's HTML parser makes to SVG attribute names. The gap affects every custom renderer, and the issue stays open in [#213](https://github.com/sveltenative/sveltenative/issues/213) until Svelte fixes it.

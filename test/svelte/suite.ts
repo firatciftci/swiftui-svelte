@@ -5,13 +5,23 @@ import type { Sample } from "./harness.ts";
 import { load, run, runsOnClient, samples } from "./harness.ts";
 
 type Expected = {
-  reasons: Record<string, { reason: string; issue: number }>;
+  reasons: Record<string, { reason: string; issue?: number; doc?: string }>;
   failures: Record<string, Record<string, string>>;
 };
 
 const expected = JSON.parse(
   readFileSync(path.join(import.meta.dirname, "expected.json"), "utf8"),
 ) as Expected;
+const compatibility = readFileSync(
+  path.join(import.meta.dirname, "../../docs/svelte-compatibility.md"),
+  "utf8",
+);
+const headings = new Set(
+  compatibility
+    .split("\n")
+    .filter((line) => line.startsWith("## "))
+    .map((line) => line.slice(3)),
+);
 
 async function loadSafely(
   name: string,
@@ -35,6 +45,15 @@ export async function suite(name: string, runes: boolean): Promise<void> {
       Object.values(failures).filter(
         (reason) => expected.reasons[reason] == null,
       ),
+    ).toEqual([]);
+  });
+  it("documents every deliberate difference and tracks every bug", () => {
+    expect(
+      Object.entries(expected.reasons)
+        .filter(([, { doc, issue }]) =>
+          doc == null ? issue == null : !headings.has(doc),
+        )
+        .map(([name]) => name),
     ).toEqual([]);
   });
   for (const sample of names) {
