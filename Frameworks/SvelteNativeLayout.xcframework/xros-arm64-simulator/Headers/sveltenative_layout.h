@@ -11,6 +11,10 @@ typedef struct {
   float width;
   float height;
   float baseline;
+  float top_positive;
+  float top_negative;
+  float bottom_positive;
+  float bottom_negative;
 } SNSize;
 
 typedef struct {
@@ -35,6 +39,7 @@ enum {
   SNLayoutPerform = 2,
   SNLayoutBaselines = 4,
   SNLayoutStretches = 8,
+  SNLayoutCollapsesMargins = 16,
 };
 
 SNSize sn_layout_compute(SNLayoutTree *tree, uint32_t node, float width, float height, float available_width,

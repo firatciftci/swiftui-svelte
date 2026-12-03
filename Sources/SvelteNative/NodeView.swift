@@ -41,10 +41,13 @@ struct Children: View {
 
     var body: some View {
         if BoxElement.isBox(node) {
+            let isBlock = BoxStyle.isBlock(BoxStyle.of(node))
             ForEach(InlineRun.pieces(of: node)) { piece in
                 switch piece {
                 case let .inline(nodes): InlineRun(nodes: nodes).layoutValue(key: BoxRunKey.self, value: nodes)
-                case let .block(child): NodeView(node: child, isBoxItem: true).layoutValue(key: BoxItemKey.self, value: child)
+                case let .block(child):
+                    NodeView(node: child, isBoxItem: true).environment(\.collapsesBoxMargins, isBlock)
+                        .layoutValue(key: BoxItemKey.self, value: child)
                 }
             }
         } else {

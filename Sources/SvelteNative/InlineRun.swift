@@ -32,7 +32,7 @@ struct InlineRun: View {
     }
 
     static func pieces(of box: Node) -> Array<Markup.Piece> {
-        let isFlow = isBlockContainer(BoxStyle.of(box))
+        let isFlow = BoxStyle.isBlock(BoxStyle.of(box))
         var pieces: Array<Markup.Piece> = []
         var run: Array<Node> = []
         func flush() {
@@ -56,10 +56,6 @@ struct InlineRun: View {
         }
         flush()
         return pieces
-    }
-
-    private static func isBlockContainer(_ style: Array<Double>) -> Bool {
-        !(style.count > 1 && style[0] == 1 && style[1] != 0)
     }
 
     private static func isText(_ node: Node) -> Bool {

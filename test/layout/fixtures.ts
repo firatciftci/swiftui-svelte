@@ -444,4 +444,39 @@ export const fixtures: Array<LayoutFixture> = [
       box("h-4 w-6"),
     ]),
   },
+  {
+    name: "sibling margins collapse",
+    category: "margins",
+    width: 200,
+    root: box("", [
+      box("h-4 mb-4"),
+      box("h-4 mt-6"),
+      box("h-4 -mt-2"),
+      box("mt-3 mb-5"),
+      box("h-4 mt-2"),
+    ]),
+  },
+  {
+    name: "a child's margins collapse through its parent",
+    category: "margins",
+    width: 200,
+    root: box("", [
+      box("h-4"),
+      box("mt-4", [box("h-4 mt-6"), box("h-4 mb-8")]),
+      box("h-4 mt-2"),
+      box("", [box("", [box("h-4 mt-10")])]),
+    ]),
+  },
+  {
+    name: "padding, borders, and flex keep a child's margins inside",
+    category: "margins",
+    width: 200,
+    root: box("", [
+      box("pt-1", [box("h-4 mt-4")]),
+      box("border-b-2", [box("h-4 mb-4")]),
+      box("flex flex-col", [box("h-4 mt-3")]),
+      box("h-10", [box("h-4 mb-6")]),
+      box("h-4 mt-2"),
+    ]),
+  },
 ];

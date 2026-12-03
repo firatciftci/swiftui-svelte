@@ -18,14 +18,15 @@ struct BoxElement: View {
     @Environment(\.textCase) private var textCase
     @Environment(\.controlSize) private var controlSize
     @Environment(\.imageScale) private var imageScale
+    @Environment(\.collapsesBoxMargins) private var collapsesBoxMargins
 
     var body: some View {
         let environment = BoxEnvironment(
             dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight, displayScale: displayScale, locale: locale,
             layoutDirection: layoutDirection, font: font, textBase: textBase, textCase: textCase, controlSize: controlSize,
-            imageScale: imageScale
+            imageScale: imageScale, collapsesMargins: isNested && collapsesBoxMargins
         )
-        let layout = BoxLayout(style: BoxStyle.of(node), environment: environment, isNested: isNested)
+        let layout = BoxLayout(node: node, style: BoxStyle.of(node), environment: environment, isNested: isNested)
         layout { Children(node: node) }
     }
 
@@ -51,6 +52,11 @@ nonisolated struct BoxEnvironment: Equatable, Sendable {
     let textCase: Text.Case?
     let controlSize: ControlSize
     let imageScale: Image.Scale
+    let collapsesMargins: Bool
+}
+
+extension EnvironmentValues {
+    @Entry var collapsesBoxMargins = false
 }
 
 enum BoxStyle {
@@ -91,6 +97,10 @@ enum BoxStyle {
         return style
     }
 
+    static func isBlock(_ style: Array<Double>) -> Bool {
+        !(style.count > 1 && style[0] == 1 && style[1] != 0)
+    }
+
     static func declared(_ node: Node) -> Array<Double> {
         guard case let .array(values) = node.attributes["boxstyle"] else { return [] }
         return values.compactMap(\.number)
@@ -98,6 +108,7 @@ enum BoxStyle {
 }
 
 struct BoxLayout: Layout {
+    let node: Node
     let style: Array<Double>
     let environment: BoxEnvironment
     let isNested: Bool
@@ -113,7 +124,13 @@ struct BoxLayout: Layout {
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout BoxEngine) -> CGSize {
-        cache.size(for: proposal, isNested: isNested, subviews: subviews)
+        let size = cache.size(for: proposal, isNested: isNested, subviews: subviews)
+        if proposal.height == nil {
+            MainActor.assumeIsolated {
+                node.boxMargins = [size.top_positive, size.top_negative, size.bottom_positive, size.bottom_negative]
+            }
+        }
+        return CGSize(width: CGFloat(size.width), height: CGFloat(size.height))
     }
 
     func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache: inout BoxEngine) {
@@ -218,12 +235,11 @@ nonisolated final class BoxEngine {
         if isChanged { placed = nil }
     }
 
-    func size(for proposal: ProposedViewSize, isNested: Bool, subviews: LayoutSubviews) -> CGSize {
+    func size(for proposal: ProposedViewSize, isNested: Bool, subviews: LayoutSubviews) -> SNSize {
         let width = Self.axis(proposal.width, isNested: isNested)
         let height = Self.axis(proposal.height, isNested: isNested)
         let flags = isNested ? 0 : UInt32(SNLayoutStretches)
-        let size = compute(width, height, flags: flags, subviews: subviews)
-        return CGSize(width: CGFloat(size.width), height: CGFloat(size.height))
+        return compute(width, height, flags: flags, subviews: subviews)
     }
 
     func place(in bounds: CGRect, subviews: LayoutSubviews) {
@@ -277,8 +293,8 @@ nonisolated final class BoxEngine {
         var probing = Probing(subviews: subviews)
         return withUnsafeMutablePointer(to: &probing) { context in
             sn_layout_compute(
-                tree, root, width.known, height.known, width.available, height.available, width.parent, height.parent, flags,
-                Probing.probe, context
+                tree, root, width.known, height.known, width.available, height.available, width.parent, height.parent,
+                environment?.collapsesMargins == true ? flags | UInt32(SNLayoutCollapsesMargins) : flags, Probing.probe, context
             )
         }
     }
@@ -292,7 +308,7 @@ nonisolated private struct Probing {
     let subviews: LayoutSubviews
 
     static let probe: SNProbe = { context, tag, width, height, wantsBaseline in
-        guard let context else { return SNSize(width: 0, height: 0, baseline: .nan) }
+        guard let context else { return sized(0, 0, baseline: .nan, margins: []) }
         let subviews = context.assumingMemoryBound(to: Self.self).pointee.subviews
         return MainActor.assumeIsolated {
             let subview = subviews[Int(tag)]
@@ -302,14 +318,22 @@ nonisolated private struct Probing {
             let proposal = ProposedViewSize(width: dimension(width), height: dimension(height))
             guard wantsBaseline else {
                 let size = subview.sizeThatFits(proposal)
-                return SNSize(width: Float(size.width), height: Float(size.height), baseline: .nan)
+                return sized(size.width, size.height, baseline: .nan, margins: subview[BoxItemKey.self]?.boxMargins ?? [])
             }
             let dimensions = subview.dimensions(in: proposal)
-            return SNSize(
-                width: Float(dimensions.width), height: Float(dimensions.height),
-                baseline: Float(dimensions[VerticalAlignment.firstTextBaseline])
+            return sized(
+                dimensions.width, dimensions.height, baseline: Float(dimensions[VerticalAlignment.firstTextBaseline]),
+                margins: subview[BoxItemKey.self]?.boxMargins ?? []
             )
         }
+    }
+
+    private static func sized(_ width: CGFloat, _ height: CGFloat, baseline: Float, margins: Array<Float>) -> SNSize {
+        let margins = margins.count == 4 ? margins : [0, 0, 0, 0]
+        return SNSize(
+            width: Float(width), height: Float(height), baseline: baseline, top_positive: margins[0], top_negative: margins[1],
+            bottom_positive: margins[2], bottom_negative: margins[3]
+        )
     }
 
     private static func dimension(_ value: Float) -> CGFloat? {

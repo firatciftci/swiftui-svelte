@@ -25,6 +25,7 @@ final class Node: Identifiable {
         var isFocused = false
         var isBadInput = false
         var reportedRequest: AnyHashable?
+        var boxMargins: Array<Float> = []
     }
 
     let id: Int
@@ -159,6 +160,10 @@ final class Node: Identifiable {
     @ObservationIgnored var isBadInput: Bool {
         get { extras?.isBadInput ?? false }
         set { if newValue || extras != nil { extended().isBadInput = newValue } }
+    }
+    @ObservationIgnored var boxMargins: Array<Float> {
+        get { extras?.boxMargins ?? [] }
+        set { if newValue.contains(where: { $0 != 0 }) || extras != nil { extended().boxMargins = newValue } }
     }
     @ObservationIgnored var reportedRequest: AnyHashable? {
         get { extras?.reportedRequest }

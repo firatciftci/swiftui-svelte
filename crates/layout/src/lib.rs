@@ -26,6 +26,39 @@ pub struct SNSize {
     pub width: f32,
     pub height: f32,
     pub baseline: f32,
+    pub top_positive: f32,
+    pub top_negative: f32,
+    pub bottom_positive: f32,
+    pub bottom_negative: f32,
+}
+
+impl SNSize {
+    const EMPTY: Self = Self::sized(0.0, 0.0, f32::NAN);
+
+    const fn sized(width: f32, height: f32, baseline: f32) -> Self {
+        Self { width, height, baseline, top_positive: 0.0, top_negative: 0.0, bottom_positive: 0.0, bottom_negative: 0.0 }
+    }
+
+    fn top(&self) -> CollapsibleMarginSet {
+        CollapsibleMarginSet::from_margin(self.top_positive).collapse_with_margin(self.top_negative)
+    }
+
+    fn bottom(&self) -> CollapsibleMarginSet {
+        CollapsibleMarginSet::from_margin(self.bottom_positive).collapse_with_margin(self.bottom_negative)
+    }
+}
+
+fn extreme(set: CollapsibleMarginSet, sign: f32) -> f32 {
+    let (mut low, mut high) = (0_u32, f32::INFINITY.to_bits());
+    while low < high {
+        let middle = low + (high - low).div_ceil(2);
+        if set.collapse_with_margin(sign * f32::from_bits(middle)) == set {
+            low = middle;
+        } else {
+            high = middle - 1;
+        }
+    }
+    sign * f32::from_bits(low)
 }
 
 #[repr(C)]
@@ -64,6 +97,7 @@ struct Node {
     layout: Layout,
     hoisted: Vec<NodeId>,
     probes: [Option<Probe>; PROBE_SLOTS],
+    margins: (CollapsibleMarginSet, CollapsibleMarginSet, bool),
     next_probe: usize,
 }
 
@@ -72,7 +106,7 @@ impl Node {
         Node {
             raw: Vec::new(),
             is_rtl: false,
-            style: Style::DEFAULT,
+            style: style::decode(&[], false).style,
             order: 0,
             is_root: false,
             tag: None,
@@ -84,6 +118,7 @@ impl Node {
             layout: Layout::with_order(0),
             hoisted: Vec::new(),
             probes: [None; PROBE_SLOTS],
+            margins: (CollapsibleMarginSet::ZERO, CollapsibleMarginSet::ZERO, false),
             next_probe: 0,
         }
     }
@@ -273,11 +308,12 @@ impl Tree {
         perform: bool,
         wants_baselines: bool,
         stretches: bool,
+        collapses: bool,
         probe: SNProbe,
         context: *mut c_void,
     ) -> SNSize {
         let index = id as usize;
-        let Some(node) = self.at(index) else { return SNSize { width: 0.0, height: 0.0, baseline: f32::NAN } };
+        let Some(node) = self.at(index) else { return SNSize::EMPTY };
         if !node.is_root {
             node.is_root = true;
             node.decode();
@@ -298,7 +334,7 @@ impl Tree {
             known_dimensions_are_definite: Size { width: true, height: true },
             parent_size: parent,
             available_space: available,
-            vertical_margins_are_collapsible: Line::FALSE,
+            vertical_margins_are_collapsible: Line { start: collapses, end: collapses },
         };
         let output = self.compute_child_layout(NodeId::from(index), inputs);
         if wants_baselines {
@@ -311,7 +347,13 @@ impl Tree {
             node.layout.size = output.size;
             node.layout.location = Point::ZERO;
         }
-        SNSize { width: output.size.width, height: output.size.height, baseline: output.baselines.first.unwrap_or(f32::NAN) }
+        SNSize {
+            top_positive: extreme(output.top_margin, 1.0),
+            top_negative: extreme(output.top_margin, -1.0),
+            bottom_positive: extreme(output.bottom_margin, 1.0),
+            bottom_negative: extreme(output.bottom_margin, -1.0),
+            ..SNSize::sized(output.size.width, output.size.height, output.baselines.first.unwrap_or(f32::NAN))
+        }
     }
 
     fn stretched(&self, index: usize, known: Size<Option<f32>>, available: Size<AvailableSpace>, parent: Size<Option<f32>>) -> Size<Option<f32>> {
@@ -364,8 +406,8 @@ impl Tree {
         if let Some(found) = found {
             return found.result;
         }
-        let Some(tag) = node.tag else { return SNSize { width: 0.0, height: 0.0, baseline: f32::NAN } };
-        let Some((probe, context)) = self.probe else { return SNSize { width: 0.0, height: 0.0, baseline: f32::NAN } };
+        let Some(tag) = node.tag else { return SNSize::EMPTY };
+        let Some((probe, context)) = self.probe else { return SNSize::EMPTY };
         let result = probe(context, tag, width, height, baseline);
         let node = self.node_mut(id);
         let slot = node.next_probe;
@@ -375,7 +417,7 @@ impl Tree {
     }
 
     fn compute_measured(&mut self, id: NodeId, inputs: LayoutInput) -> LayoutOutput {
-        let (edges, size, minimum, maximum, ratio, is_collapsible) = {
+        let (edges, size, minimum, maximum, ratio, is_collapsible, is_adjoining) = {
             let style = &self.node(id).style;
             let calc = |_, _| 0.0;
             let parent = inputs.parent_size;
@@ -394,12 +436,12 @@ impl Tree {
                     (inputs.known_dimensions.or(size), minimum, maximum, ratio)
                 }
             };
-            let is_collapsible = style.display == Display::Block
-                && !style.position.is_out_of_flow()
+            let is_adjoining = style.display == Display::Block && !style.position.is_out_of_flow();
+            let is_collapsible = is_adjoining
                 && edges.height == 0.0
                 && !matches!(size.height, Some(height) if height > 0.0)
                 && !matches!(minimum.height, Some(height) if height > 0.0);
-            (edges, size, minimum, maximum, ratio, is_collapsible)
+            (edges, size, minimum, maximum, ratio, is_collapsible, is_adjoining)
         };
         let wants_baseline = self.wants_baseline(id);
         let width = match size.width {
@@ -435,10 +477,11 @@ impl Tree {
             baseline = self.call_probe(id, width, height, true).baseline;
         }
         let size = Size { width: width.max(edges.width), height: height.max(edges.height) };
+        let margins = if is_adjoining { self.call_probe(id, width, f32::NAN, false) } else { SNSize::EMPTY };
         let mut output =
             LayoutOutput::from_sizes_and_baselines(size, ScrollableOverflow::ZERO, Baselines::from_first(baseline.is_finite().then_some(baseline)));
-        output.top_margin = CollapsibleMarginSet::ZERO;
-        output.bottom_margin = CollapsibleMarginSet::ZERO;
+        output.top_margin = margins.top();
+        output.bottom_margin = margins.bottom();
         output.margins_can_collapse_through = is_collapsible && size.height == 0.0;
         output.oof_candidates = OofCandidates::NONE;
         output
@@ -493,7 +536,7 @@ impl LayoutPartialTree for Tree {
         if inputs.run_mode == RunMode::PerformHiddenLayout {
             return compute_hidden_layout(self, id);
         }
-        compute_cached_layout(self, id, inputs, |tree, id, inputs| {
+        let mut output = compute_cached_layout(self, id, inputs, |tree, id, inputs| {
             let node = tree.node(id);
             if node.tag.is_some() && node.children.is_empty() {
                 return tree.compute_measured(id, inputs);
@@ -508,7 +551,9 @@ impl LayoutPartialTree for Tree {
                 compute_oof_layout(tree, id, &mut output);
             }
             output
-        })
+        });
+        (output.top_margin, output.bottom_margin, output.margins_can_collapse_through) = self.node(id).margins;
+        output
     }
 }
 
@@ -518,7 +563,9 @@ impl CacheTree for Tree {
     }
 
     fn cache_store(&mut self, id: NodeId, inputs: &LayoutInput, output: LayoutOutput) {
-        self.node_mut(id).cache.store(inputs, output);
+        let node = self.node_mut(id);
+        node.margins = (output.top_margin, output.bottom_margin, output.margins_can_collapse_through);
+        node.cache.store(inputs, output);
     }
 
     fn cache_clear(&mut self, id: NodeId) {
@@ -679,6 +726,7 @@ pub unsafe extern "C" fn sn_layout_compute(
         flags & 2 != 0,
         flags & 4 != 0,
         flags & 8 != 0,
+        flags & 16 != 0,
         probe,
         context,
     )

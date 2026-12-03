@@ -160,7 +160,6 @@ When a native stack gives the same frames as CSS, the build compiles a `div` int
 A few CSS features work differently:
 
 - An inline element that the host draws as a view, such as a `button`, an `img`, an `input`, or a `span` with layout classes like `px-2` or `w-8`, ends the run of text and sits on its own line, because SwiftUI can't wrap views inside a line of text.
-- A child's margin doesn't collapse with the margin of its parent.
 - Absolutely positioned children are drawn in source order, so a later sibling can cover them, whereas in CSS, positioned elements are drawn above the others.
 
 ### Stacks without CSS layout
