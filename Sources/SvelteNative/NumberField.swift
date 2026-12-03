@@ -72,6 +72,11 @@ struct NumberField {
         }
     }
 
+    func shown(on node: Node, _ runtime: SvelteRuntime) -> String {
+        report(isBadInput: false, on: node, runtime)
+        return string(node.attributes["value"])
+    }
+
     private func report(isBadInput: Bool, on node: Node, _ runtime: SvelteRuntime) {
         guard node.isBadInput != isBadInput else { return }
         node.isBadInput = isBadInput

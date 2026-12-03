@@ -343,7 +343,7 @@ struct NumberInputControl: View {
                     if !editing { commit(format) }
                 }
                 .onChange(of: attributes["value"], initial: true) {
-                    draft = format.string(node.attributes["value"])
+                    draft = format.shown(on: node, runtime)
                 }
             Stepper(
                 value: Binding {

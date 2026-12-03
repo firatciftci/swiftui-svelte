@@ -58,6 +58,17 @@ struct NumberFieldTests {
                 == #"[[1,"badinput",true],[1,"badinput",false],[1,"input",1250.5],[1,"change",1250.5],[1,"input",null],[1,"change",null]]"#)
     }
 
+    @Test func clearsBadInputWhenTheFieldShowsTheValueAgain() throws {
+        let runtime = try recordingRuntime()
+        let input = element(1, "input", ["type": .string("number"), "value": .number(2)])
+        let field = NumberField(locale: english)
+        #expect(field.apply("abc", to: input, runtime) == nil)
+        #expect(field.shown(on: input, runtime) == "2")
+        #expect(!input.isBadInput)
+        #expect(field.shown(on: input, runtime) == "2")
+        #expect(recorded(runtime) == #"[[1,"badinput",true],[1,"badinput",false]]"#)
+    }
+
     @Test func picksAKeyboardThatCanTypeTheAllowedNumbers() {
         #expect(Inputs.numberMode(min: 0, step: nil, format: nil) == "numeric")
         #expect(Inputs.numberMode(min: 0, step: .number(0.5), format: nil) == "decimal")
