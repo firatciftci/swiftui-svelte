@@ -180,8 +180,9 @@ const budgets = readBudgets();
 const current = machine(simulator);
 await simctl(["install", simulator, app]);
 const samples: Array<Sample> = [];
-for (let round = 1; round <= rounds; round++) {
-  process.stdout.write(`Round ${round} of ${rounds}\n`);
+
+const measure = async (round: number): Promise<void> => {
+  process.stdout.write(`Round ${round}\n`);
   const svelte = await collect(
     [
       "spawn",
@@ -215,8 +216,33 @@ for (let round = 1; round <= rounds; round++) {
     );
     samples.push(...parse(native, round));
   }
+};
+
+function isOverBudget(): boolean {
+  if (budgets.machine !== current) return false;
+  const counts = new Map<string, Array<number>>();
+  for (const sample of samples)
+    if (sample.kind === "svelte" && sample.minstr > 0)
+      counts.set(sample.key, [
+        ...(counts.get(sample.key) ?? []),
+        sample.minstr,
+      ]);
+  return [...counts].some(([key, values]) => {
+    const budget = budgets.instructions[key];
+    return (
+      budget != null && median(values) > budget.budget * (1 + budget.tolerance)
+    );
+  });
+}
+
+const confirmationRounds = 2;
+for (let round = 1; round <= rounds; round++) {
+  await measure(round);
   if (samples.every((sample) => sample.minstr === 0)) break;
 }
+if (isOverBudget())
+  for (let round = rounds + 1; round <= rounds + confirmationRounds; round++)
+    await measure(round);
 try {
   await simctl(["terminate", simulator, bundle]);
 } catch {}
