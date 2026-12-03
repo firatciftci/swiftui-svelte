@@ -497,7 +497,7 @@ function shadowLayers(
   );
 }
 
-const composed: Readonly<Record<string, string>> = {
+export const composed: Readonly<Record<string, string>> = {
   $borderWidth: "border",
   $borderColor: "border",
   $ringWidth: "ring",

@@ -154,6 +154,7 @@ export default antfu({
       "test/jsc/run.ts",
       "test/hmr-harness.ts",
       "test/html-parity.test.ts",
+      "test/modifier-classes.test.ts",
       "test/naming.test.ts",
       "test/native-types.test.ts",
       "test/parity.test.ts",

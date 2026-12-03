@@ -1012,111 +1012,111 @@ export type RotateValue = {
 };
 /** The attributes that every element accepts, mapped to SwiftUI view modifiers. */
 type Modifiers = {
-  /** Tailwind CSS utility classes, such as `p-4 bg-white dark:bg-neutral-800`, that set this element's attributes. They're resolved at build time, and explicit attributes on the element take precedence. Utilities without a native equivalent produce a build warning. See [Tailwind CSS](tailwind.md). */
+  /** Tailwind CSS utility classes, such as `p-4 bg-white dark:bg-neutral-800`, that set this element's attributes. They're resolved at build time, and explicit attributes on the element take precedence. Utilities without a native equivalent produce a build warning. See [Tailwind CSS](tailwind.md). @class html */
   class?: string;
-  /** CSS declarations, such as `padding: 8px; background-color: #eee`, that set this element's attributes. A fixed string compiles at build time, and a value that changes, such as `style="width: {w}px"` or a `style:` directive, maps at run time. Explicit attributes on the element take precedence, and declarations without a native equivalent produce a warning. See [Styling](styling.md). */
+  /** CSS declarations, such as `padding: 8px; background-color: #eee`, that set this element's attributes. A fixed string compiles at build time, and a value that changes, such as `style="width: {w}px"` or a `style:` directive, maps at run time. Explicit attributes on the element take precedence, and declarations without a native equivalent produce a warning. See [Styling](styling.md). @class html */
   style?: string;
-  /** Pads the element. A number pads every edge by that many points, an object such as `{ horizontal: 20, top: 4 }` pads each edge separately, and a bare `padding` adds 16 points. A negative value works as it does in SwiftUI: the element's frame shrinks by that much, and content that fills the space it's offered, such as a shape, draws that far past the frame. Use it for shadows and backgrounds that spread beyond their element. */
+  /** Pads the element. A number pads every edge by that many points, an object such as `{ horizontal: 20, top: 4 }` pads each edge separately, and a bare `padding` adds 16 points. A negative value works as it does in SwiftUI: the element's frame shrinks by that much, and content that fills the space it's offered, such as a shape, draws that far past the frame. Use it for shadows and backgrounds that spread beyond their element. @class css */
   padding?: Insets;
-  /** The space outside the element, in points. A number sets every edge, and an object such as `{ horizontal: 16, top: 4 }` sets each edge separately. An edge can also be `"auto"`, which shares the free space and centers the element along that axis, so `margin="auto"` centers it on both axes. Margin sits outside the background, border, and shadow, unlike padding. */
+  /** The space outside the element, in points. A number sets every edge, and an object such as `{ horizontal: 16, top: 4 }` sets each edge separately. An edge can also be `"auto"`, which shares the free space and centers the element along that axis, so `margin="auto"` centers it on both axes. Margin sits outside the background, border, and shadow, unlike padding. @class css */
   margin?: Margin;
-  /** How a width or height is measured. `border-box` counts the padding and border inside the size, as CSS does, and `content-box` adds them outside it. The sizing classes set `border-box`, and the default is `content-box`. */
+  /** How a width or height is measured. `border-box` counts the padding and border inside the size, as CSS does, and `content-box` adds them outside it. The sizing classes set `border-box`, and the default is `content-box`. @class css */
   boxsizing?: "content-box" | "border-box";
-  /** The text style, which follows Dynamic Type, such as `headline` or `caption`. Applies to all the text inside the element. */
+  /** The text style, which follows Dynamic Type, such as `headline` or `caption`. Applies to all the text inside the element. @class css */
   font?: Font;
-  /** The PostScript name of a font to use instead of a system font, such as `Georgia-Bold`. With `size`, the font has that fixed size. With `font`, the size scales with Dynamic Type relative to that text style. @platform ios */
+  /** The PostScript name of a font to use instead of a system font, such as `Georgia-Bold`. With `size`, the font has that fixed size. With `font`, the size scales with Dynamic Type relative to that text style. @platform ios @class css */
   fontname?: string;
-  /** PostScript names of fonts to try, in order, for characters that `fontname` doesn't have, such as an Arabic font for Arabic text. Each fallback is used when the font before it lacks the character. @platform ios */
+  /** PostScript names of fonts to try, in order, for characters that `fontname` doesn't have, such as an Arabic font for Arabic text. Each fallback is used when the font before it lacks the character. @platform ios @class css */
   fontfallbacks?: Array<string>;
-  /** A font size in points. Without `fontname`, it's a fixed size, like `.system(size:)`, and it doesn't follow Dynamic Type. When an element has both, it replaces `font`, and development builds warn. With `fontname` and `font`, it's the base size that scales with Dynamic Type relative to that text style. */
+  /** A font size in points. Without `fontname`, it's a fixed size, like `.system(size:)`, and it doesn't follow Dynamic Type. When an element has both, it replaces `font`, and development builds warn. With `fontname` and `font`, it's the base size that scales with Dynamic Type relative to that text style. @class css */
   size?: number;
-  /** The font design: `default`, `rounded`, `serif`, or `monospaced`. */
+  /** The font design: `default`, `rounded`, `serif`, or `monospaced`. @class css */
   design?: "default" | "rounded" | "serif" | "monospaced";
-  /** The font weight, from `ultraLight` through `black`. */
+  /** The font weight, from `ultraLight` through `black`. @class css */
   weight?: Weight;
-  /** Draws the text in italics. */
+  /** Draws the text in italics. @class css */
   italic?: boolean;
-  /** The foreground style of the content, such as a named color, a CSS color, or a gradient. */
+  /** The foreground style of the content, such as a named color, a CSS color, or a gradient. @class css */
   color?: ShapeStyle;
-  /** The tint of the controls inside the element. Takes a color only. */
+  /** The tint of the controls inside the element. Takes a color only. @class css */
   tint?: Color;
-  /** The size of the controls inside the element: `mini`, `small`, `regular`, `large`, or `extraLarge`. */
+  /** The size of the controls inside the element: `mini`, `small`, `regular`, `large`, or `extraLarge`. @class ios */
   controlsize?: "mini" | "small" | "regular" | "large" | "extraLarge";
-  /** Changes the case of the text in the element and its children: `uppercase`, `lowercase`, `capitalize` (the first letter of each word), or `none` to turn off a case set by an enclosing element. It changes how the text is drawn; the text itself stays the same. `capitalize` applies to `p`, `h1` to `h6`, and `span` elements, including those inside labels. */
+  /** Changes the case of the text in the element and its children: `uppercase`, `lowercase`, `capitalize` (the first letter of each word), or `none` to turn off a case set by an enclosing element. It changes how the text is drawn; the text itself stays the same. `capitalize` applies to `p`, `h1` to `h6`, and `span` elements, including those inside labels. @class css */
   textcase?: "uppercase" | "lowercase" | "capitalize" | "none";
-  /** Sizes the SF Symbols in the element and its children relative to the font: `small`, `medium` (the default), or `large`. Label and button icons take it too. */
+  /** Sizes the SF Symbols in the element and its children relative to the font: `small`, `medium` (the default), or `large`. Label and button icons take it too. @class ios */
   imagescale?: "small" | "medium" | "large";
-  /** The background style, such as a color, a material, or a gradient, drawn behind the element. */
+  /** The background style, such as a color, a material, or a gradient, drawn behind the element. @class css */
   background?: ShapeStyle;
-  /** Rounds the corners of the element to this radius in points. */
+  /** Rounds the corners of the element to this radius in points. @class css */
   radius?: number;
-  /** The style of the corners that `radius` rounds, and of the corners of `roundedrectangle`, `unevenroundedrectangle`, and `capsule`: `"continuous"` (the default, Apple's smooth squircle curve) or `"circular"` (quarter-circle arcs). */
+  /** The style of the corners that `radius` rounds, and of the corners of `roundedrectangle`, `unevenroundedrectangle`, and `capsule`: `"continuous"` (the default, Apple's smooth squircle curve) or `"circular"` (quarter-circle arcs). @class css */
   cornerstyle?: "continuous" | "circular";
-  /** The opacity of the element, from 0 (transparent) to 1 (opaque). Defaults to 1. */
+  /** The opacity of the element, from 0 (transparent) to 1 (opaque). Defaults to 1. @class css */
   opacity?: number;
-  /** Adds brightness to the element, from -1 (darker) to 1 (brighter). Defaults to 0, which leaves the element unchanged. */
+  /** Adds brightness to the element, from -1 (darker) to 1 (brighter). Defaults to 0, which leaves the element unchanged. @class css */
   brightness?: number;
-  /** Multiplies the colors of the element by this color, which darkens or tints the element. Takes a color only. */
+  /** Multiplies the colors of the element by this color, which darkens or tints the element. Takes a color only. @class ios */
   colormultiply?: Color;
-  /** Removes color from the element, from 0 (unchanged, the default) to 1 (fully gray). `true` means 1. */
+  /** Removes color from the element, from 0 (unchanged, the default) to 1 (fully gray). `true` means 1. @class css */
   grayscale?: number | boolean;
-  /** Scales how vivid the element's colors are. 0 removes all color, 1 (the default) leaves them unchanged, and values above 1 make them more vivid. */
+  /** Scales how vivid the element's colors are. 0 removes all color, 1 (the default) leaves them unchanged, and values above 1 make them more vivid. @class css */
   saturation?: number;
-  /** Scales the difference between the element's light and dark colors. 0 turns every color into the same gray, 1 (the default) leaves them unchanged, and values above 1 raise the contrast. */
+  /** Scales the difference between the element's light and dark colors. 0 turns every color into the same gray, 1 (the default) leaves them unchanged, and values above 1 raise the contrast. @class css */
   contrast?: number;
-  /** Shifts every color of the element around the color wheel by this many degrees, so 120 turns red into green. Defaults to 0. */
+  /** Shifts every color of the element around the color wheel by this many degrees, so 120 turns red into green. Defaults to 0. @class css */
   huerotation?: number;
-  /** Inverts every color of the element, so white becomes black and red becomes cyan. */
+  /** Inverts every color of the element, so white becomes black and red becomes cyan. @class css */
   colorinvert?: boolean;
-  /** Turns the element into a black mask whose opacity follows the brightness of each color: white becomes opaque black, and black becomes transparent. */
+  /** Turns the element into a black mask whose opacity follows the brightness of each color: white becomes opaque black, and black becomes transparent. @class ios */
   luminancetoalpha?: boolean;
-  /** How the element's colors blend with the views behind it, such as `multiply` or `screen`. Defaults to `normal`. */
+  /** How the element's colors blend with the views behind it, such as `multiply` or `screen`. Defaults to `normal`. @class css */
   blendmode?: BlendMode;
-  /** Draws the element and its children as one layer before blending, so `opacity` and `blendmode` apply to the group as a whole. */
+  /** Draws the element and its children as one layer before blending, so `opacity` and `blendmode` apply to the group as a whole. @class css */
   compositinggroup?: boolean;
-  /** Draws the element's content into one offscreen image with Metal before showing it, like SwiftUI's `drawingGroup`. This speeds up complex drawing, such as hundreds of shapes, but cuts off anything drawn outside the element's frame, such as an offset child. The element's own background, shadows, and transforms are drawn outside the image, so they aren't cut off. */
+  /** Draws the element's content into one offscreen image with Metal before showing it, like SwiftUI's `drawingGroup`. This speeds up complex drawing, such as hundreds of shapes, but cuts off anything drawn outside the element's frame, such as an offset child. The element's own background, shadows, and transforms are drawn outside the image, so they aren't cut off. @class ios */
   drawinggroup?: boolean;
-  /** Animates the element's position and size as one unit, like SwiftUI's `geometryGroup`, so its children are laid out inside its current animated frame. A child that appears while the element grows then moves with it, instead of jumping to where it ends up. */
+  /** Animates the element's position and size as one unit, like SwiftUI's `geometryGroup`, so its children are laid out inside its current animated frame. A child that appears while the element grows then moves with it, instead of jumping to where it ends up. @class motion */
   geometrygroup?: boolean;
-  /** Brightens the element by multiplying its colors by one plus this amount, like CSS's `brightness()` filter, so 0.125 adds an eighth of each color again and leaves the alpha alone. Unlike `brightness`, which adds the same amount to every color, dark colors change less than light ones. The content is drawn once. */
+  /** Brightens the element by multiplying its colors by one plus this amount, like CSS's `brightness()` filter, so 0.125 adds an eighth of each color again and leaves the alpha alone. Unlike `brightness`, which adds the same amount to every color, dark colors change less than light ones. The content is drawn once. @class ios */
   lighten?: number;
-  /** The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed. A `button` tracks presses, and so does any element with an `onclick`, `onlongpress`, or `onpointerdown` handler. Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them. */
+  /** The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed. A `button` tracks presses, and so does any element with an `onclick`, `onlongpress`, or `onpointerdown` handler. Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them. @class css */
   pressed?: ButtonFeedback;
-  /** The look of this element while the pointer is over it, or over an enclosing element that tracks presses. It takes the same values as `pressed`, and `pressed` wins while both apply. */
+  /** The look of this element while the pointer is over it, or over an enclosing element that tracks presses. It takes the same values as `pressed`, and `pressed` wins while both apply. @class css */
   hovered?: ButtonFeedback;
-  /** A fixed width in points. */
+  /** A fixed width in points. @class css */
   width?: number;
-  /** A fixed height in points. */
+  /** A fixed height in points. @class css */
   height?: number;
-  /** The height in points of one line of text, as CSS `line-height` sets it on the web. Text that fits on one line gets exactly this height, centered in it, and text that wraps gets its own height, or this one if that's taller. Within a point of its ideal width, the text keeps its ideal width, so that pixel rounding at fractional font sizes doesn't push its last letter onto a second line. */
+  /** The height in points of one line of text, as CSS `line-height` sets it on the web. Text that fits on one line gets exactly this height, centered in it, and text that wraps gets its own height, or this one if that's taller. Within a point of its ideal width, the text keeps its ideal width, so that pixel rounding at fractional font sizes doesn't push its last letter onto a second line. @class css */
   linebox?: number;
-  /** The minimum width in points, or `infinity` to fill the available width. */
+  /** The minimum width in points, or `infinity` to fill the available width. @class css */
   minwidth?: Length;
-  /** The ideal width in points, or `infinity`, used as the preferred size in a flexible frame. */
+  /** The ideal width in points, or `infinity`, used as the preferred size in a flexible frame. @class ios */
   idealwidth?: Length;
-  /** The maximum width in points, or `infinity` to grow to fill the available width. */
+  /** The maximum width in points, or `infinity` to grow to fill the available width. @class css */
   maxwidth?: Length;
-  /** The minimum height in points, or `infinity` to fill the available height. */
+  /** The minimum height in points, or `infinity` to fill the available height. @class css */
   minheight?: Length;
-  /** The ideal height in points, or `infinity`, used as the preferred size in a flexible frame. */
+  /** The ideal height in points, or `infinity`, used as the preferred size in a flexible frame. @class ios */
   idealheight?: Length;
-  /** The maximum height in points, or `infinity` to grow to fill the available height. */
+  /** The maximum height in points, or `infinity` to grow to fill the available height. @class css */
   maxheight?: Length;
-  /** Where the content sits inside a flexible frame, such as `center` or `topLeading`. */
+  /** Where the content sits inside a flexible frame, such as `center` or `topLeading`. @class css */
   framealignment?: LayerAlignment;
-  /** The ratio of width to height that the element keeps. */
+  /** The ratio of width to height that the element keeps. @class css */
   aspectratio?: number;
-  /** Keeps the element at its ideal size instead of letting its parent shrink it: `true` for both axes, or `horizontal` or `vertical`. */
+  /** Keeps the element at its ideal size instead of letting its parent shrink it: `true` for both axes, or `horizontal` or `vertical`. @class ios */
   fixedsize?: boolean | "horizontal" | "vertical";
-  /** The priority the element has when its parent doesn't have room for every child. Higher values keep their size first. */
+  /** The priority the element has when its parent doesn't have room for every child. Higher values keep their size first. @class ios */
   layoutpriority?: number;
-  /** Grows the element along its parent stack's direction to fill the space left over, like CSS `flex-grow`. It grows wider in an `hstack` and taller in a `vstack`, and does nothing elsewhere. Tailwind's `flex-1` and `grow` set it. */
+  /** Grows the element along its parent stack's direction to fill the space left over, like CSS `flex-grow`. It grows wider in an `hstack` and taller in a `vstack`, and does nothing elsewhere. Tailwind's `flex-1` and `grow` set it. @class css */
   grow?: boolean;
-  /** Set to `false` to keep the element at its ideal size along its parent stack's direction, like CSS `flex-shrink: 0`. Tailwind's `shrink-0` sets it. */
+  /** Set to `false` to keep the element at its ideal size along its parent stack's direction, like CSS `flex-shrink: 0`. Tailwind's `shrink-0` sets it. @class css */
   shrink?: boolean;
-  /** Sets where an alignment falls on this element, like SwiftUI's `alignmentGuide`. The stack around it lines its children up on that point. Pass an array to set up to four guides on each axis. */
+  /** Sets where an alignment falls on this element, like SwiftUI's `alignmentGuide`. The stack around it lines its children up on that point. Pass an array to set up to four guides on each axis. @class ios */
   alignmentguide?: AlignmentGuide | Array<AlignmentGuide>;
-  /** Sizes the element relative to the nearest container around it, such as a scroll view or the window, like SwiftUI's `containerRelativeFrame`. `true` matches the container's width, and `vertical` or `both` selects the other axes. An object splits the container into columns or scales it by a fraction, such as `{ fraction: 0.8 }` for 80% of the width. The size includes the element's padding and border. */
+  /** Sizes the element relative to the nearest container around it, such as a scroll view or the window, like SwiftUI's `containerRelativeFrame`. `true` matches the container's width, and `vertical` or `both` selects the other axes. An object splits the container into columns or scales it by a fraction, such as `{ fraction: 0.8 }` for 80% of the width. The size includes the element's padding and border. @class ios */
   containerrelativeframe?:
     | true
     | ContainerAxes
@@ -1134,29 +1134,29 @@ type Modifiers = {
         /** Where the content sits inside the frame. Defaults to `center`. */
         alignment?: LayerAlignment;
       };
-  /** Whether the element responds to touches and the pointer. Set it to `false` to let touches pass through it to the views behind. */
+  /** Whether the element responds to touches and the pointer. Set it to `false` to let touches pass through it to the views behind. @class css */
   hittestable?: boolean;
-  /** Moves the element by `{ x, y }` points without changing the layout around it. */
+  /** Moves the element by `{ x, y }` points without changing the layout around it. @class css */
   offset?: Point;
-  /** Places the element's center at `{ x, y }` points in its parent's coordinate space. */
+  /** Places the element's center at `{ x, y }` points in its parent's coordinate space. @class css */
   position?: Point;
-  /** Rotates the element by a number of degrees around `rotationanchor`. */
+  /** Rotates the element by a number of degrees around `rotationanchor`. @class css */
   rotation?: number;
-  /** The point the element rotates around, as a unit point such as `center` or `topLeading`. Defaults to `center`. */
+  /** The point the element rotates around, as a unit point such as `center` or `topLeading`. Defaults to `center`. @class css */
   rotationanchor?: UnitPointName;
-  /** Scales the element by a number, or by `{ x, y }` for each axis, around `scaleanchor`. */
+  /** Scales the element by a number, or by `{ x, y }` for each axis, around `scaleanchor`. @class css */
   scale?: number | Point;
-  /** The point the element scales around, as a unit point such as `center`. Defaults to `center`. */
+  /** The point the element scales around, as a unit point such as `center`. Defaults to `center`. @class css */
   scaleanchor?: UnitPointName;
-  /** Animates the element through a list of steps, like SwiftUI's `phaseAnimator`. An array loops while the element is on screen. `{ steps, trigger }` runs through the steps once each time `trigger` changes, and then rests on the first step. Swift runs the animation, so no JavaScript runs on each frame. */
+  /** Animates the element through a list of steps, like SwiftUI's `phaseAnimator`. An array loops while the element is on screen. `{ steps, trigger }` runs through the steps once each time `trigger` changes, and then rests on the first step. Swift runs the animation, so no JavaScript runs on each frame. @class motion */
   phases?:
     | Array<PhaseStep>
     | { steps: Array<PhaseStep>; trigger?: string | number | boolean };
-  /** Animates each effect along its own track of keyframes, like SwiftUI's `keyframeAnimator`. Each effect, such as `scale` or `x`, takes an array of keyframes. The tracks play once each time `trigger` changes, or loop when there's no `trigger`. Swift runs the animation, so no JavaScript runs on each frame. */
+  /** Animates each effect along its own track of keyframes, like SwiftUI's `keyframeAnimator`. Each effect, such as `scale` or `x`, takes an array of keyframes. The tracks play once each time `trigger` changes, or loop when there's no `trigger`. Swift runs the animation, so no JavaScript runs on each frame. @class motion */
   keyframes?: { [Effect in keyof SequenceEffects]?: Array<Keyframe> } & {
     trigger?: string | number | boolean;
   };
-  /** Runs a Metal shader on the element, like SwiftUI's `colorEffect`, `distortionEffect`, and `layerEffect`. `function` names a `[[ stitchable ]]` function in the app's Metal library. The JavaScript side only names the function and passes its arguments, and the shader runs on the GPU. */
+  /** Runs a Metal shader on the element, like SwiftUI's `colorEffect`, `distortionEffect`, and `layerEffect`. `function` names a `[[ stitchable ]]` function in the app's Metal library. The JavaScript side only names the function and passes its arguments, and the shader runs on the GPU. @class ios */
   shader?: {
     /** The name of a `[[ stitchable ]]` function in the app's Metal library. */
     function: string;
@@ -1169,7 +1169,7 @@ type Modifiers = {
     /** The name of a `.metallib` file in the app bundle, without the extension. Defaults to `default`, the library that Xcode builds from the app target's `.metal` files. */
     library?: string;
   };
-  /** Changes the element as it scrolls into and out of view, like SwiftUI's `scrollTransition`. Swift computes each frame, so no JavaScript runs while the user scrolls. Each effect takes `[edge, identity]`: its value when the element sits at the edge of the scroll view, and its value when the element is in view, such as `opacity: [0, 1]`. Pass `[top, identity, bottom]` for different values at the top or leading edge and at the bottom or trailing edge. */
+  /** Changes the element as it scrolls into and out of view, like SwiftUI's `scrollTransition`. Swift computes each frame, so no JavaScript runs while the user scrolls. Each effect takes `[edge, identity]`: its value when the element sits at the edge of the scroll view, and its value when the element is in view, such as `opacity: [0, 1]`. Pass `[top, identity, bottom]` for different values at the top or leading edge and at the bottom or trailing edge. @class motion */
   scrolltransition?: {
     /** The opacity, from 0 to 1. */
     opacity?: ScrollRange;
@@ -1192,28 +1192,28 @@ type Modifiers = {
     /** How much of the element must be visible, from 0 to 1, before it counts as in view. */
     threshold?: number;
   };
-  /** Moves the element against the scroll by a fraction of the distance it has scrolled from the top or leading edge of its scroll view, like a `visualEffect` offset in SwiftUI. With `factor: 0.2`, the element lags 20% behind the scroll. A negative factor moves it ahead. Swift computes each frame, so no JavaScript runs while the user scrolls. */
+  /** Moves the element against the scroll by a fraction of the distance it has scrolled from the top or leading edge of its scroll view, like a `visualEffect` offset in SwiftUI. With `factor: 0.2`, the element lags 20% behind the scroll. A negative factor moves it ahead. Swift computes each frame, so no JavaScript runs while the user scrolls. @class motion */
   parallax?: {
     /** The axis to move along: `vertical` (the default) or `horizontal`. */
     axis?: "horizontal" | "vertical";
     /** The fraction of the scroll distance the element moves in the opposite direction. */
     factor: number;
   };
-  /** The stacking order of the element among its siblings. Higher values draw in front. */
+  /** The stacking order of the element among its siblings. Higher values draw in front. @class css */
   zindex?: number;
-  /** Clips the element to a shape: `rectangle`, `circle`, `capsule`, `ellipse`, a corner radius in points, an object with corner radii, or an SVG path as `{ d, viewBox }`. */
+  /** Clips the element to a shape: `rectangle`, `circle`, `capsule`, `ellipse`, a corner radius in points, an object with corner radii, or an SVG path as `{ d, viewBox }`. @class css */
   clipshape?: ClipShape;
-  /** Clips the element's content to its frame, so a child that's scaled, offset, or larger than the element is cut off at the frame's edges. To clip to another shape, use `clipshape`. */
+  /** Clips the element's content to its frame, so a child that's scaled, offset, or larger than the element is cut off at the frame's edges. To clip to another shape, use `clipshape`. @class css */
   clipped?: boolean;
-  /** Extends the element into the safe area around it on iOS 26 and later, with a mirrored, blurred copy of the element, like SwiftUI's `backgroundExtensionEffect`. Use it on a hero image under a sidebar or a navigation bar. Earlier iOS versions draw the element without it. */
+  /** Extends the element into the safe area around it on iOS 26 and later, with a mirrored, blurred copy of the element, like SwiftUI's `backgroundExtensionEffect`. Use it on a hero image under a sidebar or a navigation bar. Earlier iOS versions draw the element without it. @class ios */
   backgroundextensioneffect?: boolean;
-  /** The shape that responds to taps, using the same values as `clipshape`. */
+  /** The shape that responds to taps, using the same values as `clipshape`. @class ios */
   contentshape?: ClipShape;
-  /** Draws a border in a color, or as `{ color, width }`, where `width` is in points and defaults to 1. */
+  /** Draws a border in a color, or as `{ color, width }`, where `width` is in points and defaults to 1. @class css */
   border?: Color | { color?: ShapeStyle; width?: number };
-  /** Draws a ring around the element, outside its bounds, in `color` (the current color by default) with the given `width` in points. The ring takes no space in the layout, as a CSS ring doesn't. The ring-* classes set this. */
+  /** Draws a ring around the element, outside its bounds, in `color` (the current color by default) with the given `width` in points. The ring takes no space in the layout, as a CSS ring doesn't. The ring-* classes set this. @class css */
   ring?: { width: number; color?: ShapeStyle };
-  /** Draws a shadow. A number sets the blur radius, and an object sets the `color`, `radius`, `x`, and `y` of the shadow in points. `false` draws no shadow, which removes the shadow that a button's label has. */
+  /** Draws a shadow. A number sets the blur radius, and an object sets the `color`, `radius`, `x`, and `y` of the shadow in points. `false` draws no shadow, which removes the shadow that a button's label has. @class css */
   shadow?:
     | false
     | number
@@ -1227,241 +1227,241 @@ type Modifiers = {
         /** The vertical offset of the shadow in points. */
         y?: number;
       };
-  /** Draws CSS box shadows: one layer, or a list of layers with the first on top. The element's shape casts each layer: its `clipshape`, or a rectangle with the corners that `radius` sets. A layer is drawn outside the shape, or inside it with `inset: true`, above the background and below the content. `blur` is a CSS blur radius, which is twice the standard deviation of the blur, and `spread` grows the shape, or shrinks it when it's negative. A layer without a `color` uses the foreground color, as in CSS. `false` draws no box shadow. Unlike `shadow`, a box shadow follows the element's shape, not its content. */
+  /** Draws CSS box shadows: one layer, or a list of layers with the first on top. The element's shape casts each layer: its `clipshape`, or a rectangle with the corners that `radius` sets. A layer is drawn outside the shape, or inside it with `inset: true`, above the background and below the content. `blur` is a CSS blur radius, which is twice the standard deviation of the blur, and `spread` grows the shape, or shrinks it when it's negative. A layer without a `color` uses the foreground color, as in CSS. `false` draws no box shadow. Unlike `shadow`, a box shadow follows the element's shape, not its content. @class css */
   boxshadow?: false | BoxShadowLayer | Array<BoxShadowLayer>;
-  /** Blurs the element by this radius in points. */
+  /** Blurs the element by this radius in points. @class css */
   blur?: number;
-  /** Hides the element but keeps its space in the layout. */
+  /** Hides the element but keeps its space in the layout. @class css */
   hidden?: boolean;
-  /** Takes the element out of the layout, as CSS `display: none` does. */
+  /** Takes the element out of the layout, as CSS `display: none` does. @class css */
   removed?: boolean;
-  /** Disables every control inside the element. */
+  /** Disables every control inside the element. @class html */
   disabled?: boolean;
-  /** Lets the element extend under the safe area: `true` for every edge, `keyboard` or `container` for only that region, an edge, an array of edges, or `{ regions, edges }`. */
+  /** Lets the element extend under the safe area: `true` for every edge, `keyboard` or `container` for only that region, an edge, an array of edges, or `{ regions, edges }`. @class ios */
   ignoressafearea?: SafeAreaIgnoring;
-  /** Like SwiftUI's `safeAreaPadding`, it adds space to the safe area that the element's content sees and takes the same values as `padding`. The content of a scrolling `div` still scrolls into the extra space, so `{ horizontal: 20 }` on a `div` that scrolls horizontally starts the first item 20 points in and lets items scroll to the edge. */
+  /** Like SwiftUI's `safeAreaPadding`, it adds space to the safe area that the element's content sees and takes the same values as `padding`. The content of a scrolling `div` still scrolls into the extra space, so `{ horizontal: 20 }` on a `div` that scrolls horizontally starts the first item 20 points in and lets items scroll to the edge. @class ios */
   safeareapadding?: Insets;
-  /** Insets the content of a scrolling `div` or an `sn-list`, or of the scrolling elements and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges. */
+  /** Insets the content of a scrolling `div` or an `sn-list`, or of the scrolling elements and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges. @class ios */
   contentmargins?: Insets;
-  /** Animates the element's children as they're added, removed, or reordered, using the curve from `animation`. */
+  /** Animates the element's children as they're added, removed, or reordered, using the curve from `animation`. @class motion */
   animated?: boolean;
-  /** The animation curve for `animated` and `transition`: a curve name, or an object with `type`, `duration`, `delay`, `bounce`, `speed`, `repeat`, and `autoreverses`. `true` uses the default curve, and `false` turns the animation off. */
+  /** The animation curve for `animated` and `transition`: a curve name, or an object with `type`, `duration`, `delay`, `bounce`, `speed`, `repeat`, and `autoreverses`. `true` uses the default curve, and `false` turns the animation off. @class motion */
   animation?: AnimationOptions;
-  /** Turns off animations for the element and everything inside it, so its changes happen at once. */
+  /** Turns off animations for the element and everything inside it, so its changes happen at once. @class motion */
   disablesanimations?: boolean;
-  /** How text and symbols inside the element change, like SwiftUI's `contentTransition`. `numeric` rolls the digits of a counter up or down, `symbol` replaces an `sn-icon` with its replace effect, `interpolate` blends the glyphs, `opacity` crossfades, and `identity` switches at once. The element animates its own content changes with its `animation` curve, so you don't need `withAnimation`. */
+  /** How text and symbols inside the element change, like SwiftUI's `contentTransition`. `numeric` rolls the digits of a counter up or down, `symbol` replaces an `sn-icon` with its replace effect, `interpolate` blends the glyphs, `opacity` crossfades, and `identity` switches at once. The element animates its own content changes with its `animation` curve, so you don't need `withAnimation`. @class motion */
   contenttransition?:
     | "identity"
     | "opacity"
     | "interpolate"
     | "numeric"
     | "symbol";
-  /** The transition that plays when the element is added and removed: a part such as `scale`, or an array of parts that play together, such as `[{ move: "top" }, "opacity"]`. */
+  /** The transition that plays when the element is added and removed: a part such as `scale`, or an array of parts that play together, such as `[{ move: "top" }, "opacity"]`. @class motion */
   transition?: Transition;
-  /** The transition that plays only when the element is added. */
+  /** The transition that plays only when the element is added. @class motion */
   in?: Transition;
-  /** The transition that plays only when the element is removed. */
+  /** The transition that plays only when the element is removed. @class motion */
   out?: Transition;
-  /** The accessibility identifier for UI tests. On a container, it applies to the children too, unless `a11ychildren` is `contain`. */
+  /** The accessibility identifier for UI tests. On a container, it applies to the children too, unless `a11ychildren` is `contain`. @class html */
   testid?: string;
-  /** The label that VoiceOver reads for the element, in place of its own label. */
+  /** The label that VoiceOver reads for the element, in place of its own label. @class html */
   "aria-label"?: string;
-  /** The value that VoiceOver reads for the element, such as a rating. */
+  /** The value that VoiceOver reads for the element, such as a rating. @class html */
   "aria-valuetext"?: string;
-  /** A description that VoiceOver reads after the label, such as what happens when the user activates the element. */
+  /** A description that VoiceOver reads after the label, such as what happens when the user activates the element. @class html */
   "aria-description"?: string;
-  /** The names that Voice Control accepts for the element, in addition to its label. */
+  /** The names that Voice Control accepts for the element, in addition to its label. @class ios */
   a11yinputlabels?: Array<string>;
-  /** What the element is to VoiceOver: `button`, `link`, `img`, `heading`, `searchbox`, or a toggle as `switch` or `checkbox`. */
+  /** What the element is to VoiceOver: `button`, `link`, `img`, `heading`, `searchbox`, or a toggle as `switch` or `checkbox`. @class html */
   role?: AriaRole;
-  /** The level of a `role="heading"` element, from `1` to `6`. Without it, the heading has no level. */
+  /** The level of a `role="heading"` element, from `1` to `6`. Without it, the heading has no level. @class html */
   "aria-level"?: 1 | 2 | 3 | 4 | 5 | 6;
-  /** Whether the element is selected, such as the current choice in a group of buttons. */
+  /** Whether the element is selected, such as the current choice in a group of buttons. @class html */
   "aria-selected"?: AriaBoolean;
-  /** Makes the element a toggle button, which VoiceOver reads as selected while it's pressed. */
+  /** Makes the element a toggle button, which VoiceOver reads as selected while it's pressed. @class html */
   "aria-pressed"?: AriaBoolean | "mixed";
-  /** Whether a `checkbox` or `switch` is checked, which VoiceOver reads as selected. */
+  /** Whether a `checkbox` or `switch` is checked, which VoiceOver reads as selected. @class html */
   "aria-checked"?: AriaBoolean | "mixed";
-  /** Marks the element as modal, so VoiceOver ignores the elements beside it. */
+  /** Marks the element as modal, so VoiceOver ignores the elements beside it. @class html */
   "aria-modal"?: AriaBoolean;
-  /** Adds accessibility traits that no ARIA role or state covers, such as `startsMediaSession` or `keyboardKey`. */
+  /** Adds accessibility traits that no ARIA role or state covers, such as `startsMediaSession` or `keyboardKey`. @class ios */
   a11ytraits?: NativeTrait | Array<NativeTrait>;
-  /** Removes accessibility traits from the element: `button`, `header`, `link`, `image`, `selected`, `modal`, `toggle`, `searchField`, or a name that `a11ytraits` takes. */
+  /** Removes accessibility traits from the element: `button`, `header`, `link`, `image`, `selected`, `modal`, `toggle`, `searchField`, or a name that `a11ytraits` takes. @class ios */
   a11yremovetraits?: AccessibilityTrait | Array<AccessibilityTrait>;
-  /** How the children are grouped for VoiceOver: `combine` merges them into one element, `contain` groups them under the element, and `ignore` hides them behind the element's own label. */
+  /** How the children are grouped for VoiceOver: `combine` merges them into one element, `contain` groups them under the element, and `ignore` hides them behind the element's own label. @class ios */
   a11ychildren?: "combine" | "contain" | "ignore";
-  /** Hides the element from assistive technologies when `true`. */
+  /** Hides the element from assistive technologies when `true`. @class html */
   "aria-hidden"?: AriaBoolean;
-  /** Whether VoiceOver focus is on the element. Set it to `true` to move VoiceOver focus to the element, for example to the first result after a search. */
+  /** Whether VoiceOver focus is on the element. Set it to `true` to move VoiceOver focus to the element, for example to the first result after a search. @class ios */
   a11yfocused?: boolean;
-  /** The names of the custom VoiceOver rotors on this element. Each rotor lists the elements inside it whose `a11yrotor` has the same name. */
+  /** The names of the custom VoiceOver rotors on this element. Each rotor lists the elements inside it whose `a11yrotor` has the same name. @class ios */
   a11yrotors?: string | Array<string>;
-  /** The custom rotor, or rotors, that this element appears in. The rotor is declared with `a11yrotors` on a containing element. */
+  /** The custom rotor, or rotors, that this element appears in. The rotor is declared with `a11yrotors` on a containing element. @class ios */
   a11yrotor?: string | Array<string>;
-  /** Links this element with the other elements that have the same value, so VoiceOver users can move between them even when they sit apart on screen. */
+  /** Links this element with the other elements that have the same value, so VoiceOver users can move between them even when they sit apart on screen. @class ios */
   a11ylinkedgroup?: string;
   /** Keeps your state in sync with `a11yfocused`, in both directions. @bind a11yfocusedchange */
   "bind:a11yfocused"?: boolean;
-  /** Runs when VoiceOver focus moves onto the element or off it, with whether the element has VoiceOver focus now. */
+  /** Runs when VoiceOver focus moves onto the element or off it, with whether the element has VoiceOver focus now. @class ios */
   ona11yfocusedchange?: DetailHandler<boolean>;
-  /** The names of custom actions that VoiceOver lists in its Actions rotor. Each one calls `ona11yaction` with its name. */
+  /** The names of custom actions that VoiceOver lists in its Actions rotor. Each one calls `ona11yaction` with its name. @class ios */
   a11yactions?: Array<string>;
-  /** Runs when the user picks one of the `a11yactions` from the VoiceOver rotor, with that action's name. */
+  /** Runs when the user picks one of the `a11yactions` from the VoiceOver rotor, with that action's name. @class ios */
   ona11yaction?: DetailHandler<string>;
-  /** Runs when VoiceOver activates the element by default, such as with a double tap. */
+  /** Runs when VoiceOver activates the element by default, such as with a double tap. @class ios */
   ona11yactivate?: DetailHandler;
-  /** Runs when the VoiceOver escape gesture is used on the element. */
+  /** Runs when the VoiceOver escape gesture is used on the element. @class ios */
   ona11yescape?: DetailHandler;
-  /** Runs when the VoiceOver magic tap gesture is used on the element. */
+  /** Runs when the VoiceOver magic tap gesture is used on the element. @class ios */
   ona11ymagictap?: DetailHandler;
-  /** Runs when the VoiceOver increment or decrement gesture is used on the element, with `increment` or `decrement`. */
+  /** Runs when the VoiceOver increment or decrement gesture is used on the element, with `increment` or `decrement`. @class ios */
   ona11yadjust?: DetailHandler<"increment" | "decrement">;
-  /** The number of grid columns the element spans inside a `grid`. */
+  /** The number of grid columns the element spans inside a `grid`. @class html */
   colspan?: number;
-  /** The alignment of the element's whole column inside a `grid`. */
+  /** The alignment of the element's whole column inside a `grid`. @class ios */
   columnalignment?: HorizontalAlignment;
-  /** Where the element sits inside its grid cell, as a unit point such as `topLeading`. */
+  /** Where the element sits inside its grid cell, as a unit point such as `topLeading`. @class ios */
   cellanchor?: UnitPointName;
-  /** The text that fills the search field when the user taps this suggestion inside an `sn-search`. */
+  /** The text that fills the search field when the user taps this suggestion inside an `sn-search`. @class ios */
   completion?: string;
-  /** Identifies a list row for selection, as a string or a number. `onselectionchange` receives this tag. */
+  /** Identifies a list row for selection, as a string or a number. `onselectionchange` receives this tag. @class ios */
   tag?: string | number;
-  /** The insets of a list row: a number, or `{ top, leading, bottom, trailing }`, with `horizontal` and `vertical` as shorthands. */
+  /** The insets of a list row: a number, or `{ top, leading, bottom, trailing }`, with `horizontal` and `vertical` as shorthands. @class ios */
   rowinsets?: Insets;
-  /** Shows or hides the separator below a list row: `visible`, `hidden`, or `automatic`, or a boolean. */
+  /** Shows or hides the separator below a list row: `visible`, `hidden`, or `automatic`, or a boolean. @class ios */
   rowseparator?: BarVisibility;
-  /** The color of a list row's separator. */
+  /** The color of a list row's separator. @class ios */
   rowseparatortint?: Color;
-  /** The background style of a list row. */
+  /** The background style of a list row. @class ios */
   rowbackground?: ShapeStyle;
-  /** Keeps the user from deleting the row with a swipe or in edit mode. */
+  /** Keeps the user from deleting the row with a swipe or in edit mode. @class ios */
   deletedisabled?: boolean;
-  /** Keeps the user from moving the row in edit mode. */
+  /** Keeps the user from moving the row in edit mode. @class ios */
   movedisabled?: boolean;
-  /** Keeps the user from selecting the row in a list that has a `selection`. The row still shows and takes taps. */
+  /** Keeps the user from selecting the row in a list that has a `selection`. The row still shows and takes taps. @class ios */
   selectiondisabled?: boolean;
-  /** Runs with the element's `{ width, height }` in points when it first appears and whenever its size changes. */
+  /** Runs with the element's `{ width, height }` in points when it first appears and whenever its size changes. @class ios */
   onresize?: DetailHandler<Size>;
-  /** Called with the reserved regions that overlap the element, such as an iPhone Duo's fold or the Dynamic Island, when the element first appears and whenever they change. Frames are in the element's coordinates, and inactive regions come with `active: false`. Before iOS 27.1 the list is always empty. */
+  /** Called with the reserved regions that overlap the element, such as an iPhone Duo's fold or the Dynamic Island, when the element first appears and whenever they change. Frames are in the element's coordinates, and inactive regions come with `active: false`. Before iOS 27.1 the list is always empty. @class ios */
   onreservedregionschange?: DetailHandler<Array<ReservedRegion>>;
-  /** Runs when the user taps the element, and gives you the tap's position in the element's coordinates in `offsetX` and `offsetY`. The click bubbles up to the elements around it, except an element with its own `onclick`, which runs only when its own tap wins under `gesture`. On a span inside a `p`, `event.currentTarget.getBoundingClientRect()` and `getClientRects()` give you the span's bounds in window coordinates, so you can place a popover or a highlight next to it. */
+  /** Runs when the user taps the element, and gives you the tap's position in the element's coordinates in `offsetX` and `offsetY`. The click bubbles up to the elements around it, except an element with its own `onclick`, which runs only when its own tap wins under `gesture`. On a span inside a `p`, `event.currentTarget.getBoundingClientRect()` and `getClientRects()` give you the span's bounds in window coordinates, so you can place a popover or a highlight next to it. @class html */
   onclick?: EventHandler<PointerEvent>;
-  /** The number of taps that trigger `onclick`, which the event's `detail` reports, defaults to 1, with 2 meaning a double tap. */
+  /** The number of taps that trigger `onclick`, which the event's `detail` reports, defaults to 1, with 2 meaning a double tap. @class ios */
   tapcount?: number;
-  /** Runs when the user holds a finger down on the element for `longpressduration` milliseconds. */
+  /** Runs when the user holds a finger down on the element for `longpressduration` milliseconds. @class ios */
   onlongpress?: DetailHandler;
-  /** How long the user must hold a finger down, in milliseconds, before `onlongpress` runs. Defaults to 500. */
+  /** How long the user must hold a finger down, in milliseconds, before `onlongpress` runs. Defaults to 500. @class ios */
   longpressduration?: number;
-  /** Runs when the user starts dragging the element, once the finger has moved `dragdistance` points, and its `offsetX` and `offsetY` give the position where the touch started. An element with `onpointerdown` or `onpointerup` follows a drag, so its `onpointermove` also runs while the finger moves. */
+  /** Runs when the user starts dragging the element, once the finger has moved `dragdistance` points, and its `offsetX` and `offsetY` give the position where the touch started. An element with `onpointerdown` or `onpointerup` follows a drag, so its `onpointermove` also runs while the finger moves. @class html */
   onpointerdown?: EventHandler<PointerEvent>;
-  /** Runs when the finger lifts at the end of a drag and gives the last position in `offsetX` and `offsetY`. */
+  /** Runs when the finger lifts at the end of a drag and gives the last position in `offsetX` and `offsetY`. @class html */
   onpointerup?: EventHandler<PointerEvent>;
-  /** The distance in points the finger must move before a drag starts and `onpointerdown` runs, which defaults to 10. */
+  /** The distance in points the finger must move before a drag starts and `onpointerdown` runs, which defaults to 10. @class ios */
   dragdistance?: number;
-  /** This sets how the element's gestures share a touch with gestures on the elements inside it. `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps and long presses are `normal`, while drags, pinches, and rotations are `simultaneous`. With `sequence: ["longpress", "drag"]`, the drag and its `onpointerdown` start only after `onlongpress`, so that the user can hold the element to pick it up and then drag it. Where both gestures sit on one element, a long press always wins over a tap. */
+  /** This sets how the element's gestures share a touch with gestures on the elements inside it. `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps and long presses are `normal`, while drags, pinches, and rotations are `simultaneous`. With `sequence: ["longpress", "drag"]`, the drag and its `onpointerdown` start only after `onlongpress`, so that the user can hold the element to pick it up and then drag it. Where both gestures sit on one element, a long press always wins over a tap. @class ios */
   gesture?: {
     priority?: "normal" | "high" | "simultaneous";
     sequence?: ["longpress", "drag"];
   };
-  /** Set `true` to turn dragging on, which lets the user touch and hold the element and drag it onto another element, as on the web. `ondragstart` puts the data to carry in `event.dataTransfer`, and data in `text/plain` also drops into other apps as text. To show something other than the element under the finger, add a `dragpreview` child. */
+  /** Set `true` to turn dragging on, which lets the user touch and hold the element and drag it onto another element, as on the web. `ondragstart` puts the data to carry in `event.dataTransfer`, and data in `text/plain` also drops into other apps as text. To show something other than the element under the finger, add a `dragpreview` child. @class html */
   draggable?: boolean | "true" | "false";
-  /** Runs when the user starts dragging the element, which needs `draggable`, so you can put the data to carry in `event.dataTransfer` with `setData(format, data)` (calling `preventDefault()` here sends the drag with no data). */
+  /** Runs when the user starts dragging the element, which needs `draggable`, so you can put the data to carry in `event.dataTransfer` with `setData(format, data)` (calling `preventDefault()` here sends the drag with no data). @class html */
   ondragstart?: EventHandler<DragEvent>;
-  /** Runs when a drag moves onto the element, so the element can highlight itself, and the element takes drops while it has `ondrop`, `ondragenter`, `ondragover`, or `ondragleave`. */
+  /** Runs when a drag moves onto the element, so the element can highlight itself, and the element takes drops while it has `ondrop`, `ondragenter`, `ondragover`, or `ondragleave`. @class html */
   ondragenter?: EventHandler<DragEvent>;
-  /** Runs when a drag moves over the element, right after `ondragenter`, and a drop is allowed without calling `preventDefault()` here, so web code that calls it still works. */
+  /** Runs when a drag moves over the element, right after `ondragenter`, and a drop is allowed without calling `preventDefault()` here, so web code that calls it still works. @class html */
   ondragover?: EventHandler<DragEvent>;
-  /** Runs when a drag leaves the element or drops on it. */
+  /** Runs when a drag leaves the element or drops on it. @class html */
   ondragleave?: EventHandler<DragEvent>;
-  /** Runs when the user drops on the element, with the dropped data in `event.dataTransfer`, where `getData(format)` returns the first item's data in that format and `items` lists every item's data, and with the drop position in `offsetX` and `offsetY`. Text and links from other apps arrive as `text/plain` (links also as `text/uri-list`). */
+  /** Runs when the user drops on the element, with the dropped data in `event.dataTransfer`, where `getData(format)` returns the first item's data in that format and `items` lists every item's data, and with the drop position in `offsetX` and `offsetY`. Text and links from other apps arrive as `text/plain` (links also as `text/uri-list`). @class html */
   ondrop?: EventHandler<DragEvent>;
-  /** Lets the element take focus from a hardware keyboard, so `onkeydown`, `focused`, `onfocus`, and `onblur` work on it. Fields can always take focus. */
+  /** Lets the element take focus from a hardware keyboard, so `onkeydown`, `focused`, `onfocus`, and `onblur` work on it. Fields can always take focus. @class html */
   focusable?: boolean;
-  /** Whether the field, or an element with `focusable`, has keyboard focus. */
+  /** Whether the field, or an element with `focusable`, has keyboard focus. @class ios */
   focused?: boolean;
   /** Keeps your state in sync with `focused`, in both directions. @bind focus=true blur=false */
   "bind:focused"?: boolean;
-  /** Runs when the field, or an element with `focusable`, gains keyboard focus. */
+  /** Runs when the field, or an element with `focusable`, gains keyboard focus. @class html */
   onfocus?: DetailHandler;
-  /** Runs when the field, or an element with `focusable`, loses keyboard focus. */
+  /** Runs when the field, or an element with `focusable`, loses keyboard focus. @class html */
   onblur?: DetailHandler;
-  /** The `focusid` of the field inside this element that has keyboard focus, or `null` when none does. Set it to move focus to that field, or to `null` to dismiss the keyboard. */
+  /** The `focusid` of the field inside this element that has keyboard focus, or `null` when none does. Set it to move focus to that field, or to `null` to dismiss the keyboard. @class ios */
   focus?: string | number | null;
   /** Keeps your state in sync with `focus`, in both directions. @bind focuschange */
   "bind:focus"?: string | number | null;
-  /** The value that the `focus` of the element around this one takes while this field, or an element with `focusable`, has keyboard focus. */
+  /** The value that the `focus` of the element around this one takes while this field, or an element with `focusable`, has keyboard focus. @class ios */
   focusid?: string | number;
-  /** Runs when the user presses a key on a hardware keyboard while this element or an element inside it has focus, and again while the key repeats, with `key` as the DOM key name (such as `ArrowLeft` or `Enter`), and `repeat` is `true` while it repeats. Calling `preventDefault()` handles the key, which keeps the elements around this one from seeing it. */
+  /** Runs when the user presses a key on a hardware keyboard while this element or an element inside it has focus, and again while the key repeats, with `key` as the DOM key name (such as `ArrowLeft` or `Enter`), and `repeat` is `true` while it repeats. Calling `preventDefault()` handles the key, which keeps the elements around this one from seeing it. @class html */
   onkeydown?: EventHandler<KeyboardEvent>;
-  /** The keys that `onkeydown` handles, such as `["left", "right"]` or `["a"]`. These keys stop at this element, so nothing around it sees them. Without `keys`, `onkeydown` sees every key and still passes each one on. */
+  /** The keys that `onkeydown` handles, such as `["left", "right"]` or `["a"]`. These keys stop at this element, so nothing around it sees them. Without `keys`, `onkeydown` sees every key and still passes each one on. @class ios */
   keys?: Array<KeyName>;
-  /** Runs when the user presses Return in a text field inside the element, like `onsubmit` on the field itself. */
+  /** Runs when the user presses Return in a text field inside the element, like `onsubmit` on the field itself. @class html */
   onsubmit?: DetailHandler;
-  /** Stops Return in the text fields inside this element from running `onsubmit` on elements around it. The fields' own `onsubmit`, and this element's, still run. */
+  /** Stops Return in the text fields inside this element from running `onsubmit` on elements around it. The fields' own `onsubmit`, and this element's, still run. @class ios */
   submitscope?: boolean;
-  /** Runs when the pointer moves onto the element from a trackpad or mouse on iPad or a Mac, with its position in the element's coordinates in `offsetX` and `offsetY` (it doesn't bubble, like the DOM's `pointerenter`). */
+  /** Runs when the pointer moves onto the element from a trackpad or mouse on iPad or a Mac, with its position in the element's coordinates in `offsetX` and `offsetY` (it doesn't bubble, like the DOM's `pointerenter`). @class html */
   onpointerenter?: EventHandler<PointerEvent>;
-  /** Runs as the pointer moves over the element, including right after it arrives, and as the finger moves during a drag on an element with `onpointerdown` or `onpointerup`, with the position in the element's coordinates in `offsetX` and `offsetY`. It bubbles to the surrounding elements, except those that track the same pointer or drag themselves, which get their own events. */
+  /** Runs as the pointer moves over the element, including right after it arrives, and as the finger moves during a drag on an element with `onpointerdown` or `onpointerup`, with the position in the element's coordinates in `offsetX` and `offsetY`. It bubbles to the surrounding elements, except those that track the same pointer or drag themselves, which get their own events. @class html */
   onpointermove?: EventHandler<PointerEvent>;
-  /** Runs when the pointer leaves the element (it doesn't bubble, like the DOM's `pointerleave`). */
+  /** Runs when the pointer leaves the element (it doesn't bubble, like the DOM's `pointerleave`). @class html */
   onpointerleave?: EventHandler<PointerEvent>;
-  /** The system effect that plays while the pointer is over the element on iPad, or while the user looks at it on Apple Vision Pro: `highlight`, `lift`, or `automatic`. `false` turns off the effect that buttons and other controls show by default. It does nothing on a Mac. */
+  /** The system effect that plays while the pointer is over the element on iPad, or while the user looks at it on Apple Vision Pro: `highlight`, `lift`, or `automatic`. `false` turns off the effect that buttons and other controls show by default. It does nothing on a Mac. @class ios */
   hovereffect?: "automatic" | "highlight" | "lift" | boolean;
-  /** The role of the toolbar in the screen that contains this element: `automatic`, `navigationStack`, `browser`, or `editor`. On iPad, `browser` and `editor` move the title to the leading edge. */
+  /** The role of the toolbar in the screen that contains this element: `automatic`, `navigationStack`, `browser`, or `editor`. On iPad, `browser` and `editor` move the title to the leading edge. @class ios */
   toolbarrole?: "automatic" | "navigationStack" | "browser" | "editor";
-  /** A TipKit tip shown in a popover that points at the element, like SwiftUI's `popoverTip`. */
+  /** A TipKit tip shown in a popover that points at the element, like SwiftUI's `popoverTip`. @class ios */
   popovertip?: Tip | null;
-  /** Runs when the user taps one of the tip's `actions`, with that action's `id`. */
+  /** Runs when the user taps one of the tip's `actions`, with that action's `id`. @class ios */
   ontipaction?: DetailHandler<string>;
-  /** Identifies the element as an item of an `sn-toolbar` with a `customizationid`, so the user's customization stays with it. */
+  /** Identifies the element as an item of an `sn-toolbar` with a `customizationid`, so the user's customization stays with it. @class html */
   id?: string | number;
-  /** Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other. */
+  /** Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other. @class motion */
   namespace?: boolean;
-  /** Matches this element with the element that has the same `matchedid` in the same namespace, so the two animate between their positions when one replaces the other. */
+  /** Matches this element with the element that has the same `matchedid` in the same namespace, so the two animate between their positions when one replaces the other. @class motion */
   matchedid?: string;
-  /** This element becomes the source of a zoom transition, the way SwiftUI's `matchedTransitionSource` works. An `sn-screen`, or a sheet or full-screen `dialog` with `navigationtransition={{ zoom }}` set to the same ID, zooms out of this element when it appears and back into it when it goes away, and the zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID. */
+  /** This element becomes the source of a zoom transition, the way SwiftUI's `matchedTransitionSource` works. An `sn-screen`, or a sheet or full-screen `dialog` with `navigationtransition={{ zoom }}` set to the same ID, zooms out of this element when it appears and back into it when it goes away, and the zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID. @class motion */
   matchedtransitionsource?: string | number;
-  /** Runs when the element scrolls into or out of view in the scrolling `div` or `sn-list` around it, with `visible`. */
+  /** Runs when the element scrolls into or out of view in the scrolling `div` or `sn-list` around it, with `visible`. @class ios */
   onscrollvisibility?: DetailHandler<{ visible: boolean }>;
-  /** The share of the element that must be on screen to count as visible, from 0 to 1. Defaults to 0, which counts any part of the element. */
+  /** The share of the element that must be on screen to count as visible, from 0 to 1. Defaults to 0, which counts any part of the element. @class ios */
   visibilitythreshold?: number;
-  /** Runs during a pinch gesture, with the pinch's phase, magnification, and velocity. */
+  /** Runs during a pinch gesture, with the pinch's phase, magnification, and velocity. @class ios */
   onmagnify?: DetailHandler<MagnifyValue>;
-  /** Runs during a two-finger rotation, with the rotation's phase, angle, and velocity. */
+  /** Runs during a two-finger rotation, with the rotation's phase, angle, and velocity. @class ios */
   onrotate?: DetailHandler<RotateValue>;
-  /** Runs when SwiftUI shows the element, such as when a list row scrolls into view. */
+  /** Runs when SwiftUI shows the element, such as when a list row scrolls into view. @class ios */
   onappear?: DetailHandler;
-  /** Runs when SwiftUI hides the element. */
+  /** Runs when SwiftUI hides the element. @class ios */
   ondisappear?: DetailHandler;
-  /** Runs when the element's `transition` or `in` finishes playing after it's added. It runs right away when the transition doesn't animate. */
+  /** Runs when the element's `transition` or `in` finishes playing after it's added. It runs right away when the transition doesn't animate. @class motion */
   onintroend?: DetailHandler;
-  /** Runs when the element's `transition` or `out` finishes playing after it's removed, so you can wait for it to leave the screen. It runs right away when the transition doesn't animate. */
+  /** Runs when the element's `transition` or `out` finishes playing after it's removed, so you can wait for it to leave the screen. It runs right away when the transition doesn't animate. @class motion */
   onoutroend?: DetailHandler;
-  /** Runs when the element appears, like SwiftUI's `.task`. The `AbortSignal` it receives aborts when the element disappears or when `taskid` changes. */
+  /** Runs when the element appears, like SwiftUI's `.task`. The `AbortSignal` it receives aborts when the element disappears or when `taskid` changes. @class ios */
   ontask?: DetailHandler<AbortSignal, unknown>;
-  /** Runs `ontask` again whenever this value changes. The previous run is canceled first. */
+  /** Runs `ontask` again whenever this value changes. The previous run is canceled first. @class ios */
   taskid?: string | number | boolean | null;
-  /** The locale of the element and everything inside it, such as `ar` or `en-US`. SwiftUI uses it to format dates and numbers, and text inside the element is shaped for that language, so that Turkish `f` and dotted `i` stay apart. Without `lang`, text is shaped for the app's preferred localization, as SwiftUI shapes a string literal. An empty `lang=""` shapes text without a language, as SwiftUI shapes `Text(verbatim:)` and text from a `String` variable, so the font can join `f` and `i` into a ligature. */
+  /** The locale of the element and everything inside it, such as `ar` or `en-US`. SwiftUI uses it to format dates and numbers, and text inside the element is shaped for that language, so that Turkish `f` and dotted `i` stay apart. Without `lang`, text is shaped for the app's preferred localization, as SwiftUI shapes a string literal. An empty `lang=""` shapes text without a language, as SwiftUI shapes `Text(verbatim:)` and text from a `String` variable, so the font can join `f` and `i` into a ligature. @class html */
   lang?: string;
-  /** The layout direction of the element and everything inside it: `ltr` or `rtl`. */
+  /** The layout direction of the element and everything inside it: `ltr` or `rtl`. @class html */
   dir?: "ltr" | "rtl";
-  /** The haptic feedback to play each time `feedbacktrigger` changes: a name such as `success` or `impact`, or an object describing an impact. @platform ios */
+  /** The haptic feedback to play each time `feedbacktrigger` changes: a name such as `success` or `impact`, or an object describing an impact. @platform ios @class ios */
   sensoryfeedback?: SensoryFeedback;
-  /** The value to watch for `sensoryfeedback`. Feedback plays each time it changes. @platform ios */
+  /** The value to watch for `sensoryfeedback`. Feedback plays each time it changes. @platform ios @class ios */
   feedbacktrigger?: unknown;
-  /** Forces `light` or `dark` mode on the element and everything inside it. */
+  /** Forces `light` or `dark` mode on the element and everything inside it. @class css */
   colorscheme?: "light" | "dark";
-  /** Draws the text and images inside the element as gray placeholder shapes, like SwiftUI's `redacted(reason:)`, for a loading skeleton. A bare attribute or `placeholder` hides everything except elements with `unredacted` or `privacysensitive`. `privacy` hides only `privacysensitive` elements. Pass a list to combine reasons, or `false` to turn it off. */
+  /** Draws the text and images inside the element as gray placeholder shapes, like SwiftUI's `redacted(reason:)`, for a loading skeleton. A bare attribute or `placeholder` hides everything except elements with `unredacted` or `privacysensitive`. `privacy` hides only `privacysensitive` elements. Pass a list to combine reasons, or `false` to turn it off. @class ios */
   redacted?: boolean | RedactionReason | Array<RedactionReason>;
-  /** Shows the element normally inside a `redacted` element. */
+  /** Shows the element normally inside a `redacted` element. @class ios */
   unredacted?: boolean;
-  /** Hides the built-in labels of the toggles, pickers, sliders, steppers, and date pickers inside the element, like SwiftUI's `labelsHidden`, so you can put your own label next to the control. VoiceOver still reads the hidden label. Set it to `false` on an element inside to show the labels there again. */
+  /** Hides the built-in labels of the toggles, pickers, sliders, steppers, and date pickers inside the element, like SwiftUI's `labelsHidden`, so you can put your own label next to the control. VoiceOver still reads the hidden label. Set it to `false` on an element inside to show the labels there again. @class ios */
   labelshidden?: boolean;
-  /** Marks the element as private, like SwiftUI's `privacySensitive`. Only `redacted="privacy"` hides it, and a `placeholder` redaction leaves it visible. */
+  /** Marks the element as private, like SwiftUI's `privacySensitive`. Only `redacted="privacy"` hides it, and a `placeholder` redaction leaves it visible. @class ios */
   privacysensitive?: boolean;
-  /** Asks the window, sheet, or popover that contains the element to use `light` or `dark` mode. */
+  /** Asks the window, sheet, or popover that contains the element to use `light` or `dark` mode. @class ios */
   preferredcolorscheme?: "light" | "dark";
-  /** Pins the Dynamic Type size, such as `xLarge`, or keeps it within `{ min, max }`. @platform ios */
+  /** Pins the Dynamic Type size, such as `xLarge`, or keeps it within `{ min, max }`. @platform ios @class ios */
   dynamictypesize?:
     | DynamicTypeSize
     | {
@@ -1470,7 +1470,7 @@ type Modifiers = {
         /** The largest Dynamic Type size. */
         max?: DynamicTypeSize;
       };
-  /** Draws Liquid Glass behind the element on iOS 26 and later, in a capsule unless a `shape` is set. Earlier versions draw the element without glass. @platform ios */
+  /** Draws Liquid Glass behind the element on iOS 26 and later, in a capsule unless a `shape` is set. Earlier versions draw the element without glass. @platform ios @class ios */
   glasseffect?:
     | boolean
     | "regular"
@@ -1486,11 +1486,11 @@ type Modifiers = {
         /** The shape of the glass, using the same values as `clipshape`. */
         shape?: ClipShape;
       };
-  /** Identifies a glass shape inside an `ios:glass-effect`, so one shape can morph into another as elements appear and disappear. @platform ios */
+  /** Identifies a glass shape inside an `ios:glass-effect`, so one shape can morph into another as elements appear and disappear. @platform ios @class ios */
   glassid?: string | number;
-  /** Groups elements inside an `ios:glass-effect` so that they share one glass shape. @platform ios */
+  /** Groups elements inside an `ios:glass-effect` so that they share one glass shape. @platform ios @class ios */
   glassunion?: string | number;
-  /** Whether scrolling hides the keyboard: `automatic`, `immediately`, `interactively`, or `never`. @platform ios */
+  /** Whether scrolling hides the keyboard: `automatic`, `immediately`, `interactively`, or `never`. @platform ios @class ios */
   scrolldismisseskeyboard?:
     | "automatic"
     | "immediately"

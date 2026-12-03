@@ -275,6 +275,16 @@ export function generate(): string {
   );
   const sharedValues = valuesOf(checker, modifierType, modifiers);
   const sharedBindings = bindingsOf(checker, modifierType, "modifiers");
+  const modifierClasses: Record<string, string> = {};
+  for (const property of checker.getPropertiesOfType(modifierType)) {
+    const name = property.getName();
+    if (!shared.has(name)) continue;
+    modifierClasses[name] = property
+      .getJsDocTags(checker)
+      .filter((tag) => tag.name === "class")
+      .map((tag) => ts.displayPartsToString(tag.text).trim())
+      .join(" ");
+  }
   const own: Record<string, Array<string>> = {};
   const ownValues: Record<string, Record<string, Array<string>>> = {};
   const ownBindings: Record<string, Record<string, Binding>> = {};
@@ -305,6 +315,8 @@ export function generate(): string {
   );
   const lines = [
     `export const modifiers: ReadonlySet<string> = new Set(${JSON.stringify([...shared].toSorted((a, b) => a.localeCompare(b)))});`,
+    "",
+    `export const modifierClasses: Readonly<Record<string, string>> = ${JSON.stringify(Object.fromEntries(Object.entries(modifierClasses).toSorted(([a], [b]) => a.localeCompare(b))))};`,
     "",
     `export const elements: Readonly<Record<string, ReadonlyArray<string>>> = ${JSON.stringify(own)};`,
     "",
