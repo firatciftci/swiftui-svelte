@@ -4,15 +4,32 @@ struct Symbol: View {
     let node: Node
 
     var body: some View {
+        AnyView(symbol)
+    }
+
+    private var symbol: any View {
         let attributes = node.attributes
         let name = attributes["name"]?.string ?? "questionmark"
-        let image = Image(systemName: name, variableValue: attributes["value"]?.number)
-        image
+        var view: any View = Image(systemName: name, variableValue: attributes["value"]?.number)
             .symbolVariant(Self.variants(attributes["variant"]?.string))
-            .ifLet(Self.rendering(attributes["rendering"]?.string)) { $0.symbolRenderingMode($1) }
-            .modifier(SymbolPalette(colors: Self.colors(attributes["colors"])))
-            .modifier(SymbolEffects(effect: attributes["effect"]?.string, trigger: attributes["trigger"], attributes: attributes))
-            .ifLet(attributes["label"]?.string) { $0.accessibilityLabel($1) }
+        if let rendering = Self.rendering(attributes["rendering"]?.string) { view = view.symbolRenderingMode(rendering) }
+        let colors = Self.colors(attributes["colors"])
+        switch colors.count {
+        case 0: break
+        case 1: view = view.foregroundStyle(colors[0])
+        case 2: view = view.foregroundStyle(colors[0], colors[1])
+        default: view = view.foregroundStyle(colors[0], colors[1], colors[2])
+        }
+        let effect = attributes["effect"]?.string
+        if SymbolAnimation(effect) != nil {
+            view = view.applying(SymbolEffects(effect: effect, trigger: attributes["trigger"], attributes: attributes))
+        }
+        if let label = attributes["label"]?.string { view = Self.labeled(view, label) }
+        return view
+    }
+
+    private static func labeled(_ view: some View, _ label: String) -> any View {
+        view.accessibilityLabel(label)
     }
 
     static func variants(_ value: String?) -> SymbolVariants {
@@ -43,19 +60,6 @@ struct Symbol: View {
     static func colors(_ value: JSONValue?) -> Array<Color> {
         guard case let .array(items) = value else { return [] }
         return items.compactMap { Palette.color($0.string) }
-    }
-}
-
-private struct SymbolPalette: ViewModifier {
-    let colors: Array<Color>
-
-    func body(content: Content) -> some View {
-        switch colors.count {
-        case 0: content
-        case 1: content.foregroundStyle(colors[0])
-        case 2: content.foregroundStyle(colors[0], colors[1])
-        default: content.foregroundStyle(colors[0], colors[1], colors[2])
-        }
     }
 }
 
@@ -386,23 +390,29 @@ struct LabelElement: View {
     let node: Node
 
     var body: some View {
-        let attributes = node.attributes
-        let label = Label {
-            if let title = attributes["title"]?.string {
-                Text(title)
-            } else {
-                Children(node: node)
-            }
-        } icon: {
-            if let icon = node.attachment("icon") {
-                Children(node: icon)
-            } else if let symbol = attributes["symbol"]?.string {
-                Image(systemName: symbol)
-            } else if let name = ImageElement.assetName(attributes["src"]) {
-                Image(name)
-            }
-        }
-        switch attributes["variant"]?.string {
+        AnyView(
+            styled(
+                Label {
+                    AnyView(title)
+                } icon: {
+                    AnyView(icon)
+                }))
+    }
+
+    private var title: any View {
+        guard let title = node.attributes["title"]?.string else { return Children(node: node) }
+        return Text(title)
+    }
+
+    private var icon: any View {
+        if let icon = node.attachment("icon") { return Children(node: icon) }
+        if let symbol = node.attributes["symbol"]?.string { return Image(systemName: symbol) }
+        if let name = ImageElement.assetName(node.attributes["src"]) { return Image(name) }
+        return EmptyView()
+    }
+
+    private func styled(_ label: some View) -> any View {
+        switch node.attributes["variant"]?.string {
         case "titleOnly": label.labelStyle(.titleOnly)
         case "iconOnly": label.labelStyle(.iconOnly)
         case "titleAndIcon": label.labelStyle(.titleAndIcon)

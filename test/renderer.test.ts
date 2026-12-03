@@ -688,6 +688,7 @@ describe("lists", () => {
   it("tells the host which lists select and which sections edit rows", async () => {
     await render(Lists);
     expect(byTestId("rows")?.attributes.get("listens")).toEqual([
+      "editingchange",
       "selectionchange",
     ]);
     expect(byTestId("section")?.attributes.get("listens")).toEqual([

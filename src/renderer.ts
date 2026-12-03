@@ -820,6 +820,7 @@ const observedEvents = new Set([
   "drag",
   "drop",
   "droptargetchange",
+  "editingchange",
   "expandedchange",
   "focus",
   "focuschange",

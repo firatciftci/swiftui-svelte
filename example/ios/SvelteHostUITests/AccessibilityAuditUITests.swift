@@ -73,8 +73,8 @@ extension UITestCase {
                 The app picks the colors, the catalog shows blurred, faded, and low-contrast styles on purpose, \
                 and the audit can't measure text over Liquid Glass.
                 """
-        case .textClipped where issue.element?.elementType == .textField:
-            return "A single-line text field scrolls its text, so the system truncates a long placeholder."
+        case .textClipped where [.textField, .searchField].contains(issue.element?.elementType):
+            return "A single-line text or search field scrolls its text, so the system truncates a long placeholder."
         case .textClipped where identifier == "truncated-paragraph":
             return "The p page cuts this paragraph off after two lines to show truncation, and VoiceOver reads it in full."
         case .textClipped where identifier == "recent-file":

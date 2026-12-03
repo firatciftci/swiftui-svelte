@@ -173,14 +173,7 @@ struct TextView: View {
     @Environment(SvelteRuntime.self) private var runtime: SvelteRuntime?
 
     var body: some View {
-        let attributes = node.attributes
-        let spans = Styles.interactiveSpans(node.children)
-        let reveal = TextReveal(attributes["textreveal"])
-        Styles.text(node, base: base.merged(Markup.implied(node.name)), words: reveal?.unit == .word)
-            .modifier(TextLayout(attributes: attributes))
-            .ifLet(Markup.heading(node.name)) { $0.accessibilityAddTraits(.isHeader).accessibilityHeading($1) }
-            .gated(!spans.isEmpty) { $0.modifier(SpanEvents(spans: spans, reveal: reveal)) }
-            .ifLet(spans.isEmpty ? reveal : nil) { $0.textRenderer(TextDrawing(reveal: $1)) }
+        AnyView(text)
             .environment(
                 \.openURL,
                 OpenURLAction { url in
@@ -189,27 +182,35 @@ struct TextView: View {
                     return .handled
                 })
     }
-}
 
-struct TextLayout: ViewModifier {
-    let attributes: [String: JSONValue]
-
-    func body(content: Content) -> some View {
+    private var text: any View {
+        let attributes = node.attributes
         let alignment = Self.alignment(attributes["alignment"]?.string)
-        let balancing = BalancedLayout(alignment: alignment)
-        let shaped =
-            content
-            .gated(attributes["monospaceddigit"]?.isTrue == true) { $0.monospacedDigit() }
-            .lineLimit(attributes["lines"]?.integer)
-            .multilineTextAlignment(alignment)
-        let spaced =
-            shaped
-            .ifLet(attributes["linespacing"]?.number) { $0.lineSpacing($1) }
-            .ifLet(Styles.truncationMode(attributes["truncation"]?.string)) { $0.truncationMode($1) }
-            .ifLet(attributes["minscale"]?.number) { $0.minimumScaleFactor($1) }
-        spaced
-            .gated(attributes["selectable"]?.isTrue == true) { $0.textSelection(.enabled) }
-            .gated(attributes["balanced"]?.isTrue == true) { view in balancing { view } }
+        let spans = Styles.interactiveSpans(node.children)
+        let reveal = TextReveal(attributes["textreveal"])
+        var text = Styles.text(node, base: base.merged(Markup.implied(node.name)), words: reveal?.unit == .word)
+        if attributes["monospaceddigit"]?.isTrue == true { text = text.monospacedDigit() }
+        var view: any View = text.lineLimit(attributes["lines"]?.integer).multilineTextAlignment(alignment)
+        if let spacing = attributes["linespacing"]?.number { view = view.lineSpacing(spacing) }
+        if let mode = Styles.truncationMode(attributes["truncation"]?.string) { view = view.truncationMode(mode) }
+        if let scale = attributes["minscale"]?.number { view = view.minimumScaleFactor(scale) }
+        if attributes["selectable"]?.isTrue == true { view = view.textSelection(.enabled) }
+        if attributes["balanced"]?.isTrue == true { view = Self.balanced(view, alignment) }
+        if let level = Markup.heading(node.name) { view = Self.heading(view, level) }
+        if !spans.isEmpty {
+            view = view.applying(SpanEvents(spans: spans, reveal: reveal))
+        } else if let reveal {
+            view = view.textRenderer(TextDrawing(reveal: reveal))
+        }
+        return view
+    }
+
+    private static func balanced(_ view: some View, _ alignment: TextAlignment) -> any View {
+        BalancedLayout(alignment: alignment) { view }
+    }
+
+    private static func heading(_ view: some View, _ level: AccessibilityHeadingLevel) -> any View {
+        view.accessibilityAddTraits(.isHeader).accessibilityHeading(level)
     }
 
     private static func alignment(_ name: String?) -> TextAlignment {

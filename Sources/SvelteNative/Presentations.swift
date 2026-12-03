@@ -87,6 +87,14 @@ enum Presenting {
         }
     }
 
+    static func kind(of name: String) -> String {
+        switch name {
+        case "sn-inspector": "sheet"
+        case _ where pickers.contains(name): "pickers"
+        default: name
+        }
+    }
+
     static func waiting(_ presented: Array<Node>) -> Array<Node> {
         var shown: Set<String> = []
         return presented.filter { !shown.insert($0.name).inserted }
@@ -99,51 +107,55 @@ enum Presenting {
     }
 }
 
-struct Presentations: ViewModifier {
+struct Presentations: View {
     let node: Node
-    @Environment(SvelteRuntime.self) private var runtime
-    #if os(iOS)
-        @Environment(\.horizontalSizeClass) private var sizeClass
-    #endif
-    @State private var hasAppeared = false
 
-    private var showsInspectorColumn: Bool {
-        #if os(iOS)
-            sizeClass != .compact
-        #elseif os(visionOS)
-            false
-        #else
-            true
-        #endif
+    var body: some View {
+        ForEach(node.presentationKinds, id: \.self) { PresentationAnchor(node: node, kind: $0) }
+    }
+}
+
+private struct PresentationAnchor: View {
+    let node: Node
+    let kind: String
+    @Environment(SvelteRuntime.self) private var runtime
+    @State private var hasAppeared = false
+    private var placement = InspectorPlacement()
+
+    var body: some View {
+        AnyView(anchored(Color.clear)).onAppear { hasAppeared = true }
     }
 
-    func body(content: Content) -> some View {
-        let alert = presentation("alert")
-        let dialog = presentation("confirmationdialog")
-        let popover = node.attachment("popover")
-        content
-            .sheet(item: presented(showsInspectorColumn ? ["sheet"] : ["sheet", "sn-inspector"])) {
-                NodeView(node: $0).modifier(SheetOptions(node: $0))
-            }
+    private func anchored(_ anchor: Color) -> any View {
+        switch kind {
+        case "sheet":
+            let names = placement.isColumn ? ["sheet"] : ["sheet", "sn-inspector"]
+            return anchor.sheet(item: presented(names)) { NodeView(node: $0).modifier(SheetOptions(node: $0)) }
+        case "fullscreencover":
             #if os(macOS)
-                .sheet(item: presented(["fullscreencover"])) { NodeView(node: $0).modifier(SheetOptions(node: $0)) }
+                return anchor.sheet(item: presented(["fullscreencover"])) { NodeView(node: $0).modifier(SheetOptions(node: $0)) }
             #else
-                .fullScreenCover(item: presented(["fullscreencover"])) { NodeView(node: $0).modifier(SheetOptions(node: $0)) }
+                return anchor.fullScreenCover(item: presented(["fullscreencover"])) { NodeView(node: $0).modifier(SheetOptions(node: $0)) }
             #endif
-            .popover(item: presented(["popover"]), arrowEdge: Presenting.edge(popover?.attributes["arrowedge"]?.string)) { popover in
+        case "popover":
+            let edge = Presenting.edge(node.attachment("popover")?.attributes["arrowedge"]?.string)
+            return anchor.popover(item: presented(["popover"]), arrowEdge: edge) { popover in
                 NodeView(node: popover)
                     .modifier(SheetOptions(node: popover))
                     .presentationCompactAdaptation(Presenting.adaptation(popover.attributes["adaptation"]?.string) ?? .automatic)
             }
-            .modifier(InspectorHost(node: node, isColumn: showsInspectorColumn, isPresented: isPresented("sn-inspector")))
-            .alert(alert?.attributes["title"]?.string ?? "", isPresented: isPresented("alert"), presenting: alert) { alert in
+        case "alert":
+            let alert = presentation("alert")
+            return anchor.alert(alert?.attributes["title"]?.string ?? "", isPresented: isPresented("alert"), presenting: alert) { alert in
                 ForEach(alert.renderedChildren.filter { Presenting.alertActions.contains($0.name) }) { child in
                     if child.name == "button" { ActionButton(node: child) } else { AlertField(node: child) }
                 }
             } message: { alert in
                 Text(Presenting.message(alert))
             }
-            .confirmationDialog(
+        case "confirmationdialog":
+            let dialog = presentation("confirmationdialog")
+            return anchor.confirmationDialog(
                 dialog?.attributes["title"]?.string ?? "",
                 isPresented: isPresented("confirmationdialog"),
                 titleVisibility: Bars.visibility(dialog?.attributes["titlevisibility"]) ?? .automatic,
@@ -154,11 +166,12 @@ struct Presentations: ViewModifier {
                 let message = Presenting.message(dialog)
                 if !message.isEmpty { Text(message) }
             }
-            .modifier(
+        default:
+            return anchor.modifier(
                 FilePickers(
                     importer: presentation("fileimporter"), exporter: presentation("fileexporter"), photos: presentation("photospicker"))
             )
-            .onAppear { hasAppeared = true }
+        }
     }
 
     private func presentation(_ name: String) -> Node? {
@@ -184,28 +197,53 @@ struct Presentations: ViewModifier {
     }
 }
 
-private struct InspectorHost: ViewModifier {
+private struct InspectorPlacement: DynamicProperty {
+    #if os(iOS)
+        @Environment(\.horizontalSizeClass) private var sizeClass
+    #endif
+
+    var isColumn: Bool {
+        #if os(iOS)
+            sizeClass != .compact
+        #elseif os(visionOS)
+            false
+        #else
+            true
+        #endif
+    }
+}
+
+struct InspectorColumn: ViewModifier {
     let node: Node
-    let isColumn: Bool
-    let isPresented: Binding<Bool>
+    @Environment(SvelteRuntime.self) private var runtime
+    private var placement = InspectorPlacement()
 
     func body(content: Content) -> some View {
         #if os(visionOS)
             content
         #else
-            if node.hostsInspector, isColumn {
-                content.inspector(isPresented: isPresented) {
-                    if let inspector = node.presented.first(where: { $0.name == "sn-inspector" }) {
-                        NodeView(node: inspector)
-                            .modifier(SheetOptions(node: inspector))
-                            .modifier(ColumnWidth(value: inspector.attributes["columnwidth"], isInspector: true))
-                    }
-                }
-            } else {
-                content
-            }
+            AnyView(column(content))
         #endif
     }
+
+    #if !os(visionOS)
+        private func column(_ content: Content) -> any View {
+            guard placement.isColumn else { return content }
+            let inspector = node.presented.first { $0.name == "sn-inspector" }
+            let isPresented = Binding {
+                inspector != nil
+            } set: { presented in
+                if !presented, let inspector { runtime.dispatch(inspector.id, "presentedchange", .bool(false), waits: true) }
+            }
+            return content.inspector(isPresented: isPresented) {
+                if let inspector {
+                    NodeView(node: inspector)
+                        .modifier(SheetOptions(node: inspector))
+                        .modifier(ColumnWidth(value: inspector.attributes["columnwidth"], isInspector: true))
+                }
+            }
+        }
+    #endif
 }
 
 private struct SheetOptions: ViewModifier {

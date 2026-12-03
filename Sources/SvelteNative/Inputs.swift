@@ -120,65 +120,54 @@ struct ButtonElement: View {
     }
 
     var body: some View {
+        AnyView(button)
+    }
+
+    private var button: any View {
         let attributes = node.attributes
-        styled(
-            Button(role: Inputs.role(attributes["role"]?.string)) {
-                if Forms.isInForm(node, in: runtime.store) {
-                    if !runtime.dispatchCancelable(node.id, "click") { Forms.press(node, in: runtime.store, runtime) }
-                } else {
-                    runtime.dispatch(node.id, "click")
-                }
-            } label: {
-                label
-            },
-            pressed: ButtonFeedback(attributes["pressed"]),
-            hovered: ButtonFeedback(attributes["hovered"])
-        )
-        .ifLet(Inputs.borderShape(attributes["bordershape"])) { $0.buttonBorderShape($1) }
-        .buttonRepeatBehavior(attributes["repeat"]?.isTrue == true ? .enabled : .automatic)
-        .ifLet(Keys.shortcut(attributes["shortcut"])) { $0.keyboardShortcut($1) }
-    }
-
-    @ViewBuilder private var label: some View {
-        if Self.shapesLabel(node) {
-            AnyView(NodeShape.shaped(Children(node: node), node, node.modifiers.subtracting(.traits), false, labelFlow))
-                .ifLet(node.attributes["contentshape"] == nil ? Rectangle() : nil) { $0.contentShape($1) }
-        } else {
-            Children(node: node)
-        }
-    }
-
-    @ViewBuilder private func styled(_ button: some View, pressed: ButtonFeedback?, hovered: ButtonFeedback?) -> some View {
-        if node.hasButtonFeedback {
-            button.buttonStyle(FeedbackButtonStyle(pressed: pressed, hovered: hovered, labels: node.renderedChildren))
-        } else {
-            switch node.attributes["variant"]?.string {
-            case "automatic": button
-            case "plain": button.buttonStyle(.plain)
-            case "bordered": button.buttonStyle(.bordered)
-            case "prominent": button.buttonStyle(.borderedProminent)
-            case "glass":
-                #if os(visionOS)
-                    button.buttonStyle(.bordered)
-                #else
-                    if #available(iOS 26, macOS 26, *) {
-                        button.buttonStyle(.glass)
-                    } else {
-                        button.buttonStyle(.bordered)
-                    }
-                #endif
-            case "glassProminent":
-                #if os(visionOS)
-                    button.buttonStyle(.borderedProminent)
-                #else
-                    if #available(iOS 26, macOS 26, *) {
-                        button.buttonStyle(.glassProminent)
-                    } else {
-                        button.buttonStyle(.borderedProminent)
-                    }
-                #endif
-            default: button.buttonStyle(.borderless)
+        let button = Button(role: Inputs.role(attributes["role"]?.string)) {
+            if Forms.isInForm(node, in: runtime.store) {
+                if !runtime.dispatchCancelable(node.id, "click") { Forms.press(node, in: runtime.store, runtime) }
+            } else {
+                runtime.dispatch(node.id, "click")
             }
+        } label: {
+            AnyView(label)
+        }
+        var view = styled(button, pressed: ButtonFeedback(attributes["pressed"]), hovered: ButtonFeedback(attributes["hovered"]))
+        if let shape = Inputs.borderShape(attributes["bordershape"]) { view = view.buttonBorderShape(shape) }
+        view = view.buttonRepeatBehavior(attributes["repeat"]?.isTrue == true ? .enabled : .automatic)
+        if let shortcut = Keys.shortcut(attributes["shortcut"]) { view = view.keyboardShortcut(shortcut) }
+        return view
+    }
+
+    private var label: any View {
+        guard Self.shapesLabel(node) else { return Children(node: node) }
+        let shaped = AnyView(NodeShape.shaped(Children(node: node), node, node.modifiers.subtracting(.traits), false, labelFlow))
+        guard node.attributes["contentshape"] == nil else { return shaped }
+        return shaped.contentShape(Rectangle())
+    }
+
+    private func styled(_ button: some View, pressed: ButtonFeedback?, hovered: ButtonFeedback?) -> any View {
+        if node.hasButtonFeedback {
+            return button.buttonStyle(FeedbackButtonStyle(pressed: pressed, hovered: hovered, labels: node.renderedChildren))
+        }
+        switch node.attributes["variant"]?.string {
+        case "automatic": return button
+        case "plain": return button.buttonStyle(.plain)
+        case "bordered": return button.buttonStyle(.bordered)
+        case "prominent": return button.buttonStyle(.borderedProminent)
+        case "glass":
+            #if !os(visionOS)
+                if #available(iOS 26, macOS 26, *) { return button.buttonStyle(.glass) }
+            #endif
+            return button.buttonStyle(.bordered)
+        case "glassProminent":
+            #if !os(visionOS)
+                if #available(iOS 26, macOS 26, *) { return button.buttonStyle(.glassProminent) }
+            #endif
+            return button.buttonStyle(.borderedProminent)
+        default: return button.buttonStyle(.borderless)
         }
     }
 }
@@ -189,31 +178,30 @@ struct CheckboxElement: View {
     @Environment(SvelteRuntime.self) private var runtime
 
     var body: some View {
+        AnyView(checkbox)
+    }
+
+    private var checkbox: any View {
         let isOn = Binding {
             node.attributes["checked"]?.isTrue ?? false
         } set: { value in
             runtime.commit(node, "checked", to: .bool(value))
         }
-        if node.attributes["switch"]?.isTrue == true {
-            toggle(isOn).toggleStyle(.switch)
-        } else {
-            toggle(isOn)
-        }
+        let toggle = toggle(isOn)
+        guard node.attributes["switch"]?.isTrue == true else { return toggle }
+        return toggle.toggleStyle(.switch)
     }
 
-    @ViewBuilder private func toggle(_ isOn: Binding<Bool>) -> some View {
-        if labelNodes.isEmpty {
-            Toggle(isOn: isOn) {}
-        } else {
-            Toggle(isOn: isOn) {
-                Button {
-                    isOn.wrappedValue.toggle()
-                } label: {
-                    NodeList(nodes: labelNodes).contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityRemoveTraits(.isButton)
+    private func toggle(_ isOn: Binding<Bool>) -> any View {
+        guard !labelNodes.isEmpty else { return Toggle(isOn: isOn) {} }
+        return Toggle(isOn: isOn) {
+            Button {
+                isOn.wrappedValue.toggle()
+            } label: {
+                NodeList(nodes: labelNodes).contentShape(.rect)
             }
+            .buttonStyle(.plain)
+            .accessibilityRemoveTraits(.isButton)
         }
     }
 }
@@ -247,42 +235,54 @@ struct TextInputControl: View {
     let node: Node
 
     var body: some View {
-        if node.attributes["readonly"]?.isTrue == true {
-            ReadOnlyText(text: node.attributes["value"]?.string ?? "", placeholder: placeholder, isMultiline: node.name == "textarea")
-                .modifier(Focusable(node: node))
-        } else {
-            editable.modifier(Focusable(node: node))
+        AnyView(control).modifier(Focusable(node: node))
+    }
+
+    private var control: any View {
+        guard node.attributes["readonly"]?.isTrue != true else {
+            return ReadOnlyText(
+                text: node.attributes["value"]?.string ?? "", placeholder: placeholder, isMultiline: node.name == "textarea")
+        }
+        return ControlledText(node: node, submits: .text) { AnyView(input($0)) }
+    }
+
+    private func input(_ text: Binding<String>) -> any View {
+        if node.name == "textarea" { return ControlledSelection(node: node, text: text) { AnyView(editor(text, $0)) } }
+        if node.attributes["type"]?.string == "password" { return traits(Self.styled(SecureField(placeholder, text: text), variant)) }
+        return ControlledSelection(node: node, text: text) { selection in
+            AnyView(traits(Self.styled(TextField(placeholder, text: text, selection: selection, prompt: prompt), variant)))
         }
     }
 
-    private var editable: some View {
-        ControlledText(node: node, submits: .text) { text in
-            if node.name == "textarea" {
-                ControlledSelection(node: node, text: text) { selection in
-                    TextEditor(text: text, selection: selection)
-                        .modifier(ScrollContentBackground(value: node.attributes["scrollcontentbackground"]))
-                        .modifier(TextInputTraits(attributes: node.attributes))
-                        .overlay(alignment: .topLeading) {
-                            if text.wrappedValue.isEmpty, !placeholder.isEmpty {
-                                editorPrompt
-                                    .padding(.horizontal, 5)
-                                    .padding(.vertical, 8)
-                                    .allowsHitTesting(false)
-                                    .accessibilityHidden(true)
-                            }
-                        }
-                }
-            } else if node.attributes["type"]?.string == "password" {
-                SecureField(placeholder, text: text)
-                    .modifier(FieldStyle(variant: node.attributes["variant"]?.string))
-                    .modifier(TextInputTraits(attributes: node.attributes))
-            } else {
-                ControlledSelection(node: node, text: text) { selection in
-                    TextField(placeholder, text: text, selection: selection, prompt: prompt)
-                        .modifier(FieldStyle(variant: node.attributes["variant"]?.string))
-                        .modifier(TextInputTraits(attributes: node.attributes))
-                }
+    private func editor(_ text: Binding<String>, _ selection: Binding<TextSelection?>) -> any View {
+        var editor: any View = TextEditor(text: text, selection: selection)
+        if let visibility = Bars.visibility(node.attributes["scrollcontentbackground"]) {
+            editor = editor.scrollContentBackground(visibility)
+        }
+        return traits(editor).overlay(alignment: .topLeading) {
+            if text.wrappedValue.isEmpty, !placeholder.isEmpty {
+                editorPrompt
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 8)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
+        }
+    }
+
+    private func traits(_ field: any View) -> any View {
+        TextInputTraits.applied(to: field, node.attributes, typed: node.modifiers.contains(.inputTraits))
+    }
+
+    private var variant: String? {
+        node.attributes["variant"]?.string
+    }
+
+    static func styled(_ field: some View, _ variant: String?) -> any View {
+        switch variant {
+        case "plain": field.textFieldStyle(.plain)
+        case "roundedBorder": field.textFieldStyle(.roundedBorder)
+        default: field
         }
     }
 
@@ -329,7 +329,9 @@ struct NumberInputControl: View {
         let mode = Inputs.numberMode(min: attributes["min"]?.number, step: attributes["step"], format: attributes["format"])
         return HStack {
             TextField(attributes["placeholder"]?.string ?? "", text: $draft)
-                .modifier(TextInputTraits(attributes: ["inputmode": .string(mode)]))
+                #if os(iOS) || os(visionOS)
+                    .keyboardType(Inputs.keyboardType(mode) ?? .default)
+                #endif
                 .focused($isEditing)
                 .modifier(Focusable(node: node))
                 .onSubmit {
@@ -385,32 +387,21 @@ struct ReadOnlyText: View {
     }
 }
 
-private struct FieldStyle: ViewModifier {
-    let variant: String?
-
-    func body(content: Content) -> some View {
-        switch variant {
-        case "plain": content.textFieldStyle(.plain)
-        case "roundedBorder": content.textFieldStyle(.roundedBorder)
-        default: content
-        }
-    }
-}
-
-private struct TextInputTraits: ViewModifier {
-    let attributes: [String: JSONValue]
-
-    func body(content: Content) -> some View {
-        content
-            #if os(iOS) || os(visionOS)
-                .keyboardType(Inputs.keyboardType(attributes["inputmode"]?.string ?? attributes["type"]?.string) ?? .default)
-                .textContentType(Inputs.contentType(attributes["autocomplete"]?.string))
-                .textInputAutocapitalization(Inputs.autocapitalization(attributes["autocapitalize"]?.string))
-            #endif
-            .ifLet(attributes["autocorrect"]?.string) { $0.autocorrectionDisabled($1 == "off") }
-            .ifLet(Inputs.enterKeyHint(attributes["enterkeyhint"]?.string) ?? (attributes["type"]?.string == "search" ? .search : nil)) {
-                $0.submitLabel($1)
+private enum TextInputTraits {
+    static func applied(to content: any View, _ attributes: [String: JSONValue], typed: Bool) -> any View {
+        var view = content
+        #if os(iOS) || os(visionOS)
+            if typed {
+                view = view.keyboardType(Inputs.keyboardType(attributes["inputmode"]?.string ?? attributes["type"]?.string) ?? .default)
+                    .textContentType(Inputs.contentType(attributes["autocomplete"]?.string))
+                    .textInputAutocapitalization(Inputs.autocapitalization(attributes["autocapitalize"]?.string))
             }
+        #endif
+        if let autocorrect = attributes["autocorrect"]?.string { view = view.autocorrectionDisabled(autocorrect == "off") }
+        if let label = Inputs.enterKeyHint(attributes["enterkeyhint"]?.string) ?? (attributes["type"]?.string == "search" ? .search : nil) {
+            view = view.submitLabel(label)
+        }
+        return view
     }
 }
 

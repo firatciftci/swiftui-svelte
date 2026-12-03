@@ -71,17 +71,30 @@ struct ScrollOptions: ViewModifier {
     @State private var throttle = EventThrottle(interval: .milliseconds(1000 / 30))
 
     func body(content: Content) -> some View {
+        AnyView(options(content))
+    }
+
+    private func options(_ content: Content) -> any View {
         let attributes = node.attributes
         let id = node.id
+        var view: any View = content
+        if node.modifiers.contains(.scrollStyled) {
+            view = view.scrollIndicators(Self.indicators(attributes["indicators"]))
+                .scrollBounceBehavior(Self.bounce(attributes["bounce"]?.string) ?? .automatic)
+                .defaultScrollAnchor(UnitPoint(anchor: attributes["anchor"]?.string))
+                .scrollDisabled(attributes["scrolldisabled"]?.isTrue ?? false)
+            switch attributes["snap"]?.string {
+            case "paging": view = view.scrollTargetBehavior(.paging)
+            case "view": view = view.scrollTargetBehavior(.viewAligned)
+            default: break
+            }
+        }
+        guard node.modifiers.contains(.scrollObserved) else { return view }
         let source = SignalSource.all(in: attributes["signals"]).first { $0.kind == .scroll }
         let signals = runtime.store.signals
-        content
-            .scrollIndicators(Self.indicators(attributes["indicators"]))
-            .scrollBounceBehavior(Self.bounce(attributes["bounce"]?.string) ?? .automatic)
-            .defaultScrollAnchor(UnitPoint(anchor: attributes["anchor"]?.string))
-            .scrollDisabled(attributes["scrolldisabled"]?.isTrue ?? false)
-            .modifier(SnapBehavior(snap: attributes["snap"]?.string))
-            .modifier(Refreshing(node: node))
+        if node.listens(to: "refresh") { view = view.refreshable { await runtime.dispatchAndWait(id, "refresh") } }
+        return
+            view
             .onScrollGeometryChange(
                 for: ScrollPayload?.self,
                 of: { [scrolls = node.listens(to: "scroll")] in scrolls ? ScrollPayload($0) : nil },
@@ -133,18 +146,6 @@ struct ScrollOptions: ViewModifier {
     }
 }
 
-private struct SnapBehavior: ViewModifier {
-    let snap: String?
-
-    func body(content: Content) -> some View {
-        switch snap {
-        case "paging": content.scrollTargetBehavior(.paging)
-        case "view": content.scrollTargetBehavior(.viewAligned)
-        default: content
-        }
-    }
-}
-
 struct ScrollVisibility: ViewModifier {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
@@ -182,20 +183,6 @@ struct ScrollPayload: Equatable {
             "x": .number(x), "y": .number(y), "width": .number(width), "height": .number(height),
             "contentWidth": .number(contentWidth), "contentHeight": .number(contentHeight),
         ]
-    }
-}
-
-private struct Refreshing: ViewModifier {
-    let node: Node
-    @Environment(SvelteRuntime.self) private var runtime
-
-    func body(content: Content) -> some View {
-        if node.listens(to: "refresh") {
-            let id = node.id
-            content.refreshable { await runtime.dispatchAndWait(id, "refresh") }
-        } else {
-            content
-        }
     }
 }
 

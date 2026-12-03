@@ -129,16 +129,9 @@ private struct MountedView: View {
     let urlHandling: SvelteView.URLHandling
     let colorSchemeScope: SvelteView.ColorSchemeScope
     let sizing: SvelteView.Sizing
-    @State private var handle: MountHandle?
-    @State private var appearance: Int?
-    @State private var safeAreaInsets = EdgeInsets()
-    @State private var keyboardHeight = 0.0
-    @State private var viewportSize = CGSize.zero
-    @State private var reservedRegions: Array<ReservedArea> = []
-    @State private var hinge: Hinge?
-    @State private var systemScheme = ColorScheme.light
+    @State private var session = MountSession()
+    @State private var host = HostMetrics()
     @State private var isOverdue = false
-    @State private var actionBox = ActionBox()
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -169,158 +162,110 @@ private struct MountedView: View {
     private static let appLanguage = Bundle.main.preferredLocalizations.first.map { Locale.Language(identifier: $0) }
 
     var body: some View {
-        let phase = runtime.phase(of: handle?.id, isOverdue: isOverdue)
-        let box = actionBox.holding(actions)
-        VStack(spacing: 0) {
-            switch phase {
-            case let .mounted(root):
-                NodeView(node: root)
-                    .environment(\.transitionNamespace, transitions)
-                    .ifLet(Self.appLanguage) { $0.typesettingLanguage($1) }
-                    .onAppear { Diagnostics.signposter.emitEvent("Show component", "\(component, privacy: .public)") }
-            case .incompatible:
-                ContentUnavailableView(
-                    "Version mismatch",
-                    systemImage: "exclamationmark.triangle",
-                    description: Text(mismatchDescription)
-                )
-            case let .failed(error):
-                ContentUnavailableView {
-                    Label("This screen couldn't load", systemImage: "exclamationmark.triangle")
-                } description: {
-                    Text(error.message)
-                } actions: {
-                    Button("Reload", action: runtime.reload)
-                }
-                .accessibilityIdentifier("svelte-failed")
-            case .unresponsive:
-                ContentUnavailableView {
-                    Label("The app didn't start", systemImage: "hourglass")
-                } description: {
-                    Text(unresponsiveDescription)
-                } actions: {
-                    Button("Reload", action: runtime.reload)
-                }
-                .accessibilityIdentifier("svelte-unresponsive")
-            case .loading:
-                LaunchView()
-            }
-        }
-        .modifier(SizingModifier(sizing: sizing))
-        .environment(\.colorScheme, runtime.appearance ?? colorScheme)
-        #if !canImport(UIKit)
-            .preferredColorScheme(windowAppearance)
-        #endif
-        #if DEBUG
-            .overlay(alignment: .bottom) {
-                if case .mounted = phase, let error = runtime.currentError {
-                    ErrorOverlay(error: error, dismiss: runtime.dismissError, reload: runtime.reload)
-                }
-            }
-            .overlay(alignment: .leading) {
-                if case .mounted = phase, !runtime.diagnostics.isEmpty {
-                    DiagnosticTray(diagnostics: runtime.diagnostics, dismiss: runtime.dismissDiagnostics)
-                }
-            }
-        #endif
-        .task(id: runtime.loads) {
-            isOverdue = false
-            guard runtime.loads > 0 else { return }
-            try? await Task.sleep(for: .seconds(2))
-            if !Task.isCancelled { isOverdue = true }
-        }
-        .background {
-            Color.clear
-                .onGeometryChange(for: EdgeInsets.self, of: \.safeAreaInsets) { safeAreaInsets = $0 }
-                .onGeometryChange(for: CGSize.self) { [sizing] proxy in
-                    sizing == .content ? proxy.bounds(of: .scrollView)?.size ?? proxy.size : proxy.size
-                } action: {
-                    viewportSize = $0
-                }
-                .ignoresSafeArea(.keyboard)
-            Color.clear
-                .onGeometryChange(for: Array<ReservedArea>.self, of: ReservedArea.read) { reservedRegions = $0 }
-                .ignoresSafeArea()
-            SystemColorSchemeObserver(appearance: windowAppearance) { systemScheme = $0 }
-            WindowReporter(windows: runtime.windows)
-            #if os(iOS)
-                HingeObserver { hinge = $0 }
+        let box = session.actions.holding(actions)
+        let handle = session.handle ?? mount(box)
+        let phase = runtime.phase(of: handle.id, isOverdue: isOverdue)
+        AnyView(framed(VStack(spacing: 0) { AnyView(content(phase)) }))
+            .environment(\.colorScheme, runtime.appearance ?? colorScheme)
+            #if !canImport(UIKit)
+                .preferredColorScheme(windowAppearance)
             #endif
-        }
-        #if os(iOS)
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) {
-                keyboardHeight = Self.keyboardHeight($0)
+            #if DEBUG
+                .overlay(alignment: .bottom) {
+                    if case .mounted = phase, let error = runtime.currentError {
+                        ErrorOverlay(error: error, dismiss: runtime.dismissError, reload: runtime.reload)
+                    }
+                }
+                .overlay(alignment: .leading) {
+                    if case .mounted = phase, !runtime.diagnostics.isEmpty {
+                        DiagnosticTray(diagnostics: runtime.diagnostics, dismiss: runtime.dismissDiagnostics)
+                    }
+                }
+            #endif
+            .task(id: runtime.loads) {
+                isOverdue = false
+                guard runtime.loads > 0 else { return }
+                try? await Task.sleep(for: .seconds(2))
+                if !Task.isCancelled { isOverdue = true }
             }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-                keyboardHeight = 0
+            .background {
+                Color.clear
+                    .onGeometryChange(for: Viewport.self) { [sizing] proxy in
+                        Viewport(
+                            insets: proxy.safeAreaInsets,
+                            size: sizing == .content ? proxy.bounds(of: .scrollView)?.size ?? proxy.size : proxy.size)
+                    } action: {
+                        host.safeAreaInsets = $0.insets
+                        host.viewportSize = $0.size
+                    }
+                    .ignoresSafeArea(.keyboard)
+                Color.clear
+                    .onGeometryChange(for: Array<ReservedArea>.self, of: ReservedArea.read) { host.reservedRegions = $0 }
+                    .ignoresSafeArea()
+                HostObserver(
+                    windows: runtime.windows, appearance: windowAppearance, onScheme: { host.systemScheme = $0 },
+                    onHinge: { host.hinge = $0 }, onKeyboard: { host.keyboardHeight = $0 })
             }
-        #endif
-        .environment(runtime)
-        .onOpenURL { offer($0, to: runtime) }
-        .onReceive(NotificationCenter.default.publisher(for: URLRouter.opened, object: URLRouter.shared)) {
-            if let url = $0.userInfo?["url"] as? URL { offer(url, to: runtime) }
-        }
-        .onAppear {
-            if appearance == nil { appearance = URLRouter.shared.nextAppearance() }
-            for url in URLRouter.shared.listen() { offer(url, to: runtime) }
-            runtime.updateEnvironment(environment.dictionary)
-            if handle == nil {
-                reportProps(props)
-                let id = runtime.mount(component, props: props.json, actions: box.forwarding)
-                handle = MountHandle(runtime: runtime, id: id)
+            .environment(runtime)
+            .onOpenURL { offer($0, to: runtime) }
+            .onReceive(NotificationCenter.default.publisher(for: URLRouter.opened, object: URLRouter.shared)) {
+                if let url = $0.userInfo?["url"] as? URL { offer(url, to: runtime) }
             }
+            .onAppear {
+                if session.appearance == nil { session.appearance = URLRouter.shared.nextAppearance() }
+                for url in URLRouter.shared.listen() { offer(url, to: runtime) }
+                runtime.updateEnvironment(environment.dictionary)
+            }
+            .onChange(of: MountInputs(props: props, actions: box.names, environment: environment)) { old, new in
+                if new.props != old.props || new.actions != old.actions {
+                    if new.props != old.props { reportProps(new.props) }
+                    runtime.update(handle.id, props: new.props.json, actions: box.forwarding)
+                }
+                if new.environment != old.environment { runtime.updateEnvironment(new.environment.dictionary) }
+            }
+    }
+
+    private func content(_ phase: MountPhase) -> any View {
+        switch phase {
+        case let .mounted(root):
+            NodeView(node: root)
+                .environment(\.transitionNamespace, transitions)
+                .typesettingLanguage(Self.appLanguage ?? Locale.Language(identifier: ""), isEnabled: Self.appLanguage != nil)
+                .onAppear { Diagnostics.signposter.emitEvent("Show component", "\(component, privacy: .public)") }
+        case .loading: LaunchView()
+        default: PhaseNotice(runtime: runtime, component: component, phase: phase)
         }
-        .onChange(of: props) { _, props in
-            reportProps(props)
-            if let handle { runtime.update(handle.id, props: props.json, actions: box.forwarding) }
+    }
+
+    private func framed(_ content: some View) -> any View {
+        switch sizing {
+        case .fill: content.frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .content: content.fixedSize(horizontal: false, vertical: true)
         }
-        .onChange(of: box.names) {
-            if let handle { runtime.update(handle.id, props: props.json, actions: box.forwarding) }
-        }
-        .onChange(of: environment) { _, environment in
-            runtime.updateEnvironment(environment.dictionary)
-        }
+    }
+
+    private func mount(_ box: ActionBox) -> MountHandle {
+        reportProps(props)
+        runtime.updateEnvironment(environment.dictionary)
+        let handle = MountHandle(runtime: runtime, id: runtime.mount(component, props: props.json, actions: box.forwarding))
+        session.handle = handle
+        return handle
     }
 
     private func offer(_ url: URL, to runtime: SvelteRuntime) {
-        let order = appearance ?? URLRouter.shared.nextAppearance()
-        appearance = order
+        let order = session.appearance ?? URLRouter.shared.nextAppearance()
+        session.appearance = order
         URLRouter.shared.offer(url, to: runtime, appearance: order, handling: urlHandling)
-    }
-
-    private var hostDescription: String {
-        "This app's SvelteNative package is version \(SvelteRuntime.version) and uses protocol \(NodeStore.protocolVersion). Install the same release of @sveltenative/swiftui from npm and SvelteNative from Swift Package Manager, then rebuild the bundle."
-    }
-
-    private var mismatchDescription: String {
-        let bundle =
-            if let identity = runtime.bundleIdentity {
-                "The JavaScript bundle comes from @sveltenative/swiftui \(identity.version) and uses bridge protocol \(identity.protocolVersion)."
-            } else {
-                "The JavaScript bundle uses bridge protocol \(runtime.store.bundleProtocolVersion.map(String.init) ?? "none")."
-            }
-        return "\(bundle) \(hostDescription)"
     }
 
     private var windowAppearance: ColorScheme? {
         colorSchemeScope == .window ? runtime.appearance : nil
     }
 
-    private var unresponsiveDescription: String {
-        let bundle =
-            if let identity = runtime.bundleIdentity {
-                "The bundle comes from @sveltenative/swiftui \(identity.version) and uses bridge protocol \(identity.protocolVersion)."
-            } else {
-                "The bundle doesn't say which @sveltenative/swiftui release built it."
-            }
-        return
-            "The JavaScript bundle didn't show \"\(component)\" within two seconds. \(bundle) This app's SvelteNative package is version \(SvelteRuntime.version) and uses bridge protocol \(NodeStore.protocolVersion). Install the same release of @sveltenative/swiftui from npm and SvelteNative from Swift Package Manager, then rebuild the bundle."
-    }
-
     private var environment: EnvironmentSnapshot {
         var snapshot = EnvironmentSnapshot(
             colorScheme: runtime.appearance ?? colorScheme,
-            systemColorScheme: systemScheme,
+            systemColorScheme: host.systemScheme,
             increaseContrast: contrast == .increased,
             reduceMotion: reduceMotion,
             reduceTransparency: reduceTransparency,
@@ -329,13 +274,13 @@ private struct MountedView: View {
             timeZone: timeZone,
             layoutDirection: layoutDirection,
             scenePhase: scenePhase,
-            safeAreaInsets: safeAreaInsets,
-            keyboardHeight: keyboardHeight
+            safeAreaInsets: host.safeAreaInsets,
+            keyboardHeight: host.keyboardHeight
         )
-        snapshot.reservedRegions = reservedRegions.map { $0.moved(by: safeAreaInsets) }
-        snapshot.hinge = hinge
-        snapshot.viewportWidth = viewportSize.width
-        snapshot.viewportHeight = viewportSize.height
+        snapshot.reservedRegions = host.reservedRegions.map { $0.moved(by: host.safeAreaInsets) }
+        snapshot.hinge = host.hinge
+        snapshot.viewportWidth = host.viewportSize.width
+        snapshot.viewportHeight = host.viewportSize.height
         snapshot.pixelRatio = displayScale
         snapshot.fontScale = EnvironmentSnapshot.currentFontScale
         snapshot.custom = custom
@@ -353,24 +298,91 @@ private struct MountedView: View {
         #endif
         return snapshot
     }
-
-    #if os(iOS)
-        private static func keyboardHeight(_ notification: Notification) -> Double {
-            guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return 0 }
-            let screenHeight = (notification.object as? UIScreen)?.bounds.height ?? frame.maxY
-            return max(0, screenHeight - frame.minY)
-        }
-    #endif
 }
 
-private struct SizingModifier: ViewModifier {
-    let sizing: SvelteView.Sizing
+private struct MountInputs: Equatable {
+    let props: Props
+    let actions: Array<String>
+    let environment: EnvironmentSnapshot
+}
 
-    func body(content: Content) -> some View {
-        switch sizing {
-        case .fill: content.frame(maxWidth: .infinity, maxHeight: .infinity)
-        case .content: content.fixedSize(horizontal: false, vertical: true)
+private nonisolated struct Viewport: Equatable {
+    let insets: EdgeInsets
+    let size: CGSize
+}
+
+private struct HostMetrics {
+    var safeAreaInsets = EdgeInsets()
+    var keyboardHeight = 0.0
+    var viewportSize = CGSize.zero
+    var reservedRegions: Array<ReservedArea> = []
+    var hinge: Hinge?
+    var systemScheme = ColorScheme.light
+}
+
+private final class MountSession {
+    let actions = ActionBox()
+    var handle: MountHandle?
+    var appearance: Int?
+}
+
+private struct PhaseNotice: View {
+    let runtime: SvelteRuntime
+    let component: String
+    let phase: MountPhase
+
+    var body: some View {
+        switch phase {
+        case let .failed(error):
+            ContentUnavailableView {
+                Label("This screen couldn't load", systemImage: "exclamationmark.triangle")
+            } description: {
+                Text(error.message)
+            } actions: {
+                Button("Reload", action: runtime.reload)
+            }
+            .accessibilityIdentifier("svelte-failed")
+        case .unresponsive:
+            ContentUnavailableView {
+                Label("The app didn't start", systemImage: "hourglass")
+            } description: {
+                Text(unresponsiveDescription)
+            } actions: {
+                Button("Reload", action: runtime.reload)
+            }
+            .accessibilityIdentifier("svelte-unresponsive")
+        default:
+            ContentUnavailableView(
+                "Version mismatch",
+                systemImage: "exclamationmark.triangle",
+                description: Text(mismatchDescription)
+            )
         }
+    }
+
+    private var hostDescription: String {
+        "This app's SvelteNative package is version \(SvelteRuntime.version) and uses protocol \(NodeStore.protocolVersion). Install the same release of @sveltenative/swiftui from npm and SvelteNative from Swift Package Manager, then rebuild the bundle."
+    }
+
+    private var mismatchDescription: String {
+        let bundle =
+            if let identity = runtime.bundleIdentity {
+                "The JavaScript bundle comes from @sveltenative/swiftui \(identity.version) and uses bridge protocol \(identity.protocolVersion)."
+            } else {
+                "The JavaScript bundle uses bridge protocol \(runtime.store.bundleProtocolVersion.map(String.init) ?? "none")."
+            }
+        return "\(bundle) \(hostDescription)"
+    }
+
+    private var unresponsiveDescription: String {
+        let bundle =
+            if let identity = runtime.bundleIdentity {
+                "The bundle comes from @sveltenative/swiftui \(identity.version) and uses bridge protocol \(identity.protocolVersion)."
+            } else {
+                "The bundle doesn't say which @sveltenative/swiftui release built it."
+            }
+        return
+            "The JavaScript bundle didn't show \"\(component)\" within two seconds. \(bundle) This app's SvelteNative package is version \(SvelteRuntime.version) and uses bridge protocol \(NodeStore.protocolVersion). Install the same release of @sveltenative/swiftui from npm and SvelteNative from Swift Package Manager, then rebuild the bundle."
     }
 }
 

@@ -179,6 +179,7 @@ export default antfu({
       "test/jsc/run.ts",
       "test/timings/js.spec.ts",
       "scripts/local-ci.ts",
+      "scripts/bench-first-frame.ts",
       "scripts/bench-native.ts",
       "scripts/timings.ts",
       "scripts/layout-build.ts",

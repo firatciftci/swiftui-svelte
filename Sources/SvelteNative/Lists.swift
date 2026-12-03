@@ -26,37 +26,43 @@ struct ListElement: View {
     @Environment(SvelteRuntime.self) private var runtime
 
     var body: some View {
-        styled
-            .modifier(ListIDBinding(node: node))
-            .modifier(Scrollable(node: node))
-            .modifier(ScrollOptions(node: node))
-            .modifier(SectionIndex(visibility: Bars.visibility(node.attributes["sectionindex"])))
-            .modifier(Editing(node: node))
-            .modifier(ScrollContentBackground(value: node.attributes["scrollcontentbackground"]))
-            #if !os(macOS)
-                .listRowSpacing(node.attributes["rowspacing"]?.number.map { CGFloat($0) })
-            #endif
+        AnyView(list)
     }
 
-    @ViewBuilder private var styled: some View {
-        switch node.attributes["variant"]?.string {
-        case "plain": list.listStyle(.plain)
-        case "inset": list.listStyle(.inset)
-        case "sidebar": list.listStyle(.sidebar)
+    private var list: any View {
+        let attributes = node.attributes
+        var view: any View =
+            switch Lists.selection(of: node) {
+            case .multiple: List(selection: multipleSelection) { Rows(node: node) }
+            case .single: List(selection: singleSelection) { Rows(node: node) }
+            case .disabled: List { Rows(node: node) }
+            }
+        switch attributes["variant"]?.string {
+        case "plain": view = view.listStyle(.plain)
+        case "inset": view = view.listStyle(.inset)
+        case "sidebar": view = view.listStyle(.sidebar)
         #if !os(macOS)
-            case "grouped": list.listStyle(.grouped)
-            case "insetGrouped": list.listStyle(.insetGrouped)
+            case "grouped": view = view.listStyle(.grouped)
+            case "insetGrouped": view = view.listStyle(.insetGrouped)
         #endif
-        default: list
+        default: break
         }
-    }
-
-    @ViewBuilder private var list: some View {
-        switch Lists.selection(of: node) {
-        case .multiple: List(selection: multipleSelection) { Rows(node: node) }
-        case .single: List(selection: singleSelection) { Rows(node: node) }
-        case .disabled: List { Rows(node: node) }
+        if ScrollIDBinding.tracks(node) { view = view.applying(ListIDBinding(node: node)) }
+        view = view.applying(Scrollable(node: node))
+        if node.modifiers.contains(.scrollStyled) || node.modifiers.contains(.scrollObserved) {
+            view = view.applying(ScrollOptions(node: node))
         }
+        #if os(iOS) || os(visionOS)
+            if let visibility = Bars.visibility(attributes["sectionindex"]), #available(iOS 26, visionOS 26, *) {
+                view = view.listSectionIndexVisibility(visibility)
+            }
+        #endif
+        if node.modifiers.contains(.editTracked) { view = view.applying(Editing(node: node)) }
+        if let visibility = Bars.visibility(attributes["scrollcontentbackground"]) { view = view.scrollContentBackground(visibility) }
+        #if !os(macOS)
+            if node.modifiers.contains(.scrollStyled) { view = view.listRowSpacing(attributes["rowspacing"]?.number.map { CGFloat($0) }) }
+        #endif
+        return view
     }
 
     private var singleSelection: Binding<JSONValue?> {
@@ -105,83 +111,36 @@ struct Rows: View {
     }
 }
 
-struct RowOptions: ViewModifier {
-    let node: Node
+struct VisibleRowTracking: ViewModifier {
+    let id: Int
     @Environment(\.visibleRows) private var visibleRows
 
     func body(content: Content) -> some View {
-        let attributes = node.attributes
-        let id = node.id
-        content
-            .ifLet(attributes["tag"]) { $0.tag($1) }
-            .ifLet(attributes["tag"] == nil ? nil : visibleRows) { view, rows in
-                view
-                    .onScrollVisibilityChange(threshold: 0.5) { visible in
-                        if visible { rows.ids.insert(id) } else { rows.ids.remove(id) }
-                    }
-                    .onDisappear { rows.ids.remove(id) }
-            }
-            .listRowInsets(Geometry.insets(attributes["rowinsets"]))
-            .listRowSeparator(Bars.visibility(attributes["rowseparator"]) ?? .automatic)
-            .listRowSeparatorTint(Palette.color(attributes["rowseparatortint"]?.string))
-            .listRowBackground(Palette.style(attributes["rowbackground"]).map { Rectangle().fill($0) })
-            .deleteDisabled(attributes["deletedisabled"]?.isTrue ?? false)
-            .moveDisabled(attributes["movedisabled"]?.isTrue ?? false)
-            .selectionDisabled(attributes["selectiondisabled"]?.isTrue ?? false)
+        content.ifLet(visibleRows) { view, rows in
+            view
+                .onScrollVisibilityChange(threshold: 0.5) { visible in
+                    if visible { rows.ids.insert(id) } else { rows.ids.remove(id) }
+                }
+                .onDisappear { rows.ids.remove(id) }
+        }
     }
 }
 
 struct SwipeActions: ViewModifier {
-    let node: Node
-
-    func body(content: Content) -> some View {
-        let actions = node.children.filter { $0.kind == .element && $0.name == "sn-swipe-actions" }
-        content
-            .ifLet(actions.last { $0.attributes["edge"]?.string == "leading" }) { $0.modifier(Swipe(actions: $1, edge: .leading)) }
-            .ifLet(actions.last { $0.attributes["edge"]?.string != "leading" }) { $0.modifier(Swipe(actions: $1, edge: .trailing)) }
-    }
-}
-
-private struct Swipe: ViewModifier {
     let actions: Node
     let edge: HorizontalEdge
+
+    static func actions(of node: Node, edge: HorizontalEdge) -> Node? {
+        node.children.last { child in
+            child.kind == .element && child.name == "sn-swipe-actions"
+                && (child.attributes["edge"]?.string == "leading") == (edge == .leading)
+        }
+    }
 
     func body(content: Content) -> some View {
         content.swipeActions(edge: edge, allowsFullSwipe: actions.attributes["fullswipe"]?.isTrue != false) {
             ForEach(actions.renderedChildren) { ActionButton(node: $0) }
         }
-    }
-}
-
-struct SectionIndexLabel: ViewModifier {
-    let label: String?
-
-    func body(content: Content) -> some View {
-        #if os(iOS) || os(visionOS)
-            if let label, #available(iOS 26, visionOS 26, *) {
-                content.sectionIndexLabel(Text(label))
-            } else {
-                content
-            }
-        #else
-            content
-        #endif
-    }
-}
-
-private struct SectionIndex: ViewModifier {
-    let visibility: Visibility?
-
-    func body(content: Content) -> some View {
-        #if os(iOS) || os(visionOS)
-            if let visibility, #available(iOS 26, visionOS 26, *) {
-                content.listSectionIndexVisibility(visibility)
-            } else {
-                content
-            }
-        #else
-            content
-        #endif
     }
 }
 
@@ -261,28 +220,24 @@ private struct ListIDBinding: ViewModifier {
     @State private var isScrolling = false
 
     func body(content: Content) -> some View {
-        if ScrollIDBinding.tracks(node) {
-            let tagged = ScrollIDBinding.tagged(in: node)
-            let top = tagged.first { rows.ids.contains($0.id) }?.attributes["tag"] ?? .null
-            ScrollViewReader { proxy in
-                content
-                    .environment(\.visibleRows, rows)
-                    .onChange(of: node.attributes["scrollid"], initial: true) { _, wanted in
-                        guard let wanted, wanted != .null, wanted != top,
-                            let id = tagged.first(where: { $0.attributes["tag"] == wanted })?.id
-                        else { return }
-                        DispatchQueue.main.async { proxy.scrollTo(id, anchor: .top) }
-                    }
-                    .onScrollPhaseChange { _, phase in
-                        isScrolling = [.tracking, .interacting, .decelerating].contains(phase)
-                        if !isScrolling { report(top) }
-                    }
-                    .onChange(of: top) { _, tag in
-                        if isScrolling { report(tag) }
-                    }
-            }
-        } else {
+        let tagged = ScrollIDBinding.tagged(in: node)
+        let top = tagged.first { rows.ids.contains($0.id) }?.attributes["tag"] ?? .null
+        ScrollViewReader { proxy in
             content
+                .environment(\.visibleRows, rows)
+                .onChange(of: node.attributes["scrollid"], initial: true) { _, wanted in
+                    guard let wanted, wanted != .null, wanted != top,
+                        let id = tagged.first(where: { $0.attributes["tag"] == wanted })?.id
+                    else { return }
+                    DispatchQueue.main.async { proxy.scrollTo(id, anchor: .top) }
+                }
+                .onScrollPhaseChange { _, phase in
+                    isScrolling = [.tracking, .interacting, .decelerating].contains(phase)
+                    if !isScrolling { report(top) }
+                }
+                .onChange(of: top) { _, tag in
+                    if isScrolling { report(tag) }
+                }
         }
     }
 

@@ -160,6 +160,7 @@
     "build": "vite build",
     "dev": "vite",
     "bench": "vite build --mode bench",
+    "bench:first-frame": "node scripts/bench-first-frame.ts",
     "bench:jsc": "node scripts/jsc-bench.ts",
     "bench:native": "node scripts/bench-native.ts",
     "bench:layout": "node bench/layout/run.ts",
