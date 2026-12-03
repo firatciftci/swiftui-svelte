@@ -124,6 +124,10 @@
       "types": "./dist/vite.d.ts",
       "default": "./dist/vite.js"
     },
+    "./web": {
+      "types": "./dist/dom/vite.d.ts",
+      "default": "./dist/dom/vite.js"
+    },
     "./preprocess": {
       "types": "./dist/preprocess.d.ts",
       "default": "./dist/preprocess.js"
@@ -152,10 +156,11 @@
     "package": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json && publint --strict && attw --pack --profile esm-only --exclude-entrypoints ./kit ./sonner ./mode-watcher ./present ./window ./tailwind/theme.css",
     "prepack": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json",
     "ios:project": "xcodegen generate --spec example/ios/project.yml",
-    "check": "pnpm run compile-paraglide && wuchale --config test/ecosystem/wuchale/wuchale.config.ts --log-level error && node scripts/sync.ts && svelte-check --tsconfig ./tsconfig.json && node scripts/check-docs.ts",
+    "check": "pnpm run compile-paraglide && wuchale --config test/ecosystem/wuchale/wuchale.config.ts --log-level error && node scripts/sync.ts && svelte-check --tsconfig ./tsconfig.json && SVELTENATIVE_TARGET=web svelte-check --tsconfig ./tsconfig.dom.json && node scripts/check-docs.ts",
     "compile-paraglide": "paraglide-js compile --project ./example/project.inlang --outdir ./example/src/paraglide --strategy preferredLanguage baseLocale --silent",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:dom": "playwright test --config test/dom/playwright.config.ts",
     "coverage:swift": "node scripts/swift-coverage.ts",
     "test:swift": "pnpm run fixtures && JSC_useJIT=0 xcrun swift test -Xswiftc -warnings-as-errors",
     "lint": "pnpm run lint:js && pnpm run lint:swift",
@@ -181,7 +186,10 @@
     "hero": "node scripts/hero.ts"
   },
   "peerDependencies": {
+    "@sveltejs/kit": ">=3.4.1 <4",
     "@sveltejs/mcp": ">=0.1.31 <0.2",
+    "@sveltejs/vite-plugin-svelte": ">=7.3.1 <8",
+    "@tailwindcss/vite": ">=4.3.5 <5",
     "postcss": ">=8.5.33 <9",
     "svelte": "~5.59.0",
     "tailwindcss": ">=4.3.5 <5",
@@ -189,7 +197,16 @@
     "vitest": ">=5"
   },
   "peerDependenciesMeta": {
+    "@sveltejs/kit": {
+      "optional": true
+    },
     "@sveltejs/mcp": {
+      "optional": true
+    },
+    "@sveltejs/vite-plugin-svelte": {
+      "optional": true
+    },
+    "@tailwindcss/vite": {
       "optional": true
     },
     "postcss": {
@@ -214,6 +231,7 @@
     "@orpc/client": "^1.16.6",
     "@orpc/server": "^1.16.6",
     "@skeletonlabs/skeleton": "5.0.6",
+    "@sveltejs/kit": "3.4.1",
     "@sveltejs/mcp": "0.1.31",
     "@sveltejs/package": "3.0.3",
     "@sveltejs/vite-devtools-svelte": "0.11.1",
@@ -221,6 +239,7 @@
     "@sveltenative/swiftui-charts": "workspace:^",
     "@sveltenative/swiftui-maps": "workspace:^",
     "@sveltenative/swiftui-notifications": "workspace:^",
+    "@tailwindcss/vite": "4.3.5",
     "@tanstack/svelte-form": "^1.33.6",
     "@tanstack/svelte-query": "^6.4.7",
     "@tanstack/svelte-table": "^9.3.2",

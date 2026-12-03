@@ -1,0 +1,123 @@
+:root {
+  color-scheme: light dark;
+  --sn-background: #ffffff;
+  --sn-grouped: #f2f2f7;
+  --sn-secondary-grouped: #ffffff;
+  --sn-label: #000000;
+  --sn-secondary-label: rgb(60 60 67 / 0.6);
+  --sn-separator: rgb(60 60 67 / 0.29);
+  --sn-fill: rgb(120 120 128 / 0.12);
+  --sn-bar: rgb(249 249 249 / 0.94);
+  --sn-tint: #007aff;
+  --sn-destructive: #ff3b30;
+  --sn-radius: 0.625rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --sn-background: #000000;
+    --sn-grouped: #000000;
+    --sn-secondary-grouped: #1c1c1e;
+    --sn-label: #ffffff;
+    --sn-secondary-label: rgb(235 235 245 / 0.6);
+    --sn-separator: rgb(84 84 88 / 0.65);
+    --sn-fill: rgb(120 120 128 / 0.36);
+    --sn-bar: rgb(29 29 29 / 0.94);
+    --sn-tint: #0a84ff;
+    --sn-destructive: #ff453a;
+  }
+}
+
+:root.dark {
+  --sn-background: #000000;
+  --sn-grouped: #000000;
+  --sn-secondary-grouped: #1c1c1e;
+  --sn-label: #ffffff;
+  --sn-secondary-label: rgb(235 235 245 / 0.6);
+  --sn-separator: rgb(84 84 88 / 0.65);
+  --sn-fill: rgb(120 120 128 / 0.36);
+  --sn-bar: rgb(29 29 29 / 0.94);
+  --sn-tint: #0a84ff;
+  --sn-destructive: #ff453a;
+}
+
+html,
+body {
+  block-size: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--sn-grouped);
+  color: var(--sn-label);
+  font:
+    1.0625rem/1.3 system-ui,
+    -apple-system,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  accent-color: var(--sn-tint);
+}
+
+.sn-app {
+  display: flex;
+  flex-direction: column;
+  block-size: 100dvh;
+  overflow: hidden;
+}
+
+.sn-app > :where(*) {
+  flex: 1;
+  min-block-size: 0;
+}
+
+:where(.sn-app) :where(button) {
+  font: inherit;
+  color: var(--sn-tint);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:where(.sn-app) :where(a) {
+  color: var(--sn-tint);
+  text-decoration: none;
+}
+
+:where(.sn-app) :where(:focus-visible) {
+  outline: 2px solid var(--sn-tint);
+  outline-offset: 2px;
+}
+
+:where(.sn-app)
+  :where(
+    input:not([type]),
+    input[type="text"],
+    input[type="search"],
+    input[type="email"],
+    input[type="password"],
+    input[type="url"],
+    input[type="tel"],
+    input[type="number"],
+    textarea,
+    select
+  ) {
+  font: inherit;
+  color: inherit;
+  background: var(--sn-fill);
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 0.4375rem 0.5rem;
+}
+
+.sn-visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

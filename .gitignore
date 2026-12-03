@@ -20,3 +20,4 @@ test/ecosystem/wuchale/locales/.wuchale
 /timings
 .claude/
 example/ios/SvelteHost/Resources/app.snapshot
+test/dom/test-results

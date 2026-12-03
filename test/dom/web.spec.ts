@@ -1,0 +1,115 @@
+import type { Page } from "playwright/test";
+import { expect, test } from "playwright/test";
+
+async function open(page: Page, path: string): Promise<void> {
+  await page.goto(path);
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+}
+
+test.describe("server rendering without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the root screen renders its title, HTML, stacks, and label", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page).toHaveTitle("Inbox");
+    await expect(page.getByRole("region", { name: "Inbox" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Inbox" }),
+    ).toBeVisible();
+    await expect(page.getByTestId("unread")).toHaveText("● Unread");
+    await expect(page.getByTestId("unread-icon")).toBeVisible();
+    await expect(page.getByTestId("subject")).toHaveText("Engine notes");
+    await expect(page.getByTestId("count")).toHaveText("Count: 0");
+  });
+
+  test("a link loads the screen it points to", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Settings" }).click();
+    await expect(page).toHaveURL("/settings");
+    await expect(page).toHaveTitle("Settings");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Settings" }),
+    ).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Name" })).toBeVisible();
+  });
+
+  test("an unknown path renders the error screen", async ({ page }) => {
+    await page.goto("/nowhere");
+    await expect(page.getByText("404")).toBeVisible();
+    await expect(page.getByText("Not Found")).toBeVisible();
+  });
+});
+
+test.describe("layout", () => {
+  test("stacks lay out their children as on native", async ({ page }) => {
+    await open(page, "/");
+    const box = async (id: string): Promise<DOMRect> =>
+      page.getByTestId(id).evaluate((node) => node.getBoundingClientRect());
+    const [column, label, row, sender, subject, under, over] =
+      await Promise.all(
+        ["column", "unread", "row", "sender", "subject", "under", "over"].map(
+          async (id) => box(id),
+        ),
+      );
+    if (
+      column == null ||
+      label == null ||
+      row == null ||
+      sender == null ||
+      subject == null ||
+      under == null ||
+      over == null
+    )
+      throw new Error("An element is missing.");
+    expect(label.left).toBe(column.left);
+    expect(row.top - label.bottom).toBe(12);
+    expect(sender.left).toBe(row.left);
+    expect(subject.left).toBeGreaterThan(sender.right);
+    expect(
+      Math.abs(sender.top + sender.height / 2 - (row.top + row.height / 2)),
+    ).toBeLessThan(1);
+    expect(
+      Math.abs(over.left + over.width / 2 - (under.left + under.width / 2)),
+    ).toBeLessThan(1);
+    expect(
+      Math.abs(over.top + over.height / 2 - (under.top + under.height / 2)),
+    ).toBeLessThan(1);
+    expect(under.width).toBe(40);
+  });
+});
+
+test.describe("hydration", () => {
+  test("a button updates state after hydration", async ({ page }) => {
+    await open(page, "/");
+    await page.getByTestId("count").click();
+    await expect(page.getByTestId("count")).toHaveText("Count: 1");
+  });
+
+  test("typing goes in one character at a time without losing focus", async ({
+    page,
+  }) => {
+    await open(page, "/settings");
+    const field = page.getByRole("textbox", { name: "Name" });
+    await field.click();
+    await field.pressSequentially("Ada Lovelace", { delay: 25 });
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue("Ada Lovelace");
+    await expect(page.getByTestId("echo")).toHaveText("Hello, Ada Lovelace");
+  });
+
+  test("no console error or hydration mismatch", async ({ page }) => {
+    const problems: Array<string> = [];
+    page.on("console", (message) => {
+      if (message.type() === "error" || message.type() === "warning")
+        problems.push(message.text());
+    });
+    page.on("pageerror", (error) => {
+      problems.push(error.message);
+    });
+    await open(page, "/");
+    await open(page, "/settings");
+    expect(problems).toEqual([]);
+  });
+});

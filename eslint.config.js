@@ -28,6 +28,10 @@ export default antfu({
     "src/tailwind/theme.css",
     "template/**",
     "test/markup/**",
+    "test/dom/src/app.css",
+    "test/dom/routes.d.ts",
+    "src/dom/base.css",
+    "src/dom/host/app.html",
   ],
   stylistic: false,
   markdown: false,
@@ -115,6 +119,7 @@ export default antfu({
     "no-console": ["error", { allow: ["warn"] }],
     "no-restricted-imports": ["error", { patterns: ["..*"] }],
     "pnpm/yaml-enforce-settings": "off",
+    "svelte/no-navigation-without-resolve": "off",
   },
 }).append(
   {
@@ -140,6 +145,7 @@ export default antfu({
       "scripts/jsc-bench.ts",
       "src/web/index.ts",
       "test/catalog.test.ts",
+      "test/dom.test.ts",
       "test/jsc/main.ts",
       "test/jsc/run.ts",
       "test/hmr-harness.ts",
@@ -170,6 +176,8 @@ export default antfu({
       "scripts/timings.ts",
       "src/create.ts",
       "src/ios.ts",
+      "svelte.config.js",
+      "test/dom/playwright.config.ts",
     ],
     rules: { "node/no-process-env": "off" },
   },
@@ -180,6 +188,7 @@ export default antfu({
       "src/tailwind/styles.ts",
       "src/tailwind/vite.ts",
       "src/vite.ts",
+      "src/dom/vite.ts",
     ],
     rules: { "unicorn/no-this-outside-of-class": "off" },
   },
@@ -284,6 +293,8 @@ export default antfu({
   {
     files: [
       "src/kit/**",
+      "src/dom/**",
+      "test/dom/**",
       "example/src/routes/**",
       "scripts/sync.ts",
       "test/router.test.ts",
@@ -291,8 +302,13 @@ export default antfu({
     ],
     rules: { "no-restricted-imports": "off" },
   },
+  { files: ["src/dom/vite.ts"], rules: { "ts/no-deprecated": "off" } },
   {
-    files: ["src/kit/environment.ts", "test/router/src/params/digits.ts"],
+    files: [
+      "src/kit/environment.ts",
+      "src/dom/kit-environment.ts",
+      "test/router/src/params/digits.ts",
+    ],
     rules: { "unicorn/consistent-boolean-name": "off" },
   },
   { files: ["test/router.test.ts"], rules: { "ts/no-unsafe-argument": "off" } },
