@@ -5,7 +5,7 @@
     {
       id: "inbox",
       title: "Inbox",
-      symbol: "tray",
+      icon: "sf:tray" as const,
       messages: [
         {
           id: 1,
@@ -22,7 +22,7 @@
     {
       id: "archive",
       title: "Archive",
-      symbol: "archivebox",
+      icon: "sf:archivebox" as const,
       messages: [
         {
           id: 3,
@@ -34,7 +34,7 @@
     {
       id: "drafts",
       title: "Drafts",
-      symbol: "doc",
+      icon: "sf:doc" as const,
       messages: [
         {
           id: 4,
@@ -74,7 +74,7 @@
             column = "content";
           }}
         >
-          <sn-label title={box.title} symbol={box.symbol} />
+          <sn-label title={box.title} icon={box.icon} />
         </button>
       {/each}
     </sn-list>

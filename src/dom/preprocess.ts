@@ -16,10 +16,8 @@ const elements: Readonly<Record<string, string>> = {
 };
 
 const slots: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  "sn-label": { icon: "sn_icon" },
+  "sn-label": { "sn-icon": "sn_icon" },
 };
-
-const wrappers = new Set(["icon"]);
 
 const folder = path
   .join(import.meta.dirname, "elements")
@@ -101,8 +99,18 @@ function rename(edit: Edit, element: Element, component: string): void {
   edit.s.overwrite(close + 2, close + 2 + element.name.length, local);
 }
 
+function isWrapper(element: Element): boolean {
+  return (
+    element.name === "sn-icon" &&
+    element.attributes.every(
+      (attribute) =>
+        !(attribute.type === "Attribute" && attribute.name === "name"),
+    )
+  );
+}
+
 function slotContent(edit: Edit, node: Node): string {
-  if (!isElement(node) || !wrappers.has(node.name))
+  if (!isElement(node) || !isWrapper(node))
     return edit.s.slice(node.start, node.end);
   const head = node.fragment.nodes[0];
   const tail = node.fragment.nodes.at(-1);

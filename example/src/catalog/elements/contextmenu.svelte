@@ -7,11 +7,11 @@
   <p>Quarterly report</p>
   <contextmenu>
     <button onclick={() => (pinned = !pinned)}>
-      <sn-label title={pinned ? "Unpin" : "Pin"} symbol="pin" />
+      <sn-label title={pinned ? "Unpin" : "Pin"} icon="sf:pin" />
     </button>
     <hr />
     <button role="destructive">
-      <sn-label title="Delete" symbol="trash" />
+      <sn-label title="Delete" icon="sf:trash" />
     </button>
   </contextmenu>
 </hstack>

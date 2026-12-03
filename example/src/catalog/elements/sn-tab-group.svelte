@@ -28,7 +28,7 @@
     </sn-tab>
     <sn-section-actions>
       <button onclick={() => (added += 1)}>
-        <sn-label title="New collection" symbol="plus"></sn-label>
+        <sn-label title="New collection" icon="sf:plus"></sn-label>
       </button>
     </sn-section-actions>
   </sn-tab-group>

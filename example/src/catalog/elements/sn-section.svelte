@@ -9,7 +9,7 @@
   </sn-section>
   <sn-section>
     <header>
-      <sn-label title="Vegetables" symbol="carrot"></sn-label>
+      <sn-label title="Vegetables" icon="sf:carrot"></sn-label>
     </header>
     <p>Carrots</p>
   </sn-section>

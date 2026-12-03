@@ -2505,12 +2505,12 @@ export interface NativeElements {
     /** The minimum length of the spacer in points. It never shrinks below this length. */
     minlength?: number;
   };
-  /** A `Label`: shows a title with an icon. */
+  /** A `Label` shows a title with an icon, which it takes from its `icon` attribute or an `sn-icon` child. */
   "sn-label": Modifiers & {
     /** The title of the label. */
     title?: string;
-    /** The SF Symbol name for the icon. @platform ios */
-    symbol?: string;
+    /** The icon, as an icon name such as `lucide:inbox` or `sf:tray`, which the build resolves the same way as an `sn-icon`'s `name`. If you draw the icon yourself, put an `sn-icon` child in the label instead. */
+    icon?: IconName;
     /** The icon as an `asset:` URL of an image in the asset catalog, such as `asset:Logo`. */
     src?: string;
     /** What the label shows: `automatic`, `titleOnly`, `iconOnly`, or `titleAndIcon`. */
@@ -2529,8 +2529,6 @@ export interface NativeElements {
     /** The text of the link. Use children instead to set a custom label. */
     title?: string;
   };
-  /** The icon of an `sn-label`. Its children are the icon. */
-  icon: Record<string, never>;
   /** A `Button`: runs `onclick` when tapped. */
   button: HTMLModifiers & {
     /** What the button does in a `form`: `submit` submits it, `reset` resets it, and `button` does neither, but inside a `form` it defaults to `submit`. */
@@ -2566,8 +2564,8 @@ export interface NativeElements {
   };
   /** An icon from an icon set: an SF Symbol on Apple platforms, or a vector icon drawn as a native path. */
   "sn-icon": Modifiers & {
-    /** The icon, as `set:name` such as `lucide:heart`, `sf:heart.fill`, or `app:logo`, or an alias such as `favorite`. A name without a set uses the platform's default set. */
-    name: IconName;
+    /** The icon, as `set:name` such as `lucide:heart`, `sf:heart.fill`, or `app:logo`, or an alias such as `favorite`. A name without a set uses the platform's default set. Without `name`, the `sn-icon` draws its children instead, which is how an `sn-label` gets an icon you draw yourself. */
+    name?: IconName;
     /** The icon on iOS, when it differs from `name`, such as `sf:heart.fill`. */
     ios?: IconName;
     /** The icon on Android, when it differs from `name`, such as `material-symbols:favorite`. */

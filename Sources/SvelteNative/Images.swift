@@ -15,7 +15,9 @@ struct Symbol: View {
             if let label = attributes["label"]?.string { return Self.labeled(view, label) }
             return view.accessibilityHidden(true)
         }
-        let name = attributes["name"]?.string ?? "questionmark"
+        guard let name = attributes["name"]?.string ?? (node.renderedChildren.isEmpty ? "questionmark" : nil) else {
+            return Children(node: node)
+        }
         var view: any View = Image(systemName: name, variableValue: attributes["value"]?.number)
             .symbolVariant(Self.variants(attributes["variant"]?.string))
         if let rendering = Self.rendering(attributes["rendering"]?.string) { view = view.symbolRenderingMode(rendering) }
@@ -412,9 +414,13 @@ struct LabelElement: View {
     }
 
     private var icon: any View {
-        if let icon = node.attachment("icon") { return Children(node: icon) }
-        if let symbol = node.attributes["symbol"]?.string { return Image(systemName: symbol) }
-        if let name = ImageElement.assetName(node.attributes["src"]) { return Image(name) }
+        let attributes = node.attributes
+        if let icon = node.attachment("sn-icon") { return NodeView(node: icon) }
+        if let icon = attributes["vector"]?.string.flatMap(VectorIcon.decode) {
+            return VectorIconView(icon: icon, size: nil, strokeWidth: nil)
+        }
+        if let name = attributes["name"]?.string { return Image(systemName: name) }
+        if let name = ImageElement.assetName(attributes["src"]) { return Image(name) }
         return EmptyView()
     }
 

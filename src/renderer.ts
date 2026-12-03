@@ -329,26 +329,29 @@ function isSent(value: unknown): boolean {
   return value !== undefined && typeof value !== "function";
 }
 
-const iconKeys: ReadonlySet<string> = new Set([
-  "name",
-  "ios",
-  "android",
-  "web",
-]);
+const iconKeys: Readonly<Record<string, ReadonlySet<string>>> = {
+  "sn-icon": new Set(["name", "ios", "android", "web"]),
+  "sn-label": new Set(["icon"]),
+};
+const noIconKeys: ReadonlySet<string> = new Set();
 
 function iconValues(element: ElementNode): {
   name: string | undefined;
   vector: string | undefined;
 } {
+  const platform = globalThis.__sveltenativeIconPlatform ?? "ios";
   const key =
-    effective(element, globalThis.__sveltenativeIconPlatform ?? "ios") ??
-    effective(element, "name");
+    element.name === "sn-label"
+      ? effective(element, "icon")
+      : (effective(element, platform) ?? effective(element, "name"));
   if (typeof key !== "string") return { name: undefined, vector: undefined };
   const entry = globalThis.__sveltenativeIcons?.[key];
+  if (entry == null && platform === "ios" && key.startsWith("sf:"))
+    return { name: key.slice(3), vector: undefined };
   if (entry == null) {
     if (isDevelopment)
       console.warn(
-        `sn-icon: "${key}" isn't in the icon table. Add it to \`icons.include\` in the Vite plugin when it's computed at run time.`,
+        `${element.name}: "${key}" isn't in the icon table. Add it to \`icons.include\` in the Vite plugin when it's computed at run time.`,
       );
     return { name: undefined, vector: undefined };
   }
@@ -374,13 +377,13 @@ function encodeAttributes(node: ElementNode, record: Array<unknown>): void {
   const count = record.length;
   record.push(0);
   const attributes = node.attributes ?? noAttributes;
-  const isIcon = node.name === "sn-icon";
+  const keys = iconKeys[node.name] ?? noIconKeys;
   for (const [name, value] of Object.entries(attributes)) {
-    if (typeof value === "function" || (isIcon && iconKeys.has(name))) continue;
+    if (typeof value === "function" || keys.has(name)) continue;
     record.push(nameRef(name), sendable(node, name, value) ?? null);
     (record[count] as number)++;
   }
-  if (isIcon) encodeIconValues(node, record, count);
+  if (keys.size > 0) encodeIconValues(node, record, count);
   const derived = node.classes?.derived ?? noAttributes;
   const declared = node.declared ?? [];
   for (const name of declared) {
@@ -466,22 +469,22 @@ function sendAttribute(
   }
 }
 
-function hasIconKey(changed: Set<string>): boolean {
-  for (const key of changed) if (iconKeys.has(key)) return true;
+function hasIconKey(keys: ReadonlySet<string>, changed: Set<string>): boolean {
+  for (const key of changed) if (keys.has(key)) return true;
   return false;
 }
 
 function flushAttributes(): void {
   for (const [element, changed] of changedAttributes) {
     if (element.state !== State.Native) continue;
-    const isIcon = element.name === "sn-icon";
-    if (isIcon && hasIconKey(changed)) {
+    const keys = iconKeys[element.name] ?? noIconKeys;
+    if (hasIconKey(keys, changed)) {
       const icon = iconValues(element);
       sendAttribute(element, "name", icon.name);
       sendAttribute(element, "vector", icon.vector);
     }
     for (const name of changed) {
-      if (isIcon && iconKeys.has(name)) continue;
+      if (keys.has(name)) continue;
       sendAttribute(element, name, effective(element, name));
     }
     if (isDevelopment && (changed.has("font") || changed.has("size")))

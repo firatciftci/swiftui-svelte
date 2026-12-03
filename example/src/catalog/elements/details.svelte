@@ -23,10 +23,10 @@
 {#snippet outline(items: Array<Item>)}
   {#each items as item (item.name)}
     {#if item.children == null}
-      <sn-label tag={item.name} title={item.name} symbol="doc" />
+      <sn-label tag={item.name} title={item.name} icon="sf:doc" />
     {:else}
       <details>
-        <summary><sn-label title={item.name} symbol="folder" /></summary>
+        <summary><sn-label title={item.name} icon="sf:folder" /></summary>
         {@render outline(item.children)}
       </details>
     {/if}
@@ -39,7 +39,7 @@
       testid="recent-file"
       tag="Notes.txt"
       title="Notes.txt"
-      symbol="doc"
+      icon="sf:doc"
     />
   </sn-section>
   <sn-section header="Files">

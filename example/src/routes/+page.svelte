@@ -94,18 +94,18 @@
         <contextmenu>
           <button onclick={() => (todo.done = !todo.done)}>
             {#if todo.done}
-              <sn-label title="Mark as not done" symbol="circle"></sn-label>
+              <sn-label title="Mark as not done" icon="sf:circle"></sn-label>
             {:else}
-              <sn-label title="Mark as done" symbol="checkmark.circle"
+              <sn-label title="Mark as done" icon="sf:checkmark.circle"
               ></sn-label>
             {/if}
           </button>
           <button onclick={() => void goto(`/todos/${todo.id}`)}>
-            <sn-label title="Show details" symbol="info.circle"></sn-label>
+            <sn-label title="Show details" icon="sf:info.circle"></sn-label>
           </button>
           <hr />
           <button role="destructive" onclick={() => removeTodo(todo.id)}>
-            <sn-label title="Delete" symbol="trash"></sn-label>
+            <sn-label title="Delete" icon="sf:trash"></sn-label>
           </button>
           <preview>
             <vstack alignment="leading" spacing={6} padding={20}>

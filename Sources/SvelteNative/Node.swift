@@ -214,7 +214,7 @@ final class Node: Identifiable {
     ])
     private static let slots: [String: Set<String>] = [
         "ios:arrangement": ["primary", "secondary"], "contextmenu": ["preview"],
-        "sn-control-group": ["label"], "sn-label": ["icon"],
+        "sn-control-group": ["label"], "sn-label": ["sn-icon"],
         "details": ["summary"], "fieldset": ["legend"], "sn-menu": ["label"],
         "sn-empty": ["label"],
         "sn-section": ["header", "footer", "sn-section-actions"],

@@ -13,9 +13,29 @@ struct ImageScaleTests {
     }
 
     private func height(_ node: Node) throws -> Int {
+        try size(node).height
+    }
+
+    private func size(_ node: Node) throws -> (width: Int, height: Int) {
         let renderer = ImageRenderer(content: AnyView(NodeShape.view(of: node)).fixedSize())
         renderer.scale = 1
-        return try #require(renderer.cgImage).height
+        let image = try #require(renderer.cgImage)
+        return (image.width, image.height)
+    }
+
+    @Test func drawsALabelIconFromEachSource() throws {
+        let iconOnly = ["variant": JSONValue.string("iconOnly")]
+        let vector =
+            #"{"viewBox":[0,0,24,24],"shapes":[{"d":"M0 0H24V24H0Z","fill":"black","stroke":"none","strokeWidth":0,"lineCap":"butt","lineJoin":"miter","fillRule":"nonzero","opacity":1,"transform":[1,0,0,1,0,0]}]}"#
+        let empty = try size(element("sn-label", iconOnly))
+        let symbol = try size(element("sn-label", iconOnly.merging(["name": .string("star.fill")]) { $1 }))
+        let drawn = try size(element("sn-label", iconOnly.merging(["vector": .string(vector)]) { $1 }))
+        let shape = element("rectangle", ["width": .number(30), "height": .number(30)])
+        let child = try size(element("sn-label", iconOnly, [element("sn-icon", [:], [shape])]))
+        #expect(symbol.width > empty.width)
+        #expect(drawn.width > empty.width)
+        #expect(child.width >= 30)
+        #expect(child.height >= 30)
     }
 
     @Test func scalesSymbolsAndPassesTheScaleDown() throws {
@@ -27,7 +47,7 @@ struct ImageScaleTests {
         #expect(small < medium)
         #expect(large > medium)
         #expect(inherited == large)
-        let icon = ["symbol": JSONValue.string("star.fill"), "variant": .string("iconOnly")]
+        let icon = ["name": JSONValue.string("star.fill"), "variant": .string("iconOnly")]
         let label = try height(element("sn-label", icon))
         let largeLabel = try height(element("sn-label", icon.merging(["imagescale": .string("large")]) { $1 }))
         #expect(largeLabel > label)

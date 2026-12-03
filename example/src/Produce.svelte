@@ -76,7 +76,7 @@
           <sn-label
             tag={item.name}
             title={item.name}
-            symbol={item.kind === "fruit" ? "basket" : "carrot"}
+            icon={item.kind === "fruit" ? "sf:basket" : "sf:carrot"}
           />
         {/each}
       </sn-section>
@@ -105,7 +105,7 @@
     {#each completions as item (item.name)}
       <sn-label
         title={item.name}
-        symbol="magnifyingglass"
+        icon="sf:magnifyingglass"
         completion={item.name}
       />
     {/each}

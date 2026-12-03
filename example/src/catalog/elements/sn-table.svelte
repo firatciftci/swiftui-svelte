@@ -32,7 +32,7 @@
     <sn-table-column id="size" title="Size" width={80} />
     {#each files as file (file.name)}
       <sn-table-row tag={file.name}>
-        <sn-label title={file.name} symbol="doc"></sn-label>
+        <sn-label title={file.name} icon="sf:doc"></sn-label>
         <p color="secondary">{file.kind}</p>
         <p monospaceddigit>{file.size} KB</p>
       </sn-table-row>

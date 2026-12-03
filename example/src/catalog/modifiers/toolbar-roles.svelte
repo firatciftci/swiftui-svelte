@@ -13,13 +13,13 @@
   </sn-toolbar>
   <sn-toolbar placement="secondaryAction" customizationid="catalog-formatting">
     <button id="bold" onclick={() => (style = "Bold")}>
-      <sn-label title="Bold" symbol="bold"></sn-label>
+      <sn-label title="Bold" icon="sf:bold"></sn-label>
     </button>
     <button id="italic" onclick={() => (style = "Italic")}>
-      <sn-label title="Italic" symbol="italic"></sn-label>
+      <sn-label title="Italic" icon="sf:italic"></sn-label>
     </button>
     <button id="underline" onclick={() => (style = "Underline")}>
-      <sn-label title="Underline" symbol="underline"></sn-label>
+      <sn-label title="Underline" icon="sf:underline"></sn-label>
     </button>
   </sn-toolbar>
 </vstack>

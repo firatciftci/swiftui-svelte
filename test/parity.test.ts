@@ -37,6 +37,7 @@ const resolvedInJavaScript = new Set([
   "android",
   "class",
   "ios",
+  "sn-label icon",
   "style",
   "web",
 ]);
@@ -189,6 +190,7 @@ describe("the element schema and the Swift host", () => {
         if (
           !read.has(key) &&
           !resolvedInJavaScript.has(name) &&
+          !resolvedInJavaScript.has(`${element} ${name}`) &&
           !dispatchedInJavaScript.has(name) &&
           !(element === "form" && bubbledToForms.has(name))
         )

@@ -137,6 +137,14 @@ describe("the attribute map", () => {
     >();
   });
 
+  it("names a label's icon the way an sn-icon names one", () => {
+    expectTypeOf<NativeElements["sn-label"]["icon"]>().toEqualTypeOf<
+      NativeElements["sn-icon"]["name"]
+    >();
+    expectTypeOf<NativeElements["sn-label"]>().not.toHaveProperty("symbol");
+    expectTypeOf<NativeElements>().not.toHaveProperty("icon");
+  });
+
   it("rejects misspelled values, unknown attributes, and wrong handlers", () => {
     // @ts-expect-error the design is monospaced, as in SwiftUI
     expectTypeOf<Txt>().toExtend<{ design: "monospace" }>();

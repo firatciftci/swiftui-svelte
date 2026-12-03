@@ -6,7 +6,7 @@
 <vstack spacing={12}>
   <sn-menu title="Options" symbol="ellipsis.circle">
     <button onclick={() => (action = "Duplicate")}>
-      <sn-label title="Duplicate" symbol="plus.square.on.square" />
+      <sn-label title="Duplicate" icon="sf:plus.square.on.square" />
     </button>
     <label>
       Sort by
@@ -23,7 +23,7 @@
     </sn-menu>
     <hr />
     <button role="destructive" onclick={() => (action = "Delete")}>
-      <sn-label title="Delete" symbol="trash" />
+      <sn-label title="Delete" icon="sf:trash" />
     </button>
   </sn-menu>
   <p font="caption" color="secondary">Last action: {action}</p>

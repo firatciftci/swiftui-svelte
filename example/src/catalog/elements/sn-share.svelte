@@ -22,7 +22,7 @@
     subject="Svelte"
     message="Have a look at Svelte."
   >
-    <sn-label title="Share Svelte" symbol="square.and.arrow.up" />
+    <sn-label title="Share Svelte" icon="sf:square.and.arrow.up" />
   </sn-share>
   <sn-share
     testid="share-preview"

@@ -9,7 +9,7 @@
 
 <vstack alignment="leading" spacing={12} testid="column">
   <sn-label title="Unread" testid="unread">
-    <icon><span testid="unread-icon">●</span></icon>
+    <sn-icon><span testid="unread-icon">●</span></sn-icon>
   </sn-label>
   <hstack testid="row">
     <span class="font-bold" testid="sender">Ada</span>

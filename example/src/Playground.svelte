@@ -604,7 +604,7 @@
         <button variant="borderless" onclick={() => bells++}>
           Ring the bell
         </button>
-        <sn-label title="Inbox" symbol="tray.fill" />
+        <sn-label title="Inbox" icon="sf:tray.fill" />
         <a href="https://svelte.dev">Svelte docs</a>
         <sn-share
           item="https://github.com/sveltenative/sveltenative"
@@ -653,7 +653,7 @@
           <input type="checkbox" bind:checked={isFavorite} testid="favorite" />
           <sn-label
             title="Favorite"
-            symbol={isFavorite ? "star.fill" : "star"}
+            icon={isFavorite ? "sf:star.fill" : "sf:star"}
           />
         </label>
         <input

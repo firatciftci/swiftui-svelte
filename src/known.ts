@@ -550,9 +550,8 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   "ios:tip": ["tip"],
   "sn-edit-button": [],
   spacer: ["minlength"],
-  "sn-label": ["src", "symbol", "title", "variant"],
+  "sn-label": ["icon", "src", "title", "variant"],
   "sn-share": ["item", "message", "preview", "subject", "title"],
-  icon: [],
   button: [
     "bordershape",
     "name",
@@ -719,7 +718,6 @@ export const elementNames: ReadonlySet<string> = new Set([
   "spacer",
   "sn-label",
   "sn-share",
-  "icon",
   "button",
   "sn-icon",
   "textarea",

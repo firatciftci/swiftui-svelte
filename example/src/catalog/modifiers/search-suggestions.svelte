@@ -19,6 +19,6 @@
   prompt="Cities"
 >
   {#each suggestions as city (city)}
-    <sn-label title={city} symbol="building.2" completion={city} />
+    <sn-label title={city} icon="sf:building.2" completion={city} />
   {/each}
 </sn-search>

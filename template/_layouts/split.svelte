@@ -12,8 +12,8 @@
       selection={page}
       onselectionchange={({ detail: tag }) => (page = tag)}
     >
-      <sn-label tag="welcome" title="Welcome" symbol="hand.wave" />
-      <sn-label tag="counter" title="Counter" symbol="number" />
+      <sn-label tag="welcome" title="Welcome" icon="sf:hand.wave" />
+      <sn-label tag="counter" title="Counter" icon="sf:number" />
     </sn-list>
   </sn-screen>
   {#if page === "counter"}

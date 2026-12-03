@@ -43,11 +43,20 @@ describe("the web preprocess", () => {
 
   it("hoists a label's icon into a snippet", async () => {
     const code = await transform(
-      '<sn-label title="Unread"><icon><span>●</span></icon></sn-label>',
+      '<sn-label title="Unread"><sn-icon><span>●</span></sn-icon></sn-label>',
     );
     expect(code).toContain(
       '<SvelteNative_SnLabel title="Unread">{#snippet sn_icon()}<span>●</span>{/snippet}</SvelteNative_SnLabel>',
     );
+    expect(() => compile(code ?? "", { generate: "client" })).not.toThrow();
+  });
+
+  it("hoists a label's named icon into a snippet as it is", async () => {
+    const code = await transform(
+      '<sn-label title="Inbox"><sn-icon name="lucide:inbox" /></sn-label>',
+    );
+    expect(code).toContain("{#snippet sn_icon()}");
+    expect(code).toContain('name="lucide:inbox"');
     expect(() => compile(code ?? "", { generate: "client" })).not.toThrow();
   });
 

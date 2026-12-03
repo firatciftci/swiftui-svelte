@@ -6,6 +6,6 @@
     <p>Settings</p>
   </sn-tab>
   <ios:sidebar-bottom-bar>
-    <sn-label title="Signed in as Sam" symbol="person.crop.circle" />
+    <sn-label title="Signed in as Sam" icon="sf:person.crop.circle" />
   </ios:sidebar-bottom-bar>
 </sn-tabs>

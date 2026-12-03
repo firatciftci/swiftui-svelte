@@ -12,7 +12,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Stacks and grids](#stacks-and-grids): [`div`](#div), [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`hr`](#hr), [`grid`](#grid), [`gridrow`](#gridrow), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`ios:arrangement`](#ios:arrangement), [`primary`](#primary), [`secondary`](#secondary)
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
 - [Lists and forms](#lists-and-forms): [`sn-list`](#sn-list), [`sn-table`](#sn-table), [`sn-table-column`](#sn-table-column), [`sn-table-row`](#sn-table-row), [`sn-edit-button`](#sn-edit-button), [`sn-section`](#sn-section), [`sn-swipe-actions`](#sn-swipe-actions), [`sn-section-actions`](#sn-section-actions), [`form`](#form), [`fieldset`](#fieldset), [`details`](#details), [`label`](#label), [`sn-control-group`](#sn-control-group)
-- [Text and images](#text-and-images): [`p`](#p), [`time`](#time), [`sn-timeline`](#sn-timeline), [`sn-icon`](#sn-icon), [`sn-label`](#sn-label), [`icon`](#icon), [`img`](#img), [`iframe`](#iframe), [`sn-empty`](#sn-empty)
+- [Text and images](#text-and-images): [`p`](#p), [`time`](#time), [`sn-timeline`](#sn-timeline), [`sn-icon`](#sn-icon), [`sn-label`](#sn-label), [`img`](#img), [`iframe`](#iframe), [`sn-empty`](#sn-empty)
 - [Controls](#controls): [`button`](#button), [`a`](#a), [`sn-share`](#sn-share), [`sn-menu`](#sn-menu), [`ios:tip`](#ios:tip), [`input`](#input), [`progress`](#progress), [`meter`](#meter)
 - [Text input](#text-input): [`textarea`](#textarea)
 - [Pickers](#pickers): [`select`](#select), [`sn-date-picker`](#sn-date-picker)
@@ -162,7 +162,7 @@ A `NavigationSplitView`: a sidebar, content, and detail layout that collapses in
       onselectionchange={({ detail: tag }) => (folder = tag)}
     >
       {#each folders as name (name)}
-        <sn-label tag={name} title={name} symbol="folder" />
+        <sn-label tag={name} title={name} icon="sf:folder" />
       {/each}
     </sn-list>
   </sn-screen>
@@ -297,7 +297,7 @@ This element doesn't take modifiers.
     </sn-tab>
     <sn-section-actions>
       <button onclick={() => (added += 1)}>
-        <sn-label title="New collection" symbol="plus"></sn-label>
+        <sn-label title="New collection" icon="sf:plus"></sn-label>
       </button>
     </sn-section-actions>
   </sn-tab-group>
@@ -365,7 +365,7 @@ This element doesn't take modifiers.
     <p>Settings</p>
   </sn-tab>
   <ios:sidebar-bottom-bar>
-    <sn-label title="Signed in as Sam" symbol="person.crop.circle" />
+    <sn-label title="Signed in as Sam" icon="sf:person.crop.circle" />
   </ios:sidebar-bottom-bar>
 </sn-tabs>
 ```
@@ -939,11 +939,11 @@ This element doesn't take modifiers.
   <p>Quarterly report</p>
   <contextmenu>
     <button onclick={() => (pinned = !pinned)}>
-      <sn-label title={pinned ? "Unpin" : "Pin"} symbol="pin" />
+      <sn-label title={pinned ? "Unpin" : "Pin"} icon="sf:pin" />
     </button>
     <hr />
     <button role="destructive">
-      <sn-label title="Delete" symbol="trash" />
+      <sn-label title="Delete" icon="sf:trash" />
     </button>
   </contextmenu>
 </hstack>
@@ -1003,7 +1003,7 @@ This element doesn't take modifiers.
   <p>Touch and hold for a preview</p>
   <contextmenu>
     <button>
-      <sn-label title="Open" symbol="arrow.up.forward.app" />
+      <sn-label title="Open" icon="sf:arrow.up.forward.app" />
     </button>
     <preview>
       <vstack spacing={8} padding={24} width={260}>
@@ -1043,7 +1043,7 @@ This element doesn't take modifiers.
     <dragpreview>
       <sn-label
         title="Moving ticket 42"
-        symbol="arrow.up.and.down.and.arrow.left.and.right"
+        icon="sf:arrow.up.and.down.and.arrow.left.and.right"
         padding
         background="yellow"
         radius={16}
@@ -1971,7 +1971,7 @@ A `Table`: rows of data in columns with headers, which the user can select and s
     <sn-table-column id="size" title="Size" width={80} />
     {#each files as file (file.name)}
       <sn-table-row tag={file.name}>
-        <sn-label title={file.name} symbol="doc"></sn-label>
+        <sn-label title={file.name} icon="sf:doc"></sn-label>
         <p color="secondary">{file.kind}</p>
         <p monospaceddigit>{file.size} KB</p>
       </sn-table-row>
@@ -2030,7 +2030,7 @@ This element doesn't take modifiers.
   <sn-table-column title="Owner" />
   {#each [["Draft the brief", "Ada"], ["Review the budget", "Grace"], ["Book the venue", "Alan"]] as [task, owner] (task)}
     <sn-table-row tag={task}>
-      <sn-label title={task} symbol="checklist"></sn-label>
+      <sn-label title={task} icon="sf:checklist"></sn-label>
       <p color="secondary">{owner}</p>
     </sn-table-row>
   {/each}
@@ -2095,7 +2095,7 @@ A `Section`: groups rows under an optional `header` and `footer`, in a `form` or
   </sn-section>
   <sn-section>
     <header>
-      <sn-label title="Vegetables" symbol="carrot"></sn-label>
+      <sn-label title="Vegetables" icon="sf:carrot"></sn-label>
     </header>
     <p>Carrots</p>
   </sn-section>
@@ -2147,12 +2147,12 @@ This element doesn't take modifiers.
           onclick={() =>
             (messages = messages.filter((other) => other !== message))}
         >
-          <sn-label title="Delete" symbol="trash" />
+          <sn-label title="Delete" icon="sf:trash" />
         </button>
       </sn-swipe-actions>
       <sn-swipe-actions edge="leading">
         <button tint="orange" onclick={() => toggleFlag(message)}>
-          <sn-label title="Flag" symbol="flag" />
+          <sn-label title="Flag" icon="sf:flag" />
         </button>
       </sn-swipe-actions>
     </hstack>
@@ -2183,7 +2183,7 @@ This element doesn't take modifiers.
         onclick={() =>
           (vegetables = [...vegetables, `Vegetable ${vegetables.length + 1}`])}
       >
-        <sn-label title="Add a vegetable" symbol="plus"></sn-label>
+        <sn-label title="Add a vegetable" icon="sf:plus"></sn-label>
       </button>
     </sn-section-actions>
   </sn-section>
@@ -2314,10 +2314,10 @@ A `DisclosureGroup` that shows its content when the user expands it, with its `s
 {#snippet outline(items: Array<Item>)}
   {#each items as item (item.name)}
     {#if item.children == null}
-      <sn-label tag={item.name} title={item.name} symbol="doc" />
+      <sn-label tag={item.name} title={item.name} icon="sf:doc" />
     {:else}
       <details>
-        <summary><sn-label title={item.name} symbol="folder" /></summary>
+        <summary><sn-label title={item.name} icon="sf:folder" /></summary>
         {@render outline(item.children)}
       </details>
     {/if}
@@ -2330,7 +2330,7 @@ A `DisclosureGroup` that shows its content when the user expands it, with its `s
       testid="recent-file"
       tag="Notes.txt"
       title="Notes.txt"
-      symbol="doc"
+      icon="sf:doc"
     />
   </sn-section>
   <sn-section header="Files">
@@ -2498,7 +2498,7 @@ An icon from an icon set: an SF Symbol on Apple platforms, or a vector icon draw
 | Attribute     | Type                                                                                                                | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | ------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `size`        | `number`                                                                                                            | A font size in points. Without `fontname`, it's a fixed size, like `.system(size:)`, and it doesn't follow Dynamic Type. When an element has both, it replaces `font`, and development builds warn. With `fontname` and `font`, it's the base size that scales with Dynamic Type relative to that text style. The side length in points. An SF Symbol uses it as its font size, and a vector icon uses it as its frame.                                          |
-| `name`        | `IconName`                                                                                                          | The icon, as `set:name` such as `lucide:heart`, `sf:heart.fill`, or `app:logo`, or an alias such as `favorite`. A name without a set uses the platform's default set.                                                                                                                                                                                                                                                                                            |
+| `name`        | `IconName`                                                                                                          | The icon, as `set:name` such as `lucide:heart`, `sf:heart.fill`, or `app:logo`, or an alias such as `favorite`. A name without a set uses the platform's default set. Without `name`, the `sn-icon` draws its children instead, which is how an `sn-label` gets an icon you draw yourself.                                                                                                                                                                       |
 | `ios`         | `IconName`                                                                                                          | The icon on iOS, when it differs from `name`, such as `sf:heart.fill`.                                                                                                                                                                                                                                                                                                                                                                                           |
 | `android`     | `IconName`                                                                                                          | The icon on Android, when it differs from `name`, such as `material-symbols:favorite`.                                                                                                                                                                                                                                                                                                                                                                           |
 | `web`         | `IconName`                                                                                                          | The icon on the web, when it differs from `name`, such as `lucide:heart`.                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -2596,37 +2596,27 @@ An icon from an icon set: an SF Symbol on Apple platforms, or a vector icon draw
 
 ### `sn-label`
 
-A `Label`: shows a title with an icon.
+A `Label` shows a title with an icon, which it takes from its `icon` attribute or an `sn-icon` child.
 
-| Attribute | Type                                                         | Description                                                                         |
-| --------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `title`   | `string`                                                     | The title of the label.                                                             |
-| `symbol`  | `string`                                                     | The SF Symbol name for the icon. _iOS-specific._                                    |
-| `src`     | `string`                                                     | The icon as an `asset:` URL of an image in the asset catalog, such as `asset:Logo`. |
-| `variant` | `"automatic" \| "titleOnly" \| "iconOnly" \| "titleAndIcon"` | What the label shows: `automatic`, `titleOnly`, `iconOnly`, or `titleAndIcon`.      |
+| Attribute | Type                                                         | Description                                                                                                                                                                                                |
+| --------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`   | `string`                                                     | The title of the label.                                                                                                                                                                                    |
+| `icon`    | `IconName`                                                   | The icon, as an icon name such as `lucide:inbox` or `sf:tray`, which the build resolves the same way as an `sn-icon`'s `name`. If you draw the icon yourself, put an `sn-icon` child in the label instead. |
+| `src`     | `string`                                                     | The icon as an `asset:` URL of an image in the asset catalog, such as `asset:Logo`.                                                                                                                        |
+| `variant` | `"automatic" \| "titleOnly" \| "iconOnly" \| "titleAndIcon"` | What the label shows: `automatic`, `titleOnly`, `iconOnly`, or `titleAndIcon`.                                                                                                                             |
 
 ```svelte
 <vstack alignment="leading" spacing={12}>
-  <sn-label title="Favorites" symbol="star.fill" />
+  <sn-label title="Favorites" icon="sf:star.fill" />
+  <sn-label title="Inbox" icon="lucide:inbox" />
   <sn-label title="Svelte Native" src="asset:Logo" />
-  <sn-label title="Alerts" symbol="bell" variant="iconOnly" />
+  <sn-label title="Online">
+    <sn-icon>
+      <circleshape fill="green" width={10} height={10} />
+    </sn-icon>
+  </sn-label>
+  <sn-label title="Alerts" icon="sf:bell" variant="iconOnly" />
 </vstack>
-```
-
-### `icon`
-
-The icon of an `sn-label`. Its children are the icon.
-
-This element has no attributes of its own.
-
-This element doesn't take modifiers.
-
-```svelte
-<sn-label title="Online">
-  <icon>
-    <circleshape fill="green" width={10} height={10} />
-  </icon>
-</sn-label>
 ```
 
 ### `iframe`
@@ -2858,7 +2848,7 @@ A `ShareLink`: opens the share sheet for its `item` when tapped.
     subject="Svelte"
     message="Have a look at Svelte."
   >
-    <sn-label title="Share Svelte" symbol="square.and.arrow.up" />
+    <sn-label title="Share Svelte" icon="sf:square.and.arrow.up" />
   </sn-share>
   <sn-share
     testid="share-preview"
@@ -2896,7 +2886,7 @@ A `Menu`: opens a menu of its children when tapped.
 <vstack spacing={12}>
   <sn-menu title="Options" symbol="ellipsis.circle">
     <button onclick={() => (action = "Duplicate")}>
-      <sn-label title="Duplicate" symbol="plus.square.on.square" />
+      <sn-label title="Duplicate" icon="sf:plus.square.on.square" />
     </button>
     <label>
       Sort by
@@ -2913,7 +2903,7 @@ A `Menu`: opens a menu of its children when tapped.
     </sn-menu>
     <hr />
     <button role="destructive" onclick={() => (action = "Delete")}>
-      <sn-label title="Delete" symbol="trash" />
+      <sn-label title="Delete" icon="sf:trash" />
     </button>
   </sn-menu>
   <p font="caption" color="secondary">Last action: {action}</p>
@@ -2948,7 +2938,7 @@ A `TipView`: shows a TipKit tip inline, with a button that closes it.
     ontipaction={({ detail: id }) => (action = id)}
   />
   <button variant="bordered" onclick={() => (saved = true)}>
-    <sn-label title="Save to favorites" symbol="star"></sn-label>
+    <sn-label title="Save to favorites" icon="sf:star"></sn-label>
   </button>
   <p testid="tip-action" font="footnote" color="secondary">Action: {action}</p>
 </vstack>
@@ -4695,9 +4685,9 @@ Every element takes these attributes, except the few whose entries say they don'
     <p textcase="none">Except This One</p>
   </vstack>
   <hstack spacing={16}>
-    <sn-label title="Small" symbol="star.fill" imagescale="small" />
-    <sn-label title="Medium" symbol="star.fill" />
-    <sn-label title="Large" symbol="star.fill" imagescale="large" />
+    <sn-label title="Small" icon="sf:star.fill" imagescale="small" />
+    <sn-label title="Medium" icon="sf:star.fill" />
+    <sn-label title="Large" icon="sf:star.fill" imagescale="large" />
   </hstack>
 </vstack>
 ```
@@ -6671,7 +6661,7 @@ Every element takes these attributes, except the few whose entries say they don'
     }}
     ontipaction={({ detail: id }) => (action = id)}
   >
-    <sn-label title="Share" symbol="square.and.arrow.up"></sn-label>
+    <sn-label title="Share" icon="sf:square.and.arrow.up"></sn-label>
   </button>
   <p testid="popover-tip-action" font="footnote" color="secondary">
     Action: {action}
@@ -6702,13 +6692,13 @@ Every element takes these attributes, except the few whose entries say they don'
   </sn-toolbar>
   <sn-toolbar placement="secondaryAction" customizationid="catalog-formatting">
     <button id="bold" onclick={() => (style = "Bold")}>
-      <sn-label title="Bold" symbol="bold"></sn-label>
+      <sn-label title="Bold" icon="sf:bold"></sn-label>
     </button>
     <button id="italic" onclick={() => (style = "Italic")}>
-      <sn-label title="Italic" symbol="italic"></sn-label>
+      <sn-label title="Italic" icon="sf:italic"></sn-label>
     </button>
     <button id="underline" onclick={() => (style = "Underline")}>
-      <sn-label title="Underline" symbol="underline"></sn-label>
+      <sn-label title="Underline" icon="sf:underline"></sn-label>
     </button>
   </sn-toolbar>
 </vstack>
@@ -6742,7 +6732,7 @@ Every element takes these attributes, except the few whose entries say they don'
   prompt="Cities"
 >
   {#each suggestions as city (city)}
-    <sn-label title={city} symbol="building.2" completion={city} />
+    <sn-label title={city} icon="sf:building.2" completion={city} />
   {/each}
 </sn-search>
 ```

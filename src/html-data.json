@@ -3815,21 +3815,21 @@
       "name": "sn-label",
       "description": {
         "kind": "markdown",
-        "value": "A `Label`: shows a title with an icon."
+        "value": "A `Label` shows a title with an icon, which it takes from its `icon` attribute or an `sn-icon` child."
       },
       "attributes": [
+        {
+          "name": "icon",
+          "description": {
+            "kind": "markdown",
+            "value": "The icon, as an icon name such as `lucide:inbox` or `sf:tray`, which the build resolves the same way as an `sn-icon`'s `name`. If you draw the icon yourself, put an `sn-icon` child in the label instead."
+          }
+        },
         {
           "name": "src",
           "description": {
             "kind": "markdown",
             "value": "The icon as an `asset:` URL of an image in the asset catalog, such as `asset:Logo`."
-          }
-        },
-        {
-          "name": "symbol",
-          "description": {
-            "kind": "markdown",
-            "value": "The SF Symbol name for the icon."
           }
         },
         {
@@ -3897,14 +3897,6 @@
           }
         }
       ]
-    },
-    {
-      "name": "icon",
-      "description": {
-        "kind": "markdown",
-        "value": "The icon of an `sn-label`. Its children are the icon."
-      },
-      "attributes": []
     },
     {
       "name": "button",
@@ -4090,7 +4082,7 @@
           "name": "name",
           "description": {
             "kind": "markdown",
-            "value": "The icon, as `set:name` such as `lucide:heart`, `sf:heart.fill`, or `app:logo`, or an alias such as `favorite`. A name without a set uses the platform's default set."
+            "value": "The icon, as `set:name` such as `lucide:heart`, `sf:heart.fill`, or `app:logo`, or an alias such as `favorite`. A name without a set uses the platform's default set. Without `name`, the `sn-icon` draws its children instead, which is how an `sn-label` gets an icon you draw yourself."
           }
         },
         {

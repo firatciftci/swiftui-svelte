@@ -207,13 +207,16 @@ describe("iconProblems", () => {
 });
 
 describe("scanIconUses", () => {
-  it("collects static names and overrides, and skips dynamic names", () => {
+  it("collects static names, overrides, each branch of a conditional, and label icons", () => {
     const uses = scanIconUses(fixtures, root);
     expect(uses.map((use) => use.name)).toEqual([
       "favorite",
       "sf:heart.fill",
       undefined,
       "app:logo",
+      "sf:star.fill",
+      "material-symbols:star",
+      "material-symbols:inbox",
     ]);
     expect(uses[1]?.overrides).toEqual({
       android: "lucide:heart",

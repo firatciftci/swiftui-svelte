@@ -27,7 +27,7 @@ struct ImageTests {
     }
 
     @Test func keepsIconsOutOfTheLabelContent() {
-        let icon = Node(id: 3, kind: .element, name: "icon", text: "")
+        let icon = Node(id: 3, kind: .element, name: "sn-icon", text: "")
         let title = Node(id: 4, kind: .text, name: "", text: "Inbox")
         let label = Node(id: 5, kind: .element, name: "sn-label", text: "")
         label.children = [icon, title]

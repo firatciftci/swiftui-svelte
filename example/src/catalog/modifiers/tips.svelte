@@ -14,7 +14,7 @@
     }}
     ontipaction={({ detail: id }) => (action = id)}
   >
-    <sn-label title="Share" symbol="square.and.arrow.up"></sn-label>
+    <sn-label title="Share" icon="sf:square.and.arrow.up"></sn-label>
   </button>
   <p testid="popover-tip-action" font="footnote" color="secondary">
     Action: {action}

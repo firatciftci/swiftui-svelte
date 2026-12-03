@@ -160,20 +160,40 @@ declare global {
 `;
 }
 
-function staticText(value: AST.Attribute["value"]): string | undefined {
-  if (value === true) return "";
+type Expression = AST.ExpressionTag["expression"];
+
+function literals(expression: Expression): Array<string> {
+  switch (expression.type) {
+    case "Literal": {
+      return typeof expression.value === "string" ? [expression.value] : [];
+    }
+    case "ConditionalExpression": {
+      return [
+        ...literals(expression.consequent),
+        ...literals(expression.alternate),
+      ];
+    }
+    case "LogicalExpression": {
+      return [...literals(expression.left), ...literals(expression.right)];
+    }
+    default: {
+      return [];
+    }
+  }
+}
+
+function staticTexts(value: AST.Attribute["value"]): Array<string> {
+  if (value === true) return [""];
   const parts = Array.isArray(value) ? value : [value];
+  const [only] = parts;
+  if (only?.type === "ExpressionTag" && parts.length === 1)
+    return literals(only.expression);
   let text = "";
   for (const part of parts) {
     if (part.type === "Text") text += part.data;
-    else if (
-      part.expression.type === "Literal" &&
-      typeof part.expression.value === "string"
-    )
-      text += part.expression.value;
-    else return undefined;
+    else return [];
   }
-  return text;
+  return [text];
 }
 
 function platformOf(name: string): IconPlatform | undefined {
@@ -185,7 +205,7 @@ function isIconElement(node: object): node is AST.RegularElement {
     "type" in node &&
     node.type === "RegularElement" &&
     "name" in node &&
-    node.name === "sn-icon"
+    (node.name === "sn-icon" || node.name === "sn-label")
   );
 }
 
@@ -202,22 +222,44 @@ function iconElements(
   return found;
 }
 
-function useOf(
+function slotOf(
+  element: AST.RegularElement,
+  attribute: string,
+): "name" | IconPlatform | undefined {
+  if (element.name === "sn-label")
+    return attribute === "icon" ? "name" : undefined;
+  return attribute === "name" ? "name" : platformOf(attribute);
+}
+
+function useIn(
+  slot: "name" | IconPlatform,
+  name: string,
+  where: string,
+): IconUse {
+  return slot === "name"
+    ? { name, overrides: {}, where }
+    : { overrides: { [slot]: name }, where };
+}
+
+function usesOf(
   element: AST.RegularElement,
   where: string,
   source: string,
-): IconUse {
+): Array<IconUse> {
   const line = source.slice(0, element.start).split("\n").length;
-  const use: IconUse = { overrides: {}, where: `${where}:${line}` };
+  const at = `${where}:${line}`;
+  const use: IconUse = { overrides: {}, where: at };
+  const alternatives: Array<IconUse> = [];
   for (const attribute of element.attributes) {
     if (attribute.type !== "Attribute") continue;
-    const text = staticText(attribute.value);
-    if (text == null) continue;
-    if (attribute.name === "name") use.name = text;
-    const platform = platformOf(attribute.name);
-    if (platform != null) use.overrides[platform] = text;
+    const slot = slotOf(element, attribute.name);
+    const [text, ...others] = staticTexts(attribute.value);
+    if (slot == null || text == null) continue;
+    if (slot === "name") use.name = text;
+    else use.overrides[slot] = text;
+    for (const other of others) alternatives.push(useIn(slot, other, at));
   }
-  return use;
+  return [use, ...alternatives];
 }
 
 export function scanIconUses(folder: string, root: string): Array<IconUse> {
@@ -235,7 +277,7 @@ export function scanIconUses(folder: string, root: string): Array<IconUse> {
     }
     const where = path.relative(root, file);
     for (const element of iconElements(ast))
-      uses.push(useOf(element, where, source));
+      uses.push(...usesOf(element, where, source));
   }
   return uses;
 }

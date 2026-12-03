@@ -74,7 +74,7 @@ To override `name` on one platform, set an attribute named after that platform:
 
 The compiler collects every icon name written as text in a template and bundles only those icons. An icon that can't resolve on a platform the app targets fails the build, with an error that names the icon and the platforms. Give the icon an alias, add a platform override, or add a set that covers those platforms.
 
-Dynamic names, such as `name={icon}`, can't be checked at build time; list them in `include` so they're bundled and checked:
+The compiler also collects each name in a conditional, such as `name={pinned ? "sf:pin.fill" : "sf:pin"}`, and an SF Symbol name resolves on iOS even when the compiler didn't see it, because SF Symbols need no bundled data. Any other name computed at run time, such as `name={icon}` for a vector icon, can't be checked at build time, so list it in `include` to bundle and check it:
 
 <!-- fragment -->
 
@@ -87,6 +87,10 @@ icons: {
 ```
 
 TypeScript narrows `name` to the aliases, the configured prefixes, and the names in `include`, and an unprefixed name that isn't an alias is a type error.
+
+## Icons in labels
+
+An `sn-label` takes the same names in its `icon` attribute, so `<sn-label title="Inbox" icon="lucide:inbox" />` draws a Lucide icon beside its title. If you want to draw a label's icon yourself, put an `sn-icon` without a `name` inside the label, with its children becoming the icon.
 
 ## Size, color, stroke width, and labels
 

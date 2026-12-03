@@ -17,7 +17,7 @@
     ontipaction={({ detail: id }) => (action = id)}
   />
   <button variant="bordered" onclick={() => (saved = true)}>
-    <sn-label title="Save to favorites" symbol="star"></sn-label>
+    <sn-label title="Save to favorites" icon="sf:star"></sn-label>
   </button>
   <p testid="tip-action" font="footnote" color="secondary">Action: {action}</p>
 </vstack>

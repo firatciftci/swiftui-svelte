@@ -93,7 +93,6 @@ export const sections: Array<{
       "sn-timeline",
       "sn-icon",
       "sn-label",
-      "icon",
       "img",
       "iframe",
       "sn-empty",

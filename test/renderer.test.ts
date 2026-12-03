@@ -35,6 +35,7 @@ import DeclaredClasses from "./components/DeclaredClasses.svelte";
 import Gestures from "./components/Gestures.svelte";
 import Greeting from "./components/Greeting.svelte";
 import Items from "./components/Items.svelte";
+import LabelIcons from "./components/LabelIcons.svelte";
 import Lifecycle from "./components/Lifecycle.svelte";
 import { log, signals } from "./components/lifecycle.ts";
 import Lists from "./components/Lists.svelte";
@@ -836,6 +837,23 @@ describe("slots", () => {
           <background>
             <zstack>"
     `);
+  });
+});
+
+describe("icons", () => {
+  it("sends a label's icon from the icon table, and an SF Symbol without it", async () => {
+    vi.stubGlobal("__sveltenativeIcons", {
+      "material-symbols:inbox": { vector: "inbox" },
+    });
+    try {
+      await render(LabelIcons, { pinned: true });
+      const [inbox, pinned] = findAll("sn-label");
+      expect(inbox?.attributes.get("vector")).toBe("inbox");
+      expect(inbox?.attributes.has("icon")).toBe(false);
+      expect(pinned?.attributes.get("name")).toBe("pin.fill");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

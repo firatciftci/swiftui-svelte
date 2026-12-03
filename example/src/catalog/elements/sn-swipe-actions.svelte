@@ -23,12 +23,12 @@
           onclick={() =>
             (messages = messages.filter((other) => other !== message))}
         >
-          <sn-label title="Delete" symbol="trash" />
+          <sn-label title="Delete" icon="sf:trash" />
         </button>
       </sn-swipe-actions>
       <sn-swipe-actions edge="leading">
         <button tint="orange" onclick={() => toggleFlag(message)}>
-          <sn-label title="Flag" symbol="flag" />
+          <sn-label title="Flag" icon="sf:flag" />
         </button>
       </sn-swipe-actions>
     </hstack>

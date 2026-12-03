@@ -17,7 +17,7 @@
     <dragpreview>
       <sn-label
         title="Moving ticket 42"
-        symbol="arrow.up.and.down.and.arrow.left.and.right"
+        icon="sf:arrow.up.and.down.and.arrow.left.and.right"
         padding
         background="yellow"
         radius={16}

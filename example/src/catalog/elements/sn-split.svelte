@@ -10,7 +10,7 @@
       onselectionchange={({ detail: tag }) => (folder = tag)}
     >
       {#each folders as name (name)}
-        <sn-label tag={name} title={name} symbol="folder" />
+        <sn-label tag={name} title={name} icon="sf:folder" />
       {/each}
     </sn-list>
   </sn-screen>
