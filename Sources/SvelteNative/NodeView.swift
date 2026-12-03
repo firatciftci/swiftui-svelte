@@ -62,6 +62,7 @@ enum NodeShape {
             Text(Whitespace.normal.collapsed(node.text))
         case .fragment:
             VStack(spacing: 0) { Children(node: node) }.background { Presentations(node: node) }
+                .gated(node.hostsInspector) { $0.modifier(InspectorColumn(node: node)) }
         case .element:
             view(of: node, rendering: element(of: node, isBoxItem: isBoxItem), isBoxItem: isBoxItem, flow: flow)
         }

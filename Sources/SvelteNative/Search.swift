@@ -117,13 +117,11 @@ struct Searching: ViewModifier {
         } else {
             view = content.searchable(text: text, isPresented: isPresented, placement: placement, prompt: prompt)
         }
-        if modifiers.contains(.tokenized) || modifiers.contains(.suggested) {
-            let suggestions = node.renderedChildren
-            view = view.searchSuggestions {
-                ForEach(SearchToken.tokens(attributes["suggestedtokens"])) { TokenLabel(token: $0).searchCompletion($0) }
-                ForEach(suggestions) { child in
-                    NodeView(node: child).ifLet(child.attributes["completion"]?.string) { $0.searchCompletion($1) }
-                }
+        let suggestions = node.renderedChildren
+        view = view.searchSuggestions {
+            ForEach(SearchToken.tokens(attributes["suggestedtokens"])) { TokenLabel(token: $0).searchCompletion($0) }
+            ForEach(suggestions) { child in
+                NodeView(node: child).ifLet(child.attributes["completion"]?.string) { $0.searchCompletion($1) }
             }
         }
         let scopes = SearchScope.scopes(attributes["scopes"])

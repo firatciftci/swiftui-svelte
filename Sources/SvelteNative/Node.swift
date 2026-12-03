@@ -53,7 +53,6 @@ final class Node: Identifiable {
                     present(child.name)
                 }
             }
-            if name == "sn-search", !children.isEmpty { attached.insert(.suggested) }
             enable(attached)
         }
     }

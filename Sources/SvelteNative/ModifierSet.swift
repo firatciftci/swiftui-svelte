@@ -44,7 +44,6 @@ struct ModifierSet: OptionSet, Hashable {
     static let imageScaled = Self(rawValue: 1 << 40)
     static let tipped = Self(rawValue: 1 << 41)
     static let tokenized = Self(rawValue: 1 << 42)
-    static let suggested = Self(rawValue: 1 << 43)
     static let scrollStyled = Self(rawValue: 1 << 44)
     static let scrollObserved = Self(rawValue: 1 << 45)
     static let editTracked = Self(rawValue: 1 << 46)
