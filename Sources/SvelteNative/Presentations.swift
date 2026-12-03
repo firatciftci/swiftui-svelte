@@ -4,6 +4,12 @@ enum Presenting {
     static let names: Set<String> = hoisted.union(pickers)
     static let hoisted: Set<String> = ["dialog", "sn-inspector"]
     static let anchored: Set<String> = ["actions", "popover"]
+    static let styles: Set<String> = ["presentation", "role"]
+
+    static func dialog(_ kind: String, at node: Node) -> Node? {
+        let candidates = anchored.contains(kind) ? node.children : node.presented
+        return candidates.first { $0.name == "dialog" && isOpen($0) && Self.kind(of: $0) == kind }
+    }
     static let pickers: Set<String> = ["fileexporter", "fileimporter", "photospicker"]
     static let hosts: Set<String> = ["sn-screen", "sn-tab", "dialog", "sn-inspector"]
     static let headings: Set<String> = ["h1", "h2", "h3", "h4", "h5", "h6"]
@@ -204,9 +210,7 @@ private struct PresentationAnchor: View {
     }
 
     private func dialog(_ kind: String) -> Node? {
-        guard hasAppeared else { return nil }
-        let candidates = Presenting.anchored.contains(kind) ? node.children : node.presented
-        return candidates.first { $0.name == "dialog" && Presenting.isOpen($0) && Presenting.kind(of: $0) == kind }
+        hasAppeared ? Presenting.dialog(kind, at: node) : nil
     }
 
     private func picker(_ name: String) -> Node? {

@@ -307,11 +307,11 @@ describe("element handles from bind:this", () => {
       "close done",
     ]);
     await update(() => (dialog.isOpen = true));
-    dialog.confirms = true;
+    await update(() => (dialog.confirms = true));
     handle?.requestClose();
     await update(() => dispatch(byTestId("dialog"), "cancel"));
     expect(dialog.isOpen).toBe(true);
-    dialog.confirms = false;
+    await update(() => (dialog.confirms = false));
     await update(() => dispatch(byTestId("dialog"), "cancel"));
     expect([handle?.open, dialog.isOpen]).toEqual([false, false]);
     expect(dialogEvents.slice(3)).toEqual([

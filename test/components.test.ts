@@ -206,6 +206,18 @@ describe("bind: on elements", () => {
     expect(accessory?.attributes.get("enabled")).toBe(false);
   });
 
+  it("closes a swiped-away dialog whatever oncancel does, and keeps one with confirmdismiss open", async () => {
+    await update(() => dispatch(byTestId("open"), "click"));
+    await update(() => dispatch(byTestId("sheet"), "cancel"));
+    await update(() => dispatch(byTestId("guarded"), "cancel"));
+    expect(byTestId("sheet")?.attributes.get("open")).toBe(false);
+    expect(byTestId("guarded")?.attributes.get("open")).toBe(true);
+    expect(state()).toMatchObject({
+      isSheetPresented: false,
+      isGuardedPresented: true,
+    });
+  });
+
   it("present and dismiss every presentation through bound flags", async () => {
     const dialogs = ["sheet", "alert", "cover", "popover", "actions"];
     for (const id of dialogs)

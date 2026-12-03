@@ -201,6 +201,7 @@ final class NodeStore {
                 if name == "signals" { signals.register(id, value) }
                 node.setOwnAttribute(name, value)
                 revise(node)
+                if node.name == "dialog", Presenting.styles.contains(name) { registerKind(of: node) }
                 if ButtonFeedback.attributes.contains(name) { feedbackIDs.insert(id) }
                 if let value { AttributeChecks.check(name, value, on: node, diagnostics: diagnostics) }
             case let .text(id, text):
@@ -343,6 +344,14 @@ final class NodeStore {
             current = parent
         }
         return nil
+    }
+
+    private func registerKind(of dialog: Node) {
+        let kind = Presenting.kind(of: dialog)
+        let anchor = Presenting.anchored.contains(kind) ? dialog.parentID.flatMap { nodes[$0] } : host(of: dialog)
+        guard let anchor else { return }
+        if !anchor.hostsPresentations { anchor.hostsPresentations = true }
+        anchor.present(kind)
     }
 
     private func assignHosts() {

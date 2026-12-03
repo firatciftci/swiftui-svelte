@@ -22,6 +22,7 @@
   let color = $state<`#${string}`>("#FF0000");
   let isCoverPresented = $state(false);
   let isPopoverPresented = $state(false);
+  let isGuardedPresented = $state(false);
   let isInspectorPresented = $state(false);
   let isDialogPresented = $state(false);
   let visibility = $state<"all" | "doubleColumn" | "detailOnly" | "automatic">(
@@ -122,13 +123,28 @@
     isPopoverPresented = true;
     isInspectorPresented = true;
     isDialogPresented = true;
+    isGuardedPresented = true;
   }}>Open</button
 >
 <details testid="more" bind:open={isExpanded}>
   <summary>More</summary>
   <p>Details</p>
 </details>
-<dialog testid="sheet" bind:open={isSheetPresented}><p>In a sheet</p></dialog>
+<dialog
+  testid="sheet"
+  bind:open={isSheetPresented}
+  oncancel={(event) => event.preventDefault()}
+>
+  <p>In a sheet</p>
+</dialog>
+<dialog
+  testid="guarded"
+  confirmdismiss
+  bind:open={isGuardedPresented}
+  oncancel={(event) => event.preventDefault()}
+>
+  <p>Unsaved</p>
+</dialog>
 <dialog testid="alert" role="alertdialog" bind:open={isAlertPresented}>
   <h2>Saved</h2>
   <button>OK</button>
@@ -189,6 +205,7 @@
     date: new Date(date).getTime(),
     tab,
     isSheetPresented,
+    isGuardedPresented,
     isAlertPresented,
     isCoverPresented,
     isPopoverPresented,

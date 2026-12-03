@@ -1454,7 +1454,7 @@ type Modifiers = {
   namespace?: boolean;
   /** Matches this element with the element that has the same `matchedid` in the same namespace, so the two animate between their positions when one replaces the other. */
   matchedid?: string;
-  /** Marks this element as the source of a zoom transition, like SwiftUI's `matchedTransitionSource`. An `sn-screen`, `sheet`, or `fullscreencover` with `navigationtransition={{ zoom }}` set to the same ID zooms out of this element when it appears, and back into it when it goes away. The zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID. */
+  /** This element becomes the source of a zoom transition, the way SwiftUI's `matchedTransitionSource` works. An `sn-screen`, or a sheet or full-screen `dialog` with `navigationtransition={{ zoom }}` set to the same ID, zooms out of this element when it appears and back into it when it goes away, and the zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID. */
   matchedtransitionsource?: string | number;
   /** Runs when the element scrolls into or out of view in its `scrollview` or `sn-list`, with `visible`. */
   onscrollvisibility?: DetailHandler<{ visible: boolean }>;
@@ -1969,7 +1969,7 @@ export interface NativeElements {
         | "fullScreenCover";
       /** Runs when the dialog opens or closes, with the new value in `currentTarget.open`. */
       ontoggle?: EventHandler<ToggleEvent, DialogElement>;
-      /** Runs when the user dismisses the dialog, before it closes, and calling `preventDefault()` keeps it open. */
+      /** This runs when the user dismisses the dialog, or when your code calls `requestClose()`, before it closes. Calling `preventDefault()` keeps it open only for `requestClose()`, or for a dialog that has `confirmdismiss`, because a swipe without `confirmdismiss` has already dismissed it. */
       oncancel?: EventHandler<Event, DialogElement>;
       /** Runs after the dialog closes, whether the user dismissed it or your code called `close()`. */
       onclose?: EventHandler<Event, DialogElement>;

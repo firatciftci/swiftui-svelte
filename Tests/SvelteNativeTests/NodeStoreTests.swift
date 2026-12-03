@@ -361,6 +361,27 @@ extension NodeStoreTests {
         #expect(store.root?.presented.map(\.id) == [13])
     }
 
+    @Test func registersADialogsKindWhenItsPresentationOrRoleChanges() throws {
+        let store = self.store([
+            7, "sn-screen", 7, "presentation", 7, "role", 7, "open",
+            1, 2, 0, 10, 5, 0, 1, 11, 0, 0, 2, 12, 3, 2, 8, true, 6, "sheet", 0, 13, 3, 1, 8, true, 0,
+        ])
+        let screen = try #require(store.node(10))
+        let stack = try #require(store.node(11))
+        #expect(screen.presentationKinds.contains("sheet"))
+        #expect(!stack.presentationKinds.contains("popover"))
+
+        store.apply(batch([4, 12, 6, "popover"]))
+        #expect(stack.hostsPresentations)
+        #expect(stack.presentationKinds.contains("popover"))
+        #expect(Presenting.dialog("popover", at: stack)?.id == 12)
+
+        store.apply(batch([4, 13, 7, "alertdialog"]))
+        #expect(screen.presentationKinds.contains("alert"))
+        #expect(Presenting.dialog("alert", at: screen)?.id == 13)
+        #expect(store.error == nil)
+    }
+
     @Test func tracksButtonFeedbackAnywhereInASubtreeWithoutObservingTheSubtree() throws {
         let store = self.store([
             7, "button", 7, "pressed", 7, "color",

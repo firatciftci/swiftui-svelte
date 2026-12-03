@@ -2824,11 +2824,9 @@ function createEvent(
   element: ElementNode,
   type: string,
   payload: unknown,
+  isCancelable: boolean,
 ): EventShim {
-  const init = {
-    bubbles: bubblingEvents.has(type),
-    cancelable: cancelableEvents.has(type),
-  };
+  const init = { bubbles: bubblingEvents.has(type), cancelable: isCancelable };
   switch (type) {
     case "click": {
       return new PointerEventShim(type, {
@@ -2972,6 +2970,7 @@ function dispatchEvent(
   type: string,
   payload: unknown,
   request: number | undefined,
+  isCancelable = cancelableEvents.has(type),
 ): Array<unknown> {
   updateLive(element, type, payload);
   const results: Array<unknown> = [];
@@ -2980,7 +2979,7 @@ function dispatchEvent(
   );
   for (const { handler } of bindings) call(handler, payload, request, results);
   if (type === "click" && isDisabledControl(element)) return results;
-  const event = trust(createEvent(element, type, payload));
+  const event = trust(createEvent(element, type, payload, isCancelable));
   propagate(element, event, request, results);
   if (type === "focus" || type === "blur")
     propagate(
@@ -3020,9 +3019,16 @@ function closeDialog(
 function requestDialogClose(
   element: ElementNode,
   returnValue?: string,
+  isCancelable = true,
 ): Array<unknown> {
   if (!isOn(liveOf(element, "open"))) return [];
-  const results = dispatchEvent(element, "cancel", null, undefined);
+  const results = dispatchEvent(
+    element,
+    "cancel",
+    null,
+    undefined,
+    isCancelable,
+  );
   return dispatchState.isCanceled
     ? results
     : [...results, ...closeDialog(element, returnValue)];
@@ -3035,7 +3041,11 @@ function deliver(
   request: number | undefined,
 ): Array<unknown> {
   if (type === "cancel" && element.name === "dialog")
-    return requestDialogClose(element);
+    return requestDialogClose(
+      element,
+      undefined,
+      isOn(effective(element, "confirmdismiss")),
+    );
   if (type === "close" && element.name === "dialog")
     return closeDialog(element);
   return isDOMEvent(element, type)

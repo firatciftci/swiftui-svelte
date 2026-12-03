@@ -29,10 +29,11 @@
   testid="dialog"
   bind:this={handles.dialog}
   bind:open={dialog.isOpen}
+  confirmdismiss={dialog.confirms}
   ontoggle={(event) => dialogEvents.push(`toggle ${event.newState}`)}
   oncancel={(event) => {
     dialogEvents.push("cancel");
-    if (dialog.confirms) event.preventDefault();
+    event.preventDefault();
   }}
   onclose={(event) =>
     dialogEvents.push(`close ${event.currentTarget.returnValue}`)}

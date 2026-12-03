@@ -274,7 +274,7 @@ final class Node: Identifiable {
         if !modifiers.isSuperset(of: set) { modifiers.formUnion(set) }
     }
 
-    private func present(_ kind: String) {
+    func present(_ kind: String) {
         if !presentationKinds.contains(kind) { presentationKinds.append(kind) }
     }
 
