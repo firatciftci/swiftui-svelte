@@ -9,7 +9,7 @@
 <zstack
   testid="canvas"
   tapcount={2}
-  ontap={() => taps++}
+  onclick={() => taps++}
   onlongpress={() => (taps = 0)}
   ondrag={({ detail: event }) => (drag = event)}
   onmagnify={({ detail: event }) => (scale = event.magnification)}

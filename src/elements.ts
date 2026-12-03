@@ -969,13 +969,6 @@ export type Rect = Size & {
   /** The distance of the top edge from the top of the window, in points. */
   y: number;
 };
-/** The payload of `ontap`: where the tap landed, in points from the element's top-left corner. A tap on a span, such as a `span` inside a `p` inside a `p`, also gets the span's bounds. */
-export type TapValue = GesturePoint & {
-  /** The span's bounds in window coordinates. Only a span gets it. */
-  rect?: Rect;
-  /** The span's bounds on each of its lines, in window coordinates, so a span that wraps onto two lines has two. Only a span gets it. */
-  rects?: Array<Rect>;
-};
 /** The payload of `onhover`: the pointer's phase, and its position in points unless the phase is `exit`. */
 export type HoverValue = {
   /** `enter` when the pointer arrives, `move` while it moves over the element, and `exit` when it leaves. */
@@ -1389,9 +1382,9 @@ type Modifiers = {
   onresize?: DetailHandler<Size>;
   /** Called with the reserved regions that overlap the element, such as an iPhone Duo's fold or the Dynamic Island, when the element first appears and whenever they change. Frames are in the element's coordinates, and inactive regions come with `active: false`. Before iOS 27.1 the list is always empty. */
   onreservedregionschange?: DetailHandler<Array<ReservedRegion>>;
-  /** Runs when the element is tapped, with the tap's `{ x, y }` position in the element's coordinates. A span inside a `p` also gets its `rect` and `rects` in window coordinates, so a popover or a highlight can sit next to it. */
-  ontap?: DetailHandler<TapValue>;
-  /** The number of taps that trigger `ontap`. Defaults to 1, so 2 means a double tap. */
+  /** Runs when the user taps the element, and gives you the tap's position in the element's coordinates in `offsetX` and `offsetY`. The click bubbles up to the elements around it, except an element with its own `onclick`, which runs only when its own tap wins under `gesture`. On a span inside a `p`, `event.currentTarget.getBoundingClientRect()` and `getClientRects()` give you the span's bounds in window coordinates, so you can place a popover or a highlight next to it. */
+  onclick?: EventHandler<PointerEvent>;
+  /** The number of taps that trigger `onclick`, which the event's `detail` reports, defaults to 1, with 2 meaning a double tap. */
   tapcount?: number;
   /** Runs when the user holds a finger down on the element for `longpressduration` milliseconds. */
   onlongpress?: DetailHandler;
@@ -1565,6 +1558,10 @@ export type EventElement = {
   dispatchEvent(event: Event): boolean;
   /** Sends a click to the element as if the user tapped it: a link follows its `href`, a checkbox toggles, a radio checks itself and unchecks the rest of its group, and a submit or reset button submits or resets its form, with `input` and `change` firing after a checkbox or radio changes. A click listener that calls `preventDefault()` cancels all of these, and a disabled control ignores the click. */
   click(): void;
+  /** Returns the element's frame in window coordinates, or, for a span inside a `p`, the span's bounds from the latest tap or hover on it. */
+  getBoundingClientRect(): DOMRect;
+  /** Returns one frame per line for a span inside a `p`, in window coordinates, so a span that wraps onto two lines gets two. On any other element, it returns a list with the element's one frame. */
+  getClientRects(): ArrayLike<DOMRect>;
 };
 /** A form control as an event's `currentTarget`. */
 export type ControlElement = EventElement & {
@@ -2037,7 +2034,7 @@ export interface NativeElements {
     monospaceddigit?: boolean;
   };
   /** A link that adds its `value` to the `path` of the `sn-stack` around it. Outside a stack, it only runs `onclick`. For routes and web addresses, use `a`. */
-  "sn-link": Modifiers & {
+  "sn-link": Omit<Modifiers, "onclick"> & {
     /** The value to add to the `path` of the `sn-stack` around the link when the user taps it. */
     value?: string | number;
     /** Runs when the user taps the link. */

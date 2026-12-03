@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { TapValue } from "@sveltenative/swiftui";
+  import type { EventElement } from "@sveltenative/swiftui/elements";
   import { withAnimation } from "@sveltenative/swiftui";
 
   const units = ["character", "word", "line"] as const;
@@ -18,10 +18,11 @@
     });
   }
 
-  function measure(label: string, tap: TapValue) {
-    const count = tap.rects?.length ?? 0;
+  function measure(label: string, span: EventElement) {
+    const rect = span.getBoundingClientRect();
+    const count = span.getClientRects().length;
     const lines = count === 1 ? "1 line" : `${count} lines`;
-    tapped = `Tapped “${label}” at ${tap.rect?.x ?? 0}, ${tap.rect?.y ?? 0} on ${lines}`;
+    tapped = `Tapped “${label}” at ${rect.x}, ${rect.y} on ${lines}`;
   }
 </script>
 
@@ -49,14 +50,15 @@
       underline
       underlinestyle="dotted"
       color="accent"
-      ontap={({ detail: tap }) => measure("This word", tap)}>This word</span
+      onclick={(event) => measure("This word", event.currentTarget)}
+      >This word</span
     >
     and
     <span
       underline
       underlinestyle="dotted"
       color="accent"
-      ontap={({ detail: tap }) => measure("this longer phrase", tap)}
+      onclick={(event) => measure("this longer phrase", event.currentTarget)}
       >this longer phrase, which wraps onto the next line,</span
     >
     report where they are when you tap them, and

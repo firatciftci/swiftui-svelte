@@ -149,7 +149,7 @@ describe("features that need the DOM", () => {
       rejects("<svelte:document onvisibilitychange={() => {}} />"),
     ).toContain("<svelte:document> needs the DOM. For app lifecycle events");
     expect(rejects("<svelte:body onclick={() => {}} />")).toContain(
-      "<svelte:body> needs the DOM. Put ontap or another handler on an element instead.",
+      "<svelte:body> needs the DOM. Put onclick or another handler on an element instead.",
     );
     expect(rejects("<svg bind:this={chart}></svg>")).toBe("");
     expect(rejects("<p bind:this={paragraph}>Hi</p>")).toBe("");

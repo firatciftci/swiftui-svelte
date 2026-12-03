@@ -5,4 +5,3 @@
 <a href="https://example.com" target="_blank">Link</a>
 <span>Styled</span>
 <svg><path d="M0 0" fill="chartreuse-ish" /></svg>
-<p onclick={() => {}}>Clicked</p>

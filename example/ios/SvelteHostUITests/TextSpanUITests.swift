@@ -14,7 +14,7 @@ final class TextSpanUITests: UITestCase {
         let tapped = NSPredicate(format: "label BEGINSWITH 'Tapped'")
         XCTAssertEqual(
             XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: tapped, object: result)], timeout: 2), .timedOut,
-            "A tap on plain text ran a span's ontap: \(result.label)")
+            "A tap on plain text ran a span's onclick: \(result.label)")
         text.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 12, dy: 10)).tap()
         XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: tapped, object: result)], timeout: 5), .completed)
         XCTAssertTrue(result.label.hasPrefix("Tapped “This word”") && result.label.hasSuffix("on 1 line"), result.label)

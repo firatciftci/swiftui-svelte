@@ -29,7 +29,7 @@ Each step applies a modifier group only when the node has it. `ModifierSet` in `
 
 - by attribute name (`byAttribute`): `grayscale` turns on `.appearance`
 - by attribute value (`byValue`)
-- by event, from the events the element listens for (`byEvent`): `ontap` turns on `.gestures`
+- by event, from the events the element listens for (`byEvent`): `onclick` turns on `.gestures`
 - by child element (`byAttachment`): a `background` child turns on `.layers`
 
 A node only adds groups and never removes them, so a group stays on once any of its attributes has been set. The group modifiers live in several files. `Appearance`, `Compositing`, and `Typography` are in `NodeView.swift`, and `Decorations`, `BorderBand`, and `SafeAreaInsets` are in `Effects.swift`. To find one, search for the group, such as `.appearance`.

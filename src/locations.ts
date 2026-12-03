@@ -106,7 +106,7 @@ function declared(element: Located): {
     if (type === "ClassDirective" && name != null) classes.push(name);
     if (type !== "Attribute" || name == null || !isDynamic(value)) continue;
     if (name === "class") strings(value, classes);
-    else if (modifiers.has(name)) names.push(name);
+    else if (modifiers.has(name) && !name.startsWith("on")) names.push(name);
   }
   return { names, classes };
 }

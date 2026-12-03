@@ -232,7 +232,7 @@ describe("the placement pass", () => {
   it("keeps reads in handlers, onend, and quiet functions in JavaScript without a warning", () => {
     const { code, warnings } = place(
       "  const report = () => console.log(card.translation.x);\n  const done = drag({ onend: () => console.log(done.translation.x) });\n",
-      "<zstack {@attach card} {@attach done} ontap={() => report()} ondoubletap={() => console.log(page.y)}></zstack>",
+      "<zstack {@attach card} {@attach done} onclick={() => report()} ondoubletap={() => console.log(page.y)}></zstack>",
     );
     expect(warnings).toEqual([]);
     expect(code).toContain("const card = __sveltenativePlaced(drag());");
@@ -285,7 +285,7 @@ describe("the placement pass", () => {
     [
       "a function stored where template code can call it",
       "  const where = () => card.translation.x;\n  let holder = $state(() => 0);\n  function install() { holder = where; }\n",
-      "<zstack ontap={install}></zstack><p>{holder()}</p>",
+      "<zstack onclick={install}></zstack><p>{holder()}</p>",
       "reads it in a function that template code or a $derived can call",
     ],
     [
@@ -346,7 +346,7 @@ describe("the placement pass", () => {
     [
       "an assigned $derived",
       "  let x = $derived(card.translation.x);\n  function zero() { x = 0; }\n",
-      "<zstack {@attach card} rotation={x} ontap={zero}></zstack>",
+      "<zstack {@attach card} rotation={x} onclick={zero}></zstack>",
       "the code assigns to x",
     ],
     [

@@ -40,6 +40,6 @@
     offset={{ x, y: card.translation.y }}
     {rotation}
     {opacity}
-    ontap={() => (ended = card.translation.x)}
+    onclick={() => (ended = card.translation.x)}
   ></zstack>
 </scrollview>

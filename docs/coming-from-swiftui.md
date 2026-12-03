@@ -82,7 +82,7 @@ Modifiers that attach something to a view, such as `.toolbar` and `.sheet`, beco
 | `List`, `ScrollView`, `Form`, `Section`                         | `<sn-list>`, `<scrollview>`, `<form>`, `<sn-section>`               |
 | `NavigationStack` and `.navigationTitle("Inbox")`               | `<sn-stack>` and `<sn-screen title="Inbox">`                        |
 | `NavigationLink(value: id)`                                     | `<sn-link value={id}>`                                              |
-| `.onTapGesture`, `.onAppear`, `.task`                           | `ontap`, `onappear`, `ontask`                                       |
+| `.onTapGesture`, `.onAppear`, `.task`                           | `onclick`, `onappear`, `ontask`                                     |
 | `GeometryReader`, `.onGeometryChange`                           | `onresize`, which receives `{ width, height }`                      |
 | `withAnimation(.spring) { expanded = true }`                    | `withAnimation(() => (expanded = true), "spring")`                  |
 

@@ -197,7 +197,6 @@
   "getBBox": "method",
   "getCTM": "method",
   "getCharNumAtPosition": "method",
-  "getClientRects": "method",
   "getComputedTextLength": "method",
   "getCurrentTime": "method",
   "getElementById": "method",

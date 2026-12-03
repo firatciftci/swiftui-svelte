@@ -6,7 +6,6 @@ import type {
   NativeElement,
   NativeElements,
   ScrollGeometry,
-  TapValue,
 } from "@sveltenative/swiftui/elements";
 import type { WEIGHTS } from "@sveltenative/swiftui/tailwind/utilities";
 import { platform } from "@sveltenative/swiftui/platform";
@@ -265,9 +264,6 @@ describe("native element events", () => {
     expectTypeOf<
       Detail<NativeElements["scrollview"]["onscroll"]>
     >().toEqualTypeOf<ScrollGeometry>();
-    expectTypeOf<
-      Detail<NativeElements["vstack"]["ontap"]>
-    >().toEqualTypeOf<TapValue>();
     expectTypeOf<
       Detail<NativeElements["sn-stack"]["onpop"]>
     >().toEqualTypeOf<number>();

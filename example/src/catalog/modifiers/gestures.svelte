@@ -21,7 +21,7 @@
       pressed={{ width: 280 }}
       onresize={({ detail: size }) =>
         (widest = Math.max(widest, Math.round(size.width)))}
-      ontap={() => (taps += 1)}
+      onclick={() => (taps += 1)}
     >
       <p>Press the card</p>
     </vstack>
@@ -33,7 +33,7 @@
         padding
         background="yellow"
         radius={8}
-        ontap={() => (last = "Under the cover")}
+        onclick={() => (last = "Under the cover")}
       >
         Tap under the cover
       </p>
@@ -44,7 +44,7 @@
         radius={8}
         opacity={0.3}
         hittestable={false}
-        ontap={() => (last = "Cover")}
+        onclick={() => (last = "Cover")}
       />
     </zstack>
     <p
@@ -66,7 +66,7 @@
         background="yellow"
         radius={8}
         tapcount={2}
-        ontap={() => (last = "Double tap")}
+        onclick={() => (last = "Double tap")}
       >
         Double-tap me
       </p>

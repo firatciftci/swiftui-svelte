@@ -95,7 +95,7 @@ These features fail the build, and the error names the native alternative:
 | Feature             | Use instead                                                                                             |
 | ------------------- | ------------------------------------------------------------------------------------------------------- |
 | `<svelte:document>` | `onActive`, `onInactive`, and `onBackground` from `@sveltenative/swiftui/app` for app lifecycle events. |
-| `<svelte:body>`     | `ontap` or another handler on an element.                                                               |
+| `<svelte:body>`     | `onclick` or another handler on an element.                                                             |
 
 `$host()` fails the build too, with Svelte's own error, because it only works in custom elements, which need the DOM.
 

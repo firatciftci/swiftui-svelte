@@ -154,7 +154,7 @@ Every element is typed in `elements.ts`, rendered in Swift, shown in the example
 - [x] `border`, `shadow`, `blur`, `clipshape` with every shape, and `mask`
 - [x] `hidden`, `disabled`, `ignoressafearea`, `safeareainset`, and `contentshape`
 - [x] Accessibility: `a11ylabel`, `a11yhint`, `a11yvalue`, traits, `a11yhidden`, sort priority, combined children, and `testid` (the accessibility identifier)
-- [x] Gestures: `ontap` with count and location, `onlongpress`, `ondrag` with translation and velocity, `onmagnify`, and `onrotate`
+- [x] Gestures: `onclick` with count and location, `onlongpress`, `ondrag` with translation and velocity, `onmagnify`, and `onrotate`
 - [x] Lifecycle: `onappear`, `ondisappear`, and `ontask` (async, and canceled on disappear)
 - [x] `sensoryfeedback` (haptics)
 - [x] `scrolldismisseskeyboard` and a keyboard toolbar

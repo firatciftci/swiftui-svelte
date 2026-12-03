@@ -4,7 +4,7 @@
 </script>
 
 <p font="headline" size={initial}>Created</p>
-<vstack testid="updated" font="headline" {size} ontap={() => (size = 24)}>
+<vstack testid="updated" font="headline" {size} onclick={() => (size = 24)}>
   <p>Updated</p>
 </vstack>
 <p font="body" size={18} fontname="Georgia">Georgia</p>

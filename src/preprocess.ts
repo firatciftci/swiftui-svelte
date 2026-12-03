@@ -142,7 +142,7 @@ const unsupported: Readonly<Record<string, string>> = {
   SvelteDocument:
     "<svelte:document> needs the DOM. For app lifecycle events, such as the app going to the background, use onActive, onInactive, and onBackground from @sveltenative/swiftui/app.",
   SvelteBody:
-    "<svelte:body> needs the DOM. Put ontap or another handler on an element instead.",
+    "<svelte:body> needs the DOM. Put onclick or another handler on an element instead.",
 };
 
 function isNode(value: unknown): value is Node {

@@ -82,5 +82,5 @@
     "supportsopacity",
     "titlevisibility"
   ],
-  "events": ["onreject"]
+  "events": ["onreject", "ontap"]
 }

@@ -111,7 +111,7 @@ struct StateFeedback: ViewModifier {
         private func warnIfUntracked() {
             guard !press.isTracked, ButtonFeedback(node.attributes["pressed"]) != nil else { return }
             runtime.store.diagnostics.report(
-                "A <\(node.name)> has pressed styles that never apply, because nothing tracks presses on it. Put it inside a <button>, or give it or an element around it an ontap, onlongpress, or ondrag handler.",
+                "A <\(node.name)> has pressed styles that never apply, because nothing tracks presses on it. Put it inside a <button>, or give it or an element around it an onclick, onlongpress, or ondrag handler.",
                 element: node.name,
                 attribute: "pressed",
                 location: node.location

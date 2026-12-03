@@ -256,7 +256,7 @@ export const modifierGroups: Array<{
     name: "gestures",
     title: "Gestures",
     modifiers: [
-      "ontap",
+      "onclick",
       "tapcount",
       "onlongpress",
       "longpressduration",

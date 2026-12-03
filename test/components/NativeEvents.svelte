@@ -7,7 +7,7 @@
 </script>
 
 <vstack testid="outer">
-  <vstack testid="tapped" ontap={record} onappear={record}>
+  <vstack testid="tapped" onclick={record} onappear={record}>
     <sn-stack testid="stack" onpop={record}>
       <scrollview testid="scroller" onscroll={record}></scrollview>
     </sn-stack>
@@ -19,6 +19,10 @@
 </form>
 <input testid="own" name="own" onfocusin={record} />
 <a testid="link" href="https://example.com" onclick={record}>Example</a>
+<div testid="card" onclick={record}>
+  <p testid="word" tapcount={2} onclick={record}>Word</p>
+  <button testid="action" type="button" onclick={record}>Action</button>
+</div>
 <a
   testid="kept"
   href="https://example.com/kept"

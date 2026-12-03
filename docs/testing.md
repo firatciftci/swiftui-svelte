@@ -34,6 +34,6 @@ An element has a `name`, its `attributes` in a `Map`, its `children`, and its `p
 
 ## Interact
 
-- `tap(element)` taps the `button` that holds the element, or the closest element with an `ontap` handler, and waits for the screen to update.
+- `tap(element)` taps the `button` that holds the element, or the closest element with an `onclick` handler, and waits for the screen to update.
 - `dispatch(element, type, payload)` sends any other event and waits the same way, such as `await screen.dispatch(screen.getByTestId("name"), "input", "Ada")` typing into a text field, or `"selectionchange"` with a row's `tag`, which selects that row in an `sn-list`.
 - `unmount()` unmounts the screen before the test ends.

@@ -20,7 +20,7 @@
       padding
       background="mint"
       radius={8}
-      ontap={() => (taps += 1)}
+      onclick={() => (taps += 1)}
       onlongpress={() => (presses += 1)}
     >
       Tap or hold the card
@@ -70,14 +70,14 @@
       background="mint"
       radius={8}
       gesture={{ priority }}
-      ontap={() => (outer += 1)}
+      onclick={() => (outer += 1)}
     >
       <p
         testid="inner-card"
         padding
         background="yellow"
         radius={8}
-        ontap={() => (inner += 1)}
+        onclick={() => (inner += 1)}
       >
         Tap the inner card
       </p>

@@ -193,7 +193,8 @@ describe("development checks", () => {
 
   it("knows every element and modifier in elements.ts", () => {
     expect(modifiers.has("padding")).toBe(true);
-    expect(elements.button).toContain("onclick");
+    expect(modifiers.has("onclick")).toBe(true);
+    expect(elements.button).toContain("type");
     expect(Object.keys(elements).length).toBeGreaterThan(70);
   });
 });

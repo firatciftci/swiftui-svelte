@@ -37,7 +37,7 @@
         a11ylabel={label}
         a11yhidden={!entry.dismissible}
         a11ytraits="button"
-        ontap={() => {
+        onclick={() => {
           if (entry.dismissible) entry.close();
         }}
       ></rectangle>

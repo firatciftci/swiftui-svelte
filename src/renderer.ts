@@ -818,7 +818,6 @@ const observedEvents = new Set([
   "selectionchange",
   "sortchange",
   "submit",
-  "tap",
   "task",
   "tipaction",
 ]);
@@ -1064,15 +1063,41 @@ function deleteOwnAttribute(element: ElementNode, name: string): void {
     Reflect.deleteProperty(element.attributes, name);
 }
 
+const hostClicks: ReadonlySet<string> = new Set([
+  "a",
+  "button",
+  "input",
+  "label",
+  "option",
+  "select",
+  "sn-link",
+  "summary",
+  "textarea",
+]);
+
+function hasTapGesture(element: ElementNode): boolean {
+  return (
+    !hostClicks.has(element.name) && findListener(element, "click") != null
+  );
+}
+
+function hostType(element: ElementNode, type: string): string {
+  return type === "click" && !hostClicks.has(element.name) ? "tap" : type;
+}
+
 function isObserved(element: ElementNode, type: string): boolean {
-  return observedEvents.has(type) || isNative(element.name);
+  return (
+    observedEvents.has(type) ||
+    isNative(element.name) ||
+    hostType(element, type) === "tap"
+  );
 }
 
 function updateListens(element: ElementNode): void {
   const types = new Set<string>();
   const listeners = element.listeners ?? [];
   for (const { type } of listeners)
-    if (isObserved(element, type)) types.add(type);
+    if (isObserved(element, type)) types.add(hostType(element, type));
   if (isFocusDelegated(element)) {
     types.add("focus");
     types.add("blur");
@@ -1831,7 +1856,6 @@ const payloadEvents = new Set([
   "rotate",
   "scroll",
   "scrollvisibility",
-  "tap",
   "task",
   "tipaction",
 ]);
@@ -1879,7 +1903,11 @@ type Live = {
   badInput?: unknown;
 };
 
-const dispatchState = { isCanceled: false };
+const dispatchState = { isCanceled: false, isTap: false };
+const spanRects = new WeakMap<
+  ElementNode,
+  { bounds: DOMRectShim; lines: Array<DOMRectShim> }
+>();
 const lives = new WeakMap<ElementNode, Live>();
 const returnValues = new WeakMap<ElementNode, string>();
 const facades = new WeakMap<ElementNode, ElementFacade>();
@@ -2481,8 +2509,14 @@ class ElementFacade extends EventTargetShim {
     this.scrollTo(options, y);
   }
 
+  getClientRects(): Array<DOMRectShim> {
+    return spanRects.get(this.#node)?.lines ?? [this.getBoundingClientRect()];
+  }
+
   getBoundingClientRect(): DOMRectShim {
     const node = this.#node;
+    const span = spanRects.get(node);
+    if (span != null) return span.bounds;
     if (!tracked.has(node)) {
       tracked.add(node);
       invoke(node, "track");
@@ -2831,7 +2865,9 @@ function createEvent(
     case "click": {
       return new PointerEventShim(type, {
         ...init,
-        detail: 1,
+        detail: Number(effective(element, "tapcount") ?? 1),
+        clientX: numberIn(payload, "x"),
+        clientY: numberIn(payload, "y"),
         isPrimary: true,
         pointerType: "touch",
       });
@@ -2905,12 +2941,14 @@ function propagate(
   results: Array<unknown>,
 ): void {
   const path = [target];
+  const isTap = dispatchState.isTap && event.type === "click";
+  dispatchState.isTap = false;
   for (
     let node: ParentNode | null = target.parent;
     node != null && isElement(node);
     node = node.parent
   )
-    if (isHTML(node.name)) path.push(node);
+    if (isHTML(node.name) && !(isTap && hasTapGesture(node))) path.push(node);
   event.target = facadeOf(target);
   setEventPath(
     event,
@@ -3034,12 +3072,47 @@ function requestDialogClose(
     : [...results, ...closeDialog(element, returnValue)];
 }
 
+function fieldOf(value: unknown, key: string): unknown {
+  return typeof value === "object" && value != null
+    ? Reflect.get(value, key)
+    : undefined;
+}
+
+function numberIn(value: unknown, key: string): number {
+  const found = fieldOf(value, key);
+  return typeof found === "number" ? found : 0;
+}
+
+function rectOf(value: unknown): DOMRectShim {
+  return new DOMRectShim(
+    numberIn(value, "x"),
+    numberIn(value, "y"),
+    numberIn(value, "width"),
+    numberIn(value, "height"),
+  );
+}
+
+function keepSpanRects(element: ElementNode, payload: unknown): void {
+  const rects = fieldOf(payload, "rects");
+  if (Array.isArray(rects))
+    spanRects.set(element, {
+      bounds: rectOf(fieldOf(payload, "rect")),
+      lines: rects.map((rect: unknown) => rectOf(rect)),
+    });
+}
+
 function deliver(
   element: ElementNode,
   type: string,
   payload: unknown,
   request: number | undefined,
 ): Array<unknown> {
+  if (type === "tap") {
+    keepSpanRects(element, payload);
+    dispatchState.isTap = true;
+    return dispatchEvent(element, "click", payload, request);
+  }
+  if (type === "hover") keepSpanRects(element, payload);
   if (type === "cancel" && element.name === "dialog")
     return requestDialogClose(
       element,

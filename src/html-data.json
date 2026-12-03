@@ -1042,13 +1042,6 @@
       },
       "attributes": [
         {
-          "name": "onclick",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs when the user taps the link."
-          }
-        },
-        {
           "name": "value",
           "description": {
             "kind": "markdown",
@@ -3926,13 +3919,6 @@
           }
         },
         {
-          "name": "onclick",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs when the button is tapped."
-          }
-        },
-        {
           "name": "onfocusin",
           "description": {
             "kind": "markdown",
@@ -5036,13 +5022,6 @@
           "description": {
             "kind": "markdown",
             "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
-          }
-        },
-        {
-          "name": "onclick",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs when the user taps the link, before it navigates, which you can stop by calling `event.preventDefault()`."
           }
         },
         {
@@ -11239,6 +11218,13 @@
       }
     },
     {
+      "name": "onclick",
+      "description": {
+        "kind": "markdown",
+        "value": "Runs when the user taps the element, and gives you the tap's position in the element's coordinates in `offsetX` and `offsetY`. The click bubbles up to the elements around it, except an element with its own `onclick`, which runs only when its own tap wins under `gesture`. On a span inside a `p`, `event.currentTarget.getBoundingClientRect()` and `getClientRects()` give you the span's bounds in window coordinates, so you can place a popover or a highlight next to it."
+      }
+    },
+    {
       "name": "ondisappear",
       "description": {
         "kind": "markdown",
@@ -11355,13 +11341,6 @@
       "description": {
         "kind": "markdown",
         "value": "Runs when the user presses Return in a text field inside the element, like `onsubmit` on the field itself."
-      }
-    },
-    {
-      "name": "ontap",
-      "description": {
-        "kind": "markdown",
-        "value": "Runs when the element is tapped, with the tap's `{ x, y }` position in the element's coordinates. A span inside a `p` also gets its `rect` and `rects` in window coordinates, so a popover or a highlight can sit next to it."
       }
     },
     {
@@ -11696,7 +11675,7 @@
       "name": "tapcount",
       "description": {
         "kind": "markdown",
-        "value": "The number of taps that trigger `ontap`. Defaults to 1, so 2 means a double tap."
+        "value": "The number of taps that trigger `onclick`, which the event's `detail` reports, defaults to 1, with 2 meaning a double tap."
       }
     },
     {

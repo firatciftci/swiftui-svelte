@@ -65,7 +65,7 @@
       maxheight="infinity"
       framealignment={alignment}
       colorscheme={scheme}
-      ontap={() => (isExpanded = true)}
+      onclick={() => (isExpanded = true)}
     >
       {#each stack as toast (toast.id)}
         <ToastItem
@@ -86,7 +86,7 @@
       maxheight="infinity"
       framealignment={alignment}
       colorscheme={scheme}
-      ontap={() => (isExpanded = false)}
+      onclick={() => (isExpanded = false)}
     >
       {#each flow as toast (toast.id)}
         <ToastItem {toast} {position} {duration} {closeButton} {richColors} />

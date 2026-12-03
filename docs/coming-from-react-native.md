@@ -8,7 +8,7 @@ Like React Native, Svelte Native runs your JavaScript on the device and draws na
 | -------------------------------- | -------------------------------------------------------- |
 | `<View>`                         | `<vstack>`, `<hstack>`, or `<zstack>`                    |
 | `<Text>`                         | `<p>` for a block of text, or `<span>` inside text       |
-| `<Pressable onPress>`            | `<button onclick>`, or `ontap` on any element            |
+| `<Pressable onPress>`            | `<button onclick>`, or `onclick` on any element          |
 | `<TextInput value onChangeText>` | `<input type="text" bind:value>`                         |
 | `<Switch>`                       | `<input type="checkbox" bind:checked>`                   |
 | `<ScrollView>`                   | `<scrollview>`                                           |

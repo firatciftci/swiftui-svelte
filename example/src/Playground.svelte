@@ -1057,8 +1057,8 @@
           maxwidth="infinity"
           contentshape="rectangle"
           tapcount={2}
-          ontap={({ detail: location }) =>
-            (lastGesture = `double tap at ${Math.round(location.x)}, ${Math.round(location.y)}`)}
+          onclick={(event) =>
+            (lastGesture = `double tap at ${Math.round(event.offsetX)}, ${Math.round(event.offsetY)}`)}
           onlongpress={() => (lastGesture = "long press")}
           ondrag={({ detail: drag }) => {
             if (drag.phase === "ended") {

@@ -111,6 +111,7 @@ export const modifiers: ReadonlySet<string> = new Set([
   "ona11ymagictap",
   "onappear",
   "onblur",
+  "onclick",
   "ondisappear",
   "ondrag",
   "ondrop",
@@ -128,7 +129,6 @@ export const modifiers: ReadonlySet<string> = new Set([
   "onrotate",
   "onscrollvisibility",
   "onsubmit",
-  "ontap",
   "ontask",
   "ontipaction",
   "opacity",
@@ -289,7 +289,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "onfocusout",
     "time",
   ],
-  "sn-link": ["onclick", "value"],
+  "sn-link": ["value"],
   "sn-split": [
     "compactcolumn",
     "oncompactcolumnchange",
@@ -555,7 +555,6 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
   button: [
     "bordershape",
     "name",
-    "onclick",
     "onfocusin",
     "onfocusout",
     "repeat",
@@ -1731,7 +1730,6 @@ export const markupElements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "visibility",
     "href",
     "data-sveltekit-replacestate",
-    "onclick",
   ],
   b: [
     "onfocusin",

@@ -68,7 +68,7 @@ function target(node: NativeNode): { node: NativeNode; type: string } {
       return { node: current, type: "tap" };
   }
   throw new Error(
-    `tap() needs a button or an element with ontap, but <${node.name}> isn't inside one.`,
+    `tap() needs a button or an element with onclick, but <${node.name}> isn't inside one.`,
   );
 }
 

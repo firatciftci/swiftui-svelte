@@ -19,7 +19,6 @@ export type {
   ShapeStyle,
   Size,
   TableSort,
-  TapValue,
   TextRange,
   Tip,
   Transition,

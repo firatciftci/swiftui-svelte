@@ -45,7 +45,7 @@
     a11yactions={["Share"]}
     ona11yaction={() => (shared = true)}
     ona11yactivate={() => (favorite = !favorite)}
-    ontap={() => (favorite = !favorite)}
+    onclick={() => (favorite = !favorite)}
   >
     <sn-icon name={favorite ? "sf:heart.fill" : "sf:heart"} color="pink" />
     <p>Favorite</p>

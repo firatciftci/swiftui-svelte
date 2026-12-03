@@ -233,10 +233,12 @@ describe("the element schema and the Swift host", () => {
     expect([...untyped]).toEqual([]);
   });
 
+  const hostEvents: Readonly<Record<string, string>> = { click: "tap" };
+
   it("puts every shared modifier in a ModifierSet group", () => {
     const ungrouped = [...modifiers].filter((name) =>
       name.startsWith("on")
-        ? !groupedEvents.has(name.slice(2)) &&
+        ? !groupedEvents.has(hostEvents[name.slice(2)] ?? name.slice(2)) &&
           !dispatchedPerAction.has(name) &&
           !dispatchedByTheStore.has(name)
         : !groupedAttributes.has(name) &&
@@ -273,7 +275,10 @@ describe("the element schema and the Swift host", () => {
       renderer.indexOf("const observedEvents"),
       renderer.indexOf("]);", renderer.indexOf("const observedEvents")),
     );
-    const observed = new Set(captures(list, /"([a-z\d]+)"/g));
+    const observed = new Set([
+      ...captures(list, /"([a-z\d]+)"/g),
+      ...Object.values(hostEvents),
+    ]);
     expect([...groupedEvents].filter((name) => !observed.has(name))).toEqual(
       [],
     );

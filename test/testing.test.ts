@@ -18,7 +18,7 @@ describe("render", () => {
     );
   });
 
-  it("taps the button around a text, and elements with ontap", async () => {
+  it("taps the button around a text, and elements with onclick", async () => {
     const screen = await render(Taps);
     await screen.tap(screen.getByText("Add"));
     await screen.tap(screen.getByText("Add"));
@@ -32,7 +32,7 @@ describe("render", () => {
     await screen.dispatch(screen.getByTestId("name"), "input", "Ada");
     expect(screen.queryByText("Hello, Ada")).toBeDefined();
     await expect(screen.tap(screen.getByTestId("title"))).rejects.toThrow(
-      "tap() needs a button or an element with ontap, but <p> isn't inside one.",
+      "tap() needs a button or an element with onclick, but <p> isn't inside one.",
     );
   });
 

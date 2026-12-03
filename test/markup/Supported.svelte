@@ -51,3 +51,4 @@
     <dialog open={presented}><p>Dialog</p></dialog>
   </vstack>
 </svelte:boundary>
+<p onclick={(event) => event.offsetX}>Clicked</p>

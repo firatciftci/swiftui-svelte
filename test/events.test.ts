@@ -378,9 +378,54 @@ describe("events of native elements", () => {
     await settle();
   });
 
+  it("turn a tap into a click that skips the elements around it with their own tap", async () => {
+    expect(byTestId("card")?.attributes.get("listens")).toEqual(["tap"]);
+    expect(byTestId("action")?.attributes.get("listens")).toBeUndefined();
+    await act(() => dispatch(byTestId("word"), "tap", { x: 4, y: 8 }));
+    await act(() => dispatch(byTestId("action"), "click"));
+    expect(
+      seen.map((event) => {
+        const click = event as PointerEvent;
+        return [
+          click.type,
+          (event.target as HTMLElement | null)?.getAttribute("testid"),
+          click.offsetX,
+          click.offsetY,
+          click.detail,
+        ];
+      }),
+    ).toEqual([
+      ["click", "word", 4, 8, 2],
+      ["click", "action", 0, 0, 1],
+      ["click", "action", 0, 0, 1],
+    ]);
+  });
+
+  it("keep a span's bounds from its latest tap for getClientRects()", async () => {
+    const rects = [
+      { x: 10, y: 20, width: 30, height: 16 },
+      { x: 0, y: 40, width: 12, height: 16 },
+    ];
+    await act(() =>
+      dispatch(byTestId("word"), "tap", {
+        x: 1,
+        y: 2,
+        rect: { x: 0, y: 20, width: 40, height: 36 },
+        rects,
+      }),
+    );
+    const word = seen[0]?.target as HTMLElement | null;
+    expect(
+      [...(word?.getClientRects() ?? [])].map((rect) => rect.width),
+    ).toEqual([30, 12]);
+    const bounds = word?.getBoundingClientRect();
+    expect([bounds?.x, bounds?.y, bounds?.width, bounds?.height]).toEqual([
+      0, 20, 40, 36,
+    ]);
+  });
+
   it("are CustomEvents whose detail is the value the host sends", async () => {
     const sent: Array<[string, string, unknown]> = [
-      ["tapped", "tap", { x: 4, y: 8 }],
       ["tapped", "appear", null],
       ["stack", "pop", 1],
       ["scroller", "scroll", { x: 0, y: 120, width: 390, height: 600 }],

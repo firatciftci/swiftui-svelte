@@ -97,7 +97,7 @@
         {/each}
       </hstack>
     </scrollview>
-    <hstack padding contentshape="rectangle" ontap={() => taps++}>
+    <hstack padding contentshape="rectangle" onclick={() => taps++}>
       <p>Tap anywhere in this row</p>
       <spacer />
       <p>{taps}</p>
