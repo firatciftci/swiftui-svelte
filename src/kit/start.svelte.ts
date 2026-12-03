@@ -4,6 +4,7 @@ import { onOpenURL, routePath } from "../app.ts";
 import { launched } from "../launch.ts";
 import { routeLinks } from "../renderer.ts";
 import {
+  appURL,
   matchRoute,
   navigate,
   origin,
@@ -69,7 +70,7 @@ export function start(
   onOpenURL((url) => {
     if (!canRoute(url)) return;
     void ready.promise.then(async () =>
-      navigate(new SvelteURL(routePath(url) + url.search, origin), "goto"),
+      navigate(appURL(routePath(url) + url.search), "goto"),
     );
   });
 }

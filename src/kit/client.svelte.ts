@@ -33,6 +33,10 @@ import { resolveRoute } from "./match.ts";
 
 export const origin = "http://localhost";
 
+export function appURL(path: string): SvelteURL {
+  return new SvelteURL(`${origin}/${path.replace(/^\/+/, "")}`);
+}
+
 export const hooks = {
   before: new SvelteSet<(navigation: BeforeNavigate) => void>(),
   after: new SvelteSet<(navigation: AfterNavigate) => void>(),
@@ -712,7 +716,7 @@ export function resolveHref(href: string | URL): URL | null {
   if (url.origin === origin) return url;
   const isWeb = url.protocol === "http:" || url.protocol === "https:";
   if (!isWeb || !routing.hosts().includes(url.host)) return null;
-  return new SvelteURL(url.pathname + url.search + url.hash, origin);
+  return appURL(url.pathname + url.search + url.hash);
 }
 
 export async function preload(url: URL): Promise<Entry | Redirect> {

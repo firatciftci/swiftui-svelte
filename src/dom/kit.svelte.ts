@@ -1,11 +1,11 @@
-import { SvelteSet, SvelteURL } from "svelte/reactivity";
+import { SvelteSet } from "svelte/reactivity";
 import { hooks as appHooks } from "virtual:sveltenative/routes";
 import type { Entry } from "../kit/client.svelte.ts";
 import type { Data } from "../kit/types.ts";
 import {
+  appURL,
   loadRoot,
   matchRoute,
-  origin,
   router,
   routing,
   visit,
@@ -25,10 +25,7 @@ export async function prepare(
 ): Promise<Prepared | Redirect> {
   if (typeof window !== "undefined")
     await (client.initialized ??= Promise.resolve(appHooks.init?.()));
-  const url = new SvelteURL(
-    location.pathname + location.search + location.hash,
-    origin,
-  );
+  const url = appURL(location.pathname + location.search + location.hash);
   const root = await loadRoot(url, fetcher);
   const rootData = root?.data ?? {};
   const entry = await visit(url, matchRoute(url), rootData, fetcher);
