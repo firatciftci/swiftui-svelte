@@ -133,7 +133,6 @@ struct ModifierSet: OptionSet, Hashable {
             .scrollEffects: ["scrolltransition", "parallax"],
             .sequenced: ["phases", "keyframes"],
             .aligned: ["alignmentguide"],
-            .resizing: ["container"],
             .shared: ["namespace", "matchedid", "matchedtransitionsource"],
             .rowTraits: [
                 "transition", "in", "out", "zindex", "deletedisabled", "movedisabled", "rowbackground", "rowinsets", "rowseparator",

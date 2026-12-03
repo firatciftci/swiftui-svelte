@@ -192,7 +192,7 @@ struct Resizing: ViewModifier {
 
     func body(content: Content) -> some View {
         let id = node.id
-        let isMeasured = node.listens(to: "resize") || node.attributes["container"] != nil
+        let isMeasured = node.listens(to: "resize")
         let watchesRegions = node.listens(to: "reservedregionschange")
         content.onGeometryChange(
             for: CGSize?.self,

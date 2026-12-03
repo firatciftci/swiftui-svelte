@@ -40,7 +40,8 @@ function native(
 ): Record<string, unknown> {
   return Object.fromEntries(
     Object.entries(attrs ?? {}).filter(
-      ([key]) => key !== "boxstyle" && key !== "$layout",
+      ([key]) =>
+        key !== "boxstyle" && key !== "boxqueries" && key !== "$layout",
     ),
   );
 }
@@ -61,7 +62,7 @@ const base: State = {
   containers: {},
 };
 
-const budget = { minified: 282_400, gzipped: 86_000 };
+const budget = { minified: 283_600, gzipped: 86_400 };
 
 async function bundle(
   options: { mode?: string; entry?: string; platform?: Platform } = {},
@@ -1784,20 +1785,26 @@ describe("tailwind layout, lengths, and containers", () => {
     const fixed = resolveClasses(table, "p", "text-sm", base);
     expect(fixed.attrs.size).toBe(14);
     expect(fixed.attrs.linebox as number).toBeCloseTo(20);
-    expect(
-      native(
-        resolveClasses(table, "vstack", "@sm:p-4", {
-          ...base,
-          containers: { "": 500 },
-        }).attrs,
-      ),
-    ).toEqual({ padding: { top: 16, leading: 16, bottom: 16, trailing: 16 } });
+    const boxqueries = [
+      {
+        when: ["container::>=384"],
+        style: [29, 1, 16, 30, 1, 16, 31, 1, 16, 32, 1, 16],
+      },
+    ];
+    const wide = resolveClasses(table, "vstack", "@sm:p-4", {
+      ...base,
+      containers: { "": 500 },
+    }).attrs;
+    expect(native(wide)).toEqual({
+      padding: { top: 16, leading: 16, bottom: 16, trailing: 16 },
+    });
+    expect(wide.boxqueries).toEqual(boxqueries);
     expect(
       resolveClasses(table, "vstack", "@sm:p-4", {
         ...base,
         containers: { "": 300 },
       }).attrs,
-    ).toEqual({});
+    ).toEqual({ boxqueries });
     expect(resolveClasses(table, "p", "text-balance", base).attrs).toEqual({
       balanced: true,
     });

@@ -31,6 +31,7 @@ describe("lowering", async () => {
     '<div class={classes}><div class="h-5"></div></div>',
     '<div class="flex flex-col gap-2"><Card /></div>',
     '<div class="flex flex-col justify-between gap-2"><div class="h-5"></div></div>',
+    '<div class="@container flex flex-col gap-2"><div class="h-5"></div></div>',
   ];
   writeFileSync(path.join(dir, "app.css"), '@import "tailwindcss";\n');
   writeFileSync(path.join(dir, "Lowering.svelte"), markup.join("\n"));

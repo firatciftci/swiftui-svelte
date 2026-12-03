@@ -1,9 +1,9 @@
 import XCTest
 
-final class AnyLayoutUITests: UITestCase {
+final class DivUITests: UITestCase {
     func testMovesTheSameTilesFromAColumnIntoARow() {
         app.terminate()
-        app.launchArguments = ["-catalog", "anylayout"]
+        app.launchArguments = ["-catalog", "div"]
         app.launch()
         let one = app.staticTexts["tile-One"]
         let two = app.staticTexts["tile-Two"]
@@ -14,7 +14,6 @@ final class AnyLayoutUITests: UITestCase {
         XCTAssertEqual(two.frame.minX, one.frame.minX, accuracy: 1)
 
         app.buttons["Switch layout"].tap()
-        XCTAssertTrue(app.staticTexts["layout-name"].waitForLabel("hstack"))
         settle(two)
         XCTAssertGreaterThan(two.frame.minX, one.frame.maxX)
         XCTAssertEqual(two.frame.minY, one.frame.minY, accuracy: 1)

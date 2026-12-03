@@ -104,6 +104,60 @@ import UniformTypeIdentifiers
             #expect(mismatches.isEmpty, "\(name): \(mismatches.joined(separator: ", "))")
         }
 
+        @Observable final class Viewport {
+            var width: CGFloat = 300
+        }
+
+        private struct Resizable: View {
+            let root: Node
+            let runtime: SvelteRuntime
+            let viewport: Viewport
+
+            var body: some View {
+                NodeView(node: root)
+                    .environment(runtime)
+                    .frame(width: viewport.width, height: 400, alignment: .topLeading)
+            }
+        }
+
+        @Test func flipsContainerVariantsWhenTheContainerResizes() async throws {
+            let leaf: [String: JSONValue] = ["boxstyle": [19, 1, 40, 20, 1, 20]]
+            let row = FixtureNode(
+                id: 2, tag: "div", text: nil,
+                attributes: [
+                    "boxstyle": [1, 1, 6, 1, 19, 1, 160],
+                    "boxqueries": [["when": ["container::>=384"], "style": [6, 0]]],
+                ],
+                children: [
+                    FixtureNode(id: 3, tag: "div", text: nil, attributes: leaf, children: []),
+                    FixtureNode(id: 4, tag: "div", text: nil, attributes: leaf, children: []),
+                ])
+            let tree = FixtureNode(id: 1, tag: "div", text: nil, attributes: ["container": ""], children: [row])
+            var nodes: [Int: Node] = [:]
+            let root = node(tree, into: &nodes)
+            let script = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
+            try "".write(to: script, atomically: true, encoding: .utf8)
+            let viewport = Viewport()
+            let host = NSHostingView(
+                rootView: Resizable(root: root, runtime: SvelteRuntime(source: .bundle(script)), viewport: viewport))
+            host.sizingOptions = []
+            host.frame = CGRect(x: 0, y: 0, width: 500, height: 400)
+            let window = NSWindow.offscreen(showing: host, size: host.frame.size)
+            defer { window.close() }
+            func second() -> CGPoint? {
+                guard let origin = nodes[3]?.frame?.origin, let frame = nodes[4]?.frame else { return nil }
+                return CGPoint(x: frame.minX - origin.x, y: frame.minY - origin.y)
+            }
+            host.layoutSubtreeIfNeeded()
+            try await eventually { second() == CGPoint(x: 0, y: 20) }
+            viewport.width = 420
+            host.layoutSubtreeIfNeeded()
+            try await eventually { second() == CGPoint(x: 40, y: 0) }
+            viewport.width = 300
+            host.layoutSubtreeIfNeeded()
+            try await eventually { second() == CGPoint(x: 0, y: 20) }
+        }
+
         @Observable final class Typeface {
             var size: CGFloat = 10
         }

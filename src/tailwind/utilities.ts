@@ -55,6 +55,16 @@ type Modifier<Name extends keyof ElementModifiers> = NonNullable<
 >;
 
 const TEXT_ELEMENTS = ["p", "h1", "h2", "h3", "h4", "h5", "h6", "span"];
+export const BOXES = [
+  "div",
+  "section",
+  "header",
+  "footer",
+  "nav",
+  "main",
+  "article",
+  "aside",
+];
 
 export const WEIGHTS: Readonly<Record<string, Modifier<"weight">>> = {
   "100": "ultraLight",
@@ -564,13 +574,15 @@ const HANDLERS = new Map<string, Handler>([
   [
     "container-type",
     (_value, _context, raw) => {
-      return raw === "inline-size" ? [{ attrs: { container: "" } }] : null;
+      return raw === "inline-size"
+        ? [{ attrs: { container: "" }, only: BOXES }]
+        : null;
     },
   ],
   [
     "container-name",
     (_value, _context, raw) => {
-      return [{ attrs: { container: raw } }];
+      return [{ attrs: { container: raw }, only: BOXES }];
     },
   ],
   [

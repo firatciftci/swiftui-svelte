@@ -94,7 +94,6 @@ struct ModifierSetTests {
         for key in ["font", "size", "design"] { #expect(ModifierSet.byAttribute[key]?.contains(.typography) == true) }
         for key in ["transition", "in", "out"] { #expect(ModifierSet.byAttribute[key]?.contains(.rowTraits) == true) }
         #expect(ModifierSet.byAttribute["margin"] == .margins)
-        #expect(ModifierSet.byAttribute["container"] == .resizing)
     }
 
     @Test func leavesPlainNodesWithoutModifiers() {

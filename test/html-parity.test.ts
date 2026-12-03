@@ -142,6 +142,18 @@ const extensions: Readonly<Record<string, ReadonlyArray<string>>> = {
   input: [...textEntry, "variant", "format", "switch"],
   textarea: [...textEntry, "scrollcontentbackground"],
   select: ["variant"],
+  ...Object.fromEntries(
+    [
+      "div",
+      "section",
+      "header",
+      "footer",
+      "nav",
+      "main",
+      "article",
+      "aside",
+    ].map((element) => [element, ["container"]]),
+  ),
   option: ["symbol"],
   button: ["variant", "bordershape", "repeat", "shortcut"],
   meter: ["current", "minlabel", "maxlabel", "variant"],

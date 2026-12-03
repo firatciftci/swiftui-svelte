@@ -99,8 +99,6 @@ extension UITestCase {
             return "Bars cap the size of their text, as UIKit's bars do."
         case .dynamicType where fixedSizes.contains(page):
             return "The page shows fixed font sizes, which don't follow Dynamic Type by design."
-        case .dynamicType where page == "viewthatfits":
-            return "At larger sizes the stacked buttons replace the side-by-side ones instead of growing."
         case .sufficientElementDescription where label.wholeMatch(of: #/\$[\d.,]+|\d+(\.\d+)+|[\w-]+\.[a-z]+/#) != nil:
             return "VoiceOver reads prices, versions, file names, and domains well, though the audit doesn't take them for words."
         default:

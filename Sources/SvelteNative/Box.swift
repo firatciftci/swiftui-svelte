@@ -19,6 +19,8 @@ struct BoxElement: View {
     @Environment(\.controlSize) private var controlSize
     @Environment(\.imageScale) private var imageScale
     @Environment(\.collapsesBoxMargins) private var collapsesBoxMargins
+    @Environment(\.queryContainers) private var containers
+    @Environment(SvelteRuntime.self) private var runtime
 
     var body: some View {
         let environment = BoxEnvironment(
@@ -26,8 +28,25 @@ struct BoxElement: View {
             layoutDirection: layoutDirection, font: font, textBase: textBase, textCase: textCase, controlSize: controlSize,
             imageScale: imageScale, collapsesMargins: isNested && collapsesBoxMargins
         )
-        let layout = BoxLayout(node: node, style: BoxStyle.of(node), environment: environment, isNested: isNested)
+        let name = node.attributes["container"]?.string
+        let own = name.map { _ in node.queryContainer }
+        let scope = QueryScope(containers: containers, own: own, ownName: name ?? "")
+        let outcomes = containers.outcomes(of: [node]) + scope.inner.outcomes(of: node.children)
+        let layout = BoxLayout(
+            node: node, style: BoxStyle.source(of: node), environment: environment, isNested: isNested, scope: scope, outcomes: outcomes)
         layout { Children(node: node) }
+            .environment(\.queryContainers, scope.inner)
+            .ifLet(own) { view, own in
+                view.onGeometryChange(
+                    for: BoxPlacement.self, of: { BoxPlacement(width: own.placedWidth, size: $0.size) },
+                    action: { settle(own, at: $0) })
+            }
+    }
+
+    private func settle(_ own: QueryContainer, at placement: BoxPlacement) {
+        own.settledWidth = placement.width
+        guard !node.listens(to: "resize") else { return }
+        runtime.dispatch(node.id, "resize", ["width": .number(placement.size.width), "height": .number(placement.size.height)])
     }
 
     static let names: Set<String> = ["div", "section", "header", "footer", "nav", "main", "article", "aside"]
@@ -39,6 +58,11 @@ struct BoxElement: View {
         let style = BoxStyle.declared(node)
         return style.count > 1 && style[0] == 1 && [1, 2].contains(style[1])
     }
+}
+
+nonisolated struct BoxPlacement: Equatable {
+    let width: CGFloat?
+    let size: CGSize
 }
 
 nonisolated struct BoxEnvironment: Equatable, Sendable {
@@ -70,6 +94,10 @@ enum BoxStyle {
         guard node.kind == .element else { return [] }
         let style = declared(node) + attributed(node.attributes)
         return inline.contains(node.name) ? fitContent + style : style
+    }
+
+    static func source(of node: Node) -> BoxSource {
+        BoxSource(base: of(node), queries: BoxQuery.all(of: node))
     }
 
     static func attributed(_ attributes: [String: JSONValue]) -> Array<Double> {
@@ -109,18 +137,20 @@ enum BoxStyle {
 
 struct BoxLayout: Layout {
     let node: Node
-    let style: Array<Double>
+    let style: BoxSource
     let environment: BoxEnvironment
     let isNested: Bool
+    var scope = QueryScope()
+    var outcomes: Array<Bool?> = []
 
     func makeCache(subviews: Subviews) -> BoxEngine {
         let engine = BoxEngine()
-        engine.sync(style: style, environment: environment, subviews: subviews)
+        engine.sync(style: style, environment: environment, scope: scope, subviews: subviews)
         return engine
     }
 
     func updateCache(_ cache: inout BoxEngine, subviews: Subviews) {
-        cache.sync(style: style, environment: environment, subviews: subviews)
+        cache.sync(style: style, environment: environment, scope: scope, subviews: subviews)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout BoxEngine) -> CGSize {
@@ -150,8 +180,11 @@ nonisolated final class BoxEngine {
     private let root: UInt32
     private var leaves: Array<UInt32> = []
     private var slots: [Key: Slot] = [:]
+    private var source: BoxSource?
     private var style: Array<Double>?
     private var environment: BoxEnvironment?
+    private var scope = QueryScope()
+    private var isQueried = false
     private var placed: CGSize?
 
     private struct Key: Hashable {
@@ -161,6 +194,7 @@ nonisolated final class BoxEngine {
 
     private struct Slot {
         let leaf: UInt32
+        var source = BoxSource()
         var style: Array<Double> = []
         var revision = -1
         var contentRevision = -1
@@ -175,8 +209,12 @@ nonisolated final class BoxEngine {
         sn_layout_tree_free(tree)
     }
 
-    func sync(style: Array<Double>, environment: BoxEnvironment, subviews: LayoutSubviews) {
+    func sync(style source: BoxSource, environment: BoxEnvironment, scope: QueryScope, subviews: LayoutSubviews) {
         var isChanged = false
+        self.scope = scope
+        self.source = source
+        isQueried = !source.queries.isEmpty
+        let style = MainActor.assumeIsolated { source.resolved(in: scope.containers) }
         if style != self.style {
             self.style = style
             Self.apply(style, to: root, in: tree)
@@ -188,17 +226,18 @@ nonisolated final class BoxEngine {
             subviews.map { subview in
                 if let run = subview[BoxRunKey.self] {
                     return (
-                        id: run.first?.id, style: Array<Double>(), revision: run.map(\.layoutRevision).max() ?? 0,
+                        id: run.first?.id, source: BoxSource(), revision: run.map(\.layoutRevision).max() ?? 0,
                         contentRevision: run.first?.contentRevision ?? 0
                     )
                 }
                 let node = subview[BoxItemKey.self]
                 return (
-                    id: node?.id, style: node.map(BoxStyle.of) ?? [], revision: node?.layoutRevision ?? 0,
+                    id: node?.id, source: node.map(BoxStyle.source) ?? BoxSource(), revision: node?.layoutRevision ?? 0,
                     contentRevision: node?.contentRevision ?? 0
                 )
             }
         }
+        let inner = scope.inner
         var previous = slots
         var occurrences: [Int?: Int] = [:]
         var order: Array<UInt32> = []
@@ -210,9 +249,12 @@ nonisolated final class BoxEngine {
             let key = Key(id: item.id, occurrence: occurrence)
             var slot = previous.removeValue(forKey: key) ?? Slot(leaf: sn_layout_node_new(tree))
             sn_layout_node_set_tag(tree, slot.leaf, Int64(index))
-            if item.style != slot.style {
-                slot.style = item.style
-                Self.apply(item.style, to: slot.leaf, in: tree)
+            slot.source = item.source
+            if !item.source.queries.isEmpty { isQueried = true }
+            let style = MainActor.assumeIsolated { item.source.resolved(in: inner) }
+            if style != slot.style {
+                slot.style = style
+                Self.apply(style, to: slot.leaf, in: tree)
                 isChanged = true
             }
             if isRemeasured || item.revision != slot.revision || item.contentRevision != slot.contentRevision {
@@ -243,12 +285,15 @@ nonisolated final class BoxEngine {
     }
 
     func place(in bounds: CGRect, subviews: LayoutSubviews) {
+        let width = Self.Axis(known: Float(bounds.width))
+        let height = Self.Axis(known: Float(bounds.height))
+        let flags = UInt32(SNLayoutPerform)
+        let resolved = resolve(width, height, flags: flags)
         if placed != bounds.size {
-            let width = Self.Axis(known: Float(bounds.width))
-            let height = Self.Axis(known: Float(bounds.height))
-            _ = compute(width, height, flags: UInt32(SNLayoutPerform), subviews: subviews)
+            _ = run(resolved, height, flags: flags, subviews: subviews)
             placed = bounds.size
         }
+        if let own = scope.own { MainActor.assumeIsolated { own.placedWidth = own.width } }
         for (index, subview) in subviews.enumerated() {
             let frame = sn_layout_node_frame(tree, leaves[index])
             subview.place(
@@ -281,6 +326,12 @@ nonisolated final class BoxEngine {
             self.available = available
             self.parent = parent
         }
+
+        init(known: Float, parent: Float) {
+            self.known = known
+            available = known
+            self.parent = parent
+        }
     }
 
     private static func axis(_ proposal: CGFloat?, isNested: Bool) -> Axis {
@@ -290,6 +341,50 @@ nonisolated final class BoxEngine {
     }
 
     private func compute(_ width: Axis, _ height: Axis, flags: UInt32, subviews: LayoutSubviews) -> SNSize {
+        run(resolve(width, height, flags: flags), height, flags: flags, subviews: subviews)
+    }
+
+    private func resolve(_ width: Axis, _ height: Axis, flags: UInt32) -> Axis {
+        guard isQueried || scope.own != nil else { return width }
+        let containers = scope.containers
+        if let source {
+            let style = MainActor.assumeIsolated { source.resolved(in: containers) }
+            if style != self.style {
+                self.style = style
+                Self.apply(style, to: root, in: tree)
+                placed = nil
+            }
+        }
+        guard let own = scope.own else {
+            resolveLeaves(in: scope.containers)
+            return width
+        }
+        let inline = sn_layout_contain(tree, root, width.known, width.available, width.parent, height.parent, flags)
+        let contentWidth = CGFloat(max(inline.size - inline.insets, 0))
+        let isResized = MainActor.assumeIsolated {
+            defer { own.width = contentWidth }
+            return own.width != contentWidth
+        }
+        if isResized {
+            for leaf in leaves { sn_layout_node_mark_dirty(tree, leaf) }
+            placed = nil
+        }
+        resolveLeaves(in: scope.inner)
+        return Axis(known: inline.size, parent: width.parent)
+    }
+
+    private func resolveLeaves(in containers: QueryContainers) {
+        for (key, slot) in slots where !slot.source.queries.isEmpty {
+            let source = slot.source
+            let style = MainActor.assumeIsolated { source.resolved(in: containers) }
+            guard style != slot.style else { continue }
+            slots[key]?.style = style
+            Self.apply(style, to: slot.leaf, in: tree)
+            placed = nil
+        }
+    }
+
+    private func run(_ width: Axis, _ height: Axis, flags: UInt32, subviews: LayoutSubviews) -> SNSize {
         var probing = Probing(subviews: subviews)
         return withUnsafeMutablePointer(to: &probing) { context in
             sn_layout_compute(

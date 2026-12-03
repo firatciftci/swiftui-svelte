@@ -9,7 +9,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Navigation](#navigation): [`sn-stack`](#sn-stack), [`sn-link`](#sn-link), [`sn-screen`](#sn-screen), [`sn-split`](#sn-split), [`sn-tabs`](#sn-tabs), [`sn-tab`](#sn-tab), [`sn-tab-group`](#sn-tab-group), [`ios:tab-accessory`](#ios:tab-accessory), [`ios:sidebar-bottom-bar`](#ios:sidebar-bottom-bar)
 - [Toolbars and search](#toolbars-and-search): [`sn-toolbar`](#sn-toolbar), [`sn-toolbar-spacer`](#sn-toolbar-spacer), [`sn-search`](#sn-search)
 - [Presentations](#presentations): [`sheet`](#sheet), [`dismissalconfirmation`](#dismissalconfirmation), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`sn-inspector`](#sn-inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`a11yrepresentation`](#a11yrepresentation), [`preview`](#preview), [`dragpreview`](#dragpreview), [`ios:scene-accessory`](#ios:scene-accessory)
-- [Stacks and grids](#stacks-and-grids): [`div`](#div), [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`hr`](#hr), [`grid`](#grid), [`gridrow`](#gridrow), [`viewthatfits`](#viewthatfits), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`reflowstack`](#reflowstack), [`anylayout`](#anylayout), [`ios:arrangement`](#ios:arrangement), [`primary`](#primary), [`secondary`](#secondary)
+- [Stacks and grids](#stacks-and-grids): [`div`](#div), [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`hr`](#hr), [`grid`](#grid), [`gridrow`](#gridrow), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`ios:arrangement`](#ios:arrangement), [`primary`](#primary), [`secondary`](#secondary)
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
 - [Lists and forms](#lists-and-forms): [`sn-list`](#sn-list), [`sn-table`](#sn-table), [`sn-table-column`](#sn-table-column), [`sn-table-row`](#sn-table-row), [`sn-edit-button`](#sn-edit-button), [`sn-section`](#sn-section), [`sn-swipe-actions`](#sn-swipe-actions), [`sn-section-actions`](#sn-section-actions), [`form`](#form), [`fieldset`](#fieldset), [`details`](#details), [`label`](#label), [`sn-control-group`](#sn-control-group)
 - [Text and images](#text-and-images): [`p`](#p), [`time`](#time), [`sn-timeline`](#sn-timeline), [`sn-icon`](#sn-icon), [`sn-label`](#sn-label), [`icon`](#icon), [`img`](#img), [`iframe`](#iframe), [`sn-empty`](#sn-empty)
@@ -1197,9 +1197,19 @@ This element doesn't take modifiers.
 
 A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does. The sectioning elements `section`, `header`, `footer`, `nav`, `main`, `article`, and `aside` render as the same CSS box as `div`.
 
-This element has no attributes of its own.
+| Attribute   | Type     | Description                                                                                                                                                                                                                                                                   |
+| ----------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `container` | `string` | Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`. |
 
 ```svelte
+<script lang="ts">
+  import { withAnimation } from "@sveltenative/swiftui";
+
+  const tiles = ["One", "Two", "Three"];
+  let isRow = $state(false);
+  let created = $state(0);
+</script>
+
 <article class="flex flex-col gap-3">
   <header class="flex items-center gap-2">
     <div class="size-8 shrink-0 rounded-full bg-blue-500"></div>
@@ -1215,6 +1225,37 @@ This element has no attributes of its own.
       <p>Mathematician</p>
     </div>
   </section>
+  <div class="@container flex flex-col gap-2">
+    <div class="flex flex-col gap-2 @sm:flex-row">
+      <button variant="bordered">Save the draft</button>
+      <button variant="prominent">Publish it now</button>
+    </div>
+    <p class="text-sm text-gray-500">
+      The buttons sit side by side when their container is at least 384 points
+      wide.
+    </p>
+  </div>
+  <div class="flex flex-col items-start gap-2">
+    <button
+      variant="bordered"
+      onclick={() => withAnimation(() => (isRow = !isRow), "bouncy")}
+      >Switch layout</button
+    >
+    <div class={isRow ? "flex gap-3" : "flex flex-col gap-3"}>
+      {#each tiles as tile (tile)}
+        <p
+          class="size-16 rounded-lg bg-indigo-500 p-2 text-white"
+          testid="tile-{tile}"
+          onappear={() => created++}
+        >
+          {tile}
+        </p>
+      {/each}
+    </div>
+    <p class="text-gray-500" testid="tiles-created">
+      Tiles created: {created}
+    </p>
+  </div>
 </article>
 ```
 
@@ -1330,27 +1371,6 @@ A `GridRow`: one row of a `grid`.
     <p>One</p>
   </gridrow>
 </grid>
-```
-
-### `viewthatfits`
-
-A `ViewThatFits`: shows the first child that fits in the available space.
-
-| Attribute | Type                                   | Description                                                    |
-| --------- | -------------------------------------- | -------------------------------------------------------------- |
-| `axes`    | `"horizontal" \| "vertical" \| "both"` | The axes checked for fit: `horizontal`, `vertical`, or `both`. |
-
-```svelte
-<viewthatfits axes="horizontal" padding>
-  <hstack>
-    <button variant="bordered">Save the draft</button>
-    <button variant="prominent">Publish it now</button>
-  </hstack>
-  <vstack>
-    <button variant="bordered">Save the draft</button>
-    <button variant="prominent">Publish it now</button>
-  </vstack>
-</viewthatfits>
 ```
 
 ### `group`
@@ -1493,119 +1513,6 @@ A wrapping layout: it puts its children in rows and starts a new row when the ne
     {/each}
   </flowstack>
 </vstack>
-```
-
-### `reflowstack`
-
-A layout that puts its children in one row when their ideal widths fit the width, and in a column otherwise. It keeps one set of children, so a child with a `matchedid` keeps morphing when the layout switches, which a `viewthatfits` with two copies of the children can't do.
-
-| Attribute   | Type             | Description                                                                                                                                                                                          |
-| ----------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `spacing`   | `number`         | The space between children in either direction, in points. Defaults to 8.                                                                                                                            |
-| `alignment` | `LayerAlignment` | Where the children sit: the vertical part, such as `top` or `bottom`, aligns them in a row, and the horizontal part, such as `leading` or `trailing`, aligns them in a column. Defaults to `center`. |
-
-```svelte
-<vstack spacing={16} alignment="leading">
-  <reflowstack spacing={8}>
-    <p
-      padding={{ horizontal: 10, vertical: 6 }}
-      background="blue"
-      color="white"
-      radius={8}
-    >
-      Fits
-    </p>
-    <p
-      padding={{ horizontal: 10, vertical: 6 }}
-      background="blue"
-      color="white"
-      radius={8}
-    >
-      in a row
-    </p>
-  </reflowstack>
-  <reflowstack spacing={8} alignment="leading">
-    <p
-      padding={{ horizontal: 10, vertical: 6 }}
-      background="teal"
-      color="white"
-      radius={8}
-    >
-      A label that is too long to share a row
-    </p>
-    <p
-      padding={{ horizontal: 10, vertical: 6 }}
-      background="teal"
-      color="white"
-      radius={8}
-    >
-      so the stack becomes a column
-    </p>
-  </reflowstack>
-</vstack>
-```
-
-### `anylayout`
-
-An `AnyLayout`: lays out its children as a `vstack`, `hstack`, `zstack`, or `flowstack`, picked by `layout`. Changing `layout` moves the same children to their new places instead of creating them again, so they keep their state and, inside `withAnimation`, slide to where the new layout puts them.
-
-| Attribute     | Type                                              | Description                                                                                                                                                                                                                                                                                     |
-| ------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `layout`      | `"vstack" \| "hstack" \| "zstack" \| "flowstack"` | The layout to use: `vstack`, `hstack`, `zstack`, or `flowstack`. Defaults to `vstack`.                                                                                                                                                                                                          |
-| `spacing`     | `number`                                          | The space between children, in points. Leave it out for SwiftUI's default spacing, or 8 points in a `flowstack`. A `zstack` ignores it.                                                                                                                                                         |
-| `linespacing` | `number`                                          | The space between rows of a `flowstack`, in points. Defaults to `spacing`.                                                                                                                                                                                                                      |
-| `alignment`   | `LayerAlignment`                                  | Where the children sit, such as `topLeading`. A `vstack` uses the horizontal part, an `hstack` uses the vertical part, a `zstack` uses both, and a `flowstack` uses the horizontal part to align each row. Each layout defaults to `center`, except a `flowstack`, which defaults to `leading`. |
-
-```svelte
-<script lang="ts">
-  import { withAnimation } from "@sveltenative/swiftui";
-
-  const layouts = ["vstack", "hstack", "zstack", "flowstack"] as const;
-  const tiles = [
-    { title: "One", color: "blue", size: 100 },
-    { title: "Two", color: "teal", size: 76 },
-    { title: "Three", color: "indigo", size: 56 },
-  ] as const;
-  let index = $state(0);
-  let created = $state(0);
-</script>
-
-<scrollview>
-  <vstack
-    spacing={16}
-    alignment="leading"
-    maxwidth="infinity"
-    framealignment="leading"
-    padding
-  >
-    <button
-      variant="bordered"
-      onclick={() =>
-        withAnimation(() => (index = (index + 1) % layouts.length), "bouncy")}
-      >Switch layout</button
-    >
-    <p font="headline" design="monospaced" testid="layout-name">
-      {layouts[index]}
-    </p>
-    <anylayout layout={layouts[index]} spacing={12} alignment="topLeading">
-      {#each tiles as tile (tile.title)}
-        <p
-          width={tile.size}
-          height={tile.size}
-          font="subheadline"
-          background={tile.color}
-          color="white"
-          radius={10}
-          testid="tile-{tile.title}"
-          onappear={() => created++}
-        >
-          {tile.title}
-        </p>
-      {/each}
-    </anylayout>
-    <p color="secondary" testid="tiles-created">Tiles created: {created}</p>
-  </vstack>
-</scrollview>
 ```
 
 ### `ios:arrangement`
@@ -7005,7 +6912,6 @@ Every element takes these attributes, except the few whose entries say they don'
 | ----------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `class`     | `string`                        | Tailwind CSS utility classes, such as `p-4 bg-white dark:bg-neutral-800`, that set this element's attributes. They're resolved at build time, and explicit attributes on the element take precedence. Utilities without a native equivalent produce a build warning. See [Tailwind CSS](tailwind.md).                                                                    |
 | `margin`    | `Margin`                        | The space outside the element, in points. A number sets every edge, and an object such as `{ horizontal: 16, top: 4 }` sets each edge separately. An edge can also be `"auto"`, which shares the free space and centers the element along that axis, so `margin="auto"` centers it on both axes. Margin sits outside the background, border, and shadow, unlike padding. |
-| `container` | `string`                        | Makes the element a query container for                                                                                                                                                                                                                                                                                                                                  |
 | `boxsizing` | `"content-box" \| "border-box"` | How a width or height is measured. `border-box` counts the padding and border inside the size, as CSS does, and `content-box` adds them outside it. The sizing classes set `border-box`, and the default is `content-box`.                                                                                                                                               |
 
 ```svelte
@@ -7033,9 +6939,8 @@ Every element takes these attributes, except the few whose entries say they don'
     />
   </button>
 </hstack>
-<vstack
-  class="mt-2 flex flex-col gap-2 rounded-lg border-t border-neutral-300 pt-2 dark:border-neutral-700"
-  container=""
+<div
+  class="@container mt-2 flex flex-col gap-2 rounded-lg border-t border-neutral-300 pt-2 dark:border-neutral-700"
 >
   <p boxsizing="border-box" width={160} border={{ width: 2, color: "orange" }}>
     Sized with its border inside
@@ -7053,7 +6958,7 @@ Every element takes these attributes, except the few whose entries say they don'
   <p class="text-sm text-neutral-600 dark:text-neutral-300">
     Borders take space, like padding
   </p>
-</vstack>
+</div>
 <hstack class="mt-2 items-start gap-3">
   <vstack class="items-center gap-1">
     <vstack

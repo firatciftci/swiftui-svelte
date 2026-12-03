@@ -29,7 +29,7 @@ class CatalogUITestCase: UITestCase {
         tab("Catalog")
         waitFor(app.navigationBars["Catalog"])
         let rows = catalogRows()
-        if end == nil { XCTAssertEqual(rows.count, 135, "Found \(rows)") }
+        if end == nil { XCTAssertEqual(rows.count, 132, "Found \(rows)") }
         for identifier in rows[start..<min(end ?? rows.count, rows.count)] {
             reach(identifier, in: rows)
             app.buttons[identifier].tap()

@@ -194,25 +194,32 @@ All-edge `border` follows the same model. A class-sized element keeps its size w
 
 ## Container queries
 
-Container queries apply a class based on the width of an enclosing element, not the window. An element becomes a container with `@container`, or with `@container/name` when you want to name it:
+Container queries apply a class based on the width of an enclosing box rather than the window. A `div`, or a sectioning element such as `section` or `article`, becomes a container when you add `@container`, or `@container/name` when you want to name it:
 
 ```svelte
-<vstack class="@container">
-  <hstack class="@sm:flex-row flex-col">
-    <p>Wide enough for a row</p>
-  </hstack>
-</vstack>
+<div class="@container">
+  <div class="flex flex-col gap-2 @sm:flex-row">
+    <button>Save the draft</button>
+    <button>Publish it now</button>
+  </div>
+</div>
 ```
 
-`@sm:`, `@max-xs:`, `@md/name:`, and the other container variants compare the width of the nearest container, or the nearest container with that name. The root view is the outermost unnamed container, so a `@sm:` class on a top-level element compares the window's width.
+`@sm:`, `@max-xs:`, `@[300px]:`, `@md/name:`, and the other container variants compare the content width of the nearest container, or of the nearest container with that name, so the container's padding and border don't count. The root view is the outermost unnamed container, so a `@sm:` class outside any container compares the window's width. Only a `div` or a sectioning element can be a container; on other elements, `@container` has no effect (development builds warn about it).
 
-The theme's default sizes are Tailwind's container sizes. A shared stylesheet can redefine the variants `sm` through `2xl` as container queries, with `@custom-variant`:
+Layout classes, such as `flex-row`, `grid-cols-2`, `w-40`, and `p-4`, switch in the same layout pass that measures the container. An element that `hidden` removed comes back once the layout settles at the new width. Other classes, such as colors and text sizes, switch once the app's JavaScript gets the new width.
+
+You can show one of two layouts by giving the first `hidden @sm:flex` and the second `@sm:hidden`. Changing a class keeps the element and its children, which means a layout that flips from a column into a row moves the same children.
+
+As in CSS, a container's width doesn't depend on what's inside it, so the classes inside can't change the width they're compared against. In a flex row, a container without a width or `grow` is only as wide as its padding.
+
+The theme's default sizes are Tailwind's container sizes, running from `@3xs` at 256 points to `@7xl` at 1280, with `@sm` at 384 and `@md` at 448. A shared stylesheet can redefine the variants `sm` through `2xl` as container queries, using `@custom-variant`:
 
 ```css
 @custom-variant md (@container (width >= 48rem));
 ```
 
-After that, `md:` compares the nearest container, not the window. Plain `md:` without the redefinition still compares the window width.
+Once you do that, `md:` compares the nearest container, not the window, while plain `md:` without the redefinition still compares the window width.
 
 ## Text
 

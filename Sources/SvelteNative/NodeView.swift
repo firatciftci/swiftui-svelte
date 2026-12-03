@@ -38,11 +38,12 @@ enum InputElement {
 
 struct Children: View {
     let node: Node
+    @Environment(\.queryContainers) private var containers
 
     var body: some View {
         if BoxElement.isBox(node) {
             let isBlock = BoxStyle.isBlock(BoxStyle.of(node))
-            ForEach(InlineRun.pieces(of: node)) { piece in
+            ForEach(InlineRun.pieces(of: node, isRemoved: containers.isRemoved)) { piece in
                 switch piece {
                 case let .inline(nodes): InlineRun(nodes: nodes).layoutValue(key: BoxRunKey.self, value: nodes)
                 case let .block(child):
@@ -52,7 +53,7 @@ struct Children: View {
             }
         } else {
             let flow = FlexItem.axis(of: node)
-            ForEach(node.renderedChildren) { NodeView(node: $0, flow: flow) }
+            ForEach(node.renderedChildren(isRemoved: containers.isRemoved)) { NodeView(node: $0, flow: flow) }
         }
     }
 }
@@ -218,15 +219,12 @@ enum NodeShape {
         case "vstack": return VStack(alignment: Styles.horizontalAlignment(alignment), spacing: spacing) { Children(node: node) }
         case "hstack": return HStack(alignment: Styles.verticalAlignment(alignment), spacing: spacing) { Children(node: node) }
         case "zstack": return ZStack(alignment: Styles.alignment(alignment)) { Children(node: node) }
-        case "lazyvstack", "lazyhstack", "lazyvgrid", "lazyhgrid", "grid", "gridrow", "viewthatfits", "fieldset",
-            "sn-control-group":
+        case "lazyvstack", "lazyhstack", "lazyvgrid", "lazyhgrid", "grid", "gridrow", "fieldset", "sn-control-group":
             return Container(node: node)
         case "rectangle", "roundedrectangle", "unevenroundedrectangle", "circleshape", "ellipseshape", "capsule", "pathshape":
             return ShapeElement(node: node)
         case "flowstack": return FlowElement(node: node)
-        case "anylayout": return AnyLayoutElement(node: node)
         case "ios:arrangement": return ArrangementElement(node: node)
-        case "reflowstack": return ReflowElement(node: node)
         case "scrollview": return ScrollElement(node: node)
         case "sn-list": return ListElement(node: node)
         case "ios:glass-effect": return GlassContainer(node: node)

@@ -1099,8 +1099,8 @@ function containersOf(element: ElementNode): Record<string, number> {
   const seen = new Set<string>();
   let node: ParentNode | null = element.parent;
   while (node != null && isElement(node)) {
-    const name = effective(node, "container");
-    if (typeof name === "string" && !seen.has(name)) {
+    const name = containerName(node);
+    if (name != null && !seen.has(name)) {
       seen.add(name);
       const width = containerWidths.get(node);
       if (width != null) widths[name] = width;
@@ -1198,7 +1198,7 @@ function reportClass(element: ElementNode, resolution: Resolution): void {
 function reportResolution(element: ElementNode, resolution: Resolution): void {
   reportClass(element, resolution);
   for (const key of Object.keys(resolution.attrs))
-    if (key !== "boxstyle")
+    if (key !== "boxstyle" && key !== "boxqueries")
       checkAttribute(element.name, key, locationOf(element));
 }
 
@@ -1363,16 +1363,44 @@ observeEnvironment((previous) => {
   reapplyReactive();
 });
 
+function containerName(element: ElementNode): string | null {
+  const name = effective(element, "container");
+  return typeof name === "string" ? name : null;
+}
+
+const INLINE_INSETS: ReadonlySet<number> = new Set([30, 32, 34, 36]);
+
+function inlineInsets(element: ElementNode): number {
+  const style = effective(element, "boxstyle");
+  if (!Array.isArray(style)) return 0;
+  let insets = 0;
+  let index = 0;
+  while (index < style.length) {
+    const tag: unknown = style[index];
+    if (typeof tag !== "number" || tag > 42) break;
+    const value: unknown = style[index + 2];
+    if (
+      typeof value === "number" &&
+      style[index + 1] === 1 &&
+      INLINE_INSETS.has(tag)
+    )
+      insets += value;
+    index += tag <= 18 ? 2 : 3;
+  }
+  return insets;
+}
+
 function containerResized(element: ElementNode, payload: unknown): void {
   if (
     typeof payload !== "object" ||
     payload == null ||
     !("width" in payload) ||
-    typeof payload.width !== "number" ||
-    containerWidths.get(element) === payload.width
+    typeof payload.width !== "number"
   )
     return;
-  containerWidths.set(element, payload.width);
+  const width = Math.max(payload.width - inlineInsets(element), 0);
+  if (containerWidths.get(element) === width) return;
+  containerWidths.set(element, width);
   reapplyReactive(element);
 }
 
@@ -2947,11 +2975,7 @@ globalThis.__svelteDispatch = (id, type, payload, request) => {
       lives.set(element, { ...lives.get(element), badInput: payload === true });
     return false;
   }
-  if (
-    type === "resize" &&
-    element != null &&
-    effective(element, "container") != null
-  )
+  if (type === "resize" && element != null && containerName(element) != null)
     containerResized(element, payload);
   const results =
     element == null

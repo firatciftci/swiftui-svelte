@@ -715,7 +715,7 @@ export function resolveClasses(
     };
   const parsed = parse(next, tag, value);
   const { reactive, contextual, unmatched, misplaced, outputs } = parsed;
-  const { active, signature, isDynamic } = activeRules(parsed, state);
+  const { active, queried, signature, isDynamic } = activeRules(parsed, state);
   const known = isDynamic ? undefined : outputs.get(signature);
   if (known != null)
     return {
@@ -726,14 +726,7 @@ export function resolveClasses(
       unmatched,
       misplaced,
     };
-  active.sort(
-    (a, b) =>
-      Number(a.important ?? false) - Number(b.important ?? false) ||
-      a.order - b.order,
-  );
-  const output: Attributes = {};
-  for (const rule of active) apply(output, rule.attrs);
-  const finished = finish(output);
+  const finished = layered(active, queried);
   const attrs = withFontSize(
     finished,
     isExpression(finished.size) || typeof finished.size === "number"
@@ -753,29 +746,108 @@ export function resolveClasses(
   return { attrs, reactive, contextual, signature, unmatched, misplaced };
 }
 
+type Query = { when: Array<string>; layout: Attributes };
+
+function layered(active: Array<Rule>, queried: Array<Rule>): Attributes {
+  const actives = new Set(active);
+  const queries = new Set(queried);
+  const ordered = [...new Set([...active, ...queried])].toSorted(
+    (a, b) =>
+      Number(a.important ?? false) - Number(b.important ?? false) ||
+      a.order - b.order,
+  );
+  const output: Attributes = {};
+  const found: Array<Query> = [];
+  for (const rule of ordered) {
+    const { $layout, ...rest } = rule.attrs;
+    if (isQueried(rule)) {
+      if (actives.has(rule)) apply(output, rest);
+      if (queries.has(rule) && isPlain($layout))
+        found.push({ when: containerConditions(rule), layout: { ...$layout } });
+    } else {
+      apply(output, rule.attrs);
+      if (isPlain($layout)) override(found, $layout);
+    }
+  }
+  const finished = finish(output);
+  const boxqueries = found
+    .filter((query) => Object.keys(query.layout).length > 0)
+    .map((query) => ({ when: query.when, style: layoutOf(query.layout) }));
+  if (boxqueries.length > 0) finished.boxqueries = boxqueries;
+  return finished;
+}
+
+function override(queries: Array<Query>, layout: Attributes): void {
+  const keys = Object.keys(layout);
+  for (const query of queries)
+    for (const key of keys) Reflect.deleteProperty(query.layout, key);
+}
+
+function isContainerCondition(condition: string): boolean {
+  return condition.startsWith("container:");
+}
+
+function containerConditions(rule: Rule): Array<string> {
+  return (
+    rule.when?.filter((condition) => isContainerCondition(condition)) ?? []
+  );
+}
+
+function isQueried(rule: Rule): boolean {
+  return (
+    rule.attrs.$layout != null &&
+    (rule.when?.some((condition) => isContainerCondition(condition)) ?? false)
+  );
+}
+
+function matchOf(
+  rule: Rule,
+  state: State,
+): { isActive: boolean; isQuery: boolean } {
+  const isMatched =
+    rule.when == null ||
+    rule.when.every((condition) => isSatisfied(condition, state));
+  const isQuery =
+    isQueried(rule) &&
+    (rule.when ?? []).every(
+      (condition) =>
+        isContainerCondition(condition) || isSatisfied(condition, state),
+    );
+  if (!isMatched && !isQuery) return { isActive: false, isQuery: false };
+  const isInPlace =
+    rule.context == null || isInContext(rule.context, state.ancestors ?? []);
+  return { isActive: isMatched && isInPlace, isQuery: isQuery && isInPlace };
+}
+
 function activeRules(
   parsed: Parsed,
   state: State,
-): { active: Array<Rule>; signature: string; isDynamic: boolean } {
+): {
+  active: Array<Rule>;
+  queried: Array<Rule>;
+  signature: string;
+  isDynamic: boolean;
+} {
   const active: Array<Rule> = [];
+  const queried: Array<Rule> = [];
   let signature = "";
   for (const rule of parsed.rules) {
-    const isActive =
-      (rule.when == null ||
-        rule.when.every((condition) => isSatisfied(condition, state))) &&
-      (rule.context == null ||
-        isInContext(rule.context, state.ancestors ?? []));
+    const { isActive, isQuery } = matchOf(rule, state);
     signature += isActive ? "1" : "0";
     if (isActive) active.push(rule);
+    if (!isQuery) continue;
+    signature += "q";
+    queried.push(rule);
   }
   let isDynamic = false;
-  for (const rule of active) {
+  const applied = new Set([...active, ...queried]);
+  for (const rule of applied) {
     if (rule.dynamic !== true) continue;
     isDynamic = true;
     for (const operator of operatorsOf(rule))
       signature += ` ${(INPUTS[operator] ?? INPUTS.pixelRatio)(state)}`;
   }
-  return { active, signature, isDynamic };
+  return { active, queried, signature, isDynamic };
 }
 
 const ruleOperators = new WeakMap<Rule, Set<Operator>>();
@@ -812,6 +884,7 @@ export function classSignature(
 export function attributesOf(tag: string, value: string): Set<string> {
   const names = new Set<string>();
   for (const rule of parse(registry.table, tag, value).rules) {
+    if (isQueried(rule)) names.add("boxqueries");
     for (const key of Object.keys(rule.attrs)) {
       const target = key.startsWith("$") ? composed[key] : key;
       if (target != null) names.add(target);

@@ -2218,66 +2218,6 @@
       ]
     },
     {
-      "name": "anylayout",
-      "description": {
-        "kind": "markdown",
-        "value": "An `AnyLayout`: lays out its children as a `vstack`, `hstack`, `zstack`, or `flowstack`, picked by `layout`. Changing `layout` moves the same children to their new places instead of creating them again, so they keep their state and, inside `withAnimation`, slide to where the new layout puts them."
-      },
-      "attributes": [
-        {
-          "name": "alignment",
-          "description": {
-            "kind": "markdown",
-            "value": "Where the children sit, such as `topLeading`. A `vstack` uses the horizontal part, an `hstack` uses the vertical part, a `zstack` uses both, and a `flowstack` uses the horizontal part to align each row. Each layout defaults to `center`, except a `flowstack`, which defaults to `leading`."
-          },
-          "values": [
-            { "name": "center" },
-            { "name": "top" },
-            { "name": "bottom" },
-            { "name": "leading" },
-            { "name": "trailing" },
-            { "name": "topLeading" },
-            { "name": "topTrailing" },
-            { "name": "bottomLeading" },
-            { "name": "bottomTrailing" },
-            { "name": "leadingFirstTextBaseline" },
-            { "name": "centerFirstTextBaseline" },
-            { "name": "trailingFirstTextBaseline" },
-            { "name": "leadingLastTextBaseline" },
-            { "name": "centerLastTextBaseline" },
-            { "name": "trailingLastTextBaseline" }
-          ]
-        },
-        {
-          "name": "layout",
-          "description": {
-            "kind": "markdown",
-            "value": "The layout to use: `vstack`, `hstack`, `zstack`, or `flowstack`. Defaults to `vstack`."
-          },
-          "values": [
-            { "name": "vstack" },
-            { "name": "hstack" },
-            { "name": "zstack" },
-            { "name": "flowstack" }
-          ]
-        },
-        {
-          "name": "linespacing",
-          "description": {
-            "kind": "markdown",
-            "value": "The space between rows of a `flowstack`, in points. Defaults to `spacing`."
-          }
-        },
-        {
-          "name": "spacing",
-          "description": {
-            "kind": "markdown",
-            "value": "The space between children, in points. Leave it out for SwiftUI's default spacing, or 8 points in a `flowstack`. A `zstack` ignores it."
-          }
-        }
-      ]
-    },
-    {
       "name": "ios:arrangement",
       "description": {
         "kind": "markdown",
@@ -2393,52 +2333,19 @@
       ]
     },
     {
-      "name": "reflowstack",
-      "description": {
-        "kind": "markdown",
-        "value": "A layout that puts its children in one row when their ideal widths fit the width, and in a column otherwise. It keeps one set of children, so a child with a `matchedid` keeps morphing when the layout switches, which a `viewthatfits` with two copies of the children can't do."
-      },
-      "attributes": [
-        {
-          "name": "alignment",
-          "description": {
-            "kind": "markdown",
-            "value": "Where the children sit: the vertical part, such as `top` or `bottom`, aligns them in a row, and the horizontal part, such as `leading` or `trailing`, aligns them in a column. Defaults to `center`."
-          },
-          "values": [
-            { "name": "center" },
-            { "name": "top" },
-            { "name": "bottom" },
-            { "name": "leading" },
-            { "name": "trailing" },
-            { "name": "topLeading" },
-            { "name": "topTrailing" },
-            { "name": "bottomLeading" },
-            { "name": "bottomTrailing" },
-            { "name": "leadingFirstTextBaseline" },
-            { "name": "centerFirstTextBaseline" },
-            { "name": "trailingFirstTextBaseline" },
-            { "name": "leadingLastTextBaseline" },
-            { "name": "centerLastTextBaseline" },
-            { "name": "trailingLastTextBaseline" }
-          ]
-        },
-        {
-          "name": "spacing",
-          "description": {
-            "kind": "markdown",
-            "value": "The space between children in either direction, in points. Defaults to 8."
-          }
-        }
-      ]
-    },
-    {
       "name": "div",
       "description": {
         "kind": "markdown",
         "value": "A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does. The sectioning elements `section`, `header`, `footer`, `nav`, `main`, `article`, and `aside` render as the same CSS box as `div`."
       },
       "attributes": [
+        {
+          "name": "container",
+          "description": {
+            "kind": "markdown",
+            "value": "Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`."
+          }
+        },
         {
           "name": "onfocusin",
           "description": {
@@ -2463,6 +2370,13 @@
       },
       "attributes": [
         {
+          "name": "container",
+          "description": {
+            "kind": "markdown",
+            "value": "Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`."
+          }
+        },
+        {
           "name": "onfocusin",
           "description": {
             "kind": "markdown",
@@ -2485,6 +2399,13 @@
         "value": "Introductory content, such as a title or navigation, which lays out like a `div` except as a direct child of an `sn-section`, where it fills the section's header."
       },
       "attributes": [
+        {
+          "name": "container",
+          "description": {
+            "kind": "markdown",
+            "value": "Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`."
+          }
+        },
         {
           "name": "onfocusin",
           "description": {
@@ -2509,6 +2430,13 @@
       },
       "attributes": [
         {
+          "name": "container",
+          "description": {
+            "kind": "markdown",
+            "value": "Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`."
+          }
+        },
+        {
           "name": "onfocusin",
           "description": {
             "kind": "markdown",
@@ -2531,6 +2459,13 @@
         "value": "A block of navigation links, which lays out like a `div`."
       },
       "attributes": [
+        {
+          "name": "container",
+          "description": {
+            "kind": "markdown",
+            "value": "Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`."
+          }
+        },
         {
           "name": "onfocusin",
           "description": {
@@ -2555,6 +2490,13 @@
       },
       "attributes": [
         {
+          "name": "container",
+          "description": {
+            "kind": "markdown",
+            "value": "Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`."
+          }
+        },
+        {
           "name": "onfocusin",
           "description": {
             "kind": "markdown",
@@ -2578,6 +2520,13 @@
       },
       "attributes": [
         {
+          "name": "container",
+          "description": {
+            "kind": "markdown",
+            "value": "Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`."
+          }
+        },
+        {
           "name": "onfocusin",
           "description": {
             "kind": "markdown",
@@ -2600,6 +2549,13 @@
         "value": "Content related to what's around it, such as a sidebar, which lays out like a `div`."
       },
       "attributes": [
+        {
+          "name": "container",
+          "description": {
+            "kind": "markdown",
+            "value": "Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`."
+          }
+        },
         {
           "name": "onfocusin",
           "description": {
@@ -3541,27 +3497,6 @@
             { "name": "bottom" },
             { "name": "firstTextBaseline" },
             { "name": "lastTextBaseline" }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "viewthatfits",
-      "description": {
-        "kind": "markdown",
-        "value": "A `ViewThatFits`: shows the first child that fits in the available space."
-      },
-      "attributes": [
-        {
-          "name": "axes",
-          "description": {
-            "kind": "markdown",
-            "value": "The axes checked for fit: `horizontal`, `vertical`, or `both`."
-          },
-          "values": [
-            { "name": "horizontal" },
-            { "name": "vertical" },
-            { "name": "both" }
           ]
         }
       ]
@@ -10795,13 +10730,6 @@
       }
     },
     {
-      "name": "container",
-      "description": {
-        "kind": "markdown",
-        "value": "Makes the element a query container for"
-      }
-    },
-    {
       "name": "containerrelativeframe",
       "description": {
         "kind": "markdown",
@@ -11192,13 +11120,13 @@
         "value": "Lets the element extend under the safe area: `true` for every edge, `keyboard` or `container` for only that region, an edge, an array of edges, or `{ regions, edges }`."
       },
       "values": [
-        { "name": "container" },
         { "name": "top" },
         { "name": "bottom" },
         { "name": "leading" },
         { "name": "trailing" },
         { "name": "horizontal" },
         { "name": "vertical" },
+        { "name": "container" },
         { "name": "keyboard" },
         { "name": "all" },
         { "name": "top" },

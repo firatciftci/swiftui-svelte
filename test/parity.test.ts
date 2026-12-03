@@ -48,7 +48,13 @@ const dispatchedByTheStore = new Set(["onintroend", "onoutroend"]);
 const dispatchedInJavaScript = new Set(["onfocusin", "onfocusout"]);
 const bubbledToForms = new Set(["oninput", "onchange"]);
 const htmlAndSvgReaders = new Set(["Markup.swift", "Vector.swift"]);
-const internal = new Set(["listens", "signals", "boxstyle", "vector"]);
+const internal = new Set([
+  "listens",
+  "signals",
+  "boxstyle",
+  "boxqueries",
+  "vector",
+]);
 const stampedInDevelopment = new Set(["data-loc"]);
 
 function stringEnd(text: string, start: number): number {

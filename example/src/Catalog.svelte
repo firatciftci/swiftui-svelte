@@ -20,7 +20,6 @@
   );
 
   const scrollsItself = new Set([
-    "anylayout",
     "a",
     "iframe",
     "img",

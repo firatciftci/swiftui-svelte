@@ -551,10 +551,12 @@
         <p font="caption" color="secondary">
           Scrolled {carouselOffset} pt across a {carouselWidth} pt carousel
         </p>
-        <viewthatfits axes="horizontal">
-          <p lines={1}>This whole sentence shows when it fits on one line.</p>
-          <p lines={1}>A shorter fallback</p>
-        </viewthatfits>
+        <div class="@container">
+          <p lines={1} class="hidden @sm:block">
+            This whole sentence shows when its container is wide.
+          </p>
+          <p lines={1} class="@sm:hidden">A shorter fallback</p>
+        </div>
         <fieldset>
           <legend>GroupBox</legend>
           <p>Content inside a GroupBox.</p>

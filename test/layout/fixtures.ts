@@ -479,4 +479,103 @@ export const fixtures: Array<LayoutFixture> = [
       box("h-4 mt-2"),
     ]),
   },
+  {
+    name: "container below sm keeps a column",
+    category: "container",
+    width: 300,
+    root: box("@container", [
+      box("flex flex-col gap-2 @sm:flex-row", [
+        box("h-5 w-10"),
+        box("h-5 w-16"),
+        box("h-5 w-12"),
+      ]),
+    ]),
+  },
+  {
+    name: "container at sm flips the column into a row",
+    category: "container",
+    width: 420,
+    root: box("@container", [
+      box("flex flex-col gap-2 @sm:flex-row", [
+        box("h-5 w-10"),
+        box("h-5 w-16"),
+        box("h-5 w-12"),
+      ]),
+    ]),
+  },
+  {
+    name: "container padding narrows the queried width",
+    category: "container",
+    width: 420,
+    root: box("@container px-5", [
+      box("flex flex-col gap-2 @sm:flex-row", [
+        box("h-5 w-10"),
+        box("h-5 w-16"),
+      ]),
+    ]),
+  },
+  {
+    name: "container variants pick grid columns by width",
+    category: "container",
+    width: 500,
+    root: box("@container", [
+      box("grid grid-cols-1 gap-2 @sm:grid-cols-2 @md:grid-cols-3", [
+        box("h-5"),
+        box("h-5"),
+        box("h-5"),
+        box("h-5"),
+      ]),
+    ]),
+  },
+  {
+    name: "container variants size direct children",
+    category: "container",
+    width: 400,
+    root: box("@container flex flex-wrap gap-2", [
+      box("h-5 w-full @sm:w-40"),
+      box("h-5 w-full @sm:w-40 @md:w-20"),
+      text("aa bbb", "w-10 @[300px]:w-20 @max-md:h-10"),
+    ]),
+  },
+  {
+    name: "container shows the narrow alternative",
+    category: "container",
+    width: 300,
+    root: box("@container", [
+      box("hidden gap-2 @sm:flex", [box("h-5 w-20"), box("h-5 w-20")]),
+      box("flex flex-col gap-1 @sm:hidden", [box("h-5 w-20"), box("h-5 w-20")]),
+    ]),
+  },
+  {
+    name: "container shows the wide alternative",
+    category: "container",
+    width: 420,
+    root: box("@container", [
+      box("hidden gap-2 @sm:flex", [box("h-5 w-20"), box("h-5 w-20")]),
+      box("flex flex-col gap-1 @sm:hidden", [box("h-5 w-20"), box("h-5 w-20")]),
+    ]),
+  },
+  {
+    name: "nested and named containers",
+    category: "container",
+    width: 500,
+    root: box("@container/outer", [
+      box("@container w-[300px]", [
+        box("flex flex-col @sm:flex-row @md/outer:p-2", [
+          box("h-5 w-10"),
+          box("h-5 w-10"),
+        ]),
+      ]),
+    ]),
+  },
+  {
+    name: "containers ignore their content when sized by it",
+    category: "container",
+    width: 300,
+    root: box("flex items-start gap-2", [
+      box("@container", [box("h-5 w-20")]),
+      box("@container grow", [box("h-5 w-10 @[100px]:w-20")]),
+      box("h-5 w-10"),
+    ]),
+  },
 ];

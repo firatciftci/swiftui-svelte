@@ -22,9 +22,8 @@
     />
   </button>
 </hstack>
-<vstack
-  class="mt-2 flex flex-col gap-2 rounded-lg border-t border-neutral-300 pt-2 dark:border-neutral-700"
-  container=""
+<div
+  class="@container mt-2 flex flex-col gap-2 rounded-lg border-t border-neutral-300 pt-2 dark:border-neutral-700"
 >
   <p boxsizing="border-box" width={160} border={{ width: 2, color: "orange" }}>
     Sized with its border inside
@@ -42,7 +41,7 @@
   <p class="text-sm text-neutral-600 dark:text-neutral-300">
     Borders take space, like padding
   </p>
-</vstack>
+</div>
 <hstack class="mt-2 items-start gap-3">
   <vstack class="items-center gap-1">
     <vstack

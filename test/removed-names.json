@@ -1,5 +1,6 @@
 {
   "elements": [
+    "anylayout",
     "arrangementview",
     "asyncimage",
     "bottomaccessory",
@@ -32,6 +33,7 @@
     "picker",
     "placeholder",
     "progressview",
+    "reflowstack",
     "sceneaccessory",
     "screen",
     "searchable",
@@ -58,6 +60,7 @@
     "toolbar",
     "toolbarspacer",
     "txt",
+    "viewthatfits",
     "webpage"
   ],
   "attributes": [

@@ -1077,8 +1077,6 @@ type Modifiers = {
   padding?: Insets;
   /** The space outside the element, in points. A number sets every edge, and an object such as `{ horizontal: 16, top: 4 }` sets each edge separately. An edge can also be `"auto"`, which shares the free space and centers the element along that axis, so `margin="auto"` centers it on both axes. Margin sits outside the background, border, and shadow, unlike padding. */
   margin?: Margin;
-  /** Makes the element a query container for @container classes, with the width it is laid out at. An empty string is the unnamed container, and any other value names it. The @container class sets this. */
-  container?: string;
   /** How a width or height is measured. `border-box` counts the padding and border inside the size, as CSS does, and `content-box` adds them outside it. The sizing classes set `border-box`, and the default is `content-box`. */
   boxsizing?: "content-box" | "border-box";
   /** The text style, which follows Dynamic Type, such as `headline` or `caption`. Applies to all the text inside the element. */
@@ -1709,6 +1707,11 @@ type HTMLModifiers = Omit<
   /** Runs when the user presses Return in a text field inside the element, like `onsubmit` on the field itself. */
   onsubmit?: EventHandler<SubmitEvent>;
 };
+/** The modifiers on a `div` or a sectioning element, which render as the same CSS box. */
+type BoxModifiers = HTMLModifiers & {
+  /** Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`. */
+  container?: string;
+};
 
 /** The attributes that every element accepts. */
 export type ElementModifiers = Modifiers;
@@ -2320,17 +2323,6 @@ export interface NativeElements {
     /** How each row sits in the width: `leading`, `center`, or `trailing`. */
     alignment?: "leading" | "center" | "trailing";
   };
-  /** An `AnyLayout`: lays out its children as a `vstack`, `hstack`, `zstack`, or `flowstack`, picked by `layout`. Changing `layout` moves the same children to their new places instead of creating them again, so they keep their state and, inside `withAnimation`, slide to where the new layout puts them. */
-  anylayout: Modifiers & {
-    /** The layout to use: `vstack`, `hstack`, `zstack`, or `flowstack`. Defaults to `vstack`. */
-    layout?: "vstack" | "hstack" | "zstack" | "flowstack";
-    /** The space between children, in points. Leave it out for SwiftUI's default spacing, or 8 points in a `flowstack`. A `zstack` ignores it. */
-    spacing?: number;
-    /** The space between rows of a `flowstack`, in points. Defaults to `spacing`. */
-    linespacing?: number;
-    /** Where the children sit, such as `topLeading`. A `vstack` uses the horizontal part, an `hstack` uses the vertical part, a `zstack` uses both, and a `flowstack` uses the horizontal part to align each row. Each layout defaults to `center`, except a `flowstack`, which defaults to `leading`. */
-    alignment?: LayerAlignment;
-  };
   /** An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside an `sn-list`, `scrollview`, or `form`, or around an `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them. */
   "ios:arrangement": Modifiers & {
     /** How it arranges its parts: `split` (the default) puts them side by side or one above the other, and `overlay` layers the primary part over the secondary part and can move them side by side when there's room, as on an unfolded iPhone Duo. */
@@ -2342,29 +2334,22 @@ export interface NativeElements {
   primary: ArrangementPart;
   /** The second part of an `ios:arrangement`. In an `overlay` arrangement, it's behind the primary part. */
   secondary: ArrangementPart;
-  /** A layout that puts its children in one row when their ideal widths fit the width, and in a column otherwise. It keeps one set of children, so a child with a `matchedid` keeps morphing when the layout switches, which a `viewthatfits` with two copies of the children can't do. */
-  reflowstack: Modifiers & {
-    /** The space between children in either direction, in points. Defaults to 8. */
-    spacing?: number;
-    /** Where the children sit: the vertical part, such as `top` or `bottom`, aligns them in a row, and the horizontal part, such as `leading` or `trailing`, aligns them in a column. Defaults to `center`. */
-    alignment?: LayerAlignment;
-  };
   /** A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does. The sectioning elements `section`, `header`, `footer`, `nav`, `main`, `article`, and `aside` render as the same CSS box as `div`. */
-  div: HTMLModifiers;
+  div: BoxModifiers;
   /** A thematic section of a page, which lays out like a `div`. */
-  section: HTMLModifiers;
+  section: BoxModifiers;
   /** Introductory content, such as a title or navigation, which lays out like a `div` except as a direct child of an `sn-section`, where it fills the section's header. */
-  header: HTMLModifiers;
+  header: BoxModifiers;
   /** Closing content, such as an author or links, which lays out like a `div` except as a direct child of an `sn-section`, where it fills the section's footer. */
-  footer: HTMLModifiers;
+  footer: BoxModifiers;
   /** A block of navigation links, which lays out like a `div`. */
-  nav: HTMLModifiers;
+  nav: BoxModifiers;
   /** The main content of a page, which lays out like a `div`. */
-  main: HTMLModifiers;
+  main: BoxModifiers;
   /** A self-contained piece of content, such as a post or a card, which lays out like a `div`. */
-  article: HTMLModifiers;
+  article: BoxModifiers;
   /** Content related to what's around it, such as a sidebar, which lays out like a `div`. */
-  aside: HTMLModifiers;
+  aside: BoxModifiers;
   /** A `ZStack`: layers its children on top of each other. */
   zstack: Modifiers & {
     /** The alignment of the children on both axes, such as `center`, `topLeading`, or `leadingFirstTextBaseline`. */
@@ -2461,11 +2446,6 @@ export interface NativeElements {
   gridrow: Modifiers & {
     /** The vertical alignment of the cells in this row. */
     alignment?: VerticalAlignment;
-  };
-  /** A `ViewThatFits`: shows the first child that fits in the available space. */
-  viewthatfits: Modifiers & {
-    /** The axes checked for fit: `horizontal`, `vertical`, or `both`. */
-    axes?: "horizontal" | "vertical" | "both";
   };
   /** A `Group`: applies its modifiers to its children without adding a container. */
   group: Modifiers;

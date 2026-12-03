@@ -83,8 +83,6 @@ struct Container: View {
             ) { children }
         case "gridrow":
             GridRow(alignment: alignment.map(Styles.verticalAlignment)) { children }
-        case "viewthatfits":
-            ViewThatFits(in: LayoutOptions.axes(attributes["axes"])) { children }
         case "fieldset" where Forms.isInForm(node, in: runtime.store):
             Section {
                 children

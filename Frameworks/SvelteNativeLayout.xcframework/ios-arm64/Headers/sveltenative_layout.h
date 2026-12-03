@@ -18,6 +18,11 @@ typedef struct {
 } SNSize;
 
 typedef struct {
+  float size;
+  float insets;
+} SNInline;
+
+typedef struct {
   float x;
   float y;
   float width;
@@ -45,6 +50,8 @@ enum {
 SNSize sn_layout_compute(SNLayoutTree *tree, uint32_t node, float width, float height, float available_width,
                          float available_height, float parent_width, float parent_height, uint32_t flags, SNProbe probe,
                          void *context);
+SNInline sn_layout_contain(SNLayoutTree *tree, uint32_t node, float width, float available_width, float parent_width,
+                           float parent_height, uint32_t flags);
 SNFrame sn_layout_node_frame(const SNLayoutTree *tree, uint32_t node);
 
 #endif

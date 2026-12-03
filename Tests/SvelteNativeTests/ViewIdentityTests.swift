@@ -57,7 +57,6 @@
         "preferredcolorscheme": "\"dark\"", "scrolldismisseskeyboard": "\"immediately\"", "sensoryfeedback": "\"success\"",
         "disabled": "true", "hidden": "true", "removed": "true", "ignoressafearea": "true", "hittestable": "false", "animated": "true",
         "animation": "\"spring\"", "disablesanimations": "true", "contenttransition": "\"numeric\"", "visibilitythreshold": "0.5",
-        "container": "true",
         "namespace": "\"ns\"", "matchedid": "\"m\"", "matchedtransitionsource": "\"card\"", "transition": "\"opacity\"", "in": "\"scale\"",
         "out": "\"slide\"",
         "zindex": "1", "deletedisabled": "true", "movedisabled": "true", "selectiondisabled": "true", "rowbackground": "\"red\"",

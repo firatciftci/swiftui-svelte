@@ -31,7 +31,7 @@ struct InlineRun: View {
         return Styles.spanText(Styles.flow(nodes, Span(root: [:], base: base), whitespace: .normal))
     }
 
-    static func pieces(of box: Node) -> Array<Markup.Piece> {
+    static func pieces(of box: Node, isRemoved: (Node) -> Bool) -> Array<Markup.Piece> {
         let isFlow = BoxStyle.isBlock(BoxStyle.of(box))
         var pieces: Array<Markup.Piece> = []
         var run: Array<Node> = []
@@ -43,7 +43,7 @@ struct InlineRun: View {
             switch child.kind {
             case .text:
                 run.append(child)
-            case .element where !box.renders(child):
+            case .element where !box.renders(child, isRemoved: isRemoved):
                 continue
             case .element where isFlow && isText(child):
                 run.append(child)

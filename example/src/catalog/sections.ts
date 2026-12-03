@@ -53,13 +53,10 @@ export const sections: Array<{
       "hr",
       "grid",
       "gridrow",
-      "viewthatfits",
       "group",
       "safeareabar",
       "safeareainset",
       "flowstack",
-      "reflowstack",
-      "anylayout",
       "ios:arrangement",
       "primary",
       "secondary",
@@ -426,7 +423,7 @@ export const modifierGroups: Array<{
   {
     name: "tailwind",
     title: "Tailwind CSS",
-    modifiers: ["class", "margin", "container", "boxsizing"],
+    modifiers: ["class", "margin", "boxsizing"],
   },
   {
     name: "tailwind-native",

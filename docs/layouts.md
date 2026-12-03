@@ -26,7 +26,7 @@ iPhone screens no longer come in one shape. The iPhone Duo folds: closed, its ou
 {/if}
 ```
 
-Tailwind's width variants, such as `md:`, follow `viewportWidth`, and container variants, such as `@md:`, follow the width of an element, so they adapt the same way. When only part of the screen should change, `onresize` on any element gives you that element's size.
+Tailwind's width variants, such as `md:`, follow `viewportWidth`, and container variants, such as `@md:`, follow the width of a `div`, so both adapt the same way. When only part of the screen should change, `onresize` on any element gives you that element's size.
 
 `env.idiom` says what kind of device the app runs on, so it can't tell a closed Duo from an open one, or a full-screen iPad app from one in Split View. `sveltenative doctor` warns when your code compares it with `phone` or `pad`.
 

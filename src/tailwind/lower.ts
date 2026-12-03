@@ -4,6 +4,7 @@ import MagicString from "magic-string";
 import { parse } from "svelte/compiler";
 import type { Attributes, ClassTable, State } from "./runtime.ts";
 import { resolveClasses } from "./runtime.ts";
+import { BOXES } from "./utilities.ts";
 
 export const LOWERING_STATE: State = {
   dark: false,
@@ -100,16 +101,7 @@ function decode(layout: unknown): Layout | null {
 
 type TemplateNode = AST.Fragment["nodes"][number];
 
-const boxes = new Set([
-  "div",
-  "section",
-  "header",
-  "footer",
-  "nav",
-  "main",
-  "article",
-  "aside",
-]);
+const boxes = new Set(BOXES);
 const sectionSlots = new Set(["header", "footer"]);
 
 function resolved(
@@ -120,6 +112,7 @@ function resolved(
   if (
     resolution.reactive ||
     resolution.contextual ||
+    resolution.attrs.container !== undefined ||
     resolution.unmatched.length > 0 ||
     resolution.misplaced.length > 0
   )

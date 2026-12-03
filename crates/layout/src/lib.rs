@@ -63,6 +63,13 @@ fn extreme(set: CollapsibleMarginSet, sign: f32) -> f32 {
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SNInline {
+    pub size: f32,
+    pub insets: f32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SNFrame {
     pub x: f32,
     pub y: f32,
@@ -352,6 +359,56 @@ impl Tree {
             bottom_negative: extreme(output.bottom_margin, -1.0),
             ..SNSize::sized(output.size.width, output.size.height, output.baselines.first.unwrap_or(f32::NAN))
         }
+    }
+
+    pub fn contain(
+        &mut self,
+        id: u32,
+        known_width: Option<f32>,
+        available: AvailableSpace,
+        parent: Size<Option<f32>>,
+        is_rtl: bool,
+        stretches: bool,
+    ) -> SNInline {
+        let index = id as usize;
+        let Some(node) = self.at(index) else { return SNInline { size: 0.0, insets: 0.0 } };
+        if !node.is_root {
+            node.is_root = true;
+            node.decode();
+            node.cache.clear();
+        }
+        self.prepare(index, is_rtl);
+        let insets = {
+            let style = &self.node(NodeId::from(index)).style;
+            let calc = |_, _| 0.0;
+            (style.padding.resolve_or_zero(parent.width, calc) + style.border.resolve_or_zero(parent.width, calc)).sum_axes().width
+        };
+        let space = Size { width: available, height: AvailableSpace::MaxContent };
+        let known = Size { width: known_width, height: None };
+        let known = if stretches { self.stretched(index, known, space, parent) } else { known };
+        if let Some(width) = known.width {
+            return SNInline { size: width, insets };
+        }
+        let id = NodeId::from(index);
+        let ordered = core::mem::take(&mut self.node_mut(id).ordered);
+        self.node_mut(id).cache.clear();
+        let output = self.compute_child_layout(
+            id,
+            LayoutInput {
+                run_mode: RunMode::ComputeSize,
+                sizing_mode: SizingMode::InherentSize,
+                axis: RequestedAxis::Both,
+                known_dimensions: Size::NONE,
+                known_dimensions_are_definite: Size { width: true, height: true },
+                parent_size: parent,
+                available_space: space,
+                vertical_margins_are_collapsible: Line::FALSE,
+            },
+        );
+        let node = self.node_mut(id);
+        node.ordered = ordered;
+        node.cache.clear();
+        SNInline { size: output.size.width, insets }
     }
 
     fn stretched(&self, index: usize, known: Size<Option<f32>>, available: Size<AvailableSpace>, parent: Size<Option<f32>>) -> Size<Option<f32>> {
@@ -745,6 +802,28 @@ pub unsafe extern "C" fn sn_layout_compute(
         flags & 16 != 0,
         probe,
         context,
+    )
+}
+
+/// # Safety
+/// `tree` must be a live tree.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sn_layout_contain(
+    tree: *mut Tree,
+    node: u32,
+    width: f32,
+    available_width: f32,
+    parent_width: f32,
+    parent_height: f32,
+    flags: u32,
+) -> SNInline {
+    unsafe { &mut *tree }.contain(
+        node,
+        known(width),
+        available(available_width),
+        Size { width: known(parent_width), height: known(parent_height) },
+        flags & 1 != 0,
+        flags & 8 != 0,
     )
 }
 

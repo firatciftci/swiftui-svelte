@@ -26,6 +26,7 @@ final class Node: Identifiable {
         var isBadInput = false
         var reportedRequest: AnyHashable?
         var boxMargins: Array<Float> = []
+        lazy var queryContainer = QueryContainer()
     }
 
     let id: Int
@@ -165,6 +166,7 @@ final class Node: Identifiable {
         get { extras?.boxMargins ?? [] }
         set { if newValue.contains(where: { $0 != 0 }) || extras != nil { extended().boxMargins = newValue } }
     }
+    @ObservationIgnored var queryContainer: QueryContainer { extended().queryContainer }
     @ObservationIgnored var reportedRequest: AnyHashable? {
         get { extras?.reportedRequest }
         set { if newValue != nil || extras != nil { extended().reportedRequest = newValue } }
@@ -288,17 +290,21 @@ final class Node: Identifiable {
     }
 
     var renderedChildren: Array<Node> {
+        renderedChildren { $0.isRemoved }
+    }
+
+    func renderedChildren(isRemoved: (Node) -> Bool) -> Array<Node> {
         children.filter { child in
             switch child.kind {
-            case .element: renders(child)
+            case .element: renders(child, isRemoved: isRemoved)
             case .text: !child.isBlank
             case .fragment: false
             }
         }
     }
 
-    func renders(_ child: Node) -> Bool {
+    func renders(_ child: Node, isRemoved: (Node) -> Bool = \.isRemoved) -> Bool {
         !Self.attachments.contains(child.name) && (!(Self.slots[name]?.contains(child.name) ?? false) || child.labelsControl)
-            && !child.isRemoved
+            && !isRemoved(child)
     }
 }
