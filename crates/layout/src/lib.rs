@@ -178,8 +178,9 @@ impl Tree {
     pub fn set_tag(&mut self, id: u32, tag: Option<u32>) {
         let index = id as usize;
         let Some(node) = self.at(index) else { return };
-        if node.tag != tag {
-            node.tag = tag;
+        let is_measured = node.tag.is_some();
+        node.tag = tag;
+        if is_measured != tag.is_some() {
             self.mark_dirty(index);
         }
     }

@@ -3,11 +3,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import process from "node:process";
-import { LAYOUT_CRATE, layoutSourceHash } from "./layout-hash.ts";
+import {
+  LAYOUT_CRATE,
+  LAYOUT_FRAMEWORK,
+  LAYOUT_MANIFEST,
+  layoutManifest,
+} from "./layout-hash.ts";
 
-const root = path.resolve(import.meta.dirname, "..");
 process.env.ZERO_AR_DATE = "1";
-const output = path.join(root, "Frameworks/SvelteNativeLayout.xcframework");
 
 type Slice = {
   targets: Array<string>;
@@ -106,7 +109,7 @@ try {
     execFileSync("lipo", ["-create", ...built, "-output", library]);
     libraries.push(library);
   }
-  rmSync(output, { recursive: true, force: true });
+  rmSync(LAYOUT_FRAMEWORK, { recursive: true, force: true });
   execFileSync("xcodebuild", [
     "-create-xcframework",
     ...libraries.flatMap((library) => [
@@ -116,13 +119,10 @@ try {
       path.join(LAYOUT_CRATE, "include"),
     ]),
     "-output",
-    output,
+    LAYOUT_FRAMEWORK,
   ]);
-  writeFileSync(
-    path.join(LAYOUT_CRATE, "framework.sha256"),
-    `${layoutSourceHash()}\n`,
-  );
-  process.stdout.write(`Built ${output}\n`);
+  writeFileSync(LAYOUT_MANIFEST, layoutManifest());
+  process.stdout.write(`Built ${LAYOUT_FRAMEWORK}\n`);
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }

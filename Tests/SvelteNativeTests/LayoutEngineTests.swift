@@ -1,6 +1,8 @@
 import CoreText
+import ImageIO
 import SwiftUI
 import Testing
+import UniformTypeIdentifiers
 
 @testable import SvelteNative
 
@@ -97,6 +99,131 @@ import Testing
                 }
             }
             #expect(mismatches.isEmpty, "\(name): \(mismatches.joined(separator: ", "))")
+        }
+
+        @Observable final class Typeface {
+            var size: CGFloat = 10
+        }
+
+        private struct Column: View {
+            let root: Node
+            let runtime: SvelteRuntime
+            let typeface: Typeface
+
+            var body: some View {
+                NodeView(node: root)
+                    .environment(runtime)
+                    .font(.custom("Ahem", size: typeface.size))
+                    .frame(width: 50, height: 400, alignment: .topLeading)
+            }
+        }
+
+        private final class HostedColumn {
+            let store = NodeStore()
+            let typeface = Typeface()
+            private let root: Node
+            private let host: NSHostingView<Column>
+            private let window: NSWindow
+
+            init(_ tokens: Array<Any>) throws {
+                _ = LayoutEngineTests.font
+                store.apply(Self.batch([0, 1, NodeStore.protocolVersion, 0] + tokens))
+                root = try #require(store.node(2))
+                let script = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
+                try "".write(to: script, atomically: true, encoding: .utf8)
+                host = NSHostingView(rootView: Column(root: root, runtime: SvelteRuntime(source: .bundle(script)), typeface: typeface))
+                host.sizingOptions = []
+                host.frame = CGRect(x: 0, y: 0, width: 50, height: 400)
+                window = NSWindow.offscreen(showing: host, size: host.frame.size)
+            }
+
+            func close() {
+                window.close()
+            }
+
+            func apply(_ tokens: Array<Any>) {
+                store.apply(Self.batch(tokens))
+            }
+
+            func settle(_ expected: [Int: CGRect]) async throws -> Set<Int> {
+                for id in expected.keys { store.node(id)?.isMeasured = true }
+                host.layoutSubtreeIfNeeded()
+                try await eventually { frames(of: expected.keys) == expected }
+                var measured: Set<Int> = []
+                for id in expected.keys {
+                    guard let node = store.node(id) else { continue }
+                    if node.measurements > 0 { measured.insert(id) }
+                    node.measurements = 0
+                }
+                return measured
+            }
+
+            private func frames(of ids: Dictionary<Int, CGRect>.Keys) -> [Int: CGRect] {
+                let origin = root.frame?.origin ?? .zero
+                var frames: [Int: CGRect] = [:]
+                for id in ids {
+                    frames[id] = store.node(id)?.frame.map { $0.offsetBy(dx: -origin.x, dy: -origin.y) }
+                }
+                return frames
+            }
+
+            private static func batch(_ tokens: Array<Any>) -> String {
+                let data = (try? JSONSerialization.data(withJSONObject: tokens)) ?? Data()
+                return String(bytes: data, encoding: .utf8) ?? ""
+            }
+        }
+
+        private func stacked(_ heights: KeyValuePairs<Int, CGFloat>) -> [Int: CGRect] {
+            var frames: [Int: CGRect] = [:]
+            var y: CGFloat = 0
+            for (id, height) in heights {
+                frames[id] = CGRect(x: 0, y: y, width: 50, height: height)
+                y += height
+            }
+            return frames
+        }
+
+        @Test func measuresAgainOnlyTheChildrenThatChange() async throws {
+            let column = try HostedColumn([
+                7, "div", 7, "p",
+                1, 1, 0, 2, 0, 0, 3, 3, 1, 0, 1, -4, "aaaa aaaa", 5, 1, 0, 1, -6, "a", 7, 1, 0, 1, -8, "aaa aaa",
+            ])
+            defer { column.close() }
+            #expect(try await column.settle(stacked([3: 20, 5: 10, 7: 20])) == [3, 5, 7])
+
+            column.apply([6, 6, "aaa aaa aaa"])
+            #expect(try await column.settle(stacked([3: 20, 5: 30, 7: 20])) == [5])
+
+            column.apply([1, 2, 3, 9, 1, 0, 1, -10, "aaaa aaaa aaaa"])
+            #expect(try await column.settle(stacked([9: 30, 3: 20, 5: 30, 7: 20])) == [9])
+
+            column.apply([3, 3])
+            #expect(try await column.settle(stacked([9: 30, 5: 30, 7: 20])).isEmpty)
+
+            column.apply([2, 2, 9, 7])
+            #expect(try await column.settle(stacked([7: 20, 9: 30, 5: 30])).isEmpty)
+
+            column.typeface.size = 5
+            #expect(try await column.settle(stacked([7: 5, 9: 10, 5: 10])) == [5, 7, 9])
+        }
+
+        @Test func measuresAChildAgainWhenItsOwnContentResizesIt() async throws {
+            let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+            let context = try #require(
+                CGContext(
+                    data: nil, width: 40, height: 40, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                    bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+            let image = try #require(context.makeImage())
+            let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).png")
+            let destination = try #require(CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil))
+            CGImageDestinationAddImage(destination, image, nil)
+            #expect(CGImageDestinationFinalize(destination))
+            let column = try HostedColumn([
+                7, "div", 7, "img", 7, "src", 7, "p",
+                1, 1, 0, 2, 0, 0, 2, 3, 1, 1, 2, url.absoluteString, 0, 5, 3, 0, 1, -6, "aaaa",
+            ])
+            defer { column.close() }
+            _ = try await column.settle([3: CGRect(x: 0, y: 0, width: 40, height: 40), 5: CGRect(x: 0, y: 40, width: 50, height: 10)])
         }
     }
 #endif

@@ -82,6 +82,12 @@ impl Reader<'_> {
         self.next().map(|value| value as u32)
     }
 
+    fn count(&mut self, width: usize) -> Option<usize> {
+        let count = self.tag()? as usize;
+        let remaining = self.values.len().saturating_sub(self.index);
+        (count.saturating_mul(width) <= remaining).then_some(count)
+    }
+
     fn dimension(&mut self) -> Option<Dimension> {
         let unit = self.tag()?;
         let value = self.float()?;
@@ -141,16 +147,16 @@ impl Reader<'_> {
     }
 
     fn template(&mut self) -> Option<Vec<GridTemplateComponent<String>>> {
-        let count = self.tag()?;
-        let mut components = Vec::with_capacity(count as usize);
+        let count = self.count(3)?;
+        let mut components = Vec::with_capacity(count);
         for _ in 0..count {
             if self.tag()? == 0 {
                 components.push(GridTemplateComponent::Single(self.track()?));
                 continue;
             }
             let repetition = self.next()?;
-            let size = self.tag()?;
-            let mut tracks = Vec::with_capacity(size as usize);
+            let size = self.count(4)?;
+            let mut tracks = Vec::with_capacity(size);
             for _ in 0..size {
                 tracks.push(self.track()?);
             }
@@ -171,8 +177,8 @@ impl Reader<'_> {
     }
 
     fn tracks(&mut self) -> Option<Vec<TrackSizingFunction>> {
-        let count = self.tag()?;
-        let mut tracks = Vec::with_capacity(count as usize);
+        let count = self.count(4)?;
+        let mut tracks = Vec::with_capacity(count);
         for _ in 0..count {
             tracks.push(self.track()?);
         }

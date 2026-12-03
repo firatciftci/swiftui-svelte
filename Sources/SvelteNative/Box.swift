@@ -8,9 +8,24 @@ nonisolated struct BoxItemKey: LayoutValueKey {
 struct BoxElement: View {
     let node: Node
     let isNested: Bool
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.legibilityWeight) private var legibilityWeight
+    @Environment(\.displayScale) private var displayScale
+    @Environment(\.locale) private var locale
+    @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.font) private var font
+    @Environment(\.textBase) private var textBase
+    @Environment(\.textCase) private var textCase
+    @Environment(\.controlSize) private var controlSize
+    @Environment(\.imageScale) private var imageScale
 
     var body: some View {
-        let layout = BoxLayout(style: BoxStyle.of(node), isNested: isNested)
+        let environment = BoxEnvironment(
+            dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight, displayScale: displayScale, locale: locale,
+            layoutDirection: layoutDirection, font: font, textBase: textBase, textCase: textCase, controlSize: controlSize,
+            imageScale: imageScale
+        )
+        let layout = BoxLayout(style: BoxStyle.of(node), environment: environment, isNested: isNested)
         layout { Children(node: node) }
     }
 
@@ -21,6 +36,19 @@ struct BoxElement: View {
         let style = BoxStyle.declared(node)
         return style.count > 1 && style[0] == 1 && [1, 2].contains(style[1])
     }
+}
+
+nonisolated struct BoxEnvironment: Equatable, Sendable {
+    let dynamicTypeSize: DynamicTypeSize
+    let legibilityWeight: LegibilityWeight?
+    let displayScale: CGFloat
+    let locale: Locale
+    let layoutDirection: LayoutDirection
+    let font: Font?
+    let textBase: TextBase
+    let textCase: Text.Case?
+    let controlSize: ControlSize
+    let imageScale: Image.Scale
 }
 
 enum BoxStyle {
@@ -69,16 +97,17 @@ enum BoxStyle {
 
 struct BoxLayout: Layout {
     let style: Array<Double>
+    let environment: BoxEnvironment
     let isNested: Bool
 
     func makeCache(subviews: Subviews) -> BoxEngine {
         let engine = BoxEngine()
-        engine.sync(style: style, subviews: subviews)
+        engine.sync(style: style, environment: environment, subviews: subviews)
         return engine
     }
 
     func updateCache(_ cache: inout BoxEngine, subviews: Subviews) {
-        cache.sync(style: style, subviews: subviews)
+        cache.sync(style: style, environment: environment, subviews: subviews)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout BoxEngine) -> CGSize {
@@ -101,10 +130,22 @@ nonisolated final class BoxEngine {
     private let tree = sn_layout_tree_new()
     private let root: UInt32
     private var leaves: Array<UInt32> = []
-    private var styles: Array<Array<Double>> = []
-    private var revisions: Array<Int> = []
+    private var slots: [Key: Slot] = [:]
     private var style: Array<Double>?
+    private var environment: BoxEnvironment?
     private var placed: CGSize?
+
+    private struct Key: Hashable {
+        let id: Int?
+        let occurrence: Int
+    }
+
+    private struct Slot {
+        let leaf: UInt32
+        var style: Array<Double> = []
+        var revision = -1
+        var contentRevision = -1
+    }
 
     init() {
         root = sn_layout_node_new(tree)
@@ -115,53 +156,58 @@ nonisolated final class BoxEngine {
         sn_layout_tree_free(tree)
     }
 
-    func sync(style: Array<Double>, subviews: LayoutSubviews) {
+    func sync(style: Array<Double>, environment: BoxEnvironment, subviews: LayoutSubviews) {
         var isChanged = false
         if style != self.style {
             self.style = style
             Self.apply(style, to: root, in: tree)
             isChanged = true
         }
-        if leaves.count != subviews.count {
-            while leaves.count < subviews.count {
-                let leaf = sn_layout_node_new(tree)
-                sn_layout_node_set_tag(tree, leaf, Int64(leaves.count))
-                leaves.append(leaf)
-                styles.append([])
-                revisions.append(-1)
-            }
-            while leaves.count > subviews.count {
-                sn_layout_node_free(tree, leaves.removeLast())
-                styles.removeLast()
-                revisions.removeLast()
-            }
-            leaves.withUnsafeBufferPointer { sn_layout_node_set_children(tree, root, $0.baseAddress, $0.count) }
-            isChanged = true
-        }
+        let isRemeasured = environment != self.environment
+        self.environment = environment
         let items = MainActor.assumeIsolated {
             subviews.map { subview in
                 let node = subview[BoxItemKey.self]
-                return (style: node.map(BoxStyle.of) ?? [], revision: node?.layoutRevision ?? 0)
+                return (
+                    id: node?.id, style: node.map(BoxStyle.of) ?? [], revision: node?.layoutRevision ?? 0,
+                    contentRevision: node?.contentRevision ?? 0
+                )
             }
         }
+        var previous = slots
+        var occurrences: [Int?: Int] = [:]
+        var order: Array<UInt32> = []
+        order.reserveCapacity(items.count)
+        slots.removeAll(keepingCapacity: true)
         for (index, item) in items.enumerated() {
-            let style = item.style
-            if style != styles[index] {
-                styles[index] = style
-                Self.apply(style, to: leaves[index], in: tree)
+            let occurrence = occurrences[item.id, default: 0]
+            occurrences[item.id] = occurrence + 1
+            let key = Key(id: item.id, occurrence: occurrence)
+            var slot = previous.removeValue(forKey: key) ?? Slot(leaf: sn_layout_node_new(tree))
+            sn_layout_node_set_tag(tree, slot.leaf, Int64(index))
+            if item.style != slot.style {
+                slot.style = item.style
+                Self.apply(item.style, to: slot.leaf, in: tree)
                 isChanged = true
             }
-            let revision = item.revision
-            if revision != revisions[index] {
-                revisions[index] = revision
-                sn_layout_node_mark_dirty(tree, leaves[index])
+            if isRemeasured || item.revision != slot.revision || item.contentRevision != slot.contentRevision {
+                slot.revision = item.revision
+                slot.contentRevision = item.contentRevision
+                sn_layout_node_mark_dirty(tree, slot.leaf)
                 isChanged = true
             }
+            slots[key] = slot
+            order.append(slot.leaf)
         }
-        if !isChanged {
-            for leaf in leaves { sn_layout_node_mark_dirty(tree, leaf) }
+        for slot in previous.values {
+            sn_layout_node_free(tree, slot.leaf)
         }
-        placed = nil
+        if order != leaves {
+            leaves = order
+            leaves.withUnsafeBufferPointer { sn_layout_node_set_children(tree, root, $0.baseAddress, $0.count) }
+            isChanged = true
+        }
+        if isChanged { placed = nil }
     }
 
     func size(for proposal: ProposedViewSize, isNested: Bool, subviews: LayoutSubviews) -> CGSize {
@@ -242,6 +288,9 @@ nonisolated private struct Probing {
         let subviews = context.assumingMemoryBound(to: Self.self).pointee.subviews
         return MainActor.assumeIsolated {
             let subview = subviews[Int(tag)]
+            #if DEBUG
+                subview[BoxItemKey.self]?.measurements += 1
+            #endif
             let proposal = ProposedViewSize(width: dimension(width), height: dimension(height))
             guard wantsBaseline else {
                 let size = subview.sizeThatFits(proposal)
@@ -261,7 +310,12 @@ nonisolated private struct Probing {
 }
 
 struct BoxFill: Layout {
+    let node: Node
     let alignment: HorizontalAlignment
+
+    func updateCache(_: inout Void, subviews _: Subviews) {
+        MainActor.assumeIsolated { node.contentRevision += 1 }
+    }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout Void) -> CGSize {
         guard let content = subviews.first else { return .zero }
@@ -300,7 +354,7 @@ struct BoxItem: ViewModifier {
     let node: Node
 
     func body(content: Content) -> some View {
-        let fill = BoxFill(alignment: Self.alignment(node.attributes["alignment"]?.string))
+        let fill = BoxFill(node: node, alignment: Self.alignment(node.attributes["alignment"]?.string))
         fill { content }
     }
 

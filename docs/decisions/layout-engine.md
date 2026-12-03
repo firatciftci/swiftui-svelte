@@ -43,7 +43,7 @@ The #38 engine lays out one level of flex or grid children whose sizes are fixed
 
 The #38 engine has no tree of its own, so its numbers come from a throwaway Swift test that runs its engine on the same scenario in a release build, where each node caches its measurements per proposal, the way SwiftUI caches a subview's size, and the single-text relayout clears only the changed text and its ancestors.
 
-Taffy's first layout costs 1.8 times as much as Yoga's, and its relayout after a single change costs half as much. Relayout after a change is the common case in an app, since a screen lays out once and then updates. In the app, `NodeStore` stamps a revision on each changed node and its ancestors, and the `Layout` cache marks only the leaves whose style or revision changed as dirty.
+Taffy's first layout costs 1.8 times as much as Yoga's, and its relayout after a single change costs half as much. Relayout after a change is the common case in an app, since a screen lays out once and then updates. In the app, `NodeStore` stamps a revision on each changed node and its ancestors, and the `Layout` cache keeps one leaf per child node, keyed by the node's ID, and marks only the leaves whose style, revision, or rendered content changed as dirty. It marks every leaf dirty when an environment value that affects measurement changes, such as the Dynamic Type size, the locale, the layout direction, or the font.
 
 ## Size
 
@@ -59,7 +59,7 @@ Taffy is built without the standard library, with its own allocator over `malloc
 
 ## Build
 
-- Taffy needs a Rust toolchain only when someone changes `crates/layout`; the built xcframework is committed, and CI checks it against the crate's sources with `pnpm run layout:check`. visionOS is a tier 3 Rust target, so its slices build on nightly Rust with `-Zbuild-std`, and Android needs `cargo-ndk` and the web needs the `wasm32-unknown-unknown` target.
+- Taffy needs a Rust toolchain only when someone changes `crates/layout`; the built xcframework is committed, and `crates/layout/framework.sha256` records the SHA-256 of the crate's sources and of each static library, which CI checks with `pnpm run layout:check`. A rebuild with the same Rust toolchains gives the same bytes, but the toolchains aren't pinned, so the check compares these hashes and doesn't rebuild. visionOS is a tier 3 Rust target, so its slices build on nightly Rust with `-Zbuild-std`, and Android needs `cargo-ndk` and the web needs the `wasm32-unknown-unknown` target.
 - Yoga ships a `Package.swift`, so SwiftPM compiles it directly, and Android and the web have official bindings; it would be the simplest to build, but it has no grid or block layout.
 - The #38 engine is plain Swift, so Android and the web would need two more ports of it, and three engines can't guarantee identical frames.
 - Starlight is about 9,400 lines of C++ in a GN source set inside the Lynx repository, and that source set depends on Lynx's base library and rapidjson. It has no release of its own, so adopting it means maintaining an extracted fork, which is why it isn't in the tables.

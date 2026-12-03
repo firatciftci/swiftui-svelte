@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct TextBase: Equatable {
+struct TextBase: nonisolated Equatable {
     var font: String?
     var fontName: String?
     var fontFallbacks: Array<String> = []
