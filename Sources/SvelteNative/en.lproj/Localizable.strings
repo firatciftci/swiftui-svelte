@@ -5,6 +5,11 @@
 "Match the requested format." = "Match the requested format.";
 "Enter an email address." = "Enter an email address.";
 "Enter a URL." = "Enter a URL.";
+"Select a file." = "Select a file.";
+"Choose File" = "Choose File";
+"Choose Files" = "Choose Files";
+"No file chosen" = "No file chosen";
+"%lld files" = "%lld files";
 "Use at least %lld characters." = "Use at least %lld characters.";
 "Use no more than %lld characters." = "Use no more than %lld characters.";
 "Enter %@ or more." = "Enter %@ or more.";

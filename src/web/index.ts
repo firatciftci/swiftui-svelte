@@ -1,7 +1,14 @@
 import type { HostEnvironment } from "./environment.ts";
-import { clipboard, share } from "../native.ts";
+import type { FileSystemHost } from "./file-system.ts";
+import { clipboard, nativeModule, share } from "../native.ts";
 import { AbortControllerShim, AbortSignalShim } from "./abort.ts";
-import { BlobShim, FileShim, installFileHost, nativeFile } from "./blob.ts";
+import {
+  BlobShim,
+  FileListShim,
+  FileShim,
+  installFileHost,
+  nativeFile,
+} from "./blob.ts";
 import { structuredCloneShim } from "./clone.ts";
 import { createCrypto, CryptoKeyShim } from "./crypto.ts";
 import {
@@ -51,6 +58,11 @@ import {
   RequestShim,
   ResponseShim,
 } from "./fetch.ts";
+import {
+  createSaveFilePicker,
+  FileSystemFileHandleShim,
+  FileSystemWritableFileStreamShim,
+} from "./file-system.ts";
 import { FileReaderShim, ProgressEventShim } from "./filereader.ts";
 import { closeDatabases, createIndexedDB } from "./indexeddb.ts";
 import { createPerformance } from "./performance.ts";
@@ -142,6 +154,16 @@ export function installWebAPIs(): void {
   define("URLSearchParams", () => URLSearchParamsShim);
   define("Blob", () => BlobShim);
   define("File", () => FileShim);
+  define("FileList", () => FileListShim);
+  define("FileSystemFileHandle", () => FileSystemFileHandleShim);
+  define(
+    "FileSystemWritableFileStream",
+    () => FileSystemWritableFileStreamShim,
+  );
+  define("showSaveFilePicker", () => {
+    const host: unknown = nativeModule("fileSystem");
+    return createSaveFilePicker(host as FileSystemHost);
+  });
   define("FileReader", () => FileReaderShim);
   define("ProgressEvent", () => ProgressEventShim);
   define("FormData", () => FormDataShim);

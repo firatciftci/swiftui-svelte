@@ -187,6 +187,8 @@ enum Forms {
                 return textProblem(text, attributes, required: required, type: attributes["type"]?.string)
             case "color":
                 return nil
+            case "file":
+                return required && FileInput.names(of: control).isEmpty ? Messages.noFile : nil
             case let type:
                 return dateProblem(text, attributes, type: type ?? "date", required: required, locale: locale)
             }
@@ -251,6 +253,7 @@ enum Messages {
     static var patternMismatch: String { String(localized: "Match the requested format.", bundle: .module) }
     static var email: String { String(localized: "Enter an email address.", bundle: .module) }
     static var url: String { String(localized: "Enter a URL.", bundle: .module) }
+    static var noFile: String { String(localized: "Select a file.", bundle: .module) }
 
     static func tooShort(_ count: Int) -> String {
         String(localized: "Use at least \(count) characters.", bundle: .module)

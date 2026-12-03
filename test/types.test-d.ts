@@ -224,9 +224,9 @@ export const impact: MarkupElements["p"] = {
 export const shadowColor: MarkupElements["p"] = { shadow: "red" };
 // @ts-expect-error smooth was the same curve as spring
 export const smooth: MarkupElements["p"] = { animation: "smooth" };
-// @ts-expect-error a color input's value is a color
 export const notAColor: NativeElements["input"] = {
   type: "color",
+  // @ts-expect-error a color input's value is a color
   value: "notacolor",
 };
 export const pickedColor: NativeElements["input"] = {

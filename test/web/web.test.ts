@@ -7,6 +7,7 @@ import type { NativeSubtle } from "@sveltenative/swiftui/web/crypto";
 import type { NativeFetchBridge } from "@sveltenative/swiftui/web/fetch";
 import type { NativeIndexedDB } from "@sveltenative/swiftui/web/indexeddb";
 import type { NativeWebSocketBridge } from "@sveltenative/swiftui/web/websocket";
+import { NativeError } from "@sveltenative/swiftui/native";
 import {
   AbortControllerShim,
   AbortSignalShim,
@@ -46,6 +47,7 @@ import {
   RequestShim,
   ResponseShim,
 } from "@sveltenative/swiftui/web/fetch";
+import { createSaveFilePicker } from "@sveltenative/swiftui/web/file-system";
 import {
   FileReaderShim,
   ProgressEventShim,
@@ -608,6 +610,77 @@ describe("navigator.share", () => {
     await expect(navigator.share!({ text: "fail" })).rejects.toMatchObject({
       name: "NotAllowedError",
     });
+  });
+});
+
+async function savedText(handle: {
+  getFile: () => Promise<{ text: () => Promise<string> }>;
+}): Promise<string> {
+  const file = await handle.getFile();
+  return file.text();
+}
+
+describe("showSaveFilePicker", () => {
+  const saved = new Map<number, Uint8Array>();
+  const asked = new Array<unknown>();
+  const showSaveFilePicker = createSaveFilePicker({
+    showSaveFilePicker: async (options) => {
+      asked.push(options);
+      if (options.suggestedName === "cancel")
+        throw new NativeError("The user canceled the save dialog.", {
+          module: "fileSystem",
+          code: "aborted",
+        });
+      saved.set(1, new Uint8Array());
+      return { token: 1, name: `${options.suggestedName ?? "Untitled"}.txt` };
+    },
+    write: async (token, bytes) => {
+      saved.set(token, new Uint8Array(bytes));
+    },
+    read: async (token) => saved.get(token) ?? new Uint8Array(),
+  });
+
+  it("rejects with an AbortError when the user cancels", async () => {
+    await expect(
+      showSaveFilePicker({ suggestedName: "cancel" }),
+    ).rejects.toMatchObject({ name: "AbortError" });
+  });
+
+  it("writes the file the user named when the stream closes", async () => {
+    const handle = await showSaveFilePicker({
+      suggestedName: "Notes",
+      types: [{ accept: { "text/plain": [".txt", ".text"] } }],
+    });
+    expect(asked.at(-1)).toEqual({
+      suggestedName: "Notes",
+      extensions: [".txt", ".text"],
+    });
+    expect(handle.kind).toBe("file");
+    expect(handle.name).toBe("Notes.txt");
+    expect(await handle.isSameEntry(handle)).toBe(true);
+    const writable = await handle.createWritable();
+    await writable.write("Buy milk");
+    await writable.write({
+      type: "write",
+      position: 0,
+      data: new BlobShim(["T"]),
+    });
+    await writable.seek(8);
+    await writable.write(Uint8Array.of(33));
+    expect(saved.get(1)).toEqual(new Uint8Array());
+    await writable.close();
+    expect(await savedText(handle)).toBe("Tuy milk!");
+
+    const kept = await handle.createWritable({ keepExistingData: true });
+    await kept.truncate(3);
+    await kept.seek(3);
+    await kept.write("s");
+    await kept.close();
+    expect(await savedText(handle)).toBe("Tuys");
+
+    const replaced = await handle.createWritable();
+    await replaced.close();
+    expect(await savedText(handle)).toBe("");
   });
 });
 

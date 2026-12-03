@@ -772,18 +772,6 @@ type ColumnWidth = number | { min?: number; ideal?: number; max?: number };
 type SplitVisibility = "automatic" | "all" | "doubleColumn" | "detailOnly";
 type SplitColumn = "sidebar" | "content" | "detail";
 
-type PhotosFilter =
-  | "images"
-  | "videos"
-  | "livePhotos"
-  | "screenshots"
-  | "screenRecordings"
-  | "slomoVideos"
-  | "timelapseVideos"
-  | "cinematicVideos"
-  | "panoramas"
-  | "depthEffectPhotos"
-  | "bursts";
 /** A token in an `sn-search` field: a plain string, or an object with a `label`, and optionally an `id` and `symbol`. */
 export type SearchToken =
   | string
@@ -1563,8 +1551,8 @@ export type ControlElement = EventElement & {
   readonly validity: ValidityState;
   /** The message of the last `oninvalid`, which is an empty string if there is none. */
   readonly validationMessage: string;
-  /** Always `null`, because no control picks files, which is why you should use `fileimporter` or `photospicker`. */
-  readonly files: null;
+  /** The files picked in a file input, which is `null` for every other kind of control. */
+  readonly files: FileList | null;
   /** Returns whether the control's value passes its constraints. */
   checkValidity(): boolean;
 };
@@ -1595,6 +1583,15 @@ export type CheckControlElement = ControlElement & {
 export type ValueControlElement<Value> = ControlElement & {
   /** The picked value. */
   readonly value: Value;
+};
+/** A file input as an event's `currentTarget`. */
+export type FileControlElement = ControlElement & {
+  /** The picked files, as `File` objects that read their bytes only when you call `text()`, `arrayBuffer()`, `bytes()`, or `stream()`. */
+  readonly files: FileList;
+  /** The first file's name after `C:\\fakepath\\`, as browsers report it, or an empty string when there is no file. */
+  readonly value: string;
+  /** Opens the picker, as tapping the input does. */
+  showPicker(): void;
 };
 /** A `select` as an event's `currentTarget`. */
 export type SelectElement = ControlElement & {
@@ -1854,6 +1851,26 @@ export interface NativeElements {
         oninput?: EventHandler<Event, ValueControlElement<`#${string}`>>;
         /** Runs when the user picks a color, with the hex color in `currentTarget.value`. */
         onchange?: EventHandler<Event, ValueControlElement<`#${string}`>>;
+      })
+    | (FormControl & {
+        /** A button that opens a picker: the photo library when every `accept` type is an image or video type, such as `image/*`, and the system's file browser for anything else. The picked files arrive in `currentTarget.files`, and the button shows their names beside it, just as it does on the web. */
+        type: "file";
+        /** The kinds of file the user can pick, given as a comma-separated list of MIME types such as `image/*` or `application/pdf`, file extensions such as `.csv`, or uniform type identifiers such as `public.json`, with any file allowed when you leave it out. */
+        accept?: string;
+        /** Lets the user pick more than one file. */
+        multiple?: boolean;
+        /** Opens the camera instead of the photo library when `accept` takes only images or videos and the device has a camera: `user` for the front camera, and `environment` or no value for the back one (the app's `Info.plist` also needs an `NSCameraUsageDescription`). */
+        capture?: boolean | "user" | "environment";
+        /** The picked files, which you can clear by setting it to `null`. */
+        files?: FileList | null;
+        /** Keeps your state in sync with the picked files. @bind change */
+        "bind:files"?: FileList | null;
+        /** Runs when the user picks files, with them in `currentTarget.files`. */
+        oninput?: EventHandler<Event, FileControlElement>;
+        /** Runs when the user picks files, with them in `currentTarget.files`. */
+        onchange?: EventHandler<Event, FileControlElement>;
+        /** Runs when the user closes the picker without picking anything. */
+        oncancel?: EventHandler<Event, FileControlElement>;
       });
   /** A `Picker` that lets the user choose one `option`, or several when `multiple` is set, which you can wrap in a `label` to give the row a title. */
   select:
@@ -2072,53 +2089,6 @@ export interface NativeElements {
       /** Presents the inspector while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
       "bind:presented"?: boolean;
     };
-  /** A `.photosPicker` that shows the photo library while it's rendered, anchored to the element it's inside. The user's picks arrive as `File` objects, and the app doesn't need permission to read the library. */
-  photospicker: {
-    /** The kinds of items the picker shows: `images`, `videos`, `livePhotos`, `screenshots`, `screenRecordings`, `slomoVideos`, `timelapseVideos`, `cinematicVideos`, `panoramas`, `depthEffectPhotos`, or `bursts`, or an array of them to show any of those kinds. Defaults to every kind. */
-    filter?: PhotosFilter | Array<PhotosFilter>;
-    /** The most items the user can pick. Defaults to 1, and 0 means no limit. */
-    maxcount?: number;
-    /** How the picker hands over photos and videos whose format another app might not read, such as HEIC and HEVC: `automatic` lets the system decide, `current` keeps the format the item is stored in, and `compatible` converts it to a widely read format such as JPEG or H.264. */
-    encoding?: "automatic" | "current" | "compatible";
-    /** Runs with the picked items as `File` objects, in the order the user picked them. Each file reads its bytes only when you call `text()`, `arrayBuffer()`, `bytes()`, or `stream()`. */
-    onpick?: DetailHandler<Array<File>>;
-    /** Runs with a message when an item can't be loaded, such as a photo that's only in iCloud while the device is offline. The items that loaded still arrive through `onpick`. */
-    onerror?: DetailHandler<string>;
-    /** Runs with `false` when the picker closes, after `onpick` if the user picked something, so you can update your state. */
-    onpresentedchange?: DetailHandler<boolean>;
-    /** Presents the picker while the bound value is true, and sets the value to false when it closes. @bind presentedchange */
-    "bind:presented"?: boolean;
-  };
-  /** A `.fileImporter` that shows the system's file browser while it's rendered, anchored to the element it's inside. The picked files arrive as `File` objects. */
-  fileimporter: {
-    /** The kinds of file the user can pick: MIME types such as `application/pdf` or `image/*`, file extensions such as `.csv`, or uniform type identifiers such as `public.json`. Pass an array, or a comma-separated string as in an HTML `accept` attribute. Defaults to any file. */
-    accept?: string | Array<string>;
-    /** Lets the user pick more than one file. */
-    multiple?: boolean;
-    /** Runs with the picked files as `File` objects. Each file reads its bytes only when you call `text()`, `arrayBuffer()`, `bytes()`, or `stream()`. */
-    onpick?: DetailHandler<Array<File>>;
-    /** Runs with a message when the files can't be opened, such as an iCloud file that can't download. */
-    onerror?: DetailHandler<string>;
-    /** Runs with `false` when the picker closes, after `onpick` if the user picked something, so you can update your state. */
-    onpresentedchange?: DetailHandler<boolean>;
-    /** Presents the picker while the bound value is true, and sets the value to false when it closes. @bind presentedchange */
-    "bind:presented"?: boolean;
-  };
-  /** A `.fileExporter` that lets the user save a file to a folder they choose while it's rendered, anchored to the element it's inside. */
-  fileexporter: {
-    /** The file to save: a `File`, or a `Blob` such as `new Blob([text], { type: "text/plain" })`. Its `type` picks the kind of file to save. */
-    file: Blob;
-    /** The name the dialog suggests, which the user can change. Defaults to the `File`'s name. */
-    filename?: string;
-    /** Runs with the name the file was saved under. */
-    onexport?: DetailHandler<string>;
-    /** Runs with a message when the file can't be saved. */
-    onerror?: DetailHandler<string>;
-    /** Runs with `false` when the dialog closes, after `onexport` if the user saved the file, so you can update your state. */
-    onpresentedchange?: DetailHandler<boolean>;
-    /** Presents the picker while the bound value is true, and sets the value to false when it closes. @bind presentedchange */
-    "bind:presented"?: boolean;
-  };
   /** An `sn-search` search field, added to the navigation bar of the nearest screen. */
   "sn-search": {
     /** The text in the search field. */
@@ -3111,6 +3081,15 @@ type SvelteSpecialElements = {
 };
 
 declare global {
+  /** Shows the system's dialog for saving a file, and resolves with a handle to the file the user named, whose `createWritable()` stream writes to it, or rejects with an `AbortError` `DOMException` when the user cancels. The dialog suggests `suggestedName` and, when the name has none, adds the first extension in `types`. */
+  function showSaveFilePicker(options?: {
+    suggestedName?: string;
+    types?: Array<{
+      description?: string;
+      accept: Record<string, string | Array<string>>;
+    }>;
+  }): Promise<FileSystemFileHandle>;
+
   interface RequestInit {
     /** Fails the request with a `timedOut` error when no data arrives for this many milliseconds. Without it, a request waits as long as the server takes. */
     timeout?: number;

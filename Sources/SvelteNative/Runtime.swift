@@ -295,12 +295,14 @@ public final class SvelteRuntime {
                 container: id, x: options["x"]?.number, y: options["y"]?.number, isAnimated: isAnimated(options), serial: requestSerial)
         case "track":
             node.isMeasured = true
+        case "showPicker":
+            node.pickerRequest = requestSerial
         default:
             break
         }
     }
 
-    private static let nodeMethods: Set<String> = ["focus", "blur", "scrollIntoView", "scrollTo", "track"]
+    private static let nodeMethods: Set<String> = ["focus", "blur", "scrollIntoView", "scrollTo", "track", "showPicker"]
 
     private func scroll(to target: Int, anchor: UnitPoint?, _ options: [String: JSONValue]) {
         scrollRequest = ScrollRequest(target: target, anchor: anchor, isAnimated: isAnimated(options), serial: requestSerial)

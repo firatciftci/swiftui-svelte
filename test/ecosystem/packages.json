@@ -187,7 +187,7 @@
     },
     "@uppy/svelte": {
       "status": "none",
-      "note": "Uppy's dashboard mounts its own DOM interface into `div` elements. Use `photospicker` and `fileimporter` instead."
+      "note": "Uppy's dashboard mounts its own DOM interface into `div` elements; use `input type=\"file\"` instead."
     },
     "@urql/svelte": {
       "status": "works",

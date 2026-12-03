@@ -289,3 +289,34 @@ export class FileShim extends BlobShim {
     return "File";
   }
 }
+
+export class FileListShim {
+  readonly [index: number]: FileShim;
+  readonly #files: Array<FileShim>;
+
+  constructor(files: Iterable<FileShim> = []) {
+    this.#files = [...files];
+    for (const [index, file] of this.#files.entries())
+      Object.defineProperty(this, index, { value: file, enumerable: true });
+  }
+
+  get length(): number {
+    return this.#files.length;
+  }
+
+  item(index: number): FileShim | null {
+    return this.#files[index] ?? null;
+  }
+
+  *[Symbol.iterator](): IterableIterator<FileShim> {
+    yield* this.#files;
+  }
+
+  [wireForm](): Array<FileShim> {
+    return [...this.#files];
+  }
+
+  get [Symbol.toStringTag](): string {
+    return "FileList";
+  }
+}

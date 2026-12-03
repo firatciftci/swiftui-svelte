@@ -21,6 +21,7 @@ final class Node: Identifiable {
         var visible: [String: JSONValue]?
         var presented: Array<Node> = []
         var focusRequest = FocusRequest()
+        var pickerRequest = 0
         var frame: CGRect?
         var isFocused = false
         var isBadInput = false
@@ -51,7 +52,7 @@ final class Node: Identifiable {
             for child in children where child.kind == .element {
                 if let set = ModifierSet.byAttachment[child.name] { attached.formUnion(set) }
                 let kind = Presenting.kind(of: child)
-                if Presenting.anchored.contains(kind) || kind == "pickers" {
+                if Presenting.anchored.contains(kind) {
                     if !hostsPresentations { hostsPresentations = true }
                     present(kind)
                 }
@@ -150,6 +151,13 @@ final class Node: Identifiable {
             return extras?.focusRequest ?? FocusRequest()
         }
         set { withMutation(keyPath: \.focusRequest) { extended().focusRequest = newValue } }
+    }
+    var pickerRequest: Int {
+        get {
+            access(keyPath: \.pickerRequest)
+            return extras?.pickerRequest ?? 0
+        }
+        set { withMutation(keyPath: \.pickerRequest) { extended().pickerRequest = newValue } }
     }
     var frame: CGRect? {
         get { extras?.frame }

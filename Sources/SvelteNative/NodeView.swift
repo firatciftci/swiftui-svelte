@@ -30,6 +30,7 @@ enum InputElement {
         case "range": RangeControl(node: node)
         case "number": NumberInputControl(node: node)
         case "color": ColorControl(node: node)
+        case "file": FileInputControl(node: node)
         case "date", "time", "datetime-local", "month", "week": DateInputControl(node: node)
         default: TextInputControl(node: node)
         }

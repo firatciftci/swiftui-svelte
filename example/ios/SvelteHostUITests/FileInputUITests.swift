@@ -1,10 +1,10 @@
 import XCTest
 
-final class FilePickerUITests: UITestCase {
-    func testExportsAFileAndImportsItBack() {
+final class FileInputUITests: UITestCase {
+    func testSavesAFileAndPicksItBack() {
         let name = "Notes \(UUID().uuidString.prefix(8))"
         app.terminate()
-        app.launchArguments = ["-catalog", "fileexporter"]
+        app.launchArguments = ["-catalog", "input-file"]
         app.launch()
         let notes = app.textViews["export-notes"]
         waitFor(notes)
@@ -24,10 +24,8 @@ final class FilePickerUITests: UITestCase {
         save.tap()
         XCTAssertTrue(app.staticTexts["export-result"].waitForLabel("Saved as \(name).txt", timeout: 10), app.debugDescription)
 
-        app.terminate()
-        app.launchArguments = ["-catalog", "fileimporter"]
-        app.launch()
         let open = app.buttons["import-files"]
+        for _ in 0..<4 where !open.isHittable { app.swipeDown() }
         waitFor(open)
         open.tap()
         let browse = app.buttons["Browse"]
@@ -49,13 +47,13 @@ final class FilePickerUITests: UITestCase {
         XCTAssertTrue(imported.appears(timeout: 10), app.debugDescription)
         XCTAssertEqual(imported.label, "\(name).txt")
         XCTAssertEqual(app.staticTexts["imported-text"].label, "\(name) Buy milk Call Sam")
-        XCTAssertTrue(open.waitForHittable())
+        XCTAssertEqual(app.staticTexts.matching(identifier: "import-files").firstMatch.label, "\(name).txt")
     }
 
     func testKeepsBothOrReplacesAFileWithTheSameName() throws {
         let name = "Twice \(UUID().uuidString.prefix(8))"
         app.terminate()
-        app.launchArguments = ["-catalog", "fileexporter"]
+        app.launchArguments = ["-catalog", "input-file"]
         app.launch()
         let field = app.textFields["export-name"]
         waitFor(field)
@@ -91,22 +89,25 @@ final class FilePickerUITests: UITestCase {
                 "The system document picker kept its spinner after Replace and never closed, so the app got no result.")
             XCTFail(result.label)
         }
-        XCTAssertFalse(app.staticTexts["export-error"].exists)
         app.buttons["export-file"].tap()
         XCTAssertTrue(save.appears(timeout: 10), "the exporter opens again after saving over a file")
     }
 
     func testPicksPhotosAndShowsThemFromObjectURLs() {
         app.terminate()
-        app.launchArguments = ["-catalog", "photospicker"]
+        app.launchArguments = ["-catalog", "input-file"]
         app.launch()
         let pick = app.buttons["pick-photos"]
         waitFor(pick)
+        XCTAssertEqual(pick.label, "Choose Files")
+        let summary = app.staticTexts.matching(identifier: "pick-photos").firstMatch
+        XCTAssertEqual(summary.label, "No file chosen")
         pick.tap()
         let cancel = app.buttons["Cancel"].firstMatch
         XCTAssertTrue(cancel.appears(timeout: 10), app.debugDescription)
         cancel.tap()
         XCTAssertTrue(cancel.disappears(timeout: 5))
+        XCTAssertTrue(app.staticTexts["photos-canceled"].waitForLabel("Canceled 1 times", timeout: 5))
         XCTAssertFalse(app.images["picked-photo"].exists)
 
         pick.tap()
@@ -125,7 +126,8 @@ final class FilePickerUITests: UITestCase {
         XCTAssertEqual(image.count, 2)
         for index in 0..<2 {
             let size = image.element(boundBy: index).frame.size
-            XCTAssertEqual(min(size.width, size.height), 96, "\(size)")
+            XCTAssertEqual(min(size.width, size.height), 96, accuracy: 0.5, "\(size)")
         }
+        XCTAssertEqual(summary.label, "2 files")
     }
 }

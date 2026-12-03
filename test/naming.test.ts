@@ -18,6 +18,7 @@ const domNames = new Set(["URL"]);
 const acceptedEvents: Readonly<Record<string, ReadonlyArray<string>>> = {
   value: ["input", "change"],
   checked: ["change"],
+  files: ["change"],
   focused: ["focus", "blur"],
   open: ["toggle"],
 };

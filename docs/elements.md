@@ -319,6 +319,7 @@ The Vite plugin runs these checks, and you can see the same errors in svelte-che
 | `input` (text, search, url, tel, and email types)                                          | `value`, `selection`                    |
 | `input` (number, range, date, time, and color types)                                       | `value`                                 |
 | `input` (checkbox and radio types)                                                         | `checked`                               |
+| `input` (file type)                                                                        | `files`                                 |
 | `textarea`                                                                                 | `value`, `selection`                    |
 | `select`, `sn-date-picker`                                                                 | `value`                                 |
 | `dialog`, `details`                                                                        | `open`                                  |
@@ -330,7 +331,7 @@ The Vite plugin runs these checks, and you can see the same errors in svelte-che
 | `sn-stack`                                                                                 | `path`                                  |
 | `sn-split`                                                                                 | `visibility`, `compactcolumn`           |
 | `sn-search`                                                                                | `value`, `presented`, `tokens`, `scope` |
-| `sn-inspector`, `photospicker`, `fileimporter`, `fileexporter`                             | `presented`                             |
+| `sn-inspector`                                                                             | `presented`                             |
 | `ios:scene-accessory`                                                                      | `enabled`                               |
 
 Every element can also bind `focus`, the field inside it that has focus, and `a11yfocused`, whether VoiceOver focus is on it, and fields and any element with `focusable` can bind `focused`.
@@ -726,7 +727,7 @@ A sheet or full-screen cover can set its background with `presentationbackground
 
 ### Presentation rules
 
-- A sheet, full-screen cover, alert, or `sn-inspector` opens from its host, the nearest `sn-screen`, `sn-tab`, `dialog`, or `sn-inspector` around it or the root of the app, while a popover, an action sheet, and a `fileimporter`, `fileexporter`, or `photospicker` open from the element they're directly inside.
+- A sheet, full-screen cover, alert, or `sn-inspector` opens from its host, which is the nearest `sn-screen`, `sn-tab`, `dialog`, or `sn-inspector` around it or the root of the app, while a popover and an action sheet open from the element they're directly inside.
 - A host shows one open dialog of each style: when two sheets are open under one host, the one rendered first shows and the second waits until the first closes, and debug builds print a warning about it. An element uses only its first open popover, its first open action sheet, and the first picker of each kind.
 - In a compact width, such as on iPhone, an `sn-inspector` opens as a sheet, so it takes turns with the sheets under the same host.
 - A host opens nothing until it's on screen, so a sheet in a screen's first render opens once the screen has appeared.
@@ -784,33 +785,42 @@ Inside the snippet, `getPresentation()` returns the dialog it's in, so the dialo
 
 ## Files and photos
 
-Like a popover, each of the system pickers `photospicker`, `fileimporter`, and `fileexporter` goes inside the `button` that opens it, shows while its `bind:presented` value is true, and sets the value back to false when the picker closes.
+An `input` with `type="file"` draws a Choose File button, which shows the names of the picked files beside it, as a browser does. Tapping it opens the photo library when every type in `accept` is an image or video type, such as `image/*`, and the Files browser for anything else. `accept` takes MIME types such as `text/plain` or `image/*`, extensions such as `.csv`, and uniform type identifiers such as `public.json`, and `multiple` lets the user pick more than one file. With `capture`, an input that takes only images or videos opens the camera instead on a device that has one, which means the app's `Info.plist` then needs an `NSCameraUsageDescription`. The photo library runs outside your app, so the app doesn't need permission to read it; photos arrive as JPEG unless `accept` names `image/heic`.
 
-- `photospicker` opens the photo library, and `onpick` runs with the chosen photos and videos as an `Array<File>`. `filter` limits what the user can choose to `images`, `videos`, `livePhotos`, `screenshots`, or another kind of asset, or to an array of them. `maxcount` sets how many the user can choose (1 by default, or 0 for no limit), and `encoding="compatible"` converts HEIC photos to JPEG. The picker runs outside your app, so your app doesn't need permission to read the photo library.
-- `fileimporter` opens the Files browser, and `accept` lists the kinds of files the user can open, the same way an HTML `accept` attribute does: MIME types such as `text/plain` or `image/*`, extensions such as `.csv`, or uniform type identifiers such as `public.json`. `multiple` lets the user pick more than one file, and `onpick` runs with the files after they're copied into your app, so you can keep reading them after the picker closes. `onerror` runs once for each file that couldn't be opened, such as an iCloud file that couldn't download.
-- `fileexporter` saves a `File` or a `Blob` to a folder the user picks. `filename` sets the name the dialog suggests, which defaults to the `File`'s name, and the file's `type` sets its kind, and `onexport` runs with the name the user saved it under.
+Once the user picks files, `input` and `change` both run, with the files in `currentTarget.files` (a `FileList`), while `bind:files` keeps your state in sync with them. If the user closes the picker without picking anything, `cancel` runs instead. `click()` and `showPicker()` open the picker from your own code; inside a `form`, `FormData` gets one entry for each picked file.
 
 The files are regular `File` objects, so `text()`, `arrayBuffer()`, `stream()`, and `slice()` work, and you can add them to a `FormData` or send them as a `fetch` body. Their bytes stay on disk until you read them, so a long video doesn't fill memory. To show a photo, pass `URL.createObjectURL(file)` as the `src` of an `img`, and call `URL.revokeObjectURL` once you no longer show it. To share a file, or a `File` or `Blob` you made, pass it to an `sn-share` as its `item`. The file keeps its name in the share sheet, in AirDrop, and in Save to Files.
 
+To save a file to a folder the user picks, call `showSaveFilePicker()`, the File System Access API that Chromium browsers also have. It resolves with a `FileSystemFileHandle` once the user picks a name and a folder, or rejects with an `AbortError` when the user cancels. Write the contents through `createWritable()`; the file is saved when the stream closes.
+
 ```svelte
 <script lang="ts">
-  let picking = $state(false);
   let photo = $state<string | null>(null);
 
-  function show({ detail: [file] }: CustomEvent<Array<File>>) {
+  function show(files: FileList) {
+    const file = files.item(0);
     if (file == null) return;
     if (photo != null) URL.revokeObjectURL(photo);
     photo = URL.createObjectURL(file);
   }
+
+  async function save() {
+    const handle = await showSaveFilePicker({ suggestedName: "Notes.txt" });
+    const writable = await handle.createWritable();
+    await writable.write("Buy milk");
+    await writable.close();
+  }
 </script>
 
-<button onclick={() => (picking = true)}>
-  Choose a photo
-  <photospicker bind:presented={picking} filter="images" onpick={show} />
-</button>
+<input
+  type="file"
+  accept="image/*"
+  onchange={(event) => show(event.currentTarget.files)}
+/>
 {#if photo != null}
   <img src={photo} downsample={240} width={240} height={240} fit="fill" />
 {/if}
+<button onclick={save}>Save the notes</button>
 ```
 
 ## Accessibility

@@ -122,13 +122,13 @@ The **Components** column says how many of the package's `.svelte` files compile
 
 ## Media
 
-| Package                                                                                | Status          | Components | Render test | Notes                                                                                                             |
-| -------------------------------------------------------------------------------------- | --------------- | ---------- | ----------- | ----------------------------------------------------------------------------------------------------------------- |
-| [`@unpic/svelte`](https://www.npmjs.com/package/@unpic/svelte)                         | Partly works    | All        | Passes      | The `img` loads its sized `src`, and its layout `style` becomes `maxwidth`, `maxheight`, and `aspectratio`.       |
-| [`@poppanator/sveltekit-svg`](https://www.npmjs.com/package/@poppanator/sveltekit-svg) | Not checked yet |            |             | Its Vite plugin turns SVG files into components that draw `svg`. It hasn't been used in an app build yet.         |
-| [`svelte-easy-crop`](https://www.npmjs.com/package/svelte-easy-crop)                   | Doesn't run     | None       |             | It measures elements in the DOM and listens for `window` events.                                                  |
-| [`@uppy/svelte`](https://www.npmjs.com/package/@uppy/svelte)                           | Doesn't run     | Some       |             | Uppy's dashboard mounts its own DOM interface into `div` elements. Use `photospicker` and `fileimporter` instead. |
-| [`scrolly-video`](https://www.npmjs.com/package/scrolly-video)                         | Doesn't run     | None       |             | It draws video frames on a `canvas` as the page scrolls.                                                          |
+| Package                                                                                | Status          | Components | Render test | Notes                                                                                                       |
+| -------------------------------------------------------------------------------------- | --------------- | ---------- | ----------- | ----------------------------------------------------------------------------------------------------------- |
+| [`@unpic/svelte`](https://www.npmjs.com/package/@unpic/svelte)                         | Partly works    | All        | Passes      | The `img` loads its sized `src`, and its layout `style` becomes `maxwidth`, `maxheight`, and `aspectratio`. |
+| [`@poppanator/sveltekit-svg`](https://www.npmjs.com/package/@poppanator/sveltekit-svg) | Not checked yet |            |             | Its Vite plugin turns SVG files into components that draw `svg`. It hasn't been used in an app build yet.   |
+| [`svelte-easy-crop`](https://www.npmjs.com/package/svelte-easy-crop)                   | Doesn't run     | None       |             | It measures elements in the DOM and listens for `window` events.                                            |
+| [`@uppy/svelte`](https://www.npmjs.com/package/@uppy/svelte)                           | Doesn't run     | Some       |             | Uppy's dashboard mounts its own DOM interface into `div` elements; use `input type="file"` instead.         |
+| [`scrolly-video`](https://www.npmjs.com/package/scrolly-video)                         | Doesn't run     | None       |             | It draws video frames on a `canvas` as the page scrolls.                                                    |
 
 ## Individual components
 

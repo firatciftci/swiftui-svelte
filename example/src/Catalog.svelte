@@ -30,6 +30,7 @@
     "input-checkbox",
     "input-color",
     "input-date",
+    "input-file",
     "input-number",
     "input-text",
     "label",

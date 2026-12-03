@@ -18,6 +18,8 @@
     "divider",
     "editbutton",
     "failure",
+    "fileexporter",
+    "fileimporter",
     "formview",
     "fullscreencover",
     "gauge",
@@ -35,6 +37,7 @@
     "navlink",
     "navsplitview",
     "navstack",
+    "photospicker",
     "picker",
     "placeholder",
     "popover",
@@ -92,8 +95,10 @@
   "events": [
     "ondrag",
     "ondroptargetchange",
+    "onexport",
     "onhover",
     "onkeypress",
+    "onpick",
     "onreject",
     "ontap"
   ],

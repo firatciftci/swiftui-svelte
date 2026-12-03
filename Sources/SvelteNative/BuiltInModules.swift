@@ -11,7 +11,7 @@ import Security
 @MainActor
 enum BuiltInModules {
     static func all(group: String?) -> Array<NativeModule> {
-        [haptics, clipboard, links, secureStorage(group), files(group)]
+        [haptics, clipboard, links, secureStorage(group), files(group), SaveFilePicker.module]
     }
 
     static func bundle(_ loaded: LoadedBundle) -> NativeModule {
@@ -126,7 +126,7 @@ enum BuiltInModules {
     }
 
     #if os(iOS) || os(visionOS)
-        private static func topViewController(in window: UIWindow?) -> UIViewController? {
+        static func topViewController(in window: UIWindow?) -> UIViewController? {
             let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             let fallback = scenes.flatMap(\.windows).first(where: \.isKeyWindow) ?? scenes.first?.windows.first
             var controller = (window ?? fallback)?.rootViewController

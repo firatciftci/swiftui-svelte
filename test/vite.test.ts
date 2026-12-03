@@ -62,7 +62,7 @@ const base: State = {
   containers: {},
 };
 
-const budget = { minified: 289_200, gzipped: 88_300 };
+const budget = { minified: 293_700, gzipped: 89_800 };
 
 async function bundle(
   options: { mode?: string; entry?: string; platform?: Platform } = {},
@@ -150,7 +150,7 @@ describe("the Vite plugin", () => {
     expect(code.split("\n").length).toBeLessThan(50);
     expect(code).not.toContain("doesn't have an attribute");
     expect(code).not.toContain("handle from bind:this");
-    expect(code).not.toContain("showPicker");
+    expect(code).not.toContain("stepUp");
   }, 60_000);
 
   it("writes production source maps without the sources or a link to them", async () => {

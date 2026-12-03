@@ -27,9 +27,6 @@ export const sections: Array<{
     elements: [
       "dialog",
       "sn-inspector",
-      "photospicker",
-      "fileimporter",
-      "fileexporter",
       "contextmenu",
       "a11yrepresentation",
       "preview",
@@ -109,7 +106,13 @@ export const sections: Array<{
   { title: "Text input", elements: ["input-text", "textarea"] },
   {
     title: "Pickers",
-    elements: ["select", "input-date", "input-color", "sn-date-picker"],
+    elements: [
+      "select",
+      "input-date",
+      "input-color",
+      "input-file",
+      "sn-date-picker",
+    ],
   },
   {
     title: "Shapes",

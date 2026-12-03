@@ -33,7 +33,7 @@ import {
   inlineToken,
   resolveWith,
 } from "./tailwind/runtime.ts";
-import { FileShim } from "./web/blob.ts";
+import { FileListShim, FileShim } from "./web/blob.ts";
 import { environment, observeEnvironment } from "./web/environment.ts";
 import { ErrorEventShim, reportRejection } from "./web/errors.ts";
 import {
@@ -1684,6 +1684,7 @@ function controlledBy(
 ): Record<string, string> {
   const events: Record<string, string> = {};
   for (const [attribute, bound] of Object.entries(table)) {
+    if (attribute === "files") continue;
     for (const type of Object.keys(bound)) events[type] = attribute;
   }
   return events;
@@ -1963,6 +1964,7 @@ const domKeys: Record<string, string> = {
 
 type Live = {
   value?: unknown;
+  files?: unknown;
   checked?: unknown;
   selection?: unknown;
   open?: unknown;
@@ -2017,6 +2019,20 @@ function isCheckable(element: ElementNode): boolean {
   return element.name === "input" && (type === "checkbox" || type === "radio");
 }
 
+function isFileInput(element: ElementNode): boolean {
+  return element.name === "input" && typeOf(element) === "file";
+}
+
+function filesOf(element: ElementNode): FileListShim {
+  const files = liveOf(element, "files");
+  if (files instanceof FileListShim) return files;
+  return new FileListShim(
+    Array.isArray(files)
+      ? files.filter((file): file is FileShim => file instanceof FileShim)
+      : [],
+  );
+}
+
 function isTextControl(element: ElementNode): boolean {
   return (
     element.name === "textarea" ||
@@ -2045,6 +2061,7 @@ function updateLive(
     case "input":
     case "change": {
       if (isCheckable(element)) live.checked = payload;
+      else if (isFileInput(element)) live.files = payload;
       else if (controls.has(element.name)) live.value = payload;
       break;
     }
@@ -2402,6 +2419,10 @@ class ElementFacade extends EventTargetShim {
   get value(): unknown {
     const node = this.#node;
     if (isBad(node)) return "";
+    if (isFileInput(node)) {
+      const first = filesOf(node).item(0);
+      return first == null ? "" : `C:\\fakepath\\${first.name}`;
+    }
     if (isCheckable(node))
       return effective(node, "value") == null ? "on" : textOf(node, "value");
     const raw = liveOf(node, "value");
@@ -2437,8 +2458,17 @@ class ElementFacade extends EventTargetShim {
     return this.#selectable() ? (rangeOf(this.#node)?.end ?? null) : null;
   }
 
-  get files(): null {
-    return null;
+  get files(): FileListShim | null {
+    return isFileInput(this.#node) ? filesOf(this.#node) : null;
+  }
+
+  showPicker(): void {
+    if (!isFileInput(this.#node))
+      throw new DOMExceptionShim(
+        `showPicker() opens a picker only for file inputs, not <${this.#node.name}>`,
+        "NotSupportedError",
+      );
+    if (!isDisabledControl(this.#node)) invoke(this.#node, "showPicker");
   }
 
   get form(): ElementFacade | null {
@@ -2700,6 +2730,10 @@ class ElementFacade extends EventTargetShim {
       this.#settleToggle(changed, isActivated);
       return;
     }
+    if (isActivated && isFileInput(node)) {
+      invoke(node, "showPicker");
+      return;
+    }
     const form = isActivated ? this.form : null;
     if (form == null) return;
     if (isSubmitButton(node)) form.requestSubmit(this);
@@ -2753,8 +2787,12 @@ function controlEntries(node: ElementNode): Array<[string, string | FileShim]> {
       name,
       String(option.value),
     ]);
-  if (type === "file")
-    return [[name, new FileShim([], "", { type: "application/octet-stream" })]];
+  if (type === "file") {
+    const files = [...filesOf(node)];
+    return files.length === 0
+      ? [[name, new FileShim([], "", { type: "application/octet-stream" })]]
+      : files.map((file) => [name, file]);
+  }
   return [[name, String(control.value)]];
 }
 
@@ -3368,11 +3406,12 @@ function dragData(dataTransfer: DataTransferShim): string | null {
   return dispatchState.isCanceled ? null : JSON.stringify(dataTransfer);
 }
 
-globalThis.__svelteDispatch = (id, type, payload, request) => {
+globalThis.__svelteDispatch = (id, type, sent, request) => {
   dispatchState.isCanceled = false;
-  if (didDispatchWithoutElement(id, type, payload)) return false;
+  if (didDispatchWithoutElement(id, type, sent)) return false;
   const found = elements.get(id)?.deref();
   const element = found?.state === State.Native ? found : undefined;
+  const payload = dispatched(element, type, sent);
   if (type === "badinput") {
     if (element != null)
       lives.set(element, { ...lives.get(element), badInput: payload === true });
@@ -3391,11 +3430,28 @@ globalThis.__svelteDispatch = (id, type, payload, request) => {
   return dispatchState.isCanceled;
 };
 
+function dispatched(
+  element: ElementNode | undefined,
+  type: string,
+  sent: unknown,
+): unknown {
+  const isFiles =
+    element != null &&
+    isFileInput(element) &&
+    (type === "input" || type === "change");
+  return isFiles && Array.isArray(sent)
+    ? new FileListShim(sent as Array<FileShim>)
+    : sent;
+}
+
 function resendControlled(element: ElementNode, type: string): void {
-  const name =
-    controlledAttributes.get(element.name)?.[type] ??
-    sharedControlledAttributes[type] ??
-    (type === "input" || type === "change" ? "value" : undefined);
+  const isFiles =
+    isFileInput(element) && (type === "input" || type === "change");
+  const name = isFiles
+    ? "files"
+    : (controlledAttributes.get(element.name)?.[type] ??
+      sharedControlledAttributes[type] ??
+      (type === "input" || type === "change" ? "value" : undefined));
   if (
     name == null ||
     element.listeners?.some((listener) => listener.type === type) !== true ||

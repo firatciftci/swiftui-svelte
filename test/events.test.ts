@@ -3,6 +3,13 @@ import { createRequire } from "node:module";
 import { flushSync } from "svelte";
 import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { FileShim } from "@sveltenative/swiftui/web/blob";
+import { handleOf as facadeOf } from "@sveltenative/swiftui/renderer";
+import {
+  FileListShim,
+  installFileHost,
+  nativeFile,
+} from "@sveltenative/swiftui/web/blob";
 import {
   CustomEventShim,
   DOMExceptionShim,
@@ -22,6 +29,7 @@ import {
   dispatch,
   edit,
   find,
+  invocations,
   mountComponent,
   reset,
   settle,
@@ -30,6 +38,7 @@ import Activation from "./components/Activation.svelte";
 import { activated, controls } from "./components/activation.ts";
 import Events from "./components/Events.svelte";
 import { dropped, entries, events, forms, seen } from "./components/events.ts";
+import FileInputs from "./components/FileInputs.svelte";
 import FormEntries from "./components/FormEntries.svelte";
 import NativeEvents from "./components/NativeEvents.svelte";
 import NativeHover from "./components/NativeHover.svelte";
@@ -772,6 +781,107 @@ describe("click() activation", () => {
       "reset",
       "keep",
       "click clear",
+    ]);
+  });
+});
+
+function facade(node: { id: number } | undefined): HTMLInputElement {
+  const handle = facadeOf(node?.id ?? -1);
+  if (handle == null) throw new Error("no element");
+  return handle as HTMLInputElement;
+}
+
+function picked(): Array<FileShim> {
+  const contents = ["a,b", "hi"];
+  installFileHost({
+    read: (token, start, end) =>
+      new TextEncoder().encode(contents[token]?.slice(start, end) ?? ""),
+    retain: () => {},
+    release: () => {},
+    store: () => -1,
+    objectURL: () => "",
+    revoke: () => {},
+  });
+  return [
+    nativeFile({
+      token: 0,
+      name: "Budget.csv",
+      type: "text/csv",
+      size: 3,
+      lastModified: 0,
+    }),
+    nativeFile({
+      token: 1,
+      name: "Notes.txt",
+      type: "text/plain",
+      size: 2,
+      lastModified: 0,
+    }),
+  ];
+}
+
+describe("a file input", () => {
+  beforeEach(async () => {
+    unmount?.();
+    reset();
+    events.length = 0;
+    entries.length = 0;
+    vi.stubGlobal("FormData", FormDataShim);
+    unmount = mountComponent(FileInputs);
+    flushSync();
+    await settle();
+  });
+
+  it("hands the picked files to onchange as a FileList", async () => {
+    const picker = facade(byTestId("picker"));
+    expect(picker.files).toBeInstanceOf(FileListShim);
+    expect(picker.files?.length).toBe(0);
+    expect(picker.value).toBe("");
+    await act(() => dispatch(byTestId("picker"), "change", picked()));
+    expect(events).toEqual([
+      String.raw`change C:\fakepath\Budget.csv Budget.csv,Notes.txt`,
+    ]);
+    expect(picker.files?.item(1)?.name).toBe("Notes.txt");
+    expect(picker.files?.item(2)).toBeNull();
+    expect([...(picker.files ?? [])].map((file) => file.name)).toEqual([
+      "Budget.csv",
+      "Notes.txt",
+    ]);
+    await act(() => dispatch(byTestId("picker"), "cancel"));
+    expect(events.at(-1)).toBe("cancel");
+  });
+
+  it("keeps bind:files in sync and sends the names back to the host", async () => {
+    await act(() => dispatch(byTestId("bound"), "change", picked()));
+    expect(byTestId("bound-names")?.children[0]?.text).toBe(
+      "Budget.csv,Notes.txt",
+    );
+    const files = byTestId("bound")?.attributes.get("files");
+    expect(files).toEqual([
+      { $blob: 0, type: "text/csv", name: "Budget.csv" },
+      { $blob: 1, type: "text/plain", name: "Notes.txt" },
+    ]);
+  });
+
+  it("submits each picked file, or an empty file when there is none", async () => {
+    await act(() => dispatch(byTestId("picker"), "change", picked()));
+    await act(() => dispatch(byTestId("uploads"), "submit", {}));
+    expect(entries).toEqual([
+      "upload=file:Budget.csv:3",
+      "upload=file:Notes.txt:2",
+      "bound=file::0",
+    ]);
+  });
+
+  it("opens the picker from click() and showPicker() unless it's disabled", async () => {
+    invocations.length = 0;
+    await act(() => facade(byTestId("picker")).click());
+    await act(() => facade(byTestId("bound")).showPicker());
+    await act(() => facade(byTestId("disabled")).click());
+    await act(() => facade(byTestId("disabled")).showPicker());
+    expect(invocations.map(({ id, method }) => [id, method])).toEqual([
+      [byTestId("picker")?.id, "showPicker"],
+      [byTestId("bound")?.id, "showPicker"],
     ]);
   });
 });

@@ -53,6 +53,13 @@
       },
       "attributes": [
         {
+          "name": "accept",
+          "description": {
+            "kind": "markdown",
+            "value": "The kinds of file the user can pick, given as a comma-separated list of MIME types such as `image/*` or `application/pdf`, file extensions such as `.csv`, or uniform type identifiers such as `public.json`, with any file allowed when you leave it out."
+          }
+        },
+        {
           "name": "autocapitalize",
           "description": {
             "kind": "markdown",
@@ -81,6 +88,14 @@
             "value": "Whether autocorrection is on: `on` or `off`."
           },
           "values": [{ "name": "off" }, { "name": "on" }]
+        },
+        {
+          "name": "capture",
+          "description": {
+            "kind": "markdown",
+            "value": "Opens the camera instead of the photo library when `accept` takes only images or videos and the device has a camera: `user` for the front camera, and `environment` or no value for the back one (the app's `Info.plist` also needs an `NSCameraUsageDescription`)."
+          },
+          "values": [{ "name": "user" }, { "name": "environment" }]
         },
         {
           "name": "checked",
@@ -117,6 +132,13 @@
             { "name": "next" },
             { "name": "send" }
           ]
+        },
+        {
+          "name": "files",
+          "description": {
+            "kind": "markdown",
+            "value": "The picked files, which you can clear by setting it to `null`."
+          }
         },
         {
           "name": "format",
@@ -170,10 +192,24 @@
           }
         },
         {
+          "name": "multiple",
+          "description": {
+            "kind": "markdown",
+            "value": "Lets the user pick more than one file."
+          }
+        },
+        {
           "name": "name",
           "description": {
             "kind": "markdown",
             "value": "The name of the control, which its `form`'s `onsubmit` data uses as the `name` key."
+          }
+        },
+        {
+          "name": "oncancel",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the user closes the picker without picking anything."
           }
         },
         {
@@ -1287,174 +1323,6 @@
           "description": {
             "kind": "markdown",
             "value": "The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that)."
-          }
-        }
-      ]
-    },
-    {
-      "name": "photospicker",
-      "description": {
-        "kind": "markdown",
-        "value": "A `.photosPicker` that shows the photo library while it's rendered, anchored to the element it's inside. The user's picks arrive as `File` objects, and the app doesn't need permission to read the library."
-      },
-      "attributes": [
-        {
-          "name": "encoding",
-          "description": {
-            "kind": "markdown",
-            "value": "How the picker hands over photos and videos whose format another app might not read, such as HEIC and HEVC: `automatic` lets the system decide, `current` keeps the format the item is stored in, and `compatible` converts it to a widely read format such as JPEG or H.264."
-          },
-          "values": [
-            { "name": "automatic" },
-            { "name": "current" },
-            { "name": "compatible" }
-          ]
-        },
-        {
-          "name": "filter",
-          "description": {
-            "kind": "markdown",
-            "value": "The kinds of items the picker shows: `images`, `videos`, `livePhotos`, `screenshots`, `screenRecordings`, `slomoVideos`, `timelapseVideos`, `cinematicVideos`, `panoramas`, `depthEffectPhotos`, or `bursts`, or an array of them to show any of those kinds. Defaults to every kind."
-          },
-          "values": [
-            { "name": "images" },
-            { "name": "videos" },
-            { "name": "livePhotos" },
-            { "name": "screenshots" },
-            { "name": "screenRecordings" },
-            { "name": "slomoVideos" },
-            { "name": "timelapseVideos" },
-            { "name": "cinematicVideos" },
-            { "name": "panoramas" },
-            { "name": "depthEffectPhotos" },
-            { "name": "bursts" },
-            { "name": "images" },
-            { "name": "videos" },
-            { "name": "livePhotos" },
-            { "name": "screenshots" },
-            { "name": "screenRecordings" },
-            { "name": "slomoVideos" },
-            { "name": "timelapseVideos" },
-            { "name": "cinematicVideos" },
-            { "name": "panoramas" },
-            { "name": "depthEffectPhotos" },
-            { "name": "bursts" }
-          ]
-        },
-        {
-          "name": "maxcount",
-          "description": {
-            "kind": "markdown",
-            "value": "The most items the user can pick. Defaults to 1, and 0 means no limit."
-          }
-        },
-        {
-          "name": "onerror",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs with a message when an item can't be loaded, such as a photo that's only in iCloud while the device is offline. The items that loaded still arrive through `onpick`."
-          }
-        },
-        {
-          "name": "onpick",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs with the picked items as `File` objects, in the order the user picked them. Each file reads its bytes only when you call `text()`, `arrayBuffer()`, `bytes()`, or `stream()`."
-          }
-        },
-        {
-          "name": "onpresentedchange",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs with `false` when the picker closes, after `onpick` if the user picked something, so you can update your state."
-          }
-        }
-      ]
-    },
-    {
-      "name": "fileimporter",
-      "description": {
-        "kind": "markdown",
-        "value": "A `.fileImporter` that shows the system's file browser while it's rendered, anchored to the element it's inside. The picked files arrive as `File` objects."
-      },
-      "attributes": [
-        {
-          "name": "accept",
-          "description": {
-            "kind": "markdown",
-            "value": "The kinds of file the user can pick: MIME types such as `application/pdf` or `image/*`, file extensions such as `.csv`, or uniform type identifiers such as `public.json`. Pass an array, or a comma-separated string as in an HTML `accept` attribute. Defaults to any file."
-          }
-        },
-        {
-          "name": "multiple",
-          "description": {
-            "kind": "markdown",
-            "value": "Lets the user pick more than one file."
-          }
-        },
-        {
-          "name": "onerror",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs with a message when the files can't be opened, such as an iCloud file that can't download."
-          }
-        },
-        {
-          "name": "onpick",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs with the picked files as `File` objects. Each file reads its bytes only when you call `text()`, `arrayBuffer()`, `bytes()`, or `stream()`."
-          }
-        },
-        {
-          "name": "onpresentedchange",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs with `false` when the picker closes, after `onpick` if the user picked something, so you can update your state."
-          }
-        }
-      ]
-    },
-    {
-      "name": "fileexporter",
-      "description": {
-        "kind": "markdown",
-        "value": "A `.fileExporter` that lets the user save a file to a folder they choose while it's rendered, anchored to the element it's inside."
-      },
-      "attributes": [
-        {
-          "name": "file",
-          "description": {
-            "kind": "markdown",
-            "value": "The file to save: a `File`, or a `Blob` such as `new Blob([text], { type: \"text/plain\" })`. Its `type` picks the kind of file to save."
-          }
-        },
-        {
-          "name": "filename",
-          "description": {
-            "kind": "markdown",
-            "value": "The name the dialog suggests, which the user can change. Defaults to the `File`'s name."
-          }
-        },
-        {
-          "name": "onerror",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs with a message when the file can't be saved."
-          }
-        },
-        {
-          "name": "onexport",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs with the name the file was saved under."
-          }
-        },
-        {
-          "name": "onpresentedchange",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs with `false` when the dialog closes, after `onexport` if the user saved the file, so you can update your state."
           }
         }
       ]

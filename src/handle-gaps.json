@@ -495,7 +495,6 @@
   "setSelectionRange": "method",
   "shadowRoot": "property",
   "shape": "property",
-  "showPicker": "method",
   "showPopover": "method",
   "size": "property",
   "sizes": "property",

@@ -326,14 +326,12 @@ describe("element handles from bind:this", () => {
   it("warns once when code reaches a DOM member that handles don't implement", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const { field } = handles;
-    expect(field != null && "showPicker" in field).toBe(false);
-    expect(
-      field == null ? null : Reflect.get(field, "showPicker"),
-    ).toBeUndefined();
-    expect(() => field?.showPicker()).toThrow(TypeError);
+    expect(field != null && "stepUp" in field).toBe(false);
+    expect(field == null ? null : Reflect.get(field, "stepUp")).toBeUndefined();
+    expect(() => field?.stepUp()).toThrow(TypeError);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalledWith(
-      "Svelte Native doesn't implement showPicker() on the <input> handle from bind:this, so the handle returns undefined for it, as in production builds.",
+      "Svelte Native doesn't implement stepUp() on the <input> handle from bind:this, so the handle returns undefined for it, as in production builds.",
     );
     if (field != null) Reflect.set(field, "popover", "auto");
     expect(field?.popover).toBe("auto");
