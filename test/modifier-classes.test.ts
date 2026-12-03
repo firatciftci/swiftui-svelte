@@ -42,6 +42,7 @@ const corpus = [
   "flex-grow: 1",
   "flex-shrink: 0",
   "pointer-events: none",
+  "touch-action: none",
   "corner-shape: squircle",
   "justify-self: center",
 ];

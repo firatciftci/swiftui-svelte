@@ -248,6 +248,7 @@ export const modifierGroups: Array<{
       "longpressduration",
       "onpointerdown",
       "onpointerup",
+      "onpointercancel",
       "dragdistance",
       "ongesturestart",
       "ongesturechange",
@@ -264,7 +265,7 @@ export const modifierGroups: Array<{
   {
     name: "gesture-composition",
     title: "Gesture composition",
-    modifiers: ["gesture"],
+    modifiers: ["gesture", "touchaction"],
   },
   {
     name: "drag-and-drop",

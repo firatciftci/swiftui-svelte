@@ -1118,25 +1118,26 @@ const hostNames: Readonly<Record<string, string>> = {
   gestureend: "pinch",
   gesturestart: "pinch",
   keydown: "keypress",
-  pointerdown: "drag",
+  pointercancel: "pointer",
+  pointerdown: "pointer",
   pointerenter: "hover",
   pointerleave: "hover",
-  pointermove: "hover",
-  pointerup: "drag",
+  pointermove: "hover pointer",
+  pointerup: "pointer",
   scrollend: "scrollphase",
   snscrollphase: "scrollphase",
 };
 
-function hostType(element: ElementNode, type: string): string {
-  if (isNative(element.name)) return type;
-  if (type === "click") return hostClicks.has(element.name) ? type : "tap";
-  return hostNames[type] ?? type;
+function hostTypes(element: ElementNode, type: string): ReadonlyArray<string> {
+  if (isNative(element.name)) return [type];
+  if (type === "click") return [hostClicks.has(element.name) ? type : "tap"];
+  return (hostNames[type] ?? type).split(" ");
 }
 
 function hasOwnGesture(element: ElementNode, gesture: string): boolean {
   return (
-    element.listeners?.some(
-      ({ type }) => hostType(element, type) === gesture,
+    element.listeners?.some(({ type }) =>
+      hostTypes(element, type).includes(gesture),
     ) === true
   );
 }
@@ -1145,7 +1146,7 @@ function isObserved(element: ElementNode, type: string): boolean {
   return (
     observedEvents.has(type) ||
     isNative(element.name) ||
-    hostType(element, type) !== type
+    hostTypes(element, type).some((host) => host !== type)
   );
 }
 
@@ -1153,7 +1154,8 @@ function updateListens(element: ElementNode): void {
   const types = new Set<string>();
   const listeners = element.listeners ?? [];
   for (const { type } of listeners)
-    if (isObserved(element, type)) types.add(hostType(element, type));
+    if (isObserved(element, type))
+      for (const host of hostTypes(element, type)) types.add(host);
   if (isFocusDelegated(element)) {
     types.add("focus");
     types.add("blur");
@@ -1907,6 +1909,7 @@ const payloadEvents = new Set([
   "tipaction",
 ]);
 const bubblingEvents = new Set([
+  "pointercancel",
   "change",
   "click",
   "dragenter",
@@ -2978,14 +2981,15 @@ function pointerEvent(
   payload: unknown,
 ): PointerEventShim {
   const location = fieldOf(payload, "location");
-  const isDrag = dispatchState.gesture === "drag";
+  const isTouch = dispatchState.gesture === "pointer";
   return new PointerEventShim(type, {
     ...init,
     clientX: numberIn(location, "x"),
     clientY: numberIn(location, "y"),
-    buttons: isDrag && type !== "pointerup" ? 1 : 0,
+    buttons:
+      isTouch && type !== "pointerup" && type !== "pointercancel" ? 1 : 0,
     isPrimary: true,
-    pointerType: isDrag ? "touch" : "mouse",
+    pointerType: isTouch ? "touch" : "mouse",
   });
 }
 
@@ -3014,6 +3018,7 @@ function createEvent(
     case "drop": {
       return dragEvent(type, init, payload);
     }
+    case "pointercancel":
     case "pointerdown":
     case "pointerenter":
     case "pointerleave":
@@ -3310,28 +3315,15 @@ function deliverDrop(
   );
 }
 
-const dragging = new WeakSet<ElementNode>();
-
-function deliverDrag(
+function deliverPointer(
   element: ElementNode,
   payload: unknown,
   request: number | undefined,
 ): Array<unknown> {
-  const steps: Array<[string, unknown]> = [];
-  if (!dragging.has(element)) {
-    dragging.add(element);
-    steps.push(["pointerdown", { location: fieldOf(payload, "start") }]);
-  }
-  if (fieldOf(payload, "phase") === "ended") {
-    dragging.delete(element);
-    steps.push(["pointerup", payload]);
-  } else steps.push(["pointermove", payload]);
-  const results: Array<unknown> = [];
-  for (const [type, detail] of steps) {
-    dispatchState.gesture = "drag";
-    results.push(...dispatchEvent(element, type, detail, request));
-  }
-  return results;
+  const phase = fieldOf(payload, "phase");
+  if (typeof phase !== "string") return [];
+  dispatchState.gesture = "pointer";
+  return dispatchEvent(element, `pointer${phase}`, payload, request);
 }
 
 type IntersectionReport = {
@@ -3601,7 +3593,7 @@ const hostDeliveries: Readonly<
     ) => Array<unknown>
   >
 > = {
-  drag: deliverDrag,
+  pointer: deliverPointer,
   drop: deliverDrop,
   droptargetchange: (element, payload, request) =>
     deliverDropTarget(element, payload === true, request),

@@ -39,6 +39,7 @@
       <hstack spacing={8} padding>
         <circleshape
           testid="knob"
+          touchaction="none"
           aria-label="Knob"
           fill="blue"
           width={56}
@@ -102,7 +103,7 @@
       onpointerdown={(event) =>
         (liftStart = { x: event.offsetX, y: event.offsetY })}
       onpointermove={(event) => {
-        if (liftStart == null) return;
+        if (liftStart == null || !lifted) return;
         drags += 1;
         lift = {
           x: event.offsetX - liftStart.x,
@@ -110,7 +111,12 @@
         };
       }}
       onpointerup={() => {
-        drags += 1;
+        if (lifted) drags += 1;
+        liftStart = null;
+        lifted = false;
+        lift = { x: 0, y: 0 };
+      }}
+      onpointercancel={() => {
         liftStart = null;
         lifted = false;
         lift = { x: 0, y: 0 };

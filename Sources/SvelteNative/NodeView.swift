@@ -167,7 +167,7 @@ enum NodeShape {
             view = view.applying(PresentedContent())
         }
         if node.ownsButtonFeedback, node.name != "button" { view = view.applying(StateFeedback(node: node)) }
-        if node.tracksPresses { view = view.applying(PressTracking(isDraggable: node.listens(to: "drag"))) }
+        if node.tracksPresses { view = view.applying(PressTracking(isDraggable: node.listens(to: "pointer"))) }
         if modifiers.contains(.margins) {
             view = view.applying(Margins(attributes: node.attributes, isCentered: modifiers.contains(.centered)))
         }

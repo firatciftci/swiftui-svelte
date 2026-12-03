@@ -414,9 +414,11 @@ describe("events of native elements", () => {
   it("turn the host's hover into pointer events that skip the elements around it with their own", async () => {
     expect(byTestId("hover-card")?.attributes.get("listens")).toEqual([
       "hover",
+      "pointer",
     ]);
     expect(byTestId("hover-word")?.attributes.get("listens")).toEqual([
       "hover",
+      "pointer",
     ]);
     await act(() =>
       dispatch(byTestId("hover-word"), "hover", {
@@ -464,33 +466,26 @@ describe("events of native elements", () => {
     ).toEqual([["hover", { phase: "enter" }]]);
   });
 
-  it("turn the host's drag into pointer events, with a pointerdown even when the finger never moved", async () => {
-    expect(byTestId("drag-card")?.attributes.get("listens")).toEqual(["drag"]);
-    expect(byTestId("drag-knob")?.attributes.get("listens")).toEqual([
-      "drag",
-      "hover",
+  it("turn the host's pointer reports into pointer events, from touch-down to cancel", async () => {
+    expect(byTestId("drag-card")?.attributes.get("listens")).toEqual([
+      "pointer",
     ]);
-    await act(() =>
-      dispatch(byTestId("drag-knob"), "drag", {
-        phase: "changed",
-        start: { x: 1, y: 2 },
-        location: { x: 5, y: 2 },
-      }),
-    );
-    await act(() =>
-      dispatch(byTestId("drag-knob"), "drag", {
-        phase: "ended",
-        start: { x: 1, y: 2 },
-        location: { x: 9, y: 2 },
-      }),
-    );
-    await act(() =>
-      dispatch(byTestId("drag-card"), "drag", {
-        phase: "ended",
-        start: { x: 3, y: 3 },
-        location: { x: 3, y: 3 },
-      }),
-    );
+    expect(byTestId("drag-knob")?.attributes.get("listens")).toEqual([
+      "hover",
+      "pointer",
+    ]);
+    const knob = byTestId("drag-knob");
+    const card = byTestId("drag-card");
+    for (const [element, phase, x] of [
+      [knob, "down", 1],
+      [knob, "move", 5],
+      [knob, "up", 9],
+      [card, "down", 3],
+      [card, "cancel", 3],
+    ] as const)
+      await act(() =>
+        dispatch(element, "pointer", { phase, location: { x, y: 2 } }),
+      );
     expect(
       seen.map((event) => {
         const pointer = event as PointerEvent;
@@ -507,7 +502,7 @@ describe("events of native elements", () => {
       ["pointermove", "drag-knob", 5, 1, "touch"],
       ["pointerup", "drag-knob", 9, 0, "touch"],
       ["pointerdown", "drag-card", 3, 1, "touch"],
-      ["pointerup", "drag-card", 3, 0, "touch"],
+      ["pointercancel", "drag-card", 3, 0, "touch"],
     ]);
   });
 

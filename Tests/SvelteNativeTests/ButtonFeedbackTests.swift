@@ -67,7 +67,7 @@ struct ButtonFeedbackTests {
     }
 
     @Test func tracksPressesOnElementsWithTapLongPressOrDragHandlersAndFeedback() throws {
-        for type in ["tap", "longpress", "drag"] {
+        for type in ["tap", "longpress", "pointer"] {
             let store = NodeStore()
             store.apply(
                 batch([

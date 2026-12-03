@@ -17,12 +17,6 @@ enum Gestures {
         (Double(value) * 100).rounded() / 100
     }
 
-    static func drag(_ value: DragGesture.Value, phase: String) -> JSONValue {
-        var fields = dragFields(value)
-        fields["phase"] = .string(phase)
-        return .object(fields)
-    }
-
     static func dragState(_ value: DragGesture.Value, isActive: Bool) -> JSONValue {
         var fields = dragFields(value)
         fields["active"] = .bool(isActive)
@@ -135,9 +129,10 @@ struct GestureHandlers: ViewModifier {
         let press = LongPressGesture(minimumDuration: duration).onEnded { _ in
             if holds { runtime.dispatch(id, "longpress") }
         }
+        let heldDrag = drag(minimumDistance: 0) ?? AnyGesture(DragGesture(minimumDistance: 0).map { _ in () })
         let hold: AnyGesture<Void>? =
-            if rules.holdsBeforeDrag, holds || node.listens(to: "drag") {
-                AnyGesture(press.sequenced(before: drag(minimumDistance: 0)).map { _ in () })
+            if rules.holdsBeforeDrag, holds || dragSource != nil {
+                AnyGesture(press.sequenced(before: heldDrag).map { _ in () })
             } else if holds {
                 AnyGesture(press.map { _ in () })
             } else {
@@ -155,23 +150,14 @@ struct GestureHandlers: ViewModifier {
     }
 
     private func drag(minimumDistance: Double = 10) -> AnyGesture<Void>? {
-        let source = dragSource
-        let listens = node.listens(to: "drag")
-        guard listens || source != nil else { return nil }
-        let id = node.id
+        guard let source = dragSource else { return nil }
         let signals = runtime.store.signals
-        let distance = node.attributes["dragdistance"]?.number ?? source?.distance ?? minimumDistance
+        let distance = node.attributes["dragdistance"]?.number ?? source.distance ?? minimumDistance
         return AnyGesture(
             DragGesture(minimumDistance: max(distance, 0))
                 .updating($isDragging) { _, state, _ in state = true }
-                .onChanged { value in
-                    if let source { signals.update(source.id, Gestures.dragState(value, isActive: true)) }
-                    if listens { runtime.dispatch(id, "drag", Gestures.drag(value, phase: "changed")) }
-                }
-                .onEnded { value in
-                    if let source { signals.end(source.id, with: Gestures.dragState(value, isActive: false)) }
-                    if listens { runtime.dispatch(id, "drag", Gestures.drag(value, phase: "ended")) }
-                }
+                .onChanged { signals.update(source.id, Gestures.dragState($0, isActive: true)) }
+                .onEnded { signals.end(source.id, with: Gestures.dragState($0, isActive: false)) }
                 .map { _ in () })
     }
 
@@ -233,16 +219,18 @@ struct PointerEvents: ViewModifier {
 
     func body(content: Content) -> some View {
         let id = node.id
-        content.modifier(PointerHover(style: PointerStyle(node.attributes["hovereffect"]))).onContinuousHover { phase in
-            guard node.listens(to: "hover") else { return }
-            switch phase {
-            case let .active(location):
-                runtime.dispatch(id, "hover", Gestures.hover(isInside ? "move" : "enter", location))
-                isInside = true
-            case .ended:
-                runtime.dispatch(id, "hover", Gestures.hover("exit", nil))
-                isInside = false
+        content.modifier(PointerHover(style: PointerStyle(node.attributes["hovereffect"])))
+            .modifier(PointerTracking(node: node))
+            .onContinuousHover { phase in
+                guard node.listens(to: "hover") else { return }
+                switch phase {
+                case let .active(location):
+                    runtime.dispatch(id, "hover", Gestures.hover(isInside ? "move" : "enter", location))
+                    isInside = true
+                case .ended:
+                    runtime.dispatch(id, "hover", Gestures.hover("exit", nil))
+                    isInside = false
+                }
             }
-        }
     }
 }

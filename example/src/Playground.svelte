@@ -32,6 +32,7 @@
   let lastGesture = $state("none yet");
   let cardOffset = $state({ x: 0, y: 0 });
   let dragStart: { x: number; y: number } | null = null;
+  let isPinching = false;
   let cardScale = $state(1);
   let cardRotation = $state(0);
   let haptics = $state(0);
@@ -1070,10 +1071,12 @@
           onclick={(event) =>
             (lastGesture = `double tap at ${Math.round(event.offsetX)}, ${Math.round(event.offsetY)}`)}
           onlongpress={() => (lastGesture = "long press")}
-          onpointerdown={(event) =>
-            (dragStart = { x: event.offsetX, y: event.offsetY })}
+          onpointerdown={(event) => {
+            dragStart = { x: event.offsetX, y: event.offsetY };
+            isPinching = false;
+          }}
           onpointermove={(event) => {
-            if (dragStart != null)
+            if (dragStart != null && !isPinching)
               cardOffset = {
                 x: event.offsetX - dragStart.x,
                 y: event.offsetY - dragStart.y,
@@ -1081,8 +1084,17 @@
           }}
           onpointerup={() => {
             dragStart = null;
+            if (Math.hypot(cardOffset.x, cardOffset.y) < 10) return;
             lastGesture = `drag by ${Math.round(cardOffset.x)}, ${Math.round(cardOffset.y)}`;
             withAnimation(() => (cardOffset = { x: 0, y: 0 }), "bouncy");
+          }}
+          onpointercancel={() => {
+            dragStart = null;
+            cardOffset = { x: 0, y: 0 };
+          }}
+          ongesturestart={() => {
+            isPinching = true;
+            cardOffset = { x: 0, y: 0 };
           }}
           ongesturechange={(event) => {
             cardScale = event.scale;

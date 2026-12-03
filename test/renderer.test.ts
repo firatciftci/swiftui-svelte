@@ -448,24 +448,18 @@ describe("gestures", () => {
     await render(Gestures);
     const canvas = byTestId("canvas");
     expect(canvas?.attributes.get("listens")).toEqual([
-      "drag",
       "hover",
       "longpress",
       "pinch",
+      "pointer",
       "tap",
     ]);
     expect(canvas?.attributes.get("tapcount")).toBe(2);
     await update(() => {
       dispatch(canvas, "tap", { x: 4, y: 8 });
       dispatch(canvas, "tap", { x: 4, y: 8 });
-      dispatch(canvas, "drag", {
-        phase: "changed",
-        location: { x: 30, y: 0 },
-        start: { x: 0, y: 0 },
-        translation: { x: 30, y: 0 },
-        velocity: { x: 120, y: 0 },
-        predictedEnd: { x: 60, y: 0 },
-      });
+      dispatch(canvas, "pointer", { phase: "down", location: { x: 0, y: 0 } });
+      dispatch(canvas, "pointer", { phase: "move", location: { x: 30, y: 0 } });
       dispatch(canvas, "pinch", { phase: "changed", scale: 1.2, rotation: 5 });
       dispatch(canvas, "pinch", { phase: "ended", scale: 1.5, rotation: 9 });
     });

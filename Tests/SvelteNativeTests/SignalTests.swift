@@ -303,8 +303,7 @@ struct SignalRuntimeTests {
         for frame in 0...120 {
             let x = Double(frame) * 2.5
             runtime.dispatch(
-                card.id, "drag",
-                ["phase": "changed", "start": ["x": 0, "y": 0], "location": ["x": .number(x), "y": .number(x / 2)]])
+                card.id, "pointer", ["phase": .string(frame == 0 ? "down" : "move"), "location": ["x": .number(x), "y": .number(x / 2)]])
             runtime.settle()
             #expect(card.attributes["rotation"] == .number(x / 20))
         }

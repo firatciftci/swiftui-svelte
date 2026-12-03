@@ -90,6 +90,8 @@ const DESIGNS: Readonly<Record<string, Modifier<"design">>> = {
   BlinkMacSystemFont: "default",
 };
 
+const TOUCH_ACTIONS = new Set(["none", "pan-x", "pan-y"]);
+
 const BLEND_MODES = new Set([
   "normal",
   "multiply",
@@ -140,7 +142,6 @@ export const ignoredProperties = new Set([
   "tab-size",
   "text-rendering",
   "text-size-adjust",
-  "touch-action",
   "transition-behavior",
   "transition-property",
   "transform-origin",
@@ -835,6 +836,13 @@ const HANDLERS = new Map<string, Handler>([
       return raw === "text" || raw === "all"
         ? [{ attrs: { selectable: true }, only: TEXT_ELEMENTS }]
         : null;
+    },
+  ],
+  [
+    "touch-action",
+    (_value, _context, raw) => {
+      if (TOUCH_ACTIONS.has(raw)) return [{ attrs: { touchaction: raw } }];
+      return raw === "auto" || raw === "manipulation" ? [{ attrs: {} }] : null;
     },
   ],
   [

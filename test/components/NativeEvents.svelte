@@ -29,7 +29,12 @@
     Hover
   </p>
 </div>
-<div testid="drag-card" onpointerdown={record} onpointerup={record}>
+<div
+  testid="drag-card"
+  onpointerdown={record}
+  onpointerup={record}
+  onpointercancel={record}
+>
   <p
     testid="drag-knob"
     onpointerdown={record}

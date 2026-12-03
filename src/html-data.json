@@ -10930,7 +10930,7 @@
       "name": "dragdistance",
       "description": {
         "kind": "markdown",
-        "value": "The distance in points the finger must move before a drag starts and `onpointerdown` runs, which defaults to 10."
+        "value": "The distance in points the finger must move before a `drag` signal starts following it, which defaults to 10."
       }
     },
     {
@@ -11081,7 +11081,7 @@
       "name": "gesture",
       "description": {
         "kind": "markdown",
-        "value": "This sets how the element's gestures share a touch with gestures on the elements inside it. `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps and long presses are `normal`, while drags, pinches, and rotations are `simultaneous`. With `sequence: [\"longpress\", \"drag\"]`, the drag and its `onpointerdown` start only after `onlongpress`, so that the user can hold the element to pick it up and then drag it. Where both gestures sit on one element, a long press always wins over a tap."
+        "value": "This sets how this element's gestures share a touch with gestures on the elements inside it. `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps and long presses are `normal`, while drags, pinches, and rotations are `simultaneous`. With `sequence: [\"longpress\", \"drag\"]`, a `drag` signal starts following the finger only after `onlongpress`, so that the user can hold the element to pick it up and then drag it. Where both gestures sit on one element, a long press always wins over a tap."
       }
     },
     {
@@ -11534,10 +11534,17 @@
       }
     },
     {
+      "name": "onpointercancel",
+      "description": {
+        "kind": "markdown",
+        "value": "Runs in place of `onpointerup` when a scroll view around the element takes over the touch, the same way a browser cancels a pointer when it starts scrolling."
+      }
+    },
+    {
       "name": "onpointerdown",
       "description": {
         "kind": "markdown",
-        "value": "Runs when the user starts dragging the element, once the finger has moved `dragdistance` points, and its `offsetX` and `offsetY` give the position where the touch started. An element with `onpointerdown` or `onpointerup` follows a drag, so its `onpointermove` also runs while the finger moves."
+        "value": "Runs as soon as a finger touches the element, before it moves, with the touch position in `offsetX` and `offsetY`. Scroll views around the element keep scrolling, and when one of them takes over the touch, `onpointercancel` runs in place of `onpointerup`."
       }
     },
     {
@@ -11558,14 +11565,14 @@
       "name": "onpointermove",
       "description": {
         "kind": "markdown",
-        "value": "Runs as the pointer moves over the element, including right after it arrives, and as the finger moves during a drag on an element with `onpointerdown` or `onpointerup`, with the position in the element's coordinates in `offsetX` and `offsetY`. It bubbles to the surrounding elements, except those that track the same pointer or drag themselves, which get their own events."
+        "value": "Runs as the pointer moves over the element from a trackpad or mouse, including right after it arrives, and as a finger that touched the element moves, with the position in the element's coordinates in `offsetX` and `offsetY`. It bubbles up to the surrounding elements, except those that track the same pointer themselves, which get their own events."
       }
     },
     {
       "name": "onpointerup",
       "description": {
         "kind": "markdown",
-        "value": "Runs when the finger lifts at the end of a drag and gives the last position in `offsetX` and `offsetY`."
+        "value": "Runs when the finger lifts and gives the last position in `offsetX` and `offsetY`."
       }
     },
     {
@@ -11980,6 +11987,14 @@
         { "name": "browser" },
         { "name": "editor" }
       ]
+    },
+    {
+      "name": "touchaction",
+      "description": {
+        "kind": "markdown",
+        "value": "Sets which scrolling can still begin when a touch starts on the element, like CSS `touch-action`: `none` keeps the scroll views around the element from taking the touch, so its pointer events go to `onpointerup`, and `pan-x` or `pan-y` lets only the scroll views along that axis take it. You can set it with the Tailwind classes `touch-none`, `touch-pan-x`, and `touch-pan-y`."
+      },
+      "values": [{ "name": "none" }, { "name": "pan-x" }, { "name": "pan-y" }]
     },
     {
       "name": "transition",

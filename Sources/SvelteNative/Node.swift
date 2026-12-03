@@ -99,7 +99,7 @@ final class Node: Identifiable {
     }
     private(set) var hasButtonFeedback = false
     var tracksPresses: Bool {
-        name != "button" && ["tap", "longpress", "drag"].contains(where: listens(to:)) && hasButtonFeedback
+        name != "button" && ["tap", "longpress", "pointer"].contains(where: listens(to:)) && hasButtonFeedback
     }
     var attributes: [String: JSONValue] {
         let owned = owned

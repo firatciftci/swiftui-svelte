@@ -1106,6 +1106,8 @@ type Modifiers = {
       };
   /** Whether the element responds to touches and the pointer. Set it to `false` to let touches pass through it to the views behind. @class css */
   hittestable?: boolean;
+  /** Sets which scrolling can still begin when a touch starts on the element, like CSS `touch-action`: `none` keeps the scroll views around the element from taking the touch, so its pointer events go to `onpointerup`, and `pan-x` or `pan-y` lets only the scroll views along that axis take it. You can set it with the Tailwind classes `touch-none`, `touch-pan-x`, and `touch-pan-y`. @class css */
+  touchaction?: "none" | "pan-x" | "pan-y";
   /** Moves the element by `{ x, y }` points without changing the layout around it. @class css */
   offset?: Point;
   /** Places the element's center at `{ x, y }` points in its parent's coordinate space. @class css */
@@ -1322,13 +1324,15 @@ type Modifiers = {
   onlongpress?: DetailHandler;
   /** How long the user must hold a finger down, in milliseconds, before `onlongpress` runs. Defaults to 500. @class ios */
   longpressduration?: number;
-  /** Runs when the user starts dragging the element, once the finger has moved `dragdistance` points, and its `offsetX` and `offsetY` give the position where the touch started. An element with `onpointerdown` or `onpointerup` follows a drag, so its `onpointermove` also runs while the finger moves. @class html */
+  /** Runs as soon as a finger touches the element, before it moves, with the touch position in `offsetX` and `offsetY`. Scroll views around the element keep scrolling, and when one of them takes over the touch, `onpointercancel` runs in place of `onpointerup`. @class html */
   onpointerdown?: EventHandler<PointerEvent>;
-  /** Runs when the finger lifts at the end of a drag and gives the last position in `offsetX` and `offsetY`. @class html */
+  /** Runs when the finger lifts and gives the last position in `offsetX` and `offsetY`. @class html */
   onpointerup?: EventHandler<PointerEvent>;
-  /** The distance in points the finger must move before a drag starts and `onpointerdown` runs, which defaults to 10. @class ios */
+  /** Runs in place of `onpointerup` when a scroll view around the element takes over the touch, the same way a browser cancels a pointer when it starts scrolling. @class html */
+  onpointercancel?: EventHandler<PointerEvent>;
+  /** The distance in points the finger must move before a `drag` signal starts following it, which defaults to 10. @class ios */
   dragdistance?: number;
-  /** This sets how the element's gestures share a touch with gestures on the elements inside it. `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps and long presses are `normal`, while drags, pinches, and rotations are `simultaneous`. With `sequence: ["longpress", "drag"]`, the drag and its `onpointerdown` start only after `onlongpress`, so that the user can hold the element to pick it up and then drag it. Where both gestures sit on one element, a long press always wins over a tap. @class ios */
+  /** This sets how this element's gestures share a touch with gestures on the elements inside it. `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps and long presses are `normal`, while drags, pinches, and rotations are `simultaneous`. With `sequence: ["longpress", "drag"]`, a `drag` signal starts following the finger only after `onlongpress`, so that the user can hold the element to pick it up and then drag it. Where both gestures sit on one element, a long press always wins over a tap. @class ios */
   gesture?: {
     priority?: "normal" | "high" | "simultaneous";
     sequence?: ["longpress", "drag"];
@@ -1371,7 +1375,7 @@ type Modifiers = {
   submitscope?: boolean;
   /** Runs when the pointer moves onto the element from a trackpad or mouse on iPad or a Mac, with its position in the element's coordinates in `offsetX` and `offsetY` (it doesn't bubble, like the DOM's `pointerenter`). @class html */
   onpointerenter?: EventHandler<PointerEvent>;
-  /** Runs as the pointer moves over the element, including right after it arrives, and as the finger moves during a drag on an element with `onpointerdown` or `onpointerup`, with the position in the element's coordinates in `offsetX` and `offsetY`. It bubbles to the surrounding elements, except those that track the same pointer or drag themselves, which get their own events. @class html */
+  /** Runs as the pointer moves over the element from a trackpad or mouse, including right after it arrives, and as a finger that touched the element moves, with the position in the element's coordinates in `offsetX` and `offsetY`. It bubbles up to the surrounding elements, except those that track the same pointer themselves, which get their own events. @class html */
   onpointermove?: EventHandler<PointerEvent>;
   /** Runs when the pointer leaves the element (it doesn't bubble, like the DOM's `pointerleave`). @class html */
   onpointerleave?: EventHandler<PointerEvent>;

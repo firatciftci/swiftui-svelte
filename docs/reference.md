@@ -5063,14 +5063,15 @@ Every element takes these attributes, except the few whose entries say they don'
 | `tapcount`          | `number`                                          | The number of taps that trigger `onclick`, which the event's `detail` reports, defaults to 1, with 2 meaning a double tap.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `onlongpress`       | `(event: CustomEvent<null>) => void`              | Runs when the user holds a finger down on the element for `longpressduration` milliseconds.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `longpressduration` | `number`                                          | How long the user must hold a finger down, in milliseconds, before `onlongpress` runs. Defaults to 500.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `onpointerdown`     | `EventHandler<PointerEvent>`                      | Runs when the user starts dragging the element, once the finger has moved `dragdistance` points, and its `offsetX` and `offsetY` give the position where the touch started. An element with `onpointerdown` or `onpointerup` follows a drag, so its `onpointermove` also runs while the finger moves.                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `onpointerup`       | `EventHandler<PointerEvent>`                      | Runs when the finger lifts at the end of a drag and gives the last position in `offsetX` and `offsetY`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `dragdistance`      | `number`                                          | The distance in points the finger must move before a drag starts and `onpointerdown` runs, which defaults to 10.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `onpointerdown`     | `EventHandler<PointerEvent>`                      | Runs as soon as a finger touches the element, before it moves, with the touch position in `offsetX` and `offsetY`. Scroll views around the element keep scrolling, and when one of them takes over the touch, `onpointercancel` runs in place of `onpointerup`.                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `onpointerup`       | `EventHandler<PointerEvent>`                      | Runs when the finger lifts and gives the last position in `offsetX` and `offsetY`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `onpointercancel`   | `EventHandler<PointerEvent>`                      | Runs in place of `onpointerup` when a scroll view around the element takes over the touch, the same way a browser cancels a pointer when it starts scrolling.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `dragdistance`      | `number`                                          | The distance in points the finger must move before a `drag` signal starts following it, which defaults to 10.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `ongesturestart`    | `EventHandler<GestureEvent>`                      | Runs when two fingers touch the element to pinch or rotate it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `ongesturechange`   | `EventHandler<GestureEvent>`                      | Runs as the fingers move, with the gesture's `scale` and `rotation`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `ongestureend`      | `EventHandler<GestureEvent>`                      | Runs when the fingers lift, with the final `scale` and `rotation`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `onpointerenter`    | `EventHandler<PointerEvent>`                      | Runs when the pointer moves onto the element from a trackpad or mouse on iPad or a Mac, with its position in the element's coordinates in `offsetX` and `offsetY` (it doesn't bubble, like the DOM's `pointerenter`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `onpointermove`     | `EventHandler<PointerEvent>`                      | Runs as the pointer moves over the element, including right after it arrives, and as the finger moves during a drag on an element with `onpointerdown` or `onpointerup`, with the position in the element's coordinates in `offsetX` and `offsetY`. It bubbles to the surrounding elements, except those that track the same pointer or drag themselves, which get their own events.                                                                                                                                                                                                                                                                                                                                   |
+| `onpointermove`     | `EventHandler<PointerEvent>`                      | Runs as the pointer moves over the element from a trackpad or mouse, including right after it arrives, and as a finger that touched the element moves, with the position in the element's coordinates in `offsetX` and `offsetY`. It bubbles up to the surrounding elements, except those that track the same pointer themselves, which get their own events.                                                                                                                                                                                                                                                                                                                                                          |
 | `onpointerleave`    | `EventHandler<PointerEvent>`                      | Runs when the pointer leaves the element (it doesn't bubble, like the DOM's `pointerleave`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `hovereffect`       | `"automatic" \| "highlight" \| "lift" \| boolean` | The system effect that plays while the pointer is over the element on iPad, or while the user looks at it on Apple Vision Pro: `highlight`, `lift`, or `automatic`. `false` turns off the effect that buttons and other controls show by default. It does nothing on a Mac.                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `hittestable`       | `boolean`                                         | Whether the element responds to touches and the pointer. Set it to `false` to let touches pass through it to the views behind.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -5079,6 +5080,11 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ```svelte
 <script lang="ts">
+  import { drag as dragSignal } from "@sveltenative/swiftui/signals";
+
+  const knob = dragSignal({ release: "bouncy" });
+  let touches = $state<Array<string>>([]);
+  let covered = $state(false);
   let last = $state("Try a gesture");
   let drag = $state({ x: 0, y: 0 });
   let dragStart: { x: number; y: number } | null = null;
@@ -5165,7 +5171,6 @@ Every element takes these attributes, except the few whose entries say they don'
       height={120}
       background="quaternarySystemFill"
       radius={16}
-      dragdistance={0}
       onpointerdown={(event) =>
         (dragStart = { x: event.offsetX, y: event.offsetY })}
       onpointermove={(event) => {
@@ -5181,6 +5186,33 @@ Every element takes these attributes, except the few whose entries say they don'
       }}
     >
       <circleshape fill="blue" width={48} height={48} offset={drag} />
+    </zstack>
+    <zstack
+      testid="touch-box"
+      width={240}
+      height={80}
+      background="quaternarySystemFill"
+      radius={16}
+      onpointerdown={() => (touches = ["down"])}
+      onpointerup={() => touches.push("up")}
+      onpointercancel={() => touches.push("canceled by scrolling")}
+    ></zstack>
+    <p testid="touch-state">Touch: {touches.join(", ") || "none yet"}</p>
+    <button onclick={() => (covered = true)}>Cover the touch box</button>
+    <dialog bind:open={covered}>
+      <vstack padding>
+        <button onclick={() => (covered = false)}>Close</button>
+      </vstack>
+    </dialog>
+    <zstack width={240} height={80}>
+      <circleshape
+        {@attach knob}
+        dragdistance={0}
+        fill="orange"
+        width={40}
+        height={40}
+        offset={knob.translation}
+      />
     </zstack>
     <zstack
       width={240}
@@ -5253,9 +5285,10 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ### Gesture composition
 
-| Attribute | Type                                                                                       | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| --------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gesture` | `{ priority?: "normal" \| "high" \| "simultaneous"; sequence?: [ "longpress", "drag" ]; }` | This sets how the element's gestures share a touch with gestures on the elements inside it. `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps and long presses are `normal`, while drags, pinches, and rotations are `simultaneous`. With `sequence: ["longpress", "drag"]`, the drag and its `onpointerdown` start only after `onlongpress`, so that the user can hold the element to pick it up and then drag it. Where both gestures sit on one element, a long press always wins over a tap. |
+| Attribute     | Type                                                                                       | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gesture`     | `{ priority?: "normal" \| "high" \| "simultaneous"; sequence?: [ "longpress", "drag" ]; }` | This sets how this element's gestures share a touch with gestures on the elements inside it. `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps and long presses are `normal`, while drags, pinches, and rotations are `simultaneous`. With `sequence: ["longpress", "drag"]`, a `drag` signal starts following the finger only after `onlongpress`, so that the user can hold the element to pick it up and then drag it. Where both gestures sit on one element, a long press always wins over a tap. |
+| `touchaction` | `"none" \| "pan-x" \| "pan-y"`                                                             | Sets which scrolling can still begin when a touch starts on the element, like CSS `touch-action`: `none` keeps the scroll views around the element from taking the touch, so its pointer events go to `onpointerup`, and `pan-x` or `pan-y` lets only the scroll views along that axis take it. You can set it with the Tailwind classes `touch-none`, `touch-pan-x`, and `touch-pan-y`.                                                                                                                                                                                                                   |
 
 ```svelte
 <script lang="ts">
@@ -5299,6 +5332,7 @@ Every element takes these attributes, except the few whose entries say they don'
       <hstack spacing={8} padding>
         <circleshape
           testid="knob"
+          touchaction="none"
           aria-label="Knob"
           fill="blue"
           width={56}
@@ -5362,7 +5396,7 @@ Every element takes these attributes, except the few whose entries say they don'
       onpointerdown={(event) =>
         (liftStart = { x: event.offsetX, y: event.offsetY })}
       onpointermove={(event) => {
-        if (liftStart == null) return;
+        if (liftStart == null || !lifted) return;
         drags += 1;
         lift = {
           x: event.offsetX - liftStart.x,
@@ -5370,7 +5404,12 @@ Every element takes these attributes, except the few whose entries say they don'
         };
       }}
       onpointerup={() => {
-        drags += 1;
+        if (lifted) drags += 1;
+        liftStart = null;
+        lifted = false;
+        lift = { x: 0, y: 0 };
+      }}
+      onpointercancel={() => {
         liftStart = null;
         lifted = false;
         lift = { x: 0, y: 0 };
@@ -6657,6 +6696,7 @@ Every event that an element fires, with the elements that fire it and the type o
 | `onoutroend`              | Every element (see [modifiers](#modifiers))                                                        | `(event: CustomEvent<null>) => void`                                                          |
 | `onpathchange`            | [`sn-stack`](#sn-stack)                                                                            | `(event: CustomEvent<Array<string \| number>>) => void`                                       |
 | `onplacementchange`       | [`ios:tab-accessory`](#ios:tab-accessory)                                                          | `(event: CustomEvent<"expanded" \| "inline">) => void`                                        |
+| `onpointercancel`         | Every element (see [modifiers](#modifiers))                                                        | `EventHandler<PointerEvent>`                                                                  |
 | `onpointerdown`           | Every element (see [modifiers](#modifiers))                                                        | `EventHandler<PointerEvent>`                                                                  |
 | `onpointerenter`          | Every element (see [modifiers](#modifiers))                                                        | `EventHandler<PointerEvent>`                                                                  |
 | `onpointerleave`          | Every element (see [modifiers](#modifiers))                                                        | `EventHandler<PointerEvent>`                                                                  |

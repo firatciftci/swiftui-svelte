@@ -1,4 +1,9 @@
 <script lang="ts">
+  import { drag as dragSignal } from "@sveltenative/swiftui/signals";
+
+  const knob = dragSignal({ release: "bouncy" });
+  let touches = $state<Array<string>>([]);
+  let covered = $state(false);
   let last = $state("Try a gesture");
   let drag = $state({ x: 0, y: 0 });
   let dragStart: { x: number; y: number } | null = null;
@@ -85,7 +90,6 @@
       height={120}
       background="quaternarySystemFill"
       radius={16}
-      dragdistance={0}
       onpointerdown={(event) =>
         (dragStart = { x: event.offsetX, y: event.offsetY })}
       onpointermove={(event) => {
@@ -101,6 +105,33 @@
       }}
     >
       <circleshape fill="blue" width={48} height={48} offset={drag} />
+    </zstack>
+    <zstack
+      testid="touch-box"
+      width={240}
+      height={80}
+      background="quaternarySystemFill"
+      radius={16}
+      onpointerdown={() => (touches = ["down"])}
+      onpointerup={() => touches.push("up")}
+      onpointercancel={() => touches.push("canceled by scrolling")}
+    ></zstack>
+    <p testid="touch-state">Touch: {touches.join(", ") || "none yet"}</p>
+    <button onclick={() => (covered = true)}>Cover the touch box</button>
+    <dialog bind:open={covered}>
+      <vstack padding>
+        <button onclick={() => (covered = false)}>Close</button>
+      </vstack>
+    </dialog>
+    <zstack width={240} height={80}>
+      <circleshape
+        {@attach knob}
+        dragdistance={0}
+        fill="orange"
+        width={40}
+        height={40}
+        offset={knob.translation}
+      />
     </zstack>
     <zstack
       width={240}

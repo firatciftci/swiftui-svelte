@@ -31,4 +31,42 @@ final class GestureUITests: UITestCase {
         expectGesture("rotation by ")
         attachScreenshot("gestures")
     }
+
+    func testFiresPointerDownAtTouchAndCancelsWhenTheScrollWins() {
+        app.terminate()
+        app.launchArguments = ["-catalog", "gestures"]
+        app.launch()
+        let box = app.descendants(matching: .any)["touch-box"].firstMatch
+        let state = app.staticTexts["touch-state"]
+        scroll(to: state)
+        waitFor(state)
+        box.press(forDuration: 0.3)
+        expectation(for: NSPredicate(format: "label == 'Touch: down, up'"), evaluatedWith: state)
+        waitForExpectations(timeout: 5)
+        let top = box.frame.minY
+        let from = box.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -200)))
+        expectation(for: NSPredicate(format: "label == 'Touch: down, canceled by scrolling'"), evaluatedWith: state)
+        waitForExpectations(timeout: 5)
+        XCTAssertLessThan(box.frame.minY, top - 50, "The scroll view didn't scroll")
+    }
+
+    func testKeepsPointerEventsFromAnElementUnderASheet() {
+        app.terminate()
+        app.launchArguments = ["-catalog", "gestures"]
+        app.launch()
+        let box = app.descendants(matching: .any)["touch-box"].firstMatch
+        let state = app.staticTexts["touch-state"]
+        let cover = app.buttons["Cover the touch box"]
+        scroll(to: cover)
+        waitFor(state)
+        let center = CGVector(dx: box.frame.midX, dy: box.frame.midY)
+        cover.tap()
+        let close = app.buttons["Close"]
+        waitFor(close)
+        app.coordinate(withNormalizedOffset: .zero).withOffset(center).press(forDuration: 0.3)
+        if close.waitForExistence(timeout: 1) { close.tap() }
+        XCTAssertTrue(state.waitForExistence(timeout: 5))
+        XCTAssertEqual(state.label, "Touch: none yet", "A touch on the sheet reached the element under it.")
+    }
 }
