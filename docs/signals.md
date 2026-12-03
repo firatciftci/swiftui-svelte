@@ -1,6 +1,6 @@
 # Native signals
 
-With an `ondrag` or `onscroll` handler, each frame of a gesture goes from Swift to JavaScript, which updates the state and sends the new attributes back to Swift. Native signals skip that trip: the `svelteNative()` Vite plugin compiles each attribute expression that reads a signal into a small program, and Swift runs it on the main thread in the same frame as the gesture, so the element follows the finger even while JavaScript is busy.
+With an `onpointermove` or `onscroll` handler, each frame of a gesture goes from Swift to JavaScript, which updates the state and sends the new attributes back to Swift. Native signals skip that trip: the `svelteNative()` Vite plugin compiles each attribute expression that reads a signal into a small program, and Swift runs it on the main thread in the same frame as the gesture, so the element follows the finger even while JavaScript is busy.
 
 ## A card that follows a drag
 

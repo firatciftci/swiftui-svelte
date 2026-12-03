@@ -444,6 +444,7 @@ describe("gestures", () => {
     const canvas = byTestId("canvas");
     expect(canvas?.attributes.get("listens")).toEqual([
       "drag",
+      "hover",
       "longpress",
       "magnify",
       "tap",

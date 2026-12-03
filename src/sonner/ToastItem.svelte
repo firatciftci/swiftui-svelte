@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Color, DragValue } from "@sveltenative/swiftui/elements";
+  import type { Color } from "@sveltenative/swiftui/elements";
   import type { IconName } from "@sveltenative/swiftui/icons";
   import { env } from "@sveltenative/swiftui/env";
   import { withAnimation } from "@sveltenative/swiftui/renderer";
@@ -77,23 +77,44 @@
     return isBottom ? Math.max(value, 0) : Math.min(value, 0);
   }
 
-  function onDrag({ detail: drag }: CustomEvent<DragValue>): void {
-    if (drag.phase === "changed") {
-      isDragging = true;
-      axis ??=
-        Math.abs(drag.translation.x) > Math.abs(drag.translation.y)
-          ? "horizontal"
-          : "vertical";
-      offset =
-        axis === "horizontal"
-          ? { x: drag.translation.x, y: 0 }
-          : { x: 0, y: towardEdge(drag.translation.y) };
-      return;
-    }
+  let dragStart: { x: number; y: number } | null = null;
+  let lastMove = { x: 0, y: 0, time: 0 };
+  let speed = 0;
 
+  function onPointerDown(event: PointerEvent): void {
+    dragStart = { x: event.offsetX, y: event.offsetY };
+    lastMove = { ...dragStart, time: event.timeStamp };
+    speed = 0;
+  }
+
+  function onPointerMove(event: PointerEvent): void {
+    if (dragStart == null) return;
+    const elapsed = event.timeStamp - lastMove.time;
+    if (elapsed > 0)
+      speed =
+        (Math.hypot(event.offsetX - lastMove.x, event.offsetY - lastMove.y) /
+          elapsed) *
+        1000;
+    lastMove = { x: event.offsetX, y: event.offsetY, time: event.timeStamp };
+    const translation = {
+      x: event.offsetX - dragStart.x,
+      y: event.offsetY - dragStart.y,
+    };
+    isDragging = true;
+    axis ??=
+      Math.abs(translation.x) > Math.abs(translation.y)
+        ? "horizontal"
+        : "vertical";
+    offset =
+      axis === "horizontal"
+        ? { x: translation.x, y: 0 }
+        : { x: 0, y: towardEdge(translation.y) };
+  }
+
+  function onPointerUp(): void {
+    dragStart = null;
     const lockedAxis = axis;
     const distance = Math.hypot(offset.x, offset.y);
-    const speed = Math.hypot(drag.velocity.x, drag.velocity.y);
     axis = null;
     isDragging = false;
 
@@ -125,7 +146,9 @@
   offset={{ x: 0, y: stackShift }}
   scale={stackScale}
   scaleanchor={isBottom ? "bottom" : "top"}
-  ondrag={toast.dismissible === false ? undefined : onDrag}
+  onpointerdown={toast.dismissible === false ? undefined : onPointerDown}
+  onpointermove={toast.dismissible === false ? undefined : onPointerMove}
+  onpointerup={toast.dismissible === false ? undefined : onPointerUp}
   dragdistance={4}
 >
   <hstack {offset} opacity={isLeaving ? 0 : 1}>

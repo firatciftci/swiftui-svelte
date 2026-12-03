@@ -24,6 +24,7 @@
 
   let scrolled = $state(0);
   let moved = $state({ x: 0, y: 0 });
+  let swipeStart: { x: number; y: number } | null = null;
 </script>
 
 {#snippet content()}
@@ -109,12 +110,18 @@
           offset={moved}
           rotation={moved.x / 12}
           opacity={1 - clamp(Math.abs(moved.x) / 300, 0, 0.6)}
-          ondrag={({ detail: event }) => {
-            if (event.phase === "changed") {
-              moved = event.translation;
-              return;
-            }
-            if (Math.abs(event.translation.x) > 120) swipes += 1;
+          onpointerdown={(event) =>
+            (swipeStart = { x: event.offsetX, y: event.offsetY })}
+          onpointermove={(event) => {
+            if (swipeStart != null)
+              moved = {
+                x: event.offsetX - swipeStart.x,
+                y: event.offsetY - swipeStart.y,
+              };
+          }}
+          onpointerup={() => {
+            swipeStart = null;
+            if (Math.abs(moved.x) > 120) swipes += 1;
             withAnimation(() => (moved = { x: 0, y: 0 }), "bouncy");
           }}
         >

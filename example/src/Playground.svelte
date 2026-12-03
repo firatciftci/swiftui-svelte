@@ -30,6 +30,7 @@
   let showsGestures = $state(false);
   let lastGesture = $state("none yet");
   let cardOffset = $state({ x: 0, y: 0 });
+  let dragStart: { x: number; y: number } | null = null;
   let cardScale = $state(1);
   let cardRotation = $state(0);
   let isPinched = false;
@@ -1060,13 +1061,19 @@
           onclick={(event) =>
             (lastGesture = `double tap at ${Math.round(event.offsetX)}, ${Math.round(event.offsetY)}`)}
           onlongpress={() => (lastGesture = "long press")}
-          ondrag={({ detail: drag }) => {
-            if (drag.phase === "ended") {
-              withAnimation(() => (cardOffset = { x: 0, y: 0 }), "bouncy");
-              lastGesture = `drag by ${Math.round(drag.translation.x)}, ${Math.round(drag.translation.y)}`;
-            } else {
-              cardOffset = drag.translation;
-            }
+          onpointerdown={(event) =>
+            (dragStart = { x: event.offsetX, y: event.offsetY })}
+          onpointermove={(event) => {
+            if (dragStart != null)
+              cardOffset = {
+                x: event.offsetX - dragStart.x,
+                y: event.offsetY - dragStart.y,
+              };
+          }}
+          onpointerup={() => {
+            dragStart = null;
+            lastGesture = `drag by ${Math.round(cardOffset.x)}, ${Math.round(cardOffset.y)}`;
+            withAnimation(() => (cardOffset = { x: 0, y: 0 }), "bouncy");
           }}
           onmagnify={({ detail: magnify }) => {
             cardScale = magnify.phase === "ended" ? 1 : magnify.magnification;

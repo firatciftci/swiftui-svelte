@@ -455,6 +455,53 @@ describe("events of native elements", () => {
     ).toEqual([["hover", { phase: "enter" }]]);
   });
 
+  it("turn the host's drag into pointer events, with a pointerdown even when the finger never moved", async () => {
+    expect(byTestId("drag-card")?.attributes.get("listens")).toEqual(["drag"]);
+    expect(byTestId("drag-knob")?.attributes.get("listens")).toEqual([
+      "drag",
+      "hover",
+    ]);
+    await act(() =>
+      dispatch(byTestId("drag-knob"), "drag", {
+        phase: "changed",
+        start: { x: 1, y: 2 },
+        location: { x: 5, y: 2 },
+      }),
+    );
+    await act(() =>
+      dispatch(byTestId("drag-knob"), "drag", {
+        phase: "ended",
+        start: { x: 1, y: 2 },
+        location: { x: 9, y: 2 },
+      }),
+    );
+    await act(() =>
+      dispatch(byTestId("drag-card"), "drag", {
+        phase: "ended",
+        start: { x: 3, y: 3 },
+        location: { x: 3, y: 3 },
+      }),
+    );
+    expect(
+      seen.map((event) => {
+        const pointer = event as PointerEvent;
+        return [
+          pointer.type,
+          (event.target as HTMLElement | null)?.getAttribute("testid"),
+          pointer.offsetX,
+          pointer.buttons,
+          pointer.pointerType,
+        ];
+      }),
+    ).toEqual([
+      ["pointerdown", "drag-knob", 1, 1, "touch"],
+      ["pointermove", "drag-knob", 5, 1, "touch"],
+      ["pointerup", "drag-knob", 9, 0, "touch"],
+      ["pointerdown", "drag-card", 3, 1, "touch"],
+      ["pointerup", "drag-card", 3, 0, "touch"],
+    ]);
+  });
+
   it("keep a span's bounds from its latest tap for getClientRects()", async () => {
     const rects = [
       { x: 10, y: 20, width: 30, height: 16 },

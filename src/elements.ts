@@ -969,21 +969,6 @@ export type Rect = Size & {
   /** The distance of the top edge from the top of the window, in points. */
   y: number;
 };
-/** The payload of `ondrag`: the drag's phase, positions in points, and velocity in points per second. */
-export type DragValue = {
-  /** `changed` while the finger moves, and `ended` when it lifts. */
-  phase: GesturePhase;
-  /** The current position of the finger in the element's coordinates. */
-  location: GesturePoint;
-  /** The position where the drag started. */
-  start: GesturePoint;
-  /** The distance the finger has moved since the drag started. */
-  translation: GesturePoint;
-  /** The speed of the finger in points per second. */
-  velocity: GesturePoint;
-  /** Where the drag would end if the finger kept moving at its current speed and slowed down. */
-  predictedEnd: GesturePoint;
-};
 /** A value that survives a trip through JSON: `null`, a boolean, a number, a string, or an array or object of these. */
 export type JSONValue =
   | null
@@ -1104,7 +1089,7 @@ type Modifiers = {
   geometrygroup?: boolean;
   /** Brightens the element by multiplying its colors by one plus this amount, like CSS's `brightness()` filter, so 0.125 adds an eighth of each color again and leaves the alpha alone. Unlike `brightness`, which adds the same amount to every color, dark colors change less than light ones. The content is drawn once. */
   lighten?: number;
-  /** The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed. A `button` tracks presses, and so does any element with an `onclick`, `onlongpress`, or `ondrag` handler. Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them. */
+  /** The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed. A `button` tracks presses, and so does any element with an `onclick`, `onlongpress`, or `onpointerdown` handler. Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them. */
   pressed?: ButtonFeedback;
   /** The look of this element while the pointer is over it, or over an enclosing element that tracks presses. It takes the same values as `pressed`, and `pressed` wins while both apply. */
   hovered?: ButtonFeedback;
@@ -1368,11 +1353,13 @@ type Modifiers = {
   onlongpress?: DetailHandler;
   /** How long the user must hold a finger down, in milliseconds, before `onlongpress` runs. Defaults to 500. */
   longpressduration?: number;
-  /** Runs as the user drags the element, with the drag's phase, position, and velocity. */
-  ondrag?: DetailHandler<DragValue>;
-  /** The distance in points the finger must move before a drag starts. Defaults to 10. */
+  /** Runs when the user starts dragging the element, once the finger has moved `dragdistance` points, and its `offsetX` and `offsetY` give the position where the touch started. An element with `onpointerdown` or `onpointerup` follows a drag, so its `onpointermove` also runs while the finger moves. */
+  onpointerdown?: EventHandler<PointerEvent>;
+  /** Runs when the finger lifts at the end of a drag and gives the last position in `offsetX` and `offsetY`. */
+  onpointerup?: EventHandler<PointerEvent>;
+  /** The distance in points the finger must move before a drag starts and `onpointerdown` runs, which defaults to 10. */
   dragdistance?: number;
-  /** How the element's gestures share a touch with gestures on elements inside it. `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps and long presses are `normal`, while drags, pinches, and rotations are `simultaneous`. With `sequence: ["longpress", "drag"]`, `ondrag` starts only after `onlongpress`, so the user holds the element to pick it up and then drags it. On one element, a long press always wins over a tap. */
+  /** This sets how the element's gestures share a touch with gestures on the elements inside it. `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps and long presses are `normal`, while drags, pinches, and rotations are `simultaneous`. With `sequence: ["longpress", "drag"]`, the drag and its `onpointerdown` start only after `onlongpress`, so that the user can hold the element to pick it up and then drag it. Where both gestures sit on one element, a long press always wins over a tap. */
   gesture?: {
     priority?: "normal" | "high" | "simultaneous";
     sequence?: ["longpress", "drag"];
@@ -1409,7 +1396,7 @@ type Modifiers = {
   submitscope?: boolean;
   /** Runs when the pointer moves onto the element from a trackpad or mouse on iPad or a Mac, with its position in the element's coordinates in `offsetX` and `offsetY` (it doesn't bubble, like the DOM's `pointerenter`). */
   onpointerenter?: EventHandler<PointerEvent>;
-  /** Runs as the pointer moves over the element, including right after it arrives, with its position in the element's coordinates in `offsetX` and `offsetY`. It bubbles to the elements around it, except ones with their own pointer handlers, which get their own events. */
+  /** Runs as the pointer moves over the element, including right after it arrives, and as the finger moves during a drag on an element with `onpointerdown` or `onpointerup`, with the position in the element's coordinates in `offsetX` and `offsetY`. It bubbles to the surrounding elements, except those that track the same pointer or drag themselves, which get their own events. */
   onpointermove?: EventHandler<PointerEvent>;
   /** Runs when the pointer leaves the element (it doesn't bubble, like the DOM's `pointerleave`). */
   onpointerleave?: EventHandler<PointerEvent>;

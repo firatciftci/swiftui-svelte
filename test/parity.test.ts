@@ -183,9 +183,11 @@ const groupedEvents = between("byEvent", "byAttachment");
 const hostEvents: Readonly<Record<string, string>> = {
   click: "tap",
   keydown: "keypress",
+  pointerdown: "drag",
   pointerenter: "hover",
   pointerleave: "hover",
   pointermove: "hover",
+  pointerup: "drag",
 };
 
 describe("the element schema and the Swift host", () => {

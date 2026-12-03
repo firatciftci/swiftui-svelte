@@ -792,7 +792,6 @@ const observedEvents = new Set([
   "blur",
   "delete",
   "disappear",
-  "drag",
   "drop",
   "droptargetchange",
   "editingchange",
@@ -1075,9 +1074,11 @@ const hostClicks: ReadonlySet<string> = new Set([
 
 const hostNames: Readonly<Record<string, string>> = {
   keydown: "keypress",
+  pointerdown: "drag",
   pointerenter: "hover",
   pointerleave: "hover",
   pointermove: "hover",
+  pointerup: "drag",
 };
 
 function hostType(element: ElementNode, type: string): string {
@@ -1850,7 +1851,6 @@ const payloadEvents = new Set([
   "a11ymagictap",
   "appear",
   "disappear",
-  "drag",
   "drop",
   "droptargetchange",
   "focuschange",
@@ -1871,7 +1871,9 @@ const bubblingEvents = new Set([
   "change",
   "click",
   "input",
+  "pointerdown",
   "pointermove",
+  "pointerup",
   "reset",
   "selectionchange",
   "submit",
@@ -2884,16 +2886,20 @@ function createEvent(
         pointerType: "touch",
       });
     }
+    case "pointerdown":
     case "pointerenter":
     case "pointerleave":
-    case "pointermove": {
+    case "pointermove":
+    case "pointerup": {
       const location = fieldOf(payload, "location");
+      const isDrag = dispatchState.gesture === "drag";
       return new PointerEventShim(type, {
         ...init,
         clientX: numberIn(location, "x"),
         clientY: numberIn(location, "y"),
+        buttons: isDrag && type !== "pointerup" ? 1 : 0,
         isPrimary: true,
-        pointerType: "mouse",
+        pointerType: isDrag ? "touch" : "mouse",
       });
     }
     case "focus":
@@ -3132,6 +3138,30 @@ const hoverEvents: Readonly<Record<string, ReadonlyArray<string>>> = {
   move: ["pointermove"],
 };
 
+const dragging = new WeakSet<ElementNode>();
+
+function deliverDrag(
+  element: ElementNode,
+  payload: unknown,
+  request: number | undefined,
+): Array<unknown> {
+  const steps: Array<[string, unknown]> = [];
+  if (!dragging.has(element)) {
+    dragging.add(element);
+    steps.push(["pointerdown", { location: fieldOf(payload, "start") }]);
+  }
+  if (fieldOf(payload, "phase") === "ended") {
+    dragging.delete(element);
+    steps.push(["pointerup", payload]);
+  } else steps.push(["pointermove", payload]);
+  const results: Array<unknown> = [];
+  for (const [type, detail] of steps) {
+    dispatchState.gesture = "drag";
+    results.push(...dispatchEvent(element, type, detail, request));
+  }
+  return results;
+}
+
 function deliverHover(
   element: ElementNode,
   payload: unknown,
@@ -3160,6 +3190,7 @@ function deliver(
       return dispatchEvent(element, "click", payload, request);
     }
     if (type === "hover") return deliverHover(element, payload, request);
+    if (type === "drag") return deliverDrag(element, payload, request);
     if (type === "keypress")
       return dispatchEvent(element, "keydown", payload, request);
   }

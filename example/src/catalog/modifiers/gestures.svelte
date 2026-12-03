@@ -1,6 +1,7 @@
 <script lang="ts">
   let last = $state("Try a gesture");
   let drag = $state({ x: 0, y: 0 });
+  let dragStart: { x: number; y: number } | null = null;
   let zoom = $state(1);
   let angle = $state(0);
   let hovered = $state("Move the pointer over the box");
@@ -85,8 +86,19 @@
       background="quaternarySystemFill"
       radius={16}
       dragdistance={0}
-      ondrag={({ detail: event }) =>
-        (drag = event.phase === "ended" ? { x: 0, y: 0 } : event.translation)}
+      onpointerdown={(event) =>
+        (dragStart = { x: event.offsetX, y: event.offsetY })}
+      onpointermove={(event) => {
+        if (dragStart != null)
+          drag = {
+            x: event.offsetX - dragStart.x,
+            y: event.offsetY - dragStart.y,
+          };
+      }}
+      onpointerup={() => {
+        dragStart = null;
+        drag = { x: 0, y: 0 };
+      }}
     >
       <circleshape fill="blue" width={48} height={48} offset={drag} />
     </zstack>

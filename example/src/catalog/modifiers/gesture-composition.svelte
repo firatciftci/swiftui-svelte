@@ -2,10 +2,12 @@
   let taps = $state(0);
   let presses = $state(0);
   let knob = $state(0);
+  let knobStart: number | null = null;
   let scrolled = $state(0);
   let lifted = $state(false);
   let drags = $state(0);
   let lift = $state({ x: 0, y: 0 });
+  let liftStart: { x: number; y: number } | null = null;
   const priorities = ["normal", "high", "simultaneous"] as const;
   let priority: (typeof priorities)[number] = $state("normal");
   let outer = $state(0);
@@ -41,8 +43,11 @@
           fill="blue"
           width={56}
           height={56}
-          ondrag={({ detail: event }) =>
-            (knob = Math.round(event.translation.x))}
+          onpointerdown={(event) => (knobStart = event.offsetX)}
+          onpointermove={(event) => {
+            if (knobStart != null) knob = Math.round(event.offsetX - knobStart);
+          }}
+          onpointerup={() => (knobStart = null)}
         />
         {#each Array.from({ length: 10 }, (_, index) => index + 1) as item (item)}
           <p padding background="quaternarySystemFill" radius={8}>{item}</p>
@@ -94,14 +99,21 @@
       offset={lift}
       gesture={{ sequence: ["longpress", "drag"] }}
       onlongpress={() => (lifted = true)}
-      ondrag={({ detail: event }) => {
+      onpointerdown={(event) =>
+        (liftStart = { x: event.offsetX, y: event.offsetY })}
+      onpointermove={(event) => {
+        if (liftStart == null) return;
         drags += 1;
-        if (event.phase === "ended") {
-          lifted = false;
-          lift = { x: 0, y: 0 };
-        } else {
-          lift = event.translation;
-        }
+        lift = {
+          x: event.offsetX - liftStart.x,
+          y: event.offsetY - liftStart.y,
+        };
+      }}
+      onpointerup={() => {
+        drags += 1;
+        liftStart = null;
+        lifted = false;
+        lift = { x: 0, y: 0 };
       }}
     >
       Hold, then drag

@@ -851,7 +851,7 @@ Every host must support these attribute groups, with the value types and units t
 - **Appearance.** Foreground `color`, `background`, `opacity`, `hidden`, `disabled`, `radius`, and `border`.
 - **Text.** `font`, `size`, `weight`, `design`, and `italic`, on elements that show text.
 - **Accessibility.** The attributes with the `a11y` prefix that `src/elements.ts` defines for labels, values, hints, and traits. A host must support each one it can express.
-- **Gestures and lifecycle.** `onclick`, `onappear`, `ondisappear`, `ontask` with `taskid`, `onlongpress`, and `ondrag`, where the host can detect them.
+- **Gestures and lifecycle.** `onclick`, `onappear`, `ondisappear`, `ontask` with `taskid`, `onlongpress`, and `onpointerdown`, where the host can detect them.
 
 A host may omit the following, but it must not crash on them, and it must report them as unsupported (Section 9.5): the iOS-only effects and styles in Section 9.7, symbol effects, and any attribute that depends on a platform concept the host does not have.
 

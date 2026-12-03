@@ -10699,7 +10699,7 @@
       "name": "dragdistance",
       "description": {
         "kind": "markdown",
-        "value": "The distance in points the finger must move before a drag starts. Defaults to 10."
+        "value": "The distance in points the finger must move before a drag starts and `onpointerdown` runs, which defaults to 10."
       }
     },
     {
@@ -10849,7 +10849,7 @@
       "name": "gesture",
       "description": {
         "kind": "markdown",
-        "value": "How the element's gestures share a touch with gestures on elements inside it. `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps and long presses are `normal`, while drags, pinches, and rotations are `simultaneous`. With `sequence: [\"longpress\", \"drag\"]`, `ondrag` starts only after `onlongpress`, so the user holds the element to pick it up and then drags it. On one element, a long press always wins over a tap."
+        "value": "This sets how the element's gestures share a touch with gestures on the elements inside it. `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps and long presses are `normal`, while drags, pinches, and rotations are `simultaneous`. With `sequence: [\"longpress\", \"drag\"]`, the drag and its `onpointerdown` start only after `onlongpress`, so that the user can hold the element to pick it up and then drag it. Where both gestures sit on one element, a long press always wins over a tap."
       }
     },
     {
@@ -11232,13 +11232,6 @@
       }
     },
     {
-      "name": "ondrag",
-      "description": {
-        "kind": "markdown",
-        "value": "Runs as the user drags the element, with the drag's phase, position, and velocity."
-      }
-    },
-    {
       "name": "ondrop",
       "description": {
         "kind": "markdown",
@@ -11295,6 +11288,13 @@
       }
     },
     {
+      "name": "onpointerdown",
+      "description": {
+        "kind": "markdown",
+        "value": "Runs when the user starts dragging the element, once the finger has moved `dragdistance` points, and its `offsetX` and `offsetY` give the position where the touch started. An element with `onpointerdown` or `onpointerup` follows a drag, so its `onpointermove` also runs while the finger moves."
+      }
+    },
+    {
       "name": "onpointerenter",
       "description": {
         "kind": "markdown",
@@ -11312,7 +11312,14 @@
       "name": "onpointermove",
       "description": {
         "kind": "markdown",
-        "value": "Runs as the pointer moves over the element, including right after it arrives, with its position in the element's coordinates in `offsetX` and `offsetY`. It bubbles to the elements around it, except ones with their own pointer handlers, which get their own events."
+        "value": "Runs as the pointer moves over the element, including right after it arrives, and as the finger moves during a drag on an element with `onpointerdown` or `onpointerup`, with the position in the element's coordinates in `offsetX` and `offsetY`. It bubbles to the surrounding elements, except those that track the same pointer or drag themselves, which get their own events."
+      }
+    },
+    {
+      "name": "onpointerup",
+      "description": {
+        "kind": "markdown",
+        "value": "Runs when the finger lifts at the end of a drag and gives the last position in `offsetX` and `offsetY`."
       }
     },
     {
@@ -11439,7 +11446,7 @@
       "name": "pressed",
       "description": {
         "kind": "markdown",
-        "value": "The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed. A `button` tracks presses, and so does any element with an `onclick`, `onlongpress`, or `ondrag` handler. Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them."
+        "value": "The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed. A `button` tracks presses, and so does any element with an `onclick`, `onlongpress`, or `onpointerdown` handler. Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them."
       }
     },
     {

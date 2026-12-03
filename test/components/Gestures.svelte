@@ -1,8 +1,7 @@
 <script lang="ts">
-  import type { DragValue } from "@sveltenative/swiftui";
-
   let taps = $state(0);
-  let drag = $state<DragValue | null>(null);
+  let start = 0;
+  let drag = $state(0);
   let scale = $state(1);
 </script>
 
@@ -11,10 +10,12 @@
   tapcount={2}
   onclick={() => taps++}
   onlongpress={() => (taps = 0)}
-  ondrag={({ detail: event }) => (drag = event)}
+  onpointerdown={(event) => (start = event.offsetX)}
+  onpointerup={() => (start = 0)}
+  onpointermove={(event) => (drag = event.offsetX - start)}
   onmagnify={({ detail: event }) => (scale = event.magnification)}
 >
   <p>Taps {taps}</p>
-  <p>Drag {drag?.translation.x ?? 0}</p>
+  <p>Drag {drag}</p>
   <p>Scale {scale}</p>
 </zstack>

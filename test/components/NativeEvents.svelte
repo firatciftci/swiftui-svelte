@@ -29,6 +29,16 @@
     Hover
   </p>
 </div>
+<div testid="drag-card" onpointerdown={record} onpointerup={record}>
+  <p
+    testid="drag-knob"
+    onpointerdown={record}
+    onpointermove={record}
+    onpointerup={record}
+  >
+    Knob
+  </p>
+</div>
 <div testid="card" onclick={record}>
   <p testid="word" tapcount={2} onclick={record}>Word</p>
   <button testid="action" type="button" onclick={record}>Action</button>

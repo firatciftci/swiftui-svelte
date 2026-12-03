@@ -160,7 +160,7 @@ A word in a class string isn't a class that Tailwind generates. Check its spelli
 
 ### `hover:` or `active:` does nothing
 
-`hover:` works on any element, but only while a pointer is over it, as on iPad, Mac, and Apple Vision Pro. `active:` works on a `button`, on an element with an `onclick`, `onlongpress`, or `ondrag` handler, and on anything inside one. [Hover and press states](tailwind.md#hover-and-press-states) has more.
+`hover:` works on any element, but only while a pointer is over it, as on iPad, Mac, and Apple Vision Pro. `active:` works on a `button`, on an element with an `onclick`, `onlongpress`, or `onpointerdown` handler, and on anything inside one. [Hover and press states](tailwind.md#hover-and-press-states) has more.
 
 ### A list is slow to scroll
 
