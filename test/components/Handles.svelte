@@ -1,5 +1,12 @@
 <script lang="ts">
-  import { fields, formEvents, handles, nodes } from "./handle-state.svelte.ts";
+  import {
+    dialog,
+    dialogEvents,
+    fields,
+    formEvents,
+    handles,
+    nodes,
+  } from "./handle-state.svelte.ts";
   import { state } from "./state.svelte.ts";
 </script>
 
@@ -18,6 +25,20 @@
     }}
   />
 {/if}
+<dialog
+  testid="dialog"
+  bind:this={handles.dialog}
+  bind:open={dialog.isOpen}
+  ontoggle={(event) => dialogEvents.push(`toggle ${event.newState}`)}
+  oncancel={(event) => {
+    dialogEvents.push("cancel");
+    if (dialog.confirms) event.preventDefault();
+  }}
+  onclose={(event) =>
+    dialogEvents.push(`close ${event.currentTarget.returnValue}`)}
+>
+  <p>Dialog</p>
+</dialog>
 <form
   testid="form"
   bind:this={handles.form}

@@ -516,6 +516,203 @@
       ]
     },
     {
+      "name": "dialog",
+      "description": {
+        "kind": "markdown",
+        "value": "A `dialog` that the nearest screen, tab, or dialog presents while it has `open`, shown as a sheet unless `presentation` or `role` picks another style. `showModal()` and `close()` on its handle open and close it, and when the user dismisses it, it fires `cancel` and then `close`, the same as in the browser."
+      },
+      "attributes": [
+        {
+          "name": "adaptation",
+          "description": {
+            "kind": "markdown",
+            "value": "How the popover adapts on iPhone, where it opens as a sheet by default: `automatic`, `none`, `popover`, `sheet`, or `fullScreenCover`."
+          },
+          "values": [
+            { "name": "none" },
+            { "name": "automatic" },
+            { "name": "sheet" },
+            { "name": "popover" },
+            { "name": "fullScreenCover" }
+          ]
+        },
+        {
+          "name": "arrowedge",
+          "description": {
+            "kind": "markdown",
+            "value": "The edge of the anchor that the arrow points from: `top`, `bottom`, `leading`, or `trailing`."
+          },
+          "values": [
+            { "name": "top" },
+            { "name": "bottom" },
+            { "name": "leading" },
+            { "name": "trailing" }
+          ]
+        },
+        {
+          "name": "backgroundinteraction",
+          "description": {
+            "kind": "markdown",
+            "value": "Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height."
+          },
+          "values": [
+            { "name": "medium" },
+            { "name": "large" },
+            { "name": "disabled" },
+            { "name": "automatic" },
+            { "name": "enabled" }
+          ]
+        },
+        {
+          "name": "closedby",
+          "description": {
+            "kind": "markdown",
+            "value": "Sets how the user can close the presentation: `any` or `closerequest` lets them swipe it away or tap outside it, while `none` keeps it open until your code closes it."
+          },
+          "values": [
+            { "name": "none" },
+            { "name": "any" },
+            { "name": "closerequest" }
+          ]
+        },
+        {
+          "name": "confirmdismiss",
+          "description": {
+            "kind": "markdown",
+            "value": "Asks your code first when the user swipes the dialog away or taps outside it: the dialog stays open and fires `cancel`, and it closes unless your handler calls `preventDefault()`, which lets the handler open an alert that asks whether to discard changes. Set it only while there are unsaved changes."
+          }
+        },
+        {
+          "name": "contentinteraction",
+          "description": {
+            "kind": "markdown",
+            "value": "What a swipe on the presentation's scrollable content does when the presentation has more than one detent: `resizes` grows or shrinks the presentation first, and `scrolls` scrolls the content. Defaults to `automatic`."
+          },
+          "values": [
+            { "name": "automatic" },
+            { "name": "resizes" },
+            { "name": "scrolls" }
+          ]
+        },
+        {
+          "name": "cornerradius",
+          "description": {
+            "kind": "markdown",
+            "value": "The corner radius of the presentation in points."
+          }
+        },
+        {
+          "name": "detents",
+          "description": {
+            "kind": "markdown",
+            "value": "The heights the user can drag the presentation to: `medium`, `large`, `{ fraction }` such as `{ fraction: 0.25 }`, or `{ points }` such as `{ points: 300 }`. Defaults to `large`."
+          },
+          "values": [{ "name": "medium" }, { "name": "large" }]
+        },
+        {
+          "name": "dragindicator",
+          "description": {
+            "kind": "markdown",
+            "value": "Shows the drag handle at the top: `visible`, `hidden`, or `automatic`, or a boolean."
+          },
+          "values": [
+            { "name": "hidden" },
+            { "name": "automatic" },
+            { "name": "visible" }
+          ]
+        },
+        {
+          "name": "navigationtransition",
+          "description": {
+            "kind": "markdown",
+            "value": "How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition."
+          }
+        },
+        {
+          "name": "oncancel",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the user dismisses the dialog, before it closes, and calling `preventDefault()` keeps it open."
+          }
+        },
+        {
+          "name": "onclose",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs after the dialog closes, whether the user dismissed it or your code called `close()`."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
+          "name": "ontoggle",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the dialog opens or closes, with the new value in `currentTarget.open`."
+          }
+        },
+        {
+          "name": "open",
+          "description": {
+            "kind": "markdown",
+            "value": "Whether the dialog is presented."
+          }
+        },
+        {
+          "name": "presentation",
+          "description": {
+            "kind": "markdown",
+            "value": "How the dialog appears: `sheet` is the default, `full-screen` gives a cover over the whole screen, or `popover` gives a popover anchored to the element it's inside, and with `role=\"alertdialog\"`, `sheet` shows an action sheet anchored the same way."
+          },
+          "values": [
+            { "name": "sheet" },
+            { "name": "full-screen" },
+            { "name": "popover" }
+          ]
+        },
+        {
+          "name": "presentationbackground",
+          "description": {
+            "kind": "markdown",
+            "value": "The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that)."
+          }
+        },
+        {
+          "name": "role",
+          "description": {
+            "kind": "markdown",
+            "value": "`alertdialog` shows the dialog as an alert, with its first heading as the title, its `p` children as the message, `input` children with a text `type` as fields to type in, and `button` children as its actions, with any action closing it. Add `presentation=\"sheet\"` to show an action sheet instead, which has no fields."
+          },
+          "values": [{ "name": "dialog" }, { "name": "alertdialog" }]
+        },
+        {
+          "name": "sizing",
+          "description": {
+            "kind": "markdown",
+            "value": "How big the sheet is on iPad and Mac: `page` for roughly the size of a page, `form` for a smaller size that fits a form, `fitted` for the size of its content, or `automatic`. On iPhone, a sheet always fills the width of the screen."
+          },
+          "values": [
+            { "name": "automatic" },
+            { "name": "page" },
+            { "name": "form" },
+            { "name": "fitted" }
+          ]
+        }
+      ]
+    },
+    {
       "name": "summary",
       "description": {
         "kind": "markdown",
@@ -1015,256 +1212,6 @@
       ]
     },
     {
-      "name": "sheet",
-      "description": {
-        "kind": "markdown",
-        "value": "A `.sheet` presented from the nearest screen, tab, or presentation for as long as it's rendered."
-      },
-      "attributes": [
-        {
-          "name": "backgroundinteraction",
-          "description": {
-            "kind": "markdown",
-            "value": "Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height."
-          },
-          "values": [
-            { "name": "medium" },
-            { "name": "large" },
-            { "name": "disabled" },
-            { "name": "automatic" },
-            { "name": "enabled" }
-          ]
-        },
-        {
-          "name": "contentinteraction",
-          "description": {
-            "kind": "markdown",
-            "value": "What a swipe on the presentation's scrollable content does when the presentation has more than one detent: `resizes` grows or shrinks the presentation first, and `scrolls` scrolls the content. Defaults to `automatic`."
-          },
-          "values": [
-            { "name": "automatic" },
-            { "name": "resizes" },
-            { "name": "scrolls" }
-          ]
-        },
-        {
-          "name": "cornerradius",
-          "description": {
-            "kind": "markdown",
-            "value": "The corner radius of the presentation in points."
-          }
-        },
-        {
-          "name": "detents",
-          "description": {
-            "kind": "markdown",
-            "value": "The heights the user can drag the presentation to: `medium`, `large`, `{ fraction }` such as `{ fraction: 0.25 }`, or `{ points }` such as `{ points: 300 }`. Defaults to `large`."
-          },
-          "values": [{ "name": "medium" }, { "name": "large" }]
-        },
-        {
-          "name": "dismissible",
-          "description": {
-            "kind": "markdown",
-            "value": "Whether the user can dismiss the presentation by swiping it away. Set it to `false` to keep it open."
-          }
-        },
-        {
-          "name": "dragindicator",
-          "description": {
-            "kind": "markdown",
-            "value": "Shows the drag handle at the top: `visible`, `hidden`, or `automatic`, or a boolean."
-          },
-          "values": [
-            { "name": "hidden" },
-            { "name": "automatic" },
-            { "name": "visible" }
-          ]
-        },
-        {
-          "name": "navigationtransition",
-          "description": {
-            "kind": "markdown",
-            "value": "How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition."
-          }
-        },
-        {
-          "name": "onpresentedchange",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs with `false` when the user dismisses the presentation, so you can update your state."
-          }
-        },
-        {
-          "name": "presentationbackground",
-          "description": {
-            "kind": "markdown",
-            "value": "The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that)."
-          }
-        },
-        {
-          "name": "sizing",
-          "description": {
-            "kind": "markdown",
-            "value": "How big the sheet is on iPad and Mac: `page` for roughly the size of a page, `form` for a smaller size that fits a form, `fitted` for the size of its content, or `automatic`. On iPhone, a sheet always fills the width of the screen."
-          },
-          "values": [
-            { "name": "automatic" },
-            { "name": "page" },
-            { "name": "form" },
-            { "name": "fitted" }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "fullscreencover",
-      "description": {
-        "kind": "markdown",
-        "value": "A `.fullScreenCover` presented for as long as it's rendered."
-      },
-      "attributes": [
-        {
-          "name": "dismissible",
-          "description": {
-            "kind": "markdown",
-            "value": "Whether the user can dismiss the cover."
-          }
-        },
-        {
-          "name": "navigationtransition",
-          "description": {
-            "kind": "markdown",
-            "value": "How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition."
-          }
-        },
-        {
-          "name": "onpresentedchange",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs with `false` when the cover is dismissed, so you can update your state."
-          }
-        },
-        {
-          "name": "presentationbackground",
-          "description": {
-            "kind": "markdown",
-            "value": "The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background."
-          }
-        }
-      ]
-    },
-    {
-      "name": "popover",
-      "description": {
-        "kind": "markdown",
-        "value": "A `.popover` anchored to the element it's inside, such as a `button`."
-      },
-      "attributes": [
-        {
-          "name": "adaptation",
-          "description": {
-            "kind": "markdown",
-            "value": "How the popover adapts on iPhone, where it opens as a sheet by default: `automatic`, `none`, `popover`, `sheet`, or `fullScreenCover`."
-          },
-          "values": [
-            { "name": "none" },
-            { "name": "automatic" },
-            { "name": "popover" },
-            { "name": "sheet" },
-            { "name": "fullScreenCover" }
-          ]
-        },
-        {
-          "name": "arrowedge",
-          "description": {
-            "kind": "markdown",
-            "value": "The edge of the anchor that the arrow points from: `top`, `bottom`, `leading`, or `trailing`."
-          },
-          "values": [
-            { "name": "top" },
-            { "name": "bottom" },
-            { "name": "leading" },
-            { "name": "trailing" }
-          ]
-        },
-        {
-          "name": "backgroundinteraction",
-          "description": {
-            "kind": "markdown",
-            "value": "Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height."
-          },
-          "values": [
-            { "name": "medium" },
-            { "name": "large" },
-            { "name": "disabled" },
-            { "name": "automatic" },
-            { "name": "enabled" }
-          ]
-        },
-        {
-          "name": "contentinteraction",
-          "description": {
-            "kind": "markdown",
-            "value": "What a swipe on the presentation's scrollable content does when the presentation has more than one detent: `resizes` grows or shrinks the presentation first, and `scrolls` scrolls the content. Defaults to `automatic`."
-          },
-          "values": [
-            { "name": "automatic" },
-            { "name": "resizes" },
-            { "name": "scrolls" }
-          ]
-        },
-        {
-          "name": "cornerradius",
-          "description": {
-            "kind": "markdown",
-            "value": "The corner radius of the presentation in points."
-          }
-        },
-        {
-          "name": "detents",
-          "description": {
-            "kind": "markdown",
-            "value": "The heights the user can drag the presentation to: `medium`, `large`, `{ fraction }` such as `{ fraction: 0.25 }`, or `{ points }` such as `{ points: 300 }`. Defaults to `large`."
-          },
-          "values": [{ "name": "medium" }, { "name": "large" }]
-        },
-        {
-          "name": "dismissible",
-          "description": {
-            "kind": "markdown",
-            "value": "Whether the user can dismiss the presentation by swiping it away. Set it to `false` to keep it open."
-          }
-        },
-        {
-          "name": "dragindicator",
-          "description": {
-            "kind": "markdown",
-            "value": "Shows the drag handle at the top: `visible`, `hidden`, or `automatic`, or a boolean."
-          },
-          "values": [
-            { "name": "hidden" },
-            { "name": "automatic" },
-            { "name": "visible" }
-          ]
-        },
-        {
-          "name": "onpresentedchange",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs with `false` when the user dismisses the presentation, so you can update your state."
-          }
-        },
-        {
-          "name": "presentationbackground",
-          "description": {
-            "kind": "markdown",
-            "value": "The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that)."
-          }
-        }
-      ]
-    },
-    {
       "name": "sn-inspector",
       "description": {
         "kind": "markdown",
@@ -1283,6 +1230,18 @@
             { "name": "disabled" },
             { "name": "automatic" },
             { "name": "enabled" }
+          ]
+        },
+        {
+          "name": "closedby",
+          "description": {
+            "kind": "markdown",
+            "value": "Sets how the user can close the presentation: `any` or `closerequest` lets them swipe it away or tap outside it, while `none` keeps it open until your code closes it."
+          },
+          "values": [
+            { "name": "none" },
+            { "name": "any" },
+            { "name": "closerequest" }
           ]
         },
         {
@@ -1320,13 +1279,6 @@
           "values": [{ "name": "medium" }, { "name": "large" }]
         },
         {
-          "name": "dismissible",
-          "description": {
-            "kind": "markdown",
-            "value": "Whether the user can dismiss the presentation by swiping it away. Set it to `false` to keep it open."
-          }
-        },
-        {
           "name": "dragindicator",
           "description": {
             "kind": "markdown",
@@ -1342,7 +1294,7 @@
           "name": "onpresentedchange",
           "description": {
             "kind": "markdown",
-            "value": "Runs with `false` when the user dismisses the presentation, so you can update your state."
+            "value": "Runs with `false` when the user dismisses the inspector, so you can update your state."
           }
         },
         {
@@ -1351,80 +1303,6 @@
             "kind": "markdown",
             "value": "The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that)."
           }
-        }
-      ]
-    },
-    {
-      "name": "alert",
-      "description": {
-        "kind": "markdown",
-        "value": "An `.alert` presented for as long as it's rendered, with `p` children as its message, `input` children with a text `type` as fields to type in, and `button` children as its actions."
-      },
-      "attributes": [
-        {
-          "name": "onpresentedchange",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs with `false` when the alert is dismissed, so you can update your state."
-          }
-        },
-        {
-          "name": "title",
-          "description": {
-            "kind": "markdown",
-            "value": "The title of the alert."
-          }
-        }
-      ]
-    },
-    {
-      "name": "dismissalconfirmation",
-      "description": {
-        "kind": "markdown",
-        "value": "Shows a confirmation before the user swipes away the sheet or popover it's inside, or taps outside it, for as long as it's rendered, so render it only while there are unsaved changes. Its `button` children are its actions: a `cancel` button keeps the presentation open, and any other button runs its `onclick` and then closes the presentation. Its `p` children are its message. It works on every supported iOS version, and on macOS it uses `.dismissalConfirmationDialog`."
-      },
-      "attributes": [
-        {
-          "name": "title",
-          "description": {
-            "kind": "markdown",
-            "value": "The title of the dialog."
-          }
-        }
-      ]
-    },
-    {
-      "name": "confirmationdialog",
-      "description": {
-        "kind": "markdown",
-        "value": "A `.confirmationDialog` anchored to the element it's inside, with `button` children as its actions."
-      },
-      "attributes": [
-        {
-          "name": "onpresentedchange",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs with `false` when the dialog is dismissed, so you can update your state."
-          }
-        },
-        {
-          "name": "title",
-          "description": {
-            "kind": "markdown",
-            "value": "The title of the dialog."
-          }
-        },
-        {
-          "name": "titlevisibility",
-          "description": {
-            "kind": "markdown",
-            "value": "Shows or hides the title: `automatic`, `visible`, or `hidden`, or a boolean."
-          },
-          "values": [
-            { "name": "hidden" },
-            { "name": "automatic" },
-            { "name": "visible" }
-          ]
         }
       ]
     },

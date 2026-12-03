@@ -87,7 +87,12 @@
         };
         const commit = () => __nativeCommit(JSON.stringify(ops.splice(0)));
         globalThis.change = (attribute, value) => { ops.push(4, 2, name(attribute), value); commit(); };
-        globalThis.add = (tag) => { ops.push(1, 2, 0, 50, name(tag), 0, 0); commit(); };
+        globalThis.add = (spec) => {
+          const [tag, presentation] = spec.split(" ");
+          const attributes = presentation == null ? [] : [name("presentation"), presentation];
+          ops.push(1, 2, 0, 50, name(tag), attributes.length / 2, ...attributes, 0);
+          commit();
+        };
         globalThis.drop = () => { ops.push(3, 50); commit(); };
         globalThis.__svelteMount = (id) => {
           const declared = \(Array(samples.keys).sorted())
@@ -245,7 +250,7 @@
             #expect(Set(identities.seen).count == 1, "Recreated the sibling when <\(tag)> came or went")
         }
 
-        @Test(arguments: ["popover", "confirmationdialog", "fileimporter", "fileexporter", "photospicker"])
+        @Test(arguments: ["dialog popover", "dialog sheet", "fileimporter", "fileexporter", "photospicker"])
         func restructuresAParentOnlyTheFirstTimeAChildChangesItsShape(tag: String) async throws {
             let identities = Identities()
             let (runtime, host) = try await render(identities)

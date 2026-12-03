@@ -207,28 +207,30 @@ describe("bind: on elements", () => {
   });
 
   it("present and dismiss every presentation through bound flags", async () => {
-    const names = [
-      "sheet",
-      "alert",
-      "fullscreencover",
-      "popover",
-      "sn-inspector",
-      "confirmationdialog",
-    ];
-    for (const name of names) expect(find(name)).toBeUndefined();
+    const dialogs = ["sheet", "alert", "cover", "popover", "actions"];
+    for (const id of dialogs)
+      expect(byTestId(id)?.attributes.get("open")).toBe(false);
+    expect(find("sn-inspector")).toBeUndefined();
     await update(() => dispatch(byTestId("open"), "click"));
-    for (const name of names) expect(find(name)).toBeDefined();
-    expect(find("alert")?.attributes.get("title")).toBe("Saved");
-    expect(find("popover")?.attributes.get("detents")).toEqual([
+    for (const id of dialogs)
+      expect(byTestId(id)?.attributes.get("open")).toBe(true);
+    expect(byTestId("popover")?.attributes.get("detents")).toEqual([
       { fraction: 0.3 },
       { points: 200 },
     ]);
     expect(find("sn-inspector")?.attributes.get("columnwidth")).toEqual({
       ideal: 300,
     });
-    for (const name of names)
-      await update(() => dispatch(find(name), "presentedchange", false));
-    for (const name of names) expect(find(name)).toBeUndefined();
+    for (const id of ["sheet", "cover", "popover"])
+      await update(() => dispatch(byTestId(id), "cancel"));
+    for (const id of ["alert", "actions"])
+      await update(() => dispatch(byTestId(id), "close"));
+    await update(() =>
+      dispatch(find("sn-inspector"), "presentedchange", false),
+    );
+    for (const id of dialogs)
+      expect(byTestId(id)?.attributes.get("open")).toBe(false);
+    expect(find("sn-inspector")).toBeUndefined();
     expect(state()).toMatchObject({
       isSheetPresented: false,
       isAlertPresented: false,
@@ -272,7 +274,7 @@ describe("the bind: preprocess", () => {
   it("adds a script, supports getter and setter pairs, and gates presentations", () => {
     const code =
       rewriteMarkup(
-        "<input bind:value={() => text, (next) => (text = next.trim())} />\n<sheet bind:presented={open}><p>Hi</p></sheet>",
+        "<input bind:value={() => text, (next) => (text = next.trim())} />\n<sn-inspector bind:presented={open}><p>Hi</p></sn-inspector>",
         "A.svelte",
       )?.code ?? "";
     expect(code).toContain(
@@ -282,7 +284,7 @@ describe("the bind: preprocess", () => {
       '<input value={(() => text)()} {@attach __sveltenativeBind("value", ((next) => (text = next.trim())))} />',
     );
     expect(code).toContain(
-      '{#if open}<sheet {@attach __sveltenativeBind("presented", (__sveltenativeValue) => {open = __sveltenativeValue;})}><p>Hi</p></sheet>{/if}',
+      '{#if open}<sn-inspector {@attach __sveltenativeBind("presented", (__sveltenativeValue) => {open = __sveltenativeValue;})}><p>Hi</p></sn-inspector>{/if}',
     );
     expect(() => {
       compiles(code);

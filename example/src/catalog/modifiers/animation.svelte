@@ -219,20 +219,13 @@
       <p font="headline" color="white">Zoom into a sheet</p>
     </hstack>
   </button>
-  {#if zoomed}
-    <sheet
-      navigationtransition={{ zoom: "trip" }}
-      onpresentedchange={() => (zoomed = false)}
-    >
-      <vstack spacing={12} padding>
-        <sn-icon name="sf:airplane" font="largeTitle" color="indigo"></sn-icon>
-        <p font="title">Zoomed in</p>
-        <button variant="bordered" onclick={() => (zoomed = false)}
-          >Close</button
-        >
-      </vstack>
-    </sheet>
-  {/if}
+  <dialog bind:open={zoomed} navigationtransition={{ zoom: "trip" }}>
+    <vstack spacing={12} padding>
+      <sn-icon name="sf:airplane" font="largeTitle" color="indigo"></sn-icon>
+      <p font="title">Zoomed in</p>
+      <button variant="bordered" onclick={() => (zoomed = false)}>Close</button>
+    </vstack>
+  </dialog>
   {#if saved}
     <p
       in={{ move: "top" }}

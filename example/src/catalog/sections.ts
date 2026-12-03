@@ -25,13 +25,8 @@ export const sections: Array<{
   {
     title: "Presentations",
     elements: [
-      "sheet",
-      "dismissalconfirmation",
-      "fullscreencover",
-      "popover",
+      "dialog",
       "sn-inspector",
-      "alert",
-      "confirmationdialog",
       "photospicker",
       "fileimporter",
       "fileexporter",

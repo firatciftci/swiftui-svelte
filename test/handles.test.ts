@@ -7,12 +7,15 @@ import { elements, markupElements } from "@sveltenative/swiftui/known";
 import renderer from "@sveltenative/swiftui/renderer";
 import {
   byTestId,
+  dispatch,
   invocations,
   mountComponent,
   reset,
   settle,
 } from "./bridge.ts";
 import {
+  dialog,
+  dialogEvents,
   fields,
   formEvents,
   handles,
@@ -280,6 +283,44 @@ describe("element handles from bind:this", () => {
       "reset",
     ]);
     expect(() => form?.requestSubmit(handles.field)).toThrow(TypeError);
+  });
+
+  it("opens and closes a dialog with showModal(), close(), and the user's dismissal", async () => {
+    dialogEvents.length = 0;
+    const handle = handles.dialog;
+    expect(handle?.open).toBe(false);
+    handle?.showModal();
+    await settle();
+    expect([handle?.open, dialog.isOpen]).toEqual([true, true]);
+    expect(byTestId("dialog")?.attributes.get("open")).toBe(true);
+    handle?.close("done");
+    await settle();
+    expect([handle?.open, dialog.isOpen, handle?.returnValue]).toEqual([
+      false,
+      false,
+      "done",
+    ]);
+    handle?.close();
+    expect(dialogEvents).toEqual([
+      "toggle open",
+      "toggle closed",
+      "close done",
+    ]);
+    await update(() => (dialog.isOpen = true));
+    dialog.confirms = true;
+    handle?.requestClose();
+    await update(() => dispatch(byTestId("dialog"), "cancel"));
+    expect(dialog.isOpen).toBe(true);
+    dialog.confirms = false;
+    await update(() => dispatch(byTestId("dialog"), "cancel"));
+    expect([handle?.open, dialog.isOpen]).toEqual([false, false]);
+    expect(dialogEvents.slice(3)).toEqual([
+      "cancel",
+      "cancel",
+      "cancel",
+      "toggle closed",
+      "close done",
+    ]);
   });
 
   it("warns once when code reaches a DOM member that handles don't implement", () => {

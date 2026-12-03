@@ -20,7 +20,7 @@ struct NodeStoreTests {
 
     private let base: Array<Any> = [
         0, 1, NodeStore.protocolVersion, 0,
-        7, "vstack", 7, "spacing", 7, "label", 7, "sheet", 7, "hstack",
+        7, "vstack", 7, "spacing", 7, "label", 7, "dialog", 7, "hstack",
         1, 1, 0, 2, 0, 0, 3, -3, "a", -4, "b", -5, "c",
     ]
 
@@ -230,7 +230,7 @@ struct NodeStoreTests {
         let store = store([1, 2, 0, -6, "  \n", 1, 2, 0, 7, 3, 0, 0])
         let node = store.node(2)
         #expect(node?.renderedChildren.map(\.id) == [3, 4, 5])
-        #expect(node?.attachment("sheet")?.id == 7)
+        #expect(node?.attachment("dialog")?.id == 7)
     }
 }
 
@@ -341,7 +341,7 @@ struct NodeStoreRandomTests {
 extension NodeStoreTests {
     @Test func presentsFromTheNearestHost() {
         let store = self.store([
-            7, "sn-screen", 7, "vstack", 7, "alert",
+            7, "sn-screen", 7, "vstack", 7, "dialog",
             1, 2, 0, 10, 5, 0, 1, 11, 6, 0, 1, 12, 3, 0, 0,
             1, 2, 0, 13, 3, 0, 1, 14, 7, 0, 0,
         ])
@@ -399,7 +399,7 @@ extension NodeStoreTests {
 
     @Test func reassignsHostsOnlyWhenAPresentationCanChangeHost() {
         let store = self.store([
-            7, "sn-screen", 7, "vstack", 7, "alert",
+            7, "sn-screen", 7, "vstack", 7, "dialog",
             1, 1, 0, 10, 5, 0, 1, 11, 6, 0, 1, 12, 3, 0, 0,
         ])
         let passes = store.hostingPasses

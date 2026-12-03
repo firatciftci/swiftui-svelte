@@ -115,8 +115,6 @@
     </vstack>
   </vstack>
 </scrollview>
-{#if darkSheet}
-  <sheet detents={["medium"]} onpresentedchange={() => (darkSheet = false)}>
-    <p preferredcolorscheme="dark">This sheet asks for dark mode.</p>
-  </sheet>
-{/if}
+<dialog bind:open={darkSheet} detents={["medium"]}>
+  <p preferredcolorscheme="dark">This sheet asks for dark mode.</p>
+</dialog>

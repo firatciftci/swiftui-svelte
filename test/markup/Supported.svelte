@@ -48,6 +48,6 @@
     <select><label><p>Pick</p></label></select>
     <input type="color" bind:value={color} />
     <svelte:element this={tag}>Dynamic</svelte:element>
-    {#if presented}<sheet bind:presented><p>Sheet</p></sheet>{/if}
+    <dialog open={presented}><p>Dialog</p></dialog>
   </vstack>
 </svelte:boundary>

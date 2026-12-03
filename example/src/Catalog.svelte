@@ -186,7 +186,7 @@
 </sn-stack>
 
 {#if cover != null}
-  <fullscreencover onpresentedchange={() => (cover = null)}>
+  <dialog open presentation="full-screen" onclose={() => (cover = null)}>
     <vstack spacing={0}>
       <cover.component />
       <button
@@ -198,5 +198,5 @@
         {m.catalog_close()}
       </button>
     </vstack>
-  </fullscreencover>
+  </dialog>
 {/if}

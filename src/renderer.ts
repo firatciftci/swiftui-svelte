@@ -771,6 +771,7 @@ const dispatchers = new Set([
   "a",
   "button",
   "details",
+  "dialog",
   "form",
   "iframe",
   "img",
@@ -1738,6 +1739,7 @@ function followLink(clicked: ElementNode): void {
 const htmlElements = new Set([
   "button",
   "details",
+  "dialog",
   "article",
   "aside",
   "div",
@@ -1839,6 +1841,7 @@ const bubblingEvents = new Set([
   "submit",
 ]);
 const cancelableEvents = new Set([
+  "cancel",
   "click",
   "invalid",
   "keypress",
@@ -1873,7 +1876,9 @@ type Live = {
   badInput?: unknown;
 };
 
+const dispatchState = { isCanceled: false };
 const lives = new WeakMap<ElementNode, Live>();
+const returnValues = new WeakMap<ElementNode, string>();
 const facades = new WeakMap<ElementNode, ElementFacade>();
 
 function isHTML(name: string): boolean {
@@ -2255,6 +2260,33 @@ class ElementFacade extends EventTargetShim {
 
   get open(): boolean {
     return isOn(liveOf(this.#node, "open"));
+  }
+
+  get returnValue(): string {
+    return returnValues.get(this.#node) ?? "";
+  }
+
+  set returnValue(value: string) {
+    returnValues.set(this.#node, value);
+  }
+
+  show(): void {
+    openDialog(this.#node);
+  }
+
+  showModal(): void {
+    openDialog(this.#node);
+  }
+
+  close(returnValue?: string): void {
+    closeDialog(this.#node, returnValue);
+  }
+
+  requestClose(returnValue?: string): void {
+    const wasCanceled = dispatchState.isCanceled;
+    dispatchState.isCanceled = false;
+    requestDialogClose(this.#node, returnValue);
+    dispatchState.isCanceled = wasCanceled;
   }
 
   set value(value: unknown) {
@@ -2909,8 +2941,6 @@ function propagate(
   setEventPath(event, null);
 }
 
-const dispatchState = { isCanceled: false };
-
 function dispatchCustomEvent(
   element: ElementNode,
   type: string,
@@ -2965,6 +2995,51 @@ function dispatchEvent(
   return results;
 }
 
+function openDialog(element: ElementNode): void {
+  if (isOn(liveOf(element, "open"))) return;
+  renderer.setAttribute(element, "open", true);
+  dispatchEvent(element, "toggle", true, undefined);
+}
+
+function closeDialog(
+  element: ElementNode,
+  returnValue?: string,
+): Array<unknown> {
+  if (!isOn(liveOf(element, "open"))) return [];
+  if (returnValue != null) returnValues.set(element, returnValue);
+  renderer.setAttribute(element, "open", false);
+  return [
+    ...dispatchEvent(element, "toggle", false, undefined),
+    ...dispatchEvent(element, "close", null, undefined),
+  ];
+}
+
+function requestDialogClose(
+  element: ElementNode,
+  returnValue?: string,
+): Array<unknown> {
+  if (!isOn(liveOf(element, "open"))) return [];
+  const results = dispatchEvent(element, "cancel", null, undefined);
+  return dispatchState.isCanceled
+    ? results
+    : [...results, ...closeDialog(element, returnValue)];
+}
+
+function deliver(
+  element: ElementNode,
+  type: string,
+  payload: unknown,
+  request: number | undefined,
+): Array<unknown> {
+  if (type === "cancel" && element.name === "dialog")
+    return requestDialogClose(element);
+  if (type === "close" && element.name === "dialog")
+    return closeDialog(element);
+  return isDOMEvent(element, type)
+    ? dispatchEvent(element, type, payload, request)
+    : dispatchCustomEvent(element, type, payload, request);
+}
+
 globalThis.__svelteDispatch = (id, type, payload, request) => {
   dispatchState.isCanceled = false;
   if (didDispatchWithoutElement(id, type, payload)) return false;
@@ -2978,11 +3053,7 @@ globalThis.__svelteDispatch = (id, type, payload, request) => {
   if (type === "resize" && element != null && containerName(element) != null)
     containerResized(element, payload);
   const results =
-    element == null
-      ? []
-      : isDOMEvent(element, type)
-        ? dispatchEvent(element, type, payload, request)
-        : dispatchCustomEvent(element, type, payload, request);
+    element == null ? [] : deliver(element, type, payload, request);
   if (request != null) {
     if (element == null || results.length === 0)
       __nativeInvoke(id, "settled", JSON.stringify({ request }));

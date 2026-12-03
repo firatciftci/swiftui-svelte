@@ -122,6 +122,7 @@
   "clientTop": "property",
   "clientWidth": "property",
   "cloneNode": "method",
+  "closedBy": "property",
   "closest": "method",
   "colSpan": "property",
   "color": "property",

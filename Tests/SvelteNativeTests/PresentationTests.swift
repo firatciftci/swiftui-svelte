@@ -50,11 +50,18 @@ struct PresentationTests {
         #expect(Presenting.sizing(nil) == nil)
     }
 
-    @Test func blocksSwipingAwayWhenItCantConfirm() {
-        #expect(!Presenting.blocksDismissal([:], confirming: false, canConfirm: false))
-        #expect(Presenting.blocksDismissal(["dismissible": .bool(false)], confirming: false, canConfirm: true))
-        #expect(!Presenting.blocksDismissal(["dismissible": .bool(true)], confirming: true, canConfirm: true))
-        #expect(Presenting.blocksDismissal([:], confirming: true, canConfirm: false))
+    @Test func readsTheDialogStyleAndHowItCloses() {
+        #expect(Presenting.style([:]) == "sheet")
+        #expect(Presenting.style(["presentation": .string("full-screen")]) == "full-screen")
+        #expect(Presenting.style(["presentation": .string("popover")]) == "popover")
+        #expect(Presenting.style(["role": .string("alertdialog")]) == "alert")
+        #expect(Presenting.style(["role": .string("alertdialog"), "presentation": .string("sheet")]) == "actions")
+        #expect(Presenting.isClosable([:]))
+        #expect(!Presenting.isClosable(["closedby": .string("none")]))
+        #expect(!Presenting.confirmsDismissal([:]))
+        #expect(Presenting.confirmsDismissal(["confirmdismiss": .string("")]))
+        #expect(!Presenting.confirmsDismissal(["confirmdismiss": .bool(false)]))
+        #expect(!Presenting.confirmsDismissal(["confirmdismiss": .bool(true), "closedby": .string("none")]))
     }
 
     @Test func readsAdaptationsAndEdges() {
@@ -70,22 +77,25 @@ struct PresentationTests {
     @Test func hostsPopoversOnceAChildNeedsOne() {
         let row = Node(id: 0, kind: .element, name: "button", text: "")
         #expect(!row.hostsPresentations)
-        let popover = Node(id: 1, kind: .element, name: "popover", text: "")
+        let popover = Node(id: 1, kind: .element, name: "dialog", text: "")
+        popover.setOwnAttributes(["presentation": .string("popover")])
         row.children = [popover]
         #expect(row.hostsPresentations)
         #expect(row.renderedChildren.isEmpty)
-        #expect(row.attachment("popover") === popover)
+        #expect(row.attachment("dialog") === popover)
         row.children = []
         #expect(row.hostsPresentations)
-        for name in ["sn-screen", "sn-tab", "sheet", "fullscreencover", "popover", "sn-inspector"] {
+        for name in ["sn-screen", "sn-tab", "dialog", "sn-inspector"] {
             #expect(Node(id: 2, kind: .element, name: name, text: "").hostsPresentations)
         }
         #expect(Node(id: 3, kind: .fragment, name: "", text: "").hostsPresentations)
         let button = Node(id: 4, kind: .element, name: "button", text: "")
-        button.children = [Node(id: 5, kind: .element, name: "confirmationdialog", text: "")]
+        let actions = Node(id: 5, kind: .element, name: "dialog", text: "")
+        actions.setOwnAttributes(["role": .string("alertdialog"), "presentation": .string("sheet")])
+        button.children = [actions]
         #expect(button.hostsPresentations)
         let stack = Node(id: 6, kind: .element, name: "vstack", text: "")
-        stack.children = [Node(id: 7, kind: .element, name: "sheet", text: "")]
+        stack.children = [Node(id: 7, kind: .element, name: "dialog", text: "")]
         #expect(!stack.hostsPresentations)
         for (index, name) in ["fileimporter", "fileexporter", "photospicker"].enumerated() {
             let anchor = Node(id: 10 + index * 2, kind: .element, name: "button", text: "")
@@ -98,9 +108,9 @@ struct PresentationTests {
     }
 
     @Test func hostsTheInspectorOnceOneIsPresented() {
-        let host = Node(id: 0, kind: .element, name: "sheet", text: "")
+        let host = Node(id: 0, kind: .element, name: "dialog", text: "")
         #expect(!host.hostsInspector)
-        host.presented = [Node(id: 1, kind: .element, name: "alert", text: "")]
+        host.presented = [Node(id: 1, kind: .element, name: "dialog", text: "")]
         #expect(!host.hostsInspector)
         host.presented = [Node(id: 2, kind: .element, name: "sn-inspector", text: "")]
         host.presented = []
@@ -109,19 +119,25 @@ struct PresentationTests {
     }
 
     @Test func queuesSiblingPresentationsOfOneKindInOrder() {
-        let element = { (id: Int, name: String) in Node(id: id, kind: .element, name: name, text: "") }
-        let first = element(1, "sheet")
-        let alert = element(2, "alert")
-        let second = element(3, "sheet")
-        let third = element(4, "sheet")
-        let cover = element(5, "fullscreencover")
-        #expect(Presenting.waiting([first, alert, second, third, cover]).map(\.id) == [3, 4])
-        #expect(Presenting.waiting([alert, second, third]).map(\.id) == [4])
+        let dialog = { (id: Int, attributes: [String: JSONValue]) in
+            let node = Node(id: id, kind: .element, name: "dialog", text: "")
+            node.setOwnAttributes(attributes.merging(["open": .bool(true)]) { $1 })
+            return node
+        }
+        let first = dialog(1, [:])
+        let alert = dialog(2, ["role": .string("alertdialog")])
+        let second = dialog(3, [:])
+        let third = dialog(4, [:])
+        let cover = dialog(5, ["presentation": .string("full-screen")])
+        let closed = Node(id: 6, kind: .element, name: "dialog", text: "")
+        let popover = dialog(7, ["presentation": .string("popover")])
+        #expect(Presenting.waiting([first, alert, second, third, cover, popover]).map(\.id) == [3, 4])
+        #expect(Presenting.waiting([alert, closed, second, third]).map(\.id) == [4])
         #expect(Presenting.waiting([first, alert, cover]).isEmpty)
     }
 
     @Test func joinsMessageText() {
-        let dialog = Node(id: 0, kind: .element, name: "confirmationdialog", text: "")
+        let dialog = Node(id: 0, kind: .element, name: "dialog", text: "")
         let first = Node(id: 1, kind: .element, name: "p", text: "")
         first.children = [Node(id: 2, kind: .text, name: "", text: "This can't\n   be undone.")]
         let second = Node(id: 3, kind: .element, name: "p", text: "")

@@ -142,6 +142,20 @@ const extensions: Readonly<Record<string, ReadonlyArray<string>>> = {
   input: [...textEntry, "variant", "format", "switch"],
   textarea: [...textEntry, "scrollcontentbackground"],
   select: ["variant"],
+  dialog: [
+    "presentation",
+    "confirmdismiss",
+    "detents",
+    "dragindicator",
+    "backgroundinteraction",
+    "cornerradius",
+    "contentinteraction",
+    "presentationbackground",
+    "sizing",
+    "navigationtransition",
+    "arrowedge",
+    "adaptation",
+  ],
   ...Object.fromEntries(
     [
       "div",

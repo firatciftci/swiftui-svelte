@@ -2,8 +2,8 @@ import XCTest
 
 final class AccessibilityAuditUITests: UITestCase {
     private static let largestSizePages = [
-        "accessibility", "alert", "button", "details", "form", "grid", "label", "sn-label", "sn-list",
-        "sn-menu", "sn-stack", "select", "sn-search", "sn-section", "sheet", "input-number", "sn-tabs",
+        "accessibility", "button", "details", "dialog", "form", "grid", "label", "sn-label", "sn-list",
+        "sn-menu", "sn-stack", "select", "sn-search", "sn-section", "input-number", "sn-tabs",
         "input-text", "input-checkbox", "sn-toolbar", "p",
     ]
 

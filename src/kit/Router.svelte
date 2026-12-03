@@ -74,13 +74,13 @@
 
 {#snippet presentations()}
   {#if modal?.route?.page.presentation === "fullScreen"}
-    <fullscreencover onpresentedchange={() => router.dismiss()}>
+    <dialog open presentation="full-screen" onclose={() => router.dismiss()}>
       {@render presented(modal)}
-    </fullscreencover>
+    </dialog>
   {:else if modal != null}
-    <sheet onpresentedchange={() => router.dismiss()}>
+    <dialog open onclose={() => router.dismiss()}>
       {@render presented(modal)}
-    </sheet>
+    </dialog>
   {/if}
 {/snippet}
 

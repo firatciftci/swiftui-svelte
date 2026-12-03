@@ -52,16 +52,14 @@ The same screen in Svelte Native:
         <sn-label title="Add" symbol="plus" />
       </button>
     </sn-toolbar>
-    {#if adding}
-      <sheet onpresentedchange={() => (adding = false)}>
-        <AddTodo />
-      </sheet>
-    {/if}
+    <dialog bind:open={adding}>
+      <AddTodo />
+    </dialog>
   </sn-screen>
 </sn-stack>
 ```
 
-Modifiers that attach something to a view, such as `.toolbar` and `.sheet`, become child elements of the view they attach to. A sheet is presented for as long as it's rendered, so you show it with `{#if}`, and `onpresentedchange` tells you when the user swipes it away.
+Modifiers that attach something to a view, such as `.toolbar` and `.sheet`, become child elements of the view they attach to, and a `dialog` is presented while it has `open`, so `bind:open` shows it and sets your state back to `false` when the user swipes it away.
 
 ## Views and modifiers
 

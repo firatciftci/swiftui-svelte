@@ -848,28 +848,33 @@
         </button>
         <button onclick={() => (showsPopover = true)}>
           Show a popover
-          <popover bind:presented={showsPopover} adaptation="popover">
+          <dialog
+            bind:open={showsPopover}
+            presentation="popover"
+            adaptation="popover"
+          >
             <p padding width={260}>
               Popovers point at the button that opened them.
             </p>
-          </popover>
+          </dialog>
         </button>
         <button onclick={() => (showsInspector = true)}>
           Show the inspector
         </button>
         <button role="destructive" onclick={() => (confirmsDeletion = true)}>
           Delete all photos
-          <confirmationdialog
-            bind:presented={confirmsDeletion}
-            title="Delete all photos?"
-            titlevisibility="visible"
+          <dialog
+            bind:open={confirmsDeletion}
+            role="alertdialog"
+            presentation="sheet"
           >
+            <h2>Delete all photos?</h2>
             <p>This can't be undone.</p>
             <button role="destructive" onclick={() => (deleted = true)}>
               Delete
             </button>
             <button role="cancel">Cancel</button>
-          </confirmationdialog>
+          </dialog>
         </button>
         {#if deleted}
           <p font="caption" color="secondary">Photos deleted</p>
@@ -878,7 +883,7 @@
           Show a short sheet
         </button>
 
-        <fullscreencover bind:presented={showsCover}>
+        <dialog bind:open={showsCover} presentation="full-screen">
           <vstack spacing={16} padding>
             <sn-icon name="sf:rectangle.inset.filled" font="largeTitle" />
             <p font="title2" weight="semibold">A full-screen cover</p>
@@ -889,9 +894,9 @@
               Close
             </button>
           </vstack>
-        </fullscreencover>
-        <sheet
-          bind:presented={showsShortSheet}
+        </dialog>
+        <dialog
+          bind:open={showsShortSheet}
           detents={[{ fraction: 0.25 }, "medium"]}
           dragindicator="visible"
           backgroundinteraction={{ fraction: 0.25 }}
@@ -900,7 +905,7 @@
             Drag the handle to resize this sheet. You can still use the list
             behind it.
           </p>
-        </sheet>
+        </dialog>
       </details>
 
       <details bind:open={showsNavigation}>
@@ -920,9 +925,9 @@
         <button onclick={() => (longList = "lazyvstack")}>
           Open 10,000 rows in a lazy stack
         </button>
-        <fullscreencover bind:presented={showsMail}>
+        <dialog bind:open={showsMail} presentation="full-screen">
           <Mail onclose={() => (showsMail = false)} />
-        </fullscreencover>
+        </dialog>
         <p font="caption" color="secondary">Swipe between pages</p>
         <sn-tabs
           bind:selection={slide}
@@ -1182,7 +1187,7 @@
         </button>
       </vstack>
     </sn-inspector>
-    <sheet detents={["medium", "large"]} bind:presented={showSheet}>
+    <dialog detents={["medium", "large"]} bind:open={showSheet}>
       <vstack spacing={16} padding>
         <sn-icon name="sf:sparkles" font="largeTitle" color="accent" />
         <p font="title2" weight="semibold">Hello from a sheet</p>
@@ -1211,7 +1216,7 @@
           Done
         </button>
       </vstack>
-    </sheet>
+    </dialog>
   </sn-screen>
 
   {#if showsToolbars}

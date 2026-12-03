@@ -8,7 +8,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 
 - [Navigation](#navigation): [`sn-stack`](#sn-stack), [`sn-link`](#sn-link), [`sn-screen`](#sn-screen), [`sn-split`](#sn-split), [`sn-tabs`](#sn-tabs), [`sn-tab`](#sn-tab), [`sn-tab-group`](#sn-tab-group), [`ios:tab-accessory`](#ios:tab-accessory), [`ios:sidebar-bottom-bar`](#ios:sidebar-bottom-bar)
 - [Toolbars and search](#toolbars-and-search): [`sn-toolbar`](#sn-toolbar), [`sn-toolbar-spacer`](#sn-toolbar-spacer), [`sn-search`](#sn-search)
-- [Presentations](#presentations): [`sheet`](#sheet), [`dismissalconfirmation`](#dismissalconfirmation), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`sn-inspector`](#sn-inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`a11yrepresentation`](#a11yrepresentation), [`preview`](#preview), [`dragpreview`](#dragpreview), [`ios:scene-accessory`](#ios:scene-accessory)
+- [Presentations](#presentations): [`dialog`](#dialog), [`sn-inspector`](#sn-inspector), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`contextmenu`](#contextmenu), [`a11yrepresentation`](#a11yrepresentation), [`preview`](#preview), [`dragpreview`](#dragpreview), [`ios:scene-accessory`](#ios:scene-accessory)
 - [Stacks and grids](#stacks-and-grids): [`div`](#div), [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`hr`](#hr), [`grid`](#grid), [`gridrow`](#gridrow), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`ios:arrangement`](#ios:arrangement), [`primary`](#primary), [`secondary`](#secondary)
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`scrollview`](#scrollview), [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
 - [Lists and forms](#lists-and-forms): [`sn-list`](#sn-list), [`sn-table`](#sn-table), [`sn-table-column`](#sn-table-column), [`sn-table-row`](#sn-table-row), [`sn-edit-button`](#sn-edit-button), [`sn-section`](#sn-section), [`sn-swipe-actions`](#sn-swipe-actions), [`sn-section-actions`](#sn-section-actions), [`form`](#form), [`fieldset`](#fieldset), [`details`](#details), [`label`](#label), [`sn-control-group`](#sn-control-group)
@@ -496,177 +496,192 @@ This element doesn't take modifiers.
 
 ## Presentations
 
-### `sheet`
+### `dialog`
 
-A `.sheet` presented from the nearest screen, tab, or presentation for as long as it's rendered.
+A `dialog` that the nearest screen, tab, or dialog presents while it has `open`, shown as a sheet unless `presentation` or `role` picks another style. `showModal()` and `close()` on its handle open and close it, and when the user dismisses it, it fires `cancel` and then `close`, the same as in the browser.
 
-| Attribute                | Type                                                          | Description                                                                                                                                                                                                                             |
-| ------------------------ | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `detents`                | `Array<Detent>`                                               | The heights the user can drag the presentation to: `medium`, `large`, `{ fraction }` such as `{ fraction: 0.25 }`, or `{ points }` such as `{ points: 300 }`. Defaults to `large`. _iOS-specific._                                      |
-| `dragindicator`          | `BarVisibility`                                               | Shows the drag handle at the top: `visible`, `hidden`, or `automatic`, or a boolean. _iOS-specific._                                                                                                                                    |
-| `dismissible`            | `boolean`                                                     | Whether the user can dismiss the presentation by swiping it away. Set it to `false` to keep it open.                                                                                                                                    |
-| `backgroundinteraction`  | `boolean \| "automatic" \| "enabled" \| "disabled" \| Detent` | Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height.                                                                             |
-| `cornerradius`           | `number`                                                      | The corner radius of the presentation in points.                                                                                                                                                                                        |
-| `contentinteraction`     | `"automatic" \| "resizes" \| "scrolls"`                       | What a swipe on the presentation's scrollable content does when the presentation has more than one detent: `resizes` grows or shrinks the presentation first, and `scrolls` scrolls the content. Defaults to `automatic`.               |
-| `presentationbackground` | `ShapeStyle \| "clear" \| { glass?: "regular" \| "clear"; }`  | The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that). _iOS-specific._                         |
-| `onpresentedchange`      | `(event: CustomEvent<boolean>) => void`                       | Runs with `false` when the user dismisses the presentation, so you can update your state.                                                                                                                                               |
-| `bind:presented`         | `boolean`                                                     | Presents the element while the bound value is true, and sets the value to false when the user dismisses it.                                                                                                                             |
-| `sizing`                 | `"automatic" \| "page" \| "form" \| "fitted"`                 | How big the sheet is on iPad and Mac: `page` for roughly the size of a page, `form` for a smaller size that fits a form, `fitted` for the size of its content, or `automatic`. On iPhone, a sheet always fills the width of the screen. |
-| `navigationtransition`   | `NavigationTransition`                                        | How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition.     |
-
-```svelte
-<script lang="ts">
-  let open = $state(false);
-</script>
-
-<button variant="bordered" onclick={() => (open = true)}>Show the sheet</button>
-{#if open}
-  <sheet
-    detents={["medium", "large"]}
-    dragindicator="visible"
-    presentationbackground={{ glass: "regular" }}
-    onpresentedchange={() => (open = false)}
-  >
-    <vstack spacing={12} padding>
-      <p font="title2" weight="semibold">A sheet</p>
-      <p color="secondary">Drag it up, or swipe it away.</p>
-      <button onclick={() => (open = false)}>Done</button>
-    </vstack>
-  </sheet>
-{/if}
-```
-
-### `dismissalconfirmation`
-
-Shows a confirmation before the user swipes away the sheet or popover it's inside, or taps outside it, for as long as it's rendered, so render it only while there are unsaved changes. Its `button` children are its actions: a `cancel` button keeps the presentation open, and any other button runs its `onclick` and then closes the presentation. Its `p` children are its message. It works on every supported iOS version, and on macOS it uses `.dismissalConfirmationDialog`.
-
-| Attribute | Type     | Description              |
-| --------- | -------- | ------------------------ |
-| `title`   | `string` | The title of the dialog. |
-
-This element doesn't take modifiers.
+| Attribute                | Type                                                                 | Description                                                                                                                                                                                                                                                                                                                    |
+| ------------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `detents`                | `Array<Detent>`                                                      | The heights the user can drag the presentation to: `medium`, `large`, `{ fraction }` such as `{ fraction: 0.25 }`, or `{ points }` such as `{ points: 300 }`. Defaults to `large`. _iOS-specific._                                                                                                                             |
+| `dragindicator`          | `BarVisibility`                                                      | Shows the drag handle at the top: `visible`, `hidden`, or `automatic`, or a boolean. _iOS-specific._                                                                                                                                                                                                                           |
+| `closedby`               | `"any" \| "closerequest" \| "none"`                                  | Sets how the user can close the presentation: `any` or `closerequest` lets them swipe it away or tap outside it, while `none` keeps it open until your code closes it.                                                                                                                                                         |
+| `backgroundinteraction`  | `boolean \| "automatic" \| "enabled" \| "disabled" \| Detent`        | Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height.                                                                                                                                                                    |
+| `cornerradius`           | `number`                                                             | The corner radius of the presentation in points.                                                                                                                                                                                                                                                                               |
+| `contentinteraction`     | `"automatic" \| "resizes" \| "scrolls"`                              | What a swipe on the presentation's scrollable content does when the presentation has more than one detent: `resizes` grows or shrinks the presentation first, and `scrolls` scrolls the content. Defaults to `automatic`.                                                                                                      |
+| `presentationbackground` | `ShapeStyle \| "clear" \| { glass?: "regular" \| "clear"; }`         | The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that). _iOS-specific._                                                                                                                |
+| `open`                   | `boolean`                                                            | Whether the dialog is presented.                                                                                                                                                                                                                                                                                               |
+| `bind:open`              | `boolean`                                                            | Keeps your state in sync with `open`, in both directions.                                                                                                                                                                                                                                                                      |
+| `presentation`           | `"sheet" \| "full-screen" \| "popover"`                              | How the dialog appears: `sheet` is the default, `full-screen` gives a cover over the whole screen, or `popover` gives a popover anchored to the element it's inside, and with `role="alertdialog"`, `sheet` shows an action sheet anchored the same way.                                                                       |
+| `role`                   | `"dialog" \| "alertdialog"`                                          | `alertdialog` shows the dialog as an alert, with its first heading as the title, its `p` children as the message, `input` children with a text `type` as fields to type in, and `button` children as its actions, with any action closing it. Add `presentation="sheet"` to show an action sheet instead, which has no fields. |
+| `confirmdismiss`         | `boolean`                                                            | Asks your code first when the user swipes the dialog away or taps outside it: the dialog stays open and fires `cancel`, and it closes unless your handler calls `preventDefault()`, which lets the handler open an alert that asks whether to discard changes. Set it only while there are unsaved changes.                    |
+| `sizing`                 | `"automatic" \| "page" \| "form" \| "fitted"`                        | How big the sheet is on iPad and Mac: `page` for roughly the size of a page, `form` for a smaller size that fits a form, `fitted` for the size of its content, or `automatic`. On iPhone, a sheet always fills the width of the screen.                                                                                        |
+| `navigationtransition`   | `NavigationTransition`                                               | How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition.                                                                                            |
+| `arrowedge`              | `Edge`                                                               | The edge of the anchor that the arrow points from: `top`, `bottom`, `leading`, or `trailing`.                                                                                                                                                                                                                                  |
+| `adaptation`             | `"automatic" \| "none" \| "popover" \| "sheet" \| "fullScreenCover"` | How the popover adapts on iPhone, where it opens as a sheet by default: `automatic`, `none`, `popover`, `sheet`, or `fullScreenCover`. _iOS-specific._                                                                                                                                                                         |
+| `ontoggle`               | `EventHandler<ToggleEvent, DialogElement>`                           | Runs when the dialog opens or closes, with the new value in `currentTarget.open`.                                                                                                                                                                                                                                              |
+| `oncancel`               | `EventHandler<Event, DialogElement>`                                 | Runs when the user dismisses the dialog, before it closes, and calling `preventDefault()` keeps it open.                                                                                                                                                                                                                       |
+| `onclose`                | `EventHandler<Event, DialogElement>`                                 | Runs after the dialog closes, whether the user dismissed it or your code called `close()`.                                                                                                                                                                                                                                     |
 
 ```svelte
 <script lang="ts">
-  let open = $state(false);
-  let draft = $state("Buy milk");
+  let sheet = $state(false);
+  let cover = $state(false);
+  let popover = $state(false);
+  let clearing = $state(false);
+  let cleared = $state(false);
+  let renaming = $state(false);
+  let album = $state("Lisbon");
+  let draft = $state("");
+  let choosing = $state(false);
+  let source = $state("nothing yet");
+  let writing = $state(false);
+  let note = $state("Buy milk");
+  let asking = $state(false);
   let outcome = $state("none");
 </script>
 
 <vstack spacing={12}>
-  <button variant="bordered" onclick={() => (open = true)}>Write a note</button>
-  <p testid="draft-outcome" color="secondary">{outcome}</p>
-</vstack>
-{#if open}
-  <sheet
-    detents={["medium", "large"]}
-    sizing="form"
-    contentinteraction="scrolls"
-    onpresentedchange={() => (open = false)}
-  >
-    <sn-stack>
-      <sn-screen title="New note">
-        <form>
-          <sn-section>
-            <input testid="draft-field" placeholder="Note" bind:value={draft} />
-            <p color="secondary">
-              Swipe the sheet down while the note has text in it.
-            </p>
-          </sn-section>
-          <sn-section>
-            {#each Array.from({ length: 20 }, (_, index) => index + 1) as line (line)}
-              <p>Line {line}</p>
-            {/each}
-          </sn-section>
-        </form>
-      </sn-screen>
-    </sn-stack>
-    {#if draft !== ""}
-      <dismissalconfirmation title="Discard this note?">
-        <button
-          role="destructive"
-          onclick={() => {
-            draft = "";
-            outcome = "discarded";
-          }}>Discard</button
-        >
-        <button role="cancel" onclick={() => (outcome = "kept")}
-          >Keep editing</button
-        >
-        <p>The note hasn't been saved.</p>
-      </dismissalconfirmation>
-    {/if}
-  </sheet>
-{/if}
-```
-
-### `fullscreencover`
-
-A `.fullScreenCover` presented for as long as it's rendered.
-
-| Attribute                | Type                                            | Description                                                                                                                                                                                                                         |
-| ------------------------ | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `presentationbackground` | `PresentationOptions["presentationbackground"]` | The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background. _iOS-specific._                                                                                  |
-| `dismissible`            | `boolean`                                       | Whether the user can dismiss the cover.                                                                                                                                                                                             |
-| `navigationtransition`   | `NavigationTransition`                          | How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition. |
-| `onpresentedchange`      | `(event: CustomEvent<boolean>) => void`         | Runs with `false` when the cover is dismissed, so you can update your state.                                                                                                                                                        |
-| `bind:presented`         | `boolean`                                       | Presents the element while the bound value is true, and sets the value to false when the user dismisses it.                                                                                                                         |
-
-```svelte
-<script lang="ts">
-  let open = $state(false);
-</script>
-
-<button variant="bordered" onclick={() => (open = true)}>Show the cover</button>
-{#if open}
-  <fullscreencover
-    dismissible={false}
-    presentationbackground="clear"
-    onpresentedchange={() => (open = false)}
-  >
-    <vstack spacing={16} padding>
-      <p font="title2" weight="semibold">A full-screen cover</p>
-      <button variant="prominent" onclick={() => (open = false)}>Close</button>
-    </vstack>
-  </fullscreencover>
-{/if}
-```
-
-### `popover`
-
-A `.popover` anchored to the element it's inside, such as a `button`.
-
-| Attribute                | Type                                                                 | Description                                                                                                                                                                                                               |
-| ------------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `detents`                | `Array<Detent>`                                                      | The heights the user can drag the presentation to: `medium`, `large`, `{ fraction }` such as `{ fraction: 0.25 }`, or `{ points }` such as `{ points: 300 }`. Defaults to `large`. _iOS-specific._                        |
-| `dragindicator`          | `BarVisibility`                                                      | Shows the drag handle at the top: `visible`, `hidden`, or `automatic`, or a boolean. _iOS-specific._                                                                                                                      |
-| `dismissible`            | `boolean`                                                            | Whether the user can dismiss the presentation by swiping it away. Set it to `false` to keep it open.                                                                                                                      |
-| `backgroundinteraction`  | `boolean \| "automatic" \| "enabled" \| "disabled" \| Detent`        | Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height.                                                               |
-| `cornerradius`           | `number`                                                             | The corner radius of the presentation in points.                                                                                                                                                                          |
-| `contentinteraction`     | `"automatic" \| "resizes" \| "scrolls"`                              | What a swipe on the presentation's scrollable content does when the presentation has more than one detent: `resizes` grows or shrinks the presentation first, and `scrolls` scrolls the content. Defaults to `automatic`. |
-| `presentationbackground` | `ShapeStyle \| "clear" \| { glass?: "regular" \| "clear"; }`         | The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that). _iOS-specific._           |
-| `onpresentedchange`      | `(event: CustomEvent<boolean>) => void`                              | Runs with `false` when the user dismisses the presentation, so you can update your state.                                                                                                                                 |
-| `bind:presented`         | `boolean`                                                            | Presents the element while the bound value is true, and sets the value to false when the user dismisses it.                                                                                                               |
-| `arrowedge`              | `Edge`                                                               | The edge of the anchor that the arrow points from: `top`, `bottom`, `leading`, or `trailing`.                                                                                                                             |
-| `adaptation`             | `"automatic" \| "none" \| "popover" \| "sheet" \| "fullScreenCover"` | How the popover adapts on iPhone, where it opens as a sheet by default: `automatic`, `none`, `popover`, `sheet`, or `fullScreenCover`. _iOS-specific._                                                                    |
-
-```svelte
-<script lang="ts">
-  let open = $state(false);
-</script>
-
-<button variant="bordered" onclick={() => (open = true)}>
-  What's new?
-  {#if open}
-    <popover
+  <button variant="bordered" onclick={() => (sheet = true)}>
+    Show the sheet
+  </button>
+  <button variant="bordered" onclick={() => (cover = true)}>
+    Show the cover
+  </button>
+  <button variant="bordered" onclick={() => (popover = true)}>
+    What's new?
+    <dialog
+      bind:open={popover}
+      presentation="popover"
       adaptation="popover"
       arrowedge="top"
-      onpresentedchange={() => (open = false)}
     >
       <p padding width={240}>Popovers point at the button that opens them.</p>
-    </popover>
+    </dialog>
+  </button>
+  <button
+    variant="bordered"
+    role="destructive"
+    onclick={() => (clearing = true)}
+  >
+    Clear history
+  </button>
+  {#if cleared}
+    <p color="secondary">History cleared</p>
   {/if}
-</button>
+  <button
+    variant="bordered"
+    onclick={() => {
+      draft = album;
+      renaming = true;
+    }}
+  >
+    Rename album
+  </button>
+  <p color="secondary" testid="album-name">Album: {album}</p>
+  <button variant="bordered" onclick={() => (choosing = true)}>
+    Change the photo
+    <dialog bind:open={choosing} role="alertdialog" presentation="sheet">
+      <h2>Change the photo</h2>
+      <button onclick={() => (source = "the camera")}>Take a photo</button>
+      <button onclick={() => (source = "the library")}>
+        Choose from the library
+      </button>
+      <button role="cancel">Cancel</button>
+    </dialog>
+  </button>
+  <p color="secondary">Picked {source}</p>
+  <button variant="bordered" onclick={() => (writing = true)}>
+    Write a note
+  </button>
+  <p testid="draft-outcome" color="secondary">{outcome}</p>
+</vstack>
+
+<dialog
+  bind:open={sheet}
+  detents={["medium", "large"]}
+  dragindicator="visible"
+  presentationbackground={{ glass: "regular" }}
+>
+  <vstack spacing={12} padding>
+    <p font="title2" weight="semibold">A sheet</p>
+    <p color="secondary">Drag it up, or swipe it away.</p>
+    <button onclick={() => (sheet = false)}>Done</button>
+  </vstack>
+</dialog>
+
+<dialog
+  bind:open={cover}
+  presentation="full-screen"
+  closedby="none"
+  presentationbackground="clear"
+>
+  <vstack spacing={16} padding>
+    <p font="title2" weight="semibold">A full-screen cover</p>
+    <button variant="prominent" onclick={() => (cover = false)}>Close</button>
+  </vstack>
+</dialog>
+
+<dialog bind:open={clearing} role="alertdialog">
+  <h2>Clear your history?</h2>
+  <p>This can't be undone.</p>
+  <button role="cancel">Cancel</button>
+  <button role="destructive" onclick={() => (cleared = true)}>Clear</button>
+</dialog>
+
+<dialog bind:open={renaming} role="alertdialog">
+  <h2>Rename the album</h2>
+  <input placeholder="Album name" bind:value={draft} />
+  <button role="cancel">Cancel</button>
+  <button onclick={() => (album = draft)}>Rename</button>
+</dialog>
+
+<dialog
+  bind:open={writing}
+  detents={["medium", "large"]}
+  sizing="form"
+  contentinteraction="scrolls"
+  confirmdismiss={note !== ""}
+  oncancel={(event) => {
+    if (note === "") return;
+    event.preventDefault();
+    asking = true;
+  }}
+>
+  <sn-stack>
+    <sn-screen title="New note">
+      <form>
+        <sn-section>
+          <input testid="draft-field" placeholder="Note" bind:value={note} />
+          <p color="secondary">
+            Swipe the sheet down while the note has text in it.
+          </p>
+        </sn-section>
+        <sn-section>
+          {#each Array.from({ length: 20 }, (_, index) => index + 1) as line (line)}
+            <p>Line {line}</p>
+          {/each}
+        </sn-section>
+      </form>
+    </sn-screen>
+  </sn-stack>
+  <dialog bind:open={asking} role="alertdialog" presentation="sheet">
+    <h2>Discard this note?</h2>
+    <p>The note hasn't been saved.</p>
+    <button
+      role="destructive"
+      onclick={() => {
+        note = "";
+        outcome = "discarded";
+        writing = false;
+      }}
+    >
+      Discard
+    </button>
+    <button role="cancel" onclick={() => (outcome = "kept")}>
+      Keep editing
+    </button>
+  </dialog>
+</dialog>
 ```
 
 ### `sn-inspector`
@@ -677,14 +692,14 @@ An `.inspector` shown as a column beside the content on iPad and as a sheet on i
 | ------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `detents`                | `Array<Detent>`                                               | The heights the user can drag the presentation to: `medium`, `large`, `{ fraction }` such as `{ fraction: 0.25 }`, or `{ points }` such as `{ points: 300 }`. Defaults to `large`. _iOS-specific._                        |
 | `dragindicator`          | `BarVisibility`                                               | Shows the drag handle at the top: `visible`, `hidden`, or `automatic`, or a boolean. _iOS-specific._                                                                                                                      |
-| `dismissible`            | `boolean`                                                     | Whether the user can dismiss the presentation by swiping it away. Set it to `false` to keep it open.                                                                                                                      |
+| `closedby`               | `"any" \| "closerequest" \| "none"`                           | Sets how the user can close the presentation: `any` or `closerequest` lets them swipe it away or tap outside it, while `none` keeps it open until your code closes it.                                                    |
 | `backgroundinteraction`  | `boolean \| "automatic" \| "enabled" \| "disabled" \| Detent` | Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height.                                                               |
 | `cornerradius`           | `number`                                                      | The corner radius of the presentation in points.                                                                                                                                                                          |
 | `contentinteraction`     | `"automatic" \| "resizes" \| "scrolls"`                       | What a swipe on the presentation's scrollable content does when the presentation has more than one detent: `resizes` grows or shrinks the presentation first, and `scrolls` scrolls the content. Defaults to `automatic`. |
 | `presentationbackground` | `ShapeStyle \| "clear" \| { glass?: "regular" \| "clear"; }`  | The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that). _iOS-specific._           |
-| `onpresentedchange`      | `(event: CustomEvent<boolean>) => void`                       | Runs with `false` when the user dismisses the presentation, so you can update your state.                                                                                                                                 |
-| `bind:presented`         | `boolean`                                                     | Presents the element while the bound value is true, and sets the value to false when the user dismisses it.                                                                                                               |
 | `columnwidth`            | `ColumnWidth`                                                 | The width of the inspector column on iPad, in points, or `{ min, ideal, max }`.                                                                                                                                           |
+| `onpresentedchange`      | `(event: CustomEvent<boolean>) => void`                       | Runs with `false` when the user dismisses the inspector, so you can update your state.                                                                                                                                    |
+| `bind:presented`         | `boolean`                                                     | Presents the inspector while the bound value is true, and sets the value to false when the user dismisses it.                                                                                                             |
 
 ```svelte
 <script lang="ts">
@@ -706,101 +721,6 @@ An `.inspector` shown as a column beside the content on iPad and as a sheet on i
     </form>
   </sn-inspector>
 {/if}
-```
-
-### `alert`
-
-An `.alert` presented for as long as it's rendered, with `p` children as its message, `input` children with a text `type` as fields to type in, and `button` children as its actions.
-
-| Attribute           | Type                                    | Description                                                                                                 |
-| ------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `title`             | `string`                                | The title of the alert.                                                                                     |
-| `onpresentedchange` | `(event: CustomEvent<boolean>) => void` | Runs with `false` when the alert is dismissed, so you can update your state.                                |
-| `bind:presented`    | `boolean`                               | Presents the element while the bound value is true, and sets the value to false when the user dismisses it. |
-
-This element doesn't take modifiers.
-
-```svelte
-<script lang="ts">
-  let open = $state(false);
-  let cleared = $state(false);
-  let renaming = $state(false);
-  let album = $state("Lisbon");
-  let draft = $state("");
-</script>
-
-<vstack spacing={12}>
-  <button variant="bordered" role="destructive" onclick={() => (open = true)}>
-    Clear history
-  </button>
-  {#if cleared}
-    <p color="secondary">History cleared</p>
-  {/if}
-  <button
-    variant="bordered"
-    onclick={() => {
-      draft = album;
-      renaming = true;
-    }}
-  >
-    Rename album
-  </button>
-  <p color="secondary" testid="album-name">Album: {album}</p>
-</vstack>
-{#if open}
-  <alert title="Clear your history?" onpresentedchange={() => (open = false)}>
-    <p>This can't be undone.</p>
-    <button role="cancel">Cancel</button>
-    <button role="destructive" onclick={() => (cleared = true)}>Clear</button>
-  </alert>
-{/if}
-{#if renaming}
-  <alert title="Rename the album" onpresentedchange={() => (renaming = false)}>
-    <input placeholder="Album name" bind:value={draft} />
-    <button role="cancel">Cancel</button>
-    <button onclick={() => (album = draft)}>Rename</button>
-  </alert>
-{/if}
-```
-
-### `confirmationdialog`
-
-A `.confirmationDialog` anchored to the element it's inside, with `button` children as its actions.
-
-| Attribute           | Type                                    | Description                                                                                                 |
-| ------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `title`             | `string`                                | The title of the dialog.                                                                                    |
-| `titlevisibility`   | `BarVisibility`                         | Shows or hides the title: `automatic`, `visible`, or `hidden`, or a boolean.                                |
-| `onpresentedchange` | `(event: CustomEvent<boolean>) => void` | Runs with `false` when the dialog is dismissed, so you can update your state.                               |
-| `bind:presented`    | `boolean`                               | Presents the element while the bound value is true, and sets the value to false when the user dismisses it. |
-
-This element doesn't take modifiers.
-
-```svelte
-<script lang="ts">
-  let open = $state(false);
-  let source = $state("nothing yet");
-</script>
-
-<vstack spacing={12}>
-  <button variant="bordered" onclick={() => (open = true)}>
-    Change the photo
-    {#if open}
-      <confirmationdialog
-        title="Change the photo"
-        titlevisibility="visible"
-        onpresentedchange={() => (open = false)}
-      >
-        <button onclick={() => (source = "the camera")}>Take a photo</button>
-        <button onclick={() => (source = "the library")}
-          >Choose from the library</button
-        >
-        <button role="cancel">Cancel</button>
-      </confirmationdialog>
-    {/if}
-  </button>
-  <p color="secondary">Picked {source}</p>
-</vstack>
 ```
 
 ### `photospicker`
@@ -5562,20 +5482,13 @@ Every element takes these attributes, except the few whose entries say they don'
       <p font="headline" color="white">Zoom into a sheet</p>
     </hstack>
   </button>
-  {#if zoomed}
-    <sheet
-      navigationtransition={{ zoom: "trip" }}
-      onpresentedchange={() => (zoomed = false)}
-    >
-      <vstack spacing={12} padding>
-        <sn-icon name="sf:airplane" font="largeTitle" color="indigo"></sn-icon>
-        <p font="title">Zoomed in</p>
-        <button variant="bordered" onclick={() => (zoomed = false)}
-          >Close</button
-        >
-      </vstack>
-    </sheet>
-  {/if}
+  <dialog bind:open={zoomed} navigationtransition={{ zoom: "trip" }}>
+    <vstack spacing={12} padding>
+      <sn-icon name="sf:airplane" font="largeTitle" color="indigo"></sn-icon>
+      <p font="title">Zoomed in</p>
+      <button variant="bordered" onclick={() => (zoomed = false)}>Close</button>
+    </vstack>
+  </dialog>
   {#if saved}
     <p
       in={{ move: "top" }}
@@ -6535,11 +6448,9 @@ Every element takes these attributes, except the few whose entries say they don'
     </vstack>
   </vstack>
 </scrollview>
-{#if darkSheet}
-  <sheet detents={["medium"]} onpresentedchange={() => (darkSheet = false)}>
-    <p preferredcolorscheme="dark">This sheet asks for dark mode.</p>
-  </sheet>
-{/if}
+<dialog bind:open={darkSheet} detents={["medium"]}>
+  <p preferredcolorscheme="dark">This sheet asks for dark mode.</p>
+</dialog>
 ```
 
 ### Liquid Glass
@@ -7048,68 +6959,70 @@ Every element takes these attributes, except the few whose entries say they don'
 
 Every event that an element fires, with the elements that fire it and the type of its handler. Each element's entry describes when its events run.
 
-| Event                     | Elements                                                                                                                                                                                                                                                                                                       | Handler                                                                                       |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `ona11yaction`            | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<string>) => void`                                                        |
-| `ona11yactivate`          | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<null>) => void`                                                          |
-| `ona11yadjust`            | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<"increment" \| "decrement">) => void`                                    |
-| `ona11yescape`            | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<null>) => void`                                                          |
-| `ona11yfocusedchange`     | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<boolean>) => void`                                                       |
-| `ona11ymagictap`          | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<null>) => void`                                                          |
-| `onappear`                | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<null>) => void`                                                          |
-| `onarrangementchange`     | [`primary`](#primary), [`secondary`](#secondary)                                                                                                                                                                                                                                                               | `(event: CustomEvent<{ zindex: number; axis: "horizontal" \| "vertical" \| null; }>) => void` |
-| `onavailabilitychange`    | [`ios:scene-accessory`](#ios:scene-accessory)                                                                                                                                                                                                                                                                  | `(event: CustomEvent<boolean>) => void`                                                       |
-| `onblur`                  | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<null>) => void`                                                          |
-| `onchange`                | [`form`](#form), [`textarea`](#textarea), [`select`](#select), [`sn-date-picker`](#sn-date-picker)                                                                                                                                                                                                             | Differs by element; see its entry                                                             |
-| `onclick`                 | [`sn-link`](#sn-link), [`button`](#button)                                                                                                                                                                                                                                                                     | Differs by element; see its entry                                                             |
-| `oncompactcolumnchange`   | [`sn-split`](#sn-split)                                                                                                                                                                                                                                                                                        | `(event: CustomEvent<SplitColumn>) => void`                                                   |
-| `ondelete`                | [`sn-list`](#sn-list), [`sn-section`](#sn-section)                                                                                                                                                                                                                                                             | `(event: CustomEvent<Array<number>>) => void`                                                 |
-| `ondisappear`             | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<null>) => void`                                                          |
-| `ondrag`                  | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<DragValue>) => void`                                                     |
-| `ondrop`                  | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<DropValue>) => void`                                                     |
-| `ondroptargetchange`      | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<boolean>) => void`                                                       |
-| `oneditingchange`         | [`sn-list`](#sn-list)                                                                                                                                                                                                                                                                                          | `(event: CustomEvent<boolean>) => void`                                                       |
-| `onenabledchange`         | [`ios:scene-accessory`](#ios:scene-accessory)                                                                                                                                                                                                                                                                  | `(event: CustomEvent<boolean>) => void`                                                       |
-| `onerror`                 | [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`iframe`](#iframe)                                                                                                                                                                                         | Differs by element; see its entry                                                             |
-| `onexpandedchange`        | [`sn-section`](#sn-section)                                                                                                                                                                                                                                                                                    | `(event: CustomEvent<boolean>) => void`                                                       |
-| `onexport`                | [`fileexporter`](#fileexporter)                                                                                                                                                                                                                                                                                | `(event: CustomEvent<string>) => void`                                                        |
-| `onfocus`                 | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<null>) => void`                                                          |
-| `onfocuschange`           | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<string \| number \| null>) => void`                                      |
-| `onhover`                 | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<HoverValue>) => void`                                                    |
-| `oninput`                 | [`sn-search`](#sn-search), [`form`](#form), [`textarea`](#textarea), [`select`](#select)                                                                                                                                                                                                                       | Differs by element; see its entry                                                             |
-| `onintroend`              | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<null>) => void`                                                          |
-| `oninvalid`               | [`textarea`](#textarea), [`select`](#select)                                                                                                                                                                                                                                                                   | `EventHandler<Event, ControlElement>`                                                         |
-| `onkeypress`              | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<KeyPressValue>) => void`                                                 |
-| `onload`                  | [`iframe`](#iframe)                                                                                                                                                                                                                                                                                            | `EventHandler<Event, FrameElement>`                                                           |
-| `onlongpress`             | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<null>) => void`                                                          |
-| `onmagnify`               | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<MagnifyValue>) => void`                                                  |
-| `onmove`                  | [`sn-list`](#sn-list), [`sn-section`](#sn-section)                                                                                                                                                                                                                                                             | `(event: CustomEvent<RowMove>) => void`                                                       |
-| `onoutroend`              | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<null>) => void`                                                          |
-| `onpathchange`            | [`sn-stack`](#sn-stack)                                                                                                                                                                                                                                                                                        | `(event: CustomEvent<Array<string \| number>>) => void`                                       |
-| `onpick`                  | [`photospicker`](#photospicker), [`fileimporter`](#fileimporter)                                                                                                                                                                                                                                               | `(event: CustomEvent<Array<File>>) => void`                                                   |
-| `onplacementchange`       | [`ios:tab-accessory`](#ios:tab-accessory)                                                                                                                                                                                                                                                                      | `(event: CustomEvent<"expanded" \| "inline">) => void`                                        |
-| `onpop`                   | [`sn-stack`](#sn-stack)                                                                                                                                                                                                                                                                                        | `(event: CustomEvent<number>) => void`                                                        |
-| `onpresentedchange`       | [`sn-search`](#sn-search), [`sheet`](#sheet), [`fullscreencover`](#fullscreencover), [`popover`](#popover), [`sn-inspector`](#sn-inspector), [`alert`](#alert), [`confirmationdialog`](#confirmationdialog), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter) | `(event: CustomEvent<boolean>) => void`                                                       |
-| `onprimaryaction`         | [`sn-menu`](#sn-menu)                                                                                                                                                                                                                                                                                          | `(event: CustomEvent<null>) => void`                                                          |
-| `onrefresh`               | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                                                                                                                                                                             | `(event: CustomEvent<AbortSignal>) => Promise<unknown> \| void`                               |
-| `onreservedregionschange` | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<Array<ReservedRegion>>) => void`                                         |
-| `onreset`                 | [`form`](#form)                                                                                                                                                                                                                                                                                                | `EventHandler<Event, FormElement>`                                                            |
-| `onresize`                | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<Size>) => void`                                                          |
-| `onrotate`                | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<RotateValue>) => void`                                                   |
-| `onscopechange`           | [`sn-search`](#sn-search)                                                                                                                                                                                                                                                                                      | `(event: CustomEvent<string>) => void`                                                        |
-| `onscroll`                | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                                                                                                                                                                             | `(event: CustomEvent<ScrollGeometry>) => void`                                                |
-| `onscrollidchange`        | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                                                                                                                                                                             | `(event: CustomEvent<string \| number \| null>) => void`                                      |
-| `onscrollphase`           | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                                                                                                                                                                             | `(event: CustomEvent<ScrollPhaseValue>) => void`                                              |
-| `onscrollvisibility`      | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<{ visible: boolean; }>) => void`                                         |
-| `onselectionchange`       | [`sn-tabs`](#sn-tabs), [`sn-list`](#sn-list), [`sn-table`](#sn-table), [`textarea`](#textarea)                                                                                                                                                                                                                 | Differs by element; see its entry                                                             |
-| `onsortchange`            | [`sn-table`](#sn-table)                                                                                                                                                                                                                                                                                        | `(event: CustomEvent<TableSort>) => void`                                                     |
-| `onsubmit`                | Every element (see [modifiers](#modifiers)), [`sn-search`](#sn-search), [`form`](#form)                                                                                                                                                                                                                        | Differs by element; see its entry                                                             |
-| `ontap`                   | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<TapValue>) => void`                                                      |
-| `ontask`                  | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<AbortSignal>) => unknown`                                                |
-| `ontipaction`             | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: CustomEvent<string>) => void`                                                        |
-| `ontoggle`                | [`details`](#details)                                                                                                                                                                                                                                                                                          | `EventHandler<ToggleEvent, DetailsElement>`                                                   |
-| `ontokenschange`          | [`sn-search`](#sn-search)                                                                                                                                                                                                                                                                                      | `(event: CustomEvent<Array<SearchToken>>) => void`                                            |
-| `onvisibilitychange`      | [`sn-split`](#sn-split)                                                                                                                                                                                                                                                                                        | `(event: CustomEvent<SplitVisibility>) => void`                                               |
+| Event                     | Elements                                                                                                                                                      | Handler                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `ona11yaction`            | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<string>) => void`                                                        |
+| `ona11yactivate`          | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<null>) => void`                                                          |
+| `ona11yadjust`            | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<"increment" \| "decrement">) => void`                                    |
+| `ona11yescape`            | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<null>) => void`                                                          |
+| `ona11yfocusedchange`     | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<boolean>) => void`                                                       |
+| `ona11ymagictap`          | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<null>) => void`                                                          |
+| `onappear`                | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<null>) => void`                                                          |
+| `onarrangementchange`     | [`primary`](#primary), [`secondary`](#secondary)                                                                                                              | `(event: CustomEvent<{ zindex: number; axis: "horizontal" \| "vertical" \| null; }>) => void` |
+| `onavailabilitychange`    | [`ios:scene-accessory`](#ios:scene-accessory)                                                                                                                 | `(event: CustomEvent<boolean>) => void`                                                       |
+| `onblur`                  | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<null>) => void`                                                          |
+| `oncancel`                | [`dialog`](#dialog)                                                                                                                                           | `EventHandler<Event, DialogElement>`                                                          |
+| `onchange`                | [`form`](#form), [`textarea`](#textarea), [`select`](#select), [`sn-date-picker`](#sn-date-picker)                                                            | Differs by element; see its entry                                                             |
+| `onclick`                 | [`sn-link`](#sn-link), [`button`](#button)                                                                                                                    | Differs by element; see its entry                                                             |
+| `onclose`                 | [`dialog`](#dialog)                                                                                                                                           | `EventHandler<Event, DialogElement>`                                                          |
+| `oncompactcolumnchange`   | [`sn-split`](#sn-split)                                                                                                                                       | `(event: CustomEvent<SplitColumn>) => void`                                                   |
+| `ondelete`                | [`sn-list`](#sn-list), [`sn-section`](#sn-section)                                                                                                            | `(event: CustomEvent<Array<number>>) => void`                                                 |
+| `ondisappear`             | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<null>) => void`                                                          |
+| `ondrag`                  | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<DragValue>) => void`                                                     |
+| `ondrop`                  | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<DropValue>) => void`                                                     |
+| `ondroptargetchange`      | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<boolean>) => void`                                                       |
+| `oneditingchange`         | [`sn-list`](#sn-list)                                                                                                                                         | `(event: CustomEvent<boolean>) => void`                                                       |
+| `onenabledchange`         | [`ios:scene-accessory`](#ios:scene-accessory)                                                                                                                 | `(event: CustomEvent<boolean>) => void`                                                       |
+| `onerror`                 | [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`iframe`](#iframe)                                        | Differs by element; see its entry                                                             |
+| `onexpandedchange`        | [`sn-section`](#sn-section)                                                                                                                                   | `(event: CustomEvent<boolean>) => void`                                                       |
+| `onexport`                | [`fileexporter`](#fileexporter)                                                                                                                               | `(event: CustomEvent<string>) => void`                                                        |
+| `onfocus`                 | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<null>) => void`                                                          |
+| `onfocuschange`           | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<string \| number \| null>) => void`                                      |
+| `onhover`                 | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<HoverValue>) => void`                                                    |
+| `oninput`                 | [`sn-search`](#sn-search), [`form`](#form), [`textarea`](#textarea), [`select`](#select)                                                                      | Differs by element; see its entry                                                             |
+| `onintroend`              | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<null>) => void`                                                          |
+| `oninvalid`               | [`textarea`](#textarea), [`select`](#select)                                                                                                                  | `EventHandler<Event, ControlElement>`                                                         |
+| `onkeypress`              | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<KeyPressValue>) => void`                                                 |
+| `onload`                  | [`iframe`](#iframe)                                                                                                                                           | `EventHandler<Event, FrameElement>`                                                           |
+| `onlongpress`             | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<null>) => void`                                                          |
+| `onmagnify`               | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<MagnifyValue>) => void`                                                  |
+| `onmove`                  | [`sn-list`](#sn-list), [`sn-section`](#sn-section)                                                                                                            | `(event: CustomEvent<RowMove>) => void`                                                       |
+| `onoutroend`              | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<null>) => void`                                                          |
+| `onpathchange`            | [`sn-stack`](#sn-stack)                                                                                                                                       | `(event: CustomEvent<Array<string \| number>>) => void`                                       |
+| `onpick`                  | [`photospicker`](#photospicker), [`fileimporter`](#fileimporter)                                                                                              | `(event: CustomEvent<Array<File>>) => void`                                                   |
+| `onplacementchange`       | [`ios:tab-accessory`](#ios:tab-accessory)                                                                                                                     | `(event: CustomEvent<"expanded" \| "inline">) => void`                                        |
+| `onpop`                   | [`sn-stack`](#sn-stack)                                                                                                                                       | `(event: CustomEvent<number>) => void`                                                        |
+| `onpresentedchange`       | [`sn-search`](#sn-search), [`sn-inspector`](#sn-inspector), [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter) | `(event: CustomEvent<boolean>) => void`                                                       |
+| `onprimaryaction`         | [`sn-menu`](#sn-menu)                                                                                                                                         | `(event: CustomEvent<null>) => void`                                                          |
+| `onrefresh`               | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                            | `(event: CustomEvent<AbortSignal>) => Promise<unknown> \| void`                               |
+| `onreservedregionschange` | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<Array<ReservedRegion>>) => void`                                         |
+| `onreset`                 | [`form`](#form)                                                                                                                                               | `EventHandler<Event, FormElement>`                                                            |
+| `onresize`                | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<Size>) => void`                                                          |
+| `onrotate`                | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<RotateValue>) => void`                                                   |
+| `onscopechange`           | [`sn-search`](#sn-search)                                                                                                                                     | `(event: CustomEvent<string>) => void`                                                        |
+| `onscroll`                | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                            | `(event: CustomEvent<ScrollGeometry>) => void`                                                |
+| `onscrollidchange`        | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                            | `(event: CustomEvent<string \| number \| null>) => void`                                      |
+| `onscrollphase`           | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                            | `(event: CustomEvent<ScrollPhaseValue>) => void`                                              |
+| `onscrollvisibility`      | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<{ visible: boolean; }>) => void`                                         |
+| `onselectionchange`       | [`sn-tabs`](#sn-tabs), [`sn-list`](#sn-list), [`sn-table`](#sn-table), [`textarea`](#textarea)                                                                | Differs by element; see its entry                                                             |
+| `onsortchange`            | [`sn-table`](#sn-table)                                                                                                                                       | `(event: CustomEvent<TableSort>) => void`                                                     |
+| `onsubmit`                | Every element (see [modifiers](#modifiers)), [`sn-search`](#sn-search), [`form`](#form)                                                                       | Differs by element; see its entry                                                             |
+| `ontap`                   | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<TapValue>) => void`                                                      |
+| `ontask`                  | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<AbortSignal>) => unknown`                                                |
+| `ontipaction`             | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<string>) => void`                                                        |
+| `ontoggle`                | [`dialog`](#dialog), [`details`](#details)                                                                                                                    | Differs by element; see its entry                                                             |
+| `ontokenschange`          | [`sn-search`](#sn-search)                                                                                                                                     | `(event: CustomEvent<Array<SearchToken>>) => void`                                            |
+| `onvisibilitychange`      | [`sn-split`](#sn-split)                                                                                                                                       | `(event: CustomEvent<SplitVisibility>) => void`                                               |
 
 ## Value types
 
@@ -7582,6 +7495,19 @@ type Detent =
       /** The height in points. */
       points: number;
     };
+```
+
+### `DialogElement`
+
+A `dialog` as an event's `currentTarget`.
+
+```ts
+type DialogElement = EventElement & {
+  /** Whether the dialog is presented. */
+  readonly open: boolean;
+  /** Returns the value passed to the last `close()` call, or an empty string. */
+  readonly returnValue: string;
+};
 ```
 
 ### `DragValue`
@@ -8129,39 +8055,6 @@ type Pinned = "headers" | "footers" | "both";
 
 ```ts
 type Point = { x?: number; y?: number };
-```
-
-### `PresentationOptions`
-
-```ts
-type PresentationOptions = {
-  /** The heights the user can drag the presentation to: `medium`, `large`, `{ fraction }` such as `{ fraction: 0.25 }`, or `{ points }` such as `{ points: 300 }`. Defaults to `large`. @platform ios */
-  detents?: Array<Detent>;
-  /** Shows the drag handle at the top: `visible`, `hidden`, or `automatic`, or a boolean. @platform ios */
-  dragindicator?: BarVisibility;
-  /** Whether the user can dismiss the presentation by swiping it away. Set it to `false` to keep it open. */
-  dismissible?: boolean;
-  /** Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height. */
-  backgroundinteraction?:
-    | boolean
-    | "automatic"
-    | "enabled"
-    | "disabled"
-    | Detent;
-  /** The corner radius of the presentation in points. */
-  cornerradius?: number;
-  /** What a swipe on the presentation's scrollable content does when the presentation has more than one detent: `resizes` grows or shrinks the presentation first, and `scrolls` scrolls the content. Defaults to `automatic`. */
-  contentinteraction?: "automatic" | "resizes" | "scrolls";
-  /** The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background (`regular` or `clear` on iOS 26, and a material before that). @platform ios */
-  presentationbackground?:
-    | ShapeStyle
-    | "clear"
-    | { glass?: "regular" | "clear" };
-  /** Runs with `false` when the user dismisses the presentation, so you can update your state. */
-  onpresentedchange?: DetailHandler<boolean>;
-  /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
-  "bind:presented"?: boolean;
-};
 ```
 
 ### `Rect`

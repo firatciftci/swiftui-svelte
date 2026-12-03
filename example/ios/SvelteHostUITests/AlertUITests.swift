@@ -3,7 +3,7 @@ import XCTest
 final class AlertUITests: UITestCase {
     func testTypesIntoATextFieldInAnAlert() {
         app.terminate()
-        app.launchArguments = ["-resetStorage", "-catalog", "alert"]
+        app.launchArguments = ["-resetStorage", "-catalog", "dialog"]
         app.launch()
         let name = app.staticTexts["album-name"]
         XCTAssertTrue(name.waitForLabel("Album: Lisbon"))

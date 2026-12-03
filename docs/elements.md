@@ -311,28 +311,27 @@ The Vite plugin runs these checks, and you can see the same errors in svelte-che
 <label>Volume <input type="range" bind:value={volume} /></label>
 <label>Notifications <input type="checkbox" bind:checked={notify} /></label>
 <button onclick={() => (editing = true)}>Edit</button>
-<sheet bind:presented={editing}><p>Editing {name}</p></sheet>
+<dialog bind:open={editing}><p>Editing {name}</p></dialog>
 ```
 
-| Element                                                                              | Binds                                   |
-| ------------------------------------------------------------------------------------ | --------------------------------------- |
-| `input` (text, search, url, tel, and email types)                                    | `value`, `selection`                    |
-| `input` (number, range, date, time, and color types)                                 | `value`                                 |
-| `input` (checkbox and radio types)                                                   | `checked`                               |
-| `textarea`                                                                           | `value`, `selection`                    |
-| `select`, `sn-date-picker`                                                           | `value`                                 |
-| `details`                                                                            | `open`                                  |
-| `sn-section`                                                                         | `expanded`                              |
-| `sn-tabs`                                                                            | `selection`                             |
-| `scrollview`                                                                         | `scrollid`                              |
-| `sn-list`                                                                            | `selection`, `editing`, `scrollid`      |
-| `sn-table`                                                                           | `selection`, `sort`                     |
-| `sn-stack`                                                                           | `path`                                  |
-| `sn-split`                                                                           | `visibility`, `compactcolumn`           |
-| `sn-search`                                                                          | `value`, `presented`, `tokens`, `scope` |
-| `sheet`, `fullscreencover`, `popover`, `sn-inspector`, `alert`, `confirmationdialog` | `presented`                             |
-| `photospicker`, `fileimporter`, `fileexporter`                                       | `presented`                             |
-| `ios:scene-accessory`                                                                | `enabled`                               |
+| Element                                                        | Binds                                   |
+| -------------------------------------------------------------- | --------------------------------------- |
+| `input` (text, search, url, tel, and email types)              | `value`, `selection`                    |
+| `input` (number, range, date, time, and color types)           | `value`                                 |
+| `input` (checkbox and radio types)                             | `checked`                               |
+| `textarea`                                                     | `value`, `selection`                    |
+| `select`, `sn-date-picker`                                     | `value`                                 |
+| `dialog`, `details`                                            | `open`                                  |
+| `sn-section`                                                   | `expanded`                              |
+| `sn-tabs`                                                      | `selection`                             |
+| `scrollview`                                                   | `scrollid`                              |
+| `sn-list`                                                      | `selection`, `editing`, `scrollid`      |
+| `sn-table`                                                     | `selection`, `sort`                     |
+| `sn-stack`                                                     | `path`                                  |
+| `sn-split`                                                     | `visibility`, `compactcolumn`           |
+| `sn-search`                                                    | `value`, `presented`, `tokens`, `scope` |
+| `sn-inspector`, `photospicker`, `fileimporter`, `fileexporter` | `presented`                             |
+| `ios:scene-accessory`                                          | `enabled`                               |
 
 Every element can also bind `focus`, the field inside it that has focus, and `a11yfocused`, whether VoiceOver focus is on it, and fields and any element with `focusable` can bind `focused`.
 
@@ -531,7 +530,7 @@ Two more modifiers cover effects that button feedback often needs: a `boxshadow`
 
 Shared-element transitions take two steps: first, put `namespace` on a container, such as a `vstack`, and give the elements that trade places inside it the same `matchedid`. When one replaces the other in a state change wrapped in `withAnimation`, the element animates from its old frame to its new one. Use this to move a thumbnail into a detail view or a badge into a larger one.
 
-A pushed `sn-screen`, a `sheet`, or a `fullscreencover` can zoom out of the element that opened it, the way Photos opens a photo. Mark the source with `matchedtransitionsource` and an ID, then set `navigationtransition={{ zoom: id }}` to that ID on the screen it opens. When the screen goes away, it zooms back into the source and rounds its corners to the source's `radius`, and the swipe back follows the user's finger. You don't need a `namespace`, but each source on screen needs its own ID. This works on iOS 18 and later only; other platforms use the standard transition.
+A pushed `sn-screen`, a sheet, or a full-screen cover can zoom out of the element that opened it, the way Photos opens a photo, once you mark that source with `matchedtransitionsource` and an ID and set `navigationtransition={{ zoom: id }}` to that ID on the screen or `dialog` it opens. When the screen goes away, it zooms back into the source and rounds its corners to the source's `radius`, and the swipe back follows the user's finger. You don't need a `namespace`, but each source on screen needs its own ID, and this works on iOS 18 and later only, while other platforms use the standard transition.
 
 ```svelte
 <sn-stack onpop={() => (selected = null)}>
@@ -643,30 +642,39 @@ Inside a `select`, the children of its `label` become the title of the row, so p
 
 These elements attach to the element around them, the way their SwiftUI modifiers do, instead of drawing where they appear:
 
-- A `sheet`, `fullscreencover`, `alert`, or `sn-inspector` is presented for as long as it's rendered, so you show and hide it with `{#if}` or with `bind:presented`. It can go anywhere in your markup, even inside a list row or a component: Svelte Native presents it from the nearest `sn-screen`, `sn-tab`, or presentation around it, or from the root of the app. When the user dismisses it, `onpresentedchange` runs with `false` so you can update your state. An `alert` takes the message from its `p` children, the fields the user types in from its `input` children with a text or password type, and the actions from its `button` children. `bind:value` works on those fields as it does anywhere else, so an alert can ask for a name or a password. [Presentation rules](#presentation-rules) covers where each kind opens from and what happens when two are rendered at once.
-- A `popover` or a `confirmationdialog` points at the element it's in, so put it inside the `button` that opens it; both support `bind:presented`. A `confirmationdialog` works like an `alert`; `titlevisibility="visible"` shows its `title`. On iPhone, a popover opens as a sheet unless you set `adaptation="popover"`. A popover is as wide as its content, so give long text a `width`.
-- Sheets, popovers, and inspectors take `detents`, the heights the user can drag them to: `medium`, `large`, `{ fraction }` for a fraction of the screen, such as `{ fraction: 0.25 }`, or `{ points }` for a height in points, such as `{ points: 300 }`. `dragindicator="visible"` shows the handle, `dismissible={false}` keeps the user from swiping it away, `backgroundinteraction` lets the user keep using the screen behind it (`true`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height), and `cornerradius` rounds its corners. A `fullscreencover` covers the whole screen and never closes with a swipe.
-- A `sheet` also takes `sizing`, its size on iPad and Mac: `page`, `form` for a smaller size that fits a form, or `fitted` for the size of its content. Sheets, popovers, and inspectors take `contentinteraction`: with `scrolls`, a swipe on scrolling content scrolls it, and with `resizes`, the same swipe first moves the sheet between its detents.
-- A `dismissalconfirmation` inside a `sheet` or `popover` shows the user a prompt before they can swipe the sheet away or tap outside it. It stays active as long as it's rendered, so wrap it in an `{#if}` that checks for unsaved changes. Like an `alert`, it uses its `button` children as the actions and its `p` children as the message. A button with `role="cancel"` keeps the sheet open, and so does tapping outside the dialog on iOS 26 and later. Any other button runs its `onclick` and then closes the sheet, which runs `onpresentedchange`, and it works on every iOS version Svelte Native supports. Your own buttons, such as a Cancel button in the toolbar, still close the sheet without asking, so ask there yourself if you need to.
+- A `dialog` is presented while it has `open`, as in HTML, so you show and hide it with `bind:open`, or with `showModal()` and `close()` on the handle from `bind:this`. It can go anywhere in your markup, even inside a list row or a component: Svelte Native presents it from the nearest `sn-screen`, `sn-tab`, or `dialog` around it, or from the root of the app. When the user swipes it away or taps outside it, it fires `cancel` and then `close`, and `bind:open` sets your state to `false`. [Presentation rules](#presentation-rules) covers where each style opens from and what happens when two are open at once.
+- A `dialog` opens as a sheet, and `presentation="full-screen"` covers the whole screen and never closes with a swipe. `presentation="popover"` points at the element it's in, so put a popover inside the `button` that opens it. On iPhone, a popover opens as a sheet unless you set `adaptation="popover"`, and a popover is as wide as its content, so give long text a `width`.
+- `role="alertdialog"` shows the dialog as an alert, using its first heading as the title, its `p` children as the message, its `input` children with a text or password type as the fields to type in, and its `button` children as the actions. `bind:value` works on those fields as it does anywhere else, so an alert can ask for a name or a password, and any of its buttons closes it and fires `close`. With `presentation="sheet"` as well, it opens as an action sheet that points at the element it's in, without fields.
+- Sheets, popovers, and inspectors take `detents`, the heights the user can drag them to: `medium`, `large`, `{ fraction }` for a fraction of the screen, such as `{ fraction: 0.25 }`, or `{ points }` for a height in points, such as `{ points: 300 }`. `dragindicator="visible"` shows the handle, `closedby="none"` keeps the user from swiping it away, `backgroundinteraction` lets the user keep using the screen behind it (`true`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height), and `cornerradius` rounds its corners.
+- A sheet also takes `sizing`, its size on iPad and Mac: `page`, `form` for a smaller size that fits a form, or `fitted` for the size of its content. Sheets, popovers, and inspectors take `contentinteraction`: with `scrolls`, a swipe on scrolling content scrolls it, and with `resizes`, the same swipe first moves the sheet between its detents.
+- `confirmdismiss` on a sheet or popover asks your code before the user swipes it away or taps outside it: the dialog stays open and fires `cancel`, and it closes unless your `oncancel` handler calls `preventDefault()`. Set it only while there are unsaved changes, and open an action sheet from the handler to ask the user. Your own buttons, such as a Cancel button in the toolbar, still close the sheet without asking, so if you need to ask there, you have to do it yourself.
 
 ```svelte
 <script lang="ts">
-  let { onclose }: { onclose: () => void } = $props();
+  let { open = $bindable() }: { open: boolean } = $props();
   let draft = $state("");
+  let asking = $state(false);
 </script>
 
-<sheet onpresentedchange={onclose}>
+<dialog
+  bind:open
+  confirmdismiss={draft !== ""}
+  oncancel={(event) => {
+    if (draft === "") return;
+    event.preventDefault();
+    asking = true;
+  }}
+>
   <form>
     <input type="text" placeholder="Note" bind:value={draft} />
   </form>
-  {#if draft !== ""}
-    <dismissalconfirmation title="Discard this note?">
-      <p>The note hasn't been saved.</p>
-      <button role="destructive">Discard</button>
-      <button role="cancel">Keep editing</button>
-    </dismissalconfirmation>
-  {/if}
-</sheet>
+  <dialog bind:open={asking} role="alertdialog" presentation="sheet">
+    <h2>Discard this note?</h2>
+    <p>The note hasn't been saved.</p>
+    <button role="destructive" onclick={() => (open = false)}>Discard</button>
+    <button role="cancel">Keep editing</button>
+  </dialog>
+</dialog>
 ```
 
 - An `sn-inspector` opens as a column beside the content on iPad and as a sheet on iPhone; put it inside an `sn-screen` and set `columnwidth` to a width or to `{ min, ideal, max }`.
@@ -696,18 +704,12 @@ These elements attach to the element around them, the way their SwiftUI modifier
       <button onclick={() => (confirming = true)}>Clear</button>
     </sn-toolbar>
 
-    {#if confirming}
-      <alert
-        title="Clear the list?"
-        onpresentedchange={() => (confirming = false)}
-      >
-        <p>This can't be undone.</p>
-        <button role="cancel" onclick={() => (confirming = false)}
-          >Cancel</button
-        >
-        <button role="destructive" onclick={() => (items = [])}>Clear</button>
-      </alert>
-    {/if}
+    <dialog bind:open={confirming} role="alertdialog">
+      <h2>Clear the list?</h2>
+      <p>This can't be undone.</p>
+      <button role="cancel">Cancel</button>
+      <button role="destructive" onclick={() => (items = [])}>Clear</button>
+    </dialog>
   </sn-screen>
 </sn-stack>
 ```
@@ -716,16 +718,16 @@ A sheet or full-screen cover can set its background with `presentationbackground
 
 ### Presentation rules
 
-- A `sheet`, `fullscreencover`, `alert`, or `sn-inspector` opens from its host: the nearest `sn-screen`, `sn-tab`, `sheet`, `fullscreencover`, `popover`, or `sn-inspector` around it, or the root of the app. A `popover`, `confirmationdialog`, `fileimporter`, `fileexporter`, or `photospicker` opens from the element it's directly inside.
-- A host shows one presentation of each kind: when two sheets are rendered under one host, the one rendered first shows and the second waits until the first closes, and debug builds print a warning about it. An element uses only the first `popover`, the first `confirmationdialog`, and the first picker of each kind.
-- In a compact width, such as on iPhone, an `sn-inspector` opens as a sheet, so it takes turns with a `sheet` under the same host.
+- A sheet, full-screen cover, alert, or `sn-inspector` opens from its host, the nearest `sn-screen`, `sn-tab`, `dialog`, or `sn-inspector` around it or the root of the app, while a popover, an action sheet, and a `fileimporter`, `fileexporter`, or `photospicker` open from the element they're directly inside.
+- A host shows one open dialog of each style: when two sheets are open under one host, the one rendered first shows and the second waits until the first closes, and debug builds print a warning about it. An element uses only its first open popover, its first open action sheet, and the first picker of each kind.
+- In a compact width, such as on iPhone, an `sn-inspector` opens as a sheet, so it takes turns with the sheets under the same host.
 - A host opens nothing until it's on screen, so a sheet in a screen's first render opens once the screen has appeared.
 - A sheet inside another sheet opens on top of it, because the first sheet is its host.
-- When the user dismisses a presentation, `onpresentedchange` runs with `false`, and with `bind:presented` your state updates on its own.
+- When the user dismisses a dialog, it fires `cancel` and then `close`, and with `bind:open` your state updates on its own, while an `sn-inspector` runs `onpresentedchange` with `false` instead and `bind:presented` updates your state.
 
 ### Dialogs you draw yourself
 
-For a dialog with your own design, such as a card in the middle of the screen, call `present()` from `@sveltenative/swiftui/present` with a snippet, while a `sheet` or an `alert` looks the way iOS draws it. Render one `Presenter` at the root of the app, above everything else, and it draws each presented snippet over a dimmed backdrop:
+For a dialog with your own design, such as a card in the middle of the screen, call `present()` from `@sveltenative/swiftui/present` with a snippet, while a native `dialog` looks the way iOS draws it. Render one `Presenter` at the root of the app, above everything else, where it draws each presented snippet over a dimmed backdrop.
 
 ```svelte
 <script lang="ts">
@@ -770,11 +772,11 @@ Inside the snippet, `getPresentation()` returns the dialog it's in, so the dialo
 - A dialog can present another one, which shows on top of it, and closing a dialog also closes every dialog above it.
 - while any dialog is open, `presentations.isPresenting` is true, and `presentations.stack` lists them from the bottom up.
 - `Presenter` takes `scrim`, the backdrop's color or material, `transition` and `animation` for how dialogs come and go, and `label`, what VoiceOver reads for the backdrop, which is "Close" by default. By default, a dialog grows from 95% of its size and fades in over 200 milliseconds.
-- `Presenter` draws over the content around it, but under native sheets and covers. To show a dialog over a sheet, use an `alert` inside the sheet, or present the sheet's content with `present()` as well.
+- `Presenter` draws over the content around it, but under native sheets and covers. To show a dialog over a sheet, put a `dialog` with `role="alertdialog"` inside the sheet, or present the sheet's content with `present()` as well.
 
 ## Files and photos
 
-Like a `confirmationdialog`, each of the system pickers `photospicker`, `fileimporter`, and `fileexporter` goes inside the `button` that opens it, shows while its `bind:presented` value is true, and sets the value back to false when the picker closes.
+Like a popover, each of the system pickers `photospicker`, `fileimporter`, and `fileexporter` goes inside the `button` that opens it, shows while its `bind:presented` value is true, and sets the value back to false when the picker closes.
 
 - `photospicker` opens the photo library, and `onpick` runs with the chosen photos and videos as an `Array<File>`. `filter` limits what the user can choose to `images`, `videos`, `livePhotos`, `screenshots`, or another kind of asset, or to an array of them. `maxcount` sets how many the user can choose (1 by default, or 0 for no limit), and `encoding="compatible"` converts HEIC photos to JPEG. The picker runs outside your app, so your app doesn't need permission to read the photo library.
 - `fileimporter` opens the Files browser, and `accept` lists the kinds of files the user can open, the same way an HTML `accept` attribute does: MIME types such as `text/plain` or `image/*`, extensions such as `.csv`, or uniform type identifiers such as `public.json`. `multiple` lets the user pick more than one file, and `onpick` runs with the files after they're copied into your app, so you can keep reading them after the picker closes. `onerror` runs once for each file that couldn't be opened, such as an iCloud file that couldn't download.

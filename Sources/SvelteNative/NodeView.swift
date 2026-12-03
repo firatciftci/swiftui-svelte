@@ -6,7 +6,7 @@ struct NodeView: View {
     var flow: Axis?
 
     static let multiple: Set<String> = [
-        "sheet", "fullscreencover", "popover", "sn-inspector", "sn-swipe-actions", "sn-tab", "sn-toolbar", "sn-section", "group",
+        "dialog", "sn-inspector", "sn-swipe-actions", "sn-tab", "sn-toolbar", "sn-section", "group",
     ]
 
     var body: AnyView {
@@ -153,7 +153,7 @@ enum NodeShape {
         if Presenting.hosts.contains(node.name) || node.name == "sn-list" {
             view = view.applying(EditModeScope(isShared: node.name == "sn-list"))
         }
-        if Presenting.hoisted.contains(node.name) || Presenting.anchored.contains(node.name) {
+        if Presenting.hoisted.contains(node.name) {
             view = view.applying(PresentedContent())
         }
         if node.ownsButtonFeedback, node.name != "button" { view = view.applying(StateFeedback(node: node)) }

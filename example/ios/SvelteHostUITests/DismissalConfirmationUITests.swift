@@ -3,7 +3,7 @@ import XCTest
 final class DismissalConfirmationUITests: UITestCase {
     func testAsksBeforeASwipeDiscardsAnEditedSheet() {
         app.terminate()
-        app.launchArguments = ["-catalog", "dismissalconfirmation"]
+        app.launchArguments = ["-catalog", "dialog"]
         app.launch()
         let outcome = app.staticTexts["draft-outcome"]
         let field = app.textFields["draft-field"]

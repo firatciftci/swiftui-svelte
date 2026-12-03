@@ -274,9 +274,8 @@ describe("router", () => {
   });
 
   afterEach(async () => {
-    while (findAll("sn-screen").length > 1 || find("sheet") != null) {
-      if (find("sheet") != null)
-        dispatch(find("sheet"), "presentedchange", false);
+    while (findAll("sn-screen").length > 1 || find("dialog") != null) {
+      if (find("dialog") != null) dispatch(find("dialog"), "cancel");
       else dispatch(find("sn-stack"), "pop", 0);
       await tick();
     }
@@ -371,12 +370,12 @@ describe("router", () => {
   it("presents sheet routes over the current screen with their group layout", async () => {
     await goto("/about");
     await tick();
-    expect(find("sheet")).toBeDefined();
+    expect(find("dialog")).toBeDefined();
     expect(text("about")).toBe("About this app");
     expect(text("static-layout")).toBe("Static layout");
-    dispatch(find("sheet"), "presentedchange", false);
+    dispatch(find("dialog"), "cancel");
     await tick();
-    expect(find("sheet")).toBeUndefined();
+    expect(find("dialog")).toBeUndefined();
   });
 
   it("reruns loads that depend on an invalidated key", async () => {
@@ -579,7 +578,7 @@ describe("router", () => {
       await goto("/about");
       await tick();
       await expectSeen(
-        () => dispatch(find("sheet"), "presentedchange", false),
+        () => dispatch(find("dialog"), "cancel"),
         ["after popstate /about /"],
       );
       await goto("/about");

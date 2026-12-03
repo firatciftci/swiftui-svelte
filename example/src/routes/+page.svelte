@@ -155,22 +155,18 @@
   </sn-toolbar>
 {/if}
 
-{#if confirming}
-  <alert
-    title="Clear finished to-dos?"
-    onpresentedchange={() => (confirming = false)}
+<dialog bind:open={confirming} role="alertdialog">
+  <h2>Clear finished to-dos?</h2>
+  <p>{finished === 1 ? "1 to-do" : `${finished} to-dos`} will be removed.</p>
+  <button role="cancel">Cancel</button>
+  <button
+    role="destructive"
+    onclick={() => {
+      for (const todo of todos.filter((todo) => todo.done)) {
+        removeTodo(todo.id);
+      }
+    }}
   >
-    <p>{finished === 1 ? "1 to-do" : `${finished} to-dos`} will be removed.</p>
-    <button role="cancel">Cancel</button>
-    <button
-      role="destructive"
-      onclick={() => {
-        for (const todo of todos.filter((todo) => todo.done)) {
-          removeTodo(todo.id);
-        }
-      }}
-    >
-      Clear
-    </button>
-  </alert>
-{/if}
+    Clear
+  </button>
+</dialog>

@@ -1,5 +1,6 @@
 {
   "elements": [
+    "alert",
     "anylayout",
     "arrangementview",
     "asyncimage",
@@ -7,15 +8,18 @@
     "btn",
     "choice",
     "colorpicker",
+    "confirmationdialog",
     "contentunavailableview",
     "controlgroup",
     "datepicker",
     "datetext",
     "disclosuregroup",
+    "dismissalconfirmation",
     "divider",
     "editbutton",
     "failure",
     "formview",
+    "fullscreencover",
     "gauge",
     "glasseffectcontainer",
     "groupbox",
@@ -32,6 +36,7 @@
     "navstack",
     "picker",
     "placeholder",
+    "popover",
     "progressview",
     "reflowstack",
     "sceneaccessory",
@@ -42,6 +47,7 @@
     "securefield",
     "sfsymbol",
     "sharelink",
+    "sheet",
     "sidebarbottombar",
     "slider",
     "stepper",
@@ -69,9 +75,11 @@
     "components",
     "contenttype",
     "decorative",
+    "dismissible",
     "keyboard",
     "submitlabel",
-    "supportsopacity"
+    "supportsopacity",
+    "titlevisibility"
   ],
   "events": ["onreject"]
 }

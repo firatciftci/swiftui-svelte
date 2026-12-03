@@ -809,8 +809,8 @@ type PresentationOptions = {
   detents?: Array<Detent>;
   /** Shows the drag handle at the top: `visible`, `hidden`, or `automatic`, or a boolean. @platform ios */
   dragindicator?: BarVisibility;
-  /** Whether the user can dismiss the presentation by swiping it away. Set it to `false` to keep it open. */
-  dismissible?: boolean;
+  /** Sets how the user can close the presentation: `any` or `closerequest` lets them swipe it away or tap outside it, while `none` keeps it open until your code closes it. */
+  closedby?: "any" | "closerequest" | "none";
   /** Whether the user can use the content behind the presentation: `true`, `false`, or a detent such as `{ fraction: 0.25 }` to allow it only up to that height. */
   backgroundinteraction?:
     | boolean
@@ -827,10 +827,6 @@ type PresentationOptions = {
     | ShapeStyle
     | "clear"
     | { glass?: "regular" | "clear" };
-  /** Runs with `false` when the user dismisses the presentation, so you can update your state. */
-  onpresentedchange?: DetailHandler<boolean>;
-  /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
-  "bind:presented"?: boolean;
 };
 /** A TipKit tip that `ios:tip` and `popovertip` show. */
 export type Tip = {
@@ -1656,6 +1652,13 @@ export type DetailsElement = EventElement & {
   /** Whether the details are expanded. */
   readonly open: boolean;
 };
+/** A `dialog` as an event's `currentTarget`. */
+export type DialogElement = EventElement & {
+  /** Whether the dialog is presented. */
+  readonly open: boolean;
+  /** Returns the value passed to the last `close()` call, or an empty string. */
+  readonly returnValue: string;
+};
 /** An `iframe` as an event's `currentTarget`. */
 export type FrameElement = EventElement & {
   /** The `src` attribute. */
@@ -1938,6 +1941,39 @@ export interface NativeElements {
     /** Runs when the user expands or collapses the details, with the new value in `currentTarget.open`. */
     ontoggle?: EventHandler<ToggleEvent, DetailsElement>;
   };
+  /** A `dialog` that the nearest screen, tab, or dialog presents while it has `open`, shown as a sheet unless `presentation` or `role` picks another style. `showModal()` and `close()` on its handle open and close it, and when the user dismisses it, it fires `cancel` and then `close`, the same as in the browser. */
+  dialog: HTMLModifiers &
+    PresentationOptions & {
+      /** Whether the dialog is presented. */
+      open?: boolean;
+      /** Keeps your state in sync with `open`, in both directions. @bind toggle */
+      "bind:open"?: boolean;
+      /** How the dialog appears: `sheet` is the default, `full-screen` gives a cover over the whole screen, or `popover` gives a popover anchored to the element it's inside, and with `role="alertdialog"`, `sheet` shows an action sheet anchored the same way. */
+      presentation?: "sheet" | "full-screen" | "popover";
+      /** `alertdialog` shows the dialog as an alert, with its first heading as the title, its `p` children as the message, `input` children with a text `type` as fields to type in, and `button` children as its actions, with any action closing it. Add `presentation="sheet"` to show an action sheet instead, which has no fields. */
+      role?: "dialog" | "alertdialog";
+      /** Asks your code first when the user swipes the dialog away or taps outside it: the dialog stays open and fires `cancel`, and it closes unless your handler calls `preventDefault()`, which lets the handler open an alert that asks whether to discard changes. Set it only while there are unsaved changes. */
+      confirmdismiss?: boolean;
+      /** How big the sheet is on iPad and Mac: `page` for roughly the size of a page, `form` for a smaller size that fits a form, `fitted` for the size of its content, or `automatic`. On iPhone, a sheet always fills the width of the screen. */
+      sizing?: "automatic" | "page" | "form" | "fitted";
+      /** How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition. */
+      navigationtransition?: NavigationTransition;
+      /** The edge of the anchor that the arrow points from: `top`, `bottom`, `leading`, or `trailing`. */
+      arrowedge?: Edge;
+      /** How the popover adapts on iPhone, where it opens as a sheet by default: `automatic`, `none`, `popover`, `sheet`, or `fullScreenCover`. @platform ios */
+      adaptation?:
+        | "automatic"
+        | "none"
+        | "popover"
+        | "sheet"
+        | "fullScreenCover";
+      /** Runs when the dialog opens or closes, with the new value in `currentTarget.open`. */
+      ontoggle?: EventHandler<ToggleEvent, DialogElement>;
+      /** Runs when the user dismisses the dialog, before it closes, and calling `preventDefault()` keeps it open. */
+      oncancel?: EventHandler<Event, DialogElement>;
+      /** Runs after the dialog closes, whether the user dismissed it or your code called `close()`. */
+      onclose?: EventHandler<Event, DialogElement>;
+    };
   /** The title of a `details`, which is its text and can hold styled text. */
   summary: HTMLModifiers;
   /** A `Form`: a screen with the grouped look of the Settings app that a `button` with `type="submit"` submits once its constraints pass. */
@@ -2047,71 +2083,16 @@ export interface NativeElements {
     /** How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition. */
     navigationtransition?: NavigationTransition;
   };
-  /** A `.sheet` presented from the nearest screen, tab, or presentation for as long as it's rendered. */
-  sheet: Modifiers &
-    PresentationOptions & {
-      /** How big the sheet is on iPad and Mac: `page` for roughly the size of a page, `form` for a smaller size that fits a form, `fitted` for the size of its content, or `automatic`. On iPhone, a sheet always fills the width of the screen. */
-      sizing?: "automatic" | "page" | "form" | "fitted";
-      /** How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition. */
-      navigationtransition?: NavigationTransition;
-    };
-  /** A `.fullScreenCover` presented for as long as it's rendered. */
-  fullscreencover: Modifiers & {
-    /** The background behind the content: a color, material, or gradient, `clear` for none, or `{ glass }` for a Liquid Glass background. @platform ios */
-    presentationbackground?: PresentationOptions["presentationbackground"];
-    /** Whether the user can dismiss the cover. */
-    dismissible?: boolean;
-    /** How the screen or presentation appears. `{ zoom: id }` zooms it out of the element whose `matchedtransitionsource` is that ID, and back into that element when it goes away. iOS only. Other platforms use the standard transition. */
-    navigationtransition?: NavigationTransition;
-    /** Runs with `false` when the cover is dismissed, so you can update your state. */
-    onpresentedchange?: DetailHandler<boolean>;
-    /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
-    "bind:presented"?: boolean;
-  };
-  /** A `.popover` anchored to the element it's inside, such as a `button`. */
-  popover: Modifiers &
-    PresentationOptions & {
-      /** The edge of the anchor that the arrow points from: `top`, `bottom`, `leading`, or `trailing`. */
-      arrowedge?: Edge;
-      /** How the popover adapts on iPhone, where it opens as a sheet by default: `automatic`, `none`, `popover`, `sheet`, or `fullScreenCover`. @platform ios */
-      adaptation?:
-        | "automatic"
-        | "none"
-        | "popover"
-        | "sheet"
-        | "fullScreenCover";
-    };
   /** An `.inspector` shown as a column beside the content on iPad and as a sheet on iPhone, for as long as it's rendered. */
   "sn-inspector": Modifiers &
     PresentationOptions & {
       /** The width of the inspector column on iPad, in points, or `{ min, ideal, max }`. */
       columnwidth?: ColumnWidth;
+      /** Runs with `false` when the user dismisses the inspector, so you can update your state. */
+      onpresentedchange?: DetailHandler<boolean>;
+      /** Presents the inspector while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
+      "bind:presented"?: boolean;
     };
-  /** An `.alert` presented for as long as it's rendered, with `p` children as its message, `input` children with a text `type` as fields to type in, and `button` children as its actions. */
-  alert: {
-    /** The title of the alert. */
-    title: string;
-    /** Runs with `false` when the alert is dismissed, so you can update your state. */
-    onpresentedchange?: DetailHandler<boolean>;
-    /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
-    "bind:presented"?: boolean;
-  };
-  /** Shows a confirmation before the user swipes away the sheet or popover it's inside, or taps outside it, for as long as it's rendered, so render it only while there are unsaved changes. Its `button` children are its actions: a `cancel` button keeps the presentation open, and any other button runs its `onclick` and then closes the presentation. Its `p` children are its message. It works on every supported iOS version, and on macOS it uses `.dismissalConfirmationDialog`. */
-  dismissalconfirmation: {
-    /** The title of the dialog. */
-    title: string;
-  };
-  /** A `.confirmationDialog` anchored to the element it's inside, with `button` children as its actions. */
-  confirmationdialog: {
-    /** The title of the dialog. */
-    title: string;
-    /** Shows or hides the title: `automatic`, `visible`, or `hidden`, or a boolean. */
-    titlevisibility?: BarVisibility;
-    /** Runs with `false` when the dialog is dismissed, so you can update your state. */
-    onpresentedchange?: DetailHandler<boolean>;
-    /** Presents the element while the bound value is true, and sets the value to false when the user dismisses it. @bind presentedchange */
-    "bind:presented"?: boolean;
-  };
   /** A `.photosPicker` that shows the photo library while it's rendered, anchored to the element it's inside. The user's picks arrive as `File` objects, and the app doesn't need permission to read the library. */
   photospicker: {
     /** The kinds of items the picker shows: `images`, `videos`, `livePhotos`, `screenshots`, `screenRecordings`, `slomoVideos`, `timelapseVideos`, `cinematicVideos`, `panoramas`, `depthEffectPhotos`, or `bursts`, or an array of them to show any of those kinds. Defaults to every kind. */

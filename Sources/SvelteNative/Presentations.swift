@@ -1,11 +1,12 @@
 import SwiftUI
 
 enum Presenting {
-    static let names: Set<String> = hoisted.union(anchored).union(pickers)
-    static let hoisted: Set<String> = ["alert", "fullscreencover", "sn-inspector", "sheet"]
-    static let anchored: Set<String> = ["confirmationdialog", "popover"]
+    static let names: Set<String> = hoisted.union(pickers)
+    static let hoisted: Set<String> = ["dialog", "sn-inspector"]
+    static let anchored: Set<String> = ["actions", "popover"]
     static let pickers: Set<String> = ["fileexporter", "fileimporter", "photospicker"]
-    static let hosts: Set<String> = ["sn-screen", "sn-tab", "sheet", "fullscreencover", "popover", "sn-inspector"]
+    static let hosts: Set<String> = ["sn-screen", "sn-tab", "dialog", "sn-inspector"]
+    static let headings: Set<String> = ["h1", "h2", "h3", "h4", "h5", "h6"]
     static let alertActions: Set<String> = ["button", "input"]
 
     static func detents(_ attributes: [String: JSONValue]) -> Set<PresentationDetent> {
@@ -61,9 +62,12 @@ enum Presenting {
         }
     }
 
-    static func blocksDismissal(_ attributes: [String: JSONValue], confirming: Bool, canConfirm: Bool) -> Bool {
-        let isDismissible = attributes["dismissible"].map(\.isTrue) ?? true
-        return !isDismissible || (confirming && !canConfirm)
+    static func isClosable(_ attributes: [String: JSONValue]) -> Bool {
+        attributes["closedby"]?.string != "none"
+    }
+
+    static func confirmsDismissal(_ attributes: [String: JSONValue]) -> Bool {
+        isClosable(attributes) && attributes["confirmdismiss"]?.isTrue == true
     }
 
     static func adaptation(_ name: String?) -> PresentationAdaptation? {
@@ -87,17 +91,36 @@ enum Presenting {
         }
     }
 
-    static func kind(of name: String) -> String {
-        switch name {
+    static func kind(of node: Node) -> String {
+        switch node.name {
+        case "dialog": style(node.attributes)
         case "sn-inspector": "sheet"
-        case _ where pickers.contains(name): "pickers"
-        default: name
+        case _ where pickers.contains(node.name): "pickers"
+        default: node.name
         }
+    }
+
+    static func style(_ attributes: [String: JSONValue]) -> String {
+        let presentation = attributes["presentation"]?.string
+        if attributes["role"]?.string == "alertdialog" { return presentation == "sheet" ? "actions" : "alert" }
+        switch presentation {
+        case "full-screen": return "full-screen"
+        case "popover": return "popover"
+        default: return "sheet"
+        }
+    }
+
+    static func isOpen(_ node: Node) -> Bool {
+        node.name != "dialog" || node.attributes["open"]?.isTrue == true
     }
 
     static func waiting(_ presented: Array<Node>) -> Array<Node> {
         var shown: Set<String> = []
-        return presented.filter { !shown.insert($0.name).inserted }
+        return presented.filter { isOpen($0) && !anchored.contains(kind(of: $0)) && !shown.insert(kind(of: $0)).inserted }
+    }
+
+    static func heading(_ node: Node) -> String? {
+        node.renderedChildren.first { headings.contains($0.name) }.map { String(Styles.attributedString($0).characters) }
     }
 
     static func message(_ node: Node) -> String {
@@ -129,36 +152,39 @@ private struct PresentationAnchor: View {
     private func anchored(_ anchor: Color) -> any View {
         switch kind {
         case "sheet":
-            let names = placement.isColumn ? ["sheet"] : ["sheet", "sn-inspector"]
-            return anchor.sheet(item: presented(names)) { NodeView(node: $0).modifier(SheetOptions(node: $0)) }
-        case "fullscreencover":
+            let sheet = { dialog("sheet") ?? (placement.isColumn ? nil : inspector) }
+            return anchor.sheet(item: presented(sheet)) { NodeView(node: $0).modifier(SheetOptions(node: $0)) }
+        case "full-screen":
             #if os(macOS)
-                return anchor.sheet(item: presented(["fullscreencover"])) { NodeView(node: $0).modifier(SheetOptions(node: $0)) }
+                return anchor.sheet(item: presented { dialog("full-screen") }) { NodeView(node: $0).modifier(SheetOptions(node: $0)) }
             #else
-                return anchor.fullScreenCover(item: presented(["fullscreencover"])) { NodeView(node: $0).modifier(SheetOptions(node: $0)) }
+                return anchor.fullScreenCover(item: presented { dialog("full-screen") }) {
+                    NodeView(node: $0).modifier(SheetOptions(node: $0))
+                }
             #endif
         case "popover":
-            let edge = Presenting.edge(node.attachment("popover")?.attributes["arrowedge"]?.string)
-            return anchor.popover(item: presented(["popover"]), arrowEdge: edge) { popover in
+            let edge = Presenting.edge(dialog("popover")?.attributes["arrowedge"]?.string)
+            return anchor.popover(item: presented { dialog("popover") }, arrowEdge: edge) { popover in
                 NodeView(node: popover)
                     .modifier(SheetOptions(node: popover))
                     .presentationCompactAdaptation(Presenting.adaptation(popover.attributes["adaptation"]?.string) ?? .automatic)
             }
         case "alert":
-            let alert = presentation("alert")
-            return anchor.alert(alert?.attributes["title"]?.string ?? "", isPresented: isPresented("alert"), presenting: alert) { alert in
+            let alert = dialog("alert")
+            return anchor.alert(alert.flatMap(Presenting.heading) ?? "", isPresented: isPresented("alert"), presenting: alert) { alert in
                 ForEach(alert.renderedChildren.filter { Presenting.alertActions.contains($0.name) }) { child in
                     if child.name == "button" { ActionButton(node: child) } else { AlertField(node: child) }
                 }
             } message: { alert in
                 Text(Presenting.message(alert))
             }
-        case "confirmationdialog":
-            let dialog = presentation("confirmationdialog")
+        case "actions":
+            let dialog = dialog("actions")
+            let title = dialog.flatMap(Presenting.heading)
             return anchor.confirmationDialog(
-                dialog?.attributes["title"]?.string ?? "",
-                isPresented: isPresented("confirmationdialog"),
-                titleVisibility: Bars.visibility(dialog?.attributes["titlevisibility"]) ?? .automatic,
+                title ?? "",
+                isPresented: isPresented("actions"),
+                titleVisibility: title == nil ? .hidden : .visible,
                 presenting: dialog
             ) { dialog in
                 ForEach(dialog.renderedChildren.filter { $0.name == "button" }) { ActionButton(node: $0) }
@@ -168,31 +194,43 @@ private struct PresentationAnchor: View {
             }
         default:
             return anchor.modifier(
-                FilePickers(
-                    importer: presentation("fileimporter"), exporter: presentation("fileexporter"), photos: presentation("photospicker"))
+                FilePickers(importer: picker("fileimporter"), exporter: picker("fileexporter"), photos: picker("photospicker"))
             )
         }
     }
 
-    private func presentation(_ name: String) -> Node? {
-        guard hasAppeared else { return nil }
-        return Presenting.hoisted.contains(name) ? node.presented.first { $0.name == name } : node.attachment(name)
+    private var inspector: Node? {
+        hasAppeared ? node.presented.first { $0.name == "sn-inspector" } : nil
     }
 
-    private func presented(_ names: Array<String>) -> Binding<Node?> {
-        let current = { names.lazy.compactMap(presentation).first }
-        return Binding {
+    private func dialog(_ kind: String) -> Node? {
+        guard hasAppeared else { return nil }
+        let candidates = Presenting.anchored.contains(kind) ? node.children : node.presented
+        return candidates.first { $0.name == "dialog" && Presenting.isOpen($0) && Presenting.kind(of: $0) == kind }
+    }
+
+    private func picker(_ name: String) -> Node? {
+        hasAppeared ? node.attachment(name) : nil
+    }
+
+    private func presented(_ current: @escaping () -> Node?) -> Binding<Node?> {
+        Binding {
             current()
         } set: { value in
-            if value == nil, let current = current() { runtime.dispatch(current.id, "presentedchange", .bool(false), waits: true) }
+            guard value == nil, let current = current() else { return }
+            if current.name == "dialog" {
+                runtime.dispatch(current.id, "cancel", waits: true)
+            } else {
+                runtime.dispatch(current.id, "presentedchange", .bool(false), waits: true)
+            }
         }
     }
 
-    private func isPresented(_ name: String) -> Binding<Bool> {
+    private func isPresented(_ kind: String) -> Binding<Bool> {
         Binding {
-            presentation(name) != nil
+            dialog(kind) != nil
         } set: { presented in
-            if !presented, let current = presentation(name) { runtime.dispatch(current.id, "presentedchange", .bool(false), waits: true) }
+            if !presented, let current = dialog(kind) { runtime.dispatch(current.id, "close", waits: true) }
         }
     }
 }
@@ -251,19 +289,17 @@ private struct SheetOptions: ViewModifier {
 
     func body(content: Content) -> some View {
         let attributes = node.attributes
-        let confirmation = node.attachment("dismissalconfirmation")
+        let confirms = Presenting.confirmsDismissal(attributes)
         content
             .presentationDetents(Presenting.detents(attributes))
             .presentationDragIndicator(Bars.visibility(attributes["dragindicator"]) ?? .automatic)
             .presentationBackgroundInteraction(Presenting.backgroundInteraction(attributes["backgroundinteraction"]))
             .presentationContentInteraction(Presenting.contentInteraction(attributes["contentinteraction"]?.string))
-            .interactiveDismissDisabled(
-                Presenting.blocksDismissal(attributes, confirming: confirmation != nil, canConfirm: DismissalConfirmation.isSystem)
-            )
+            .interactiveDismissDisabled(confirms || !Presenting.isClosable(attributes))
             .presentationCornerRadius(attributes["cornerradius"]?.number.map { CGFloat($0) })
             .modifier(SheetSizing(sizing: Presenting.sizing(attributes["sizing"]?.string) ?? .automatic))
             .modifier(PresentationBackdrop(value: attributes["presentationbackground"]))
-            .modifier(DismissalConfirmation(node: confirmation, presentation: node))
+            .modifier(DismissRequests(node: node, isOn: confirms))
             .modifier(ZoomDestination(node: node))
     }
 }
@@ -281,60 +317,23 @@ private struct SheetSizing: ViewModifier {
     }
 }
 
-private struct DismissalConfirmation: ViewModifier {
-    let node: Node?
-    let presentation: Node
+private struct DismissRequests: ViewModifier {
+    let node: Node
+    let isOn: Bool
     @Environment(SvelteRuntime.self) private var runtime
-    @State private var isAsking = false
-
-    static var isSystem: Bool {
-        #if os(macOS)
-            true
-        #else
-            false
-        #endif
-    }
 
     func body(content: Content) -> some View {
-        let title = node?.attributes["title"]?.string ?? ""
-        #if os(macOS)
-            content.dismissalConfirmationDialog(title, shouldPresent: node != nil) {
-                actions(dismissing: false)
-            } message: {
-                message
+        #if canImport(UIKit)
+            content.background {
+                if isOn { DismissAttempts { runtime.dispatch(node.id, "cancel", waits: true) } }
+            }
+        #elseif os(macOS)
+            content.onExitCommand {
+                if isOn { runtime.dispatch(node.id, "cancel", waits: true) }
             }
         #else
             content
-                .background {
-                    if node != nil { DismissAttempts { isAsking = true } }
-                }
-                .confirmationDialog(title, isPresented: $isAsking, titleVisibility: .visible) {
-                    actions(dismissing: true)
-                } message: {
-                    message
-                }
-                .onChange(of: node == nil) { _, isGone in
-                    if isGone { isAsking = false }
-                }
         #endif
-    }
-
-    @ViewBuilder private func actions(dismissing: Bool) -> some View {
-        if let node {
-            ForEach(node.renderedChildren.filter { $0.name == "button" }) { button in
-                let role = Inputs.role(button.attributes["role"]?.string)
-                Button(role: role) {
-                    runtime.dispatch(button.id, "click")
-                    if dismissing, role != .cancel { runtime.dispatch(presentation.id, "presentedchange", .bool(false), waits: true) }
-                } label: {
-                    PlainLabel(node: button)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder private var message: some View {
-        if let node, case let text = Presenting.message(node), !text.isEmpty { Text(text) }
     }
 }
 

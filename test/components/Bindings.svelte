@@ -128,28 +128,38 @@
   <summary>More</summary>
   <p>Details</p>
 </details>
-<sheet bind:presented={isSheetPresented}><p>In a sheet</p></sheet>
-<alert bind:presented={isAlertPresented} title="Saved"
-  ><button>OK</button></alert
->
-<fullscreencover bind:presented={isCoverPresented}><p>Cover</p></fullscreencover
->
-<popover
-  bind:presented={isPopoverPresented}
+<dialog testid="sheet" bind:open={isSheetPresented}><p>In a sheet</p></dialog>
+<dialog testid="alert" role="alertdialog" bind:open={isAlertPresented}>
+  <h2>Saved</h2>
+  <button>OK</button>
+</dialog>
+<dialog testid="cover" presentation="full-screen" bind:open={isCoverPresented}>
+  <p>Cover</p>
+</dialog>
+<dialog
+  testid="popover"
+  presentation="popover"
+  bind:open={isPopoverPresented}
   adaptation="popover"
   detents={[{ fraction: 0.3 }, { points: 200 }]}
 >
   <p>Popover</p>
-</popover>
+</dialog>
 <sn-inspector
   bind:presented={isInspectorPresented}
   columnwidth={{ ideal: 300 }}
 >
   <p>Inspector</p>
 </sn-inspector>
-<confirmationdialog bind:presented={isDialogPresented} title="Delete?">
+<dialog
+  testid="actions"
+  role="alertdialog"
+  presentation="sheet"
+  bind:open={isDialogPresented}
+>
+  <h2>Delete?</h2>
   <button role="destructive">Delete</button>
-</confirmationdialog>
+</dialog>
 <chart testid="chart" bind:xselection={picked}></chart>
 <vstack>
   <ios:scene-accessory

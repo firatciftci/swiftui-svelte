@@ -50,9 +50,10 @@ final class Node: Identifiable {
             var attached: ModifierSet = []
             for child in children where child.kind == .element {
                 if let set = ModifierSet.byAttachment[child.name] { attached.formUnion(set) }
-                if Presenting.anchored.contains(child.name) || Presenting.pickers.contains(child.name) {
+                let kind = Presenting.kind(of: child)
+                if Presenting.anchored.contains(kind) || kind == "pickers" {
                     if !hostsPresentations { hostsPresentations = true }
-                    present(child.name)
+                    present(kind)
                 }
             }
             enable(attached)
@@ -140,7 +141,7 @@ final class Node: Identifiable {
         set {
             withMutation(keyPath: \.presented) { extended().presented = newValue }
             if !hostsInspector, newValue.contains(where: { $0.name == "sn-inspector" }) { hostsInspector = true }
-            for node in newValue { present(node.name) }
+            for node in newValue { present(Presenting.kind(of: node)) }
         }
     }
     var focusRequest: FocusRequest {
@@ -216,9 +217,8 @@ final class Node: Identifiable {
         "sn-control-group": ["label"], "sn-label": ["icon"],
         "details": ["summary"], "fieldset": ["legend"], "sn-menu": ["label"],
         "sn-empty": ["label"],
-        "popover": ["dismissalconfirmation"], "sn-section": ["header", "footer", "sn-section-actions"],
+        "sn-section": ["header", "footer", "sn-section-actions"],
         "sn-tab-group": ["sn-section-actions"],
-        "sheet": ["dismissalconfirmation"],
         "sn-tabs": ["ios:tab-accessory", "ios:sidebar-bottom-bar"],
     ]
     static let childOnly = Set(slots.values.joined()).union(["option", "optgroup", "sn-tab-group", "sn-table-column", "sn-table-row"])
@@ -274,8 +274,7 @@ final class Node: Identifiable {
         if !modifiers.isSuperset(of: set) { modifiers.formUnion(set) }
     }
 
-    private func present(_ name: String) {
-        let kind = Presenting.kind(of: name)
+    private func present(_ kind: String) {
         if !presentationKinds.contains(kind) { presentationKinds.append(kind) }
     }
 

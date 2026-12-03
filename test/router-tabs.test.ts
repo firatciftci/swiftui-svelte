@@ -105,15 +105,14 @@ it("goes to a tab's root screen when it opens the tab's URL", async () => {
 it("covers the tabs with a fullScreen route", async () => {
   await goto("/cover");
   await tick();
-  const cover = find("fullscreencover");
-  expect(cover).toBeDefined();
-  expect(find("sheet")).toBeUndefined();
+  const cover = find("dialog");
+  expect(cover?.attributes.get("presentation")).toBe("full-screen");
   expect(
     findAll("sn-screen", cover).map((screen) => screen.attributes.get("title")),
   ).toEqual(["Cover"]);
   expect(page.url.pathname).toBe("/cover");
-  dispatch(cover, "presentedchange", false);
+  dispatch(cover, "cancel");
   await tick();
-  expect(find("fullscreencover")).toBeUndefined();
+  expect(find("dialog")).toBeUndefined();
   expect(page.url.pathname).toBe("/items/3");
 });

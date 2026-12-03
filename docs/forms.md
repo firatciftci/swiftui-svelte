@@ -58,14 +58,10 @@ A form in Svelte Native is a `form` that has the grouped look of the Settings ap
         <button type="submit" disabled={!valid}>Create account</button>
       </sn-section>
     </form>
-    {#if submitted}
-      <alert
-        title="Welcome, {name}!"
-        onpresentedchange={() => (submitted = false)}
-      >
-        <button role="cancel">OK</button>
-      </alert>
-    {/if}
+    <dialog bind:open={submitted} role="alertdialog">
+      <h2>Welcome, {name}!</h2>
+      <button role="cancel">OK</button>
+    </dialog>
   </sn-screen>
 </sn-stack>
 ```
