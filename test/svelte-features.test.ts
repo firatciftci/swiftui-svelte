@@ -303,6 +303,23 @@ describe("features that work", () => {
     ).toContain('<SvelteNativeHtml html={body} schemes={["myapp"]} />');
   });
 
+  it("fixes SVG attribute casing as the HTML parser does", () => {
+    expect(
+      rewriteMarkup(
+        '<svg viewbox="0 0 10 10" preserveaspectratio={ratio}><text textlength="5" class="a">x</text><foreignObject><div viewbox="1"></div></foreignObject></svg><div viewbox="2"></div>',
+        "A.svelte",
+      )?.code,
+    ).toBe(
+      '<svg viewBox="0 0 10 10" preserveAspectRatio={ratio}><text textLength="5" class="a">x</text><foreignObject><div viewbox="1"></div></foreignObject></svg><div viewbox="2"></div>',
+    );
+    expect(
+      rewriteMarkup(
+        '<svelte:options namespace="svg" /><rect pathlength="3" />',
+        "A.svelte",
+      )?.code,
+    ).toBe('<svelte:options namespace="svg" /><rect pathLength="3" />');
+  });
+
   it("decodes {@html} entities in attribute values as browsers do", () => {
     expect(
       parseHtml(

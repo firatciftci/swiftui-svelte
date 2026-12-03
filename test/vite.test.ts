@@ -17,7 +17,7 @@ import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { compile, VERSION } from "svelte/compiler";
 import { build, createServer } from "vite";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Platform } from "@sveltenative/swiftui/platform";
 import { annotate } from "@sveltenative/swiftui/locations";
 import { networkHost } from "@sveltenative/swiftui/native-environment";
@@ -61,15 +61,17 @@ const base: State = {
   containers: {},
 };
 
-const budget = { minified: 290_100, gzipped: 88_900 };
+const budget = { minified: 282_400, gzipped: 86_000 };
 
 async function bundle(
   options: { mode?: string; entry?: string; platform?: Platform } = {},
 ): Promise<{ code: string; map: string; files: Array<string> }> {
+  const mode = options.mode ?? "production";
+  vi.stubEnv("NODE_ENV", mode);
   const result = await build({
     configFile: false,
     logLevel: "silent",
-    mode: options.mode ?? "production",
+    mode,
     plugins: [
       svelte(),
       svelteNative({
@@ -85,6 +87,7 @@ async function bundle(
       },
     },
   });
+  vi.unstubAllEnvs();
   const outputs = Array.isArray(result) ? result : [result];
   let code = "";
   let map = "";
@@ -310,6 +313,20 @@ describe("the Vite plugin", () => {
     const fixed = fixSvelte(readFileSync(file, "utf8"), file);
     expect(fixed?.map).toBeNull();
     expect(fixed?.code).toContain("new Map()).set(current, stashed.length)");
+  });
+
+  it("patches each Svelte file it fixes in the installed Svelte", () => {
+    for (const file of [
+      "client/dom/elements/events.js",
+      "client/dom/blocks/snippet.js",
+      "client/dev/validation.js",
+      "flags/custom-renderer.js",
+    ]) {
+      const id = path.resolve(`node_modules/svelte/src/internal/${file}`);
+      const fixed = fixSvelte(readFileSync(id, "utf8"), id);
+      expect(fixed?.code, file).not.toBe(readFileSync(id, "utf8"));
+      expect(fixSvelte(fixed?.code ?? "", id), file).toBeNull();
+    }
   });
 
   it("leaves other files and an each block that Svelte already fixed alone", () => {

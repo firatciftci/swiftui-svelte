@@ -259,6 +259,20 @@ export async function run(
   const restore = captureUncaught((error) => {
     uncaught.error ??= error;
   });
+  const isIntercepted = declared.includes("errors") || sample.errors != null;
+  const onError = (event: ErrorEvent): void => {
+    const error: unknown = event.error;
+    if (isIntercepted)
+      errors.push(
+        error instanceof Error
+          ? `Error: Uncaught [${error.name}: ${error.message}]\n${error.stack ?? ""}`
+          : `Error: Uncaught ${String(error)}`,
+        error,
+      );
+    else uncaught.error ??= error;
+    event.preventDefault();
+  };
+  addEventListener("error", onError, { capture: true });
   let isUnintended = false;
   let mountId = 0;
   try {
@@ -391,6 +405,7 @@ export async function run(
     sample.after_test?.();
     await setImmediate();
     restore();
+    removeEventListener("error", onError, { capture: true });
     console.log = consoleLog;
     console.warn = consoleWarn;
     console.error = consoleError;

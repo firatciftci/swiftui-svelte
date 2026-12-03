@@ -46,6 +46,7 @@ import {
   isImmediatelyStopped,
   KeyboardEventShim,
   PointerEventShim,
+  report,
   setEventPath,
   SubmitEventShim,
   ToggleEventShim,
@@ -1599,12 +1600,6 @@ function awaitHandlers(
     }
     invoke(element, "settled", { request });
   });
-}
-
-function report(error: unknown): void {
-  setTimeout(() => {
-    throw error;
-  }, 0);
 }
 
 function call(

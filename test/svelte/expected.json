@@ -71,11 +71,6 @@
     "raw-snippets": {
       "reason": "createRawSnippet builds DOM nodes from HTML strings.",
       "doc": "`createRawSnippet`"
-    },
-    "upstream": {
-      "reason": "Svelte skips this development check, or this DOM parser fix, under customRenderer.",
-      "doc": "Svelte's development checks",
-      "issue": 213
     }
   },
   "failures": {
@@ -102,7 +97,6 @@
       "apply-directives-in-order-2": "controls",
       "attribute-boolean-case-insensitive": "controls",
       "attribute-boolean-inert": "dom-nodes",
-      "attribute-casing": "upstream",
       "attribute-casing-custom-element": "dom-globals",
       "attribute-custom-element-inheritance": "dom-globals",
       "attribute-dynamic": "style",
@@ -553,9 +547,6 @@
       "event-attribute-window": "dom-only-elements",
       "event-cleanup-before-attachment": "dom-only-elements",
       "event-global-mount-error-cleanup": "dom-only-elements",
-      "event-handler-component-invalid-warning": "upstream",
-      "event-handler-invalid-values": "upstream",
-      "event-handler-invalid-warning": "upstream",
       "event-listener-moved-outside-container": "dom-globals",
       "event-on-2": "dom-nodes",
       "event-on-nested-root": "dom-nodes",
@@ -605,12 +596,8 @@
       "select-default-value-preserve-selection": "form-defaults",
       "select-default-value-single-observer": "form-defaults",
       "select-falsy-value": "controls",
-      "select-multiple-invalid-value": "controls",
       "set-text-stable-coercion": "whitespace",
-      "snippet-block-without-render-tag-dev": "upstream",
-      "snippet-children-without-render-tag-dev": "upstream",
       "snippet-deconflict": "style",
-      "snippet-invalid-call": "upstream",
       "snippet-raw": "raw-snippets",
       "snippet-raw-component": "raw-snippets",
       "snippet-raw-component-ssr-dev": "raw-snippets",
@@ -620,7 +607,6 @@
       "snippet-typescript": "whitespace",
       "state-each-bind-this": "dom-nodes",
       "state-in-template": "controls",
-      "state-proxy-equality-mismatch": "upstream",
       "state-readonly": "whitespace",
       "store-directive": "dom-nodes",
       "store-unsubscribe-not-referenced-after": "whitespace",

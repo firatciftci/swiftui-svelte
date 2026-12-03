@@ -59,6 +59,68 @@ const typeWrappers = new Set([
   "TSTypeAssertion",
 ]);
 const transitions = new Set(["fade", "fly", "scale", "slide", "blur"]);
+const svgAttributes = new Map(
+  [
+    "attributeName",
+    "attributeType",
+    "baseFrequency",
+    "baseProfile",
+    "calcMode",
+    "clipPathUnits",
+    "diffuseConstant",
+    "edgeMode",
+    "filterUnits",
+    "glyphRef",
+    "gradientTransform",
+    "gradientUnits",
+    "kernelMatrix",
+    "kernelUnitLength",
+    "keyPoints",
+    "keySplines",
+    "keyTimes",
+    "lengthAdjust",
+    "limitingConeAngle",
+    "markerHeight",
+    "markerUnits",
+    "markerWidth",
+    "maskContentUnits",
+    "maskUnits",
+    "numOctaves",
+    "pathLength",
+    "patternContentUnits",
+    "patternTransform",
+    "patternUnits",
+    "pointsAtX",
+    "pointsAtY",
+    "pointsAtZ",
+    "preserveAlpha",
+    "preserveAspectRatio",
+    "primitiveUnits",
+    "refX",
+    "refY",
+    "repeatCount",
+    "repeatDur",
+    "requiredExtensions",
+    "requiredFeatures",
+    "specularConstant",
+    "specularExponent",
+    "spreadMethod",
+    "startOffset",
+    "stdDeviation",
+    "stitchTiles",
+    "surfaceScale",
+    "systemLanguage",
+    "tableValues",
+    "targetX",
+    "targetY",
+    "textLength",
+    "viewBox",
+    "viewTarget",
+    "xChannelSelector",
+    "yChannelSelector",
+    "zoomAndPan",
+  ].map((name) => [name.toLowerCase(), name]),
+);
 const triggers = [
   "bind:",
   "transition:",
@@ -70,6 +132,8 @@ const triggers = [
   "svelte:document",
   "svelte:head",
   "svelte:body",
+  "<svg",
+  "namespace=",
   signalsModule,
 ];
 
@@ -507,6 +571,31 @@ function rewriteWindow(
     );
 }
 
+function isSvg(ancestors: Array<Node>, isSvgRoot: boolean): boolean {
+  for (const ancestor of ancestors.toReversed()) {
+    if (!isElement(ancestor)) continue;
+    if (ancestor.name === "svg") return true;
+    if (ancestor.name === "foreignObject") return false;
+  }
+  return isSvgRoot;
+}
+
+function fixSvgCasing(
+  code: MagicString,
+  node: Node,
+  ancestors: Array<Node>,
+  isSvgRoot: boolean,
+): void {
+  if (!isElement(node)) return;
+  if (node.name !== "svg" && !isSvg(ancestors, isSvgRoot)) return;
+  for (const attribute of node.attributes) {
+    if (attribute.type !== "Attribute") continue;
+    const name = svgAttributes.get(attribute.name.toLowerCase());
+    if (name != null && name !== attribute.name)
+      code.overwrite(attribute.start, attribute.start + name.length, name);
+  }
+}
+
 function removeHead(
   content: string,
   filename: string | undefined,
@@ -831,6 +920,7 @@ export function rewriteMarkup(
       `${filename ?? ""}:${warning.message}`,
       `${filename ?? "<unknown>"}:${warning.message}`,
     );
+  const isSvgRoot = root.options?.namespace === "svg";
   visit(root.fragment, [], (node, ancestors) => {
     if (ancestors.some((ancestor) => ancestor.type === "SvelteHead")) return;
     if (node.type === "SvelteHead") {
@@ -856,6 +946,7 @@ export function rewriteMarkup(
     const message = unsupported[node.type];
     if (message != null) fail(content, filename, node.start, message);
     if (hasEvents(node)) rewriteEvents(content, code, node, helpers);
+    fixSvgCasing(code, node, ancestors, isSvgRoot);
     if (!isBindable(node)) return;
     const isCore = Object.hasOwn(elements, node.name);
     let isFirst = true;

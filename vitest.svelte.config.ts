@@ -56,7 +56,7 @@ export default defineConfig({
     },
   ],
   define: {
-    __SVELTENATIVE_DEV__: "false",
+    __SVELTENATIVE_DEV__: "true",
     __SVELTENATIVE_VERSION__: JSON.stringify("test"),
   },
   resolve: {
