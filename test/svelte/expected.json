@@ -45,7 +45,7 @@
       "issue": 212
     },
     "dom-globals": {
-      "reason": "The native runtime has no document, customElements, HTMLElement, SVGElement, matchMedia, or window.name.",
+      "reason": "The native runtime has no document, customElements, HTMLElement, SVGElement, getComputedStyle, or window.name.",
       "doc": "DOM globals"
     },
     "events": {

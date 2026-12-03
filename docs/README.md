@@ -7,6 +7,7 @@
 - [Element reference](reference.md): every element and modifier, with the type of each attribute and an example.
 - [Elements](elements.md): how the elements behave, from rich text, colors, and shapes to bindable components, refs and focus, transitions, presentations, and accessibility.
 - [Svelte features](svelte-features.md): which Svelte features work, how transitions and `animate:flip` become native animations, and what to use instead of the features that need the DOM.
+- [Svelte compatibility](svelte-compatibility.md): the few places where an app behaves differently from Svelte on the web because it draws native views, with what to write instead.
 - [Svelte versions](svelte-versions.md): which Svelte releases Svelte Native supports, how upcoming ones are tested, and what happens when the custom renderer API changes.
 - [Routing](routing.md): file-based routes, load functions, errors, redirects, and deep links.
 - [Navigation](navigation.md): navigation stacks and search.
