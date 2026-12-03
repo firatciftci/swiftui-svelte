@@ -129,10 +129,6 @@
       "types": "./dist/gestures.d.ts",
       "default": "./dist/gestures.js"
     },
-    "./on": {
-      "types": "./dist/on.d.ts",
-      "default": "./dist/on.js"
-    },
     "./testing": {
       "types": "./dist/testing.d.ts",
       "default": "./dist/testing.js"

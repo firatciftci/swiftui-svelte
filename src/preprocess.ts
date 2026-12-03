@@ -36,12 +36,6 @@ type Node = Span & { type: string };
 const bindHelper = "__sveltenativeBind";
 const groupHelper = "__sveltenativeGroup";
 const groupCheckedHelper = "__sveltenativeIsCheckedIn";
-const onHelper = "__sveltenativeOn";
-const forwarderHelper = "__sveltenativeForwarder";
-const forwardHelper = "__sveltenativeForward";
-const componentTypes = new Set(["Component", "SvelteComponent", "SvelteSelf"]);
-const listenerTypes = new Set(["RegularElement", "SvelteElement"]);
-const ignoredModifiers = new Set(["capture", "passive", "nonpassive"]);
 const motionHelper = "__sveltenativeMotion";
 const transitionHelper = "__sveltenativeTransition";
 const windowHelper = "SvelteNativeWindow";
@@ -540,13 +534,7 @@ function rewriteWindow(
     const isSupported =
       attribute.type === "BindDirective"
         ? windowBindings.has(attribute.name)
-        : (attribute.type === "Attribute" ||
-            attribute.type === "OnDirective") &&
-          windowEvents.has(
-            attribute.type === "OnDirective"
-              ? `on${attribute.name}`
-              : attribute.name,
-          );
+        : attribute.type === "Attribute" && windowEvents.has(attribute.name);
     if (isSupported) continue;
     const name =
       attribute.type === "SpreadAttribute"
@@ -792,106 +780,24 @@ function htmlTag(expression: string, schemes: ReadonlyArray<string>): string {
   return `<${htmlHelper} html={${expression}}${attribute} />`;
 }
 
-function handlerEntry(
-  content: string,
-  directive: Directive,
-  helpers: Set<string>,
-): string {
-  const { expression } = directive;
-  if (expression == null) helpers.add(forwarderHelper);
-  const handler =
-    expression == null
-      ? forwardHelper
-      : content.slice(expression.start, expression.end);
-  const modifiers = (directive.modifiers ?? [])
-    .filter((modifier) => !ignoredModifiers.has(modifier))
-    .join("|");
-  return `[${handler}, ${JSON.stringify(modifiers)}, ${directive.start}]`;
-}
+const handlerPlaceholder = "{handler}";
 
-function attributeExpression(
+function rejectOnDirectives(
   content: string,
-  attribute: Directive,
-  key: string,
-): string | null {
-  const { expression, value } = attribute;
-  if (expression != null && attribute.type === "SpreadAttribute")
-    return `(${content.slice(expression.start, expression.end)})?.${key}`;
-  if (
-    value == null ||
-    value === true ||
-    attribute.type !== "Attribute" ||
-    attribute.name !== key ||
-    Array.isArray(value) ||
-    value.type !== "ExpressionTag" ||
-    !("expression" in value)
-  )
-    return null;
-  const span = value.expression as Span;
-  return content.slice(span.start, span.end);
-}
-
-function eventKey(directive: Directive, isComponent: boolean): string {
-  if (isComponent) return directive.name;
-  const isCapture = directive.modifiers?.includes("capture") === true;
-  return `on${directive.name}${isCapture ? "capture" : ""}`;
-}
-
-function attributeHandlers(
-  content: string,
-  node: Element,
-  key: string,
-  merged: Set<Directive>,
-): Array<string> {
-  const candidates: Array<string> = [];
-  for (const attribute of node.attributes) {
-    const value = attributeExpression(content, attribute, key);
-    if (value == null) continue;
-    if (attribute.type === "Attribute") merged.add(attribute);
-    candidates.push(value);
-  }
-  return candidates.length > 0 ? [`[[${candidates.join(", ")}], "", -1]`] : [];
-}
-
-function rewriteEvents(
-  content: string,
-  code: MagicString,
-  node: Element,
-  helpers: Set<string>,
+  filename: string | undefined,
+  node: Node,
 ): void {
-  const directives = node.attributes.filter(
-    (attribute) => attribute.type === "OnDirective",
-  );
-  if (directives.length === 0) return;
-  helpers.add(onHelper);
-  const isComponent = componentTypes.has(node.type);
-  const groups = new Map<string, Array<Directive>>();
-  for (const directive of directives) {
-    const key = eventKey(directive, isComponent);
-    groups.set(key, [...(groups.get(key) ?? []), directive]);
+  if (!("attributes" in node)) return;
+  for (const attribute of node.attributes as Array<Directive>) {
+    if (attribute.type !== "OnDirective") continue;
+    const event = attribute.name;
+    fail(
+      content,
+      filename,
+      attribute.start,
+      `on:${event} is Svelte 4 syntax, and Svelte Native supports only Svelte 5 runes mode. Write on${event}=${handlerPlaceholder} on an element or <svelte:window>, and pass a callback prop such as on${event} to a component instead of dispatching a component event.`,
+    );
   }
-  const merged = new Set<Directive>();
-  const handlers = [...groups].map(([key, group]) => {
-    const entries = [
-      ...group.map((directive) => handlerEntry(content, directive, helpers)),
-      ...(isComponent ? [] : attributeHandlers(content, node, key, merged)),
-    ];
-    return [key, `${onHelper}(${entries.join(", ")})`] as const;
-  });
-  const replacement = isComponent
-    ? `{...{ $$events: { ${handlers.map(([name, handler]) => `${JSON.stringify(name)}: ${handler}`).join(", ")} } }}`
-    : handlers.map(([name, handler]) => `${name}={${handler}}`).join(" ");
-  for (const attribute of [...directives, ...merged])
-    code.remove(attribute.start, attribute.end);
-  const last = node.attributes.at(-1);
-  if (last != null) code.appendRight(last.end, ` ${replacement}`);
-}
-
-function hasEvents(node: Node): node is Element {
-  return (
-    "attributes" in node &&
-    (componentTypes.has(node.type) || listenerTypes.has(node.type))
-  );
 }
 
 const helperExports: ReadonlyArray<
@@ -902,8 +808,6 @@ const helperExports: ReadonlyArray<
   [groupCheckedHelper, "isCheckedIn", "renderer"],
   [motionHelper, "motion", "motion"],
   [transitionHelper, "transition", "transition"],
-  [onHelper, "on", "on"],
-  [forwarderHelper, "forwarder", "on"],
   [windowHelper, "Window", "window"],
   [htmlHelper, "Html", "html"],
 ];
@@ -932,12 +836,7 @@ function addScripts(
   declarations: Array<string>,
 ): void {
   const imports = helperImports(helpers);
-  const forward = [
-    ...(helpers.has(forwarderHelper)
-      ? [`const ${forwardHelper} = ${forwarderHelper}();`]
-      : []),
-    ...declarations,
-  ].join("");
+  const forward = declarations.join("");
   const script = root.instance ?? root.module;
   if (script == null) {
     if (imports !== "" || forward !== "")
@@ -988,10 +887,10 @@ export function rewriteMarkup(
       removeHead(content, filename, code, node);
       return;
     }
+    rejectOnDirectives(content, filename, node);
     if (node.type === "SvelteWindow" && "attributes" in node) {
       helpers.add(windowHelper);
       rewriteWindow(content, filename, code, node as Element);
-      rewriteEvents(content, code, node as Element, helpers);
       return;
     }
     if (node.type === "HtmlTag" && "expression" in node) {
@@ -1006,7 +905,6 @@ export function rewriteMarkup(
     }
     const message = unsupported[node.type];
     if (message != null) fail(content, filename, node.start, message);
-    if (hasEvents(node)) rewriteEvents(content, code, node, helpers);
     fixSvgCasing(code, node, ancestors, isSvgRoot);
     if (isBindable(node)) rewriteDirectives(rewrite, node, ancestors, groups);
   });

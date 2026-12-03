@@ -2933,16 +2933,6 @@ type Bindable<Attributes> = Attributes extends unknown
       }
   : never;
 
-type Directives<Attributes> = Attributes extends unknown
-  ? {
-      [
-        Name in keyof Attributes & string as Name extends `on${infer Event}`
-          ? `on:${Event}`
-          : never
-      ]?: Attributes[Name];
-    }
-  : never;
-
 type ElementHandle<Key> = Key extends keyof HTMLElementTagNameMap
   ? HTMLElementTagNameMap[Key]
   : Key extends keyof SVGElementTagNameMap
@@ -2958,7 +2948,6 @@ type ElementAttributes<Elements, Key> = string extends Key
   ? Modifiers & Record<string, unknown>
   : Key extends keyof Elements
     ? Bindable<Elements[Key]> &
-        Directives<Elements[Key]> &
         Record<
           symbol,
           Attachment<ElementHandle<Key>> | false | undefined | null

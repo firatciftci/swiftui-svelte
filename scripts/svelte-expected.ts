@@ -25,6 +25,7 @@ const file = path.join(root, "test/svelte/expected.json");
 const output = path.join(cache, "report.json");
 
 const rules: Array<Rule> = [
+  { reason: "on-directive", message: /is Svelte 4 syntax/ },
   {
     reason: "transition-styles",
     message:

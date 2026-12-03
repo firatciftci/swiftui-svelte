@@ -151,6 +151,15 @@ describe("features that need the DOM", () => {
     expect(rejects("<svelte:body onclick={() => {}} />")).toContain(
       "<svelte:body> needs the DOM. Put onclick or another handler on an element instead.",
     );
+    expect(rejects("<button on:click={save}>Save</button>")).toBe(
+      "A.svelte:1:9: on:click is Svelte 4 syntax, and Svelte Native supports only Svelte 5 runes mode. Write onclick={handler} on an element or <svelte:window>, and pass a callback prop such as onclick to a component instead of dispatching a component event.",
+    );
+    expect(rejects("<Row on:select />")).toContain(
+      "A.svelte:1:6: on:select is Svelte 4 syntax",
+    );
+    expect(
+      rejects("<p>Hi</p>\n<svelte:window on:resize={measure} />"),
+    ).toContain("A.svelte:2:16: on:resize is Svelte 4 syntax");
     expect(rejects("<svg bind:this={chart}></svg>")).toBe("");
     expect(rejects("<p bind:this={paragraph}>Hi</p>")).toBe("");
     expect(rejects("<vstack bind:this={label}>Hi</vstack>")).toBe("");

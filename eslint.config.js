@@ -317,10 +317,7 @@ export default antfu({
     ],
     rules: { "no-restricted-imports": "off" },
   },
-  {
-    files: ["src/dom/vite.ts", "src/on.ts"],
-    rules: { "ts/no-deprecated": "off" },
-  },
+  { files: ["src/dom/vite.ts"], rules: { "ts/no-deprecated": "off" } },
   {
     files: [
       "src/kit/environment.ts",
