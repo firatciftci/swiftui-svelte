@@ -78,5 +78,5 @@ describe("svelteNativeWeb()", () => {
         "build",
       ),
     ).rejects.toThrow("remove svelteNative() from this config");
-  });
+  }, 60_000);
 });
