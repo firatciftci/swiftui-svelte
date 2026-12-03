@@ -67,6 +67,8 @@ struct ScrollOptions: ViewModifier {
     func body(content: Content) -> some View {
         let attributes = node.attributes
         let id = node.id
+        let source = SignalSource.all(in: attributes["signals"]).first { $0.kind == .scroll }
+        let signals = runtime.store.signals
         content
             .scrollIndicators(Self.indicators(attributes["indicators"]))
             .scrollBounceBehavior(Self.bounce(attributes["bounce"]?.string) ?? .automatic)
@@ -81,8 +83,16 @@ struct ScrollOptions: ViewModifier {
                     if let payload { throttle.send(payload.json) { runtime.dispatch(id, "scroll", $0) } }
                 }
             )
+            .onScrollGeometryChange(
+                for: ScrollPayload?.self,
+                of: { [hasSource = source != nil] in hasSource ? ScrollPayload($0) : nil },
+                action: { _, payload in
+                    if let payload, let source { signals.scroll(source.id, payload.fields) }
+                }
+            )
             .onDisappear { throttle.cancel() }
             .onScrollPhaseChange { _, phase in
+                if let source { signals.scrollPhase(source.id, isActive: phase != .idle) }
                 guard node.listens(to: "scrollphase") else { return }
                 runtime.dispatch(id, "scrollphase", ["phase": .string(Self.phase(phase))])
             }
@@ -159,7 +169,9 @@ struct ScrollPayload: Equatable {
         contentHeight = points(geometry.contentSize.height)
     }
 
-    var json: JSONValue {
+    var json: JSONValue { .object(fields) }
+
+    var fields: [String: JSONValue] {
         [
             "x": .number(x), "y": .number(y), "width": .number(width), "height": .number(height),
             "contentWidth": .number(contentWidth), "contentHeight": .number(contentHeight),

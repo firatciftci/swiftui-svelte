@@ -104,6 +104,7 @@ public final class SvelteRuntime {
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.drain() } }
         }
         store.onTransitionEnd = { [weak self] id, type in self?.dispatch(id, type) }
+        connectSignals()
         store.onAnimationEnd = { [weak self] in self?.call("__svelteAnimationEnd", [JSONValue($0)], waits: false) }
         reportConfiguration()
     }
@@ -230,6 +231,7 @@ public final class SvelteRuntime {
             }
             switch inbound.message {
             case let .commit(json, animation, completion) where !isStopped:
+                engine.stats.withLock { $0.commits += 1 }
                 if store.apply(json, animation: animation, completion: completion) {
                     if isLoaded, let recovering = recoveringGeneration, generation > recovering { recoveringGeneration = nil }
                     continue
@@ -489,6 +491,7 @@ extension SvelteRuntime {
     }
 
     func call(_ function: String, _ arguments: Array<ScriptArgument>, waits: Bool = true) {
+        engine.stats.withLock { $0.calls += 1 }
         queuedCalls.append((function, arguments))
         if waits, isCurrent {
             sendQueuedCalls()
@@ -609,7 +612,9 @@ extension SvelteRuntime {
             environment[key] = value
             changed[key] = value
         }
-        guard !changed.isEmpty, isStarted else { return }
+        guard !changed.isEmpty else { return }
+        store.signals.updateEnvironment(.object(environment))
+        guard isStarted else { return }
         call("__svelteEnvironment", [.string(Self.json(changed))], waits: false)
     }
 

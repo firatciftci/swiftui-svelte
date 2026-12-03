@@ -40,7 +40,7 @@ const readByStateFeedback = new Set(["pressed", "hovered"]);
 const dispatchedPerAction = new Set(["ona11yaction"]);
 const dispatchedByTheStore = new Set(["onintroend", "onoutroend"]);
 const htmlAndSvgReaders = new Set(["Markup.swift", "Vector.swift"]);
-const internal = new Set(["listens"]);
+const internal = new Set(["listens", "signals"]);
 const stampedInDevelopment = new Set(["data-loc"]);
 
 function stringEnd(text: string, start: number): number {
@@ -261,7 +261,7 @@ describe("the element schema and the Swift host", () => {
   it("groups only typed modifiers", () => {
     const unknown: Array<string> = [];
     for (const name of groupedAttributes)
-      if (!modifiers.has(name)) unknown.push(name);
+      if (!modifiers.has(name) && !internal.has(name)) unknown.push(name);
     expect(unknown).toEqual([]);
   });
 });

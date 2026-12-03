@@ -446,4 +446,5 @@ export const libraries: Array<string> = [
   "notifications",
   "icons",
   "exmarkdown",
+  "signals",
 ];

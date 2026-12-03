@@ -740,6 +740,30 @@ function unlisten(element: ElementNode, type: string, handler: Handler): void {
     updateListens(element);
 }
 
+export function attachSignal(
+  node: unknown,
+  descriptor: { id: number } & Record<string, unknown>,
+): () => void {
+  if (!isElement(node)) return () => {};
+  const without = (): Array<{ id: number }> => {
+    const current = node.attributes?.signals;
+    return Array.isArray(current)
+      ? (current as Array<{ id: number }>).filter(
+          (entry) => entry.id !== descriptor.id,
+        )
+      : [];
+  };
+  const write = (list: Array<{ id: number }>): void => {
+    if (list.length > 0) setOwnAttribute(node, "signals", list);
+    else deleteOwnAttribute(node, "signals");
+    changeAttribute(node, "signals");
+  };
+  write([...without(), descriptor]);
+  return () => {
+    write(without());
+  };
+}
+
 export function bind(
   attribute: string,
   set: (value: unknown) => void,

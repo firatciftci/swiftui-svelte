@@ -183,6 +183,7 @@ export default antfu({
       "src/host.ts",
       "src/kit/route-slot.ts",
       "src/renderer.ts",
+      "src/signals.ts",
     ],
     rules: { "unicorn/no-global-object-property-assignment": "off" },
   },

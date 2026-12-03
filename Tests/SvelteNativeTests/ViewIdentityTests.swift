@@ -44,7 +44,7 @@
         "a11ychildren": "\"combine\"", "a11yhidden": "true", "testid": "\"probe\"", "a11yheading": "1", "a11yhint": "\"Hint\"",
         "a11yinputlabels": "[\"Probe\"]", "a11ylabel": "\"Probe\"", "a11yremovetraits": "[\"button\"]", "a11ysortpriority": "1",
         "a11ytraits": "[\"header\"]", "a11yvalue": "\"Value\"", "a11yactions": "[\"Act\"]", "a11yfocused": "false", "taskid": "1",
-        "dragdistance": "5",
+        "dragdistance": "5", "signals": "[]",
         "tapcount": "2", "hovereffect": "\"lift\"", "toolbarrole": "\"editor\"", "popovertip": "{ id: \"probe\", title: \"Probe\" }",
         "a11yrotor": "\"Warnings\"",
         "a11yrotors": "[\"Warnings\"]", "a11ylinkedgroup": "\"total\"", "gesture": "{ \"priority\": \"high\" }",

@@ -77,7 +77,7 @@ struct ModifierSet: OptionSet, Hashable {
             ],
             .accessibilityFocused: ["a11yfocused"],
             .lifecycle: ["taskid"],
-            .gestures: ["dragdistance", "gesture", "tapcount", "longpressduration"],
+            .gestures: ["dragdistance", "gesture", "tapcount", "longpressduration", "signals"],
             .pointer: ["hovereffect"],
             .attachments: ["toolbarrole", "popovertip"],
             .keyboard: ["focus", "focusable", "focused", "focusid", "keys", "submitscope"],

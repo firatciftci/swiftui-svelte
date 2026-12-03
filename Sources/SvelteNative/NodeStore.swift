@@ -24,9 +24,12 @@ final class NodeStore {
     @ObservationIgnored private var feedbackIDs: Set<Int> = []
     @ObservationIgnored private var ownedNames: [String: Set<String>] = [:]
     @ObservationIgnored let diagnostics: Diagnostics
+    @ObservationIgnored let signals: Signals
 
     init(diagnostics: Diagnostics = Diagnostics()) {
         self.diagnostics = diagnostics
+        signals = Signals(diagnostics: diagnostics)
+        signals.write = { [weak self] key, value in self?.nodes[key.node]?.setOwnAttribute(key.attribute, value) }
     }
 
     var nodeCount: Int { nodes.count }
@@ -54,6 +57,7 @@ final class NodeStore {
         needsHosting = false
         feedbackIDs = []
         self.ownedNames = ownedNames
+        signals.reset()
     }
 
     @discardableResult
@@ -268,6 +272,8 @@ final class NodeStore {
                 if node.kind == .fragment { roots = roots.filter { $0.value !== node } }
             case let .attribute(id, name, value):
                 guard let node = nodes[id] else { continue }
+                let value = signals.apply(Signals.Key(node: id, attribute: name), value)
+                if name == "signals" { signals.register(id, value) }
                 node.setOwnAttribute(name, value)
                 if ButtonFeedback.attributes.contains(name) { feedbackIDs.insert(id) }
                 if let value { AttributeChecks.check(name, value, on: node, diagnostics: diagnostics) }
@@ -297,8 +303,13 @@ final class NodeStore {
             needsHosting = true
         }
         node.declare(record.declared)
-        node.setOwnAttributes(record.attributes)
-        for (attribute, value) in record.attributes {
+        if let declared = record.attributes["signals"] { signals.register(record.id, declared) }
+        var attributes = record.attributes
+        for (attribute, value) in record.attributes where SignalBinding.isBinding(value) {
+            attributes[attribute] = signals.apply(Signals.Key(node: record.id, attribute: attribute), value)
+        }
+        node.setOwnAttributes(attributes)
+        for (attribute, value) in attributes {
             AttributeChecks.check(attribute, value, on: node, diagnostics: diagnostics)
         }
         guard !record.children.isEmpty else {
@@ -330,6 +341,7 @@ final class NodeStore {
 
     private func forget(_ node: Node) {
         nodes[node.id] = nil
+        signals.forget(node.id)
         if presentationIDs.remove(node.id) != nil { needsHosting = true }
         var childID = node.firstID
         while let id = childID, let child = nodes[id] {

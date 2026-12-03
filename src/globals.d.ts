@@ -14,6 +14,11 @@ declare var __svelteReply: (
 declare function __nativeGC(): void;
 declare function __nativeRequestFrame(): void;
 declare var __svelteFrame: (time: number) => void;
+declare var __svelteSignal: (
+  id: number,
+  values: Record<string, unknown>,
+  phase: "change" | "settle" | "end",
+) => void;
 declare var __svelteAnimationEnd: (completion: number) => void;
 declare function __nativeWatchFrames(milliseconds: number): void;
 declare var __nativeRecovered: (() => void) | undefined;
@@ -24,6 +29,8 @@ declare function __nativeStats(): {
   nodes: number;
   maxFrameGapMs: number;
   applyMs: number;
+  calls: number;
+  commits: number;
 };
 declare var __nativeEvaluate:
   | ((source: string, url: string) => unknown)

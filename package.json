@@ -78,6 +78,10 @@
       "types": "./dist/env.d.ts",
       "default": "./dist/env.js"
     },
+    "./signals": {
+      "types": "./dist/signals.d.ts",
+      "default": "./dist/signals.js"
+    },
     "./query": {
       "types": "./dist/query.d.ts",
       "default": "./dist/query.js"

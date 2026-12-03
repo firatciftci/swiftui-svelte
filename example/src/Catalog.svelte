@@ -68,6 +68,7 @@
     "sn-section-actions",
     "sn-section",
     "shaders",
+    "signals",
     "superforms",
     "sn-swipe-actions",
     "sn-table-column",
