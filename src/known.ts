@@ -2477,6 +2477,7 @@ export const markupElements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "x",
     "y",
     "overflow",
+    "aria-labelledby",
   ],
   g: [
     "fill",

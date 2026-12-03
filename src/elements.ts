@@ -2837,10 +2837,12 @@ export interface MarkupElements {
       y?: SVGLength | `${number}%`;
       /** `visible` lets a nested `svg` draw outside its `x`, `y`, `width`, and `height`. By default it clips to them, as in a browser. */
       overflow?: "hidden" | "visible";
-      /** Hides the drawing from VoiceOver. */
+      /** Hides the drawing from VoiceOver, even when it has a label. */
       "aria-hidden"?: boolean | "true" | "false";
-      /** The label that VoiceOver reads for the drawing. Defaults to the text of its `title`. */
+      /** This is the label VoiceOver reads for the drawing when `aria-labelledby` doesn't name one; without it, the text of a `title` child is used, and with no label at all VoiceOver skips the drawing. */
       "aria-label"?: string;
+      /** The ids of the elements whose text VoiceOver reads as the drawing's label, separated by spaces. */
+      "aria-labelledby"?: string;
     };
   /** A group, which passes its presentation attributes down to its children. */
   g: SVGContent;

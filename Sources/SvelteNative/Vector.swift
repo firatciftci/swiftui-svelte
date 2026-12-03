@@ -22,7 +22,6 @@ struct VectorGraphic: View {
             case (nil, nil): canvas.aspectRatio(aspect, contentMode: .fit).frame(maxWidth: .infinity)
             }
         }
-        .modifier(VectorAccessibility(attributes: attributes, title: tree.title))
     }
 }
 
@@ -35,7 +34,6 @@ struct CanvasElement: View {
             items: tree.children, style: Vector.Style(), viewBox: SVGShape.viewBox(node.attributes["viewBox"]?.string),
             preservesAspectRatio: true
         )
-        .modifier(VectorAccessibility(attributes: node.attributes, title: tree.title))
     }
 }
 
@@ -53,22 +51,24 @@ private struct VectorCanvas: View {
     }
 }
 
-private struct VectorAccessibility: ViewModifier {
-    let attributes: [String: JSONValue]
-    let title: String?
+struct VectorAccessibility: ViewModifier {
+    let node: Node
+    @Environment(SvelteRuntime.self) private var runtime: SvelteRuntime?
 
     func body(content: Content) -> some View {
-        if Vector.isHidden(attributes) {
-            content.accessibilityHidden(true)
-        } else if let label = attributes["aria-label"]?.string ?? title {
+        let roots = runtime.map { Array($0.store.roots.values) } ?? []
+        let title = node.children.first { $0.name == "title" }.map(Accessibility.label(of:))
+        if let label = Vector.label(node.attributes, title: title, in: roots) {
             content.accessibilityElement(children: .ignore).accessibilityLabel(label).accessibilityAddTraits(.isImage)
         } else {
-            content
+            content.accessibilityHidden(true)
         }
     }
 }
 
 enum Vector {
+    static let elements: Set<String> = ["svg", "canvasview"]
+
     static func rootStyle(_ tree: Item) -> Style {
         Style().merged(tree.attributes)
     }
@@ -79,6 +79,14 @@ enum Vector {
         case let .string(text): text == "true"
         default: false
         }
+    }
+
+    static func label(_ attributes: [String: JSONValue], title: String?, in roots: Array<Node>) -> String? {
+        guard !isHidden(attributes) else { return nil }
+        let references = (attributes["aria-labelledby"]?.string ?? "").split(whereSeparator: \.isWhitespace)
+        let labelledBy = references.compactMap { Forms.element(id: String($0), in: roots) }.map(Accessibility.label(of:))
+        let names: Array<String?> = [labelledBy.joined(separator: " "), attributes["aria-label"]?.string, title]
+        return names.compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty }
     }
 
     struct Item {
@@ -108,10 +116,6 @@ enum Vector {
             self.attributes = attributes
             text = node.kind == .text ? node.text : ""
             children = node.children.filter { $0.kind != .fragment }.map(Self.init)
-        }
-
-        var title: String? {
-            children.first { $0.name == "title" }.map(\.content)
         }
 
         var content: String {

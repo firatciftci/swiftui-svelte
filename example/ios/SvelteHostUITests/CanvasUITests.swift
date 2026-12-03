@@ -23,4 +23,15 @@ final class CanvasUITests: UITestCase {
         }
         XCTAssertEqual(hues.count, 3, "The canvas didn't draw dots across the hue wheel.")
     }
+
+    func testHidesUnnamedIconsFromVoiceOverAndLabelsNamedOnes() {
+        app.terminate()
+        app.launchArguments = ["-catalog", "icons"]
+        app.launch()
+        waitFor(app.staticTexts["labeled"])
+        XCTAssertTrue(app.images["Favorite"].exists, "The icon with aria-label isn't an image with that label")
+        XCTAssertTrue(app.images["Notifications"].exists, "The icon with a title isn't an image with that label")
+        audit("icons")
+        XCTAssertTrue(auditFindings.isEmpty, auditFindings.joined(separator: "\n"))
+    }
 }

@@ -70,4 +70,25 @@ struct VectorTests {
         #expect(!Vector.isHidden(["aria-hidden": .string("false")]))
         #expect(!Vector.isHidden([:]))
     }
+
+    @Test func hidesADrawingWithoutAnAccessibleNameAndLabelsANamedOne() {
+        let phosphor: [String: JSONValue] = ["role": "img", "viewBox": "0 0 256 256", "fill": "currentColor"]
+        #expect(Vector.label(phosphor, title: nil, in: []) == nil)
+        #expect(Vector.label([:], title: nil, in: []) == nil)
+        #expect(Vector.label(["aria-label": " "], title: "\n", in: []) == nil)
+        #expect(Vector.label(phosphor.merging(["aria-label": "Favorite"]) { $1 }, title: nil, in: []) == "Favorite")
+        #expect(Vector.label(phosphor, title: " Notifications ", in: []) == "Notifications")
+        #expect(Vector.label(["aria-label": "Favorite"], title: "Heart", in: []) == "Favorite")
+        #expect(Vector.label(["aria-label": "Favorite", "aria-hidden": "true"], title: nil, in: []) == nil)
+    }
+
+    @Test func readsTheNameOfADrawingFromTheElementsItIsLabelledBy() {
+        let caption = element("p", 2, ["id": "caption"], [Node(id: 3, kind: .text, name: "", text: "Weekly  visits")])
+        let unit = element("span", 4, ["id": "unit"], [Node(id: 5, kind: .text, name: "", text: "per day")])
+        let root = element("vstack", 1, [:], [caption, unit])
+        let labelledBy: [String: JSONValue] = ["aria-labelledby": "caption unit", "aria-label": "Chart"]
+        #expect(Vector.label(labelledBy, title: "Title", in: [root]) == "Weekly visits per day")
+        #expect(Vector.label(["aria-labelledby": "missing", "aria-label": "Chart"], title: nil, in: [root]) == "Chart")
+        #expect(Vector.label(["aria-labelledby": "missing"], title: nil, in: [root]) == nil)
+    }
 }

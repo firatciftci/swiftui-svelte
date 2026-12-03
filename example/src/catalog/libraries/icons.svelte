@@ -46,11 +46,17 @@
     {#each weights as weight (weight)}
       <hstack testid="phosphor-{weight}" spacing={16}>
         {#each phosphor as Icon, index (index)}
-          <Icon size={28} {weight} aria-hidden="true" />
+          <Icon size={28} {weight} />
         {/each}
         <div class="flex-1"></div>
         <p color="secondary">{weight}</p>
       </hstack>
     {/each}
+    <hstack testid="phosphor-labeled" spacing={16}>
+      <PhosphorHeart size={28} aria-label="Favorite" />
+      <PhosphorBell size={28}><title>Notifications</title></PhosphorBell>
+      <div class="flex-1"></div>
+      <p color="secondary">labeled</p>
+    </hstack>
   </sn-section>
 </form>

@@ -137,6 +137,7 @@ enum NodeShape {
         let attributes = node.attributes
         var view = shaped
         if modifiers.contains(.accessible) { view = Accessible.applied(to: view, node, modifiers) }
+        if Vector.elements.contains(node.name) { view = view.applying(VectorAccessibility(node: node)) }
         if modifiers.contains(.accessibilityFocused) { view = view.applying(AccessibilityFocus(node: node)) }
         if modifiers.contains(.intersected) { view = view.applying(Intersection(node: node)) }
         if modifiers.contains(.gestures) { view = view.applying(GestureHandlers(node: node)) }

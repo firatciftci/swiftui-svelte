@@ -8637,6 +8637,13 @@
       },
       "attributes": [
         {
+          "name": "aria-labelledby",
+          "description": {
+            "kind": "markdown",
+            "value": "The ids of the elements whose text VoiceOver reads as the drawing's label, separated by spaces."
+          }
+        },
+        {
           "name": "dominant-baseline",
           "description": {
             "kind": "markdown",
