@@ -13,6 +13,7 @@ import path from "node:path";
 import process from "node:process";
 import { build } from "vite";
 import type { PrerenderOptions } from "./prerender.ts";
+import { bytecodeFile, compileBytecode } from "./hermes.ts";
 import { annotate } from "./locations.ts";
 import {
   bootstrapName,
@@ -70,11 +71,13 @@ export function svelteNative({
   outFile,
   swift,
   snapshot = false,
+  hermes = false,
 }: {
   entry?: string;
   outFile: string;
   swift?: string | Array<string>;
   snapshot?: boolean | Omit<PrerenderOptions, "maximumVariants">;
+  hermes?: boolean;
 }): Array<Plugin> {
   if (!outFile.endsWith(".js")) {
     throw new Error(
@@ -153,6 +156,7 @@ export function svelteNative({
         },
         define: {
           __SVELTENATIVE_DEV__: JSON.stringify(isDevelopment),
+          __SVELTENATIVE_HERMES__: JSON.stringify(hermes),
           __SVELTENATIVE_VERSION__: JSON.stringify(version),
           ...(!isTest && {
             "process.env.NODE_ENV": JSON.stringify(
@@ -218,7 +222,12 @@ export function svelteNative({
     async writeBundle(_options, bundle) {
       if (isTest) return;
       const chunk = bundle[name];
-      const file = snapshotFile(path.resolve(root, outFile));
+      const output = path.resolve(root, outFile);
+      const bytecode = bytecodeFile(output);
+      rmSync(bytecode, { force: true });
+      rmSync(`${bytecode}.map`, { force: true });
+      if (hermes && !isDevelopment) compileBytecode(root, output);
+      const file = snapshotFile(output);
       rmSync(file, { force: true });
       if (snapshot === false || isDevelopment || chunk?.type !== "chunk")
         return;

@@ -40,6 +40,7 @@ const config: KnipConfig = {
         "daisyui",
         "@skeletonlabs/skeleton",
         "svelte-language-server",
+        "hermes-compiler",
       ],
       ignoreBinaries: [
         "sandbox-exec",
@@ -61,6 +62,7 @@ const config: KnipConfig = {
         "test/daisyui/**",
         "test/skeleton/**",
         "test/hmr/packages/**",
+        "android/**/build/**",
       ],
     },
     "packages/cli": {},

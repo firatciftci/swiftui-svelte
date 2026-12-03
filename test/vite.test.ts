@@ -547,6 +547,39 @@ describe("a production build", () => {
       await server.close();
     }
   }, 60_000);
+
+  it("compiles to Hermes bytecode with a source map into the bundle", async () => {
+    const outDir = mkdtempSync(path.join(tmpdir(), "sveltenative-"));
+    await build({
+      configFile: false,
+      logLevel: "silent",
+      plugins: [
+        svelte(),
+        svelteNative({
+          entry: "test/size/main.ts",
+          outFile: `${outDir}/app.js`,
+          hermes: true,
+        }),
+      ],
+      resolve: {
+        alias: {
+          "@sveltenative/swiftui": path.resolve(import.meta.dirname, "../src"),
+        },
+      },
+    });
+    const bytecode = readFileSync(path.join(outDir, "app.hbc"));
+    expect(bytecode.subarray(0, 8).toString("hex")).toBe("c61fbc03c103191f");
+    const map = JSON.parse(
+      readFileSync(path.join(outDir, "app.hbc.map"), "utf8"),
+    ) as { sources: Array<string>; mappings: string };
+    expect(map.sources).toEqual([path.join(outDir, "app.js")]);
+    expect(map.mappings).not.toBe("");
+    expect(readFileSync(path.join(outDir, "app.js"), "utf8")).toContain(
+      '"toSorted"',
+    );
+    const { code } = await bundle();
+    expect(code).not.toContain('"toSorted"');
+  }, 60_000);
 });
 
 describe("tailwind class table", () => {

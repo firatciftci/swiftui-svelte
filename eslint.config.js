@@ -9,6 +9,10 @@ export default antfu({
     "build/**",
     ".build/**",
     "example/ios/**",
+    "android/**/build/**",
+    "android/**/.cxx/**",
+    "android/.gradle/**",
+    "android/**/*.xml",
     "Tests/SvelteNativeTests/Fixtures/**",
     "test/web/wpt/**",
     "test/web/wpt.json",
@@ -256,6 +260,7 @@ export default antfu({
     },
   },
   { files: ["src/web/events.ts"], rules: { "no-console": "off" } },
+  { files: ["src/web/es.ts"], rules: { "no-extend-native": "off" } },
   {
     files: ["src/web/indexeddb-keys.ts"],
     rules: { "unicorn/consistent-boolean-name": "off" },
