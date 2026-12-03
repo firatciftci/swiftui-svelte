@@ -7,6 +7,8 @@
   { "attributes": { "type": "email", "value": "ada" }, "valid": false },
   { "attributes": { "type": "email", "value": "a b@c" }, "valid": false },
   { "attributes": { "type": "email", "value": "a@-b" }, "valid": false },
+  { "attributes": { "type": "email", "value": "é@b" }, "valid": false },
+  { "attributes": { "type": "email", "value": "a@b١" }, "valid": false },
   {
     "attributes": { "type": "url", "value": "https://example.com" },
     "valid": true
