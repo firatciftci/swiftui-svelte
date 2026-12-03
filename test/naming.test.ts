@@ -14,6 +14,7 @@ const pending = new Set<string>();
 const lowercase = /^(?:bind:)?[a-z][a-z\d]*$/;
 const camelCase = /^[a-z][a-z\d]*(?:[A-Z][a-z\d]*)*$/;
 const svgNames = new Set(["viewBox"]);
+const domNames = new Set(["URL"]);
 const acceptedEvents: Readonly<Record<string, ReadonlyArray<string>>> = {
   value: ["input", "change"],
   checked: ["change"],
@@ -153,7 +154,10 @@ const checks = {
       .map(({ element, name }) => `lowercase: ${element} ${name}`),
   camelCase: (): Array<string> =>
     [...keys]
-      .filter(([key]) => !camelCase.test(key) || isCompound(key))
+      .filter(
+        ([key]) =>
+          !domNames.has(key) && (!camelCase.test(key) || isCompound(key)),
+      )
       .map(([key, element]) => `camelCase ${element}: ${key}`),
   oneName: (): Array<string> => {
     const found: Array<string> = [];

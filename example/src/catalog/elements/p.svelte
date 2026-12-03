@@ -78,8 +78,9 @@
     <select
       value={unit}
       variant="segmented"
-      onchange={(value: string | number) =>
-        (unit = units.find((name) => name === value) ?? unit)}
+      onchange={(event) =>
+        (unit =
+          units.find((name) => name === event.currentTarget.value) ?? unit)}
     >
       <option value="character">Characters</option>
       <option value="word">Words</option>

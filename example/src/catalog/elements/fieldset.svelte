@@ -9,14 +9,14 @@
     <input
       placeholder="City"
       value={city}
-      oninput={(value: string) => (city = value)}
+      oninput={(event) => (city = event.currentTarget.value)}
     />
   </fieldset>
   <label
     ><input
       type="checkbox"
       checked={locked}
-      onchange={(next: boolean) => (locked = next)}
+      onchange={(event) => (locked = event.currentTarget.checked)}
     />Lock the address</label
   >
 </form>

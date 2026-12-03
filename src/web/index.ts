@@ -31,7 +31,14 @@ import {
   DOMExceptionShim,
   EventShim,
   EventTargetShim,
+  FocusEventShim,
+  InputEventShim,
   KeyboardEventShim,
+  MouseEventShim,
+  PointerEventShim,
+  SubmitEventShim,
+  ToggleEventShim,
+  UIEventShim,
 } from "./events.ts";
 import { createEventSource } from "./eventsource.ts";
 import {
@@ -101,7 +108,14 @@ export function installWebAPIs(): void {
   define("Event", () => EventShim);
   define("EventTarget", () => EventTargetShim);
   define("CustomEvent", () => CustomEventShim);
+  define("UIEvent", () => UIEventShim);
   define("KeyboardEvent", () => KeyboardEventShim);
+  define("MouseEvent", () => MouseEventShim);
+  define("PointerEvent", () => PointerEventShim);
+  define("FocusEvent", () => FocusEventShim);
+  define("InputEvent", () => InputEventShim);
+  define("SubmitEvent", () => SubmitEventShim);
+  define("ToggleEvent", () => ToggleEventShim);
   define("ErrorEvent", () => ErrorEventShim);
   define("PromiseRejectionEvent", () => PromiseRejectionEventShim);
   define("MessageEvent", () => MessageEventShim);

@@ -285,16 +285,24 @@ function read(): {
   const reader = new Reader(checker, file, modifiers);
   const shared = reader.attributes(checker.getTypeAtLocation(modifiers));
   const modifierNames = shared.map((attribute) => attribute.name);
-  const sharedByName = new Map(
-    shared.map((attribute) => [attribute.name, attribute]),
+  const htmlModifiers = file.statements.find(
+    (statement) =>
+      ts.isTypeAliasDeclaration(statement) &&
+      statement.name.text === "HTMLModifiers",
   );
-  const isShared = (attribute: Attribute): boolean => {
-    const modifier = sharedByName.get(attribute.name);
-    return (
-      modifier?.doc === attribute.doc &&
-      union(modifier.types) === union(attribute.types)
+  const sharedAttributes = [
+    ...shared,
+    ...(htmlModifiers == null
+      ? []
+      : reader.attributes(checker.getTypeAtLocation(htmlModifiers))),
+  ];
+  const isShared = (attribute: Attribute): boolean =>
+    sharedAttributes.some(
+      (modifier) =>
+        modifier.name === attribute.name &&
+        modifier.doc === attribute.doc &&
+        union(modifier.types) === union(attribute.types),
     );
-  };
   const collect = (
     declaration: ts.InterfaceDeclaration,
   ): Map<string, Entry> => {

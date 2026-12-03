@@ -176,20 +176,24 @@ export class CustomEventShim<T = unknown> extends EventShim {
   }
 }
 
-export class KeyboardEventShim extends EventShim {
-  readonly key: string;
-  readonly code: string;
-  readonly repeat: boolean;
+export class UIEventShim extends EventShim {
+  readonly detail: number;
+  readonly view = null;
+
+  constructor(type: string, init: UIEventInit = {}) {
+    super(type, init);
+    this.detail = init.detail ?? 0;
+  }
+}
+
+class ModifierEventShim extends UIEventShim {
   readonly altKey: boolean;
   readonly ctrlKey: boolean;
   readonly metaKey: boolean;
   readonly shiftKey: boolean;
 
-  constructor(type: string, init: KeyboardEventInit = {}) {
+  constructor(type: string, init: EventModifierInit = {}) {
     super(type, init);
-    this.key = init.key ?? "";
-    this.code = init.code ?? "";
-    this.repeat = init.repeat ?? false;
     this.altKey = init.altKey ?? false;
     this.ctrlKey = init.ctrlKey ?? false;
     this.metaKey = init.metaKey ?? false;
@@ -205,6 +209,137 @@ export class KeyboardEventShim extends EventShim {
     };
     return held[key] ?? false;
   }
+}
+
+export class KeyboardEventShim extends ModifierEventShim {
+  readonly key: string;
+  readonly code: string;
+  readonly location: number;
+  readonly repeat: boolean;
+  readonly isComposing: boolean;
+
+  constructor(type: string, init: KeyboardEventInit = {}) {
+    super(type, init);
+    this.key = init.key ?? "";
+    this.code = init.code ?? "";
+    this.location = init.location ?? 0;
+    this.repeat = init.repeat ?? false;
+    this.isComposing = init.isComposing ?? false;
+  }
+}
+
+export class MouseEventShim extends ModifierEventShim {
+  readonly screenX: number;
+  readonly screenY: number;
+  readonly clientX: number;
+  readonly clientY: number;
+  readonly button: number;
+  readonly buttons: number;
+  readonly relatedTarget: EventTargetShim | null;
+
+  constructor(type: string, init: MouseEventInit = {}) {
+    super(type, init);
+    this.screenX = init.screenX ?? 0;
+    this.screenY = init.screenY ?? 0;
+    this.clientX = init.clientX ?? 0;
+    this.clientY = init.clientY ?? 0;
+    this.button = init.button ?? 0;
+    this.buttons = init.buttons ?? 0;
+    this.relatedTarget = toTarget(init.relatedTarget);
+  }
+
+  get x(): number {
+    return this.clientX;
+  }
+
+  get y(): number {
+    return this.clientY;
+  }
+
+  get pageX(): number {
+    return this.clientX;
+  }
+
+  get pageY(): number {
+    return this.clientY;
+  }
+}
+
+export class PointerEventShim extends MouseEventShim {
+  readonly pointerId: number;
+  readonly pointerType: string;
+  readonly isPrimary: boolean;
+  readonly width: number;
+  readonly height: number;
+  readonly pressure: number;
+
+  constructor(type: string, init: PointerEventInit = {}) {
+    super(type, init);
+    this.pointerId = init.pointerId ?? 0;
+    this.pointerType = init.pointerType ?? "";
+    this.isPrimary = init.isPrimary ?? false;
+    this.width = init.width ?? 1;
+    this.height = init.height ?? 1;
+    this.pressure = init.pressure ?? 0;
+  }
+}
+
+export class FocusEventShim extends UIEventShim {
+  readonly relatedTarget: EventTargetShim | null;
+
+  constructor(type: string, init: FocusEventInit = {}) {
+    super(type, init);
+    this.relatedTarget = toTarget(init.relatedTarget);
+  }
+}
+
+export class InputEventShim extends UIEventShim {
+  readonly data: string | null;
+  readonly inputType: string;
+  readonly isComposing: boolean;
+
+  constructor(type: string, init: InputEventInit = {}) {
+    super(type, init);
+    this.data = init.data ?? null;
+    this.inputType = init.inputType ?? "";
+    this.isComposing = init.isComposing ?? false;
+  }
+}
+
+export class SubmitEventShim extends EventShim {
+  readonly submitter: EventTargetShim | null;
+
+  constructor(type: string, init: SubmitEventInit = {}) {
+    super(type, init);
+    this.submitter = toTarget(init.submitter);
+  }
+}
+
+export class ToggleEventShim extends EventShim {
+  readonly newState: string;
+  readonly oldState: string;
+
+  constructor(type: string, init: ToggleEventInit = {}) {
+    super(type, init);
+    this.newState = init.newState ?? "";
+    this.oldState = init.oldState ?? "";
+  }
+}
+
+function toTarget(value: unknown): EventTargetShim | null {
+  return value instanceof EventTargetShim ? value : null;
+}
+
+export function isImmediatelyStopped(event: EventShim): boolean {
+  return stopped.has(event);
+}
+
+export function setEventPath(
+  event: EventShim,
+  path: Array<EventTargetShim> | null,
+): void {
+  if (path == null) paths.delete(event);
+  else paths.set(event, path);
 }
 
 const handlerSlots = new WeakMap<EventTargetShim, Map<string, unknown>>();

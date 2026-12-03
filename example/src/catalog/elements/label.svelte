@@ -11,14 +11,14 @@
     min={0}
     max={100}
     value={width}
-    oninput={(value: number) => (width = value)}
+    oninput={(event) => (width = event.currentTarget.valueAsNumber)}
   />
   <label for="wifi"
     ><input
       id="wifi"
       type="checkbox"
       checked={wifi}
-      onchange={(next: boolean) => (wifi = next)}
+      onchange={(event) => (wifi = event.currentTarget.checked)}
     />Wi-Fi</label
   >
   <label>Nickname <input placeholder="Your nickname" /></label>

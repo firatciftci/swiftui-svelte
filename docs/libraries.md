@@ -158,13 +158,13 @@ See [Origins and CORS](web-apis.md#origins-and-cors) for when the host sends `Or
         <input
           placeholder="Email"
           value={email}
-          oninput={(value) => (email = value)}
+          oninput={(event) => (email = event.currentTarget.value)}
         />
         <input
           type="password"
           placeholder="Password"
           value={password}
-          oninput={(value) => (password = value)}
+          oninput={(event) => (password = event.currentTarget.value)}
         />
         <button variant="prominent" onclick={signIn}>Sign in</button>
         {#if failure != null}

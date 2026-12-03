@@ -22,13 +22,13 @@
     <input
       placeholder="Title"
       value={todo.title}
-      oninput={(value) => (todo.title = value)}
+      oninput={(event) => (todo.title = event.currentTarget.value)}
     />
     <label
       ><input
         type="checkbox"
         checked={todo.done}
-        onchange={(checked) => (todo.done = checked)}
+        onchange={(event) => (todo.done = event.currentTarget.checked)}
       />
       Done
     </label>

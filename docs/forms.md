@@ -89,7 +89,7 @@ Elements are controlled: a control shows the value from your state, and when the
 
 ## Numbers and dates
 
-An `input` with `type="number"` edits a number, with a stepper beside the field. Its value is a number, or `null` when the field is empty, and `min`, `max`, and `step` set the limits and the amount each press adds or subtracts. `oninput` and `onchange` receive the number, and `bind:value` works on it as on any field, and because the field doesn't format the number for the locale, you format it yourself when you display it. An `input` with `type="range"` is a slider from `min` to `max`, which picks a number by dragging.
+An `input` with `type="number"` edits a number and puts a stepper beside the field. Its value is a number, or `null` when the field is empty, and `min`, `max`, and `step` set the limits and the amount each press adds or subtracts. In `oninput` and `onchange`, `event.currentTarget.valueAsNumber` holds the number, and `bind:value` works on it as on any field, and because the field doesn't format the number for the locale, you format it yourself when you display it. An `input` with `type="range"` is a slider from `min` to `max`, which picks a number by dragging.
 
 The date and time types, `date`, `time`, `datetime-local`, `month`, and `week`, take their value as a string in a fixed format, such as `2026-12-01` for `date`, and `min` and `max` use the same format. Their `variant` picks how the control looks: `automatic`, `compact`, `graphical`, or `wheel`. Until the user picks a date, a `date` input without a `value` shows nothing; `onchange` runs each time they pick one.
 
@@ -101,12 +101,12 @@ To add a Done button above the keyboard, set `donelabel` on the field, such as `
 
 ## Validation
 
-On submit, a `form` checks each enabled, named control against its attributes: a `required` control that's empty or unchecked, `minlength` and `maxlength`, `pattern` on text inputs, `min` and `max` on number, range, and date inputs, and the shape of `type="email"` and `type="url"` inputs. The `onsubmit` doesn't run when a control fails, and the first failing control gets its `oninvalid` message and the focus. Set `novalidate` on the `form` to skip the checks and handle validation yourself.
+On submit, a `form` checks each enabled, named control against its attributes: a `required` control that's empty or unchecked, `minlength` and `maxlength`, `pattern` on text inputs, `min` and `max` on number, range, and date inputs, and the shape of `type="email"` and `type="url"` inputs. The `onsubmit` doesn't run when a control fails, and the first failing control runs `oninvalid` with the message in its `validationMessage` and gets the focus. Set `novalidate` on the `form` if you want to skip the checks and handle validation yourself.
 
-Keep your own validation in `$derived` state, as `valid` is in the form above, and pass it to `disabled` on the submit button. Show messages next to the field they're about, with a `p` in the same section or in the section's `footer`. Because elements are controlled, you can also reject input as the user types: `oninput={(value) => (code = value.replace(/\D/g, "").slice(0, 6))}` keeps a field to six digits, and the field shows the cleaned-up text.
+Keep your own validation in `$derived` state, as `valid` is in the form above, and pass it to `disabled` on the submit button. Show messages next to the field they're about, with a `p` in the same section or in the section's `footer`. Because elements are controlled, you can also reject input as the user types: `oninput={(event) => (code = event.currentTarget.value.replace(/\D/g, "").slice(0, 6))}` keeps a field to six digits, and the field shows the cleaned-up text.
 
 To validate against a schema, use Superforms with a schema library such as zod, as [Superforms and zod](libraries.md#superforms-and-zod) shows. `superForm` checks each field as the user types, and `validateForm()` checks them all before you send the data.
 
 ## Saving the form
 
-To keep a draft when the user leaves the app, store it with `restorable` from `@sveltenative/swiftui/app`, which saves to `localStorage` whenever the value changes. The form's `onsubmit` receives the values of its named controls, keyed by `name`, so you can send them with `fetch` in that handler. [Loading data](loading-data.md) shows how to show progress and errors while the request runs.
+To keep a draft when the user leaves the app, store it with `restorable` from `@sveltenative/swiftui/app`, which saves to `localStorage` whenever the value changes. In the form's `onsubmit`, read the values from your state, or find a control by its `name` with `event.currentTarget.elements.namedItem(name)`, and send them with `fetch`. [Loading data](loading-data.md) shows how to show progress and errors while the request runs.

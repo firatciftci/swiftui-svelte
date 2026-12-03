@@ -180,28 +180,42 @@
           "name": "onchange",
           "description": {
             "kind": "markdown",
-            "value": "Runs with the value when the user presses Return or leaves the field after changing the text."
+            "value": "Runs when the user presses Return or leaves the field after changing the text."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {
           "name": "oninput",
           "description": {
             "kind": "markdown",
-            "value": "Runs with the new text on each keystroke, or after the `debounce` delay."
+            "value": "Runs on each keystroke, or after the `debounce` delay, with the new text in `currentTarget.value`."
           }
         },
         {
           "name": "oninvalid",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the control fails its constraints at submit, with the message, and the `form` doesn't submit."
+            "value": "Runs when the control fails its constraints at submit, which stops the `form` from submitting, with the message in the control's `validationMessage`."
           }
         },
         {
           "name": "onselectionchange",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the user moves the insertion point or changes the selection, with the new range."
+            "value": "Runs when the user moves the insertion point or changes the selection, with the new range in `currentTarget.selectionStart` and `selectionEnd`."
           }
         },
         {
@@ -321,21 +335,35 @@
           "name": "onchange",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the user picks an option, with the new `value`."
+            "value": "Runs when the user picks an option, with the new `value` in `currentTarget.value`."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {
           "name": "oninput",
           "description": {
             "kind": "markdown",
-            "value": "Runs on each change, with the new `value`."
+            "value": "Runs on each change, with the new `value` in `currentTarget.value`."
           }
         },
         {
           "name": "oninvalid",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the control fails its constraints at submit, with the message, and the `form` doesn't submit."
+            "value": "Runs when the control fails its constraints at submit, which stops the `form` from submitting, with the message in the control's `validationMessage`."
           }
         },
         {
@@ -384,6 +412,20 @@
           }
         },
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "selected",
           "description": {
             "kind": "markdown",
@@ -419,6 +461,20 @@
             "kind": "markdown",
             "value": "The heading of the group."
           }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
         }
       ]
     },
@@ -430,10 +486,24 @@
       },
       "attributes": [
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "ontoggle",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the user expands or collapses the details, with the new `open` value."
+            "value": "Runs when the user expands or collapses the details, with the new value in `currentTarget.open`."
           }
         },
         {
@@ -451,7 +521,22 @@
         "kind": "markdown",
         "value": "The title of a `details`, which is its text and can hold styled text."
       },
-      "attributes": []
+      "attributes": [
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        }
+      ]
     },
     {
       "name": "form",
@@ -465,6 +550,34 @@
           "description": {
             "kind": "markdown",
             "value": "Skips the constraint checks when the form submits."
+          }
+        },
+        {
+          "name": "onchange",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when a control inside the form runs `onchange`, after the control's own handler."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
+          "name": "oninput",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when a control inside the form runs `oninput`, after the control's own handler."
           }
         },
         {
@@ -489,6 +602,20 @@
             "kind": "markdown",
             "value": "The name of the group."
           }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
         }
       ]
     },
@@ -498,7 +625,22 @@
         "kind": "markdown",
         "value": "The title of a `fieldset`, whose content is its children."
       },
-      "attributes": []
+      "attributes": [
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        }
+      ]
     },
     {
       "name": "label",
@@ -512,6 +654,20 @@
           "description": {
             "kind": "markdown",
             "value": "The `id` of the control that the label is for."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         }
       ]
@@ -528,6 +684,20 @@
           "description": {
             "kind": "markdown",
             "value": "The name of the output."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         }
       ]
@@ -563,14 +733,28 @@
           "name": "onerror",
           "description": {
             "kind": "markdown",
-            "value": "Runs with the error message when the page can't load, and it also runs when neither `src` nor `srcdoc` is set, when `src` isn't a full `http` or `https` URL, and on versions before iOS 26."
+            "value": "Runs with the error `message` when the page can't load, and it also runs when neither `src` nor `srcdoc` is set, when `src` isn't a full `http` or `https` URL, and on versions before iOS 26."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {
           "name": "onload",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the page finishes loading, with its URL and title."
+            "value": "Runs when the page finishes loading, with its URL and title in `currentTarget.contentDocument`."
           }
         },
         {
@@ -622,6 +806,20 @@
           "description": {
             "kind": "markdown",
             "value": "Uses digits of equal width, so the text doesn't shift as the time changes."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {
@@ -2240,7 +2438,22 @@
         "kind": "markdown",
         "value": "A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does."
       },
-      "attributes": []
+      "attributes": [
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        }
+      ]
     },
     {
       "name": "zstack",
@@ -3747,6 +3960,20 @@
           }
         },
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "repeat",
           "description": {
             "kind": "markdown",
@@ -4039,28 +4266,42 @@
           "name": "onchange",
           "description": {
             "kind": "markdown",
-            "value": "Runs with the value when the editor loses focus after the user changed the text."
+            "value": "Runs when the editor loses focus after the user changed the text."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {
           "name": "oninput",
           "description": {
             "kind": "markdown",
-            "value": "Runs with the new text on each keystroke, or after the `debounce` delay."
+            "value": "Runs on each keystroke, or after the `debounce` delay, with the new text in `currentTarget.value`."
           }
         },
         {
           "name": "oninvalid",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the control fails its constraints at submit, with the message, and the `form` doesn't submit."
+            "value": "Runs when the control fails its constraints at submit, which stops the `form` from submitting, with the message in the control's `validationMessage`."
           }
         },
         {
           "name": "onselectionchange",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the user moves the insertion point or changes the selection, with the new range."
+            "value": "Runs when the user moves the insertion point or changes the selection, with the new range in `currentTarget.selectionStart` and `selectionEnd`."
           }
         },
         {
@@ -4415,6 +4656,20 @@
           }
         },
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "value",
           "description": {
             "kind": "markdown",
@@ -4507,6 +4762,20 @@
           "description": {
             "kind": "markdown",
             "value": "Short text that appears at the low end of the meter."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {
@@ -4765,7 +5034,21 @@
           "name": "onclick",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the user taps the link, before it navigates."
+            "value": "Runs when the user taps the link, before it navigates, which you can stop by calling `event.preventDefault()`."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {
@@ -4912,6 +5195,20 @@
           }
         },
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "strikethrough",
           "description": {
             "kind": "markdown",
@@ -5019,6 +5316,20 @@
           }
         },
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "selectable",
           "description": {
             "kind": "markdown",
@@ -5122,6 +5433,20 @@
           }
         },
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "strikethrough",
           "description": {
             "kind": "markdown",
@@ -5179,6 +5504,20 @@
           }
         },
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "strikethrough",
           "description": {
             "kind": "markdown",
@@ -5233,6 +5572,20 @@
           "description": {
             "kind": "markdown",
             "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {
@@ -5340,6 +5693,20 @@
           "description": {
             "kind": "markdown",
             "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {
@@ -5488,6 +5855,20 @@
           }
         },
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "selectable",
           "description": {
             "kind": "markdown",
@@ -5630,6 +6011,20 @@
           "description": {
             "kind": "markdown",
             "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {
@@ -5778,6 +6173,20 @@
           }
         },
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "selectable",
           "description": {
             "kind": "markdown",
@@ -5920,6 +6329,20 @@
           "description": {
             "kind": "markdown",
             "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {
@@ -6068,6 +6491,20 @@
           }
         },
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "selectable",
           "description": {
             "kind": "markdown",
@@ -6147,7 +6584,22 @@
     {
       "name": "hr",
       "description": { "kind": "markdown", "value": "A divider." },
-      "attributes": []
+      "attributes": [
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        }
+      ]
     },
     {
       "name": "i",
@@ -6165,6 +6617,20 @@
           "description": {
             "kind": "markdown",
             "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {
@@ -6277,7 +6743,21 @@
           "name": "onerror",
           "description": {
             "kind": "markdown",
-            "value": "Runs once when the image can't be loaded, with the error message, and again only when the request changes."
+            "value": "Runs once when the image can't be loaded, with the error `message`, and runs again only when the request changes."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {
@@ -6320,6 +6800,20 @@
           "description": {
             "kind": "markdown",
             "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {
@@ -6380,6 +6874,20 @@
           "description": {
             "kind": "markdown",
             "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {
@@ -6490,6 +6998,20 @@
           }
         },
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "selectable",
           "description": {
             "kind": "markdown",
@@ -6588,6 +7110,20 @@
           }
         },
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "strikethrough",
           "description": {
             "kind": "markdown",
@@ -6630,6 +7166,20 @@
       "name": "ol",
       "description": { "kind": "markdown", "value": "A numbered list." },
       "attributes": [
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
         {
           "name": "start",
           "description": {
@@ -6702,6 +7252,20 @@
           "description": {
             "kind": "markdown",
             "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {
@@ -6850,6 +7414,20 @@
           }
         },
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "selectable",
           "description": {
             "kind": "markdown",
@@ -6945,6 +7523,20 @@
           }
         },
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "strikethrough",
           "description": {
             "kind": "markdown",
@@ -7002,6 +7594,20 @@
           "description": {
             "kind": "markdown",
             "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {
@@ -7065,6 +7671,20 @@
           }
         },
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "strikethrough",
           "description": {
             "kind": "markdown",
@@ -7119,6 +7739,20 @@
           "description": {
             "kind": "markdown",
             "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {
@@ -7179,6 +7813,20 @@
           }
         },
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "strikethrough",
           "description": {
             "kind": "markdown",
@@ -7236,6 +7884,20 @@
           }
         },
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "strikethrough",
           "description": {
             "kind": "markdown",
@@ -7280,7 +7942,22 @@
         "kind": "markdown",
         "value": "A table of `tr` rows, or of `thead`, `tbody`, and `tfoot` sections. A `thead` has a divider below it."
       },
-      "attributes": []
+      "attributes": [
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        }
+      ]
     },
     {
       "name": "tbody",
@@ -7350,6 +8027,20 @@
           "description": {
             "kind": "markdown",
             "value": "Uses digits of equal width, so numbers that change don't shift the text around them."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {
@@ -7503,6 +8194,20 @@
           }
         },
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "selectable",
           "description": {
             "kind": "markdown",
@@ -7611,6 +8316,20 @@
           }
         },
         {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        },
+        {
           "name": "strikethrough",
           "description": {
             "kind": "markdown",
@@ -7652,7 +8371,22 @@
     {
       "name": "ul",
       "description": { "kind": "markdown", "value": "A bulleted list." },
-      "attributes": []
+      "attributes": [
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        }
+      ]
     },
     {
       "name": "svg",
@@ -7732,6 +8466,20 @@
           "description": {
             "kind": "markdown",
             "value": "The weight of `text`: `normal`, `bold`, or a number from 100 to 900."
+          }
+        },
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
           }
         },
         {

@@ -12,6 +12,10 @@
   <p>Tapped {taps}</p>
   <p>Same</p>
   <p>Same</p>
-  <input testid="name" value={name} oninput={(value) => (name = value)} />
+  <input
+    testid="name"
+    value={name}
+    oninput={(event) => (name = event.currentTarget.value)}
+  />
   <p>Hello, {name}</p>
 </vstack>

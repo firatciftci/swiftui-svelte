@@ -12,23 +12,27 @@
     min="2026-01-01"
     max="2027-12-31"
     value={day}
-    oninput={(value: string) => (day = value)}
+    oninput={(event) => (day = event.currentTarget.value)}
   />
   <input
     type="datetime-local"
     value={meeting}
-    oninput={(value: string) => (meeting = value)}
+    oninput={(event) => (meeting = event.currentTarget.value)}
   />
   <input
     type="time"
     value={alarm}
-    oninput={(value: string) => (alarm = value)}
+    oninput={(event) => (alarm = event.currentTarget.value)}
   />
   <input
     type="month"
     value={month}
-    oninput={(value: string) => (month = value)}
+    oninput={(event) => (month = event.currentTarget.value)}
   />
-  <input type="week" value={week} oninput={(value: string) => (week = value)} />
+  <input
+    type="week"
+    value={week}
+    oninput={(event) => (week = event.currentTarget.value)}
+  />
   <p>Picked {day}, {meeting}, {alarm}, {month}, {week}</p>
 </form>

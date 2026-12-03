@@ -41,7 +41,7 @@
       {@attach field}
       placeholder="New to-do"
       value={draft}
-      oninput={(value) => (draft = value)}
+      oninput={(event) => (draft = event.currentTarget.value)}
       onchange={() => {
         if (add()) field.focus();
       }}
@@ -73,7 +73,7 @@
           ><input
             type="checkbox"
             checked={todo.done}
-            onchange={(checked) => (todo.done = checked)}
+            onchange={(event) => (todo.done = event.currentTarget.checked)}
           />
           {todo.title}
         </label>

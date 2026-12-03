@@ -22,7 +22,7 @@
         min={0}
         max={5}
         step={1}
-        oninput={(value) => (rating = value)}
+        oninput={(event) => (rating = event.currentTarget.valueAsNumber)}
       />
     </a11yrepresentation>
   </hstack>

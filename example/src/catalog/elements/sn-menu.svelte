@@ -10,7 +10,10 @@
     </button>
     <label>
       Sort by
-      <select value={sort} onchange={(value) => (sort = value)}>
+      <select
+        value={sort}
+        onchange={(event) => (sort = event.currentTarget.value)}
+      >
         <option value="name">Name</option>
         <option value="date">Date</option>
       </select>

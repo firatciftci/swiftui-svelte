@@ -46,7 +46,8 @@
     <select
       variant="segmented"
       value={mapstyle}
-      onchange={(value) => {
+      onchange={(event) => {
+        const { value } = event.currentTarget;
         if (value === "standard" || value === "imagery" || value === "hybrid")
           mapstyle = value;
       }}

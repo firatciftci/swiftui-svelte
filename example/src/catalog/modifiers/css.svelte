@@ -15,7 +15,7 @@
   min={60}
   max={240}
   value={width}
-  oninput={(value) => (width = value)}
+  oninput={(event) => (width = event.currentTarget.valueAsNumber)}
 />
 <p>Bar width</p>
 <vstack

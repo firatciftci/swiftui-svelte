@@ -6,7 +6,7 @@
   <input
     type="color"
     value={tint}
-    oninput={(value: `#${string}`) => (tint = value)}
+    oninput={(event) => (tint = event.currentTarget.value)}
   />
   <p>Color: {tint}</p>
 </form>

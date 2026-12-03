@@ -6,5 +6,9 @@
   const result = $derived(v.safeParse(Email, value));
 </script>
 
-<input testid="email" {value} oninput={(next) => (value = next)} />
+<input
+  testid="email"
+  {value}
+  oninput={(event) => (value = event.currentTarget.value)}
+/>
 <p testid="issue">{result.success ? "" : result.issues[0].message}</p>

@@ -15,7 +15,7 @@
     <input
       testid="name"
       value={field.state.value}
-      oninput={(value) => field.handleChange(value)}
+      oninput={(event) => field.handleChange(event.currentTarget.value)}
     />
   {/snippet}
 </form.Field>

@@ -13,14 +13,17 @@
     max={10}
     step={1}
     value={quantity}
-    oninput={(value: number | null) => (quantity = value)}
+    oninput={(event) =>
+      (quantity =
+        event.currentTarget.value === ""
+          ? null
+          : event.currentTarget.valueAsNumber)}
   />
   <input
     type="number"
     step="any"
     placeholder="Any decimal"
-    oninput={(value: number | null) =>
-      (typed = value === null ? "" : String(value))}
+    oninput={(event) => (typed = event.currentTarget.value)}
   />
   <p>Decimal: {typed === "" ? "empty" : typed}</p>
   <p>Quantity: {quantity ?? "empty"}</p>
@@ -33,8 +36,12 @@
     format={{ style: "currency", currency: "USD" }}
     donelabel="Done"
     value={price}
-    oninput={(value: number | null) => (price = value)}
-    oninvalid={(message: string) => (status = message)}
+    oninput={(event) =>
+      (price =
+        event.currentTarget.value === ""
+          ? null
+          : event.currentTarget.valueAsNumber)}
+    oninvalid={(event) => (status = event.currentTarget.validationMessage)}
   />
   <p>Price: {price ?? "empty"}</p>
   <button>Check price</button>

@@ -39,6 +39,8 @@ const readByTheParent = new Set(["completion", "id"]);
 const readByStateFeedback = new Set(["pressed", "hovered"]);
 const dispatchedPerAction = new Set(["ona11yaction"]);
 const dispatchedByTheStore = new Set(["onintroend", "onoutroend"]);
+const dispatchedInJavaScript = new Set(["onfocusin", "onfocusout"]);
+const bubbledToForms = new Set(["oninput", "onchange"]);
 const htmlAndSvgReaders = new Set(["Markup.swift", "Vector.swift"]);
 const internal = new Set(["listens", "signals", "boxstyle"]);
 const stampedInDevelopment = new Set(["data-loc"]);
@@ -172,7 +174,12 @@ describe("the element schema and the Swift host", () => {
       const read = readBy(element);
       for (const name of attributes) {
         const key = name.startsWith("on") ? name.slice(2) : name;
-        if (!read.has(key) && !resolvedInJavaScript.has(name))
+        if (
+          !read.has(key) &&
+          !resolvedInJavaScript.has(name) &&
+          !dispatchedInJavaScript.has(name) &&
+          !(element === "form" && bubbledToForms.has(name))
+        )
           unread.push(`${element} ${name}`);
       }
     }
@@ -285,6 +292,7 @@ describe("the markup subset and the Swift host", () => {
       [...own].filter(
         (name) =>
           !readInJavaScript.has(name) &&
+          !dispatchedInJavaScript.has(name) &&
           !quoted.has(name.startsWith("on") ? name.slice(2) : name),
       ),
     ).toEqual([]);

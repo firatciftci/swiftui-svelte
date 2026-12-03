@@ -55,8 +55,10 @@
     <select
       value={priority}
       variant="segmented"
-      onchange={(value) =>
-        (priority = priorities.find((name) => name === value) ?? priority)}
+      onchange={(event) =>
+        (priority =
+          priorities.find((name) => name === event.currentTarget.value) ??
+          priority)}
     >
       <option value="normal">Normal</option>
       <option value="high">High</option>

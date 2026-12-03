@@ -32,7 +32,20 @@ import {
   resolveWith,
 } from "./tailwind/runtime.ts";
 import { environment, observeEnvironment } from "./web/environment.ts";
-import { reportRejection } from "./web/errors.ts";
+import { ErrorEventShim, reportRejection } from "./web/errors.ts";
+import {
+  EventShim,
+  EventTargetShim,
+  FocusEventShim,
+  InputEventShim,
+  isImmediatelyStopped,
+  KeyboardEventShim,
+  PointerEventShim,
+  setEventPath,
+  SubmitEventShim,
+  ToggleEventShim,
+  trust,
+} from "./web/events.ts";
 
 export { move } from "./move.ts";
 export { protocol } from "./protocol.ts";
@@ -43,6 +56,14 @@ export {
 } from "./tailwind/runtime.ts";
 
 type Handler = (payload: unknown) => unknown;
+type Listener = {
+  type: string;
+  handler: Handler;
+  capture: boolean;
+  once: boolean;
+  binding: boolean;
+};
+type ListenOptions = { capture?: boolean; once?: boolean; binding?: boolean };
 type Container = { first: ChildNode | null; last: ChildNode | null };
 type Linked = {
   parent: ParentNode | null;
@@ -110,7 +131,7 @@ class ElementNode implements Container, Linked {
   last: ChildNode | null = null;
   attributes: Attributes | null = null;
   declared: Set<string> | null = null;
-  listeners: Array<string | Handler> | null = null;
+  listeners: Array<Listener> | null = null;
   classes: Classes | null = null;
   readonly id: number;
   readonly name: string;
@@ -119,6 +140,53 @@ class ElementNode implements Container, Linked {
     this.id = id;
     this.name = name;
   }
+
+  addEventListener(
+    type: string,
+    listener: unknown,
+    options: boolean | AddEventListenerOptions = {},
+  ): void {
+    const handler = handlerOf(listener);
+    const settings =
+      typeof options === "boolean" ? { capture: options } : options;
+    if (handler == null || settings.signal?.aborted === true) return;
+    listen(this, type, handler, settings);
+    settings.signal?.addEventListener("abort", () => {
+      unlisten(this, type, handler, settings.capture === true);
+    });
+  }
+
+  removeEventListener(
+    type: string,
+    listener: unknown,
+    options: boolean | EventListenerOptions = {},
+  ): void {
+    const handler = handlerOf(listener);
+    const isCapture =
+      typeof options === "boolean" ? options : options.capture === true;
+    if (handler != null) unlisten(this, type, handler, isCapture);
+  }
+
+  dispatchEvent(event: unknown): boolean {
+    if (!(event instanceof EventShim))
+      throw new TypeError('The "event" argument must be an instance of Event');
+    propagate(this, event, undefined, []);
+    return !event.defaultPrevented;
+  }
+}
+
+const objectHandlers = new WeakMap<object, Handler>();
+
+function handlerOf(listener: unknown): Handler | null {
+  if (typeof listener === "function") return listener as Handler;
+  if (typeof listener !== "object" || listener == null) return null;
+  let handler = objectHandlers.get(listener);
+  if (handler == null) {
+    handler = (event) =>
+      (Reflect.get(listener, "handleEvent") as Handler).call(listener, event);
+    objectHandlers.set(listener, handler);
+  }
+  return handler;
 }
 
 declare const __SVELTENATIVE_DEV__: boolean | undefined;
@@ -725,6 +793,17 @@ function insertChild(
   if (contextualElements.live.size > 0) contextualElements.dirty = true;
 }
 
+const dispatchers = new Set([
+  "a",
+  "button",
+  "details",
+  "form",
+  "iframe",
+  "img",
+  "input",
+  "select",
+  "textarea",
+]);
 const observedEvents = new Set([
   "a11yactivate",
   "a11yadjust",
@@ -767,54 +846,62 @@ const observedEvents = new Set([
 
 function handlersOf(element: ElementNode, type: string): Array<Handler> {
   const found: Array<Handler> = [];
-  const { listeners } = element;
-  if (listeners == null) return found;
-  for (let index = 0; index < listeners.length; index += 2) {
-    const handler = listeners[index + 1];
-    if (typeof handler === "function" && listeners[index] === type)
-      found.push(handler);
-  }
+  const listeners = element.listeners ?? [];
+  for (const listener of listeners)
+    if (listener.type === type) found.push(listener.handler);
   return found;
 }
 
-function listenerIndex(
+function findListener(
   element: ElementNode,
   type: string,
   handler?: Handler,
-): number {
-  const { listeners } = element;
-  if (listeners == null) return -1;
-  for (let index = 0; index < listeners.length; index += 2) {
-    if (
-      listeners[index] === type &&
-      (handler == null || listeners[index + 1] === handler)
-    )
-      return index;
-  }
-  return -1;
+  isCapture = false,
+): Listener | undefined {
+  return element.listeners?.find(
+    (listener) =>
+      listener.type === type &&
+      (handler == null ||
+        (listener.handler === handler && listener.capture === isCapture)),
+  );
 }
 
 function listen(
   element: ElementNode,
   type: string,
   handler: Handler,
-  isBinding: boolean,
+  options: ListenOptions = {},
 ): void {
-  if (listenerIndex(element, type, handler) !== -1) return;
+  const isCapture = options.capture === true;
+  if (findListener(element, type, handler, isCapture) != null) return;
   index(element);
-  const isFirst = listenerIndex(element, type) === -1;
-  if (element.listeners == null) element.listeners = [type, handler];
-  else if (isBinding) element.listeners.unshift(type, handler);
-  else element.listeners.push(type, handler);
+  const isFirst = findListener(element, type) == null;
+  const listener: Listener = {
+    type,
+    handler,
+    capture: isCapture,
+    once: options.once === true,
+    binding: options.binding === true,
+  };
+  if (element.listeners == null) element.listeners = [listener];
+  else if (listener.binding) element.listeners.unshift(listener);
+  else element.listeners.push(listener);
   if (isFirst && isObserved(element, type)) updateListens(element);
 }
 
-function unlisten(element: ElementNode, type: string, handler: Handler): void {
-  const index = listenerIndex(element, type, handler);
-  if (index === -1 || element.listeners == null) return;
-  if (element.listeners.length === 2) element.listeners = null;
-  else element.listeners.splice(index, 2);
-  if (isObserved(element, type) && listenerIndex(element, type) === -1)
+function unlisten(
+  element: ElementNode,
+  type: string,
+  handler: Handler,
+  isCapture = false,
+): void {
+  const listener = findListener(element, type, handler, isCapture);
+  if (listener == null || element.listeners == null) return;
+  element.listeners =
+    element.listeners.length === 1
+      ? null
+      : element.listeners.filter((entry) => entry !== listener);
+  if (isObserved(element, type) && findListener(element, type) == null)
     updateListens(element);
 }
 
@@ -867,7 +954,7 @@ export function bind(
         set(constant ?? payload);
       };
       handlers.push([type, handler]);
-      listen(element, type, handler, true);
+      listen(element, type, handler, { binding: true });
     }
     return () => {
       for (const [type, handler] of handlers) unlisten(element, type, handler);
@@ -896,10 +983,8 @@ function isObserved(element: ElementNode, type: string): boolean {
 function updateListens(element: ElementNode): void {
   const types = new Set<string>();
   const listeners = element.listeners ?? [];
-  for (const entry of listeners) {
-    if (typeof entry === "string" && isObserved(element, entry))
-      types.add(entry);
-  }
+  for (const { type } of listeners)
+    if (isObserved(element, type)) types.add(type);
   if (types.size > 0)
     setOwnAttribute(
       element,
@@ -1219,7 +1304,9 @@ const renderer = createRenderer<{
     });
   },
   createElement(name) {
-    return track(new ElementNode(scheduler.nextId++, name));
+    const element = track(new ElementNode(scheduler.nextId++, name));
+    if (dispatchers.has(name)) index(element);
+    return element;
   },
   createText(data) {
     return track({
@@ -1283,9 +1370,11 @@ const renderer = createRenderer<{
       checkAttribute(element.name, name, locationOf(element));
       checkValue(element.name, name, value, locationOf(element));
     }
-    if (
+    if (controlledNames.has(name)) {
+      index(element);
+      forgetLive(element, name);
+    } else if (
       name === "container" ||
-      controlledNames.has(name) ||
       (name === "href" && element.name === "a")
     )
       index(element);
@@ -1296,6 +1385,7 @@ const renderer = createRenderer<{
   },
   removeAttribute(element, name) {
     if (didApplyStyling(element, name, null)) return;
+    if (controlledNames.has(name)) forgetLive(element, name);
     deleteOwnAttribute(element, name);
     changeAttribute(element, name);
     if (name === "disabled" && element.classes?.reactive === true)
@@ -1345,7 +1435,7 @@ const renderer = createRenderer<{
     handler: Handler,
     options?: AddEventListenerOptions,
   ) {
-    if (isElement(target)) listen(target, type, handler, false);
+    if (isElement(target)) listen(target, type, handler, options);
     else target.addEventListener(type, handler, options);
   },
   removeEventListener(
@@ -1354,7 +1444,8 @@ const renderer = createRenderer<{
     handler: Handler,
     options?: EventListenerOptions,
   ) {
-    if (isElement(target)) unlisten(target, type, handler);
+    if (isElement(target))
+      unlisten(target, type, handler, options?.capture === true);
     else target.removeEventListener(type, handler, options);
   },
 });
@@ -1403,24 +1494,31 @@ function report(error: unknown): void {
   }, 0);
 }
 
+function call(
+  handler: Handler,
+  argument: unknown,
+  request: number | undefined,
+  results: Array<unknown>,
+): void {
+  try {
+    const result = handler(argument);
+    if (request == null && result instanceof Promise)
+      void result.then(undefined, (error: unknown) => {
+        reportRejection(result, error);
+      });
+    results.push(result);
+  } catch (error) {
+    report(error);
+  }
+}
+
 function run(
   handlers: Array<Handler>,
   argument: unknown,
   request: number | undefined,
 ): Array<unknown> {
   const results: Array<unknown> = [];
-  for (const handler of handlers) {
-    try {
-      const result = handler(argument);
-      if (request == null && result instanceof Promise)
-        void result.then(undefined, (error: unknown) => {
-          reportRejection(result, error);
-        });
-      results.push(result);
-    } catch (error) {
-      report(error);
-    }
-  }
+  for (const handler of handlers) call(handler, argument, request, results);
   return results;
 }
 
@@ -1475,8 +1573,8 @@ async function openLink(href: string): Promise<void> {
   }
 }
 
-function followLink(element: ElementNode, type: string): void {
-  if (type !== "click" || element.name !== "a") return;
+function followLink(element: ElementNode): void {
+  if (element.name !== "a") return;
   const href = effective(element, "href");
   if (typeof href !== "string" || href === "") return;
   const { router } = linkRouting;
@@ -1497,6 +1595,671 @@ function followLink(element: ElementNode, type: string): void {
   }
 }
 
+const htmlElements = new Set([
+  "button",
+  "details",
+  "div",
+  "fieldset",
+  "footer",
+  "form",
+  "header",
+  "iframe",
+  "input",
+  "label",
+  "legend",
+  "meter",
+  "optgroup",
+  "option",
+  "output",
+  "progress",
+  "select",
+  "summary",
+  "textarea",
+  "time",
+]);
+const controls = new Set(["button", "input", "select", "textarea"]);
+const listedControls = new Set([...controls, "fieldset", "output"]);
+const textTypes = new Set([
+  "text",
+  "email",
+  "search",
+  "tel",
+  "url",
+  "password",
+  "number",
+]);
+const payloadEvents = new Set([
+  "a11yaction",
+  "a11yactivate",
+  "a11yadjust",
+  "a11yescape",
+  "a11yfocusedchange",
+  "a11ymagictap",
+  "appear",
+  "disappear",
+  "drag",
+  "drop",
+  "droptargetchange",
+  "focuschange",
+  "hover",
+  "introend",
+  "longpress",
+  "magnify",
+  "outroend",
+  "refresh",
+  "reservedregionschange",
+  "resize",
+  "rotate",
+  "scroll",
+  "scrollvisibility",
+  "tap",
+  "task",
+  "tipaction",
+]);
+const bubblingEvents = new Set([
+  "change",
+  "click",
+  "input",
+  "reset",
+  "selectionchange",
+  "submit",
+]);
+const cancelableEvents = new Set([
+  "click",
+  "invalid",
+  "keypress",
+  "reset",
+  "submit",
+]);
+const domKeys: Record<string, string> = {
+  return: "Enter",
+  escape: "Escape",
+  delete: "Backspace",
+  deleteforward: "Delete",
+  tab: "Tab",
+  space: " ",
+  up: "ArrowUp",
+  down: "ArrowDown",
+  left: "ArrowLeft",
+  right: "ArrowRight",
+  home: "Home",
+  end: "End",
+  pageup: "PageUp",
+  pagedown: "PageDown",
+  clear: "Clear",
+};
+
+type Live = {
+  value?: unknown;
+  checked?: unknown;
+  selection?: unknown;
+  open?: unknown;
+  message?: unknown;
+  document?: unknown;
+};
+
+const lives = new WeakMap<ElementNode, Live>();
+const facades = new WeakMap<ElementNode, ElementFacade>();
+
+function isHTML(name: string): boolean {
+  return htmlElements.has(name) || isMarkup(name);
+}
+
+function isDOMEvent(element: ElementNode, type: string): boolean {
+  return isHTML(element.name) && !payloadEvents.has(type);
+}
+
+function isOn(value: unknown): boolean {
+  return value != null && value !== false && value !== "false";
+}
+
+function textOf(element: ElementNode, name: string): string {
+  const value = effective(element, name);
+  return value == null || value === false ? "" : String(value);
+}
+
+function typeOf(element: ElementNode): string {
+  const type = textOf(element, "type");
+  if (element.name === "input") return type === "" ? "text" : type;
+  if (element.name === "button") return type === "" ? "submit" : type;
+  if (element.name === "textarea") return "textarea";
+  if (element.name === "select")
+    return isOn(effective(element, "multiple"))
+      ? "select-multiple"
+      : "select-one";
+  return type;
+}
+
+function isCheckable(element: ElementNode): boolean {
+  const type = typeOf(element);
+  return element.name === "input" && (type === "checkbox" || type === "radio");
+}
+
+function isTextControl(element: ElementNode): boolean {
+  return (
+    element.name === "textarea" ||
+    (element.name === "input" && textTypes.has(typeOf(element)))
+  );
+}
+
+function isDisabledControl(element: ElementNode): boolean {
+  return controls.has(element.name) && isOn(effective(element, "disabled"));
+}
+
+function liveOf(element: ElementNode, name: keyof Live): unknown {
+  const live = lives.get(element);
+  return live != null && Object.hasOwn(live, name)
+    ? live[name]
+    : effective(element, name);
+}
+
+function updateLive(
+  element: ElementNode,
+  type: string,
+  payload: unknown,
+): void {
+  const live = lives.get(element) ?? {};
+  switch (type) {
+    case "input":
+    case "change": {
+      if (isCheckable(element)) live.checked = payload;
+      else if (controls.has(element.name)) live.value = payload;
+      break;
+    }
+    case "selectionchange": {
+      live.selection = payload;
+      break;
+    }
+    case "toggle": {
+      live.open = payload;
+      break;
+    }
+    case "invalid": {
+      live.message = payload;
+      break;
+    }
+    case "load": {
+      live.document = payload;
+      break;
+    }
+    default: {
+      return;
+    }
+  }
+  lives.set(element, live);
+}
+
+function forgetLive(element: ElementNode, name: string): void {
+  const live = lives.get(element);
+  if (live != null) Reflect.deleteProperty(live, name);
+}
+
+function numberOf(value: unknown): number | null {
+  if (typeof value === "number") return value;
+  if (typeof value !== "string" || value.trim() === "") return null;
+  const number = Number(value);
+  return Number.isNaN(number) ? null : number;
+}
+
+function rangeOf(element: ElementNode): { start: number; end: number } | null {
+  const range = liveOf(element, "selection");
+  if (typeof range !== "object" || range == null) return null;
+  const { start, end } = range as Record<string, unknown>;
+  return typeof start === "number" && typeof end === "number"
+    ? { start, end }
+    : null;
+}
+
+function isMatching(pattern: string, value: string): boolean {
+  try {
+    return new RegExp(`^(?:${pattern})$`, "u").test(value);
+  } catch {
+    return true;
+  }
+}
+
+function validityOf(
+  element: ElementNode,
+  value: string,
+  isChecked: boolean,
+): ValidityState {
+  const type = typeOf(element);
+  const isEmpty = isCheckable(element) ? !isChecked : value === "";
+  const pattern = effective(element, "pattern");
+  const minimum = numberOf(effective(element, "minlength"));
+  const maximum = numberOf(effective(element, "maxlength"));
+  const isNumeric = type === "number" || type === "range";
+  const compare = (bound: unknown): number => {
+    if (value === "" || bound == null) return 0;
+    if (isNumeric) {
+      const limit = numberOf(bound);
+      return limit == null ? 0 : Math.sign(Number(value) - limit);
+    }
+    return value < String(bound) ? -1 : value > String(bound) ? 1 : 0;
+  };
+  const state = {
+    valueMissing: isOn(effective(element, "required")) && isEmpty,
+    typeMismatch:
+      value !== "" &&
+      ((type === "email" && !/^[^\s@]+@[^\s@]+$/.test(value)) ||
+        (type === "url" && !URL.canParse(value))),
+    patternMismatch:
+      typeof pattern === "string" &&
+      value !== "" &&
+      !isMatching(pattern, value),
+    tooLong: maximum != null && value.length > maximum,
+    tooShort: minimum != null && value !== "" && value.length < minimum,
+    rangeUnderflow: compare(effective(element, "min")) < 0,
+    rangeOverflow: compare(effective(element, "max")) > 0,
+    stepMismatch: false,
+    badInput: false,
+    customError: false,
+  };
+  return { ...state, valid: !Object.values(state).includes(true) };
+}
+
+function descendants(
+  element: ElementNode,
+  names: ReadonlySet<string>,
+  found: Array<ElementNode> = [],
+): Array<ElementNode> {
+  for (let child = element.first; child != null; child = child.next) {
+    if (child.kind !== "element") continue;
+    if (names.has(child.name)) found.push(child);
+    descendants(child, names, found);
+  }
+  return found;
+}
+
+class ElementFacade extends EventTargetShim {
+  readonly #node: ElementNode;
+
+  constructor(node: ElementNode) {
+    super();
+    this.#node = node;
+  }
+
+  #selectable(): boolean {
+    return isTextControl(this.#node) && typeOf(this.#node) !== "password";
+  }
+
+  get tagName(): string {
+    return this.#node.name.toUpperCase();
+  }
+
+  get localName(): string {
+    return this.#node.name;
+  }
+
+  get nodeName(): string {
+    return this.tagName;
+  }
+
+  get id(): string {
+    return textOf(this.#node, "id");
+  }
+
+  get name(): string {
+    return textOf(this.#node, "name");
+  }
+
+  get type(): string {
+    return typeOf(this.#node);
+  }
+
+  get href(): string {
+    return textOf(this.#node, "href");
+  }
+
+  get src(): string {
+    return textOf(this.#node, "src");
+  }
+
+  get alt(): string {
+    return textOf(this.#node, "alt");
+  }
+
+  get disabled(): boolean {
+    return isOn(effective(this.#node, "disabled"));
+  }
+
+  get required(): boolean {
+    return isOn(effective(this.#node, "required"));
+  }
+
+  get multiple(): boolean {
+    return isOn(effective(this.#node, "multiple"));
+  }
+
+  get open(): boolean {
+    return isOn(liveOf(this.#node, "open"));
+  }
+
+  get value(): unknown {
+    const node = this.#node;
+    if (isCheckable(node))
+      return effective(node, "value") == null ? "on" : textOf(node, "value");
+    const raw = liveOf(node, "value");
+    if (node.name === "select")
+      return (Array.isArray(raw) ? (raw[0] as unknown) : raw) ?? "";
+    return raw == null ? "" : String(raw);
+  }
+
+  get valueAsNumber(): number {
+    return numberOf(liveOf(this.#node, "value")) ?? NaN;
+  }
+
+  get checked(): boolean {
+    return isOn(liveOf(this.#node, "checked"));
+  }
+
+  get selectedOptions(): Array<{ value: unknown }> {
+    const raw = liveOf(this.#node, "value");
+    const values: Array<unknown> = Array.isArray(raw)
+      ? raw
+      : raw == null
+        ? []
+        : [raw];
+    return values.map((value) => ({ value }));
+  }
+
+  get selectionStart(): number | null {
+    return this.#selectable() ? (rangeOf(this.#node)?.start ?? null) : null;
+  }
+
+  get selectionEnd(): number | null {
+    return this.#selectable() ? (rangeOf(this.#node)?.end ?? null) : null;
+  }
+
+  get files(): null {
+    return null;
+  }
+
+  get form(): ElementFacade | null {
+    for (
+      let node: ParentNode | null = this.#node.parent;
+      node != null && isElement(node);
+      node = node.parent
+    )
+      if (node.name === "form") return facadeOf(node);
+    return null;
+  }
+
+  get validity(): ValidityState {
+    const value = this.value;
+    return validityOf(
+      this.#node,
+      typeof value === "string" ? value : String(value),
+      this.checked,
+    );
+  }
+
+  get validationMessage(): string {
+    const message = lives.get(this.#node)?.message;
+    return typeof message === "string" ? message : "";
+  }
+
+  get contentDocument(): { title: string; URL: string } | null {
+    const page = lives.get(this.#node)?.document;
+    if (typeof page !== "object" || page == null) return null;
+    const { title, url } = page as Record<string, unknown>;
+    return { title: String(title ?? ""), URL: String(url ?? "") };
+  }
+
+  get elements(): Array<ElementFacade> & {
+    namedItem: (name: string) => ElementFacade | null;
+  } {
+    const found = descendants(this.#node, listedControls).map((node) =>
+      facadeOf(node),
+    );
+    return Object.assign(found, {
+      namedItem: (name: string) =>
+        found.find((control) => control.name === name || control.id === name) ??
+        null,
+    });
+  }
+
+  get parentElement(): ElementFacade | null {
+    const { parent } = this.#node;
+    return parent != null && isElement(parent) ? facadeOf(parent) : null;
+  }
+
+  getAttribute(name: string): string | null {
+    const value: unknown =
+      name === "class"
+        ? this.#node.classes?.value
+        : this.#node.attributes?.[name];
+    if (value == null || value === false) return null;
+    return value === true ? "" : String(value);
+  }
+
+  hasAttribute(name: string): boolean {
+    return this.getAttribute(name) != null;
+  }
+
+  contains(other: unknown): boolean {
+    if (!(other instanceof ElementFacade)) return false;
+    const node = other.#node;
+    return node === this.#node || isDescendant(node, this.#node);
+  }
+
+  checkValidity(): boolean {
+    return this.validity.valid;
+  }
+
+  override addEventListener(
+    ...[type, listener, options]: Parameters<
+      EventTargetShim["addEventListener"]
+    >
+  ): void {
+    this.#node.addEventListener(type, listener, options);
+  }
+
+  override removeEventListener(
+    ...[type, listener, options]: Parameters<
+      EventTargetShim["removeEventListener"]
+    >
+  ): void {
+    this.#node.removeEventListener(type, listener, options);
+  }
+
+  override dispatchEvent(event: EventShim | Event): boolean {
+    return this.#node.dispatchEvent(event);
+  }
+}
+
+function facadeOf(node: ElementNode): ElementFacade {
+  let facade = facades.get(node);
+  if (facade == null) {
+    facade = new ElementFacade(node);
+    facades.set(node, facade);
+  }
+  return facade;
+}
+
+function keyboardEvent(type: string, payload: unknown): EventShim {
+  const press =
+    typeof payload === "object" && payload != null
+      ? (payload as Partial<Record<string, unknown>>)
+      : {};
+  const name = typeof press.key === "string" ? press.key : "";
+  const characters =
+    typeof press.characters === "string" ? press.characters : "";
+  const modifiers: Array<unknown> = Array.isArray(press.modifiers)
+    ? press.modifiers
+    : [];
+  return new KeyboardEventShim(type, {
+    cancelable: true,
+    key: domKeys[name] ?? (characters === "" ? name : characters),
+    repeat: press.phase === "repeat",
+    metaKey: modifiers.includes("cmd"),
+    shiftKey: modifiers.includes("shift"),
+    altKey: modifiers.includes("option"),
+    ctrlKey: modifiers.includes("ctrl"),
+  });
+}
+
+function createEvent(
+  element: ElementNode,
+  type: string,
+  payload: unknown,
+): EventShim {
+  const init = {
+    bubbles: bubblingEvents.has(type),
+    cancelable: cancelableEvents.has(type),
+  };
+  switch (type) {
+    case "click": {
+      return new PointerEventShim(type, {
+        ...init,
+        detail: 1,
+        isPrimary: true,
+        pointerType: "touch",
+      });
+    }
+    case "focus":
+    case "blur": {
+      return new FocusEventShim(type, init);
+    }
+    case "input": {
+      return isTextControl(element)
+        ? new InputEventShim(type, init)
+        : new EventShim(type, init);
+    }
+    case "keypress": {
+      return keyboardEvent(type, payload);
+    }
+    case "submit": {
+      return new SubmitEventShim(type, {
+        ...init,
+        bubbles: element.name === "form",
+      });
+    }
+    case "toggle": {
+      return new ToggleEventShim(type, {
+        newState: payload === true ? "open" : "closed",
+        oldState: payload === true ? "closed" : "open",
+      });
+    }
+    case "error": {
+      return new ErrorEventShim(type, {
+        message: typeof payload === "string" ? payload : "",
+      });
+    }
+    default: {
+      return new EventShim(type, init);
+    }
+  }
+}
+
+function invokeListeners(
+  node: ElementNode,
+  event: EventShim,
+  phase: number,
+  request: number | undefined,
+  results: Array<unknown>,
+): void {
+  const matching = (node.listeners ?? []).filter(
+    (listener) =>
+      !listener.binding &&
+      listener.type === event.type &&
+      (phase === EventShim.AT_TARGET ||
+        listener.capture === (phase === EventShim.CAPTURING_PHASE)),
+  );
+  if (phase === EventShim.AT_TARGET)
+    matching.sort((a, b) => Number(b.capture) - Number(a.capture));
+  event.currentTarget = facadeOf(node);
+  event.eventPhase = phase;
+  for (const listener of matching) {
+    if (node.listeners?.includes(listener) !== true) continue;
+    if (listener.once)
+      unlisten(node, listener.type, listener.handler, listener.capture);
+    call(listener.handler, event, request, results);
+    if (isImmediatelyStopped(event)) return;
+  }
+}
+
+function propagate(
+  target: ElementNode,
+  event: EventShim,
+  request: number | undefined,
+  results: Array<unknown>,
+): void {
+  const path = [target];
+  for (
+    let node: ParentNode | null = target.parent;
+    node != null && isElement(node);
+    node = node.parent
+  )
+    if (isHTML(node.name)) path.push(node);
+  event.target = facadeOf(target);
+  setEventPath(
+    event,
+    path.map((node) => facadeOf(node)),
+  );
+  for (let index = path.length - 1; index > 0 && !event.cancelBubble; index--)
+    invokeListeners(
+      path[index] ?? target,
+      event,
+      EventShim.CAPTURING_PHASE,
+      request,
+      results,
+    );
+  if (!event.cancelBubble)
+    invokeListeners(target, event, EventShim.AT_TARGET, request, results);
+  if (event.bubbles)
+    for (const node of path.slice(1)) {
+      if (event.cancelBubble) break;
+      invokeListeners(node, event, EventShim.BUBBLING_PHASE, request, results);
+    }
+  event.currentTarget = null;
+  event.eventPhase = EventShim.NONE;
+  setEventPath(event, null);
+}
+
+function dispatchPayload(
+  element: ElementNode,
+  type: string,
+  payload: unknown,
+  request: number | undefined,
+): Array<unknown> {
+  const handlers = handlersOf(element, type);
+  if (handlers.length === 0) return [];
+  const argument =
+    type === "task" || type === "refresh" ? startTask(request) : payload;
+  return run(handlers, argument, request);
+}
+
+function dispatchEvent(
+  element: ElementNode,
+  type: string,
+  payload: unknown,
+  request: number | undefined,
+): Array<unknown> {
+  updateLive(element, type, payload);
+  const results: Array<unknown> = [];
+  const bindings = (element.listeners ?? []).filter(
+    (listener) => listener.binding && listener.type === type,
+  );
+  for (const { handler } of bindings) call(handler, payload, request, results);
+  if (type === "click" && isDisabledControl(element)) return results;
+  const event = trust(createEvent(element, type, payload));
+  propagate(element, event, request, results);
+  if (type === "focus" || type === "blur")
+    propagate(
+      element,
+      trust(
+        new FocusEventShim(type === "focus" ? "focusin" : "focusout", {
+          bubbles: true,
+        }),
+      ),
+      request,
+      results,
+    );
+  if (type === "click" && !event.defaultPrevented) followLink(element);
+  return results;
+}
+
 globalThis.__svelteDispatch = (id, type, payload, request) => {
   if (didDispatchWithoutElement(id, type, payload)) return;
   const found = elements.get(id)?.deref();
@@ -1507,18 +2270,18 @@ globalThis.__svelteDispatch = (id, type, payload, request) => {
     effective(element, "container") != null
   )
     containerResized(element, payload);
-  const handlers = element == null ? [] : handlersOf(element, type);
-  if (request != null && handlers.length === 0)
-    __nativeInvoke(id, "settled", JSON.stringify({ request }));
-  if (element == null) return;
-  if (handlers.length > 0) {
-    const argument =
-      type === "task" || type === "refresh" ? startTask(request) : payload;
-    const results = run(handlers, argument, request);
-    if (request != null) awaitHandlers(element, request, results);
+  const results =
+    element == null
+      ? []
+      : isDOMEvent(element, type)
+        ? dispatchEvent(element, type, payload, request)
+        : dispatchPayload(element, type, payload, request);
+  if (request != null) {
+    if (element == null || results.length === 0)
+      __nativeInvoke(id, "settled", JSON.stringify({ request }));
+    else awaitHandlers(element, request, results);
   }
-  followLink(element, type);
-  resendControlled(element, type);
+  if (element != null) resendControlled(element, type);
 };
 
 function resendControlled(element: ElementNode, type: string): void {
@@ -1527,9 +2290,17 @@ function resendControlled(element: ElementNode, type: string): void {
     sharedControlledAttributes[type] ??
     (type === "input" || type === "change" ? "value" : undefined);
   if (name == null) return;
-  if (name === "checked" || hasOwnAttribute(element, name)) {
-    changeAttribute(element, name);
+  if (
+    !(
+      hasOwnAttribute(element, name) ||
+      (name === "checked" && element.listeners != null)
+    )
+  ) {
+    return;
   }
+
+  changeAttribute(element, name);
+  forgetLive(element, name);
 }
 
 type Mounted = {

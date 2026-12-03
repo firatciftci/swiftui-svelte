@@ -46,7 +46,7 @@
     {@render outline(files)}
   </sn-section>
   <sn-section header="Settings">
-    <details {open} ontoggle={(next: boolean) => (open = next)}>
+    <details {open} ontoggle={(event) => (open = event.currentTarget.open)}>
       <summary>Advanced</summary>
       <label>
         Debug logging

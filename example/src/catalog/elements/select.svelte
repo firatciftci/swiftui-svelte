@@ -9,7 +9,7 @@
     Fruit
     <select
       value={fruit}
-      onchange={(value: string | number) => (fruit = String(value))}
+      onchange={(event) => (fruit = String(event.currentTarget.value))}
     >
       <optgroup label="Pomes">
         <option value="apple">Apple</option>
@@ -23,7 +23,10 @@
     <select
       multiple
       value={sizes}
-      onchange={(value: Array<string | number>) => (sizes = value.map(String))}
+      onchange={(event) =>
+        (sizes = event.currentTarget.selectedOptions.map((option) =>
+          String(option.value),
+        ))}
     >
       <option value="s">Small</option>
       <option value="m">Medium</option>

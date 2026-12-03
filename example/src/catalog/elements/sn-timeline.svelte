@@ -20,7 +20,7 @@
     ><input
       type="checkbox"
       checked={paused}
-      onchange={(next) => (paused = next)}
+      onchange={(event) => (paused = event.currentTarget.checked)}
     />Pause the clock</label
   >
 </vstack>

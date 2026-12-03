@@ -484,7 +484,7 @@
             <input
               type="checkbox"
               checked={badgeHidden}
-              onchange={(next) => (badgeHidden = next)}
+              onchange={(event) => (badgeHidden = event.currentTarget.checked)}
             />Hide the badge
           </label>
           <p
@@ -696,7 +696,8 @@
             max={1}
             step={0.01}
             value={cappedVolume}
-            oninput={(value) => (cappedVolume = Math.min(value, 0.8))}
+            oninput={(event) =>
+              (cappedVolume = Math.min(event.currentTarget.valueAsNumber, 0.8))}
             testid="capped-volume"
           />
         </label>
@@ -710,7 +711,11 @@
             value={cappedGuests}
             min={1}
             max={10}
-            onchange={(value) => (cappedGuests = Math.min(value ?? 1, 4))}
+            onchange={(event) =>
+              (cappedGuests = Math.min(
+                event.currentTarget.valueAsNumber || 1,
+                4,
+              ))}
             testid="capped-guests"
           />
         </label>
@@ -772,13 +777,16 @@
               <input
                 type="checkbox"
                 checked={isPinned}
-                onchange={(next) => (isPinned = next)}
+                onchange={(event) => (isPinned = event.currentTarget.checked)}
               />
               Pin
             </label>
             <label>
               Sort by
-              <select value={sortOrder} onchange={(next) => (sortOrder = next)}>
+              <select
+                value={sortOrder}
+                onchange={(event) => (sortOrder = event.currentTarget.value)}
+              >
                 <option value="name">Name</option>
                 <option value="date">Date</option>
               </select>
@@ -1091,7 +1099,7 @@
           <input
             type="checkbox"
             checked={showsTicker}
-            onchange={(next) => (showsTicker = next)}
+            onchange={(event) => (showsTicker = event.currentTarget.checked)}
           />Show the ticker
         </label>
         {#if showsTicker}

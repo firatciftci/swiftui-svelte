@@ -38,7 +38,7 @@
       min={0.5}
       max={3}
       step={0.5}
-      oninput={(value) => (strokeWidth = value)}
+      oninput={(event) => (strokeWidth = event.currentTarget.valueAsNumber)}
     />
     <p>Stroke width</p>
   </sn-section>

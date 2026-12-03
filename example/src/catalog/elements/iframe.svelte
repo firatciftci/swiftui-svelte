@@ -28,8 +28,9 @@
   <select
     value={source}
     variant="segmented"
-    onchange={(value: string | number) => {
-      source = sources.find((name) => name === value) ?? source;
+    onchange={(event) => {
+      source =
+        sources.find((name) => name === event.currentTarget.value) ?? source;
       status = "Loading…";
     }}
   >
@@ -42,8 +43,9 @@
     height={240}
     srcdoc={source === "site" ? undefined : pages[source]}
     src={source === "site" ? "https://example.com" : undefined}
-    onload={(loaded) => (status = `Loaded “${loaded.title}”`)}
-    onerror={(message: string) => (status = message)}
+    onload={(event) =>
+      (status = `Loaded “${event.currentTarget.contentDocument?.title ?? ""}”`)}
+    onerror={(event) => (status = event.message)}
   ></iframe>
   <iframe srcdoc={absoluteBase} height={60}></iframe>
   <iframe srcdoc={relativeBase} height={60}></iframe>

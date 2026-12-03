@@ -705,18 +705,18 @@ type TextField = TextEntry & {
   pattern?: string;
   /** The look of the field: `automatic`, `plain`, or `roundedBorder`. */
   variant?: FieldVariant;
-  /** Runs with the value when the user presses Return or leaves the field after changing the text. */
-  onchange?: (value: string) => void;
+  /** Runs when the user presses Return or leaves the field after changing the text. */
+  onchange?: EventHandler<Event, TextControlElement>;
 };
-type FormControl = Modifiers & {
+type FormControl = HTMLModifiers & {
   /** The name of the control, which its `form`'s `onsubmit` data uses as the `name` key. */
   name?: string;
   /** Turns the control off, so the user can't change it. */
   disabled?: boolean;
   /** Requires a value, so the `form` doesn't submit while the control is empty. */
   required?: boolean;
-  /** Runs when the control fails its constraints at submit, with the message, and the `form` doesn't submit. */
-  oninvalid?: (message: string) => void;
+  /** Runs when the control fails its constraints at submit, which stops the `form` from submitting, with the message in the control's `validationMessage`. */
+  oninvalid?: EventHandler<Event, ControlElement>;
 };
 type TextValue = {
   /** The text in the field. Leave it out to let the field keep whatever the user types. */
@@ -725,8 +725,8 @@ type TextValue = {
   "bind:value"?: string;
   /** Milliseconds to wait after the user stops typing before `oninput` runs. Defaults to 0, which runs it on every keystroke. */
   debounce?: number;
-  /** Runs with the new text on each keystroke, or after the `debounce` delay. */
-  oninput?: (value: string) => void;
+  /** Runs on each keystroke, or after the `debounce` delay, with the new text in `currentTarget.value`. */
+  oninput?: EventHandler<InputEvent, TextControlElement>;
 };
 type NumberFormat = Pick<
   Intl.NumberFormatOptions,
@@ -737,8 +737,8 @@ type TextSelectable = {
   selection?: TextRange;
   /** Keeps your state in sync with `selection`, in both directions. @bind selectionchange */
   "bind:selection"?: TextRange;
-  /** Runs when the user moves the insertion point or changes the selection, with the new range. */
-  onselectionchange?: (selection: TextRange) => void;
+  /** Runs when the user moves the insertion point or changes the selection, with the new range in `currentTarget.selectionStart` and `selectionEnd`. */
+  onselectionchange?: EventHandler<Event, TextControlElement>;
 };
 type BarVisibility = boolean | "automatic" | "visible" | "hidden";
 type ToolbarPlacement =
@@ -1538,6 +1538,167 @@ type Modifiers = {
     | "never";
 };
 
+/** The element a DOM event runs on, as the event's `target` and `currentTarget`, which has the properties of the DOM element that Svelte Native keeps. */
+export type EventElement = {
+  /** The element's name in capital letters, such as `INPUT`. */
+  readonly tagName: string;
+  /** The element's name, such as `input`. */
+  readonly localName: string;
+  /** The element's `id`, which is an empty string when the element has none. */
+  readonly id: string;
+  /** The element around this one, which is `null` when this one is at the top. */
+  readonly parentElement: EventElement | null;
+  /** Returns the attribute's value as a string, or `null` when the element has no attribute with that name. */
+  getAttribute(name: string): string | null;
+  /** Returns whether the element has the attribute. */
+  hasAttribute(name: string): boolean;
+  /** Returns whether `other` is this element or an element inside it. */
+  contains(other: EventElement | null): boolean;
+  /** Adds a listener for events of this type on the element. */
+  addEventListener(
+    type: string,
+    listener: (event: Event) => void,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  /** Removes a listener that `addEventListener` added. */
+  removeEventListener(
+    type: string,
+    listener: (event: Event) => void,
+    options?: boolean | EventListenerOptions,
+  ): void;
+  /** Sends the event to the listeners on the element and on the elements around it, then returns `false` when a listener called `preventDefault()`. */
+  dispatchEvent(event: Event): boolean;
+};
+/** A form control as an event's `currentTarget`. */
+export type ControlElement = EventElement & {
+  /** The control's `name`. */
+  readonly name: string;
+  /** The control's `type`, such as `text` or `checkbox`. */
+  readonly type: string;
+  /** Whether the control is turned off. */
+  readonly disabled: boolean;
+  /** Whether the control needs a value. */
+  readonly required: boolean;
+  /** The `form` the control is in, which is `null` when there is none. */
+  readonly form: FormElement | null;
+  /** Which of its constraints the control's value fails. */
+  readonly validity: ValidityState;
+  /** The message of the last `oninvalid`, which is an empty string if there is none. */
+  readonly validationMessage: string;
+  /** Always `null`, because no control picks files, which is why you should use `fileimporter` or `photospicker`. */
+  readonly files: null;
+  /** Returns whether the control's value passes its constraints. */
+  checkValidity(): boolean;
+};
+/** A text field or `textarea` as an event's `currentTarget`. */
+export type TextControlElement = ControlElement & {
+  /** The text in the field. */
+  readonly value: string;
+  /** The position where the selection starts, which is `null` for a password field. */
+  readonly selectionStart: number | null;
+  /** The position where the selection ends, which is `null` for a password field. */
+  readonly selectionEnd: number | null;
+};
+/** A number field or slider as an event's `currentTarget`. */
+export type NumberControlElement = ControlElement & {
+  /** The number as text, which is an empty string if there is none. */
+  readonly value: string;
+  /** The number, which is `NaN` when the field is empty. */
+  readonly valueAsNumber: number;
+};
+/** A checkbox or radio button as an event's `currentTarget`. */
+export type CheckControlElement = ControlElement & {
+  /** The control's `value`, which defaults to `on`. */
+  readonly value: string;
+  /** Whether the control is checked. */
+  readonly checked: boolean;
+};
+/** A date, time, or color picker as an event's `currentTarget`. */
+export type ValueControlElement<Value> = ControlElement & {
+  /** The picked value. */
+  readonly value: Value;
+};
+/** A `select` as an event's `currentTarget`. */
+export type SelectElement = ControlElement & {
+  /** The `value` of the selected option, or of the first one when `multiple` is set, or an empty string. */
+  readonly value: string | number;
+  /** The selected options in order. */
+  readonly selectedOptions: ReadonlyArray<{ readonly value: string | number }>;
+};
+/** A `button` as an event's `currentTarget`. */
+export type ButtonElement = ControlElement & {
+  /** The button's `value`. */
+  readonly value: string;
+};
+/** A `form` as an event's `currentTarget`. */
+export type FormElement = EventElement & {
+  /** `namedItem` finds one of the controls inside the form by its `name` or `id`. */
+  readonly elements: ReadonlyArray<
+    ControlElement & {
+      readonly value: string | number;
+      readonly checked: boolean;
+    }
+  > & {
+    namedItem(
+      name: string,
+    ):
+      | (ControlElement & {
+          readonly value: string | number;
+          readonly checked: boolean;
+        })
+      | null;
+  };
+};
+/** A `details` as an event's `currentTarget`. */
+export type DetailsElement = EventElement & {
+  /** Whether the details are expanded. */
+  readonly open: boolean;
+};
+/** An `iframe` as an event's `currentTarget`. */
+export type FrameElement = EventElement & {
+  /** The `src` attribute. */
+  readonly src: string;
+  /** The `title` and `URL` of the page that loaded last, which is `null` before one loads. */
+  readonly contentDocument: {
+    readonly title: string;
+    readonly URL: string;
+  } | null;
+};
+/** An `img` as an event's `currentTarget`. */
+export type ImageElement = EventElement & {
+  /** The `src` attribute. */
+  readonly src: string;
+  /** The `alt` attribute. */
+  readonly alt: string;
+};
+/** An `a` as an event's `currentTarget`. */
+export type LinkElement = EventElement & {
+  /** The `href` attribute. */
+  readonly href: string;
+};
+/** A handler on an HTML element, which receives a DOM event whose `currentTarget` is the element the handler is on and whose `target` is the element where the event started. Click, input, change, submit, reset, focusin, and focusout events bubble to the elements around it. */
+export type EventHandler<E extends Event = Event, Target = EventElement> = (
+  event: E & { readonly currentTarget: Target; readonly target: EventElement },
+) => void;
+/** The modifiers on an HTML element, whose keyboard, focus, and submit handlers receive DOM events. */
+type HTMLModifiers = Omit<
+  Modifiers,
+  "onfocus" | "onblur" | "onkeypress" | "onsubmit"
+> & {
+  /** Runs when the element gains keyboard focus. */
+  onfocus?: EventHandler<FocusEvent>;
+  /** Runs when the element loses keyboard focus. */
+  onblur?: EventHandler<FocusEvent>;
+  /** Runs when the element or an element inside it gains keyboard focus. */
+  onfocusin?: EventHandler<FocusEvent>;
+  /** Runs when the element or an element inside it loses keyboard focus. */
+  onfocusout?: EventHandler<FocusEvent>;
+  /** Runs when the user presses a key on a hardware keyboard while this element or an element inside it has focus, and again while the key repeats, with `key` as the DOM key name, such as `ArrowLeft` or `Enter`, where `repeat` is `true` while it repeats. */
+  onkeypress?: EventHandler<KeyboardEvent>;
+  /** Runs when the user presses Return in a text field inside the element, like `onsubmit` on the field itself. */
+  onsubmit?: EventHandler<SubmitEvent>;
+};
+
 /** The attributes that every element accepts. */
 export type ElementModifiers = Modifiers;
 
@@ -1613,10 +1774,10 @@ export interface NativeElements {
         step?: number | "any";
         /** How the number is shown and parsed, with the `Intl.NumberFormatOptions` names: `style` as `decimal`, `percent`, or `currency`, with `currency` such as `USD`, and the fraction digit bounds. Text that doesn't parse under it makes the field invalid at submit. */
         format?: NumberFormat;
-        /** Runs on each change, with the number, or `null` when the field is empty or doesn't hold a number. */
-        oninput?: (value: number | null) => void;
-        /** Runs when the user presses Return or leaves the field, with the number or `null`. */
-        onchange?: (value: number | null) => void;
+        /** Runs on each change, with `currentTarget.valueAsNumber` as the number, or `NaN` when the field is empty or doesn't hold one. */
+        oninput?: EventHandler<InputEvent, NumberControlElement>;
+        /** Runs when the user presses Return or leaves the field. */
+        onchange?: EventHandler<Event, NumberControlElement>;
       })
     | (FormControl & {
         /** A slider that lets the user pick a number between `min` and `max`. */
@@ -1631,10 +1792,10 @@ export interface NativeElements {
         max?: number;
         /** Snaps the value to multiples of this number, which defaults to 1. */
         step?: number;
-        /** Runs while the user drags the slider, with the new value. */
-        oninput?: (value: number) => void;
-        /** Runs when the user lets go of the slider, with the final value. */
-        onchange?: (value: number) => void;
+        /** Runs while the user drags the slider, with the new value in `currentTarget.valueAsNumber`. */
+        oninput?: EventHandler<Event, NumberControlElement>;
+        /** Runs when the user lets go of the slider, with the final value in `currentTarget.valueAsNumber`. */
+        onchange?: EventHandler<Event, NumberControlElement>;
       })
     | (FormControl & {
         /** A `Toggle` that the user turns on or off. */
@@ -1647,10 +1808,10 @@ export interface NativeElements {
         value?: string;
         /** Draws the box as a switch, which forms already do by default, so this matters only where the default is a checkbox. @platform ios */
         switch?: boolean;
-        /** Runs when the user checks or unchecks the box, with the new `checked` value. */
-        oninput?: (checked: boolean) => void;
-        /** Runs when the user checks or unchecks the box, with the new `checked` value. */
-        onchange?: (checked: boolean) => void;
+        /** Runs when the user checks or unchecks the box, with the new value in `currentTarget.checked`. */
+        oninput?: EventHandler<Event, CheckControlElement>;
+        /** Runs when the user checks or unchecks the box, with the new value in `currentTarget.checked`. */
+        onchange?: EventHandler<Event, CheckControlElement>;
       })
     | (FormControl & {
         /** One choice in a group of radio buttons: every button in the group takes the same `name`, with `checked` set on the one that's picked. */
@@ -1661,10 +1822,10 @@ export interface NativeElements {
         "bind:checked"?: boolean;
         /** The value that the `form`'s `onsubmit` data gets when this button is picked. */
         value?: string;
-        /** Runs when the user picks this button, with its new `checked` value. */
-        oninput?: (checked: boolean) => void;
-        /** Runs when the user picks this button, with its new `checked` value. */
-        onchange?: (checked: boolean) => void;
+        /** Runs when the user picks this button, with its new value in `currentTarget.checked`. */
+        oninput?: EventHandler<Event, CheckControlElement>;
+        /** Runs when the user picks this button, with its new value in `currentTarget.checked`. */
+        onchange?: EventHandler<Event, CheckControlElement>;
       })
     | (FormControl & {
         /** A date, time, or month picker, which uses the value format of its `type`: `date` as `YYYY-MM-DD`, `time` as `HH:mm`, `datetime-local` as `YYYY-MM-DDTHH:mm`, `month` as `YYYY-MM`, or `week` as `YYYY-Www`. */
@@ -1681,10 +1842,10 @@ export interface NativeElements {
         readonly?: boolean;
         /** The look of the picker: `automatic`, `compact`, `graphical`, or `wheel`. */
         variant?: "automatic" | "compact" | "graphical" | "wheel";
-        /** Runs on each change, with the new value. */
-        oninput?: (value: string) => void;
-        /** Runs when the user picks a value, with the new value. */
-        onchange?: (value: string) => void;
+        /** Runs on each change, with the new value in `currentTarget.value`. */
+        oninput?: EventHandler<Event, ValueControlElement<string>>;
+        /** Runs when the user picks a value, with the new value in `currentTarget.value`. */
+        onchange?: EventHandler<Event, ValueControlElement<string>>;
       })
     | (FormControl & {
         /** A `ColorPicker` that lets the user pick a color, as a hex string. */
@@ -1693,10 +1854,10 @@ export interface NativeElements {
         value?: `#${string}`;
         /** Keeps your state in sync with `value`, in both directions. @bind input */
         "bind:value"?: `#${string}`;
-        /** Runs on each change, with the hex color. */
-        oninput?: (value: `#${string}`) => void;
-        /** Runs when the user picks a color, with the hex color. */
-        onchange?: (value: `#${string}`) => void;
+        /** Runs on each change, with the hex color in `currentTarget.value`. */
+        oninput?: EventHandler<Event, ValueControlElement<`#${string}`>>;
+        /** Runs when the user picks a color, with the hex color in `currentTarget.value`. */
+        onchange?: EventHandler<Event, ValueControlElement<`#${string}`>>;
       });
   /** A `Picker` that lets the user choose one `option`, or several when `multiple` is set, which you can wrap in a `label` to give the row a title. */
   select:
@@ -1715,10 +1876,10 @@ export interface NativeElements {
           | "wheel"
           | "inline"
           | "navigation";
-        /** Runs on each change, with the new `value`. */
-        oninput?: (value: string | number) => void;
-        /** Runs when the user picks an option, with the new `value`. */
-        onchange?: (value: string | number) => void;
+        /** Runs on each change, with the new `value` in `currentTarget.value`. */
+        oninput?: EventHandler<Event, SelectElement>;
+        /** Runs when the user picks an option, with the new `value` in `currentTarget.value`. */
+        onchange?: EventHandler<Event, SelectElement>;
       })
     | (FormControl & {
         /** Set it to `true` to let the user choose several options. */
@@ -1729,13 +1890,13 @@ export interface NativeElements {
         "bind:value"?: Array<string | number>;
         /** The look of the picker: `inline`, `menu`, or `navigation`. */
         variant?: "inline" | "menu" | "navigation";
-        /** Runs on each change, with the new array of values. */
-        oninput?: (value: Array<string | number>) => void;
-        /** Runs when the selection changes, with the new array of values. */
-        onchange?: (value: Array<string | number>) => void;
+        /** Runs on each change, with the selected options in `currentTarget.selectedOptions`. */
+        oninput?: EventHandler<Event, SelectElement>;
+        /** Runs when the selection changes, with the selected options in `currentTarget.selectedOptions`. */
+        onchange?: EventHandler<Event, SelectElement>;
       });
   /** One choice of a `select`, with its text as the title and its `value` as what the picker's `onchange` receives. */
-  option: Modifiers & {
+  option: HTMLModifiers & {
     /** The value that the `select` gets when this option is picked, which defaults to the text of the option. */
     value?: string | number;
     /** The title of the option, when it's not its text. */
@@ -1748,53 +1909,57 @@ export interface NativeElements {
     symbol?: string;
   };
   /** A group of `option`s in a `select`, under a heading. */
-  optgroup: Modifiers & {
+  optgroup: HTMLModifiers & {
     /** The heading of the group. */
     label?: string;
     /** Stops the user from picking any option in the group. */
     disabled?: boolean;
   };
   /** A `DisclosureGroup` that shows its content when the user expands it, with its `summary` child as the title. */
-  details: Modifiers & {
+  details: HTMLModifiers & {
     /** Whether the details are expanded. */
     open?: boolean;
     /** Keeps your state in sync with `open`, in both directions. @bind toggle */
     "bind:open"?: boolean;
-    /** Runs when the user expands or collapses the details, with the new `open` value. */
-    ontoggle?: (open: boolean) => void;
+    /** Runs when the user expands or collapses the details, with the new value in `currentTarget.open`. */
+    ontoggle?: EventHandler<ToggleEvent, DetailsElement>;
   };
   /** The title of a `details`, which is its text and can hold styled text. */
-  summary: Modifiers;
+  summary: HTMLModifiers;
   /** A `Form`: a screen with the grouped look of the Settings app that a `button` with `type="submit"` submits once its constraints pass. */
-  form: Omit<Modifiers, "onsubmit"> & {
+  form: Omit<HTMLModifiers, "onsubmit"> & {
     /** Skips the constraint checks when the form submits. */
     novalidate?: boolean;
-    /** Runs when the form submits, with the values of its named controls, keyed by `name`. A checkbox or radio button adds its `value` only when it's checked. */
-    onsubmit?: (data: Record<string, string | Array<string>>) => void;
+    /** Runs when the form submits, once its controls pass their constraints, and you can use `currentTarget.elements` to list the controls inside it and `elements.namedItem(name)` to find one by its `name`. */
+    onsubmit?: EventHandler<SubmitEvent, FormElement>;
     /** Because the form doesn't restore values on its own, reset your state in the handler that runs when a `button` with `type="reset"` resets the form. */
-    onreset?: () => void;
+    onreset?: EventHandler<Event, FormElement>;
+    /** Runs when a control inside the form runs `oninput`, after the control's own handler. */
+    oninput?: EventHandler<Event, FormElement>;
+    /** Runs when a control inside the form runs `onchange`, after the control's own handler. */
+    onchange?: EventHandler<Event, FormElement>;
   };
   /** A group of controls under a `legend`, which draws a `Section` inside a `form`, and a `GroupBox` elsewhere. */
-  fieldset: Modifiers & {
+  fieldset: HTMLModifiers & {
     /** Turns off every control in the group, so the user can't change them. */
     disabled?: boolean;
     /** The name of the group. */
     name?: string;
   };
   /** The title of a `fieldset`, whose content is its children. */
-  legend: Modifiers;
+  legend: HTMLModifiers;
   /** A label is the text of a control, or a row that holds one, and tapping the text activates the control with the `for` id, or the first control inside the label. Inside `sn-menu` and `sn-control-group`, a label draws a custom row, with its text on the leading side and its control on the trailing side. */
-  label: Modifiers & {
+  label: HTMLModifiers & {
     /** The `id` of the control that the label is for. */
     for?: string;
   };
   /** The result of a calculation or an action, shown as text, which is most often the trailing side of a `label` row. */
-  output: Modifiers & {
+  output: HTMLModifiers & {
     /** The name of the output. */
     name?: string;
   };
   /** A `WKWebView` that shows the web page at `src`, or the HTML in `srcdoc`. It needs iOS 26 or later, and on earlier versions it stays empty and runs `onerror`. */
-  iframe: Modifiers & {
+  iframe: HTMLModifiers & {
     /** The URL of the page, such as `https://example.com`, which must be a full `http` or `https` URL. Each time it changes, a new page loads. */
     src?: string;
     /** HTML to show instead of a page from `src`, which loads again each time it changes, with `srcdoc` winning when both are set, as on the web. */
@@ -1803,13 +1968,13 @@ export interface NativeElements {
     loading?: "eager" | "lazy";
     /** `hidden` or `false` removes the page's default background, so the element's own background shows through wherever the page is transparent, and the attribute also takes `automatic` and `visible`. */
     contentbackground?: BarVisibility;
-    /** Runs when the page finishes loading, with its URL and title. */
-    onload?: (page: WebPageLoad) => void;
-    /** Runs with the error message when the page can't load, and it also runs when neither `src` nor `srcdoc` is set, when `src` isn't a full `http` or `https` URL, and on versions before iOS 26. */
-    onerror?: (message: string) => void;
+    /** Runs when the page finishes loading, with its URL and title in `currentTarget.contentDocument`. */
+    onload?: EventHandler<Event, FrameElement>;
+    /** Runs with the error `message` when the page can't load, and it also runs when neither `src` nor `srcdoc` is set, when `src` isn't a full `http` or `https` URL, and on versions before iOS 26. */
+    onerror?: EventHandler<ErrorEvent, FrameElement>;
   };
   /** A `Text` that shows a date, formatted for the user's locale and time zone. Inside an `sn-timeline`, it shows the time of each tick unless `datetime` is set. */
-  time: Modifiers & {
+  time: HTMLModifiers & {
     /** The moment to show, as a `Date` or an ISO 8601 string. Without it, the element shows the timeline's tick, or the time it was drawn outside an `sn-timeline`. */
     datetime?: Date | string;
     /** Shows the date in one of SwiftUI's styles: `time`, `date`, `relative` (such as 2 minutes ago), `offset` (such as +2 minutes), or `timer` (a running count, such as 2:05), of which only the `relative`, `offset`, and `timer` styles keep updating. */
@@ -2174,7 +2339,7 @@ export interface NativeElements {
     alignment?: LayerAlignment;
   };
   /** A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does. */
-  div: Modifiers;
+  div: HTMLModifiers;
   /** A `ZStack`: layers its children on top of each other. */
   zstack: Modifiers & {
     /** The alignment of the children on both axes, such as `center`, `topLeading`, or `leadingFirstTextBaseline`. */
@@ -2381,7 +2546,7 @@ export interface NativeElements {
   /** The icon of an `sn-label`. Its children are the icon. */
   icon: Record<string, never>;
   /** A `Button`: runs `onclick` when tapped. */
-  button: Modifiers & {
+  button: HTMLModifiers & {
     /** What the button does in a `form`: `submit` submits it, `reset` resets it, and `button` does neither, but inside a `form` it defaults to `submit`. */
     type?: "submit" | "reset" | "button";
     /** The button style:`automatic`, `borderless` (the default), `plain`, `bordered`, `prominent`, `glass`, or `glassProminent`. The glass styles need iOS 26 and fall back to `bordered` and `prominent` on earlier versions. */
@@ -2407,7 +2572,7 @@ export interface NativeElements {
     /** A keyboard shortcut that triggers the button from a hardware keyboard, such as `cmd+s`, `cmd+shift+n`, or `escape`. Join modifiers (`cmd`, `shift`, `option`, and `ctrl`) and a key with `+`. `default` makes the button the default for the Return key, and `cancel` makes it the cancel button for the Escape key. On iPad, holding Command lists the shortcuts of buttons in menus and toolbars. */
     shortcut?: "default" | "cancel" | (string & {});
     /** Runs when the button is tapped. */
-    onclick?: () => void;
+    onclick?: EventHandler<PointerEvent, ButtonElement>;
   };
   /** An SF Symbol, rendered as an `Image(systemName:)`. @platform ios */
   "sn-icon": Modifiers & {
@@ -2448,8 +2613,8 @@ export interface NativeElements {
     TextEntry & {
       /** `hidden` or `false` removes the editor's system background so the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`. */
       scrollcontentbackground?: BarVisibility;
-      /** Runs with the value when the editor loses focus after the user changed the text. */
-      onchange?: (value: string) => void;
+      /** Runs when the editor loses focus after the user changed the text. */
+      onchange?: EventHandler<Event, TextControlElement>;
     };
   /** A `Section`: groups rows under an optional `header` and `footer`, in a `form` or an `sn-list`. */
   "sn-section": Modifiers &
@@ -2510,7 +2675,7 @@ export interface NativeElements {
     spacing?: number;
   };
   /** A `ProgressView`: shows a bar filled to `value` out of `max`, or a spinner when there's no `value`. */
-  progress: Modifiers & {
+  progress: HTMLModifiers & {
     /** The progress so far, up to `max`. Leave it out for a spinner. */
     value?: number;
     /** The value that means complete. Defaults to 1. */
@@ -2545,7 +2710,7 @@ export interface NativeElements {
         }
     );
   /** A `meter` shows a value between `min` and `max` on a circular or linear scale. */
-  meter: Modifiers & {
+  meter: HTMLModifiers & {
     /** The current value, kept between `min` and `max`. */
     value?: number;
     /** The lowest value. Defaults to 0. */
@@ -2705,7 +2870,7 @@ type TextAttributes = {
       };
 };
 /** The text attributes that a span of markup reads, beside the shared typography modifiers. */
-type MarkupText = Modifiers &
+type MarkupText = HTMLModifiers &
   Pick<
     TextAttributes,
     | "underline"
@@ -2717,7 +2882,7 @@ type MarkupText = Modifiers &
     | "monospaceddigit"
   >;
 /** A block of markup, which lays out its inline children as text. */
-type MarkupBlock = Modifiers & TextAttributes;
+type MarkupBlock = HTMLModifiers & TextAttributes;
 type Bare = Record<string, never>;
 
 /** The HTML and SVG elements that the host draws, with the attributes it reads. Any other HTML or SVG element or attribute fails `svelte-check` once `tsconfig.json` sets `svelteOptions.namespace` to `svelteNative`. */
@@ -2729,8 +2894,8 @@ export interface MarkupElements {
       href?: string;
       /** When the link navigates to a route, this replaces the current screen instead of pushing a new one, the same way SvelteKit does. Set it to `off` to push as usual. */
       "data-sveltekit-replacestate"?: "" | "off" | true;
-      /** Runs when the user taps the link, before it navigates. */
-      onclick?: () => void;
+      /** Runs when the user taps the link, before it navigates, which you can stop by calling `event.preventDefault()`. */
+      onclick?: EventHandler<PointerEvent, LinkElement>;
     };
   /** Bold text. */
   b: MarkupText;
@@ -2757,11 +2922,11 @@ export interface MarkupElements {
   /** A heading in the `footnote` text style. */
   h6: MarkupBlock;
   /** A divider. */
-  hr: Modifiers;
+  hr: HTMLModifiers;
   /** Italic text. */
   i: MarkupText;
   /** An image from the app bundle, the asset catalog, or a URL, drawn in its frame, or as an inline image when it sits inside text. */
-  img: Modifiers & {
+  img: HTMLModifiers & {
     /** The path of an image in the app bundle, such as `photos/beach.jpg`, an `asset:` URL of an image in the asset catalog, such as `asset:Logo`, or the URL of an image, such as `https://example.com/beach.jpg`. */
     src?: string;
     /** The label that VoiceOver reads for the image. An empty `alt` marks the image as decorative. */
@@ -2779,9 +2944,9 @@ export interface MarkupElements {
     /** How smoothly the image is scaled: `none`, `low`, `medium`, or `high`. Use `high` for logos and other raster art drawn much smaller than its pixel size. */
     interpolation?: "none" | "low" | "medium" | "high";
     /** Runs once when the image has loaded and appears, and again only when `src` or another request attribute changes. */
-    onload?: () => void;
-    /** Runs once when the image can't be loaded, with the error message, and again only when the request changes. */
-    onerror?: (message: string) => void;
+    onload?: EventHandler<Event, ImageElement>;
+    /** Runs once when the image can't be loaded, with the error `message`, and runs again only when the request changes. */
+    onerror?: EventHandler<ErrorEvent, ImageElement>;
   };
   /** Underlined text. */
   ins: MarkupText;
@@ -2792,7 +2957,7 @@ export interface MarkupElements {
   /** Text with a yellow background. */
   mark: MarkupText;
   /** A numbered list. */
-  ol: Modifiers & {
+  ol: HTMLModifiers & {
     /** The number of the first item. Defaults to 1. */
     start?: number;
   };
@@ -2813,7 +2978,7 @@ export interface MarkupElements {
   /** Superscript text. */
   sup: MarkupText;
   /** A table of `tr` rows, or of `thead`, `tbody`, and `tfoot` sections. A `thead` has a divider below it. */
-  table: Modifiers;
+  table: HTMLModifiers;
   /** A section of a `table`. */
   tbody: Bare;
   /** A cell of a `tr`. */
@@ -2829,9 +2994,9 @@ export interface MarkupElements {
   /** Underlined text. */
   u: MarkupText;
   /** A bulleted list. */
-  ul: Modifiers;
+  ul: HTMLModifiers;
   /** A vector graphic, drawn natively. Without `width` or `height`, it fills the width it's offered at the aspect ratio of its `viewBox`. */
-  svg: Omit<Modifiers, "width" | "height"> &
+  svg: Omit<HTMLModifiers, "width" | "height"> &
     SVGPresentation & {
       /** The coordinates of the drawing, such as `0 0 24 24`, which scale to fit the frame. */
       viewBox?: string;

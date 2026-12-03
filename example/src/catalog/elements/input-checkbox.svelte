@@ -10,7 +10,7 @@
     ><input
       type="checkbox"
       checked={wifi}
-      onchange={(next: boolean) => (wifi = next)}
+      onchange={(event) => (wifi = event.currentTarget.checked)}
     />Wi-Fi</label
   >
   <label>
@@ -49,7 +49,7 @@
       type="checkbox"
       required
       checked={terms}
-      onchange={(next: boolean) => (terms = next)}
+      onchange={(event) => (terms = event.currentTarget.checked)}
     />Accept the terms</label
   >
   <p>Size: {size}</p>

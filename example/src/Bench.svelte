@@ -182,7 +182,7 @@
         <p font="headline">{status}</p>
         <input
           value={text}
-          oninput={(value) => (text = value)}
+          oninput={(event) => (text = event.currentTarget.value)}
           {@attach (node: { id: number }) => {
             field = node;
           }}
@@ -195,7 +195,7 @@
               ><input
                 type="checkbox"
                 checked={row.done}
-                onchange={(checked) => (row.done = checked)}
+                onchange={(event) => (row.done = event.currentTarget.checked)}
               /></label
             >
           </hstack>

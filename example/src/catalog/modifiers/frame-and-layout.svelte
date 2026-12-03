@@ -90,7 +90,7 @@
           ><input
             type="checkbox"
             checked={hidden}
-            onchange={(next) => (hidden = next)}
+            onchange={(event) => (hidden = event.currentTarget.checked)}
           />
           Hide the badge
         </label>
@@ -109,7 +109,7 @@
           ><input
             type="checkbox"
             checked={removed}
-            onchange={(next) => (removed = next)}
+            onchange={(event) => (removed = event.currentTarget.checked)}
           />
           Remove the badge
         </label>

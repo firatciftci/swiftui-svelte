@@ -1057,7 +1057,7 @@ This element doesn't take modifiers.
         min={0}
         max={5}
         step={1}
-        oninput={(value) => (rating = value)}
+        oninput={(event) => (rating = event.currentTarget.valueAsNumber)}
       />
     </a11yrepresentation>
   </hstack>
@@ -2351,11 +2351,13 @@ This element doesn't take modifiers.
 
 A `Form`: a screen with the grouped look of the Settings app that a `button` with `type="submit"` submits once its constraints pass.
 
-| Attribute    | Type                                                      | Description                                                                                                                                             |
-| ------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `novalidate` | `boolean`                                                 | Skips the constraint checks when the form submits.                                                                                                      |
-| `onsubmit`   | `(data: Record<string, string \| Array<string>>) => void` | Runs when the form submits, with the values of its named controls, keyed by `name`. A checkbox or radio button adds its `value` only when it's checked. |
-| `onreset`    | `() => void`                                              | Because the form doesn't restore values on its own, reset your state in the handler that runs when a `button` with `type="reset"` resets the form.      |
+| Attribute    | Type                                     | Description                                                                                                                                                                                             |
+| ------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `novalidate` | `boolean`                                | Skips the constraint checks when the form submits.                                                                                                                                                      |
+| `onsubmit`   | `EventHandler<SubmitEvent, FormElement>` | Runs when the form submits, once its controls pass their constraints, and you can use `currentTarget.elements` to list the controls inside it and `elements.namedItem(name)` to find one by its `name`. |
+| `onreset`    | `EventHandler<Event, FormElement>`       | Because the form doesn't restore values on its own, reset your state in the handler that runs when a `button` with `type="reset"` resets the form.                                                      |
+| `oninput`    | `EventHandler<Event, FormElement>`       | Runs when a control inside the form runs `oninput`, after the control's own handler.                                                                                                                    |
+| `onchange`   | `EventHandler<Event, FormElement>`       | Runs when a control inside the form runs `onchange`, after the control's own handler.                                                                                                                   |
 
 ```svelte
 <script lang="ts">
@@ -2366,8 +2368,13 @@ A `Form`: a screen with the grouped look of the Settings app that a `button` wit
 </script>
 
 <form
-  onsubmit={(data: Record<string, string | Array<string>>) => {
-    submitted = JSON.stringify(data);
+  onsubmit={(event) => {
+    const { elements } = event.currentTarget;
+    const checkbox = elements.namedItem("notify");
+    submitted = JSON.stringify({
+      name: elements.namedItem("name")?.value,
+      notify: checkbox?.checked === true ? checkbox.value : undefined,
+    });
   }}
   onreset={() => {
     name = "";
@@ -2380,14 +2387,14 @@ A `Form`: a screen with the grouped look of the Settings app that a `button` wit
     placeholder="Name"
     required
     value={name}
-    oninput={(value: string) => (name = value)}
+    oninput={(event) => (name = event.currentTarget.value)}
   />
   <label
     ><input
       name="notify"
       type="checkbox"
       checked={notify}
-      onchange={(next: boolean) => (notify = next)}
+      onchange={(event) => (notify = event.currentTarget.checked)}
     />Notify me</label
   >
   <button type="submit">Submit</button>
@@ -2418,14 +2425,14 @@ A group of controls under a `legend`, which draws a `Section` inside a `form`, a
     <input
       placeholder="City"
       value={city}
-      oninput={(value: string) => (city = value)}
+      oninput={(event) => (city = event.currentTarget.value)}
     />
   </fieldset>
   <label
     ><input
       type="checkbox"
       checked={locked}
-      onchange={(next: boolean) => (locked = next)}
+      onchange={(event) => (locked = event.currentTarget.checked)}
     />Lock the address</label
   >
 </form>
@@ -2435,11 +2442,11 @@ A group of controls under a `legend`, which draws a `Section` inside a `form`, a
 
 A `DisclosureGroup` that shows its content when the user expands it, with its `summary` child as the title.
 
-| Attribute   | Type                      | Description                                                                     |
-| ----------- | ------------------------- | ------------------------------------------------------------------------------- |
-| `open`      | `boolean`                 | Whether the details are expanded.                                               |
-| `bind:open` | `boolean`                 | Keeps your state in sync with `open`, in both directions.                       |
-| `ontoggle`  | `(open: boolean) => void` | Runs when the user expands or collapses the details, with the new `open` value. |
+| Attribute   | Type                                        | Description                                                                                      |
+| ----------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `open`      | `boolean`                                   | Whether the details are expanded.                                                                |
+| `bind:open` | `boolean`                                   | Keeps your state in sync with `open`, in both directions.                                        |
+| `ontoggle`  | `EventHandler<ToggleEvent, DetailsElement>` | Runs when the user expands or collapses the details, with the new value in `currentTarget.open`. |
 
 ```svelte
 <script lang="ts">
@@ -2490,7 +2497,7 @@ A `DisclosureGroup` that shows its content when the user expands it, with its `s
     {@render outline(files)}
   </sn-section>
   <sn-section header="Settings">
-    <details {open} ontoggle={(next: boolean) => (open = next)}>
+    <details {open} ontoggle={(event) => (open = event.currentTarget.open)}>
       <summary>Advanced</summary>
       <label>
         Debug logging
@@ -2529,14 +2536,14 @@ A label is the text of a control, or a row that holds one, and tapping the text 
     min={0}
     max={100}
     value={width}
-    oninput={(value: number) => (width = value)}
+    oninput={(event) => (width = event.currentTarget.valueAsNumber)}
   />
   <label for="wifi"
     ><input
       id="wifi"
       type="checkbox"
       checked={wifi}
-      onchange={(next: boolean) => (wifi = next)}
+      onchange={(event) => (wifi = event.currentTarget.checked)}
     />Wi-Fi</label
   >
   <label>Nickname <input placeholder="Your nickname" /></label>
@@ -2638,7 +2645,7 @@ A `TimelineView`: redraws its children on a schedule that runs in Swift, so a cl
     ><input
       type="checkbox"
       checked={paused}
-      onchange={(next) => (paused = next)}
+      onchange={(event) => (paused = event.currentTarget.checked)}
     />Pause the clock</label
   >
 </vstack>
@@ -2749,14 +2756,14 @@ This element doesn't take modifiers.
 
 A `WKWebView` that shows the web page at `src`, or the HTML in `srcdoc`. It needs iOS 26 or later, and on earlier versions it stays empty and runs `onerror`.
 
-| Attribute           | Type                          | Description                                                                                                                                                                                        |
-| ------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src`               | `string`                      | The URL of the page, such as `https://example.com`, which must be a full `http` or `https` URL. Each time it changes, a new page loads.                                                            |
-| `srcdoc`            | `string`                      | HTML to show instead of a page from `src`, which loads again each time it changes, with `srcdoc` winning when both are set, as on the web.                                                         |
-| `loading`           | `"eager" \| "lazy"`           | When to load the page: `eager` (loads it right away) or `lazy` (waits until it's near the screen).                                                                                                 |
-| `contentbackground` | `BarVisibility`               | `hidden` or `false` removes the page's default background, so the element's own background shows through wherever the page is transparent, and the attribute also takes `automatic` and `visible`. |
-| `onload`            | `(page: WebPageLoad) => void` | Runs when the page finishes loading, with its URL and title.                                                                                                                                       |
-| `onerror`           | `(message: string) => void`   | Runs with the error message when the page can't load, and it also runs when neither `src` nor `srcdoc` is set, when `src` isn't a full `http` or `https` URL, and on versions before iOS 26.       |
+| Attribute           | Type                                     | Description                                                                                                                                                                                        |
+| ------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src`               | `string`                                 | The URL of the page, such as `https://example.com`, which must be a full `http` or `https` URL. Each time it changes, a new page loads.                                                            |
+| `srcdoc`            | `string`                                 | HTML to show instead of a page from `src`, which loads again each time it changes, with `srcdoc` winning when both are set, as on the web.                                                         |
+| `loading`           | `"eager" \| "lazy"`                      | When to load the page: `eager` (loads it right away) or `lazy` (waits until it's near the screen).                                                                                                 |
+| `contentbackground` | `BarVisibility`                          | `hidden` or `false` removes the page's default background, so the element's own background shows through wherever the page is transparent, and the attribute also takes `automatic` and `visible`. |
+| `onload`            | `EventHandler<Event, FrameElement>`      | Runs when the page finishes loading, with its URL and title in `currentTarget.contentDocument`.                                                                                                    |
+| `onerror`           | `EventHandler<ErrorEvent, FrameElement>` | Runs with the error `message` when the page can't load, and it also runs when neither `src` nor `srcdoc` is set, when `src` isn't a full `http` or `https` URL, and on versions before iOS 26.     |
 
 ```svelte
 <script lang="ts">
@@ -2789,8 +2796,9 @@ A `WKWebView` that shows the web page at `src`, or the HTML in `srcdoc`. It need
   <select
     value={source}
     variant="segmented"
-    onchange={(value: string | number) => {
-      source = sources.find((name) => name === value) ?? source;
+    onchange={(event) => {
+      source =
+        sources.find((name) => name === event.currentTarget.value) ?? source;
       status = "Loading…";
     }}
   >
@@ -2803,8 +2811,9 @@ A `WKWebView` that shows the web page at `src`, or the HTML in `srcdoc`. It need
     height={240}
     srcdoc={source === "site" ? undefined : pages[source]}
     src={source === "site" ? "https://example.com" : undefined}
-    onload={(loaded) => (status = `Loaded “${loaded.title}”`)}
-    onerror={(message: string) => (status = message)}
+    onload={(event) =>
+      (status = `Loaded “${event.currentTarget.contentDocument?.title ?? ""}”`)}
+    onerror={(event) => (status = event.message)}
   ></iframe>
   <iframe srcdoc={absoluteBase} height={60}></iframe>
   <iframe srcdoc={relativeBase} height={60}></iframe>
@@ -2847,7 +2856,7 @@ A `Button`: runs `onclick` when tapped.
 | `bordershape` | `"automatic" \| "capsule" \| "roundedRectangle" \| "circle" \| number`                               | The shape of a bordered or glass button: `automatic`, `capsule`, `roundedRectangle`, `circle`, or a corner radius in points.                                                                                                                                                                                                                                                                        |
 | `repeat`      | `boolean`                                                                                            | Runs `onclick` again and again while the button is held down, as a stepper does.                                                                                                                                                                                                                                                                                                                    |
 | `shortcut`    | `"default" \| "cancel" \| (string & {})`                                                             | A keyboard shortcut that triggers the button from a hardware keyboard, such as `cmd+s`, `cmd+shift+n`, or `escape`. Join modifiers (`cmd`, `shift`, `option`, and `ctrl`) and a key with `+`. `default` makes the button the default for the Return key, and `cancel` makes it the cancel button for the Escape key. On iPad, holding Command lists the shortcuts of buttons in menus and toolbars. |
-| `onclick`     | `() => void`                                                                                         | Runs when the button is tapped.                                                                                                                                                                                                                                                                                                                                                                     |
+| `onclick`     | `EventHandler<PointerEvent, ButtonElement>`                                                          | Runs when the button is tapped.                                                                                                                                                                                                                                                                                                                                                                     |
 
 ```svelte
 <script lang="ts">
@@ -3012,7 +3021,10 @@ A `Menu`: opens a menu of its children when tapped.
     </button>
     <label>
       Sort by
-      <select value={sort} onchange={(value) => (sort = value)}>
+      <select
+        value={sort}
+        onchange={(event) => (sort = event.currentTarget.value)}
+      >
         <option value="name">Name</option>
         <option value="date">Date</option>
       </select>
@@ -3067,41 +3079,41 @@ A `TipView`: shows a TipKit tip inline, with a button that closes it.
 
 A `TextField` or `SecureField` is a form control for one line of text. Its `type` picks the keyboard, the autofill, and whether the text is hidden.
 
-| Attribute           | Type                                                                                                                                                                                    | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `disabled`          | `boolean`                                                                                                                                                                               | Disables every control inside the element. Turns the control off, so the user can't change it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `name`              | `string`                                                                                                                                                                                | The name of the control, which its `form`'s `onsubmit` data uses as the `name` key.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `required`          | `boolean`                                                                                                                                                                               | Requires a value, so the `form` doesn't submit while the control is empty.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `oninvalid`         | `(message: string) => void`                                                                                                                                                             | Runs when the control fails its constraints at submit, with the message, and the `form` doesn't submit.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `value`             | `string \| number \| null \| `#${string}``                                                                                                                                              | The text in the field. Leave it out to let the field keep whatever the user types. The number in the field, which is `null` when the field is empty. The current value of the slider. The value that the `form`'s `onsubmit` data gets when the box is checked, which defaults to `on`. The value that the `form`'s `onsubmit` data gets when this button is picked. The picked value, in the format of `type`. The picked color, as `#rrggbb`.                                                                                                                                                                                                                                                                                                                              |
-| `bind:value`        | `string \| number \| null \| `#${string}``                                                                                                                                              | Keeps your state in sync with `value`, in both directions.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `debounce`          | `number`                                                                                                                                                                                | Milliseconds to wait after the user stops typing before `oninput` runs. Defaults to 0, which runs it on every keystroke.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `oninput`           | `((value: string) => void) \| ((value: number \| null) => void) \| ((value: number) => void) \| ((checked: boolean) => void) \| ((value: `#${string}`) => void)`                        | Runs with the new text on each keystroke, or after the `debounce` delay. Runs on each change, with the number, or `null` when the field is empty or doesn't hold a number. Runs while the user drags the slider, with the new value. Runs when the user checks or unchecks the box, with the new `checked` value. Runs when the user picks this button, with its new `checked` value. Runs on each change, with the new value. Runs on each change, with the hex color.                                                                                                                                                                                                                                                                                                      |
-| `selection`         | `TextRange`                                                                                                                                                                             | The selected text, or the insertion point when `start` and `end` are equal. Set it to move the cursor or select part of the text, such as `{ start: 0, end: value.length }` to select everything.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `bind:selection`    | `TextRange`                                                                                                                                                                             | Keeps your state in sync with `selection`, in both directions.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `onselectionchange` | `(selection: TextRange) => void`                                                                                                                                                        | Runs when the user moves the insertion point or changes the selection, with the new range.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `placeholder`       | `string`                                                                                                                                                                                | The text shown while the control is empty. The text shown in the field while it's empty.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `placeholdercolor`  | `ShapeStyle`                                                                                                                                                                            | Sets the color of the placeholder text, such as a named color or a CSS color. If you leave it out, the placeholder uses the system's secondary color.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `readonly`          | `boolean`                                                                                                                                                                               | Lets the user read, select, and copy the text but not change it, and as on the web, a read-only control skips validation. Lets the user read and copy the number but not change it, and as on the web, a read-only control skips validation. Shows the value as text that the user can read but not change, and as on the web, a read-only control skips validation.                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `autocomplete`      | `FullAutoFill`                                                                                                                                                                          | What the text is, such as `email`, `username`, `current-password`, `new-password`, or `one-time-code`, so the system can offer autofill.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `autocapitalize`    | `"off" \| "none" \| "on" \| "sentences" \| "words" \| "characters"`                                                                                                                     | Sets how the text is capitalized: `off` or `none`, `on` or `sentences`, `words`, or `characters`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `autocorrect`       | `"on" \| "off"`                                                                                                                                                                         | Whether autocorrection is on: `on` or `off`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `inputmode`         | `"text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"`                                                                                                             | Sets the keyboard to show: `text`, `decimal`, `numeric`, `tel`, `search`, `email`, or `url`. The `type` of an `input` already picks a keyboard, so set this only when you want to override it. _iOS-specific._                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `enterkeyhint`      | `"enter" \| "done" \| "go" \| "next" \| "search" \| "send"`                                                                                                                             | The label on the Return key: `enter`, `done`, `go`, `next`, `search`, or `send`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `minlength`         | `number`                                                                                                                                                                                | The fewest characters the text can have to pass validation.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `maxlength`         | `number`                                                                                                                                                                                | The most characters the user can type.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `donelabel`         | `string`                                                                                                                                                                                | Shows a button with this label above the keyboard while the control has focus, such as `Done`, where tapping it hides the keyboard. _iOS-specific._ Shows a button with this label above the keyboard while the field has focus, such as `Done`, where tapping it hides the keyboard, which matters for number keyboards that have no Return key. _iOS-specific._                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `pattern`           | `string`                                                                                                                                                                                | A regular expression that the whole text must match to pass validation, such as `[A-Z]{3}`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `variant`           | `FieldVariant \| "automatic" \| "compact" \| "graphical" \| "wheel"`                                                                                                                    | The look of the field: `automatic`, `plain`, or `roundedBorder`. The look of the picker: `automatic`, `compact`, `graphical`, or `wheel`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `onchange`          | `((value: string) => void) \| ((value: number \| null) => void) \| ((value: number) => void) \| ((checked: boolean) => void) \| ((value: `#${string}`) => void)`                        | Runs with the value when the user presses Return or leaves the field after changing the text. Runs when the user presses Return or leaves the field, with the number or `null`. Runs when the user lets go of the slider, with the final value. Runs when the user checks or unchecks the box, with the new `checked` value. Runs when the user picks this button, with its new `checked` value. Runs when the user picks a value, with the new value. Runs when the user picks a color, with the hex color.                                                                                                                                                                                                                                                                 |
-| `type`              | `"text" \| "email" \| "search" \| "tel" \| "url" \| "password" \| "number" \| "range" \| "checkbox" \| "radio" \| "date" \| "time" \| "datetime-local" \| "month" \| "week" \| "color"` | The kind of text: `text`, `email`, `search`, `tel`, or `url`. Hides what the user types, and a password field doesn't report its selection, because the system's secure field doesn't expose one. A number field, with a stepper beside it. A slider that lets the user pick a number between `min` and `max`. A `Toggle` that the user turns on or off. One choice in a group of radio buttons: every button in the group takes the same `name`, with `checked` set on the one that's picked. A date, time, or month picker, which uses the value format of its `type`: `date` as `YYYY-MM-DD`, `time` as `HH:mm`, `datetime-local` as `YYYY-MM-DDTHH:mm`, `month` as `YYYY-MM`, or `week` as `YYYY-Www`. A `ColorPicker` that lets the user pick a color, as a hex string. |
-| `min`               | `number \| string`                                                                                                                                                                      | The lowest number that passes validation, which is also the stepper's lower limit. The lowest value, which defaults to 0. The earliest value the user can pick, in the format of `type`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `max`               | `number \| string`                                                                                                                                                                      | The highest number that passes validation, which is also the stepper's upper limit. The highest value, which defaults to 100. The latest value the user can pick, in the format of `type`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `step`              | `number \| "any"`                                                                                                                                                                       | The amount that each stepper press adds or subtracts, which defaults to 1. Set it to `any` to allow any number. Snaps the value to multiples of this number, which defaults to 1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `format`            | `NumberFormat`                                                                                                                                                                          | How the number is shown and parsed, with the `Intl.NumberFormatOptions` names: `style` as `decimal`, `percent`, or `currency`, with `currency` such as `USD`, and the fraction digit bounds. Text that doesn't parse under it makes the field invalid at submit.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `checked`           | `boolean`                                                                                                                                                                               | Whether the box is checked. Whether this button is picked, which your state decides, so set it on every button in the group.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `bind:checked`      | `boolean`                                                                                                                                                                               | Keeps your state in sync with `checked`, in both directions.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `switch`            | `boolean`                                                                                                                                                                               | Draws the box as a switch, which forms already do by default, so this matters only where the default is a checkbox. _iOS-specific._                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Attribute           | Type                                                                                                                                                                                                                                                                                                    | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `disabled`          | `boolean`                                                                                                                                                                                                                                                                                               | Disables every control inside the element. Turns the control off, so the user can't change it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `name`              | `string`                                                                                                                                                                                                                                                                                                | The name of the control, which its `form`'s `onsubmit` data uses as the `name` key.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `required`          | `boolean`                                                                                                                                                                                                                                                                                               | Requires a value, so the `form` doesn't submit while the control is empty.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `oninvalid`         | `EventHandler<Event, ControlElement>`                                                                                                                                                                                                                                                                   | Runs when the control fails its constraints at submit, which stops the `form` from submitting, with the message in the control's `validationMessage`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `value`             | `string \| number \| null \| `#${string}``                                                                                                                                                                                                                                                              | The text in the field. Leave it out to let the field keep whatever the user types. The number in the field, which is `null` when the field is empty. The current value of the slider. The value that the `form`'s `onsubmit` data gets when the box is checked, which defaults to `on`. The value that the `form`'s `onsubmit` data gets when this button is picked. The picked value, in the format of `type`. The picked color, as `#rrggbb`.                                                                                                                                                                                                                                                                                                                              |
+| `bind:value`        | `string \| number \| null \| `#${string}``                                                                                                                                                                                                                                                              | Keeps your state in sync with `value`, in both directions.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `debounce`          | `number`                                                                                                                                                                                                                                                                                                | Milliseconds to wait after the user stops typing before `oninput` runs. Defaults to 0, which runs it on every keystroke.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `oninput`           | `EventHandler<InputEvent, TextControlElement> \| EventHandler<InputEvent, NumberControlElement> \| EventHandler<Event, NumberControlElement> \| EventHandler<Event, CheckControlElement> \| EventHandler<Event, ValueControlElement<string>> \| EventHandler<Event, ValueControlElement<`#${string}`>>` | Runs on each keystroke, or after the `debounce` delay, with the new text in `currentTarget.value`. Runs on each change, with `currentTarget.valueAsNumber` as the number, or `NaN` when the field is empty or doesn't hold one. Runs while the user drags the slider, with the new value in `currentTarget.valueAsNumber`. Runs when the user checks or unchecks the box, with the new value in `currentTarget.checked`. Runs when the user picks this button, with its new value in `currentTarget.checked`. Runs on each change, with the new value in `currentTarget.value`. Runs on each change, with the hex color in `currentTarget.value`.                                                                                                                            |
+| `selection`         | `TextRange`                                                                                                                                                                                                                                                                                             | The selected text, or the insertion point when `start` and `end` are equal. Set it to move the cursor or select part of the text, such as `{ start: 0, end: value.length }` to select everything.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `bind:selection`    | `TextRange`                                                                                                                                                                                                                                                                                             | Keeps your state in sync with `selection`, in both directions.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `onselectionchange` | `EventHandler<Event, TextControlElement>`                                                                                                                                                                                                                                                               | Runs when the user moves the insertion point or changes the selection, with the new range in `currentTarget.selectionStart` and `selectionEnd`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `placeholder`       | `string`                                                                                                                                                                                                                                                                                                | The text shown while the control is empty. The text shown in the field while it's empty.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `placeholdercolor`  | `ShapeStyle`                                                                                                                                                                                                                                                                                            | Sets the color of the placeholder text, such as a named color or a CSS color. If you leave it out, the placeholder uses the system's secondary color.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `readonly`          | `boolean`                                                                                                                                                                                                                                                                                               | Lets the user read, select, and copy the text but not change it, and as on the web, a read-only control skips validation. Lets the user read and copy the number but not change it, and as on the web, a read-only control skips validation. Shows the value as text that the user can read but not change, and as on the web, a read-only control skips validation.                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `autocomplete`      | `FullAutoFill`                                                                                                                                                                                                                                                                                          | What the text is, such as `email`, `username`, `current-password`, `new-password`, or `one-time-code`, so the system can offer autofill.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `autocapitalize`    | `"off" \| "none" \| "on" \| "sentences" \| "words" \| "characters"`                                                                                                                                                                                                                                     | Sets how the text is capitalized: `off` or `none`, `on` or `sentences`, `words`, or `characters`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `autocorrect`       | `"on" \| "off"`                                                                                                                                                                                                                                                                                         | Whether autocorrection is on: `on` or `off`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `inputmode`         | `"text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"`                                                                                                                                                                                                                             | Sets the keyboard to show: `text`, `decimal`, `numeric`, `tel`, `search`, `email`, or `url`. The `type` of an `input` already picks a keyboard, so set this only when you want to override it. _iOS-specific._                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `enterkeyhint`      | `"enter" \| "done" \| "go" \| "next" \| "search" \| "send"`                                                                                                                                                                                                                                             | The label on the Return key: `enter`, `done`, `go`, `next`, `search`, or `send`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `minlength`         | `number`                                                                                                                                                                                                                                                                                                | The fewest characters the text can have to pass validation.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `maxlength`         | `number`                                                                                                                                                                                                                                                                                                | The most characters the user can type.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `donelabel`         | `string`                                                                                                                                                                                                                                                                                                | Shows a button with this label above the keyboard while the control has focus, such as `Done`, where tapping it hides the keyboard. _iOS-specific._ Shows a button with this label above the keyboard while the field has focus, such as `Done`, where tapping it hides the keyboard, which matters for number keyboards that have no Return key. _iOS-specific._                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `pattern`           | `string`                                                                                                                                                                                                                                                                                                | A regular expression that the whole text must match to pass validation, such as `[A-Z]{3}`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `variant`           | `FieldVariant \| "automatic" \| "compact" \| "graphical" \| "wheel"`                                                                                                                                                                                                                                    | The look of the field: `automatic`, `plain`, or `roundedBorder`. The look of the picker: `automatic`, `compact`, `graphical`, or `wheel`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `onchange`          | `EventHandler<Event, TextControlElement> \| EventHandler<Event, NumberControlElement> \| EventHandler<Event, CheckControlElement> \| EventHandler<Event, ValueControlElement<string>> \| EventHandler<Event, ValueControlElement<`#${string}`>>`                                                        | Runs when the user presses Return or leaves the field after changing the text. Runs when the user presses Return or leaves the field. Runs when the user lets go of the slider, with the final value in `currentTarget.valueAsNumber`. Runs when the user checks or unchecks the box, with the new value in `currentTarget.checked`. Runs when the user picks this button, with its new value in `currentTarget.checked`. Runs when the user picks a value, with the new value in `currentTarget.value`. Runs when the user picks a color, with the hex color in `currentTarget.value`.                                                                                                                                                                                      |
+| `type`              | `"text" \| "email" \| "search" \| "tel" \| "url" \| "password" \| "number" \| "range" \| "checkbox" \| "radio" \| "date" \| "time" \| "datetime-local" \| "month" \| "week" \| "color"`                                                                                                                 | The kind of text: `text`, `email`, `search`, `tel`, or `url`. Hides what the user types, and a password field doesn't report its selection, because the system's secure field doesn't expose one. A number field, with a stepper beside it. A slider that lets the user pick a number between `min` and `max`. A `Toggle` that the user turns on or off. One choice in a group of radio buttons: every button in the group takes the same `name`, with `checked` set on the one that's picked. A date, time, or month picker, which uses the value format of its `type`: `date` as `YYYY-MM-DD`, `time` as `HH:mm`, `datetime-local` as `YYYY-MM-DDTHH:mm`, `month` as `YYYY-MM`, or `week` as `YYYY-Www`. A `ColorPicker` that lets the user pick a color, as a hex string. |
+| `min`               | `number \| string`                                                                                                                                                                                                                                                                                      | The lowest number that passes validation, which is also the stepper's lower limit. The lowest value, which defaults to 0. The earliest value the user can pick, in the format of `type`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `max`               | `number \| string`                                                                                                                                                                                                                                                                                      | The highest number that passes validation, which is also the stepper's upper limit. The highest value, which defaults to 100. The latest value the user can pick, in the format of `type`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `step`              | `number \| "any"`                                                                                                                                                                                                                                                                                       | The amount that each stepper press adds or subtracts, which defaults to 1. Set it to `any` to allow any number. Snaps the value to multiples of this number, which defaults to 1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `format`            | `NumberFormat`                                                                                                                                                                                                                                                                                          | How the number is shown and parsed, with the `Intl.NumberFormatOptions` names: `style` as `decimal`, `percent`, or `currency`, with `currency` such as `USD`, and the fraction digit bounds. Text that doesn't parse under it makes the field invalid at submit.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `checked`           | `boolean`                                                                                                                                                                                                                                                                                               | Whether the box is checked. Whether this button is picked, which your state decides, so set it on every button in the group.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `bind:checked`      | `boolean`                                                                                                                                                                                                                                                                                               | Keeps your state in sync with `checked`, in both directions.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `switch`            | `boolean`                                                                                                                                                                                                                                                                                               | Draws the box as a switch, which forms already do by default, so this matters only where the default is a checkbox. _iOS-specific._                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 ```svelte
 <script lang="ts">
@@ -3123,7 +3135,7 @@ A `TextField` or `SecureField` is a form control for one line of text. Its `type
     autocorrect="off"
     enterkeyhint="next"
     value={email}
-    oninput={(value: string) => (email = value)}
+    oninput={(event) => (email = event.currentTarget.value)}
   />
   <input
     placeholder="Code"
@@ -3131,34 +3143,34 @@ A `TextField` or `SecureField` is a form control for one line of text. Its `type
     minlength={4}
     maxlength={4}
     value={code}
-    oninput={(value: string) => (code = value.toUpperCase())}
+    oninput={(event) => (code = event.currentTarget.value.toUpperCase())}
   />
   <input
     placeholder="Secret"
     type="password"
     autocomplete="new-password"
     value={secret}
-    oninput={(value: string) => (secret = value)}
+    oninput={(event) => (secret = event.currentTarget.value)}
   />
   <input
     type="search"
     placeholder="Search"
     enterkeyhint="search"
     value={search}
-    oninput={(value: string) => (search = value)}
+    oninput={(event) => (search = event.currentTarget.value)}
   />
   <input
     type="url"
     placeholder="Website"
     required
     pattern="https://.*"
-    oninvalid={(message: string) => (status = message)}
+    oninvalid={(event) => (status = event.currentTarget.validationMessage)}
   />
   <input
     placeholder="Bio"
     debounce={1000}
     value={bio}
-    oninput={(value: string) => (bio = value)}
+    oninput={(event) => (bio = event.currentTarget.value)}
   />
   <button type="button" onclick={() => (saved = bio)}>Save bio</button>
   <p>Saved bio: {saved}</p>
@@ -3243,14 +3255,14 @@ A `TextEditor`: an editable area for many lines of text that scrolls. Give it a 
 | `disabled`                | `boolean`                                                                   | Disables every control inside the element. Turns the control off, so the user can't change it.                                                                                                                 |
 | `name`                    | `string`                                                                    | The name of the control, which its `form`'s `onsubmit` data uses as the `name` key.                                                                                                                            |
 | `required`                | `boolean`                                                                   | Requires a value, so the `form` doesn't submit while the control is empty.                                                                                                                                     |
-| `oninvalid`               | `(message: string) => void`                                                 | Runs when the control fails its constraints at submit, with the message, and the `form` doesn't submit.                                                                                                        |
+| `oninvalid`               | `EventHandler<Event, ControlElement>`                                       | Runs when the control fails its constraints at submit, which stops the `form` from submitting, with the message in the control's `validationMessage`.                                                          |
 | `value`                   | `string`                                                                    | The text in the field. Leave it out to let the field keep whatever the user types.                                                                                                                             |
 | `bind:value`              | `string`                                                                    | Keeps your state in sync with `value`, in both directions.                                                                                                                                                     |
 | `debounce`                | `number`                                                                    | Milliseconds to wait after the user stops typing before `oninput` runs. Defaults to 0, which runs it on every keystroke.                                                                                       |
-| `oninput`                 | `(value: string) => void`                                                   | Runs with the new text on each keystroke, or after the `debounce` delay.                                                                                                                                       |
+| `oninput`                 | `EventHandler<InputEvent, TextControlElement>`                              | Runs on each keystroke, or after the `debounce` delay, with the new text in `currentTarget.value`.                                                                                                             |
 | `selection`               | `TextRange`                                                                 | The selected text, or the insertion point when `start` and `end` are equal. Set it to move the cursor or select part of the text, such as `{ start: 0, end: value.length }` to select everything.              |
 | `bind:selection`          | `TextRange`                                                                 | Keeps your state in sync with `selection`, in both directions.                                                                                                                                                 |
-| `onselectionchange`       | `(selection: TextRange) => void`                                            | Runs when the user moves the insertion point or changes the selection, with the new range.                                                                                                                     |
+| `onselectionchange`       | `EventHandler<Event, TextControlElement>`                                   | Runs when the user moves the insertion point or changes the selection, with the new range in `currentTarget.selectionStart` and `selectionEnd`.                                                                |
 | `placeholder`             | `string`                                                                    | The text shown while the control is empty.                                                                                                                                                                     |
 | `placeholdercolor`        | `ShapeStyle`                                                                | Sets the color of the placeholder text, such as a named color or a CSS color. If you leave it out, the placeholder uses the system's secondary color.                                                          |
 | `readonly`                | `boolean`                                                                   | Lets the user read, select, and copy the text but not change it, and as on the web, a read-only control skips validation.                                                                                      |
@@ -3263,7 +3275,7 @@ A `TextEditor`: an editable area for many lines of text that scrolls. Give it a 
 | `maxlength`               | `number`                                                                    | The most characters the user can type.                                                                                                                                                                         |
 | `donelabel`               | `string`                                                                    | Shows a button with this label above the keyboard while the control has focus, such as `Done`, where tapping it hides the keyboard. _iOS-specific._                                                            |
 | `scrollcontentbackground` | `BarVisibility`                                                             | `hidden` or `false` removes the editor's system background so the element's own background shows through, like SwiftUI's `scrollContentBackground(.hidden)`. Also takes `automatic` and `visible`.             |
-| `onchange`                | `(value: string) => void`                                                   | Runs with the value when the editor loses focus after the user changed the text.                                                                                                                               |
+| `onchange`                | `EventHandler<Event, TextControlElement>`                                   | Runs when the editor loses focus after the user changed the text.                                                                                                                                              |
 
 ```svelte
 <script lang="ts">
@@ -3314,18 +3326,18 @@ A `TextEditor`: an editable area for many lines of text that scrolls. Give it a 
 
 A `Picker` that lets the user choose one `option`, or several when `multiple` is set, which you can wrap in a `label` to give the row a title.
 
-| Attribute    | Type                                                                                | Description                                                                                                                                                                                                                                                  |
-| ------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `disabled`   | `boolean`                                                                           | Disables every control inside the element. Turns the control off, so the user can't change it.                                                                                                                                                               |
-| `name`       | `string`                                                                            | The name of the control, which its `form`'s `onsubmit` data uses as the `name` key.                                                                                                                                                                          |
-| `required`   | `boolean`                                                                           | Requires a value, so the `form` doesn't submit while the control is empty.                                                                                                                                                                                   |
-| `oninvalid`  | `(message: string) => void`                                                         | Runs when the control fails its constraints at submit, with the message, and the `form` doesn't submit.                                                                                                                                                      |
-| `multiple`   | `false \| true`                                                                     | Leave it out, or set it to `false`, to let the user choose one option. Set it to `true` to let the user choose several options.                                                                                                                              |
-| `value`      | `string \| number \| Array<string \| number>`                                       | The `value` of the selected `option`. The `value`s of the selected `option`s, in the order of the options.                                                                                                                                                   |
-| `bind:value` | `string \| number \| Array<string \| number>`                                       | Keeps your state in sync with `value`, in both directions.                                                                                                                                                                                                   |
-| `variant`    | `"automatic" \| "menu" \| "segmented" \| "wheel" \| "inline" \| "navigation"`       | The look of the picker: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside an `sn-stack`. The look of the picker: `inline`, `menu`, or `navigation`. |
-| `oninput`    | `((value: string \| number) => void) \| ((value: Array<string \| number>) => void)` | Runs on each change, with the new `value`. Runs on each change, with the new array of values.                                                                                                                                                                |
-| `onchange`   | `((value: string \| number) => void) \| ((value: Array<string \| number>) => void)` | Runs when the user picks an option, with the new `value`. Runs when the selection changes, with the new array of values.                                                                                                                                     |
+| Attribute    | Type                                                                          | Description                                                                                                                                                                                                                                                  |
+| ------------ | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `disabled`   | `boolean`                                                                     | Disables every control inside the element. Turns the control off, so the user can't change it.                                                                                                                                                               |
+| `name`       | `string`                                                                      | The name of the control, which its `form`'s `onsubmit` data uses as the `name` key.                                                                                                                                                                          |
+| `required`   | `boolean`                                                                     | Requires a value, so the `form` doesn't submit while the control is empty.                                                                                                                                                                                   |
+| `oninvalid`  | `EventHandler<Event, ControlElement>`                                         | Runs when the control fails its constraints at submit, which stops the `form` from submitting, with the message in the control's `validationMessage`.                                                                                                        |
+| `multiple`   | `false \| true`                                                               | Leave it out, or set it to `false`, to let the user choose one option. Set it to `true` to let the user choose several options.                                                                                                                              |
+| `value`      | `string \| number \| Array<string \| number>`                                 | The `value` of the selected `option`. The `value`s of the selected `option`s, in the order of the options.                                                                                                                                                   |
+| `bind:value` | `string \| number \| Array<string \| number>`                                 | Keeps your state in sync with `value`, in both directions.                                                                                                                                                                                                   |
+| `variant`    | `"automatic" \| "menu" \| "segmented" \| "wheel" \| "inline" \| "navigation"` | The look of the picker: `automatic`, `menu`, `segmented`, `wheel`, `inline`, or `navigation`. `navigation` opens the options on their own screen, so the picker needs to be inside an `sn-stack`. The look of the picker: `inline`, `menu`, or `navigation`. |
+| `oninput`    | `EventHandler<Event, SelectElement>`                                          | Runs on each change, with the new `value` in `currentTarget.value`. Runs on each change, with the selected options in `currentTarget.selectedOptions`.                                                                                                       |
+| `onchange`   | `EventHandler<Event, SelectElement>`                                          | Runs when the user picks an option, with the new `value` in `currentTarget.value`. Runs when the selection changes, with the selected options in `currentTarget.selectedOptions`.                                                                            |
 
 ```svelte
 <script lang="ts">
@@ -3339,7 +3351,7 @@ A `Picker` that lets the user choose one `option`, or several when `multiple` is
     Fruit
     <select
       value={fruit}
-      onchange={(value: string | number) => (fruit = String(value))}
+      onchange={(event) => (fruit = String(event.currentTarget.value))}
     >
       <optgroup label="Pomes">
         <option value="apple">Apple</option>
@@ -3353,7 +3365,10 @@ A `Picker` that lets the user choose one `option`, or several when `multiple` is
     <select
       multiple
       value={sizes}
-      onchange={(value: Array<string | number>) => (sizes = value.map(String))}
+      onchange={(event) =>
+        (sizes = event.currentTarget.selectedOptions.map((option) =>
+          String(option.value),
+        ))}
     >
       <option value="s">Small</option>
       <option value="m">Medium</option>
@@ -3843,7 +3858,7 @@ A link inside an `svg` is a group, but elsewhere it pushes its screen through th
 | `visibility`                  | `"visible" \| "hidden"`                                                              | `hidden` hides the element and its children.                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `href`                        | `string`                                                                             | The URL that the link opens, or a route path such as `/items/1`, which the file router pushes.                                                                                                                                                                                                                                                                                                                                                                                     |
 | `data-sveltekit-replacestate` | `"" \| "off" \| true`                                                                | When the link navigates to a route, this replaces the current screen instead of pushing a new one, the same way SvelteKit does. Set it to `off` to push as usual.                                                                                                                                                                                                                                                                                                                  |
-| `onclick`                     | `() => void`                                                                         | Runs when the user taps the link, before it navigates.                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `onclick`                     | `EventHandler<PointerEvent, LinkElement>`                                            | Runs when the user taps the link, before it navigates, which you can stop by calling `event.preventDefault()`.                                                                                                                                                                                                                                                                                                                                                                     |
 
 ### `b`
 
@@ -4111,8 +4126,8 @@ An image from the app bundle, the asset catalog, or a URL, drawn in its frame, o
 | `downsample`    | `number`                                 | Decodes the image so its longest side is at most this many points, at the screen's pixel density. Use it for large photos shown small, so a 6000 by 4000 pixel photo in a 120-point row takes the memory of a thumbnail.                         |
 | `renderingmode` | `"original" \| "template"`               | `template` draws the image in the foreground color, and `original` draws it as it is.                                                                                                                                                            |
 | `interpolation` | `"none" \| "low" \| "medium" \| "high"`  | How smoothly the image is scaled: `none`, `low`, `medium`, or `high`. Use `high` for logos and other raster art drawn much smaller than its pixel size.                                                                                          |
-| `onload`        | `() => void`                             | Runs once when the image has loaded and appears, and again only when `src` or another request attribute changes.                                                                                                                                 |
-| `onerror`       | `(message: string) => void`              | Runs once when the image can't be loaded, with the error message, and again only when the request changes.                                                                                                                                       |
+| `onload`        | `EventHandler<Event, ImageElement>`      | Runs once when the image has loaded and appears, and again only when `src` or another request attribute changes.                                                                                                                                 |
+| `onerror`       | `EventHandler<ErrorEvent, ImageElement>` | Runs once when the image can't be loaded, with the error `message`, and runs again only when the request changes.                                                                                                                                |
 
 ### `ins`
 
@@ -5185,7 +5200,7 @@ Every element takes these attributes, except the few whose entries say they don'
           ><input
             type="checkbox"
             checked={hidden}
-            onchange={(next) => (hidden = next)}
+            onchange={(event) => (hidden = event.currentTarget.checked)}
           />
           Hide the badge
         </label>
@@ -5204,7 +5219,7 @@ Every element takes these attributes, except the few whose entries say they don'
           ><input
             type="checkbox"
             checked={removed}
-            onchange={(next) => (removed = next)}
+            onchange={(event) => (removed = event.currentTarget.checked)}
           />
           Remove the badge
         </label>
@@ -5848,8 +5863,10 @@ Every element takes these attributes, except the few whose entries say they don'
     <select
       value={priority}
       variant="segmented"
-      onchange={(value) =>
-        (priority = priorities.find((name) => name === value) ?? priority)}
+      onchange={(event) =>
+        (priority =
+          priorities.find((name) => name === event.currentTarget.value) ??
+          priority)}
     >
       <option value="normal">Normal</option>
       <option value="high">High</option>
@@ -6197,7 +6214,11 @@ Every element takes these attributes, except the few whose entries say they don'
   onreservedregionschange={(found) => (regions = found)}
 >
   <p>This stack is {width} points wide.</p>
-  <select value={city} variant="segmented" onchange={(value) => (city = value)}>
+  <select
+    value={city}
+    variant="segmented"
+    onchange={(event) => (city = event.currentTarget.value)}
+  >
     <option value="Paris">Paris</option>
     <option value="Tokyo">Tokyo</option>
   </select>
@@ -6469,7 +6490,7 @@ Every element takes these attributes, except the few whose entries say they don'
       ><input
         type="checkbox"
         checked={locked}
-        onchange={(next) => (locked = next)}
+        onchange={(event) => (locked = event.currentTarget.checked)}
       />Lock</label
     >
     <vstack disabled={locked}>
@@ -6485,7 +6506,7 @@ Every element takes these attributes, except the few whose entries say they don'
     <input
       placeholder="Scroll to hide the keyboard"
       value={note}
-      oninput={(value) => (note = value)}
+      oninput={(event) => (note = event.currentTarget.value)}
     />
     <button onclick={() => (darkSheet = true)}>Show a dark sheet</button>
     <vstack spacing={10} labelshidden>
@@ -6496,7 +6517,7 @@ Every element takes these attributes, except the few whose entries say they don'
           ><input
             type="checkbox"
             checked={wifi}
-            onchange={(next) => (wifi = next)}
+            onchange={(event) => (wifi = event.currentTarget.checked)}
           />Wi-Fi</label
         >
       </hstack>
@@ -6509,7 +6530,8 @@ Every element takes these attributes, except the few whose entries say they don'
           value={guests}
           min={1}
           max={10}
-          onchange={(value: number | null) => (guests = value ?? 1)}
+          onchange={(event) =>
+            (guests = event.currentTarget.valueAsNumber || 1)}
         />
       </hstack>
     </vstack>
@@ -6517,7 +6539,7 @@ Every element takes these attributes, except the few whose entries say they don'
       ><input
         type="checkbox"
         checked={loading}
-        onchange={(next) => (loading = next)}
+        onchange={(event) => (loading = event.currentTarget.checked)}
       />Show placeholders</label
     >
     <vstack
@@ -6534,7 +6556,7 @@ Every element takes these attributes, except the few whose entries say they don'
       ><input
         type="checkbox"
         checked={hidden}
-        onchange={(next) => (hidden = next)}
+        onchange={(event) => (hidden = event.currentTarget.checked)}
       />Hide private details</label
     >
     <vstack spacing={6} redacted={hidden ? "privacy" : false}>
@@ -6870,7 +6892,7 @@ Every element takes these attributes, except the few whose entries say they don'
   min={60}
   max={240}
   value={width}
-  oninput={(value) => (width = value)}
+  oninput={(event) => (width = event.currentTarget.valueAsNumber)}
 />
 <p>Bar width</p>
 <vstack
@@ -7067,8 +7089,8 @@ Every event that an element fires, with the elements that fire it and the type o
 | `onarrangementchange`     | [`primary`](#primary), [`secondary`](#secondary)                                                                                                                                                                                                                                                               | `(arrangement: { zindex: number; axis: "horizontal" \| "vertical" \| null; }) => void` |
 | `onavailabilitychange`    | [`ios:scene-accessory`](#ios:scene-accessory)                                                                                                                                                                                                                                                                  | `(available: boolean) => void`                                                         |
 | `onblur`                  | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
-| `onchange`                | [`textarea`](#textarea), [`select`](#select), [`sn-date-picker`](#sn-date-picker)                                                                                                                                                                                                                              | Differs by element; see its entry                                                      |
-| `onclick`                 | [`sn-link`](#sn-link), [`button`](#button)                                                                                                                                                                                                                                                                     | `() => void`                                                                           |
+| `onchange`                | [`form`](#form), [`textarea`](#textarea), [`select`](#select), [`sn-date-picker`](#sn-date-picker)                                                                                                                                                                                                             | Differs by element; see its entry                                                      |
+| `onclick`                 | [`sn-link`](#sn-link), [`button`](#button)                                                                                                                                                                                                                                                                     | Differs by element; see its entry                                                      |
 | `oncompactcolumnchange`   | [`sn-split`](#sn-split)                                                                                                                                                                                                                                                                                        | `(column: SplitColumn) => void`                                                        |
 | `ondelete`                | [`sn-list`](#sn-list), [`sn-section`](#sn-section)                                                                                                                                                                                                                                                             | `(indices: Array<number>) => void`                                                     |
 | `ondisappear`             | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
@@ -7077,17 +7099,17 @@ Every event that an element fires, with the elements that fire it and the type o
 | `ondroptargetchange`      | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(targeted: boolean) => void`                                                          |
 | `oneditingchange`         | [`sn-list`](#sn-list)                                                                                                                                                                                                                                                                                          | `(editing: boolean) => void`                                                           |
 | `onenabledchange`         | [`ios:scene-accessory`](#ios:scene-accessory)                                                                                                                                                                                                                                                                  | `(enabled: boolean) => void`                                                           |
-| `onerror`                 | [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`iframe`](#iframe)                                                                                                                                                                                         | `(message: string) => void`                                                            |
+| `onerror`                 | [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`iframe`](#iframe)                                                                                                                                                                                         | Differs by element; see its entry                                                      |
 | `onexpandedchange`        | [`sn-section`](#sn-section)                                                                                                                                                                                                                                                                                    | `(expanded: boolean) => void`                                                          |
 | `onexport`                | [`fileexporter`](#fileexporter)                                                                                                                                                                                                                                                                                | `(name: string) => void`                                                               |
 | `onfocus`                 | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
 | `onfocuschange`           | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(focus: string \| number \| null) => void`                                            |
 | `onhover`                 | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(event: HoverValue) => void`                                                          |
-| `oninput`                 | [`sn-search`](#sn-search), [`textarea`](#textarea), [`select`](#select)                                                                                                                                                                                                                                        | Differs by element; see its entry                                                      |
+| `oninput`                 | [`sn-search`](#sn-search), [`form`](#form), [`textarea`](#textarea), [`select`](#select)                                                                                                                                                                                                                       | Differs by element; see its entry                                                      |
 | `onintroend`              | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
-| `oninvalid`               | [`textarea`](#textarea), [`select`](#select)                                                                                                                                                                                                                                                                   | `(message: string) => void`                                                            |
+| `oninvalid`               | [`textarea`](#textarea), [`select`](#select)                                                                                                                                                                                                                                                                   | `EventHandler<Event, ControlElement>`                                                  |
 | `onkeypress`              | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(press: KeyPressValue) => void`                                                       |
-| `onload`                  | [`iframe`](#iframe)                                                                                                                                                                                                                                                                                            | `(page: WebPageLoad) => void`                                                          |
+| `onload`                  | [`iframe`](#iframe)                                                                                                                                                                                                                                                                                            | `EventHandler<Event, FrameElement>`                                                    |
 | `onlongpress`             | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `() => void`                                                                           |
 | `onmagnify`               | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(magnify: MagnifyValue) => void`                                                      |
 | `onmove`                  | [`sn-list`](#sn-list), [`sn-section`](#sn-section)                                                                                                                                                                                                                                                             | `(move: RowMove) => void`                                                              |
@@ -7100,7 +7122,7 @@ Every event that an element fires, with the elements that fire it and the type o
 | `onprimaryaction`         | [`sn-menu`](#sn-menu)                                                                                                                                                                                                                                                                                          | `() => void`                                                                           |
 | `onrefresh`               | [`scrollview`](#scrollview), [`sn-list`](#sn-list)                                                                                                                                                                                                                                                             | `(signal: AbortSignal) => Promise<unknown> \| void`                                    |
 | `onreservedregionschange` | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(regions: Array<ReservedRegion>) => void`                                             |
-| `onreset`                 | [`form`](#form)                                                                                                                                                                                                                                                                                                | `() => void`                                                                           |
+| `onreset`                 | [`form`](#form)                                                                                                                                                                                                                                                                                                | `EventHandler<Event, FormElement>`                                                     |
 | `onresize`                | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(size: Size) => void`                                                                 |
 | `onrotate`                | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(rotate: RotateValue) => void`                                                        |
 | `onscopechange`           | [`sn-search`](#sn-search)                                                                                                                                                                                                                                                                                      | `(scope: string) => void`                                                              |
@@ -7114,7 +7136,7 @@ Every event that an element fires, with the elements that fire it and the type o
 | `ontap`                   | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(tap: TapValue) => void`                                                              |
 | `ontask`                  | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(signal: AbortSignal) => unknown`                                                     |
 | `ontipaction`             | Every element (see [modifiers](#modifiers))                                                                                                                                                                                                                                                                    | `(id: string) => void`                                                                 |
-| `ontoggle`                | [`details`](#details)                                                                                                                                                                                                                                                                                          | `(open: boolean) => void`                                                              |
+| `ontoggle`                | [`details`](#details)                                                                                                                                                                                                                                                                                          | `EventHandler<ToggleEvent, DetailsElement>`                                            |
 | `ontokenschange`          | [`sn-search`](#sn-search)                                                                                                                                                                                                                                                                                      | `(tokens: Array<SearchToken>) => void`                                                 |
 | `onvisibilitychange`      | [`sn-split`](#sn-split)                                                                                                                                                                                                                                                                                        | `(visibility: SplitVisibility) => void`                                                |
 
@@ -7250,10 +7272,34 @@ type BoxShadowLayer = {
 };
 ```
 
+### `ButtonElement`
+
+A `button` as an event's `currentTarget`.
+
+```ts
+type ButtonElement = ControlElement & {
+  /** The button's `value`. */
+  readonly value: string;
+};
+```
+
 ### `ButtonFeedback`
 
 ```ts
 type ButtonFeedback = Omit<Modifiers, "pressed" | "hovered">;
+```
+
+### `CheckControlElement`
+
+A checkbox or radio button as an event's `currentTarget`.
+
+```ts
+type CheckControlElement = ControlElement & {
+  /** The control's `value`, which defaults to `on`. */
+  readonly value: string;
+  /** Whether the control is checked. */
+  readonly checked: boolean;
+};
 ```
 
 ### `ClipShape`
@@ -7316,6 +7362,33 @@ type ColumnWidth = number | { min?: number; ideal?: number; max?: number };
 
 ```ts
 type ContainerAxes = "horizontal" | "vertical" | "both";
+```
+
+### `ControlElement`
+
+A form control as an event's `currentTarget`.
+
+```ts
+type ControlElement = EventElement & {
+  /** The control's `name`. */
+  readonly name: string;
+  /** The control's `type`, such as `text` or `checkbox`. */
+  readonly type: string;
+  /** Whether the control is turned off. */
+  readonly disabled: boolean;
+  /** Whether the control needs a value. */
+  readonly required: boolean;
+  /** The `form` the control is in, which is `null` when there is none. */
+  readonly form: FormElement | null;
+  /** Which of its constraints the control's value fails. */
+  readonly validity: ValidityState;
+  /** The message of the last `oninvalid`, which is an empty string if there is none. */
+  readonly validationMessage: string;
+  /** Always `null`, because no control picks files, which is why you should use `fileimporter` or `photospicker`. */
+  readonly files: null;
+  /** Returns whether the control's value passes its constraints. */
+  checkValidity(): boolean;
+};
 ```
 
 ### `CSSColorName`
@@ -7498,6 +7571,17 @@ The name of a custom alignment, which starts with two dashes, such as `--value`.
 type CustomAlignment = `--${string}`;
 ```
 
+### `DetailsElement`
+
+A `details` as an event's `currentTarget`.
+
+```ts
+type DetailsElement = EventElement & {
+  /** Whether the details are expanded. */
+  readonly open: boolean;
+};
+```
+
 ### `Detent`
 
 A height a presentation can rest at: `medium`, `large`, `{ fraction }` for a fraction of the screen such as `{ fraction: 0.25 }`, or `{ points }` for a fixed height such as `{ points: 300 }`. _iOS-specific._
@@ -7580,6 +7664,53 @@ type Edge = "top" | "bottom" | "leading" | "trailing";
 type EdgeSet = Edge | "all" | "horizontal" | "vertical";
 ```
 
+### `EventElement`
+
+The element a DOM event runs on, as the event's `target` and `currentTarget`, which has the properties of the DOM element that Svelte Native keeps.
+
+```ts
+type EventElement = {
+  /** The element's name in capital letters, such as `INPUT`. */
+  readonly tagName: string;
+  /** The element's name, such as `input`. */
+  readonly localName: string;
+  /** The element's `id`, which is an empty string when the element has none. */
+  readonly id: string;
+  /** The element around this one, which is `null` when this one is at the top. */
+  readonly parentElement: EventElement | null;
+  /** Returns the attribute's value as a string, or `null` when the element has no attribute with that name. */
+  getAttribute(name: string): string | null;
+  /** Returns whether the element has the attribute. */
+  hasAttribute(name: string): boolean;
+  /** Returns whether `other` is this element or an element inside it. */
+  contains(other: EventElement | null): boolean;
+  /** Adds a listener for events of this type on the element. */
+  addEventListener(
+    type: string,
+    listener: (event: Event) => void,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  /** Removes a listener that `addEventListener` added. */
+  removeEventListener(
+    type: string,
+    listener: (event: Event) => void,
+    options?: boolean | EventListenerOptions,
+  ): void;
+  /** Sends the event to the listeners on the element and on the elements around it, then returns `false` when a listener called `preventDefault()`. */
+  dispatchEvent(event: Event): boolean;
+};
+```
+
+### `EventHandler`
+
+A handler on an HTML element, which receives a DOM event whose `currentTarget` is the element the handler is on and whose `target` is the element where the event started. Click, input, change, submit, reset, focusin, and focusout events bubble to the elements around it.
+
+```ts
+type EventHandler<E extends Event = Event, Target = EventElement> = (
+  event: E & { readonly currentTarget: Target; readonly target: EventElement },
+) => void;
+```
+
 ### `FieldVariant`
 
 ```ts
@@ -7603,6 +7734,47 @@ type Font =
   | "footnote"
   | "caption"
   | "caption2";
+```
+
+### `FormElement`
+
+A `form` as an event's `currentTarget`.
+
+```ts
+type FormElement = EventElement & {
+  /** `namedItem` finds one of the controls inside the form by its `name` or `id`. */
+  readonly elements: ReadonlyArray<
+    ControlElement & {
+      readonly value: string | number;
+      readonly checked: boolean;
+    }
+  > & {
+    namedItem(
+      name: string,
+    ):
+      | (ControlElement & {
+          readonly value: string | number;
+          readonly checked: boolean;
+        })
+      | null;
+  };
+};
+```
+
+### `FrameElement`
+
+An `iframe` as an event's `currentTarget`.
+
+```ts
+type FrameElement = EventElement & {
+  /** The `src` attribute. */
+  readonly src: string;
+  /** The `title` and `URL` of the page that loaded last, which is `null` before one loads. */
+  readonly contentDocument: {
+    readonly title: string;
+    readonly URL: string;
+  } | null;
+};
 ```
 
 ### `GesturePhase`
@@ -7689,6 +7861,19 @@ type HoverValue = {
   rect?: Rect;
   /** The span's bounds on each of its lines, in window coordinates. Only a span gets it, and not on `exit`. */
   rects?: Array<Rect>;
+};
+```
+
+### `ImageElement`
+
+An `img` as an event's `currentTarget`.
+
+```ts
+type ImageElement = EventElement & {
+  /** The `src` attribute. */
+  readonly src: string;
+  /** The `alt` attribute. */
+  readonly alt: string;
 };
 ```
 
@@ -7812,6 +7997,17 @@ type LayerAlignment =
 type Length = number | "infinity";
 ```
 
+### `LinkElement`
+
+An `a` as an event's `currentTarget`.
+
+```ts
+type LinkElement = EventElement & {
+  /** The `href` attribute. */
+  readonly href: string;
+};
+```
+
 ### `MagnifyValue`
 
 The payload of `onmagnify`: the pinch's phase, its magnification, and its velocity.
@@ -7886,6 +8082,19 @@ type NamedColor =
 type NavigationTransition = {
   /** The `matchedtransitionsource` ID of the element to zoom from. */
   zoom: string | number;
+};
+```
+
+### `NumberControlElement`
+
+A number field or slider as an event's `currentTarget`.
+
+```ts
+type NumberControlElement = ControlElement & {
+  /** The number as text, which is an empty string if there is none. */
+  readonly value: string;
+  /** The number, which is `NaN` when the field is empty. */
+  readonly valueAsNumber: number;
 };
 ```
 
@@ -8100,6 +8309,19 @@ type SearchToken =
       /** The SF Symbol name shown on the token. @platform ios */
       symbol?: string;
     };
+```
+
+### `SelectElement`
+
+A `select` as an event's `currentTarget`.
+
+```ts
+type SelectElement = ControlElement & {
+  /** The `value` of the selected option, or of the first one when `multiple` is set, or an empty string. */
+  readonly value: string | number;
+  /** The selected options in order. */
+  readonly selectedOptions: ReadonlyArray<{ readonly value: string | number }>;
+};
 ```
 
 ### `SensoryFeedback`
@@ -8334,6 +8556,21 @@ type TapValue = GesturePoint & {
 };
 ```
 
+### `TextControlElement`
+
+A text field or `textarea` as an event's `currentTarget`.
+
+```ts
+type TextControlElement = ControlElement & {
+  /** The text in the field. */
+  readonly value: string;
+  /** The position where the selection starts, which is `null` for a password field. */
+  readonly selectionStart: number | null;
+  /** The position where the selection ends, which is `null` for a password field. */
+  readonly selectionEnd: number | null;
+};
+```
+
 ### `TextRange`
 
 A range of text in a field, as `start` and `end` offsets into its value, counted the way JavaScript string indices count. When they're equal, the range is the insertion point.
@@ -8438,6 +8675,17 @@ type UnitPointName =
   | "bottomTrailing";
 ```
 
+### `ValueControlElement`
+
+A date, time, or color picker as an event's `currentTarget`.
+
+```ts
+type ValueControlElement<Value> = ControlElement & {
+  /** The picked value. */
+  readonly value: Value;
+};
+```
+
 ### `VerticalAlignment`
 
 ```ts
@@ -8448,19 +8696,6 @@ type VerticalAlignment =
   | "firstTextBaseline"
   | "lastTextBaseline"
   | CustomAlignment;
-```
-
-### `WebPageLoad`
-
-The payload of an `iframe`'s `onload`: the page that finished loading.
-
-```ts
-type WebPageLoad = {
-  /** The URL of the page. */
-  url: string;
-  /** The page's title, or an empty string if it has none. */
-  title: string;
-};
 ```
 
 ### `Weight`

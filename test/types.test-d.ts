@@ -11,6 +11,10 @@ import { platform } from "@sveltenative/swiftui/platform";
 type Txt = MarkupElements["p"];
 type CheckboxInput = Extract<NativeElements["input"], { type: "checkbox" }>;
 type RangeInput = Extract<NativeElements["input"], { type: "range" }>;
+type TextInput = Extract<
+  NativeElements["input"],
+  { type?: "text" | "email" | "search" | "tel" | "url" }
+>;
 
 describe("the element map", () => {
   it("gives Svelte and svelte-check the same native elements", () => {
@@ -85,10 +89,18 @@ describe("the attribute map", () => {
     >();
   });
 
-  it("types handlers by their payload and binds by their attribute", () => {
-    expectTypeOf<CheckboxInput["onchange"]>().toEqualTypeOf<
-      ((isOn: boolean) => void) | undefined
-    >();
+  it("types handlers by their event and binds by their attribute", () => {
+    expectTypeOf<
+      Parameters<
+        NonNullable<CheckboxInput["onchange"]>
+      >[0]["currentTarget"]["checked"]
+    >().toEqualTypeOf<boolean>();
+    expectTypeOf<
+      Parameters<NonNullable<TextInput["oninput"]>>[0]
+    >().toExtend<InputEvent>();
+    expectTypeOf<
+      Parameters<NonNullable<TextInput["oninput"]>>[0]["currentTarget"]["value"]
+    >().toEqualTypeOf<string>();
     expectTypeOf<CheckboxInput["bind:checked"]>().toEqualTypeOf<
       boolean | undefined
     >();

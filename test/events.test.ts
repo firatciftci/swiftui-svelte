@@ -1,0 +1,165 @@
+import { flushSync } from "svelte";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  byTestId,
+  dispatch,
+  edit,
+  find,
+  mountComponent,
+  reset,
+  settle,
+} from "./bridge.ts";
+import Events from "./components/Events.svelte";
+import { events, seen } from "./components/events.ts";
+
+let unmount: (() => void) | undefined;
+const opened: Array<unknown> = [];
+
+function state(): unknown {
+  return byTestId("state")?.children[0]?.text;
+}
+
+async function act(change: () => void): Promise<void> {
+  change();
+  flushSync();
+  await settle();
+}
+
+beforeEach(async () => {
+  reset();
+  events.length = 0;
+  seen.length = 0;
+  opened.length = 0;
+  const call = globalThis.__nativeCall;
+  vi.stubGlobal(
+    "__nativeCall",
+    (
+      id: number,
+      module: string,
+      method: string,
+      json: string,
+      buffers: Array<Uint8Array>,
+    ) => {
+      if (module === "links" && method === "open")
+        opened.push(...(JSON.parse(json) as Array<unknown>));
+      else call(id, module, method, json, buffers);
+    },
+  );
+  unmount = mountComponent(Events);
+  flushSync();
+  await settle();
+});
+
+afterEach(() => {
+  unmount?.();
+  unmount = undefined;
+  vi.unstubAllGlobals();
+});
+
+describe("events on HTML elements", () => {
+  it("wraps a tap in a trusted PointerEvent whose targets are element facades", async () => {
+    await act(() => dispatch(byTestId("inner"), "click"));
+    const [event] = seen;
+    expect(event).toBeInstanceOf(PointerEvent);
+    expect(event).toBeInstanceOf(MouseEvent);
+    expect(event?.isTrusted).toBe(true);
+    expect(event?.bubbles).toBe(true);
+    expect(event?.cancelable).toBe(true);
+    expect(event?.currentTarget).toBeNull();
+    expect(event?.eventPhase).toBe(Event.NONE);
+    expect((event?.target as HTMLButtonElement | null)?.tagName).toBe("BUTTON");
+  });
+
+  it("gives input handlers an InputEvent and reads the value from the target", async () => {
+    await act(() => edit(byTestId("name"), "input", "value", "ada"));
+    const [event] = seen;
+    expect(event).toBeInstanceOf(InputEvent);
+    const target = event?.target as HTMLInputElement | null;
+    expect(target?.value).toBe("ADA");
+    expect(target?.selectionStart).toBeNull();
+    expect(target?.files).toBeNull();
+    expect(target?.validity.valid).toBe(true);
+    expect(target?.form?.tagName).toBe("FORM");
+    expect(state()).toBe("ADA|false|||");
+    expect(byTestId("name")?.attributes.get("value")).toBe("ADA");
+  });
+
+  it("reads checked from a checkbox target", async () => {
+    await act(() => edit(byTestId("agree"), "change", "checked", true));
+    expect(state()).toBe("|true|||");
+  });
+
+  it("maps a key press onto a KeyboardEvent with DOM key names", async () => {
+    await act(() =>
+      dispatch(byTestId("keys"), "keypress", {
+        key: "right",
+        characters: "",
+        modifiers: ["shift"],
+        phase: "down",
+      }),
+    );
+    expect(seen[0]).toBeInstanceOf(KeyboardEvent);
+    expect(events).toEqual(["key ArrowRight true"]);
+  });
+
+  it("synthesizes a bubbling focusin after focus", async () => {
+    await act(() => dispatch(byTestId("name"), "focus"));
+    expect(events).toEqual(["focusin FocusEvent"]);
+  });
+
+  it("keeps payload handlers on sn- elements", async () => {
+    await act(() => edit(find("sn-search"), "input", "text", "pears"));
+    expect(events).toEqual(["search string"]);
+  });
+});
+
+describe("propagation", () => {
+  it("runs capture, target, and bubbling listeners in DOM order", async () => {
+    await act(() => dispatch(byTestId("inner"), "click"));
+    expect(events).toEqual([
+      `capture ${Event.CAPTURING_PHASE}`,
+      `inner ${Event.AT_TARGET}`,
+      `box ${Event.BUBBLING_PHASE} inner`,
+    ]);
+  });
+
+  it("bubbles input to the form with the control as the target", async () => {
+    await act(() => edit(byTestId("name"), "input", "value", "ada"));
+    expect(events).toEqual([`form input input ${Event.BUBBLING_PHASE}`]);
+  });
+
+  it("stops the remaining listeners and ancestors with stopImmediatePropagation", async () => {
+    await act(() => dispatch(byTestId("stopper"), "click"));
+    expect(events).toEqual([`capture ${Event.CAPTURING_PHASE}`, "stopper"]);
+  });
+
+  it("stops at the target with stopPropagation", async () => {
+    await act(() => edit(byTestId("bound"), "input", "value", "hi"));
+    expect(events).toEqual([]);
+  });
+});
+
+describe("default actions", () => {
+  it("records preventDefault on a submit and exposes the form's controls", async () => {
+    await act(() => edit(byTestId("name"), "input", "value", "ada"));
+    seen.length = 0;
+    await act(() => dispatch(byTestId("form"), "submit", { name: "ADA" }));
+    expect(seen[0]).toBeInstanceOf(SubmitEvent);
+    expect(seen[0]?.defaultPrevented).toBe(true);
+    expect(events).toContain("submit true");
+    expect(state()).toBe("ADA|false|||ADA");
+  });
+
+  it("keeps a link from opening when its handler prevents the default", async () => {
+    await act(() => dispatch(byTestId("link"), "click"));
+    expect(opened).toEqual([]);
+  });
+});
+
+describe("bindings next to handlers", () => {
+  it("updates the bound value and the handler's copy from one edit", async () => {
+    await act(() => edit(byTestId("bound"), "input", "value", "hi"));
+    expect(state()).toBe("|false|hi|hi|");
+    expect(byTestId("bound")?.attributes.get("value")).toBe("hi");
+  });
+});

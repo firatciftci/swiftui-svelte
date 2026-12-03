@@ -34,7 +34,7 @@
       ><input
         type="checkbox"
         checked={locked}
-        onchange={(next) => (locked = next)}
+        onchange={(event) => (locked = event.currentTarget.checked)}
       />Lock</label
     >
     <vstack disabled={locked}>
@@ -50,7 +50,7 @@
     <input
       placeholder="Scroll to hide the keyboard"
       value={note}
-      oninput={(value) => (note = value)}
+      oninput={(event) => (note = event.currentTarget.value)}
     />
     <button onclick={() => (darkSheet = true)}>Show a dark sheet</button>
     <vstack spacing={10} labelshidden>
@@ -61,7 +61,7 @@
           ><input
             type="checkbox"
             checked={wifi}
-            onchange={(next) => (wifi = next)}
+            onchange={(event) => (wifi = event.currentTarget.checked)}
           />Wi-Fi</label
         >
       </hstack>
@@ -74,7 +74,8 @@
           value={guests}
           min={1}
           max={10}
-          onchange={(value: number | null) => (guests = value ?? 1)}
+          onchange={(event) =>
+            (guests = event.currentTarget.valueAsNumber || 1)}
         />
       </hstack>
     </vstack>
@@ -82,7 +83,7 @@
       ><input
         type="checkbox"
         checked={loading}
-        onchange={(next) => (loading = next)}
+        onchange={(event) => (loading = event.currentTarget.checked)}
       />Show placeholders</label
     >
     <vstack
@@ -99,7 +100,7 @@
       ><input
         type="checkbox"
         checked={hidden}
-        onchange={(next) => (hidden = next)}
+        onchange={(event) => (hidden = event.currentTarget.checked)}
       />Hide private details</label
     >
     <vstack spacing={6} redacted={hidden ? "privacy" : false}>

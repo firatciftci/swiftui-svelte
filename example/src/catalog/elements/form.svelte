@@ -6,8 +6,13 @@
 </script>
 
 <form
-  onsubmit={(data: Record<string, string | Array<string>>) => {
-    submitted = JSON.stringify(data);
+  onsubmit={(event) => {
+    const { elements } = event.currentTarget;
+    const checkbox = elements.namedItem("notify");
+    submitted = JSON.stringify({
+      name: elements.namedItem("name")?.value,
+      notify: checkbox?.checked === true ? checkbox.value : undefined,
+    });
   }}
   onreset={() => {
     name = "";
@@ -20,14 +25,14 @@
     placeholder="Name"
     required
     value={name}
-    oninput={(value: string) => (name = value)}
+    oninput={(event) => (name = event.currentTarget.value)}
   />
   <label
     ><input
       name="notify"
       type="checkbox"
       checked={notify}
-      onchange={(next: boolean) => (notify = next)}
+      onchange={(event) => (notify = event.currentTarget.checked)}
     />Notify me</label
   >
   <button type="submit">Submit</button>

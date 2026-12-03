@@ -41,8 +41,8 @@
     src=""
     width={60}
     height={60}
-    onerror={(message: string) => {
-      status = message;
+    onerror={(event) => {
+      status = event.message;
       errors += 1;
     }}
     alt="Missing"

@@ -8,7 +8,7 @@
 <input
   testid="limited"
   value={text}
-  oninput={(value) => (text = value.slice(0, 5))}
+  oninput={(event) => (text = event.currentTarget.value.slice(0, 5))}
 />
 <input testid="uncontrolled" oninput={() => {}} />
 <input
@@ -32,7 +32,7 @@
     type="checkbox"
     testid="free"
     checked={free}
-    onchange={(value) => (free = value)}
+    onchange={(event) => (free = event.currentTarget.checked)}
   /></label
 >
 <sn-tabs testid="pinned" selection="first" onselectionchange={() => {}}>

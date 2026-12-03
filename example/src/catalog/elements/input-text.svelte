@@ -17,7 +17,7 @@
     autocorrect="off"
     enterkeyhint="next"
     value={email}
-    oninput={(value: string) => (email = value)}
+    oninput={(event) => (email = event.currentTarget.value)}
   />
   <input
     placeholder="Code"
@@ -25,34 +25,34 @@
     minlength={4}
     maxlength={4}
     value={code}
-    oninput={(value: string) => (code = value.toUpperCase())}
+    oninput={(event) => (code = event.currentTarget.value.toUpperCase())}
   />
   <input
     placeholder="Secret"
     type="password"
     autocomplete="new-password"
     value={secret}
-    oninput={(value: string) => (secret = value)}
+    oninput={(event) => (secret = event.currentTarget.value)}
   />
   <input
     type="search"
     placeholder="Search"
     enterkeyhint="search"
     value={search}
-    oninput={(value: string) => (search = value)}
+    oninput={(event) => (search = event.currentTarget.value)}
   />
   <input
     type="url"
     placeholder="Website"
     required
     pattern="https://.*"
-    oninvalid={(message: string) => (status = message)}
+    oninvalid={(event) => (status = event.currentTarget.validationMessage)}
   />
   <input
     placeholder="Bio"
     debounce={1000}
     value={bio}
-    oninput={(value: string) => (bio = value)}
+    oninput={(event) => (bio = event.currentTarget.value)}
   />
   <button type="button" onclick={() => (saved = bio)}>Save bio</button>
   <p>Saved bio: {saved}</p>

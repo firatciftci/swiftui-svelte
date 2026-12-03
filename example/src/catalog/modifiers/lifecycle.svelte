@@ -33,7 +33,11 @@
   onreservedregionschange={(found) => (regions = found)}
 >
   <p>This stack is {width} points wide.</p>
-  <select value={city} variant="segmented" onchange={(value) => (city = value)}>
+  <select
+    value={city}
+    variant="segmented"
+    onchange={(event) => (city = event.currentTarget.value)}
+  >
     <option value="Paris">Paris</option>
     <option value="Tokyo">Tokyo</option>
   </select>
