@@ -1618,7 +1618,7 @@ function isFocusDelegate(element: ElementNode): boolean {
 function isFocusDelegated(element: ElementNode): boolean {
   if (focusDelegation.count === 0 || !controls.has(element.name)) return false;
   for (
-    let node: ParentNode | null = element.parent;
+    let node: ParentNode | null = element;
     node != null && isElement(node);
     node = node.parent
   )

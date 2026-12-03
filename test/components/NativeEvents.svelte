@@ -17,6 +17,7 @@
 <form testid="focus-box" onfocusin={record}>
   <button testid="plain" type="button">Plain</button>
 </form>
+<input testid="own" name="own" onfocusin={record} />
 <a testid="link" href="https://example.com" onclick={record}>Example</a>
 <a
   testid="kept"

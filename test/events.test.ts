@@ -418,6 +418,15 @@ describe("events of native elements", () => {
     ).toEqual([["focusin", "plain"]]);
   });
 
+  it("asks the host for focus from a control with its own onfocusin", async () => {
+    expect(byTestId("own")?.attributes.get("listens")).toEqual([
+      "blur",
+      "focus",
+    ]);
+    await act(() => dispatch(byTestId("own"), "focus", null));
+    expect(seen.map((event) => event.type)).toEqual(["focusin"]);
+  });
+
   it("follows a link from click() unless a listener cancels it", async () => {
     const link = await handleOf("link");
     const kept = await handleOf("kept");
