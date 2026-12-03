@@ -82,6 +82,7 @@ declare function __nativeFileStore(
 ): number;
 declare function __nativeObjectURL(token: number): string;
 declare function __nativeRevokeObjectURL(url: string): void;
+declare var __svelteStorageCleared: () => void;
 declare var __svelteNativeFile: (
   info: import("./web/blob.ts").NativeFileInfo,
 ) => import("./web/blob.ts").FileShim;

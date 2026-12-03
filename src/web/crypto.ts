@@ -1,3 +1,4 @@
+import { isDetached } from "./builtins.ts";
 import { bytesOf } from "./encoding.ts";
 import { DOMExceptionShim } from "./events.ts";
 import { platformObject } from "./platform.ts";
@@ -127,6 +128,17 @@ type Encoded = {
   keys: Array<KeyDescriptor>;
 };
 
+function enforceRange(value: unknown): number {
+  const number = Math.trunc(Number(value));
+  if (!Number.isFinite(number) || number < 0 || number > 0xff_ff_ff_ff)
+    throw new TypeError("The length is out of range.");
+  return number;
+}
+
+function isShared(value: unknown): value is SharedArrayBuffer {
+  return Object.prototype.toString.call(value) === "[object SharedArrayBuffer]";
+}
+
 function encode(value: unknown, into: Encoded): unknown {
   if (value instanceof CryptoKeyShim) {
     const { descriptor, material } = slot(value);
@@ -134,8 +146,17 @@ function encode(value: unknown, into: Encoded): unknown {
     into.materials.push(material);
     return { $key: into.keys.length - 1 };
   }
-  if (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) {
-    into.buffers.push(new Uint8Array(bytesOf(value)));
+  if (
+    value instanceof ArrayBuffer ||
+    ArrayBuffer.isView(value) ||
+    isShared(value)
+  ) {
+    const buffer = ArrayBuffer.isView(value) ? value.buffer : value;
+    if (isShared(buffer))
+      throw new TypeError("crypto.subtle doesn't take a SharedArrayBuffer.");
+    into.buffers.push(
+      isDetached(buffer) ? new Uint8Array() : new Uint8Array(bytesOf(value)),
+    );
     return { $buffer: into.buffers.length - 1 };
   }
   if (Array.isArray(value)) return value.map((item) => encode(item, into));
@@ -224,9 +245,16 @@ export function createCrypto(native: NativeCryptoBridge): HostCrypto {
     (method: string) =>
     async (...args: Array<unknown>): Promise<never> => {
       const into: Encoded = { buffers: [], materials: [], keys: [] };
+      const encoded: Array<unknown> = [];
+      if (method === "deriveBits" && args[2] != null)
+        args[2] = enforceRange(args[2]);
+      const order = args.map((_, index) => index);
+      if (method === "importKey") order.splice(1, 2, 2, 1);
+      else if (method === "unwrapKey") order.splice(1, 4, 3, 4, 1, 2);
+      for (const index of order) encoded[index] = encode(args[index], into);
       const request = JSON.stringify({
         method,
-        args: encode(args, into),
+        args: encoded,
         keys: into.keys,
       });
       return new Promise<never>((resolve, reject) => {

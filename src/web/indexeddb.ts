@@ -1,4 +1,5 @@
 import type { EncodedKey, Key, KeyPath, Range } from "./indexeddb-keys.ts";
+import { sorted, withResolvers } from "./builtins.ts";
 import { structuredCloneShim } from "./clone.ts";
 import {
   DOMExceptionShim,
@@ -133,6 +134,10 @@ class Backend {
 
   constructor(native: NativeIndexedDB) {
     this.native = native;
+  }
+
+  forget(): void {
+    this.isReady = false;
   }
 
   run(sql: string, parameters: Array<SQLValue> = []): Array<Array<SQLValue>> {
@@ -452,7 +457,7 @@ function byCodeUnit(left: string, right: string): number {
 }
 
 function names(values: Iterable<string>): DOMStringListShim {
-  return new DOMStringListShim(construct, [...values].toSorted(byCodeUnit));
+  return new DOMStringListShim(construct, sorted(values, byCodeUnit));
 }
 
 class RequestState {
@@ -542,7 +547,7 @@ class IDBOpenDBRequestShim extends IDBRequestShim {
 type Operation = { request: RequestState; run: () => unknown };
 
 class Transaction {
-  private readonly started = Promise.withResolvers<void>();
+  private readonly started = withResolvers<void>();
   private isDeactivationScheduled = false;
   private isStepScheduled = false;
   private isStarted = false;
@@ -551,7 +556,7 @@ class Transaction {
   readonly shim: IDBTransactionShim;
   readonly handles = new Map<string, IDBObjectStoreShim>();
   readonly operations = new Array<Operation>();
-  readonly finished = Promise.withResolvers<"complete" | "abort">();
+  readonly finished = withResolvers<"complete" | "abort">();
   snapshot: { version: number; stores: Map<string, StoreSchema> } | null = null;
   readonly factory: Factory;
   readonly connection: Connection;
@@ -1694,6 +1699,16 @@ class Connection {
     this.settle();
   }
 
+  forceClose(): void {
+    if (this.isClosed) return;
+    this.closePending = true;
+    for (const transaction of this.transactions)
+      transaction.abort(fail("AbortError", "The storage was cleared."));
+    this.isClosed = true;
+    this.factory.closed(this);
+    later(() => this.shim.dispatchEvent(new EventShim("close")));
+  }
+
   settle(): void {
     if (!this.closePending || this.isClosed || this.transactions.size > 0)
       return;
@@ -1717,9 +1732,10 @@ function scopeNames(value: unknown): Array<string> {
     value != null &&
     typeof Reflect.get(value, Symbol.iterator) === "function"
   )
-    return [
-      ...new Set(Array.from(value as Iterable<unknown>, String)),
-    ].toSorted(byCodeUnit);
+    return sorted(
+      new Set(Array.from(value as Iterable<unknown>, String)),
+      byCodeUnit,
+    );
   return [String(value)];
 }
 
@@ -1982,6 +1998,12 @@ class Factory {
     this.queues.set(name, next);
   }
 
+  closeAll(): void {
+    for (const connections of this.open.values())
+      for (const connection of connections) connection.forceClose();
+    this.backend.forget();
+  }
+
   closed(state: Connection): void {
     this.open.get(state.name)?.delete(state);
     this.waiters = this.waiters.filter((waiter) => {
@@ -2052,7 +2074,7 @@ class Factory {
       const oldVersion = row?.version ?? 0;
       if (row != null) {
         await this.closeOthers(name, shim, oldVersion, null);
-        const removed = Promise.withResolvers<void>();
+        const removed = withResolvers<void>();
         const job: Job = {
           start: () => {
             try {
@@ -2151,6 +2173,11 @@ class IDBFactoryShim {
   get [Symbol.toStringTag](): string {
     return "IDBFactory";
   }
+}
+
+export function closeDatabases(indexedDB: unknown): void {
+  if (typeof indexedDB === "object" && indexedDB != null)
+    factories.get(indexedDB)?.closeAll();
 }
 
 export function createIndexedDB(

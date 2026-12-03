@@ -1,4 +1,5 @@
 import { BlobShim, FileShim } from "./blob.ts";
+import { hasOwn, isDetached } from "./builtins.ts";
 import { DOMExceptionShim } from "./events.ts";
 import { platformObject } from "./platform.ts";
 
@@ -62,10 +63,9 @@ class KeyWriter {
 
 function binaryBytes(value: unknown): Uint8Array | null {
   if (value instanceof ArrayBuffer)
-    return value.detached ? null : new Uint8Array(value);
+    return isDetached(value) ? null : new Uint8Array(value);
   if (ArrayBuffer.isView(value)) {
-    if (value.buffer instanceof ArrayBuffer && value.buffer.detached)
-      return null;
+    if (isDetached(value.buffer)) return null;
     return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
   }
   return null;
@@ -105,7 +105,7 @@ function write(input: unknown, writer: KeyWriter, seen: Set<object>): boolean {
   writer.byte(ARRAY);
   const { length } = input;
   for (let index = 0; index < length; index++) {
-    if (!Object.hasOwn(input, index) || !write(input[index], writer, seen))
+    if (!hasOwn(input, index) || !write(input[index], writer, seen))
       return false;
   }
   seen.delete(input);
@@ -239,7 +239,7 @@ function evaluatePath(value: unknown, path: string): unknown {
       if (
         typeof current !== "object" ||
         current == null ||
-        !Object.hasOwn(current, part)
+        !hasOwn(current, part)
       )
         return failure;
       current = Reflect.get(current, part);
@@ -291,7 +291,7 @@ export function canInject(value: unknown, path: string): boolean {
   let current = value;
   for (const part of parts) {
     if (typeof current !== "object" || current == null) return false;
-    if (!Object.hasOwn(current, part)) return true;
+    if (!hasOwn(current, part)) return true;
     current = Reflect.get(current, part);
   }
   return typeof current === "object" && current != null;
@@ -302,7 +302,7 @@ export function inject(value: unknown, path: string, key: Key): void {
   const last = parts.pop() ?? "";
   let current = value as Record<string, unknown>;
   for (const part of parts) {
-    if (!Object.hasOwn(current, part))
+    if (!hasOwn(current, part))
       Object.defineProperty(current, part, {
         value: {},
         writable: true,

@@ -3,6 +3,12 @@ import { platformObject } from "./platform.ts";
 
 const quota = 5 * 1024 * 1024;
 
+const forgetters = new WeakMap<object, () => void>();
+
+export function forgetItems(storage: Storage): void {
+  forgetters.get(storage)?.();
+}
+
 export function createStorage(
   initial: Iterable<[string, string]>,
   onChange?: (items: Map<string, string>) => void,
@@ -57,7 +63,7 @@ export function createStorage(
       changed();
     },
   };
-  return platformObject(
+  const storage = platformObject(
     new Proxy(methods, {
       get(target, property, receiver) {
         if (typeof property === "symbol" || Reflect.has(target, property))
@@ -93,4 +99,9 @@ export function createStorage(
       },
     }),
   );
+  forgetters.set(storage, () => {
+    items.clear();
+    size = 0;
+  });
+  return storage;
 }

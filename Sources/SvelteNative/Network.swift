@@ -25,7 +25,8 @@ nonisolated final class NetworkClient {
         var redirected = false
         var isOpaqueRedirect = false
         var isPaused = false
-        var activity = 0
+        var isWatched = false
+        var lastActivity = DispatchTime.now()
     }
 
     private struct Socket {
@@ -45,6 +46,7 @@ nonisolated final class NetworkClient {
     private var bodies: [Int: BodyStream] = [:]
     private var sockets: [Int: Socket] = [:]
     private var socketIDs: [Int: Int] = [:]
+    private(set) var watchdogs = 0
     var origin: String?
 
     init(flow: FetchFlow) {
@@ -127,19 +129,33 @@ nonisolated final class NetworkClient {
     }
 
     private func armTimeout(_ task: URLSessionTask) {
-        guard var fetch = fetches[task.taskIdentifier] else { return }
-        fetch.activity += 1
+        guard var fetch = fetches[task.taskIdentifier], let timeout = fetch.timeout else { return }
+        fetch.lastActivity = .now()
+        let isStarting = !fetch.isWatched && !fetch.isPaused
+        if isStarting { fetch.isWatched = true }
         fetches[task.taskIdentifier] = fetch
-        guard let timeout = fetch.timeout, !fetch.isPaused else { return }
-        let activity = fetch.activity
+        if isStarting { watch(task, until: fetch.lastActivity + timeout) }
+    }
+
+    private func watch(_ task: URLSessionTask, until deadline: DispatchTime) {
+        watchdogs += 1
         let engine = engine
-        DispatchQueue.global().asyncAfter(deadline: .now() + timeout) { [weak engine] in
-            engine?.async { $0.network.timeOut(task, after: activity) }
+        DispatchQueue.global().asyncAfter(deadline: deadline) { [weak engine] in
+            engine?.async { $0.network.checkTimeout(task) }
         }
     }
 
-    private func timeOut(_ task: URLSessionTask, after activity: Int) {
-        guard let fetch = fetches[task.taskIdentifier], fetch.activity == activity else { return }
+    private func checkTimeout(_ task: URLSessionTask) {
+        guard let fetch = fetches[task.taskIdentifier], let timeout = fetch.timeout else { return }
+        let deadline = fetch.lastActivity + timeout
+        if fetch.isPaused {
+            fetches[task.taskIdentifier]?.isWatched = false
+            return
+        }
+        if deadline > .now() {
+            watch(task, until: deadline)
+            return
+        }
         fetches[task.taskIdentifier] = nil
         fetchTasks[fetch.id] = nil
         flow.forget(task)
@@ -247,13 +263,22 @@ nonisolated final class NetworkClient {
             count = text.utf8.count
         }
         let engine = engine
-        socket.task.send(message) { _ in
-            engine?.async { $0.network.sent(count, on: id) }
+        socket.task.send(message) { error in
+            engine?.async { $0.network.sent(count, on: id, error: error) }
         }
     }
 
-    private func sent(_ count: Int, on id: Int) {
-        _ = sockets[id]?.handlers.invokeMethod("sent", withArguments: [count])
+    func sent(_ count: Int, on id: Int, error: (any Error)?) {
+        guard var socket = sockets[id], !socket.isClosed else { return }
+        guard let error else {
+            socket.handlers.invokeMethod("sent", withArguments: [count])
+            return
+        }
+        socket.isClosed = true
+        sockets[id] = socket
+        socket.handlers.invokeMethod("error", withArguments: [error.localizedDescription])
+        socket.handlers.invokeMethod("close", withArguments: [1006, "", false])
+        socket.task.cancel()
     }
 
     func closeSocket(id: Int, code: Int?, reason: String) {
@@ -332,29 +357,45 @@ nonisolated final class NetworkClient {
         fetches[task.taskIdentifier]?.isStored == false ? nil : response
     }
 
-    func redirect(task: URLSessionTask, to request: URLRequest) -> URLRequest? {
+    func redirect(task: URLSessionTask, to proposed: URLRequest, status: Int) -> URLRequest? {
         armTimeout(task)
-        guard var fetch = fetches[task.taskIdentifier] else { return request }
-        let resendsStream = request.httpBodyStream != nil && bodies[fetch.id] != nil
+        guard var fetch = fetches[task.taskIdentifier] else { return proposed }
+        let method = task.currentRequest?.httpMethod?.uppercased() ?? "GET"
+        let becomesGet =
+            ([301, 302].contains(status) && method == "POST") || (status == 303 && !["GET", "HEAD"].contains(method))
+        let resendsStream = bodies[fetch.id] != nil && !becomesGet
+        let isHTTP = ["http", "https"].contains(proposed.url?.scheme?.lowercased() ?? "")
         switch fetch.redirect {
         case "manual":
             fetch.isOpaqueRedirect = true
             fetches[task.taskIdentifier] = fetch
             return nil
         case "error",
-            _ where resendsStream:
+            _ where resendsStream || !isHTTP:
             fetches[task.taskIdentifier] = nil
             fetchTasks[fetch.id] = nil
             flow.forget(task)
             bodies.removeValue(forKey: fetch.id)?.close()
-            let message = resendsStream ? "a streamed request body can't be sent again after a redirect" : "unexpected redirect"
+            let message =
+                switch true {
+                case resendsStream: "a streamed request body can't be sent again after a redirect"
+                case !isHTTP: "a redirect can only lead to an http or https URL"
+                default: "unexpected redirect"
+                }
             fetch.onEnd.call(withArguments: [["message": message]])
             task.cancel()
             return nil
         default:
             fetch.redirected = true
             fetches[task.taskIdentifier] = fetch
-            var request = request
+            var request = proposed
+            request.httpMethod = becomesGet ? "GET" : method
+            if becomesGet {
+                request.httpBody = nil
+                for name in ["Content-Encoding", "Content-Language", "Content-Location", "Content-Type"] {
+                    request.setValue(nil, forHTTPHeaderField: name)
+                }
+            }
             request.httpShouldHandleCookies = Self.sendsCookies(fetch.credentials, to: request.url, from: origin)
             return request
         }
@@ -428,18 +469,18 @@ nonisolated private final class SessionEvents: NSObject, URLSessionDataDelegate,
         guard let engine else { return }
         flow.received(data.count, by: dataTask)
         engine.async { $0.network.didReceive(data, task: dataTask) }
-        flow.waitForRoom(dataTask)
     }
 
     func urlSession(
-        _: URLSession, task: URLSessionTask, willPerformHTTPRedirection _: HTTPURLResponse,
+        _: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
         newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void
     ) {
         guard let engine else {
             completionHandler(request)
             return
         }
-        engine.async { completionHandler($0.network.redirect(task: task, to: request)) }
+        let status = response.statusCode
+        engine.async { completionHandler($0.network.redirect(task: task, to: request, status: status)) }
     }
 
     func urlSession(
@@ -551,32 +592,27 @@ nonisolated final class FetchFlow: Sendable {
         var isHeld = false
         var isSuspended = false
         var strays = 0
-        var waiter: DispatchSemaphore?
 
         var isFull: Bool { isHeld || backlog >= FetchFlow.backlogLimit }
     }
 
     private static let backlogLimit = 1 << 20
-    private static let parkLimit = DispatchTimeInterval.seconds(1)
-    private static let parkCap = 8
     private static let strayLimit = 4 << 20
     private let states = Mutex<[ObjectIdentifier: State]>([:])
-    let parked = Atomic(0)
+    let suspended = Atomic<Int>(0)
 
     func start(_ task: URLSessionTask) {
         states.withLock { $0[ObjectIdentifier(task)] = State() }
     }
 
     func forget(_ task: URLSessionTask) {
-        let waiter = states.withLock { $0.removeValue(forKey: ObjectIdentifier(task))?.waiter }
-        waiter?.signal()
+        let state = states.withLock { $0.removeValue(forKey: ObjectIdentifier(task)) }
+        if state?.isSuspended == true { suspended.subtract(1, ordering: .relaxed) }
     }
 
     func forgetAll() {
-        states.withLock { states in
-            for state in states.values { state.waiter?.signal() }
-            states = [:]
-        }
+        states.withLock { $0 = [:] }
+        suspended.store(0, ordering: .relaxed)
     }
 
     func hold(_ task: URLSessionTask, isHeld: Bool) {
@@ -599,36 +635,19 @@ nonisolated final class FetchFlow: Sendable {
         update(task) { $0.backlog -= count }
     }
 
-    func waitForRoom(_ task: URLSessionTask) {
-        let key = ObjectIdentifier(task)
-        let isOverCap = parked.add(1, ordering: .relaxed).newValue > Self.parkCap
-        defer { parked.subtract(1, ordering: .relaxed) }
-        let waiter = states.withLock { states -> DispatchSemaphore? in
-            guard var state = states[key], state.isFull, !state.isSuspended else { return nil }
-            state.isSuspended = true
-            state.strays = 0
-            task.suspend()
-            state.waiter = isOverCap ? nil : DispatchSemaphore(value: 0)
-            states[key] = state
-            return state.waiter
-        }
-        guard let waiter, waiter.wait(timeout: .now() + Self.parkLimit) == .timedOut else { return }
-        states.withLock { states in
-            if states[key]?.waiter === waiter { states[key]?.waiter = nil }
-        }
-    }
-
     private func update(_ task: URLSessionTask, _ change: (inout State) -> Void) {
         states.withLock { states in
             let key = ObjectIdentifier(task)
             guard var state = states[key] else { return }
             change(&state)
-            if !state.isFull {
-                state.waiter?.signal()
-                state.waiter = nil
+            if state.isFull != state.isSuspended {
+                state.isSuspended = state.isFull
                 if state.isSuspended {
-                    state.isSuspended = false
+                    task.suspend()
+                    suspended.add(1, ordering: .relaxed)
+                } else {
                     task.resume()
+                    suspended.subtract(1, ordering: .relaxed)
                 }
             }
             states[key] = state

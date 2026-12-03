@@ -2,11 +2,21 @@ import CommonCrypto
 import CryptoKit
 import Foundation
 
-nonisolated enum CommonCryptor {
-    static func random(_ count: Int) -> Data {
-        SymmetricKey(size: SymmetricKeySize(bitCount: count * 8)).withUnsafeBytes { Data($0) }
+nonisolated enum SecureRandom {
+    static func fill(_ buffer: UnsafeMutableRawBufferPointer) -> OSStatus {
+        guard let base = buffer.baseAddress else { return errSecSuccess }
+        return SecRandomCopyBytes(kSecRandomDefault, buffer.count, base)
     }
 
+    static func bytes(_ count: Int) throws -> Data {
+        var data = Data(count: count)
+        let status = data.withUnsafeMutableBytes(fill)
+        guard status == errSecSuccess else { throw CryptoFailure.operation("The platform's random source failed (\(status)).") }
+        return data
+    }
+}
+
+nonisolated enum CommonCryptor {
     static func crypt(_ operation: Int, options: Int, key: Data, iv: Data?, data: Data) throws -> Data {
         let keyBytes = Array(key) + [0]
         let ivBytes = iv.map { Array($0) + [0] }
@@ -77,7 +87,7 @@ nonisolated enum AESKeys: CryptoFamily {
     static func generate(_ params: Params, extractable: Bool, usages: Array<String>) throws -> CryptoResult {
         try WebKey.check(usages, allowed: allowed(params.name))
         let length = try keyLength(params) ?? 0
-        let key = key(params.name, CommonCryptor.random(length / 8))
+        let key = key(params.name, try SecureRandom.bytes(length / 8))
         return .key(key.with(extractable: extractable, usages: usages, allowed: allowed(params.name)))
     }
 
@@ -113,7 +123,9 @@ nonisolated enum AESKeys: CryptoFamily {
     }
 
     static func keyLength(_ params: Params) throws -> Int? {
-        let length = try params.integer("length")
+        guard let length = try params.integer("length", upTo: 0xFFFF) else {
+            throw CryptoFailure.type("The \(params.name) algorithm needs length.")
+        }
         guard lengths.contains(length) else { throw CryptoFailure.operation("An AES key must be 128, 192, or 256 bits.") }
         return length
     }
@@ -141,21 +153,31 @@ nonisolated enum AESKeys: CryptoFamily {
         guard [32, 64, 96, 104, 112, 120, 128].contains(tagLength), !iv.isEmpty else {
             throw CryptoFailure.operation("The AES-GCM iv or tagLength is invalid.")
         }
-        guard tagLength == 128, iv.count >= 12 else {
-            throw CryptoFailure.notSupported("AES-GCM supports only a 128-bit tag and an iv of at least 12 bytes.")
-        }
+        guard iv.count >= 12 else { throw CryptoFailure.notSupported("AES-GCM supports only an iv of at least 12 bytes.") }
         let symmetric = SymmetricKey(data: key.material)
         let nonce = try CryptoFailure.attempt(.operation("The AES-GCM iv is invalid.")) { try AES.GCM.Nonce(data: iv) }
+        let tagSize = tagLength / 8
         if encrypt {
             return try CryptoFailure.attempt(.operation("The data couldn't be encrypted.")) {
                 let box = try AES.GCM.seal(data, using: symmetric, nonce: nonce, authenticating: additionalData)
-                return box.ciphertext + box.tag
+                return box.ciphertext + box.tag.prefix(tagSize)
             }
         }
-        guard data.count >= 16 else { throw CryptoFailure.operation("The data is shorter than the tag.") }
+        guard data.count >= tagSize else { throw CryptoFailure.operation("The data is shorter than the tag.") }
+        let ciphertext = data.dropLast(tagSize)
+        let tag = data.suffix(tagSize)
         return try CryptoFailure.attempt(.operation("The data couldn't be decrypted.")) {
-            let box = try AES.GCM.SealedBox(nonce: nonce, ciphertext: data.dropLast(16), tag: data.suffix(16))
-            return try AES.GCM.open(box, using: symmetric, authenticating: additionalData)
+            guard tagSize < 16 else {
+                let box = try AES.GCM.SealedBox(nonce: nonce, ciphertext: ciphertext, tag: tag)
+                return try AES.GCM.open(box, using: symmetric, authenticating: additionalData)
+            }
+            let keystream = try AES.GCM.seal(Data(count: ciphertext.count), using: symmetric, nonce: nonce).ciphertext
+            let plaintext = Data(zip(ciphertext, keystream).map { $0 ^ $1 })
+            let expected = try AES.GCM.seal(plaintext, using: symmetric, nonce: nonce, authenticating: additionalData).tag
+            var difference: UInt8 = 0
+            for (left, right) in zip(expected.prefix(tagSize), tag) { difference |= left ^ right }
+            guard difference == 0 else { throw CryptoKitError.authenticationFailure }
+            return plaintext
         }
     }
 
@@ -238,18 +260,18 @@ nonisolated enum HMACKeys: CryptoFamily {
     }
 
     static func generate(_ params: Params, extractable: Bool, usages: Array<String>) throws -> CryptoResult {
-        try WebKey.check(usages, allowed: allowed)
         let hash = try params.hash()
+        try WebKey.check(usages, allowed: allowed)
         let length = try keyLength(params) ?? hash.blockBits
-        let key = key(hash, CommonCryptor.random((length + 7) / 8), length: length)
+        let key = key(hash, try SecureRandom.bytes((length + 7) / 8), length: length)
         return .key(key.with(extractable: extractable, usages: usages, allowed: allowed))
     }
 
     static func importKey(
         _ format: KeyFormat, _ data: KeyData, _ params: Params, extractable: Bool, usages: Array<String>
     ) throws -> WebKey {
-        try WebKey.check(usages, allowed: allowed)
         let hash = try params.hash()
+        try WebKey.check(usages, allowed: allowed)
         let raw: Data
         switch format {
         case .raw: raw = try data.bytes()
@@ -261,7 +283,7 @@ nonisolated enum HMACKeys: CryptoFamily {
         case .spki, .pkcs8: throw CryptoFailure.notSupported("HMAC keys import from raw or jwk.")
         }
         let bits = raw.count * 8
-        let length = try params.optionalInteger("length") ?? bits
+        let length = try params.integer("length", upTo: 0xFFFF_FFFF) ?? bits
         guard bits > 0, length <= bits, length > bits - 8 else {
             throw CryptoFailure.data("The HMAC key length doesn't match the key data.")
         }
@@ -282,7 +304,7 @@ nonisolated enum HMACKeys: CryptoFamily {
     }
 
     static func keyLength(_ params: Params) throws -> Int? {
-        guard let length = try params.optionalInteger("length") else { return try params.hash().blockBits }
+        guard let length = try params.integer("length", upTo: 0xFFFF_FFFF) else { return try params.hash().blockBits }
         guard length > 0 else { throw CryptoFailure.operation("An HMAC key can't be empty.") }
         return length
     }
@@ -292,11 +314,7 @@ nonisolated enum HMACKeys: CryptoFamily {
     }
 
     static func verify(_: Params, _ key: WebKey, signature: Data, data: Data) -> Bool {
-        let expected = (key.hash ?? .sha256).authenticationCode(for: data, key: key.material)
-        guard expected.count == signature.count else { return false }
-        var difference: UInt8 = 0
-        for (left, right) in zip(expected, signature) { difference |= left ^ right }
-        return difference == 0
+        (key.hash ?? .sha256).isValidAuthenticationCode(signature, for: data, key: key.material)
     }
 }
 

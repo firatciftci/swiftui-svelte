@@ -1,13 +1,21 @@
-import { DOMExceptionShim, EventShim, EventTargetShim } from "./events.ts";
+import {
+  DOMExceptionShim,
+  EventShim,
+  EventTargetShim,
+  hasListeners,
+} from "./events.ts";
 import { platformObject } from "./platform.ts";
 
 const reasons = new WeakMap<AbortSignalShim, unknown>();
 const constructing = Symbol("constructing");
-const released = new FinalizationRegistry<() => void>((detach) => detach());
 const timers = new FinalizationRegistry<ReturnType<typeof setTimeout>>((id) => {
   clearTimeout(id);
 });
-const anchors = new WeakMap<AbortSignalShim, { signal?: AbortSignalShim }>();
+type Anchor = { signal?: AbortSignalShim };
+type Dependent = { ref: WeakRef<AbortSignalShim>; anchor: Anchor };
+
+const anchors = new WeakMap<AbortSignalShim, Anchor>();
+const released = new FinalizationRegistry<() => void>((forget) => forget());
 const handlers = new WeakMap<
   AbortSignalShim,
   (this: AbortSignalShim, event: EventShim) => unknown
@@ -15,8 +23,15 @@ const handlers = new WeakMap<
 
 function hold(signal: AbortSignalShim): void {
   const anchor = anchors.get(signal);
-  if (anchor != null && !reasons.has(signal)) anchor.signal = signal;
+  if (anchor == null) return;
+  const isListened =
+    !reasons.has(signal) &&
+    (handlers.has(signal) || hasListeners(signal, "abort"));
+  anchor.signal = isListened ? signal : undefined;
 }
+
+const dependents = new WeakMap<AbortSignalShim, Set<Dependent>>();
+const sourcesOf = new WeakMap<AbortSignalShim, Array<AbortSignalShim>>();
 
 function abort(signal: AbortSignalShim, reason: unknown): void {
   if (reasons.has(signal)) return;
@@ -26,7 +41,21 @@ function abort(signal: AbortSignalShim, reason: unknown): void {
       ? new DOMExceptionShim("The operation was aborted.", "AbortError")
       : reason,
   );
-  signal.dispatchEvent(new EventShim("abort"));
+  const following: Array<AbortSignalShim> = [];
+  const waiting = dependents.get(signal) ?? [];
+  for (const { ref } of waiting) {
+    const dependent = ref.deref();
+    if (dependent == null || reasons.has(dependent)) continue;
+    reasons.set(dependent, reasons.get(signal));
+    following.push(dependent);
+  }
+  dependents.delete(signal);
+  for (const target of [signal, ...following]) {
+    const anchor = anchors.get(target);
+    if (anchor != null) anchor.signal = undefined;
+    sourcesOf.delete(target);
+    target.dispatchEvent(new EventShim("abort"));
+  }
 }
 
 export class AbortSignalShim extends EventTargetShim {
@@ -38,7 +67,7 @@ export class AbortSignalShim extends EventTargetShim {
 
   static timeout(milliseconds: number): AbortSignalShim {
     const signal = new AbortSignalShim(constructing);
-    const anchor: { signal?: AbortSignalShim } = {};
+    const anchor: Anchor = {};
     const target = new WeakRef(signal);
     const id = setTimeout(() => {
       const live = anchor.signal ?? target.deref();
@@ -57,30 +86,51 @@ export class AbortSignalShim extends EventTargetShim {
     signals: Iterable<AbortSignal | AbortSignalShim>,
   ): AbortSignalShim {
     const combined = new AbortSignalShim(constructing);
-    const sources = [...signals];
-    const done = sources.find((source) => source.aborted);
+    const given = [...signals];
+    const done = given.find((source) => source.aborted);
     if (done != null) {
       abort(combined, done.reason);
       return combined;
     }
-    const target = new WeakRef(combined);
-    const listeners: Array<() => void> = [];
-    const detach = (): void => {
-      for (const [index, source] of sources.entries()) {
-        const listener = listeners[index];
-        if (listener != null) source.removeEventListener("abort", listener);
+    const anchor: Anchor = {};
+    const dependent: Dependent = { ref: new WeakRef(combined), anchor };
+    const sources = new Set<AbortSignalShim>();
+    for (const source of given) {
+      if (!(source instanceof this)) {
+        const target = dependent.ref;
+        source.addEventListener(
+          "abort",
+          () => {
+            const signal = anchor.signal ?? target.deref();
+            if (signal != null) abort(signal, source.reason);
+          },
+          { once: true },
+        );
+        continue;
       }
-    };
-    for (const source of sources) {
-      const listener = (): void => {
-        detach();
-        const signal = target.deref();
-        if (signal != null) abort(signal, source.reason);
-      };
-      listeners.push(listener);
-      source.addEventListener("abort", listener, { once: true });
+      const roots = sourcesOf.get(source) ?? [source];
+      for (const root of roots) sources.add(root);
     }
-    released.register(combined, detach);
+    for (const source of sources) {
+      let set = dependents.get(source);
+      if (set == null) {
+        set = new Set();
+        dependents.set(source, set);
+      }
+      set.add(dependent);
+    }
+    anchors.set(combined, anchor);
+    sourcesOf.set(combined, [...sources]);
+    const entry = new WeakRef(dependent);
+    const refs = Array.from(sources, (source) => new WeakRef(source));
+    released.register(combined, () => {
+      const stale = entry.deref();
+      if (stale == null) return;
+      for (const root of refs) {
+        const source = root.deref();
+        if (source != null) dependents.get(source)?.delete(stale);
+      }
+    });
     return combined;
   }
 
@@ -96,19 +146,23 @@ export class AbortSignalShim extends EventTargetShim {
   set onabort(
     handler: ((this: AbortSignalShim, event: EventShim) => unknown) | null,
   ) {
-    if (handler == null) {
-      handlers.delete(this);
-      return;
-    }
-    handlers.set(this, handler);
+    if (handler == null) handlers.delete(this);
+    else handlers.set(this, handler);
     hold(this);
   }
 
   override addEventListener(
     ...[type, ...rest]: Parameters<EventTargetShim["addEventListener"]>
   ): void {
-    if (type === "abort") hold(this);
     super.addEventListener(type, ...rest);
+    if (type === "abort") hold(this);
+  }
+
+  override removeEventListener(
+    ...[type, ...rest]: Parameters<EventTargetShim["removeEventListener"]>
+  ): void {
+    super.removeEventListener(type, ...rest);
+    if (type === "abort") hold(this);
   }
 
   get aborted(): boolean {

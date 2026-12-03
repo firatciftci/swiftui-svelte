@@ -341,6 +341,7 @@ nonisolated enum EdwardsKeys: CryptoFamily {
                 "kty": "OKP", "crv": .string(key.name), "x": .string(Base64URL.encode(point)),
             ]
             if key.kind == .private { members["d"] = .string(Base64URL.encode(key.material)) }
+            if key.name == "Ed25519" { members["alg"] = "Ed25519" }
             return .json(JWK.exported(members, for: key))
         default:
             throw CryptoFailure.invalidAccess("A \(key.kind.rawValue) key can't be exported as \(format.rawValue).")

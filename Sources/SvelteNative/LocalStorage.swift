@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 nonisolated final class LocalStorage {
     let name: String
@@ -38,11 +39,37 @@ nonisolated final class LocalStorage {
         return String(bytes: data, encoding: .utf8) ?? "{}"
     }
 
+    func forget() {
+        known = [:]
+    }
+
     func save(_ json: String) {
         guard let items = try? JSONDecoder().decode([String: String].self, from: Data(json.utf8)) else { return }
         for (key, value) in items where known[key] != value { defaults.set(value, forKey: prefix + key) }
         for key in known.keys where items[key] == nil { defaults.removeObject(forKey: prefix + key) }
         known = items
+    }
+}
+
+nonisolated struct LiveEngine: Sendable {
+    weak var engine: ScriptEngine?
+    let name: String
+    let group: String?
+}
+
+extension ScriptEngine {
+    nonisolated static let live = Mutex<[ObjectIdentifier: LiveEngine]>([:])
+
+    nonisolated static func sharing(_ name: String, group: String?) -> Array<ScriptEngine> {
+        live.withLock { live in live.values.filter { $0.name == name && $0.group == group }.compactMap(\.engine) }
+    }
+
+    func forgetStorage() {
+        if let hook = context?.objectForKeyedSubscript("__svelteStorageCleared"), !hook.isUndefined {
+            hook.call(withArguments: [])
+        }
+        storage.forget()
+        indexedDB.close()
     }
 }
 
@@ -53,6 +80,7 @@ extension SvelteRuntime {
     }
 
     public nonisolated static func clearStorage(_ name: String, appGroup: String? = nil) {
+        for engine in ScriptEngine.sharing(name, group: appGroup) { engine.sync { $0.forgetStorage() } }
         if let appGroup {
             let defaults = UserDefaults(suiteName: appGroup)
             for key in LocalStorage.items(of: name, in: appGroup).keys {

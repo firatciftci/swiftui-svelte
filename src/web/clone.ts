@@ -1,4 +1,5 @@
 import { BlobShim, FileShim } from "./blob.ts";
+import { detach, hasOwn, isDetached } from "./builtins.ts";
 import { cloneKey, CryptoKeyShim } from "./crypto.ts";
 import { DOMExceptionShim } from "./events.ts";
 import { isPlatformObject } from "./platform.ts";
@@ -77,7 +78,7 @@ export function structuredCloneShim<T>(
         "An ArrayBuffer was transferred twice.",
         "DataCloneError",
       );
-    if (item.detached)
+    if (isDetached(item))
       throw new DOMExceptionShim(
         "An ArrayBuffer is detached and could not be cloned.",
         "DataCloneError",
@@ -103,7 +104,7 @@ export function structuredCloneShim<T>(
     if (input instanceof RegExp)
       return remember(new RegExp(input.source, input.flags));
     if (input instanceof ArrayBuffer) {
-      if (input.detached) uncloneable(input);
+      if (isDetached(input)) uncloneable(input);
       return remember(copyBuffer(input));
     }
     if (ArrayBuffer.isView(input)) {
@@ -153,7 +154,7 @@ export function structuredCloneShim<T>(
     if (input instanceof Error) {
       const ErrorType = errorTypes.get(input.name) ?? Error;
       const output = remember(
-        Object.hasOwn(input, "message")
+        hasOwn(input, "message")
           ? new ErrorType(input.message)
           : new ErrorType(),
       );
@@ -163,7 +164,7 @@ export function structuredCloneShim<T>(
           writable: true,
           configurable: true,
         });
-      if (Object.hasOwn(input, "cause")) {
+      if (hasOwn(input, "cause")) {
         Object.defineProperty(output, "cause", {
           value: clone(input.cause),
           writable: true,
@@ -195,6 +196,6 @@ export function structuredCloneShim<T>(
   };
 
   const result = clone(value) as T;
-  for (const item of transfer) if (item instanceof ArrayBuffer) item.transfer();
+  for (const item of transfer) if (item instanceof ArrayBuffer) detach(item);
   return result;
 }

@@ -34,6 +34,11 @@ nonisolated struct Params: Sendable {
     private static let aes = ["AES-CTR", "AES-CBC", "AES-GCM", "AES-KW"]
     private static let signers = ["RSASSA-PKCS1-v1_5", "RSA-PSS", "ECDSA", "Ed25519", "HMAC"]
     private static let generators = signers + ["RSA-OAEP", "ECDH", "X25519"] + aes
+    private static func isSameASCIILetter(_ left: UInt8, _ right: UInt8) -> Bool {
+        let fold = { (byte: UInt8) in (0x41...0x5A).contains(byte) ? byte + 0x20 : byte }
+        return fold(left) == fold(right)
+    }
+
     private static let registered: [Operation: Array<String>] = [
         .encrypt: ["RSA-OAEP", "AES-CTR", "AES-CBC", "AES-GCM"],
         .sign: signers,
@@ -56,10 +61,10 @@ nonisolated struct Params: Sendable {
         case let .object(object): members = object
         default: throw CryptoFailure.type("The algorithm must be a string or an object with a name.")
         }
-        guard let requested = members["name"]?.string?.lowercased() else {
-            throw CryptoFailure.type("The algorithm needs a name.")
-        }
-        let match = operations.lazy.compactMap { Self.registered[$0]?.first { $0.lowercased() == requested } }.first
+        guard let requested = members["name"]?.string else { throw CryptoFailure.type("The algorithm needs a name.") }
+        let match = operations.lazy.compactMap {
+            Self.registered[$0]?.first { $0.utf8.elementsEqual(requested.utf8, by: Self.isSameASCIILetter) }
+        }.first
         guard let match else { throw CryptoFailure.notSupported("Unrecognized algorithm name") }
         name = match
         self.members = members
@@ -86,6 +91,12 @@ nonisolated struct Params: Sendable {
 
     func optionalInteger(_ member: String) throws -> Int? {
         has(member) ? try integer(member) : nil
+    }
+
+    func integer(_ member: String, upTo maximum: Int) throws -> Int? {
+        guard let value = try optionalInteger(member) else { return nil }
+        guard (0...maximum).contains(value) else { throw CryptoFailure.type("The \(name) algorithm's \(member) is out of range.") }
+        return value
     }
 
     func string(_ member: String) throws -> String {
@@ -266,8 +277,10 @@ nonisolated enum WebCryptoOperations {
             throw CryptoFailure.data("The JSON Web Key's use must be \(use).")
         }
         if let operations = jwk.members["key_ops"] {
-            guard case let .array(items) = operations, Set(usages).isSubset(of: items.compactMap(\.string)) else {
-                throw CryptoFailure.data("The JSON Web Key's key_ops don't allow the requested usages.")
+            guard case let .array(items) = operations, Set(items).count == items.count,
+                Set(usages).isSubset(of: items.compactMap(\.string))
+            else {
+                throw CryptoFailure.data("The JSON Web Key's key_ops repeat or don't allow the requested usages.")
             }
         }
         if jwk.members["ext"] == .bool(false), extractable {

@@ -192,6 +192,41 @@ export default antfu({
     rules: { "no-console": "off", "ts/no-unnecessary-condition": "off" },
   },
   {
+    files: ["src/web/**/*.ts"],
+    ignores: ["src/web/builtins.ts"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        ...[
+          ["Object", "hasOwn", "hasOwn"],
+          ["Promise", "withResolvers", "withResolvers"],
+        ].map(([object, property, helper]) => ({
+          object,
+          property,
+          message: `Use ${helper}() from builtins.ts, which runs on every engine.`,
+        })),
+        ...[
+          ["toSorted", "sorted"],
+          ["toReversed", "reversed"],
+          ["detached", "isDetached"],
+          ["isWellFormed", "isWellFormed"],
+          ["toWellFormed", "toWellFormed"],
+        ].map(([property, helper]) => ({
+          property,
+          message: `Use ${helper}() from builtins.ts, which runs on every engine.`,
+        })),
+      ],
+    },
+  },
+  {
+    files: ["src/web/builtins.ts"],
+    rules: {
+      "unicorn/no-array-reverse": "off",
+      "unicorn/no-array-sort": "off",
+      "unicorn/prefer-promise-with-resolvers": "off",
+    },
+  },
+  {
     files: ["src/elements.ts"],
     rules: {
       "ts/no-namespace": ["error", { allowDeclarations: true }],

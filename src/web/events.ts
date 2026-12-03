@@ -1,3 +1,4 @@
+import { reversed } from "./builtins.ts";
 import { platformObject } from "./platform.ts";
 
 const legacyCodes: Record<string, number> = {
@@ -73,12 +74,25 @@ export function setEventParent(
   parents.set(target, parent);
 }
 
+export function hasListeners(target: EventTargetShim, type: string): boolean {
+  return (listeners.get(target)?.get(type)?.length ?? 0) > 0;
+}
+
 export function hasListenerFailed(event: EventShim): boolean {
   return failed.has(event);
 }
 
+const trusted = new WeakSet<EventShim>();
+
+export function trust<T extends EventShim>(event: T): T {
+  trusted.add(event);
+  return event;
+}
+
 const trustedAccessor: PropertyDescriptor = {
-  get: () => false,
+  get(this: EventShim): boolean {
+    return trusted.has(this);
+  },
   enumerable: true,
 };
 
@@ -193,6 +207,30 @@ export class KeyboardEventShim extends EventShim {
   }
 }
 
+const handlerSlots = new WeakMap<EventTargetShim, Map<string, unknown>>();
+
+export function eventHandlers(
+  target: { prototype: EventTargetShim },
+  names: Array<string>,
+): void {
+  for (const name of names)
+    Object.defineProperty(target.prototype, `on${name}`, {
+      get(this: EventTargetShim): unknown {
+        return handlerSlots.get(this)?.get(name) ?? null;
+      },
+      set(this: EventTargetShim, value: unknown) {
+        let slots = handlerSlots.get(this);
+        if (slots == null) {
+          slots = new Map();
+          handlerSlots.set(this, slots);
+        }
+        slots.set(name, typeof value === "function" ? value : null);
+      },
+      enumerable: true,
+      configurable: true,
+    });
+}
+
 export function report(error: unknown): void {
   if (typeof reportError === "function") reportError(error);
   else console.error(error);
@@ -283,7 +321,7 @@ export class EventTargetShim {
     event.target = this;
     paths.set(event, path);
     const ancestors = path.slice(1);
-    for (const node of ancestors.toReversed()) {
+    for (const node of reversed(ancestors)) {
       if (event.cancelBubble) break;
       invoke(node, event, EventShim.CAPTURING_PHASE);
     }
