@@ -90,11 +90,11 @@ function remappedPaths(targetDirectory: string): string {
   const cargoHome = process.env.CARGO_HOME ?? path.join(homedir(), ".cargo");
   const rustupHome = process.env.RUSTUP_HOME ?? path.join(homedir(), ".rustup");
   return [
+    `--remap-path-prefix=${homedir()}=/home`,
     `--remap-path-prefix=${LAYOUT_CRATE}=/layout`,
     `--remap-path-prefix=${targetDirectory}=/target`,
     `--remap-path-prefix=${cargoHome}=/cargo`,
     `--remap-path-prefix=${rustupHome}=/rustup`,
-    `--remap-path-prefix=${homedir()}=/home`,
     "-Ccodegen-units=1",
   ].join("\u{1F}");
 }
