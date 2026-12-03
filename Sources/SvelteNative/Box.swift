@@ -348,8 +348,8 @@ nonisolated final class BoxEngine {
     }
 
     func place(in bounds: CGRect, subviews: LayoutSubviews) {
-        let width = Self.Axis(known: Float(bounds.width))
-        let height = Self.Axis(known: Float(bounds.height))
+        let width = Self.Axis(known: Float(roundingUp: bounds.width))
+        let height = Self.Axis(known: Float(roundingUp: bounds.height))
         let flags = UInt32(SNLayoutPerform)
         let resolved = resolve(width, height, flags: flags)
         if placed != bounds.size {
@@ -368,8 +368,8 @@ nonisolated final class BoxEngine {
     }
 
     func baseline(in size: CGSize, subviews: LayoutSubviews) -> CGFloat? {
-        let width = Self.Axis(known: Float(size.width))
-        let height = Self.Axis(known: Float(size.height))
+        let width = Self.Axis(known: Float(roundingUp: size.width))
+        let height = Self.Axis(known: Float(roundingUp: size.height))
         let baseline = compute(width, height, flags: UInt32(SNLayoutBaselines), subviews: subviews).baseline
         return baseline.isFinite ? CGFloat(baseline) : nil
     }
@@ -400,7 +400,8 @@ nonisolated final class BoxEngine {
     private static func axis(_ proposal: CGFloat?, isNested: Bool) -> Axis {
         guard let proposal, proposal.isFinite else { return Axis(available: .nan) }
         if proposal <= 0 { return Axis(available: -1) }
-        return isNested ? Axis(known: Float(proposal)) : Axis(available: Float(proposal), parent: Float(proposal))
+        let points = Float(roundingUp: proposal)
+        return isNested ? Axis(known: points) : Axis(available: points, parent: points)
     }
 
     private func compute(_ width: Axis, _ height: Axis, flags: UInt32, subviews: LayoutSubviews) -> SNSize {
@@ -485,13 +486,20 @@ nonisolated private struct Probing {
     private static func sized(_ width: CGFloat, _ height: CGFloat, baseline: Float, margins: Array<Float>) -> SNSize {
         let margins = margins.count == 4 ? margins : [0, 0, 0, 0]
         return SNSize(
-            width: Float(width), height: Float(height), baseline: baseline, top_positive: margins[0], top_negative: margins[1],
-            bottom_positive: margins[2], bottom_negative: margins[3]
+            width: Float(roundingUp: width), height: Float(roundingUp: height), baseline: baseline,
+            top_positive: margins[0], top_negative: margins[1], bottom_positive: margins[2], bottom_negative: margins[3]
         )
     }
 
     private static func dimension(_ value: Float) -> CGFloat? {
         value.isNaN ? nil : CGFloat(value)
+    }
+}
+
+extension Float {
+    nonisolated init(roundingUp value: CGFloat) {
+        let rounded = Float(value)
+        self = CGFloat(rounded) < value ? rounded.nextUp : rounded
     }
 }
 
@@ -513,7 +521,9 @@ struct BoxFill: Layout {
 
     func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout Void) {
         guard let content = subviews.first else { return }
-        let proposal = ProposedViewSize(bounds.size)
+        let natural = content.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil)).height
+        let isNatural = Float(roundingUp: natural) == Float(roundingUp: bounds.height)
+        let proposal = ProposedViewSize(width: bounds.width, height: isNatural ? nil : bounds.height)
         let width = alignment == .leading ? bounds.width : content.sizeThatFits(proposal).width
         let factor: CGFloat = alignment == .center ? 0.5 : alignment == .trailing ? 1 : 0
         content.place(
