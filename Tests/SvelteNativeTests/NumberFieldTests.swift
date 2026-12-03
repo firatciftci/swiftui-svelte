@@ -53,7 +53,9 @@ struct NumberFieldTests {
         #expect(Forms.firstInvalid(in: form) == nil)
         #expect(field.apply(" ", to: input, runtime)?.isEmpty == true)
         #expect(input.attributes["value"] == .null)
-        #expect(recorded(runtime) == #"[[1,"input",1250.5],[1,"change",1250.5],[1,"input",null],[1,"change",null]]"#)
+        #expect(
+            recorded(runtime)
+                == #"[[1,"badinput",true],[1,"badinput",false],[1,"input",1250.5],[1,"change",1250.5],[1,"input",null],[1,"change",null]]"#)
     }
 
     @Test func picksAKeyboardThatCanTypeTheAllowedNumbers() {

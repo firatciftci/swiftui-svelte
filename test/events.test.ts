@@ -255,6 +255,21 @@ describe("the FormData of a form", () => {
     ]);
   });
 
+  it("reports a number field's bad input as an empty, invalid value", async () => {
+    await act(() => dispatch(byTestId("count"), "badinput", true));
+    await act(() => dispatch(byTestId("entries"), "submit", {}));
+    expect(entries).toContain("count=");
+    const count = forms[0]?.elements.namedItem(
+      "count",
+    ) as HTMLInputElement | null;
+    expect(count?.validity.badInput).toBe(true);
+    expect(count?.validity.valid).toBe(false);
+    expect(count?.valueAsNumber).toBeNaN();
+    await act(() => dispatch(byTestId("count"), "badinput", false));
+    expect(count?.validity.valid).toBe(true);
+    expect(count?.value).toBe("3");
+  });
+
   it("adds the submitter and checks that it submits this form", async () => {
     await act(() => dispatch(byTestId("entries"), "submit", {}));
     const form = forms[0];

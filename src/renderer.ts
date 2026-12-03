@@ -1700,6 +1700,7 @@ type Live = {
   open?: unknown;
   message?: unknown;
   document?: unknown;
+  badInput?: unknown;
 };
 
 const lives = new WeakMap<ElementNode, Live>();
@@ -1856,6 +1857,10 @@ function isGroupChecked(radio: ElementNode): boolean {
   );
 }
 
+function isBad(element: ElementNode): boolean {
+  return lives.get(element)?.badInput === true;
+}
+
 function validityOf(
   element: ElementNode,
   value: string,
@@ -1892,7 +1897,7 @@ function validityOf(
     rangeUnderflow: compare(effective(element, "min")) < 0,
     rangeOverflow: compare(effective(element, "max")) > 0,
     stepMismatch: false,
-    badInput: false,
+    badInput: isBad(element),
     customError: false,
   };
   return { ...state, valid: !Object.values(state).includes(true) };
@@ -2023,6 +2028,7 @@ class ElementFacade extends EventTargetShim {
 
   get value(): unknown {
     const node = this.#node;
+    if (isBad(node)) return "";
     if (isCheckable(node))
       return effective(node, "value") == null ? "on" : textOf(node, "value");
     const raw = liveOf(node, "value");
@@ -2032,6 +2038,7 @@ class ElementFacade extends EventTargetShim {
   }
 
   get valueAsNumber(): number {
+    if (isBad(this.#node)) return NaN;
     return numberOf(liveOf(this.#node, "value")) ?? NaN;
   }
 
@@ -2440,6 +2447,11 @@ globalThis.__svelteDispatch = (id, type, payload, request) => {
   if (didDispatchWithoutElement(id, type, payload)) return false;
   const found = elements.get(id)?.deref();
   const element = found?.state === State.Native ? found : undefined;
+  if (type === "badinput") {
+    if (element != null)
+      lives.set(element, { ...lives.get(element), badInput: payload === true });
+    return false;
+  }
   if (
     type === "resize" &&
     element != null &&

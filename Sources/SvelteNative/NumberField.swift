@@ -59,17 +59,23 @@ struct NumberField {
     func apply(_ draft: String, to node: Node, _ runtime: SvelteRuntime) -> String? {
         switch commit(draft) {
         case let .value(value):
-            node.isBadInput = false
+            report(isBadInput: false, on: node, runtime)
             runtime.commit(node, "value", to: value)
             return string(value)
         case .cleared:
-            node.isBadInput = false
+            report(isBadInput: false, on: node, runtime)
             if let current = node.attributes["value"], current != .null { runtime.commit(node, "value", to: .null) }
             return ""
         case .rejected:
-            node.isBadInput = true
+            report(isBadInput: true, on: node, runtime)
             return nil
         }
+    }
+
+    private func report(isBadInput: Bool, on node: Node, _ runtime: SvelteRuntime) {
+        guard node.isBadInput != isBadInput else { return }
+        node.isBadInput = isBadInput
+        runtime.dispatch(node.id, "badinput", .bool(isBadInput))
     }
 
     func commit(_ text: String) -> Commit {
