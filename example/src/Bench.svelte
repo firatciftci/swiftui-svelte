@@ -1,8 +1,11 @@
 <script lang="ts">
   import { flushSync, onMount } from "svelte";
   import { stats } from "@sveltenative/swiftui";
+  import { nativeModule } from "@sveltenative/swiftui/native";
 
   const ROWS = 1000;
+  const diagnostics = nativeModule("diagnostics");
+  const instructions = async () => Number(await diagnostics.instructions());
 
   let rows = $state<Array<{ id: number; label: string; done: boolean }>>([]);
   let page = $state(false);
@@ -11,6 +14,7 @@
   let status = $state("Starting");
   let field: { id: number } | undefined;
   let nextId = 1;
+  let pass = "cold";
 
   const wait = (ms: number) =>
     new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -31,19 +35,25 @@
     __nativeStats();
     __nativeWatchFrames(2000);
     const before = { ...stats };
+    await diagnostics.mark(`${name} start`);
+    const counted = await instructions();
     const start = __nativeNow();
     flushSync(change);
     const svelte = __nativeNow() - start;
     await wait(600);
+    const minstr = ((await instructions()) - counted) / 1_000_000;
+    await diagnostics.mark(`${name} end`);
     const native = __nativeStats();
     console.log(
       [
         `BENCH ${name.padEnd(12)}`,
+        `pass=${pass}`,
         `svelte=${ms(svelte)}`,
         `serialize=${ms(stats.serializeMs - before.serializeMs)}`,
         `swift=${ms(native.applyMs)}`,
         `ops=${stats.ops - before.ops}`,
         `kb=${((stats.bytes - before.bytes) / 1024).toFixed(0)}`,
+        `minstr=${minstr.toFixed(1)}`,
         `maxFrame=${ms(native.maxFrameGapMs)}`,
       ].join(" "),
     );
@@ -109,35 +119,40 @@
     void (async () => {
       await wait(1000);
       cpu();
-      await measure("create", () => (rows = makeRows(ROWS)));
-      await measure("update-all", () => {
-        for (const row of rows) row.label += "!";
-      });
-      await measure("update-one", () => {
-        const row = rows[Math.floor(rows.length / 2)];
-        if (row != null) row.label = "Changed";
-      });
-      await measure("toggle-all", () => {
-        for (const row of rows) row.done = !row.done;
-      });
-      await measure("reverse", () => rows.reverse());
-      await measure("append-one", () => rows.push(...makeRows(1)));
-      await typing();
-      await measure("clear", () => (rows = []));
+      for (pass of ["cold", "warm"]) {
+        await measure("create", () => (rows = makeRows(ROWS)));
+        await measure("update-all", () => {
+          for (const row of rows) row.label += "!";
+        });
+        await measure("update-one", () => {
+          const row = rows[Math.floor(rows.length / 2)];
+          if (row != null) row.label = "Changed";
+        });
+        await measure("toggle-all", () => {
+          for (const row of rows) row.done = !row.done;
+        });
+        await measure("reverse", () => rows.reverse());
+        await measure("append-one", () => rows.push(...makeRows(1)));
+        if (pass === "warm") await typing();
+        await measure("clear", () => (rows = []));
+      }
+      await measure("idle", () => {});
       await churn();
       flushSync(() => (page = true));
       await wait(500);
-      await measure("page-create", () => {
-        entries = Array.from({ length: 300 }, (_, index) => ({
-          id: index,
-          title: `Entry ${index}`,
-          body: `The meaning of entry ${index}, with a few more words to wrap.`,
-        }));
-      });
-      await measure("page-update", () => {
-        for (const entry of entries) entry.title += "!";
-      });
-      await measure("page-clear", () => (entries = []));
+      for (pass of ["cold", "warm"]) {
+        await measure("page-create", () => {
+          entries = Array.from({ length: 300 }, (_, index) => ({
+            id: index,
+            title: `Entry ${index}`,
+            body: `The meaning of entry ${index}, with a few more words to wrap.`,
+          }));
+        });
+        await measure("page-update", () => {
+          for (const entry of entries) entry.title += "!";
+        });
+        await measure("page-clear", () => (entries = []));
+      }
       status = "Done";
       console.log("BENCH done");
     })();

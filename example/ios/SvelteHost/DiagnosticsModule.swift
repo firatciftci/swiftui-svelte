@@ -1,8 +1,11 @@
 import Darwin
 import SvelteNative
+import os
 
 @MainActor
 enum DiagnosticsModule {
+    private static let signposter = OSSignposter(subsystem: "dev.sveltenative.example", category: .pointsOfInterest)
+
     static var module: NativeModule {
         NativeModule("diagnostics") {
             Function("memory") { () throws -> Double in
@@ -18,6 +21,12 @@ enum DiagnosticsModule {
                     throw NativeModuleError(code: "memory", message: "Couldn't read the memory footprint.")
                 }
                 return Double(info.phys_footprint) / 1_048_576
+            }
+            Function("instructions") { () -> Double in
+                Double(Counters.instructions)
+            }
+            Function("mark") { (name: String) in
+                signposter.emitEvent("bench", "\(name, privacy: .public)")
             }
         }
     }

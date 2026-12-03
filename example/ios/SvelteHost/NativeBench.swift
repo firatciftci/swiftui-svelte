@@ -36,6 +36,7 @@ final class BenchModel {
     var status = "Starting"
     var text = ""
     @ObservationIgnored private var nextID = 1
+    @ObservationIgnored private var pass = "cold"
     @ObservationIgnored private var link: CADisplayLink?
     @ObservationIgnored private var lastTick: CFTimeInterval = 0
     @ObservationIgnored private var maxGap: Double = 0
@@ -54,18 +55,25 @@ final class BenchModel {
         link.add(to: .main, forMode: .common)
         self.link = link
         try? await Task.sleep(for: .seconds(1))
-        await measure("create") { self.rows = self.makeRows(1000) }
-        await measure("update-all") { for row in self.rows { row.label += "!" } }
-        await measure("update-one") { self.rows[self.rows.count / 2].label = "Changed" }
-        await measure("toggle-all") { for row in self.rows { row.done.toggle() } }
-        await measure("reverse") { self.rows.reverse() }
-        await measure("append-one") { self.rows.append(contentsOf: self.makeRows(1)) }
-        await measure("clear") { self.rows = [] }
+        for pass in ["cold", "warm"] {
+            self.pass = pass
+            await measure("create") { self.rows = self.makeRows(1000) }
+            await measure("update-all") { for row in self.rows { row.label += "!" } }
+            await measure("update-one") { self.rows[self.rows.count / 2].label = "Changed" }
+            await measure("toggle-all") { for row in self.rows { row.done.toggle() } }
+            await measure("reverse") { self.rows.reverse() }
+            await measure("append-one") { self.rows.append(contentsOf: self.makeRows(1)) }
+            await measure("clear") { self.rows = [] }
+        }
+        await measure("idle") {}
         page = true
         try? await Task.sleep(for: .milliseconds(500))
-        await measure("page-create") { self.entries = (0..<300).map(BenchEntry.init) }
-        await measure("page-update") { for entry in self.entries { entry.title += "!" } }
-        await measure("page-clear") { self.entries = [] }
+        for pass in ["cold", "warm"] {
+            self.pass = pass
+            await measure("page-create") { self.entries = (0..<300).map(BenchEntry.init) }
+            await measure("page-update") { for entry in self.entries { entry.title += "!" } }
+            await measure("page-clear") { self.entries = [] }
+        }
         status = "Done"
         print("NATIVE done")
     }
@@ -74,12 +82,13 @@ final class BenchModel {
         status = name
         try? await Task.sleep(for: .milliseconds(400))
         maxGap = 0
+        let counted = Counters.instructions
         let start = CACurrentMediaTime()
         change()
         let elapsed = (CACurrentMediaTime() - start) * 1000
         try? await Task.sleep(for: .milliseconds(600))
         print(
-            "NATIVE \(name.padding(toLength: 12, withPad: " ", startingAt: 0)) change=\(String(format: "%.1f", elapsed))ms maxFrame=\(String(format: "%.1f", maxGap))ms"
+            "NATIVE \(name.padding(toLength: 12, withPad: " ", startingAt: 0)) pass=\(pass) change=\(String(format: "%.1f", elapsed))ms minstr=\(Counters.megainstructions(since: counted)) maxFrame=\(String(format: "%.1f", maxGap))ms"
         )
     }
 
