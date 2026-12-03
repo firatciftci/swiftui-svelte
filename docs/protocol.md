@@ -599,7 +599,7 @@ A native component is a host view that the bundle can use as an element. The hos
 
 - **Name.** The element name is used in the bundle's markup. It must not be a name that the element vocabulary defines, because those names take precedence. A host that registers a conflicting name must refuse the registration and log an error.
 - **Attributes.** The host receives every attribute the bundle sends for the element, as `attr` and `unattr` operations (Section 3.4.5), including `listens`. The component declares which attribute names are its own properties. The rest of the host does not interpret them.
-- **Events.** The host sends events to the bundle with `__svelteDispatch`, using the event name that the component declares. Payloads are JSON values that the component encodes. The bundle's `on<name>` handler receives the payload.
+- **Events.** The host sends events to the bundle with `__svelteDispatch`, using the event name that the component declares. Payloads are JSON values that the component encodes. The `on<name>` handler of the bundle receives a `CustomEvent` whose `detail` holds the payload.
 - **Actions.** Props listed in the mount's `actions` array become functions on the bundle side. Calling one sends `__nativeAction(mountId, name, json)` to the host, with the payload as JSON. The host dispatches it to the component that owns the mount.
 
 The bundle's type for a native component is `NativeElement<Attributes, Events>` in `src/elements.ts`. The bundle has no runtime registration for native components, so the host alone decides which names are native.

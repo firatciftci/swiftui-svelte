@@ -1714,7 +1714,7 @@ type HTMLModifiers = Omit<
 export type ElementModifiers = Modifiers;
 
 /**
-The type of a native component element. `Attributes` lists its attributes, and each key of `Events` becomes an `on` handler that receives its payload. An attribute also takes `bind:` if it has a matching event, its name followed by `change`, such as `selection` with `selectionchange`. A built-in modifier with the same name as one of them is replaced by the component's own.
+The type of a native component element. `Attributes` lists its attributes, and each key of `Events` becomes an `on` handler that receives a `CustomEvent` whose `detail` holds that event's payload. An attribute also takes `bind:` if it has a matching event, its name followed by `change`, such as `selection` with `selectionchange`. A built-in modifier with the same name as one of them is replaced by the component's own.
 */
 export type NativeElement<
   Attributes extends Record<string, unknown> = Record<never, never>,
