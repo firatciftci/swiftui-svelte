@@ -7755,6 +7755,7 @@ type FormElement = EventElement & {
           readonly value: string | number;
           readonly checked: boolean;
         })
+      | (ReadonlyArray<ControlElement> & { readonly value: string })
       | null;
   };
 } & HTMLFormElement;

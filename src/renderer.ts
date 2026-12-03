@@ -2057,15 +2057,20 @@ class ElementFacade extends EventTargetShim {
   }
 
   get elements(): Array<ElementFacade> & {
-    namedItem: (name: string) => ElementFacade | null;
+    namedItem: (name: string) => ElementFacade | RadioNodeListFacade | null;
   } {
     const found = descendants(this.#node, listedControls).map((node) =>
       facadeOf(node),
     );
     return Object.assign(found, {
-      namedItem: (name: string) =>
-        found.find((control) => control.name === name || control.id === name) ??
-        null,
+      namedItem: (name: string) => {
+        const matches = found.filter(
+          (control) => control.name === name || control.id === name,
+        );
+        return matches.length > 1
+          ? radioNodeList(matches)
+          : (matches[0] ?? null);
+      },
     });
   }
 
@@ -2128,6 +2133,19 @@ class ElementFacade extends EventTargetShim {
   override dispatchEvent(event: EventShim | Event): boolean {
     return this.#node.dispatchEvent(event);
   }
+}
+
+type RadioNodeListFacade = Array<ElementFacade> & { readonly value: string };
+
+function radioNodeList(controls: Array<ElementFacade>): RadioNodeListFacade {
+  return Object.defineProperty([...controls], "value", {
+    get: () => {
+      const checked = controls.find(
+        (control) => control.type === "radio" && control.checked,
+      );
+      return checked == null ? "" : String(checked.value);
+    },
+  }) as RadioNodeListFacade;
 }
 
 function submitterNode(

@@ -263,6 +263,11 @@ describe("the FormData of a form", () => {
       new FormData(form, save as HTMLButtonElement).getAll("action"),
     ).toEqual(["save"]);
     expect(new FormData(form).has("reset")).toBe(false);
+    const sizes = form.elements.namedItem("size") as RadioNodeList | null;
+    expect(sizes).toHaveLength(2);
+    expect(sizes?.value).toBe("m");
+    expect(new FormData(form).get("size")).toBe("m");
+    expect(form.elements.namedItem("title")).not.toHaveProperty("length");
     expect(() => new FormData(form, title as HTMLInputElement)).toThrow(
       TypeError,
     );
