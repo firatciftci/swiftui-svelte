@@ -51,6 +51,22 @@ final class GestureUITests: UITestCase {
         XCTAssertLessThan(box.frame.minY, top - 50, "The scroll view didn't scroll")
     }
 
+    func testScrollsAfterRemovingAnElementThatHeldTheScroll() {
+        app.terminate()
+        app.launchArguments = ["-catalog", "gestures"]
+        app.launch()
+        let box = app.staticTexts["Touch to remove this box"]
+        scroll(to: box)
+        waitFor(box)
+        box.press(forDuration: 0.3)
+        XCTAssertTrue(box.waitForNonExistence(timeout: 5), "The box wasn't removed.")
+        let state = app.staticTexts["touch-state"]
+        let top = state.frame.minY
+        let from = state.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 200)))
+        XCTAssertGreaterThan(state.frame.minY, top + 50, "The scroll view didn't scroll after the box went away.")
+    }
+
     func testKeepsPointerEventsFromAnElementUnderASheet() {
         app.terminate()
         app.launchArguments = ["-catalog", "gestures"]

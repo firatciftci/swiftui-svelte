@@ -4,6 +4,7 @@
   const knob = dragSignal({ release: "bouncy" });
   let touches = $state<Array<string>>([]);
   let covered = $state(false);
+  let vanished = $state(false);
   let last = $state("Try a gesture");
   let drag = $state({ x: 0, y: 0 });
   let dragStart: { x: number; y: number } | null = null;
@@ -123,6 +124,18 @@
         <button onclick={() => (covered = false)}>Close</button>
       </vstack>
     </dialog>
+    {#if !vanished}
+      <p
+        testid="vanishing-box"
+        class="touch-none"
+        padding
+        background="quaternarySystemFill"
+        radius={8}
+        onpointerdown={() => (vanished = true)}
+      >
+        Touch to remove this box
+      </p>
+    {/if}
     <zstack width={240} height={80}>
       <circleshape
         {@attach knob}
