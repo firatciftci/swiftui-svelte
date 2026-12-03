@@ -2029,7 +2029,8 @@ function validityOf(
     return value < String(bound) ? -1 : value > String(bound) ? 1 : 0;
   };
   const state = {
-    valueMissing: isOn(effective(element, "required")) && isEmpty,
+    valueMissing:
+      isEmpty && isOn(effective(element, "required")) && !isReadOnly(element),
     typeMismatch:
       value !== "" &&
       ((type === "email" && !emailPattern.test(value)) ||
@@ -2084,8 +2085,17 @@ function firstLegend(fieldset: ElementNode): ElementNode | null {
   return null;
 }
 
+function isReadOnly(element: ElementNode): boolean {
+  if (!isOn(effective(element, "readonly"))) return false;
+  const type = typeOf(element);
+  return (
+    isTextControl(element) ||
+    (element.name === "input" && type !== "range" && rangedTypes.has(type))
+  );
+}
+
 function isBarred(element: ElementNode, form: ElementNode): boolean {
-  if (isOn(effective(element, "disabled"))) return true;
+  if (isOn(effective(element, "disabled")) || isReadOnly(element)) return true;
   let inside: ElementNode = element;
   for (
     let node: ParentNode | null = element.parent;

@@ -7,16 +7,19 @@
   { "attributes": { "type": "email", "value": "ada" }, "valid": false },
   { "attributes": { "type": "email", "value": "a b@c" }, "valid": false },
   { "attributes": { "type": "email", "value": "a@-b" }, "valid": false },
-  { "attributes": { "type": "email", "value": "é@b" }, "valid": false },
-  { "attributes": { "type": "email", "value": "a@b١" }, "valid": false },
+  { "attributes": { "type": "email", "value": "\u00e9@b" }, "valid": false },
+  { "attributes": { "type": "email", "value": "a@b\u0661" }, "valid": false },
   {
     "attributes": { "type": "url", "value": "https://example.com" },
     "valid": true
   },
   { "attributes": { "type": "url", "value": "example" }, "valid": false },
   { "attributes": { "maxlength": 3, "value": "abc" }, "valid": true },
-  { "attributes": { "maxlength": 3, "value": "😀😀" }, "valid": false },
-  { "attributes": { "minlength": 3, "value": "😀a" }, "valid": true },
+  {
+    "attributes": { "maxlength": 3, "value": "\ud83d\ude00\ud83d\ude00" },
+    "valid": false
+  },
+  { "attributes": { "minlength": 3, "value": "\ud83d\ude00a" }, "valid": true },
   { "attributes": { "minlength": 3, "value": "ab" }, "valid": false },
   { "attributes": { "min": "5", "value": "1" }, "valid": true },
   { "attributes": { "max": "5", "value": "9" }, "valid": true },
@@ -29,5 +32,13 @@
   {
     "attributes": { "required": true, "type": "checkbox", "checked": true },
     "valid": true
+  },
+  {
+    "attributes": { "readonly": true, "required": true, "value": "" },
+    "valid": true
+  },
+  {
+    "attributes": { "type": "checkbox", "readonly": true, "required": true },
+    "valid": false
   }
 ]

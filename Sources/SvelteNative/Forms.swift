@@ -126,10 +126,20 @@ enum Forms {
 
     static func firstInvalid(in form: Node, locale: Locale = .current) -> (control: Node, message: String)? {
         let all = enabledControls(in: form)
-        for control in all where control.attributes["readonly"]?.isTrue != true {
+        for control in all where !isReadOnly(control) {
             if let message = problem(of: control, among: all, locale: locale) { return (control, message) }
         }
         return nil
+    }
+
+    private static let unreadonlyTypes: Set<String> = [
+        "hidden", "range", "color", "checkbox", "radio", "file", "submit", "image", "reset", "button",
+    ]
+
+    static func isReadOnly(_ control: Node) -> Bool {
+        guard control.attributes["readonly"]?.isTrue == true else { return false }
+        if control.name == "textarea" { return true }
+        return control.name == "input" && !unreadonlyTypes.contains(control.attributes["type"]?.string?.lowercased() ?? "text")
     }
 
     static func enabledControls(in node: Node) -> Array<Node> {
