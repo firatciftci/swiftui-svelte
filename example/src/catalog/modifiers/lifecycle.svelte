@@ -19,10 +19,10 @@
       .join("; ");
   }
 
-  async function load(signal: AbortSignal) {
+  async function load(place: string | number, signal: AbortSignal) {
     status = "Loading…";
     await new Promise((resolve) => setTimeout(resolve, 500));
-    if (!signal.aborted) status = `Loaded the weather for ${city}`;
+    if (!signal.aborted) status = `Loaded the weather for ${place}`;
   }
 </script>
 
@@ -41,7 +41,15 @@
     <option value="Paris">Paris</option>
     <option value="Tokyo">Tokyo</option>
   </select>
-  <p ontask={({ detail }) => load(detail)} taskid={city}>{status}</p>
+  <p
+    {@attach () => {
+      const controller = new AbortController();
+      void load(city, controller.signal);
+      return () => controller.abort();
+    }}
+  >
+    {status}
+  </p>
   <div class="flex h-30 flex-col gap-2 overflow-y-auto">
     {#each rows as row (row)}
       <p onappear={() => visible++} ondisappear={() => visible--}>

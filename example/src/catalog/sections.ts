@@ -305,12 +305,10 @@ export const modifierGroups: Array<{
   },
   {
     name: "lifecycle",
-    title: "Appearing, tasks, and size",
+    title: "Appearing and size",
     modifiers: [
       "onappear",
       "ondisappear",
-      "ontask",
-      "taskid",
       "onresize",
       "onreservedregionschange",
     ],

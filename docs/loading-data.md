@@ -1,6 +1,6 @@
 # Loading data
 
-Data for a screen comes from the `load` function in its route's `+page.ts`, as in SvelteKit. When data changes while the screen is open, such as the next page of a list, results as the user types, or a refresh, use SwiftUI's own tools: `ontask`, `onrefresh` for pull to refresh, and `onappear` on rows. `fetch` works as it does in a browser, backed by `URLSession`, so most of what you know about loading data on the web carries over.
+Data for a screen comes from the `load` function in its route's `+page.ts`, the same way it does in SvelteKit. When data changes while the screen is open, such as the next page of a list, results as the user types, or a refresh, use an attachment that aborts its request in its cleanup; `onrefresh` is for pull to refresh, and `onappear` is for rows. `fetch` works the way it does in a browser, backed by `URLSession`, so most of what you know about loading data on the web carries over.
 
 ## Data for a screen
 
@@ -42,6 +42,7 @@ This screen loads Svelte's repositories from GitHub 20 at a time. It shows a spi
 
 ```svelte
 <script lang="ts">
+  import { untrack } from "svelte";
   type Repo = { id: number; full_name: string; stargazers_count: number };
 
   let repos: Array<Repo> = $state([]);
@@ -83,7 +84,11 @@ This screen loads Svelte's repositories from GitHub 20 at a time. It shows a spi
 <sn-stack>
   <sn-screen title="Repositories">
     <sn-list
-      ontask={({ detail: signal }) => load(signal)}
+      {@attach () => {
+        const controller = new AbortController();
+        untrack(() => load(controller.signal));
+        return () => controller.abort();
+      }}
       onrefresh={({ detail: signal }) => refresh(signal)}
     >
       {#each repos as repo, index (repo.id)}
@@ -113,8 +118,7 @@ This screen loads Svelte's repositories from GitHub 20 at a time. It shows a spi
 
 ## Starting a request
 
-- **`ontask`** runs when the element appears, like SwiftUI's `.task`. It receives an `AbortSignal` that aborts when the element disappears, so pass the signal to `fetch`, and a request that the user no longer needs gets canceled. When the user pops a screen off the stack or leaves a tab, its requests are canceled this way.
-- **`taskid`** runs `ontask` again whenever its value changes, aborting the previous run first. Set it to a search query or a selected item's ID, and the element loads the new data while the old request is canceled. Combine it with `debounce` on the search field so that a request doesn't start on every keystroke.
+- **An attachment** starts a request for as long as an element exists: create an `AbortController`, pass its signal to `fetch`, and abort it in the cleanup, as the list above does. Svelte runs the attachment again when a value it reads changes, after aborting the previous run, so reading a search query or a selected item's ID inside it loads the new data and cancels the old request. Call the loading function inside `untrack` when it reads and writes state of its own, so that the state doesn't rerun the attachment. When the user pops a screen off the stack or leaves a tab, Svelte removes its elements and cancels their requests.
 - **`onappear`** on the last row loads the next page when the user scrolls to the end, as in the list above. Rows in an `sn-list` or a lazy stack appear as they scroll into view, so this doesn't load pages the user never sees.
 - **`onrefresh`** on an `sn-list` or a scrolling `div` lets the user pull down to refresh, and when the handler returns a promise, the spinner stays until that promise settles.
 - **Event handlers** start any other request: a button's `onclick` or a field's `onsubmit` can be an `async` function.

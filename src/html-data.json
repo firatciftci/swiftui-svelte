@@ -11600,13 +11600,6 @@
       }
     },
     {
-      "name": "ontask",
-      "description": {
-        "kind": "markdown",
-        "value": "Runs when the element appears, like SwiftUI's `.task`. The `AbortSignal` it receives aborts when the element disappears or when `taskid` changes."
-      }
-    },
-    {
       "name": "ontipaction",
       "description": {
         "kind": "markdown",
@@ -11956,13 +11949,6 @@
       "description": {
         "kind": "markdown",
         "value": "The number of taps that trigger `onclick`, which the event's `detail` reports, defaults to 1, with 2 meaning a double tap."
-      }
-    },
-    {
-      "name": "taskid",
-      "description": {
-        "kind": "markdown",
-        "value": "Runs `ontask` again whenever this value changes. The previous run is canceled first."
       }
     },
     {

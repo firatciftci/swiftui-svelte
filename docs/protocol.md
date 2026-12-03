@@ -222,9 +222,9 @@ Some events carry a `request` integer. The bundle runs its handlers and waits fo
 
 The bundle drops an event for a node that it has removed, even when the host hasn't applied the `remove` yet. The node's handlers don't run, so a host can send events until the batch with the `remove` arrives.
 
-The host must keep the request ID until it receives `settled` for it. For `refresh` and `task`, the host must wait for `settled` before it finishes the native operation (for example, before it ends a pull-to-refresh spinner).
+The host must keep the request ID until it receives `settled` for it. For `refresh`, the host must wait for `settled` before it finishes the native operation (for example, before it ends a pull-to-refresh spinner).
 
-`taskcancel` aborts the `AbortSignal` that a `task` or `refresh` handler received. The host sends it when it ends the operation early, such as when the view that owns a task disappears or its `taskid` changes, or when SwiftUI cancels a refresh because the list went away. The payload is the request number that the operation was started with. The host doesn't wait for `settled` after it sends `taskcancel`.
+`taskcancel` aborts the `AbortSignal` that a `refresh` handler received. The host sends it when it ends the operation early, such as when SwiftUI cancels a refresh because the list went away. The payload is the request number the operation was started with, and the host doesn't wait for `settled` after it sends `taskcancel`.
 
 #### 3.6.3 Errors in handlers
 
@@ -855,7 +855,7 @@ Every host must support these attribute groups, with the value types and units t
 - **Appearance.** Foreground `color`, `background`, `opacity`, `hidden`, `disabled`, `radius`, and `border`.
 - **Text.** `font`, `size`, `weight`, `design`, and `italic`, on elements that show text.
 - **Accessibility.** A host must support each one it can express, which covers the ARIA attributes that `src/elements.ts` defines (`aria-label`, `aria-valuetext`, `aria-description`, `aria-hidden`, `role`, `aria-level`, and the `aria-selected`, `aria-pressed`, `aria-checked`, and `aria-modal` states), the attributes with the `a11y` prefix, and `a11ysortpriority`, which the style lowering sets from CSS `reading-order` by flipping its sign.
-- **Gestures and lifecycle.** `onclick`, `onappear`, `ondisappear`, `ontask` with `taskid`, `onlongpress`, and `onpointerdown`, where the host can detect them.
+- **Gestures and lifecycle.** `onclick`, `onappear`, `ondisappear`, `onlongpress`, and `onpointerdown`, where the host can detect them.
 
 A host may omit the following, but it must not crash on them, and it must report them as unsupported (Section 9.5): the iOS-only effects and styles in Section 9.7, symbol effects, and any attribute that depends on a platform concept the host does not have.
 

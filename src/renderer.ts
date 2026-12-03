@@ -859,7 +859,6 @@ const observedEvents = new Set([
   "selectionchange",
   "sortchange",
   "submit",
-  "task",
   "tipaction",
 ]);
 
@@ -1911,7 +1910,6 @@ const payloadEvents = new Set([
   "scrollidchange",
   "scrollphase",
   "scrollvisibility",
-  "task",
   "tipaction",
 ]);
 const bubblingEvents = new Set([
@@ -3145,8 +3143,7 @@ function dispatchCustomEvent(
   const listeners = element.listeners ?? [];
   for (const { binding, handler, type: listened } of listeners)
     if (binding && listened === type) call(handler, payload, request, results);
-  const detail =
-    type === "task" || type === "refresh" ? startTask(request) : payload;
+  const detail = type === "refresh" ? startTask(request) : payload;
   const event = trust(
     new CustomEventShim(type, {
       detail,

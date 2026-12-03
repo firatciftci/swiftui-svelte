@@ -240,7 +240,7 @@ struct RuntimeTests {
         #expect(runtime.store.node(2)?.attributes["refresh"]?.number != nil)
     }
 
-    @Test func cancelsATaskInJavaScriptWhenSwiftUICancelsIt() async throws {
+    @Test func cancelsARefreshInJavaScriptWhenSwiftUICancelsIt() async throws {
         let runtime = try runtime(
             mountScript + """
                 globalThis.__svelteDispatch = (id, type, payload, request) => {
@@ -250,7 +250,7 @@ struct RuntimeTests {
                 """)
         var isDone = false
         let task = Task {
-            await runtime.dispatchAndWait(2, "task")
+            await runtime.dispatchAndWait(2, "refresh")
             isDone = true
         }
         try await eventually { runtime.store.node(2)?.attributes["started"] != nil }

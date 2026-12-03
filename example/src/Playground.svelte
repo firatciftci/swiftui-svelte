@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { stats, withAnimation } from "@sveltenative/swiftui";
   import { announce, onBackground } from "@sveltenative/swiftui/app";
   import { env } from "@sveltenative/swiftui/env";
@@ -303,7 +304,14 @@
         {/if}
       </vstack>
 
-      <hstack spacing={12} ontask={({ detail: signal }) => loadStars(signal)}>
+      <hstack
+        spacing={12}
+        {@attach () => {
+          const controller = new AbortController();
+          untrack(() => loadStars(controller.signal));
+          return () => controller.abort();
+        }}
+      >
         <zstack alignment="bottomTrailing">
           <img
             src="https://github.com/sveltejs.png"
@@ -1126,7 +1134,14 @@
           />Show the ticker
         </label>
         {#if showsTicker}
-          <p testid="ticker" ontask={({ detail }) => tick(detail)}>
+          <p
+            testid="ticker"
+            {@attach () => {
+              const controller = new AbortController();
+              untrack(() => tick(controller.signal));
+              return () => controller.abort();
+            }}
+          >
             Ticked {ticks} times in run {tickerRuns}
           </p>
         {/if}

@@ -39,7 +39,7 @@ import IconFields from "./components/IconFields.svelte";
 import Items from "./components/Items.svelte";
 import LabelIcons from "./components/LabelIcons.svelte";
 import Lifecycle from "./components/Lifecycle.svelte";
-import { log, signals } from "./components/lifecycle.ts";
+import { log } from "./components/lifecycle.ts";
 import Lists from "./components/Lists.svelte";
 import ManyBlocks from "./components/ManyBlocks.svelte";
 import ManyRows from "./components/ManyRows.svelte";
@@ -380,69 +380,22 @@ describe("observed events", () => {
   });
 });
 
-function run(testid: string, request: number): void {
-  const node = byTestId(testid);
-  if (node == null) throw new Error(`no ${testid}`);
-  globalThis.__svelteDispatch(node.id, "task", null, request);
-}
-
 describe("lifecycle", () => {
   beforeEach(() => {
     log.length = 0;
-    signals.length = 0;
   });
 
-  it("tells the host which elements run tasks and notice appearing", async () => {
+  it("tells the host which elements notice appearing", async () => {
     await render(Lifecycle);
     expect(byTestId("page")?.attributes.get("listens")).toEqual([
       "appear",
       "disappear",
-      "task",
     ]);
-    expect(byTestId("page")?.attributes.get("taskid")).toBe(1);
     await update(() => {
       dispatch(byTestId("page"), "appear");
       dispatch(byTestId("page"), "disappear");
     });
     expect(log).toEqual(["appear", "disappear"]);
-  });
-
-  it("aborts a canceled task without reporting an error and settles it", async () => {
-    vi.useFakeTimers({ toFake: ["setTimeout"] });
-    try {
-      await render(Lifecycle);
-      await update(() => run("page", 11));
-      expect(log).toEqual(["load 1"]);
-      expect(signals[0]?.aborted).toBe(false);
-      expect(settled()).toEqual([]);
-      await update(() => dispatch(byTestId("next"), "click"));
-      expect(byTestId("page")?.attributes.get("taskid")).toBe(2);
-      await update(() =>
-        globalThis.__svelteDispatch(
-          byTestId("page")?.id ?? 0,
-          "taskcancel",
-          11,
-        ),
-      );
-      expect(signals[0]?.aborted).toBe(true);
-      expect(log).toEqual(["load 1", "cancel 2"]);
-      await update(() => run("page", 12));
-      expect(settled()).toEqual([11]);
-      expect(() => vi.runOnlyPendingTimers()).not.toThrow();
-      expect(signals[1]?.aborted).toBe(false);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it("settles a synchronous task right away and ignores unknown cancels", async () => {
-    await render(Lifecycle);
-    await update(() => {
-      run("quick", 13);
-      globalThis.__svelteDispatch(0, "taskcancel", 99);
-    });
-    expect(log).toEqual(["quick"]);
-    expect(settled()).toEqual([13]);
   });
 });
 
@@ -596,9 +549,12 @@ describe("refresh", () => {
     expect(find("p", byTestId("feed"))?.children[0]?.text).toBe("Refreshes 1");
   });
 
-  it("settles a synchronous handler right away", async () => {
+  it("settles a synchronous handler right away and ignores unknown cancels", async () => {
     await render(Refresh);
-    await update(() => refresh("quick", 3));
+    await update(() => {
+      refresh("quick", 3);
+      globalThis.__svelteDispatch(0, "taskcancel", 99);
+    });
     expect(settled()).toEqual([3]);
   });
 

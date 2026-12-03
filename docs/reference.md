@@ -18,7 +18,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Shapes](#shapes): [`rectangle`](#rectangle), [`roundedrectangle`](#roundedrectangle), [`unevenroundedrectangle`](#unevenroundedrectangle), [`circleshape`](#circleshape), [`ellipseshape`](#ellipseshape), [`capsule`](#capsule), [`pathshape`](#pathshape), [`canvasview`](#canvasview)
 - [Layers and Liquid Glass](#layers-and-liquid-glass): [`background`](#background), [`overlay`](#overlay), [`maskview`](#maskview), [`ios:glass-effect`](#ios:glass-effect)
 - [HTML and SVG](#html-and-svg)
-- [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [gesture composition](#gesture-composition), [drag and drop](#drag-and-drop), [hardware keyboards](#hardware-keyboards), [focus across fields](#focus-across-fields), [appearing, tasks, and size](#appearing-tasks-and-size), [accessibility](#accessibility), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [phases and keyframes](#phases-and-keyframes), [metal shaders](#metal-shaders), [popover tips](#popover-tips), [toolbar roles and customization](#toolbar-roles-and-customization), [search suggestions](#search-suggestions), [css](#css), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
+- [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [gesture composition](#gesture-composition), [drag and drop](#drag-and-drop), [hardware keyboards](#hardware-keyboards), [focus across fields](#focus-across-fields), [appearing and size](#appearing-and-size), [accessibility](#accessibility), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [phases and keyframes](#phases-and-keyframes), [metal shaders](#metal-shaders), [popover tips](#popover-tips), [toolbar roles and customization](#toolbar-roles-and-customization), [search suggestions](#search-suggestions), [css](#css), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
 - [Events](#events)
 - [Value types](#value-types)
 
@@ -5707,14 +5707,12 @@ Every element takes these attributes, except the few whose entries say they don'
 </div>
 ```
 
-### Appearing, tasks, and size
+### Appearing and size
 
 | Attribute                 | Type                                                  | Description                                                                                                                                                                                                                                                                                                |
 | ------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `onappear`                | `(event: CustomEvent<null>) => void`                  | Runs when SwiftUI shows the element, such as when a list row scrolls into view.                                                                                                                                                                                                                            |
 | `ondisappear`             | `(event: CustomEvent<null>) => void`                  | Runs when SwiftUI hides the element.                                                                                                                                                                                                                                                                       |
-| `ontask`                  | `(event: CustomEvent<AbortSignal>) => unknown`        | Runs when the element appears, like SwiftUI's `.task`. The `AbortSignal` it receives aborts when the element disappears or when `taskid` changes.                                                                                                                                                          |
-| `taskid`                  | `string \| number \| boolean \| null`                 | Runs `ontask` again whenever this value changes. The previous run is canceled first.                                                                                                                                                                                                                       |
 | `onresize`                | `(event: CustomEvent<Size>) => void`                  | Runs with the element's `{ width, height }` in points when it first appears and whenever its size changes.                                                                                                                                                                                                 |
 | `onreservedregionschange` | `(event: CustomEvent<Array<ReservedRegion>>) => void` | Called with the reserved regions that overlap the element, such as an iPhone Duo's fold or the Dynamic Island, when the element first appears and whenever they change. Frames are in the element's coordinates, and inactive regions come with `active: false`. Before iOS 27.1 the list is always empty. |
 
@@ -5740,10 +5738,10 @@ Every element takes these attributes, except the few whose entries say they don'
       .join("; ");
   }
 
-  async function load(signal: AbortSignal) {
+  async function load(place: string | number, signal: AbortSignal) {
     status = "Loading…";
     await new Promise((resolve) => setTimeout(resolve, 500));
-    if (!signal.aborted) status = `Loaded the weather for ${city}`;
+    if (!signal.aborted) status = `Loaded the weather for ${place}`;
   }
 </script>
 
@@ -5762,7 +5760,15 @@ Every element takes these attributes, except the few whose entries say they don'
     <option value="Paris">Paris</option>
     <option value="Tokyo">Tokyo</option>
   </select>
-  <p ontask={({ detail }) => load(detail)} taskid={city}>{status}</p>
+  <p
+    {@attach () => {
+      const controller = new AbortController();
+      void load(city, controller.signal);
+      return () => controller.abort();
+    }}
+  >
+    {status}
+  </p>
   <div class="flex h-30 flex-col gap-2 overflow-y-auto">
     {#each rows as row (row)}
       <p onappear={() => visible++} ondisappear={() => visible--}>
@@ -6714,7 +6720,6 @@ Every event that an element fires, with the elements that fire it and the type o
 | `onselectionchange`       | [`sn-tabs`](#sn-tabs), [`sn-list`](#sn-list), [`sn-table`](#sn-table), [`textarea`](#textarea)     | Differs by element; see its entry                                                             |
 | `onsortchange`            | [`sn-table`](#sn-table)                                                                            | `(event: CustomEvent<TableSort>) => void`                                                     |
 | `onsubmit`                | Every element (see [modifiers](#modifiers)), [`sn-search`](#sn-search), [`form`](#form)            | Differs by element; see its entry                                                             |
-| `ontask`                  | Every element (see [modifiers](#modifiers))                                                        | `(event: CustomEvent<AbortSignal>) => unknown`                                                |
 | `ontipaction`             | Every element (see [modifiers](#modifiers))                                                        | `(event: CustomEvent<string>) => void`                                                        |
 | `ontoggle`                | [`dialog`](#dialog), [`details`](#details)                                                         | Differs by element; see its entry                                                             |
 | `ontokenschange`          | [`sn-search`](#sn-search)                                                                          | `(event: CustomEvent<Array<SearchToken>>) => void`                                            |
