@@ -147,7 +147,7 @@
     },
     "@sveltestrap/sveltestrap": {
       "status": "none",
-      "note": "Its Svelte 4 Bootstrap components use `on:` directives and render HTML elements. Use native elements with Tailwind classes instead."
+      "note": "Since its Svelte 4 Bootstrap components render HTML elements, use native elements with Tailwind classes instead."
     },
     "@tanstack/svelte-form": {
       "status": "works",
@@ -219,7 +219,7 @@
     },
     "carbon-components-svelte": {
       "status": "none",
-      "note": "Its Svelte 4 components use `on:` directives and render HTML elements. Use native elements with Tailwind classes instead."
+      "note": "Since its Svelte 4 components render HTML elements, use native elements with Tailwind classes instead."
     },
     "carta-md": {
       "status": "none",
@@ -395,7 +395,7 @@
     },
     "svelte-pdf": {
       "status": "none",
-      "note": "It draws PDF.js pages on a `canvas` and uses `on:` directives. Show PDFs with PDFKit through a [native component](native-modules.md#native-components) instead."
+      "note": "It draws PDF.js pages on a `canvas`, which is why you should show PDFs with PDFKit through a [native component](native-modules.md#native-components) instead."
     },
     "svelte-render-scan": {
       "status": "none",

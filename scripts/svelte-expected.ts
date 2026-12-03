@@ -25,7 +25,6 @@ const file = path.join(root, "test/svelte/expected.json");
 const output = path.join(cache, "report.json");
 
 const rules: Array<Rule> = [
-  { reason: "on-directive", message: /`on:` is not compatible/ },
   {
     reason: "transitions",
     message:

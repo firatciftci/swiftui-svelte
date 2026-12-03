@@ -3128,6 +3128,16 @@ type Bindable<Attributes> = Attributes extends unknown
       }
   : never;
 
+type Directives<Attributes> = Attributes extends unknown
+  ? {
+      [
+        Name in keyof Attributes & string as Name extends `on${infer Event}`
+          ? `on:${Event}`
+          : never
+      ]?: Attributes[Name];
+    }
+  : never;
+
 type ElementName<Elements, Key> = string extends Key
   ? Key
   : Key extends keyof Elements
@@ -3136,7 +3146,7 @@ type ElementName<Elements, Key> = string extends Key
 type ElementAttributes<Elements, Key> = string extends Key
   ? Modifiers & Record<string, unknown>
   : Key extends keyof Elements
-    ? Bindable<Elements[Key]>
+    ? Bindable<Elements[Key]> & Directives<Elements[Key]>
     : never;
 
 type SvelteSpecialElements = {

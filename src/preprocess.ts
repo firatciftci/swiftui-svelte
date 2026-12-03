@@ -20,6 +20,7 @@ type Directive = Span & {
   type: string;
   name: string;
   expression: Expression | null;
+  modifiers?: Array<string>;
   intro?: boolean;
   outro?: boolean;
   value?: true | Part | Array<Part>;
@@ -32,6 +33,12 @@ type Element = Span & {
 type Node = Span & { type: string };
 
 const bindHelper = "__sveltenativeBind";
+const onHelper = "__sveltenativeOn";
+const forwarderHelper = "__sveltenativeForwarder";
+const forwardHelper = "__sveltenativeForward";
+const componentTypes = new Set(["Component", "SvelteComponent", "SvelteSelf"]);
+const listenerTypes = new Set(["RegularElement", "SvelteElement"]);
+const ignoredModifiers = new Set(["capture", "passive", "nonpassive"]);
 const motionHelper = "__sveltenativeMotion";
 const windowHelper = "SvelteNativeWindow";
 const htmlHelper = "SvelteNativeHtml";
@@ -238,7 +245,13 @@ function rewriteWindow(
     const isSupported =
       attribute.type === "BindDirective"
         ? windowBindings.has(attribute.name)
-        : attribute.type === "Attribute" && windowEvents.has(attribute.name);
+        : (attribute.type === "Attribute" ||
+            attribute.type === "OnDirective") &&
+          windowEvents.has(
+            attribute.type === "OnDirective"
+              ? `on${attribute.name}`
+              : attribute.name,
+          );
     if (isSupported) continue;
     const name =
       attribute.type === "SpreadAttribute"
@@ -403,12 +416,167 @@ function htmlTag(expression: string, schemes: ReadonlyArray<string>): string {
   return `<${htmlHelper} html={${expression}}${attribute} />`;
 }
 
+function handlerEntry(
+  content: string,
+  directive: Directive,
+  helpers: Set<string>,
+): string {
+  const { expression } = directive;
+  if (expression == null) helpers.add(forwarderHelper);
+  const handler =
+    expression == null
+      ? forwardHelper
+      : content.slice(expression.start, expression.end);
+  const modifiers = (directive.modifiers ?? [])
+    .filter((modifier) => !ignoredModifiers.has(modifier))
+    .join("|");
+  return `[${handler}, ${JSON.stringify(modifiers)}, ${directive.start}]`;
+}
+
+function attributeExpression(
+  content: string,
+  attribute: Directive,
+  key: string,
+): string | null {
+  const { expression, value } = attribute;
+  if (expression != null && attribute.type === "SpreadAttribute")
+    return `(${content.slice(expression.start, expression.end)})?.${key}`;
+  if (
+    value == null ||
+    value === true ||
+    attribute.type !== "Attribute" ||
+    attribute.name !== key ||
+    Array.isArray(value) ||
+    value.type !== "ExpressionTag" ||
+    !("expression" in value)
+  )
+    return null;
+  const span = value.expression as Span;
+  return content.slice(span.start, span.end);
+}
+
+function eventKey(directive: Directive, isComponent: boolean): string {
+  if (isComponent) return directive.name;
+  const isCapture = directive.modifiers?.includes("capture") === true;
+  return `on${directive.name}${isCapture ? "capture" : ""}`;
+}
+
+function attributeHandlers(
+  content: string,
+  node: Element,
+  key: string,
+  merged: Set<Directive>,
+): Array<string> {
+  const candidates: Array<string> = [];
+  for (const attribute of node.attributes) {
+    const value = attributeExpression(content, attribute, key);
+    if (value == null) continue;
+    if (attribute.type === "Attribute") merged.add(attribute);
+    candidates.push(value);
+  }
+  return candidates.length > 0 ? [`[[${candidates.join(", ")}], "", -1]`] : [];
+}
+
+function rewriteEvents(
+  content: string,
+  code: MagicString,
+  node: Element,
+  helpers: Set<string>,
+): void {
+  const directives = node.attributes.filter(
+    (attribute) => attribute.type === "OnDirective",
+  );
+  if (directives.length === 0) return;
+  helpers.add(onHelper);
+  const isComponent = componentTypes.has(node.type);
+  const groups = new Map<string, Array<Directive>>();
+  for (const directive of directives) {
+    const key = eventKey(directive, isComponent);
+    groups.set(key, [...(groups.get(key) ?? []), directive]);
+  }
+  const merged = new Set<Directive>();
+  const handlers = [...groups].map(([key, group]) => {
+    const entries = [
+      ...group.map((directive) => handlerEntry(content, directive, helpers)),
+      ...(isComponent ? [] : attributeHandlers(content, node, key, merged)),
+    ];
+    return [key, `${onHelper}(${entries.join(", ")})`] as const;
+  });
+  const replacement = isComponent
+    ? `{...{ $$events: { ${handlers.map(([name, handler]) => `${JSON.stringify(name)}: ${handler}`).join(", ")} } }}`
+    : handlers.map(([name, handler]) => `${name}={${handler}}`).join(" ");
+  for (const attribute of [...directives, ...merged])
+    code.remove(attribute.start, attribute.end);
+  const last = node.attributes.at(-1);
+  if (last != null) code.appendRight(last.end, ` ${replacement}`);
+}
+
+function hasEvents(node: Node): node is Element {
+  return (
+    "attributes" in node &&
+    (componentTypes.has(node.type) || listenerTypes.has(node.type))
+  );
+}
+
+const helperExports: ReadonlyArray<
+  [helper: string, name: string, module: string]
+> = [
+  [bindHelper, "bind", "renderer"],
+  [motionHelper, "motion", "motion"],
+  [onHelper, "on", "on"],
+  [forwarderHelper, "forwarder", "on"],
+  [windowHelper, "Window", "window"],
+  [htmlHelper, "Html", "html"],
+];
+
+function helperImports(helpers: Set<string>): string {
+  const modules = new Map<string, Array<string>>();
+  for (const [helper, name, module] of helperExports)
+    if (helpers.has(helper))
+      modules.set(module, [
+        ...(modules.get(module) ?? []),
+        `${name} as ${helper}`,
+      ]);
+  return [...modules]
+    .map(
+      ([module, names]) =>
+        `import { ${names.join(", ")} } from "@sveltenative/swiftui/${module}";`,
+    )
+    .join("");
+}
+
+function addScripts(
+  content: string,
+  code: MagicString,
+  root: AST.Root,
+  helpers: Set<string>,
+): void {
+  const imports = helperImports(helpers);
+  const forward = helpers.has(forwarderHelper)
+    ? `const ${forwardHelper} = ${forwarderHelper}();`
+    : "";
+  const script = root.instance ?? root.module;
+  if (script == null) {
+    if (imports !== "" || forward !== "")
+      code.prepend(`<script>${imports}${forward}</script>\n`);
+    return;
+  }
+  code.appendLeft(content.indexOf(">", script.start) + 1, imports);
+  if (forward === "") return;
+  if (root.instance == null) code.prepend(`<script>${forward}</script>\n`);
+  else code.appendLeft(content.indexOf(">", root.instance.start) + 1, forward);
+}
+
 export function rewriteMarkup(
   content: string,
   filename?: string,
   { htmlSchemes = [] }: { htmlSchemes?: ReadonlyArray<string> } = {},
 ): { code: string; map: ReturnType<MagicString["generateMap"]> } | null {
-  if (triggers.every((trigger) => !content.includes(trigger))) return null;
+  if (
+    triggers.every((trigger) => !content.includes(trigger)) &&
+    !/\bon:\w/.test(content)
+  )
+    return null;
   const root = parse(content, { modern: true, filename });
   const code = new MagicString(content);
   const rewrite: Rewrite = {
@@ -433,6 +601,7 @@ export function rewriteMarkup(
     if (node.type === "SvelteWindow" && "attributes" in node) {
       helpers.add(windowHelper);
       rewriteWindow(content, filename, code, node as Element);
+      rewriteEvents(content, code, node as Element, helpers);
       return;
     }
     if (node.type === "HtmlTag" && "expression" in node) {
@@ -447,6 +616,7 @@ export function rewriteMarkup(
     }
     const message = unsupported[node.type];
     if (message != null) fail(content, filename, node.start, message);
+    if (hasEvents(node)) rewriteEvents(content, code, node, helpers);
     if (!isElement(node)) return;
     const isCore = Object.hasOwn(elements, node.name);
     let isFirst = true;
@@ -473,25 +643,7 @@ export function rewriteMarkup(
     }
   });
   if (!code.hasChanged()) return null;
-  const statements = [
-    helpers.has(bindHelper)
-      ? `import { bind as ${bindHelper} } from "@sveltenative/swiftui/renderer";`
-      : "",
-    helpers.has(motionHelper)
-      ? `import { motion as ${motionHelper} } from "@sveltenative/swiftui/motion";`
-      : "",
-    helpers.has(windowHelper)
-      ? `import { Window as ${windowHelper} } from "@sveltenative/swiftui/window";`
-      : "",
-    helpers.has(htmlHelper)
-      ? `import { Html as ${htmlHelper} } from "@sveltenative/swiftui/html";`
-      : "",
-  ].join("");
-  const script = root.instance ?? root.module;
-  if (statements !== "") {
-    if (script == null) code.prepend(`<script>${statements}</script>\n`);
-    else code.appendLeft(content.indexOf(">", script.start) + 1, statements);
-  }
+  addScripts(content, code, root, helpers);
   return {
     code: code.toString(),
     map: code.generateMap({ hires: true, source: filename }),
