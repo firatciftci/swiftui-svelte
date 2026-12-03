@@ -829,7 +829,6 @@ const dispatchers = new Set([
 ]);
 const observedEvents = new Set([
   "a11yactivate",
-  "a11yadjust",
   "a11yescape",
   "a11yfocusedchange",
   "a11ymagictap",
@@ -1894,7 +1893,6 @@ const textTypes = new Set([
 const payloadEvents = new Set([
   "a11yaction",
   "a11yactivate",
-  "a11yadjust",
   "a11yescape",
   "a11yfocusedchange",
   "a11ymagictap",

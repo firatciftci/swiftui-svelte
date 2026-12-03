@@ -43,9 +43,12 @@ final class Node: Identifiable {
             invalidate()
             let removed = ownAttributes["removed"]?.isTrue == true
             if removed != isRemoved { isRemoved = removed }
+            let slotted = ownAttributes["slot"] != nil
+            if slotted != isSlotted { isSlotted = slotted }
         }
     }
     private(set) var isRemoved = false
+    private(set) var isSlotted = false
     var children: Array<Node> = [] {
         didSet {
             var attached: ModifierSet = []
@@ -214,14 +217,14 @@ final class Node: Identifiable {
     var location: String? { attributes["data-loc"]?.string }
 
     static let attachments: Set<String> = Presenting.names.union([
-        "background", "contextmenu", "dragpreview", "maskview", "overlay", "safeareabar", "safeareainset", "ios:scene-accessory",
+        "background", "sn-context-menu", "sn-drag-image", "maskview", "overlay", "safeareabar", "safeareainset", "ios:scene-accessory",
         "sn-search",
-        "sn-swipe-actions", "a11yrepresentation",
+        "sn-swipe-actions",
         "sn-toolbar",
         "sn-toolbar-spacer",
     ])
     private static let slots: [String: Set<String>] = [
-        "ios:arrangement": ["primary", "secondary"], "contextmenu": ["preview"],
+        "ios:arrangement": ["primary", "secondary"],
         "sn-control-group": ["label"], "sn-label": ["sn-icon"],
         "details": ["summary"], "fieldset": ["legend"], "sn-menu": ["label"],
         "sn-empty": ["label"],
@@ -296,6 +299,10 @@ final class Node: Identifiable {
         children.first { $0.kind == .element && $0.name == name && !$0.labelsControl }
     }
 
+    func slotted(_ name: String) -> Node? {
+        children.first { $0.kind == .element && $0.isSlotted && $0.ownAttributes["slot"]?.string == name }
+    }
+
     var renderedChildren: Array<Node> {
         renderedChildren { $0.isRemoved }
     }
@@ -312,6 +319,6 @@ final class Node: Identifiable {
 
     func renders(_ child: Node, isRemoved: (Node) -> Bool = \.isRemoved) -> Bool {
         !Self.attachments.contains(child.name) && (!(Self.slots[name]?.contains(child.name) ?? false) || child.labelsControl)
-            && !isRemoved(child)
+            && !child.isSlotted && !isRemoved(child)
     }
 }

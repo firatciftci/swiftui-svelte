@@ -495,7 +495,7 @@ On an iPad with a keyboard attached, or an iPhone with one connected, people exp
 </vstack>
 ```
 
-To carry an object, store it as JSON with `setData("application/json", JSON.stringify(task))` and read it back with `JSON.parse()`. `draggable={editing}` lets the user drag tasks only while editing, and during the drag iOS shows the element itself under the finger. To show something else, put a `dragpreview` inside the element, with the view you want to show as its children.
+To carry an object, store it as JSON with `setData("application/json", JSON.stringify(task))` and read it back with `JSON.parse()`. `draggable={editing}` lets the user drag tasks only while editing, and iOS shows the element itself under the finger during a drag. To show something else, put an `sn-drag-image` inside the element, with the view you want to show as its children.
 
 Dragged values travel as the `dev.sveltenative.value` type, which conforms to JSON, and apps made with `sveltenative create` declare it in their Info.plist. In an app you set up yourself, add a `UTExportedTypeDeclarations` entry with `UTTypeIdentifier` set to `dev.sveltenative.value` and `UTTypeConformsTo` set to `public.json`, and `sveltenative doctor` warns when an app uses `draggable` without it.
 
@@ -692,7 +692,7 @@ These elements attach to the element around them, the way their SwiftUI modifier
 - Set `customizationid` on an `sn-toolbar` to let the user rearrange and remove its items on iPad, and give each item an `id` so that the user's choices stay with it when you change the toolbar. Toolbars that share a `customizationid` form one customizable toolbar whose choices SwiftUI saves under the `customizationid`. An element can have only one customizable toolbar, so if its toolbars use different IDs, only the first ID becomes customizable, and toolbars with any other ID behave like ordinary toolbars.
 - An `sn-swipe-actions` inside a list row adds its buttons as the row's swipe actions.
 - An `ios:scene-accessory` inside any element gives the system content that it can show outside the app's window. With `variant="external"` (the default), the system can show its children on an external display or over AirPlay without letting the user interact with them, and with `variant="camera"` on iOS 27.1 and later, it can show them while the app captures from the camera, such as a teleprompter the person on camera reads. The system decides when the accessory appears, so the app must work without it. `onavailabilitychange` runs with `true` when the system can show it and `false` when it no longer can, and `enabled` (or `bind:enabled`) turns it off; it needs iOS 27 or later and does nothing on other platforms.
-- A `contextmenu` inside any element opens its children as a menu when the user touches and holds the element (or right-clicks it on the Mac), and it takes the same items as an `sn-menu`: buttons, toggles, pickers, dividers, sections, and nested menus. Add a `preview` child to show a custom view above the menu in place of the element itself.
+- An `sn-context-menu` inside any element opens its children as a menu when the user touches and holds the element (or right-clicks it on the Mac), and it takes the same items as an `sn-menu`: buttons, toggles, pickers, dividers, sections, and nested menus. Give it a child with `slot="preview"` if you want a custom view above the menu in place of the element itself. On the web, it opens as a popover at the pointer on the element's `contextmenu` event, with no preview shown.
 
 ```svelte
 <script lang="ts">
@@ -828,9 +828,10 @@ Every element is a SwiftUI view, so VoiceOver, Voice Control, and Switch Control
 
 | Attribute                                          | SwiftUI                                                                                                                                                                                                                |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `aria-label`, `aria-valuetext`, `aria-description` | `.accessibilityLabel`, `.accessibilityValue`, and `.accessibilityHint`                                                                                                                                                 |
+| `aria-label`, `aria-valuetext`, `aria-description` | `.accessibilityLabel`, `.accessibilityValue`, and `.accessibilityHint`. Without `aria-valuetext`, `aria-valuenow` gives the value                                                                                      |
 | `role`                                             | `.accessibilityAddTraits`: `button`, `link`, `img`, and `searchbox` add the trait of the same name, `heading` adds `.isHeader`, and `switch` and `checkbox` add `.isButton` and `.isToggle`, as a SwiftUI `Toggle` has |
 | `role="heading"` with `aria-level`                 | `.accessibilityHeading`, with a level from `1` to `6`, or no level without `aria-level`                                                                                                                                |
+| `role="slider"`                                    | One element that ignores its children and takes `.accessibilityAdjustableAction`: VoiceOver's swipe up and down reach `onkeydown` as `ArrowUp` and `ArrowDown`, as the keyboard does for a slider on the web           |
 | `aria-selected`, `aria-pressed`, `aria-checked`    | `.isSelected` while `true`. `aria-pressed` and `aria-checked` also add `.isToggle`                                                                                                                                     |
 | `aria-modal`                                       | `.isModal`                                                                                                                                                                                                             |
 | `aria-hidden`                                      | `.accessibilityHidden` while `true`                                                                                                                                                                                    |
@@ -839,23 +840,29 @@ Every element is a SwiftUI view, so VoiceOver, Voice Control, and Switch Control
 | `a11ytraits`, `a11yremovetraits`                   | `.accessibilityAddTraits` for the traits that have no ARIA role or state, such as `startsMediaSession`, and `.accessibilityRemoveTraits`, with names such as `button`, `header`, `selected`, or `toggle`               |
 | `a11ychildren`                                     | `.accessibilityElement(children:)`. `combine` merges the children into one element, `contain` groups them under the element, and `ignore` hides them behind the element's own label                                    |
 | `a11yactions`, `ona11yaction(name)`                | `.accessibilityActions`: custom actions that VoiceOver lists in its Actions rotor                                                                                                                                      |
-| `ona11yadjust(direction)`                          | `.accessibilityAdjustableAction`, where `direction` is `"increment"` or `"decrement"`                                                                                                                                  |
 | `ona11yactivate`, `ona11yescape`, `ona11ymagictap` | `.accessibilityAction` for the default action, the escape gesture, and the magic tap                                                                                                                                   |
 | `a11yfocused`, `ona11yfocusedchange(focused)`      | `.accessibilityFocused`: whether VoiceOver focus is on the element. `bind:a11yfocused` keeps your state in sync in both directions                                                                                     |
 | `testid`                                           | `.accessibilityIdentifier`, for UI tests                                                                                                                                                                               |
 
-Because this star rating reads as one adjustable element, VoiceOver users swipe up or down to change it:
+Because this row of star buttons is a `role="slider"`, VoiceOver reads it as one adjustable element, and users swipe up or down to change it:
 
 ```svelte
 <hstack
-  a11ychildren="ignore"
+  role="slider"
   aria-label="Rating"
+  aria-valuenow={rating}
+  aria-valuemin={1}
+  aria-valuemax={5}
   aria-valuetext="{rating} of 5 stars"
-  ona11yadjust={({ detail: direction }) =>
-    (rating += direction === "increment" ? 1 : -1)}
+  onkeydown={(event) => {
+    if (event.key === "ArrowUp") rating = Math.min(5, rating + 1);
+    if (event.key === "ArrowDown") rating = Math.max(1, rating - 1);
+  }}
 >
   {#each [1, 2, 3, 4, 5] as star (star)}
-    <sn-icon name={star <= rating ? "sf:star.fill" : "sf:star"} />
+    <button onclick={() => (rating = star)}>
+      <sn-icon name={star <= rating ? "sf:star.fill" : "sf:star"} />
+    </button>
   {/each}
 </hstack>
 ```
@@ -864,7 +871,6 @@ Because this star rating reads as one adjustable element, VoiceOver users swipe 
 - `role` on a `button` keeps its own meaning, which is the SwiftUI button role such as `destructive`, and since a `button` is already a button to VoiceOver, give it `aria-pressed` to make it a toggle button.
 - `testid` on a container applies to every element inside it, as `accessibilityIdentifier` does in SwiftUI. To give the container its own identifier and keep the identifiers of its children, add `a11ychildren="contain"`.
 - To move VoiceOver to an element, such as the first result after a search or an error message after a failed save, set `a11yfocused` to `true`, or bind it to your state with `bind:a11yfocused`. When VoiceOver moves on, `ona11yfocusedchange` runs with `false` and a bound value is set to `false`, so setting it to `true` again moves focus back, and without VoiceOver running, the value has no effect.
-- An `a11yrepresentation` inside an element replaces how assistive technologies see the element with its own children. A custom control can borrow the accessibility of a standard one this way: put an `input` with `type="range"`, with the same value and handler, inside the `a11yrepresentation` of a row of star buttons, and VoiceOver reads and adjusts the row as one slider, and the children are never drawn.
 - Custom rotors let VoiceOver users jump between related elements, such as the warnings in a long log. Set `a11yrotors` on a container to the names of its rotors, as in `a11yrotors={["Warnings"]}`, and set `a11yrotor="Warnings"` on each element inside it that belongs to that rotor, or an array of names for an element that belongs to more than one. VoiceOver reads each entry's `aria-label`, or its text if it has none, in the order the entries appear.
 - `a11ylinkedgroup` links elements that belong together but sit apart on screen, such as a column header and the cells under it. VoiceOver moves between elements with the same `a11ylinkedgroup` as if they were next to each other.
 - `announce(message)` from `@sveltenative/swiftui/app` makes VoiceOver speak a message, such as "Saved" after a background save, and pass `{ priority: "high" }` so that other speech can't interrupt it, or `{ priority: "low" }` to wait until current speech ends.

@@ -40,7 +40,7 @@
     "color-and-style",
     "d3",
     "drag-and-drop",
-    "dragpreview",
+    "sn-drag-image",
     "sn-edit-button",
     "environment",
     "exmarkdown",

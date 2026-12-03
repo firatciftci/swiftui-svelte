@@ -1,5 +1,6 @@
 {
   "elements": [
+    "a11yrepresentation",
     "alert",
     "anylayout",
     "arrangementview",
@@ -10,12 +11,14 @@
     "colorpicker",
     "confirmationdialog",
     "contentunavailableview",
+    "contextmenu",
     "controlgroup",
     "datepicker",
     "datetext",
     "disclosuregroup",
     "dismissalconfirmation",
     "divider",
+    "dragpreview",
     "editbutton",
     "failure",
     "fileexporter",
@@ -43,6 +46,7 @@
     "picker",
     "placeholder",
     "popover",
+    "preview",
     "progressview",
     "reflowstack",
     "sceneaccessory",
@@ -95,6 +99,7 @@
     "titlevisibility"
   ],
   "events": [
+    "ona11yadjust",
     "ondrag",
     "ondroptargetchange",
     "onexport",

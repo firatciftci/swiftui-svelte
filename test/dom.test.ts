@@ -60,6 +60,14 @@ describe("the web preprocess", () => {
     expect(() => compile(code ?? "", { generate: "client" })).not.toThrow();
   });
 
+  it("turns a context menu into its web version", async () => {
+    const code = await transform(
+      '<hstack><p>Row</p><sn-context-menu><button>Open</button><vstack slot="preview"><p>Big</p></vstack></sn-context-menu></hstack>',
+    );
+    expect(code).toContain("<SvelteNative_SnContextMenu><button>Open</button>");
+    expect(() => compile(code ?? "", { generate: "client" })).not.toThrow();
+  });
+
   it("passes native elements without a web version through", async () => {
     const code = await transform("<sn-gauge value={1}><p>One</p></sn-gauge>");
     expect(code).toContain("<SvelteNative_Passthrough value={1}><p>One</p>");

@@ -102,13 +102,14 @@ struct ModifierSet: OptionSet, Hashable {
             .accessible: [
                 "a11ychildren", "aria-hidden", "testid", "aria-level", "aria-description", "a11yinputlabels", "aria-label",
                 "a11yremovetraits", "a11ysortpriority", "a11ytraits", "role", "aria-selected", "aria-pressed", "aria-checked",
-                "aria-modal", "aria-valuetext", "a11yactions", "a11yrotor", "a11yrotors", "a11ylinkedgroup",
+                "aria-modal", "aria-valuenow", "aria-valuetext", "a11yactions", "a11yrotor", "a11yrotors", "a11ylinkedgroup",
             ],
             .described: [
                 "aria-level", "aria-description", "a11yinputlabels", "aria-label", "a11yremovetraits", "a11ysortpriority",
-                "a11ytraits", "role", "aria-selected", "aria-pressed", "aria-checked", "aria-modal", "aria-valuetext",
+                "a11ytraits", "role", "aria-selected", "aria-pressed", "aria-checked", "aria-modal", "aria-valuenow",
+                "aria-valuetext",
             ],
-            .acted: ["a11yactions"],
+            .acted: ["a11yactions", "role"],
             .identified: ["testid"],
             .a11yHidden: ["aria-hidden"],
             .navigated: ["a11yrotor", "a11yrotors", "a11ylinkedgroup"],
@@ -153,13 +154,13 @@ struct ModifierSet: OptionSet, Hashable {
     }()
 
     static let byEvent: [String: Self] = [
-        "a11yactivate": [.accessible, .acted], "a11yadjust": [.accessible, .acted], "a11yescape": [.accessible, .acted],
+        "a11yactivate": [.accessible, .acted], "a11yescape": [.accessible, .acted],
         "a11ymagictap": [.accessible, .acted],
         "a11yfocusedchange": .accessibilityFocused,
         "appear": .lifecycle, "disappear": .lifecycle, "task": .lifecycle,
         "longpress": .gestures, "tap": .gestures, "drag": .gestures, "magnify": .gestures, "rotate": .gestures,
         "hover": .pointer,
-        "keypress": .keyboard, "submit": .keyboard, "focus": .keyboard, "blur": .keyboard, "focuschange": .keyboard,
+        "keypress": [.keyboard, .accessible, .acted], "submit": .keyboard, "focus": .keyboard, "blur": .keyboard, "focuschange": .keyboard,
         "dragstart": .dragDrop, "drop": .dragDrop, "droptargetchange": .dragDrop,
         "scrollvisibility": .scrolling,
         "resize": .resizing, "reservedregionschange": .resizing,
@@ -170,11 +171,10 @@ struct ModifierSet: OptionSet, Hashable {
 
     static let byAttachment: [String: Self] = [
         "background": .layers, "overlay": .layers, "maskview": .decorations, "safeareainset": .safeArea, "safeareabar": .safeArea,
-        "sn-search": .attachments, "contextmenu": .attachments, "dragpreview": .dragDrop, "sn-swipe-actions": .rowTraits,
+        "sn-search": .attachments, "sn-context-menu": .attachments, "sn-drag-image": .dragDrop, "sn-swipe-actions": .rowTraits,
         "sn-toolbar": .attachments,
         "sn-toolbar-spacer": .attachments,
         "ios:scene-accessory": .attachments,
-        "a11yrepresentation": .attachments,
     ]
 
     private static let scrollStyles: Set<String> = ["indicators", "bounce", "anchor", "scrolldisabled", "snap", "rowspacing"]

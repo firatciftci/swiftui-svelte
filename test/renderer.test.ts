@@ -498,6 +498,10 @@ describe("native elements", () => {
   });
 });
 
+function arrow(key: string): Record<string, unknown> {
+  return { key, characters: "", modifiers: [], phase: "down" };
+}
+
 describe("accessibility", () => {
   it("passes accessibility attributes and listens for adjustments", async () => {
     await render(Accessible);
@@ -508,20 +512,20 @@ describe("accessibility", () => {
     expect(rating?.attributes.get("aria-description")).toBe(
       "Swipe up or down to change the rating",
     );
-    expect(rating?.attributes.get("role")).toBe("button");
-    expect(rating?.attributes.get("aria-selected")).toBe(true);
+    expect(rating?.attributes.get("role")).toBe("slider");
+    expect(rating?.attributes.get("aria-valuenow")).toBe(3);
     expect(rating?.attributes.get("a11yactions")).toEqual(["Reset", "Maximum"]);
-    expect(rating?.attributes.get("listens")).toEqual(["a11yadjust"]);
+    expect(rating?.attributes.get("listens")).toEqual(["keypress"]);
     expect(byTestId("title")?.attributes.get("role")).toBe("heading");
     expect(byTestId("title")?.attributes.get("aria-level")).toBe(1);
     expect(byTestId("decoration")?.attributes.get("aria-hidden")).toBe("true");
 
-    await update(() => dispatch(rating, "a11yadjust", "increment"));
+    await update(() => dispatch(rating, "keypress", arrow("up")));
     expect(byTestId("rating")?.attributes.get("aria-valuetext")).toBe(
       "4 stars",
     );
-    await update(() => dispatch(rating, "a11yadjust", "decrement"));
-    await update(() => dispatch(rating, "a11yadjust", "decrement"));
+    await update(() => dispatch(rating, "keypress", arrow("down")));
+    await update(() => dispatch(rating, "keypress", arrow("down")));
     expect(byTestId("rating")?.attributes.get("aria-valuetext")).toBe(
       "2 stars",
     );

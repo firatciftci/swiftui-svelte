@@ -8,7 +8,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 
 - [Navigation](#navigation): [`sn-stack`](#sn-stack), [`sn-link`](#sn-link), [`sn-screen`](#sn-screen), [`sn-split`](#sn-split), [`sn-tabs`](#sn-tabs), [`sn-tab`](#sn-tab), [`sn-tab-group`](#sn-tab-group), [`ios:tab-accessory`](#ios:tab-accessory), [`ios:sidebar-bottom-bar`](#ios:sidebar-bottom-bar)
 - [Toolbars and search](#toolbars-and-search): [`sn-toolbar`](#sn-toolbar), [`sn-toolbar-spacer`](#sn-toolbar-spacer), [`sn-search`](#sn-search)
-- [Presentations](#presentations): [`dialog`](#dialog), [`sn-inspector`](#sn-inspector), [`contextmenu`](#contextmenu), [`a11yrepresentation`](#a11yrepresentation), [`preview`](#preview), [`dragpreview`](#dragpreview), [`ios:scene-accessory`](#ios:scene-accessory)
+- [Presentations](#presentations): [`dialog`](#dialog), [`sn-inspector`](#sn-inspector), [`sn-context-menu`](#sn-context-menu), [`sn-drag-image`](#sn-drag-image), [`ios:scene-accessory`](#ios:scene-accessory)
 - [Stacks and grids](#stacks-and-grids): [`div`](#div), [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`hr`](#hr), [`grid`](#grid), [`gridrow`](#gridrow), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`ios:arrangement`](#ios:arrangement), [`primary`](#primary), [`secondary`](#secondary)
 - [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
 - [Lists and forms](#lists-and-forms): [`sn-list`](#sn-list), [`sn-table`](#sn-table), [`sn-table-column`](#sn-table-column), [`sn-table-row`](#sn-table-row), [`sn-edit-button`](#sn-edit-button), [`sn-section`](#sn-section), [`sn-swipe-actions`](#sn-swipe-actions), [`sn-section-actions`](#sn-section-actions), [`form`](#form), [`fieldset`](#fieldset), [`details`](#details), [`label`](#label), [`sn-control-group`](#sn-control-group)
@@ -723,9 +723,9 @@ An `.inspector` shown as a column beside the content on iPad and as a sheet on i
 {/if}
 ```
 
-### `contextmenu`
+### `sn-context-menu`
 
-A `.contextMenu` that opens its children as a menu when the user touches and holds the element, or right-clicks it on Mac.
+A `.contextMenu` that opens its children as a menu when the user touches and holds the element that contains it (or right-clicks it on the Mac). A child with `slot="preview"` is shown above the menu in place of the element, and on the web the menu opens on the element's `contextmenu` event.
 
 This element has no attributes of its own.
 
@@ -734,92 +734,52 @@ This element doesn't take modifiers.
 ```svelte
 <script lang="ts">
   let pinned = $state(false);
+  let opened = $state("Nothing opened yet");
 </script>
 
-<hstack spacing={8} padding background="secondarySystemBackground" radius={12}>
-  <sn-icon name={pinned ? "sf:pin.fill" : "sf:doc"} color="accent" />
-  <p>Quarterly report</p>
-  <contextmenu>
-    <button onclick={() => (pinned = !pinned)}>
-      <sn-label title={pinned ? "Unpin" : "Pin"} icon="sf:pin" />
-    </button>
-    <hr />
-    <button role="destructive">
-      <sn-label title="Delete" icon="sf:trash" />
-    </button>
-  </contextmenu>
-</hstack>
-```
-
-### `a11yrepresentation`
-
-An `.accessibilityRepresentation`: Its children replace how assistive technologies see the element that contains it, and they are never drawn. For example, an `input type="range"` inside it makes a custom rating control read and adjust as a slider.
-
-This element has no attributes of its own.
-
-This element doesn't take modifiers.
-
-```svelte
-<script lang="ts">
-  let rating = $state(3);
-</script>
-
-<vstack spacing={12} padding>
-  <hstack spacing={4}>
-    {#each [1, 2, 3, 4, 5] as star (star)}
-      <button onclick={() => (rating = star)}>
-        <sn-icon
-          name={star <= rating ? "sf:star.fill" : "sf:star"}
-          label="Star {star}"
-          color="orange"
-          font="title2"
-        ></sn-icon>
+<vstack spacing={16} padding alignment="leading">
+  <hstack
+    spacing={8}
+    padding
+    background="secondarySystemBackground"
+    radius={12}
+  >
+    <sn-icon name={pinned ? "sf:pin.fill" : "sf:doc"} color="accent" />
+    <p testid="report">Quarterly report</p>
+    <sn-context-menu>
+      <button onclick={() => (pinned = !pinned)}>
+        <sn-label title={pinned ? "Unpin" : "Pin"} icon="sf:pin" />
       </button>
-    {/each}
-    <a11yrepresentation>
-      <input
-        type="range"
-        aria-label="Rating"
-        value={rating}
-        min={0}
-        max={5}
-        step={1}
-        oninput={(event) => (rating = event.currentTarget.valueAsNumber)}
-      />
-    </a11yrepresentation>
+      <hr />
+      <button role="destructive">
+        <sn-label title="Delete" icon="sf:trash" />
+      </button>
+    </sn-context-menu>
   </hstack>
-  <p testid="rating-value">{rating} of 5 stars</p>
-</vstack>
-```
-
-### `preview`
-
-The `.contextMenu` preview: a custom view shown above the menu in place of the element.
-
-This element has no attributes of its own.
-
-This element doesn't take modifiers.
-
-```svelte
-<vstack padding background="secondarySystemBackground" radius={12}>
-  <p>Touch and hold for a preview</p>
-  <contextmenu>
-    <button>
-      <sn-label title="Open" icon="sf:arrow.up.forward.app" />
-    </button>
-    <preview>
-      <vstack spacing={8} padding={24} width={260}>
+  <vstack
+    testid="photo"
+    padding
+    background="secondarySystemBackground"
+    radius={12}
+  >
+    <p>Touch and hold for a preview</p>
+    <sn-context-menu>
+      <button onclick={() => (opened = "Opened Beach.jpg")}>
+        <sn-label title="Open" icon="sf:arrow.up.forward.app" />
+      </button>
+      <vstack slot="preview" spacing={8} padding={24} width={260}>
         <sn-icon name="sf:photo" font="largeTitle" color="accent" />
         <p font="headline">Beach.jpg</p>
       </vstack>
-    </preview>
-  </contextmenu>
+    </sn-context-menu>
+  </vstack>
+  <p testid="menu-status">{pinned ? "Pinned" : "Not pinned"}, {opened}</p>
 </vstack>
 ```
 
-### `dragpreview`
+### `sn-drag-image`
 
-The view under the finger while the user drags its parent, which has `draggable`, in place of the parent itself.
+Its children are drawn under the finger in place of its parent, which has `draggable`, while the user drags the parent, and on the web it's passed to `dataTransfer.setDragImage()` when the drag starts.
 
 This element has no attributes of its own.
 
@@ -844,7 +804,7 @@ This element doesn't take modifiers.
   >
     <sn-icon name="sf:ticket" />
     <p>Ticket 42</p>
-    <dragpreview>
+    <sn-drag-image>
       <sn-label
         title="Moving ticket 42"
         icon="sf:arrow.up.and.down.and.arrow.left.and.right"
@@ -852,7 +812,7 @@ This element doesn't take modifiers.
         background="yellow"
         radius={16}
       />
-    </dragpreview>
+    </sn-drag-image>
   </hstack>
   <vstack
     padding
@@ -5570,14 +5530,15 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ### Drag and drop
 
-| Attribute     | Type                           | Description                                                                                                                                                                                                                                                                                                                                      |
-| ------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `draggable`   | `boolean \| "true" \| "false"` | Set `true` to turn dragging on, which lets the user touch and hold the element and drag it onto another element, as on the web. `ondragstart` puts the data to carry in `event.dataTransfer`, and data in `text/plain` also drops into other apps as text. To show something other than the element under the finger, add a `dragpreview` child. |
-| `ondragstart` | `EventHandler<DragEvent>`      | Runs when the user starts dragging the element, which needs `draggable`, so you can put the data to carry in `event.dataTransfer` with `setData(format, data)` (calling `preventDefault()` here sends the drag with no data).                                                                                                                    |
-| `ondragenter` | `EventHandler<DragEvent>`      | Runs when a drag moves onto the element, so the element can highlight itself, and the element takes drops while it has `ondrop`, `ondragenter`, `ondragover`, or `ondragleave`.                                                                                                                                                                  |
-| `ondragover`  | `EventHandler<DragEvent>`      | Runs when a drag moves over the element, right after `ondragenter`, and a drop is allowed without calling `preventDefault()` here, so web code that calls it still works.                                                                                                                                                                        |
-| `ondragleave` | `EventHandler<DragEvent>`      | Runs when a drag leaves the element or drops on it.                                                                                                                                                                                                                                                                                              |
-| `ondrop`      | `EventHandler<DragEvent>`      | Runs when the user drops on the element, with the dropped data in `event.dataTransfer`, where `getData(format)` returns the first item's data in that format and `items` lists every item's data, and with the drop position in `offsetX` and `offsetY`. Text and links from other apps arrive as `text/plain` (links also as `text/uri-list`).  |
+| Attribute     | Type                           | Description                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `draggable`   | `boolean \| "true" \| "false"` | Set `true` to turn dragging on, which lets the user touch and hold the element and drag it onto another element, the way it works on the web. `ondragstart` puts the data to carry in `event.dataTransfer`, and other apps also accept data in `text/plain` as dropped text. If you want to show something other than the element under the finger, add an `sn-drag-image` child. |
+| `slot`        | `string`                       | Places the element in a named part of its parent, not among its children, such as `preview` inside an `sn-context-menu`.                                                                                                                                                                                                                                                          |
+| `ondragstart` | `EventHandler<DragEvent>`      | Runs when the user starts dragging the element, which needs `draggable`, so you can put the data to carry in `event.dataTransfer` with `setData(format, data)` (calling `preventDefault()` here sends the drag with no data).                                                                                                                                                     |
+| `ondragenter` | `EventHandler<DragEvent>`      | Runs when a drag moves onto the element, so the element can highlight itself, and the element takes drops while it has `ondrop`, `ondragenter`, `ondragover`, or `ondragleave`.                                                                                                                                                                                                   |
+| `ondragover`  | `EventHandler<DragEvent>`      | Runs when a drag moves over the element, right after `ondragenter`, and a drop is allowed without calling `preventDefault()` here, so web code that calls it still works.                                                                                                                                                                                                         |
+| `ondragleave` | `EventHandler<DragEvent>`      | Runs when a drag leaves the element or drops on it.                                                                                                                                                                                                                                                                                                                               |
+| `ondrop`      | `EventHandler<DragEvent>`      | Runs when the user drops on the element, with the dropped data in `event.dataTransfer`, where `getData(format)` returns the first item's data in that format and `items` lists every item's data, and with the drop position in `offsetX` and `offsetY`. Text and links from other apps arrive as `text/plain` (links also as `text/uri-list`).                                   |
 
 ```svelte
 <script lang="ts">
@@ -5649,6 +5610,15 @@ Every element takes these attributes, except the few whose entries say they don'
     <p testid="basket-contents">
       {basket.length === 0 ? "The basket is empty" : basket.join(", ")}
     </p>
+    <sn-context-menu>
+      <button role="destructive" onclick={() => basket.splice(0)}>
+        <sn-label title="Empty the basket" icon="sf:trash" />
+      </button>
+      <vstack slot="preview" spacing={8} padding={24}>
+        <sn-icon name="sf:basket.fill" font="largeTitle" color="accent" />
+        <p font="headline">{basket.length} in the basket</p>
+      </vstack>
+    </sn-context-menu>
   </vstack>
   <p testid="basket-highlights" font="caption" color="secondary">
     Highlights: {highlights}
@@ -5904,35 +5874,37 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ### Accessibility
 
-| Attribute             | Type                                                       | Description                                                                                                                                                                          |
-| --------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `aria-label`          | `string`                                                   | The label that VoiceOver reads for the element, in place of its own label.                                                                                                           |
-| `aria-valuetext`      | `string`                                                   | The value that VoiceOver reads for the element, such as a rating.                                                                                                                    |
-| `aria-description`    | `string`                                                   | A description that VoiceOver reads after the label, such as what happens when the user activates the element.                                                                        |
-| `a11yinputlabels`     | `Array<string>`                                            | The names that Voice Control accepts for the element, in addition to its label.                                                                                                      |
-| `role`                | `AriaRole`                                                 | What the element is to VoiceOver: `button`, `link`, `img`, `heading`, `searchbox`, or a toggle as `switch` or `checkbox`.                                                            |
-| `aria-level`          | `1 \| 2 \| 3 \| 4 \| 5 \| 6`                               | The level of a `role="heading"` element, from `1` to `6`. Without it, the heading has no level.                                                                                      |
-| `aria-selected`       | `AriaBoolean`                                              | Whether the element is selected, such as the current choice in a group of buttons.                                                                                                   |
-| `aria-pressed`        | `AriaBoolean \| "mixed"`                                   | Makes the element a toggle button, which VoiceOver reads as selected while it's pressed.                                                                                             |
-| `aria-checked`        | `AriaBoolean \| "mixed"`                                   | Whether a `checkbox` or `switch` is checked, which VoiceOver reads as selected.                                                                                                      |
-| `aria-modal`          | `AriaBoolean`                                              | Marks the element as modal, so VoiceOver ignores the elements beside it.                                                                                                             |
-| `a11ytraits`          | `NativeTrait \| Array<NativeTrait>`                        | Adds accessibility traits that no ARIA role or state covers, such as `startsMediaSession` or `keyboardKey`.                                                                          |
-| `a11yremovetraits`    | `AccessibilityTrait \| Array<AccessibilityTrait>`          | Removes accessibility traits from the element: `button`, `header`, `link`, `image`, `selected`, `modal`, `toggle`, `searchField`, or a name that `a11ytraits` takes.                 |
-| `a11ychildren`        | `"combine" \| "contain" \| "ignore"`                       | How the children are grouped for VoiceOver: `combine` merges them into one element, `contain` groups them under the element, and `ignore` hides them behind the element's own label. |
-| `aria-hidden`         | `AriaBoolean`                                              | Hides the element from assistive technologies when `true`.                                                                                                                           |
-| `a11yactions`         | `Array<string>`                                            | The names of custom actions that VoiceOver lists in its Actions rotor. Each one calls `ona11yaction` with its name.                                                                  |
-| `ona11yaction`        | `(event: CustomEvent<string>) => void`                     | Runs when the user picks one of the `a11yactions` from the VoiceOver rotor, with that action's name.                                                                                 |
-| `ona11yactivate`      | `(event: CustomEvent<null>) => void`                       | Runs when VoiceOver activates the element by default, such as with a double tap.                                                                                                     |
-| `ona11yescape`        | `(event: CustomEvent<null>) => void`                       | Runs when the VoiceOver escape gesture is used on the element.                                                                                                                       |
-| `ona11ymagictap`      | `(event: CustomEvent<null>) => void`                       | Runs when the VoiceOver magic tap gesture is used on the element.                                                                                                                    |
-| `ona11yadjust`        | `(event: CustomEvent<"increment" \| "decrement">) => void` | Runs when the VoiceOver increment or decrement gesture is used on the element, with `increment` or `decrement`.                                                                      |
-| `a11yfocused`         | `boolean`                                                  | Whether VoiceOver focus is on the element. Set it to `true` to move VoiceOver focus to the element, for example to the first result after a search.                                  |
-| `bind:a11yfocused`    | `boolean`                                                  | Keeps your state in sync with `a11yfocused`, in both directions.                                                                                                                     |
-| `ona11yfocusedchange` | `(event: CustomEvent<boolean>) => void`                    | Runs when VoiceOver focus moves onto the element or off it, with whether the element has VoiceOver focus now.                                                                        |
-| `a11yrotors`          | `string \| Array<string>`                                  | The names of the custom VoiceOver rotors on this element. Each rotor lists the elements inside it whose `a11yrotor` has the same name.                                               |
-| `a11yrotor`           | `string \| Array<string>`                                  | The custom rotor, or rotors, that this element appears in. The rotor is declared with `a11yrotors` on a containing element.                                                          |
-| `a11ylinkedgroup`     | `string`                                                   | Links this element with the other elements that have the same value, so VoiceOver users can move between them even when they sit apart on screen.                                    |
-| `testid`              | `string`                                                   | The accessibility identifier for UI tests. On a container, it applies to the children too, unless `a11ychildren` is `contain`.                                                       |
+| Attribute             | Type                                              | Description                                                                                                                                                                                                                                                                                                       |
+| --------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `aria-label`          | `string`                                          | The label that VoiceOver reads for the element, in place of its own label.                                                                                                                                                                                                                                        |
+| `aria-valuetext`      | `string`                                          | The value that VoiceOver reads for the element, such as a rating.                                                                                                                                                                                                                                                 |
+| `aria-valuenow`       | `number`                                          | The current value of a `role="slider"` element, which VoiceOver reads unless `aria-valuetext` is set.                                                                                                                                                                                                             |
+| `aria-valuemin`       | `number`                                          | The lowest value of a `role="slider"` element.                                                                                                                                                                                                                                                                    |
+| `aria-valuemax`       | `number`                                          | The highest value of a `role="slider"` element.                                                                                                                                                                                                                                                                   |
+| `aria-description`    | `string`                                          | A description that VoiceOver reads after the label, such as what happens when the user activates the element.                                                                                                                                                                                                     |
+| `a11yinputlabels`     | `Array<string>`                                   | The names that Voice Control accepts for the element, in addition to its label.                                                                                                                                                                                                                                   |
+| `role`                | `AriaRole`                                        | What the element is to VoiceOver: `button`, `link`, `img`, `heading`, `searchbox`, a toggle as `switch` or `checkbox`, or `slider`. A `slider` reads as one element whose value is its `aria-valuetext` or `aria-valuenow`, and VoiceOver's swipe up and down reach its `onkeydown` as `ArrowUp` and `ArrowDown`. |
+| `aria-level`          | `1 \| 2 \| 3 \| 4 \| 5 \| 6`                      | The level of a `role="heading"` element, from `1` to `6`. Without it, the heading has no level.                                                                                                                                                                                                                   |
+| `aria-selected`       | `AriaBoolean`                                     | Whether the element is selected, such as the current choice in a group of buttons.                                                                                                                                                                                                                                |
+| `aria-pressed`        | `AriaBoolean \| "mixed"`                          | Makes the element a toggle button, which VoiceOver reads as selected while it's pressed.                                                                                                                                                                                                                          |
+| `aria-checked`        | `AriaBoolean \| "mixed"`                          | Whether a `checkbox` or `switch` is checked, which VoiceOver reads as selected.                                                                                                                                                                                                                                   |
+| `aria-modal`          | `AriaBoolean`                                     | Marks the element as modal, so VoiceOver ignores the elements beside it.                                                                                                                                                                                                                                          |
+| `a11ytraits`          | `NativeTrait \| Array<NativeTrait>`               | Adds accessibility traits that no ARIA role or state covers, such as `startsMediaSession` or `keyboardKey`.                                                                                                                                                                                                       |
+| `a11yremovetraits`    | `AccessibilityTrait \| Array<AccessibilityTrait>` | Removes accessibility traits from the element: `button`, `header`, `link`, `image`, `selected`, `modal`, `toggle`, `searchField`, or a name that `a11ytraits` takes.                                                                                                                                              |
+| `a11ychildren`        | `"combine" \| "contain" \| "ignore"`              | How the children are grouped for VoiceOver: `combine` merges them into one element, `contain` groups them under the element, and `ignore` hides them behind the element's own label.                                                                                                                              |
+| `aria-hidden`         | `AriaBoolean`                                     | Hides the element from assistive technologies when `true`.                                                                                                                                                                                                                                                        |
+| `a11yactions`         | `Array<string>`                                   | The names of custom actions that VoiceOver lists in its Actions rotor. Each one calls `ona11yaction` with its name.                                                                                                                                                                                               |
+| `ona11yaction`        | `(event: CustomEvent<string>) => void`            | Runs when the user picks one of the `a11yactions` from the VoiceOver rotor, with that action's name.                                                                                                                                                                                                              |
+| `ona11yactivate`      | `(event: CustomEvent<null>) => void`              | Runs when VoiceOver activates the element by default, such as with a double tap.                                                                                                                                                                                                                                  |
+| `ona11yescape`        | `(event: CustomEvent<null>) => void`              | Runs when the VoiceOver escape gesture is used on the element.                                                                                                                                                                                                                                                    |
+| `ona11ymagictap`      | `(event: CustomEvent<null>) => void`              | Runs when the VoiceOver magic tap gesture is used on the element.                                                                                                                                                                                                                                                 |
+| `a11yfocused`         | `boolean`                                         | Whether VoiceOver focus is on the element. Set it to `true` to move VoiceOver focus to the element, for example to the first result after a search.                                                                                                                                                               |
+| `bind:a11yfocused`    | `boolean`                                         | Keeps your state in sync with `a11yfocused`, in both directions.                                                                                                                                                                                                                                                  |
+| `ona11yfocusedchange` | `(event: CustomEvent<boolean>) => void`           | Runs when VoiceOver focus moves onto the element or off it, with whether the element has VoiceOver focus now.                                                                                                                                                                                                     |
+| `a11yrotors`          | `string \| Array<string>`                         | The names of the custom VoiceOver rotors on this element. Each rotor lists the elements inside it whose `a11yrotor` has the same name.                                                                                                                                                                            |
+| `a11yrotor`           | `string \| Array<string>`                         | The custom rotor, or rotors, that this element appears in. The rotor is declared with `a11yrotors` on a containing element.                                                                                                                                                                                       |
+| `a11ylinkedgroup`     | `string`                                          | Links this element with the other elements that have the same value, so VoiceOver users can move between them even when they sit apart on screen.                                                                                                                                                                 |
+| `testid`              | `string`                                          | The accessibility identifier for UI tests. On a container, it applies to the children too, unless `a11ychildren` is `contain`.                                                                                                                                                                                    |
 
 ```svelte
 <script lang="ts">
@@ -5945,6 +5917,11 @@ Every element takes these attributes, except the few whose entries say they don'
   let remember = $state(false);
   let size = $state("M");
   let showsCard = $state(false);
+
+  function adjust(event: KeyboardEvent): void {
+    const step = { ArrowUp: 1, ArrowDown: -1 }[event.key] ?? 0;
+    rating = Math.min(5, Math.max(1, rating + step));
+  }
 </script>
 
 <vstack
@@ -5960,21 +5937,23 @@ Every element takes these attributes, except the few whose entries say they don'
     </p>
   </vstack>
   <hstack
+    testid="rating"
     font="title"
-    a11ychildren="ignore"
+    role="slider"
     aria-label="Rating"
+    aria-valuenow={rating}
+    aria-valuemin={1}
+    aria-valuemax={5}
     aria-valuetext="{rating} of 5 stars"
-    ona11yadjust={({ detail: direction }) =>
-      (rating = Math.min(
-        5,
-        Math.max(1, rating + (direction === "increment" ? 1 : -1)),
-      ))}
+    onkeydown={adjust}
   >
     {#each [1, 2, 3, 4, 5] as star (star)}
-      <sn-icon
-        name={star <= rating ? "sf:star.fill" : "sf:star"}
-        color="yellow"
-      />
+      <button variant="plain" onclick={() => (rating = star)}>
+        <sn-icon
+          name={star <= rating ? "sf:star.fill" : "sf:star"}
+          color="yellow"
+        />
+      </button>
     {/each}
   </hstack>
   <hstack
@@ -6799,7 +6778,6 @@ Every event that an element fires, with the elements that fire it and the type o
 | ------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | `ona11yaction`            | Every element (see [modifiers](#modifiers))                                                        | `(event: CustomEvent<string>) => void`                                                        |
 | `ona11yactivate`          | Every element (see [modifiers](#modifiers))                                                        | `(event: CustomEvent<null>) => void`                                                          |
-| `ona11yadjust`            | Every element (see [modifiers](#modifiers))                                                        | `(event: CustomEvent<"increment" \| "decrement">) => void`                                    |
 | `ona11yescape`            | Every element (see [modifiers](#modifiers))                                                        | `(event: CustomEvent<null>) => void`                                                          |
 | `ona11yfocusedchange`     | Every element (see [modifiers](#modifiers))                                                        | `(event: CustomEvent<boolean>) => void`                                                       |
 | `ona11ymagictap`          | Every element (see [modifiers](#modifiers))                                                        | `(event: CustomEvent<null>) => void`                                                          |
@@ -6952,6 +6930,7 @@ type AriaRole =
   | "img"
   | "link"
   | "searchbox"
+  | "slider"
   | "switch";
 ```
 

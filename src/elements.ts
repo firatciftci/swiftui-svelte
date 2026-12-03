@@ -902,6 +902,7 @@ type AriaRole =
   | "img"
   | "link"
   | "searchbox"
+  | "slider"
   | "switch";
 type AriaBoolean = boolean | "true" | "false";
 type DynamicTypeSize = HostEnvironment["dynamicTypeSize"];
@@ -1268,11 +1269,19 @@ type Modifiers = {
   "aria-label"?: string;
   /** The value that VoiceOver reads for the element, such as a rating. @class html */
   "aria-valuetext"?: string;
+  /** The current value of a `role="slider"` element, which VoiceOver reads unless `aria-valuetext` is set. @class html */
+  "aria-valuenow"?: number;
+  /** The lowest value of a `role="slider"` element. @class html */
+  "aria-valuemin"?: number;
+  /** The highest value of a `role="slider"` element. @class html */
+  "aria-valuemax"?: number;
+  /** Places the element in a named part of its parent, not among its children, such as `preview` inside an `sn-context-menu`. @class html */
+  slot?: string;
   /** A description that VoiceOver reads after the label, such as what happens when the user activates the element. @class html */
   "aria-description"?: string;
   /** The names that Voice Control accepts for the element, in addition to its label. @class ios */
   a11yinputlabels?: Array<string>;
-  /** What the element is to VoiceOver: `button`, `link`, `img`, `heading`, `searchbox`, or a toggle as `switch` or `checkbox`. @class html */
+  /** What the element is to VoiceOver: `button`, `link`, `img`, `heading`, `searchbox`, a toggle as `switch` or `checkbox`, or `slider`. A `slider` reads as one element whose value is its `aria-valuetext` or `aria-valuenow`, and VoiceOver's swipe up and down reach its `onkeydown` as `ArrowUp` and `ArrowDown`. @class html */
   role?: AriaRole;
   /** The level of a `role="heading"` element, from `1` to `6`. Without it, the heading has no level. @class html */
   "aria-level"?: 1 | 2 | 3 | 4 | 5 | 6;
@@ -1314,8 +1323,6 @@ type Modifiers = {
   ona11yescape?: DetailHandler;
   /** Runs when the VoiceOver magic tap gesture is used on the element. @class ios */
   ona11ymagictap?: DetailHandler;
-  /** Runs when the VoiceOver increment or decrement gesture is used on the element, with `increment` or `decrement`. @class ios */
-  ona11yadjust?: DetailHandler<"increment" | "decrement">;
   /** The number of grid columns the element spans inside a `grid`. @class html */
   colspan?: number;
   /** The alignment of the element's whole column inside a `grid`. @class ios */
@@ -1363,7 +1370,7 @@ type Modifiers = {
     priority?: "normal" | "high" | "simultaneous";
     sequence?: ["longpress", "drag"];
   };
-  /** Set `true` to turn dragging on, which lets the user touch and hold the element and drag it onto another element, as on the web. `ondragstart` puts the data to carry in `event.dataTransfer`, and data in `text/plain` also drops into other apps as text. To show something other than the element under the finger, add a `dragpreview` child. @class html */
+  /** Set `true` to turn dragging on, which lets the user touch and hold the element and drag it onto another element, the way it works on the web. `ondragstart` puts the data to carry in `event.dataTransfer`, and other apps also accept data in `text/plain` as dropped text. If you want to show something other than the element under the finger, add an `sn-drag-image` child. @class html */
   draggable?: boolean | "true" | "false";
   /** Runs when the user starts dragging the element, which needs `draggable`, so you can put the data to carry in `event.dataTransfer` with `setData(format, data)` (calling `preventDefault()` here sends the drag with no data). @class html */
   ondragstart?: EventHandler<DragEvent>;
@@ -2211,14 +2218,10 @@ export interface NativeElements {
   };
   /** Buttons for an `sn-section` or `sn-tab-group`, like SwiftUI's `sectionActions`. Its `button` children appear after the section's rows on iOS, and when the pointer is over the section on macOS. */
   "sn-section-actions": Record<string, never>;
-  /** A `.contextMenu` that opens its children as a menu when the user touches and holds the element, or right-clicks it on Mac. */
-  contextmenu: Record<string, never>;
-  /** An `.accessibilityRepresentation`: Its children replace how assistive technologies see the element that contains it, and they are never drawn. For example, an `input type="range"` inside it makes a custom rating control read and adjust as a slider. */
-  a11yrepresentation: Record<string, never>;
-  /** The `.contextMenu` preview: a custom view shown above the menu in place of the element. */
-  preview: Record<string, never>;
-  /** The view under the finger while the user drags its parent, which has `draggable`, in place of the parent itself. */
-  dragpreview: Record<string, never>;
+  /** A `.contextMenu` that opens its children as a menu when the user touches and holds the element that contains it (or right-clicks it on the Mac). A child with `slot="preview"` is shown above the menu in place of the element, and on the web the menu opens on the element's `contextmenu` event. */
+  "sn-context-menu": Record<string, never>;
+  /** Its children are drawn under the finger in place of its parent, which has `draggable`, while the user drags the parent, and on the web it's passed to `dataTransfer.setDragImage()` when the drag starts. */
+  "sn-drag-image": Record<string, never>;
   /** A `.sceneAccessory`: content the system can show outside the app's window, on an external display (`external`) or while the app is capturing from the camera (`camera`). Put it inside any element, and its children become its content. The system decides when to show it, so the app must work without it. iOS 27 and later, and iOS 27.1 for `camera`. @platform ios */
   "ios:scene-accessory": {
     /** `external` shows non-interactive content on an external display or over AirPlay. `camera` shows content the user can interact with while the app captures from the camera, such as a teleprompter. Defaults to `external`. */

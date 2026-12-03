@@ -30,7 +30,13 @@ struct AccessibilityTests {
         #expect(ModifierSet.byAttribute["a11yrotor"] == [.accessible, .navigated])
         #expect(ModifierSet.byAttribute["a11yrotors"] == [.accessible, .navigated])
         #expect(ModifierSet.byAttribute["a11ylinkedgroup"] == [.accessible, .navigated])
-        #expect(ModifierSet.byAttachment["a11yrepresentation"] == .attachments)
+    }
+
+    @Test func readsASliderRoleAsOneAdjustableValue() {
+        #expect(Accessibility.arrow(.increment) == ["key": "up", "characters": "", "modifiers": [], "phase": "down"])
+        #expect(Accessibility.arrow(.decrement)["key"] == "down")
+        #expect(ModifierSet.byAttribute["role"]?.contains(.acted) == true)
+        #expect(ModifierSet.byAttribute["aria-valuenow"]?.contains(.described) == true)
     }
 
     @Test func readsTraitNames() {
@@ -54,7 +60,7 @@ struct AccessibilityTests {
         #expect(Accessibility.traits(of: ["aria-selected": true, "aria-modal": "true"]) == [.isSelected, .isModal])
         #expect(Accessibility.traits(of: ["aria-selected": false, "aria-modal": "false"]).isEmpty)
         #expect(Accessibility.traits(of: ["role": "destructive", "a11ytraits": "playsSound"]) == .playsSound)
-        #expect(ModifierSet.byAttribute["role"] == [.accessible, .described])
+        #expect(ModifierSet.byAttribute["role"] == [.accessible, .described, .acted])
         #expect(ModifierSet.byAttribute["aria-hidden"] == [.accessible, .a11yHidden])
     }
 

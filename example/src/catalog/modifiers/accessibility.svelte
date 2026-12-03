@@ -8,6 +8,11 @@
   let remember = $state(false);
   let size = $state("M");
   let showsCard = $state(false);
+
+  function adjust(event: KeyboardEvent): void {
+    const step = { ArrowUp: 1, ArrowDown: -1 }[event.key] ?? 0;
+    rating = Math.min(5, Math.max(1, rating + step));
+  }
 </script>
 
 <vstack
@@ -23,21 +28,23 @@
     </p>
   </vstack>
   <hstack
+    testid="rating"
     font="title"
-    a11ychildren="ignore"
+    role="slider"
     aria-label="Rating"
+    aria-valuenow={rating}
+    aria-valuemin={1}
+    aria-valuemax={5}
     aria-valuetext="{rating} of 5 stars"
-    ona11yadjust={({ detail: direction }) =>
-      (rating = Math.min(
-        5,
-        Math.max(1, rating + (direction === "increment" ? 1 : -1)),
-      ))}
+    onkeydown={adjust}
   >
     {#each [1, 2, 3, 4, 5] as star (star)}
-      <sn-icon
-        name={star <= rating ? "sf:star.fill" : "sf:star"}
-        color="yellow"
-      />
+      <button variant="plain" onclick={() => (rating = star)}>
+        <sn-icon
+          name={star <= rating ? "sf:star.fill" : "sf:star"}
+          color="yellow"
+        />
+      </button>
     {/each}
   </hstack>
   <hstack

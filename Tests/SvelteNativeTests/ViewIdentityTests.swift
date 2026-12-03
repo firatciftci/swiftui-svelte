@@ -45,7 +45,7 @@
         "aria-description": "\"Hint\"", "a11yinputlabels": "[\"Probe\"]", "aria-label": "\"Probe\"",
         "a11yremovetraits": "[\"button\"]", "a11ysortpriority": "1", "a11ytraits": "[\"playsSound\"]",
         "aria-selected": "true", "aria-pressed": "false", "aria-checked": "true", "aria-modal": "true",
-        "aria-valuetext": "\"Value\"", "a11yactions": "[\"Act\"]", "a11yfocused": "false", "taskid": "1",
+        "aria-valuetext": "\"Value\"", "aria-valuenow": "3", "a11yactions": "[\"Act\"]", "a11yfocused": "false", "taskid": "1",
         "dragdistance": "5", "signals": "[]",
         "tapcount": "2", "hovereffect": "\"lift\"", "toolbarrole": "\"editor\"", "popovertip": "{ id: \"probe\", title: \"Probe\" }",
         "a11yrotor": "\"Warnings\"",
@@ -74,7 +74,7 @@
         "geometrygroup", "labelshidden", "privacysensitive", "colorinvert", "luminancetoalpha", "backgroundextensioneffect", "shader",
         "phases", "keyframes",
         "hidden", "removed", "lighten", "linebox", "position", "tag", "focusable", "draggable", "listens a11yactivate",
-        "listens a11yadjust", "listens a11yescape", "toolbarrole", "a11yrotor", "a11yrotors", "a11ylinkedgroup",
+        "listens a11yescape", "toolbarrole", "a11yrotor", "a11yrotors", "a11ylinkedgroup",
     ]
 
     private let restructuringOnce = Set(ModifierSet.byValue.keys)

@@ -16,7 +16,7 @@
   >
     <sn-icon name="sf:ticket" />
     <p>Ticket 42</p>
-    <dragpreview>
+    <sn-drag-image>
       <sn-label
         title="Moving ticket 42"
         icon="sf:arrow.up.and.down.and.arrow.left.and.right"
@@ -24,7 +24,7 @@
         background="yellow"
         radius={16}
       />
-    </dragpreview>
+    </sn-drag-image>
   </hstack>
   <vstack
     padding

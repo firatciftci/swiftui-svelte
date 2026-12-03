@@ -238,11 +238,11 @@ struct ContextMenu: ViewModifier {
     }
 
     private func menu(_ content: Content) -> any View {
-        guard let preview = node.attachment("preview") else { return content.contextMenu { items } }
+        guard let preview = node.slotted("preview") else { return content.contextMenu { items } }
         return content.contextMenu {
             items
         } preview: {
-            Children(node: preview).environment(runtime)
+            NodeView(node: preview).environment(runtime)
         }
     }
 

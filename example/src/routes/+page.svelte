@@ -91,7 +91,7 @@
             <sn-icon name="sf:trash" label="Delete"></sn-icon>
           </button>
         </sn-swipe-actions>
-        <contextmenu>
+        <sn-context-menu>
           <button onclick={() => (todo.done = !todo.done)}>
             {#if todo.done}
               <sn-label title="Mark as not done" icon="sf:circle"></sn-label>
@@ -107,15 +107,13 @@
           <button role="destructive" onclick={() => removeTodo(todo.id)}>
             <sn-label title="Delete" icon="sf:trash"></sn-label>
           </button>
-          <preview>
-            <vstack alignment="leading" spacing={6} padding={20}>
-              <p font="headline">{todo.title}</p>
-              <p font="subheadline" color="secondary">
-                {todo.done ? "Done" : "Not done yet"}
-              </p>
-            </vstack>
-          </preview>
-        </contextmenu>
+          <vstack slot="preview" alignment="leading" spacing={6} padding={20}>
+            <p font="headline">{todo.title}</p>
+            <p font="subheadline" color="secondary">
+              {todo.done ? "Done" : "Not done yet"}
+            </p>
+          </vstack>
+        </sn-context-menu>
       </hstack>
     {/each}
   </sn-section>

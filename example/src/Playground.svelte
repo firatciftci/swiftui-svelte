@@ -952,17 +952,23 @@
         <hstack
           spacing={4}
           testid="rating"
-          a11ychildren="ignore"
+          role="slider"
           aria-label="Rating"
+          aria-valuenow={rating}
+          aria-valuemin={0}
+          aria-valuemax={5}
           aria-valuetext="{rating} of 5 stars"
           aria-description="Swipe up or down to change the rating"
           a11yactions={["Clear rating", "Rate 5 stars"]}
           ona11yaction={({ detail: name }) =>
             (rating = name === "Clear rating" ? 0 : 5)}
-          ona11yadjust={({ detail: direction }) =>
+          onkeydown={(event) =>
             (rating = Math.min(
               5,
-              Math.max(0, rating + (direction === "increment" ? 1 : -1)),
+              Math.max(
+                0,
+                rating + ({ ArrowUp: 1, ArrowDown: -1 }[event.key] ?? 0),
+              ),
             ))}
         >
           {#each [1, 2, 3, 4, 5] as star (star)}

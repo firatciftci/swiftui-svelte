@@ -30,7 +30,7 @@ final class DragDropUITests: UITestCase {
     }
 
     func testDragsWithACustomPreview() {
-        open("dragpreview")
+        open("sn-drag-image")
         let status = app.staticTexts["board-status"]
         drag(app.descendants(matching: .any)["ticket"].firstMatch, onto: status)
         XCTAssertTrue(status.waitForLabel("Moved Ticket 42 to the board"), "The board didn't get the ticket: \(status.label).")

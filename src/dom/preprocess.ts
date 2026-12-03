@@ -7,6 +7,8 @@ type Node = AST.Fragment["nodes"][number];
 type Element = AST.RegularElement;
 
 const elements: Readonly<Record<string, string>> = {
+  "sn-context-menu": "SnContextMenu",
+  "sn-drag-image": "SnDragImage",
   "sn-label": "SnLabel",
   "sn-screen": "SnScreen",
   vstack: "SnVStack",

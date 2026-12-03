@@ -67,6 +67,15 @@
     <p testid="basket-contents">
       {basket.length === 0 ? "The basket is empty" : basket.join(", ")}
     </p>
+    <sn-context-menu>
+      <button role="destructive" onclick={() => basket.splice(0)}>
+        <sn-label title="Empty the basket" icon="sf:trash" />
+      </button>
+      <vstack slot="preview" spacing={8} padding={24}>
+        <sn-icon name="sf:basket.fill" font="largeTitle" color="accent" />
+        <p font="headline">{basket.length} in the basket</p>
+      </vstack>
+    </sn-context-menu>
   </vstack>
   <p testid="basket-highlights" font="caption" color="secondary">
     Highlights: {highlights}

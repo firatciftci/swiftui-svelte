@@ -502,9 +502,8 @@ enum Attachments {
     static func applied(to content: any View, _ node: Node, _ modifiers: ModifierSet) -> any View {
         var view = content
         if let searchable = node.attachment("sn-search") { view = view.applying(Searching(node: searchable)) }
-        if let menu = node.attachment("contextmenu") { view = view.applying(ContextMenu(node: menu)) }
+        if let menu = node.attachment("sn-context-menu") { view = view.applying(ContextMenu(node: menu)) }
         if let accessory = node.attachment("ios:scene-accessory") { view = view.applying(SceneAccessory(node: accessory)) }
-        if let standIn = node.attachment("a11yrepresentation") { view = view.applying(AccessibilityStandIn(node: standIn)) }
         if node.hasToolbarItems { view = view.applying(Toolbars(node: node)) }
         if let role = Bars.role(node.attributes["toolbarrole"]) { view = view.toolbarRole(role) }
         if modifiers.contains(.tipped) { view = view.applying(PopoverTip(node: node)) }

@@ -140,7 +140,7 @@ Every element is typed in `elements.ts`, rendered in Swift, shown in the example
 - [x] `sn-toolbar` items in every placement, menus in toolbars, and `toolbaritemgroup` spacing
 - [x] `sn-search`, with tokens, suggestions, scopes, and `onsubmit`
 - [x] `refreshable`, with an async handler that SwiftUI awaits
-- [x] `contextmenu`, with a preview
+- [x] `sn-context-menu`, with a preview
 - [x] `sn-list` selection, edit mode, `onmove`, `ondelete`, list styles, row insets, separators, row background, and section index
 - [x] Deep links: open URL events and helpers for restoring navigation
 

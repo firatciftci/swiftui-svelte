@@ -48,7 +48,7 @@ struct DragAndDrop: ViewModifier {
     @Environment(SvelteRuntime.self) private var runtime
 
     func body(content: Content) -> some View {
-        dragging(content, isDraggable: DragPayload.isDraggable(node.attributes["draggable"]), preview: node.attachment("dragpreview"))
+        dragging(content, isDraggable: DragPayload.isDraggable(node.attributes["draggable"]), preview: node.attachment("sn-drag-image"))
             .gated(node.listens(to: "drop") || node.listens(to: "droptargetchange")) {
                 $0.dropDestination(for: DragPayload.self) { items, location in
                     runtime.dispatch(node.id, "drop", DragPayload.drop(items, at: location))

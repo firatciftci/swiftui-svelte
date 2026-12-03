@@ -64,4 +64,13 @@ struct DragDropTests {
             [DragPayload(value: ["text/plain": "a"]), DragPayload(value: ["application/json": "2"])], at: CGPoint(x: 12, y: 30.5))
         #expect(drop == ["items": [["text/plain": "a"], ["application/json": "2"]], "location": ["x": 12, "y": 30.5]])
     }
+
+    @MainActor @Test func keepsTheDragImageOutOfTheContent() {
+        let image = Node(id: 2, kind: .element, name: "sn-drag-image", text: "")
+        let ticket = Node(id: 1, kind: .element, name: "hstack", text: "")
+        ticket.children = [Node(id: 3, kind: .element, name: "p", text: ""), image]
+        #expect(ticket.renderedChildren.map(\.id) == [3])
+        #expect(ticket.attachment("sn-drag-image") === image)
+        #expect(ModifierSet.byAttachment["sn-drag-image"] == .dragDrop)
+    }
 }

@@ -50,6 +50,10 @@ enum Accessibility {
         return union
     }
 
+    static func arrow(_ direction: AccessibilityAdjustmentDirection) -> JSONValue {
+        ["key": .string(direction == .increment ? "up" : "down"), "characters": "", "modifiers": [], "phase": "down"]
+    }
+
     private static func role(_ name: String) -> AccessibilityTraits? {
         switch name {
         case "button": .isButton
@@ -128,7 +132,9 @@ enum Accessible {
     static func applied(to content: any View, _ node: Node, _ modifiers: ModifierSet) -> any View {
         let attributes = node.attributes
         var view = content
-        if let children = Accessibility.children(attributes["a11ychildren"]?.string) {
+        if let children = Accessibility.children(attributes["a11ychildren"]?.string)
+            ?? (attributes["role"]?.string == "slider" ? .ignore : nil)
+        {
             view = view.accessibilityElement(children: children)
         }
         if modifiers.contains(.described) { view = view.applying(AccessibleDescription(attributes: attributes)) }
@@ -208,7 +214,7 @@ private struct AccessibleDescription: ViewModifier {
     func body(content: Content) -> some View {
         let inputLabels = Accessibility.names(attributes["a11yinputlabels"])
         let label = attributes["aria-label"]?.string
-        let value = attributes["aria-valuetext"]?.string
+        let value = attributes["aria-valuetext"]?.string ?? attributes["aria-valuenow"]?.number?.formatted()
         let hint = attributes["aria-description"]?.string
         content
             .accessibilityLabel(Text(label ?? ""), isEnabled: label != nil)
@@ -242,9 +248,9 @@ private struct AccessibleActions: ViewModifier {
                 view.accessibilityAction(.escape) { runtime.dispatch(id, "a11yescape") }
             }
             .modifier(MagicTap(id: node.listens(to: "a11ymagictap") ? id : nil))
-            .ifLet(node.listens(to: "a11yadjust") ? id : nil) { view, id in
+            .ifLet(node.attributes["role"]?.string == "slider" && node.listens(to: "keypress") ? id : nil) { view, id in
                 view.accessibilityAdjustableAction { direction in
-                    runtime.dispatch(id, "a11yadjust", direction == .increment ? "increment" : "decrement")
+                    runtime.dispatch(id, "keypress", Accessibility.arrow(direction))
                 }
             }
     }
@@ -262,18 +268,5 @@ private struct MagicTap: ViewModifier {
                 view.accessibilityAction(.magicTap) { runtime.dispatch(id, "a11ymagictap") }
             }
         #endif
-    }
-}
-
-struct AccessibilityStandIn: ViewModifier {
-    let node: Node
-    @State private var size: CGSize?
-
-    func body(content: Content) -> some View {
-        content
-            .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
-            .accessibilityRepresentation {
-                Children(node: node).frame(width: size?.width, height: size?.height)
-            }
     }
 }

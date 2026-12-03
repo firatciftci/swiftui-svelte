@@ -1776,34 +1776,18 @@
       "attributes": []
     },
     {
-      "name": "contextmenu",
+      "name": "sn-context-menu",
       "description": {
         "kind": "markdown",
-        "value": "A `.contextMenu` that opens its children as a menu when the user touches and holds the element, or right-clicks it on Mac."
+        "value": "A `.contextMenu` that opens its children as a menu when the user touches and holds the element that contains it (or right-clicks it on the Mac). A child with `slot=\"preview\"` is shown above the menu in place of the element, and on the web the menu opens on the element's `contextmenu` event."
       },
       "attributes": []
     },
     {
-      "name": "a11yrepresentation",
+      "name": "sn-drag-image",
       "description": {
         "kind": "markdown",
-        "value": "An `.accessibilityRepresentation`: Its children replace how assistive technologies see the element that contains it, and they are never drawn. For example, an `input type=\"range\"` inside it makes a custom rating control read and adjust as a slider."
-      },
-      "attributes": []
-    },
-    {
-      "name": "preview",
-      "description": {
-        "kind": "markdown",
-        "value": "The `.contextMenu` preview: a custom view shown above the menu in place of the element."
-      },
-      "attributes": []
-    },
-    {
-      "name": "dragpreview",
-      "description": {
-        "kind": "markdown",
-        "value": "The view under the finger while the user drags its parent, which has `draggable`, in place of the parent itself."
+        "value": "Its children are drawn under the finger in place of its parent, which has `draggable`, while the user drags the parent, and on the web it's passed to `dataTransfer.setDragImage()` when the drag starts."
       },
       "attributes": []
     },
@@ -10815,6 +10799,27 @@
       "values": [{ "name": "true" }, { "name": "false" }]
     },
     {
+      "name": "aria-valuemax",
+      "description": {
+        "kind": "markdown",
+        "value": "The highest value of a `role=\"slider\"` element."
+      }
+    },
+    {
+      "name": "aria-valuemin",
+      "description": {
+        "kind": "markdown",
+        "value": "The lowest value of a `role=\"slider\"` element."
+      }
+    },
+    {
+      "name": "aria-valuenow",
+      "description": {
+        "kind": "markdown",
+        "value": "The current value of a `role=\"slider\"` element, which VoiceOver reads unless `aria-valuetext` is set."
+      }
+    },
+    {
       "name": "aria-valuetext",
       "description": {
         "kind": "markdown",
@@ -11142,7 +11147,7 @@
       "name": "draggable",
       "description": {
         "kind": "markdown",
-        "value": "Set `true` to turn dragging on, which lets the user touch and hold the element and drag it onto another element, as on the web. `ondragstart` puts the data to carry in `event.dataTransfer`, and data in `text/plain` also drops into other apps as text. To show something other than the element under the finger, add a `dragpreview` child."
+        "value": "Set `true` to turn dragging on, which lets the user touch and hold the element and drag it onto another element, the way it works on the web. `ondragstart` puts the data to carry in `event.dataTransfer`, and other apps also accept data in `text/plain` as dropped text. If you want to show something other than the element under the finger, add an `sn-drag-image` child."
       },
       "values": [{ "name": "true" }, { "name": "false" }]
     },
@@ -11613,13 +11618,6 @@
       }
     },
     {
-      "name": "ona11yadjust",
-      "description": {
-        "kind": "markdown",
-        "value": "Runs when the VoiceOver increment or decrement gesture is used on the element, with `increment` or `decrement`."
-      }
-    },
-    {
       "name": "ona11yescape",
       "description": {
         "kind": "markdown",
@@ -11954,7 +11952,7 @@
       "name": "role",
       "description": {
         "kind": "markdown",
-        "value": "What the element is to VoiceOver: `button`, `link`, `img`, `heading`, `searchbox`, or a toggle as `switch` or `checkbox`."
+        "value": "What the element is to VoiceOver: `button`, `link`, `img`, `heading`, `searchbox`, a toggle as `switch` or `checkbox`, or `slider`. A `slider` reads as one element whose value is its `aria-valuetext` or `aria-valuenow`, and VoiceOver's swipe up and down reach its `onkeydown` as `ArrowUp` and `ArrowDown`."
       },
       "values": [
         { "name": "link" },
@@ -11963,6 +11961,7 @@
         { "name": "heading" },
         { "name": "img" },
         { "name": "searchbox" },
+        { "name": "slider" },
         { "name": "switch" }
       ]
     },
@@ -12136,6 +12135,13 @@
       "description": {
         "kind": "markdown",
         "value": "A font size in points. Without `fontname`, it's a fixed size, like `.system(size:)`, and it doesn't follow Dynamic Type. When an element has both, it replaces `font`, and development builds warn. With `fontname` and `font`, it's the base size that scales with Dynamic Type relative to that text style."
+      }
+    },
+    {
+      "name": "slot",
+      "description": {
+        "kind": "markdown",
+        "value": "Places the element in a named part of its parent, not among its children, such as `preview` inside an `sn-context-menu`."
       }
     },
     {

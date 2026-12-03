@@ -27,10 +27,8 @@ export const sections: Array<{
     elements: [
       "dialog",
       "sn-inspector",
-      "contextmenu",
-      "a11yrepresentation",
-      "preview",
-      "dragpreview",
+      "sn-context-menu",
+      "sn-drag-image",
       "ios:scene-accessory",
     ],
   },
@@ -283,6 +281,7 @@ export const modifierGroups: Array<{
     title: "Drag and drop",
     modifiers: [
       "draggable",
+      "slot",
       "ondragstart",
       "ondragenter",
       "ondragover",
@@ -328,6 +327,9 @@ export const modifierGroups: Array<{
     modifiers: [
       "aria-label",
       "aria-valuetext",
+      "aria-valuenow",
+      "aria-valuemin",
+      "aria-valuemax",
       "aria-description",
       "a11yinputlabels",
       "role",
@@ -345,7 +347,6 @@ export const modifierGroups: Array<{
       "ona11yactivate",
       "ona11yescape",
       "ona11ymagictap",
-      "ona11yadjust",
       "a11yfocused",
       "bind:a11yfocused",
       "ona11yfocusedchange",

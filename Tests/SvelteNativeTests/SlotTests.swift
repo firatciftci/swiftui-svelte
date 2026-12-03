@@ -36,16 +36,6 @@ struct SlotTests {
         #expect(card.attachment("maskview") === mask)
     }
 
-    @Test func keepsAContextMenuAndItsPreviewOutOfTheContent() {
-        let preview = element("preview", id: 3)
-        let menu = element("contextmenu", [element("button"), element("hr"), preview], id: 2)
-        let row = element("hstack", [element("toggle"), menu])
-        #expect(names(row) == ["toggle"])
-        #expect(row.attachment("contextmenu") === menu)
-        #expect(names(menu) == ["button", "hr"])
-        #expect(menu.attachment("preview") === preview)
-    }
-
     @Test func alignsLayersLikeSwiftUI() {
         let names = ["top", "bottom", "leading", "trailing", "topLeading", "topTrailing", "bottomLeading", "bottomTrailing"]
         let alignments: Array<Alignment> = [.top, .bottom, .leading, .trailing, .topLeading, .topTrailing, .bottomLeading, .bottomTrailing]
