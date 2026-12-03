@@ -138,12 +138,11 @@ enum NodeShape {
         var view = shaped
         if modifiers.contains(.accessible) { view = Accessible.applied(to: view, node, modifiers) }
         if modifiers.contains(.accessibilityFocused) { view = view.applying(AccessibilityFocus(node: node)) }
-        if modifiers.contains(.lifecycle) { view = view.applying(Lifecycle(node: node)) }
+        if modifiers.contains(.intersected) { view = view.applying(Intersection(node: node)) }
         if modifiers.contains(.gestures) { view = view.applying(GestureHandlers(node: node)) }
         if modifiers.contains(.pointer) { view = view.applying(PointerEvents(node: node)) }
         if modifiers.contains(.keyboard) { view = view.applying(KeyboardHandlers(node: node)) }
         if modifiers.contains(.dragDrop) { view = view.applying(DragAndDrop(node: node)) }
-        if modifiers.contains(.scrolling) { view = view.applying(ScrollVisibility(node: node)) }
         if modifiers.contains(.shared) {
             view = view.applying(SharedNamespace(node: node)).applying(MatchedGeometry(node: node)).applying(TransitionSource(node: node))
         }

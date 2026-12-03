@@ -11,9 +11,9 @@
   let opened = "";
   let scrolling = $state(false);
 
-  async function open() {
-    opened = (await diagnostics.memory()).toFixed(1);
-  }
+  $effect(() => {
+    void diagnostics.memory().then((memory) => (opened = memory.toFixed(1)));
+  });
 
   async function scrollThrough() {
     scrolling = true;
@@ -53,17 +53,14 @@
 
 <sn-screen title="10,000 rows" titledisplaymode="inline">
   {#if kind === "sn-list"}
-    <sn-list onappear={open}>
+    <sn-list>
       {#each rows as row (row)}
         {@render line(row)}
       {/each}
       {@render controls()}
     </sn-list>
   {:else}
-    <div
-      class="flex flex-col items-start gap-3 overflow-y-auto p-4"
-      onappear={open}
-    >
+    <div class="flex flex-col items-start gap-3 overflow-y-auto p-4">
       {#each rows as row (row)}
         {@render line(row)}
       {/each}

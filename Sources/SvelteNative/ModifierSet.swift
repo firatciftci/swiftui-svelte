@@ -9,7 +9,7 @@ struct ModifierSet: OptionSet, Hashable {
     static let transforms = Self(rawValue: 1 << 5)
     static let layers = Self(rawValue: 1 << 6)
     static let accessible = Self(rawValue: 1 << 7)
-    static let lifecycle = Self(rawValue: 1 << 8)
+    static let intersected = Self(rawValue: 1 << 8)
     static let gestures = Self(rawValue: 1 << 9)
     static let measured = Self(rawValue: 1 << 10)
     static let resizing = Self(rawValue: 1 << 12)
@@ -21,7 +21,6 @@ struct ModifierSet: OptionSet, Hashable {
     static let rowTraits = Self(rawValue: 1 << 18)
     static let safeArea = Self(rawValue: 1 << 19)
     static let pointer = Self(rawValue: 1 << 20)
-    static let scrolling = Self(rawValue: 1 << 21)
     static let shared = Self(rawValue: 1 << 22)
     static let margins = Self(rawValue: 1 << 23)
     static let tinted = Self(rawValue: 1 << 24)
@@ -127,7 +126,7 @@ struct ModifierSet: OptionSet, Hashable {
             .availability: ["disabled", "hidden", "removed", "ignoressafearea", "hittestable"],
             .animated: ["animated", "animation", "disablesanimations", "contenttransition"],
             .safeArea: ["safeareapadding", "contentmargins"],
-            .scrolling: ["visibilitythreshold"],
+            .intersected: ["intersection"],
             .scrollEffects: ["scrolltransition", "parallax"],
             .sequenced: ["phases", "keyframes"],
             .aligned: ["alignmentguide"],
@@ -154,12 +153,10 @@ struct ModifierSet: OptionSet, Hashable {
         "a11yactivate": [.accessible, .acted], "a11yescape": [.accessible, .acted],
         "a11ymagictap": [.accessible, .acted],
         "a11yfocusedchange": .accessibilityFocused,
-        "appear": .lifecycle, "disappear": .lifecycle,
         "longpress": .gestures, "tap": .gestures, "drag": .gestures, "pinch": .gestures,
         "hover": .pointer,
         "keypress": [.keyboard, .accessible, .acted], "submit": .keyboard, "focus": .keyboard, "blur": .keyboard, "focuschange": .keyboard,
         "dragstart": .dragDrop, "drop": .dragDrop, "droptargetchange": .dragDrop,
-        "scrollvisibility": .scrolling,
         "resize": .resizing, "reservedregionschange": .resizing,
         "tipaction": [.attachments, .tipped],
         "scroll": .scrollObserved, "scrollphase": .scrollObserved, "refresh": .scrollObserved,

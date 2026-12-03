@@ -7,19 +7,19 @@ struct ModifierSetTests {
     private static let groups: [String: ModifierSet] = [
         "Framing": .framing, "Typography": .typography, "Appearance": .appearance, "Compositing": .appearance, "Decorations": .decorations,
         "GlassSurface": .glass, "Transforms": .transforms, "Layers": .layers, "Accessible": .accessible,
-        "AccessibleDescription": .accessible, "AccessibleActions": .accessible, "Lifecycle": .lifecycle,
+        "AccessibleDescription": .accessible, "AccessibleActions": .accessible, "Intersection": .intersected,
         "GestureHandlers": .gestures, "KeyboardHandlers": .keyboard, "DragAndDrop": .dragDrop,
         "Resizing": .resizing, "Localized": .localized, "Preferences": .preferences, "Availability": .availability,
         "AnimatedChildren": .animated, "Attachments": .attachments, "rowTraits": .rowTraits,
-        "SafeAreaInsets": .safeArea, "PointerEvents": .pointer, "ScrollVisibility": .scrolling, "SharedNamespace": .shared,
+        "SafeAreaInsets": .safeArea, "PointerEvents": .pointer, "SharedNamespace": .shared,
         "MatchedGeometry": .shared, "Sizing": .framing, "LayoutPriority": .framing,
         "Margins": .margins, "BorderBand": .decorations,
     ]
     nonisolated private static let modifiers = [
         "Framing", "Typography", "Appearance", "Compositing", "Decorations", "GlassSurface", "Transforms", "Layers", "Accessible",
-        "AccessibleDescription", "AccessibleActions", "Lifecycle", "GestureHandlers", "KeyboardHandlers", "DragAndDrop",
+        "AccessibleDescription", "AccessibleActions", "Intersection", "GestureHandlers", "KeyboardHandlers", "DragAndDrop",
         "Resizing", "Localized", "Preferences", "Availability", "AnimatedChildren", "Attachments", "rowTraits",
-        "SafeAreaInsets", "PointerEvents", "ScrollVisibility", "SharedNamespace", "MatchedGeometry", "Sizing", "LayoutPriority",
+        "SafeAreaInsets", "PointerEvents", "SharedNamespace", "MatchedGeometry", "Sizing", "LayoutPriority",
         "Margins", "BorderBand",
     ]
 

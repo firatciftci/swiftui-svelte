@@ -134,9 +134,15 @@
             background="blue"
             color="white"
             radius={8}
-            visibilitythreshold={0.5}
-            onscrollvisibility={({ detail: event }) => {
-              shown = event.visible ? item : shown;
+            {@attach (chip) => {
+              const observer = new IntersectionObserver(
+                ([entry]) => {
+                  if (entry?.isIntersecting === true) shown = item;
+                },
+                { threshold: 0.5 },
+              );
+              observer.observe(chip);
+              return () => observer.disconnect();
             }}
           >
             {item}

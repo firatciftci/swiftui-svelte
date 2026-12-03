@@ -833,10 +833,8 @@ const observedEvents = new Set([
   "a11yescape",
   "a11yfocusedchange",
   "a11ymagictap",
-  "appear",
   "blur",
   "delete",
-  "disappear",
   "drop",
   "dragstart",
   "editingchange",
@@ -853,7 +851,6 @@ const observedEvents = new Set([
   "resize",
   "scroll",
   "scrollidchange",
-  "scrollvisibility",
   "selectionchange",
   "sortchange",
   "submit",
@@ -1898,8 +1895,6 @@ const payloadEvents = new Set([
   "a11yescape",
   "a11yfocusedchange",
   "a11ymagictap",
-  "appear",
-  "disappear",
   "focuschange",
   "introend",
   "longpress",
@@ -1909,7 +1904,6 @@ const payloadEvents = new Set([
   "resize",
   "scroll",
   "scrollidchange",
-  "scrollvisibility",
   "tipaction",
 ]);
 const bubblingEvents = new Set([
@@ -3340,6 +3334,208 @@ function deliverDrag(
   return results;
 }
 
+type IntersectionReport = {
+  ratio: number;
+  intersecting: boolean;
+  rect: DOMRectShim;
+  intersection: DOMRectShim;
+  root: DOMRectShim | null;
+};
+
+const intersections = new WeakMap<
+  ElementNode,
+  Map<string, IntersectionReport>
+>();
+const intersectionObservers = new WeakMap<
+  ElementNode,
+  Set<IntersectionObserverShim>
+>();
+
+function observedNode(target: unknown): ElementNode {
+  if (isElement(target)) return target;
+  if (target instanceof ElementFacade) return ElementFacade.nodeOf(target);
+  throw new TypeError("IntersectionObserver can only observe an element.");
+}
+
+function marginsOf(rootMargin: string): Array<[number, boolean]> {
+  const sides: Array<[number, boolean]> = [];
+  for (const part of rootMargin.trim().split(/\s+/)) {
+    const match = /^(-?(?:\d+(?:\.\d+)?|\.\d+))(px|%)$/.exec(part);
+    if (match == null && part !== "0")
+      throw new SyntaxError(
+        `rootMargin "${rootMargin}" must be one to four lengths in px or %.`,
+      );
+    sides.push([Number(match?.[1] ?? 0), match?.[2] === "%"]);
+  }
+  if (sides.length === 0 || sides.length > 4)
+    throw new SyntaxError(
+      `rootMargin "${rootMargin}" must be one to four lengths in px or %.`,
+    );
+  const [top, right = top, bottom = top, left = right] = sides;
+  return [top, right, bottom, left].map((side) => side ?? [0, false]);
+}
+
+function updateIntersection(element: ElementNode): void {
+  const seen = new Set<string>();
+  const configs: Array<unknown> = [];
+  const observers = intersectionObservers.get(element) ?? [];
+  for (const observer of observers) {
+    if (seen.has(observer.config)) continue;
+    seen.add(observer.config);
+    configs.push(JSON.parse(observer.config));
+  }
+  if (configs.length > 0) {
+    index(element);
+    setOwnAttribute(element, "intersection", configs);
+  } else {
+    deleteOwnAttribute(element, "intersection");
+    intersections.delete(element);
+  }
+  changeAttribute(element, "intersection");
+}
+
+class IntersectionObserverShim {
+  readonly #callback: (
+    entries: Array<object>,
+    observer: IntersectionObserverShim,
+  ) => void;
+  readonly #targets = new Map<ElementNode, { target: unknown; key?: number }>();
+  #records: Array<object> = [];
+  #isScheduled = false;
+  readonly root: unknown;
+  readonly rootMargin: string;
+  readonly scrollMargin = "0px 0px 0px 0px";
+  readonly thresholds: ReadonlyArray<number>;
+  readonly config: string;
+
+  constructor(
+    callback: (
+      entries: Array<object>,
+      observer: IntersectionObserverShim,
+    ) => void,
+    options: {
+      root?: unknown;
+      rootMargin?: string;
+      threshold?: number | Array<number>;
+    } = {},
+  ) {
+    const threshold = options.threshold ?? 0;
+    const values = Array.isArray(threshold) ? threshold : [threshold];
+    for (const value of values)
+      if (!(value >= 0 && value <= 1))
+        throw new RangeError("Threshold values must be between 0 and 1.");
+    this.thresholds = Object.freeze(
+      [...new Set(values.length > 0 ? values : [0])].toSorted((a, b) => a - b),
+    );
+    const margin = marginsOf(options.rootMargin ?? "0px");
+    this.rootMargin = margin
+      .map(([value, isPercent]) => `${value}${isPercent ? "%" : "px"}`)
+      .join(" ");
+    this.root = options.root ?? null;
+    if (isDevelopment && this.root != null)
+      console.warn(
+        "IntersectionObserver measures against the nearest scrolling div or sn-list around each target, so its root option has no effect.",
+      );
+    this.config = JSON.stringify({ thresholds: this.thresholds, margin });
+    this.#callback = callback;
+  }
+
+  observe(target: unknown): void {
+    const element = observedNode(target);
+    if (this.#targets.has(element)) return;
+    this.#targets.set(element, { target });
+    const observers = intersectionObservers.get(element) ?? new Set();
+    observers.add(this);
+    intersectionObservers.set(element, observers);
+    updateIntersection(element);
+    const known = intersections.get(element)?.get(this.config);
+    if (known != null) this.notice(element, known);
+  }
+
+  unobserve(target: unknown): void {
+    const element = observedNode(target);
+    if (!this.#targets.delete(element)) return;
+    intersectionObservers.get(element)?.delete(this);
+    updateIntersection(element);
+  }
+
+  disconnect(): void {
+    for (const element of this.#targets.keys()) this.unobserve(element);
+  }
+
+  takeRecords(): Array<object> {
+    const records = this.#records;
+    this.#records = [];
+    return records;
+  }
+
+  notice(element: ElementNode, intersection: IntersectionReport): void {
+    const observed = this.#targets.get(element);
+    if (observed == null) return;
+    const key = intersection.intersecting
+      ? this.thresholds.filter((value) => value <= intersection.ratio).length
+      : -1;
+    if (observed.key === key) return;
+    observed.key = key;
+    this.#records.push({
+      target: observed.target,
+      time: performance.now(),
+      isIntersecting: intersection.intersecting,
+      intersectionRatio: intersection.ratio,
+      boundingClientRect: intersection.rect,
+      intersectionRect: intersection.intersection,
+      rootBounds: intersection.root,
+    });
+    if (this.#isScheduled) return;
+    this.#isScheduled = true;
+    setTimeout(() => {
+      this.#isScheduled = false;
+      const records = this.takeRecords();
+      if (records.length === 0) return;
+      try {
+        this.#callback(records, this);
+      } catch (error) {
+        report(error);
+      }
+    }, 0);
+  }
+}
+
+Object.defineProperty(globalThis, "IntersectionObserver", {
+  value: IntersectionObserverShim,
+  configurable: true,
+  writable: true,
+});
+
+function deliverIntersection(
+  element: ElementNode,
+  payload: unknown,
+): Array<unknown> {
+  const sent = element.attributes?.intersection;
+  const configs = fieldOf(payload, "configs");
+  if (!Array.isArray(sent) || !Array.isArray(configs)) return [];
+  const rect = rectOf(fieldOf(payload, "rect"));
+  const reports = new Map<string, IntersectionReport>();
+  for (const [index, config] of sent.entries()) {
+    const measured: unknown = configs[index];
+    const root = fieldOf(measured, "root");
+    reports.set(JSON.stringify(config), {
+      ratio: numberIn(measured, "ratio"),
+      intersecting: fieldOf(measured, "intersecting") === true,
+      rect,
+      intersection: rectOf(fieldOf(measured, "intersection")),
+      root: root == null ? null : rectOf(root),
+    });
+  }
+  intersections.set(element, reports);
+  const observers = intersectionObservers.get(element) ?? [];
+  for (const observer of observers) {
+    const found = reports.get(observer.config);
+    if (found != null) observer.notice(element, found);
+  }
+  return [];
+}
+
 function deliverScrollPhase(
   element: ElementNode,
   payload: unknown,
@@ -3410,6 +3606,7 @@ const hostDeliveries: Readonly<
   droptargetchange: (element, payload, request) =>
     deliverDropTarget(element, payload === true, request),
   hover: deliverHover,
+  intersection: deliverIntersection,
   pinch: deliverPinch,
   scrollphase: deliverScrollPhase,
   keypress: (element, payload, request) =>

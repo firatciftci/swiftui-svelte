@@ -150,19 +150,6 @@ struct ScrollOptions: ViewModifier {
     }
 }
 
-struct ScrollVisibility: ViewModifier {
-    let node: Node
-    @Environment(SvelteRuntime.self) private var runtime
-
-    func body(content: Content) -> some View {
-        let id = node.id
-        let threshold = CGFloat(node.attributes["visibilitythreshold"]?.number ?? 0)
-        content.onScrollVisibilityChange(threshold: threshold) { visible in
-            if node.listens(to: "scrollvisibility") { runtime.dispatch(id, "scrollvisibility", ["visible": .bool(visible)]) }
-        }
-    }
-}
-
 struct ScrollPayload: Equatable {
     let x: Double
     let y: Double

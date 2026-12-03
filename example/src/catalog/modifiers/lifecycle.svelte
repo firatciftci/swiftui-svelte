@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { SvelteSet } from "svelte/reactivity";
   import type { ReservedRegion } from "@sveltenative/swiftui";
   import { env } from "@sveltenative/swiftui/env";
 
@@ -6,7 +7,14 @@
   let width = $state(0);
   let city = $state<string | number>("Paris");
   let status = $state("");
-  let visible = $state(0);
+  const onScreen = new SvelteSet<Element>();
+  const visible = $derived(onScreen.size);
+  const rowObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) onScreen.add(entry.target);
+      else onScreen.delete(entry.target);
+    }
+  });
   let regions = $state<Array<ReservedRegion>>();
 
   function describe(found: ReadonlyArray<ReservedRegion>): string {
@@ -52,12 +60,17 @@
   </p>
   <div class="flex h-30 flex-col gap-2 overflow-y-auto">
     {#each rows as row (row)}
-      <p onappear={() => visible++} ondisappear={() => visible--}>
+      <p
+        {@attach (row) => {
+          rowObserver.observe(row);
+          return () => rowObserver.unobserve(row);
+        }}
+      >
         Row {row}
       </p>
     {/each}
   </div>
-  <p color="secondary">{visible} rows on screen</p>
+  <p testid="rows-on-screen" color="secondary">{visible} rows on screen</p>
   <p testid="root-regions">
     Screen, {Math.round(env.viewportWidth)}×{Math.round(env.viewportHeight)}: {describe(
       env.reservedRegions,

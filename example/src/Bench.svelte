@@ -183,8 +183,8 @@
         <input
           value={text}
           oninput={(event) => (text = event.currentTarget.value)}
-          {@attach (node: { id: number }) => {
-            field = node;
+          {@attach (node) => {
+            field = node as unknown as { id: number };
           }}
         />
         {#each rows as row (row.id)}

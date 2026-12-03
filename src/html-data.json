@@ -11488,13 +11488,6 @@
       }
     },
     {
-      "name": "onappear",
-      "description": {
-        "kind": "markdown",
-        "value": "Runs when SwiftUI shows the element, such as when a list row scrolls into view."
-      }
-    },
-    {
       "name": "onblur",
       "description": {
         "kind": "markdown",
@@ -11506,13 +11499,6 @@
       "description": {
         "kind": "markdown",
         "value": "Runs when the user taps the element, and gives you the tap's position in the element's coordinates in `offsetX` and `offsetY`. The click bubbles up to the elements around it, except an element with its own `onclick`, which runs only when its own tap wins under `gesture`. On a span inside a `p`, `event.currentTarget.getBoundingClientRect()` and `getClientRects()` give you the span's bounds in window coordinates, so you can place a popover or a highlight next to it."
-      }
-    },
-    {
-      "name": "ondisappear",
-      "description": {
-        "kind": "markdown",
-        "value": "Runs when SwiftUI hides the element."
       }
     },
     {
@@ -11653,13 +11639,6 @@
       "description": {
         "kind": "markdown",
         "value": "Runs with the element's `{ width, height }` in points when it first appears and whenever its size changes."
-      }
-    },
-    {
-      "name": "onscrollvisibility",
-      "description": {
-        "kind": "markdown",
-        "value": "Runs when the element scrolls into or out of view in the scrolling `div` or `sn-list` around it, with `visible`."
       }
     },
     {
@@ -12087,13 +12066,6 @@
       "description": {
         "kind": "markdown",
         "value": "Shows the element normally inside a `redacted` element."
-      }
-    },
-    {
-      "name": "visibilitythreshold",
-      "description": {
-        "kind": "markdown",
-        "value": "The share of the element that must be on screen to count as visible, from 0 to 1. Defaults to 0, which counts any part of the element."
       }
     },
     {

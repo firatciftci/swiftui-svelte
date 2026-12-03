@@ -567,7 +567,6 @@ describe("events of native elements", () => {
 
   it("are CustomEvents whose detail is the value the host sends", async () => {
     const sent: Array<[string, string, unknown]> = [
-      ["tapped", "appear", null],
       ["stack", "pop", 1],
       ["scroller", "scroll", { x: 0, y: 120, width: 390, height: 600 }],
       ["glass", "resize", { width: 200, height: 40 }],

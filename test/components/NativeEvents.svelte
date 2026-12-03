@@ -7,7 +7,7 @@
 </script>
 
 <vstack testid="outer">
-  <vstack testid="tapped" onclick={record} onappear={record}>
+  <vstack testid="tapped" onclick={record}>
     <sn-stack testid="stack" onpop={record}>
       <div class="overflow-y-auto" testid="scroller" onscroll={record}></div>
     </sn-stack>

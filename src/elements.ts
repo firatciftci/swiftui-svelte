@@ -1,3 +1,4 @@
+import type { Attachment } from "svelte/attachments";
 import type { FullAutoFill, SvelteHTMLElements } from "svelte/elements";
 import type { IconName } from "./icons/types.ts";
 import type { HostEnvironment, ReservedRegion } from "./web/environment.ts";
@@ -1390,20 +1391,12 @@ type Modifiers = {
   matchedid?: string;
   /** This element becomes the source of a zoom transition, the way SwiftUI's `matchedTransitionSource` works. An `sn-screen`, or a sheet or full-screen `dialog` with `navigationtransition={{ zoom }}` set to the same ID, zooms out of this element when it appears and back into it when it goes away, and the zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID. @class motion */
   matchedtransitionsource?: string | number;
-  /** Runs when the element scrolls into or out of view in the scrolling `div` or `sn-list` around it, with `visible`. @class ios */
-  onscrollvisibility?: DetailHandler<{ visible: boolean }>;
-  /** The share of the element that must be on screen to count as visible, from 0 to 1. Defaults to 0, which counts any part of the element. @class ios */
-  visibilitythreshold?: number;
   /** Runs when two fingers touch the element to pinch or rotate it. @class html */
   ongesturestart?: EventHandler<GestureEvent>;
   /** Runs as the fingers move, with the gesture's `scale` and `rotation`. @class html */
   ongesturechange?: EventHandler<GestureEvent>;
   /** Runs when the fingers lift, with the final `scale` and `rotation`. @class html */
   ongestureend?: EventHandler<GestureEvent>;
-  /** Runs when SwiftUI shows the element, such as when a list row scrolls into view. @class ios */
-  onappear?: DetailHandler;
-  /** Runs when SwiftUI hides the element. @class ios */
-  ondisappear?: DetailHandler;
   /** Runs when the element's `transition` or `in` finishes playing after it's added. It runs right away when the transition doesn't animate. @class motion */
   onintroend?: DetailHandler;
   /** Runs when the element's `transition` or `out` finishes playing after it's removed, so you can wait for it to leave the screen. It runs right away when the transition doesn't animate. @class motion */
@@ -2979,7 +2972,12 @@ type ElementName<Elements, Key> = string extends Key
 type ElementAttributes<Elements, Key> = string extends Key
   ? Modifiers & Record<string, unknown>
   : Key extends keyof Elements
-    ? Bindable<Elements[Key]> & Directives<Elements[Key]>
+    ? Bindable<Elements[Key]> &
+        Directives<Elements[Key]> &
+        Record<
+          symbol,
+          Attachment<ElementHandle<Key>> | false | undefined | null
+        >
     : never;
 
 type SvelteSpecialElements = {

@@ -262,8 +262,5 @@ describe("native element events", () => {
     expectTypeOf<
       Detail<NativeElements["sn-stack"]["onpop"]>
     >().toEqualTypeOf<number>();
-    expectTypeOf<
-      Detail<NativeElements["vstack"]["onappear"]>
-    >().toEqualTypeOf<null>();
   });
 });

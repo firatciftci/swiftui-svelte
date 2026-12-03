@@ -103,7 +103,8 @@
     "submitlabel",
     "supportsopacity",
     "titlevisibility",
-    "taskid"
+    "taskid",
+    "visibilitythreshold"
   ],
   "events": [
     "ona11yadjust",
@@ -118,7 +119,10 @@
     "ontask",
     "onmagnify",
     "onrotate",
-    "onscrollphase"
+    "onscrollphase",
+    "onappear",
+    "ondisappear",
+    "onscrollvisibility"
   ],
   "elementAttributes": {
     "option": ["symbol"],

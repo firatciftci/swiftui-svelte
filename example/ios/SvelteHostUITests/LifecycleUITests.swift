@@ -27,4 +27,14 @@ final class LifecycleUITests: UITestCase {
         expectation(for: NSPredicate(format: "label ENDSWITH 'in run 2'"), evaluatedWith: ticker)
         waitForExpectations(timeout: 5)
     }
+
+    func testCountsTheRowsOnScreenWithAnIntersectionObserver() {
+        app.terminate()
+        app.launchArguments = ["-catalog", "lifecycle"]
+        app.launch()
+        let count = app.staticTexts["rows-on-screen"]
+        waitFor(count)
+        expectation(for: NSPredicate(format: "label MATCHES '[1-9] rows on screen'"), evaluatedWith: count)
+        waitForExpectations(timeout: 5)
+    }
 }

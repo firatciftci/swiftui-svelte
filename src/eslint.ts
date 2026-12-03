@@ -19,7 +19,6 @@ const unavailable = {
   MutationObserver: dom,
   getComputedStyle: "There's no CSS in a Svelte Native app.",
   ResizeObserver: "Use onresize on the element instead.",
-  IntersectionObserver: "Use onappear and ondisappear instead.",
   XMLHttpRequest: "Use fetch instead.",
   history: "Use an sn-stack with its onpop event instead.",
   location:

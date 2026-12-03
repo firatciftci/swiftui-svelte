@@ -57,6 +57,7 @@ const htmlAndSvgReaders = new Set(["Markup.swift", "Vector.swift"]);
 const internal = new Set([
   "listens",
   "signals",
+  "intersection",
   "boxstyle",
   "boxqueries",
   "icons",

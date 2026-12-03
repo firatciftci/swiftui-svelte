@@ -391,17 +391,51 @@ describe("lifecycle", () => {
     log.length = 0;
   });
 
-  it("tells the host which elements notice appearing", async () => {
+  it("reports intersections to an IntersectionObserver at its thresholds", async () => {
     await render(Lifecycle);
-    expect(byTestId("page")?.attributes.get("listens")).toEqual([
-      "appear",
-      "disappear",
+    const page = byTestId("page");
+    expect(page?.attributes.get("intersection")).toEqual([
+      {
+        thresholds: [0, 0.5],
+        margin: [
+          [10, false],
+          [5, true],
+          [10, false],
+          [5, true],
+        ],
+      },
     ]);
-    await update(() => {
-      dispatch(byTestId("page"), "appear");
-      dispatch(byTestId("page"), "disappear");
-    });
-    expect(log).toEqual(["appear", "disappear"]);
+    const rect = { x: 0, y: 0, width: 100, height: 40 };
+    async function intersect(ratio: number, isIntersecting = true) {
+      await update(() =>
+        dispatch(page, "intersection", {
+          rect,
+          configs: [
+            {
+              ratio,
+              intersecting: isIntersecting,
+              intersection: rect,
+              root: rect,
+            },
+          ],
+        }),
+      );
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    await intersect(0.25);
+    await intersect(0.3);
+    await intersect(0.6);
+    await intersect(0, false);
+    expect(log).toEqual(["true 0.25", "true 0.6", "false 0"]);
+  });
+
+  it("rejects a rootMargin that isn't in px or %", () => {
+    expect(
+      () => new IntersectionObserver(() => {}, { rootMargin: "1em" }),
+    ).toThrow(SyntaxError);
+    expect(
+      new IntersectionObserver(() => {}, { rootMargin: "0 4px" }).rootMargin,
+    ).toBe("0px 4px 0px 4px");
   });
 });
 

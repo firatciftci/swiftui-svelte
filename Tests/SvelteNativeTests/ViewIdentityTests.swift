@@ -57,7 +57,7 @@
         "dir": "\"rtl\"", "lang": "\"tr\"", "colorscheme": "\"dark\"", "dynamictypesize": "\"large\"", "feedbacktrigger": "1",
         "preferredcolorscheme": "\"dark\"", "scrolldismisseskeyboard": "\"immediately\"", "sensoryfeedback": "\"success\"",
         "disabled": "true", "hidden": "true", "removed": "true", "ignoressafearea": "true", "hittestable": "false", "animated": "true",
-        "animation": "\"spring\"", "disablesanimations": "true", "contenttransition": "\"numeric\"", "visibilitythreshold": "0.5",
+        "animation": "\"spring\"", "disablesanimations": "true", "contenttransition": "\"numeric\"", "intersection": "[0,0.5]",
         "namespace": "\"ns\"", "matchedid": "\"m\"", "matchedtransitionsource": "\"card\"", "transition": "\"opacity\"", "in": "\"scale\"",
         "out": "\"slide\"",
         "zindex": "1", "deletedisabled": "true", "movedisabled": "true", "selectiondisabled": "true", "rowbackground": "\"red\"",

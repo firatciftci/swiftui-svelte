@@ -1,6 +1,6 @@
 # Loading data
 
-Data for a screen comes from the `load` function in its route's `+page.ts`, the same way it does in SvelteKit. When data changes while the screen is open, such as the next page of a list, results as the user types, or a refresh, use an attachment that aborts its request in its cleanup; `onrefresh` is for pull to refresh, and `onappear` is for rows. `fetch` works the way it does in a browser, backed by `URLSession`, so most of what you know about loading data on the web carries over.
+Data for a screen comes from the `load` function in its route's `+page.ts`, the same way it does in SvelteKit. When data changes while the screen is open, such as the next page of a list, results as the user types, or a refresh, use an attachment that aborts its request in its cleanup; `onrefresh` is for pull to refresh, and an `IntersectionObserver` on the last row loads the next page. `fetch` works the way it does in a browser, backed by `URLSession`, so most of what you know about loading data on the web carries over.
 
 ## Data for a screen
 
@@ -93,7 +93,17 @@ This screen loads Svelte's repositories from GitHub 20 at a time. It shows a spi
     >
       {#each repos as repo, index (repo.id)}
         <hstack
-          onappear={index === repos.length - 1 ? () => load() : undefined}
+          {@attach (row) => {
+            if (index !== repos.length - 1) return;
+            const observer = new IntersectionObserver(
+              ([entry]) => {
+                if (entry?.isIntersecting === true) void load();
+              },
+              { rootMargin: "0px 0px 400px 0px" },
+            );
+            observer.observe(row);
+            return () => observer.disconnect();
+          }}
         >
           <label
             >{repo.full_name} <output>{repo.stargazers_count}</output></label
@@ -119,7 +129,7 @@ This screen loads Svelte's repositories from GitHub 20 at a time. It shows a spi
 ## Starting a request
 
 - **An attachment** starts a request for as long as an element exists: create an `AbortController`, pass its signal to `fetch`, and abort it in the cleanup, as the list above does. Svelte runs the attachment again when a value it reads changes, after aborting the previous run, so reading a search query or a selected item's ID inside it loads the new data and cancels the old request. Call the loading function inside `untrack` when it reads and writes state of its own, so that the state doesn't rerun the attachment. When the user pops a screen off the stack or leaves a tab, Svelte removes its elements and cancels their requests.
-- **`onappear`** on the last row loads the next page when the user scrolls to the end, as in the list above. Rows in an `sn-list` or a lazy stack appear as they scroll into view, so this doesn't load pages the user never sees.
+- **An `IntersectionObserver`** on the last row loads the next page as the user scrolls toward the end, as in the list above, and its `rootMargin` of 400 points below the list starts the load before the row reaches the screen, so the next page is usually ready by the time the user gets there.
 - **`onrefresh`** on an `sn-list` or a scrolling `div` lets the user pull down to refresh, and when the handler returns a promise, the spinner stays until that promise settles.
 - **Event handlers** start any other request: a button's `onclick` or a field's `onsubmit` can be an `async` function.
 

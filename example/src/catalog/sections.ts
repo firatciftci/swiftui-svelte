@@ -259,8 +259,6 @@ export const modifierGroups: Array<{
       "onpointermove",
       "onpointerleave",
       "hovereffect",
-      "onscrollvisibility",
-      "visibilitythreshold",
       "hittestable",
       "pressed",
       "hovered",
@@ -306,13 +304,8 @@ export const modifierGroups: Array<{
   },
   {
     name: "lifecycle",
-    title: "Appearing and size",
-    modifiers: [
-      "onappear",
-      "ondisappear",
-      "onresize",
-      "onreservedregionschange",
-    ],
+    title: "Size and visibility",
+    modifiers: ["onresize", "onreservedregionschange"],
   },
   {
     name: "accessibility",

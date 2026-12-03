@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { withAnimation } from "@sveltenative/swiftui";
 
   const tiles = ["One", "Two", "Three"];
@@ -85,7 +86,9 @@
         <p
           class="size-16 rounded-lg bg-indigo-500 p-2 text-white"
           testid="tile-{tile}"
-          onappear={() => created++}
+          {@attach () => {
+            untrack(() => created++);
+          }}
         >
           {tile}
         </p>
@@ -146,8 +149,12 @@
         padding
         background="secondarySystemBackground"
         radius={8}
-        onscrollvisibility={({ detail: event }) => {
-          if (event.visible) lastShown = row;
+        {@attach (shown) => {
+          const observer = new IntersectionObserver(([entry]) => {
+            if (entry?.isIntersecting === true) lastShown = row;
+          });
+          observer.observe(shown);
+          return () => observer.disconnect();
         }}
       >
         Row {row}
