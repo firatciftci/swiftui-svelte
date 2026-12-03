@@ -195,7 +195,7 @@ actor ScriptEngine {
     }
 
     func collectGarbage() {
-        if let context { JSGarbageCollect(context.jsGlobalContextRef) }
+        if let context { GarbageCollector.collect(context.jsGlobalContextRef) }
     }
 
     @discardableResult func call(_ function: String, _ arguments: Array<ScriptArgument>) -> Bool {
@@ -249,7 +249,7 @@ actor ScriptEngine {
             self?.post(.requestFrame)
         }
         let collectGarbage: @convention(block) () -> Void = { [weak context] in
-            if let context { JSGarbageCollect(context.jsGlobalContextRef) }
+            if let context { GarbageCollector.collect(context.jsGlobalContextRef) }
         }
         let watchFrames: @convention(block) (Double) -> Void = { [weak self] milliseconds in
             self?.post(.watchFrames(milliseconds))

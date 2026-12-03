@@ -11,6 +11,7 @@ struct SvelteHostApp: App {
 
     init() {
         FirstFrameMetrics.start()
+        DiagnosticsModule.collectSynchronously()
         SvelteNotifications.install()
         if ProcessInfo.processInfo.arguments.contains("-resetStorage") {
             SvelteRuntime.clearStorage(SvelteRuntime.storageName(for: Self.source))

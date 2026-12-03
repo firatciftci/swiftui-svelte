@@ -306,8 +306,14 @@ const lines = [
   "| Scenario | Svelte Native (M instr.) | Spread | Budget | SwiftUI | UIKit | Svelte / SwiftUI | Bridge ops |",
   "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
 ];
-const format = (value: number): string =>
-  hasCounters ? value.toFixed(1) : "n/a";
+const ratio = (svelte: number, swiftui: number): string => {
+  if (!hasCounters) return "n/a";
+  return Number.isNaN(swiftui) ? "" : (svelte / swiftui).toFixed(2);
+};
+const format = (value: number): string => {
+  if (!hasCounters) return "n/a";
+  return Number.isNaN(value) ? "" : value.toFixed(1);
+};
 for (const [key, row] of counted) {
   const svelte = median(row.svelte);
   const swiftui = median(row.swiftui);
@@ -337,7 +343,7 @@ for (const [key, row] of counted) {
       ? "none"
       : `${budget.budget} + ${Math.round(budget.tolerance * 100)}%`;
   lines.push(
-    `| ${key}${mark} | ${format(svelte)} | ${hasCounters && row.svelte.length > 1 ? `${(variation * 100).toFixed(1)}%` : ""} | ${limit} | ${format(swiftui)} | ${format(median(row.uikit))} | ${hasCounters ? (svelte / swiftui).toFixed(2) : "n/a"} | ${measuredOps[key] ?? ""} |`,
+    `| ${key}${mark} | ${format(svelte)} | ${hasCounters && row.svelte.length > 1 ? `${(variation * 100).toFixed(1)}%` : ""} | ${limit} | ${format(swiftui)} | ${format(median(row.uikit))} | ${ratio(svelte, swiftui)} | ${measuredOps[key] ?? ""} |`,
   );
 }
 if (hasCounters && isSameMachine)
@@ -351,7 +357,7 @@ const measured: Budgets = {
   ops: measuredOps,
 };
 const ran = Math.max(...samples.map((sample) => sample.round));
-const report = `Each count is the median over ${ran} rounds of the instructions that the app ran, with JavaScriptCore's JIT off as on a device, from a scenario's change until 600 ms later. The spread is the range over the median, and each new budget's tolerance is twice the spread, at least ${minimumTolerance * 100}%.\n\n${lines.join("\n")}\n\n${notes.map((note) => `- ${note}`).join("\n")}\n\nThese counts as \`scripts/bench-budgets.json\`:\n\n\`\`\`json\n${JSON.stringify(measured, null, 2)}\n\`\`\`\n`;
+const report = `Each count is the median over ${ran} rounds of the instructions that the app ran, with JavaScriptCore's JIT off as on a device, from a scenario's change until 600 ms later. Before each scenario, the app runs a full garbage collection, so no collection lands inside a scenario's count, and the collections rows add up those collections for each pass. The spread is the range over the median, and each new budget's tolerance is twice the spread, at least ${minimumTolerance * 100}%.\n\n${lines.join("\n")}\n\n${notes.map((note) => `- ${note}`).join("\n")}\n\nThese counts as \`scripts/bench-budgets.json\`:\n\n\`\`\`json\n${JSON.stringify(measured, null, 2)}\n\`\`\`\n`;
 process.stdout.write(report);
 if (summary != null)
   appendFileSync(summary, `## Counted benchmark\n\n${report}`);

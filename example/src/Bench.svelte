@@ -15,6 +15,7 @@
   let field: { id: number } | undefined;
   let nextId = 1;
   let pass = "cold";
+  let collected = 0;
 
   const wait = (ms: number) =>
     new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -31,6 +32,9 @@
 
   async function measure(name: string, change: () => void) {
     status = name;
+    const uncollected = await instructions();
+    __nativeGC();
+    collected += ((await instructions()) - uncollected) / 1_000_000;
     await wait(400);
     __nativeStats();
     __nativeWatchFrames(2000);
@@ -104,6 +108,13 @@
     );
   }
 
+  function collections(name: string) {
+    console.log(
+      `BENCH ${name.padEnd(12)} pass=${pass} minstr=${collected.toFixed(1)}`,
+    );
+    collected = 0;
+  }
+
   function cpu() {
     const start = __nativeNow();
     let value = 0;
@@ -135,6 +146,7 @@
         await measure("append-one", () => rows.push(...makeRows(1)));
         if (pass === "warm") await typing();
         await measure("clear", () => (rows = []));
+        collections("collections");
       }
       await measure("idle", () => {});
       await churn();
@@ -152,6 +164,7 @@
           for (const entry of entries) entry.title += "!";
         });
         await measure("page-clear", () => (entries = []));
+        collections("page-collections");
       }
       status = "Done";
       console.log("BENCH done");

@@ -1,10 +1,17 @@
 import Darwin
-import SvelteNative
+import JavaScriptCore
+@_spi(Diagnostics) import SvelteNative
 import os
 
 @MainActor
 enum DiagnosticsModule {
     private static let signposter = OSSignposter(subsystem: "dev.sveltenative.example", category: .pointsOfInterest)
+
+    static func collectSynchronously() {
+        guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "JSSynchronousGarbageCollectForDebugging") else { return }
+        let collect = unsafeBitCast(symbol, to: (@convention(c) (JSContextRef?) -> Void).self)
+        GarbageCollector.install { collect($0) }
+    }
 
     static var module: NativeModule {
         NativeModule("diagnostics") {
