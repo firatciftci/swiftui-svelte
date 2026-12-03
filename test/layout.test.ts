@@ -55,6 +55,17 @@ describe("lowering", async () => {
     });
   });
 
+  it("lowers sectioning boxes but not a section's header or footer slot", () => {
+    expect(
+      lowerMarkup(
+        '<sn-section><header class="flex flex-col gap-2"><p>a</p></header></sn-section><nav class="flex flex-col gap-2"><div class="h-5"></div></nav><button class="flex flex-col gap-2"><div class="h-5"></div></button>',
+        table,
+      )?.code,
+    ).toBe(
+      '<sn-section><header class="flex flex-col gap-2"><p>a</p></header></sn-section><vstack spacing={8} alignment="leading" maxwidth="infinity" framealignment="leading"><div class="h-5"></div></vstack><button class="flex flex-col gap-2"><div class="h-5"></div></button>',
+    );
+  });
+
   it("leaves boxes alone when a stack can't match them frame for frame", () => {
     for (const source of markup.slice(1))
       expect(lowerMarkup(source, table)).toBeNull();

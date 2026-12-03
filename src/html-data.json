@@ -2436,7 +2436,168 @@
       "name": "div",
       "description": {
         "kind": "markdown",
-        "value": "A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does."
+        "value": "A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does. The sectioning elements `section`, `header`, `footer`, `nav`, `main`, `article`, and `aside` render as the same CSS box as `div`."
+      },
+      "attributes": [
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        }
+      ]
+    },
+    {
+      "name": "section",
+      "description": {
+        "kind": "markdown",
+        "value": "A thematic section of a page, which lays out like a `div`."
+      },
+      "attributes": [
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        }
+      ]
+    },
+    {
+      "name": "header",
+      "description": {
+        "kind": "markdown",
+        "value": "Introductory content, such as a title or navigation, which lays out like a `div` except as a direct child of an `sn-section`, where it fills the section's header."
+      },
+      "attributes": [
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        }
+      ]
+    },
+    {
+      "name": "footer",
+      "description": {
+        "kind": "markdown",
+        "value": "Closing content, such as an author or links, which lays out like a `div` except as a direct child of an `sn-section`, where it fills the section's footer."
+      },
+      "attributes": [
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        }
+      ]
+    },
+    {
+      "name": "nav",
+      "description": {
+        "kind": "markdown",
+        "value": "A block of navigation links, which lays out like a `div`."
+      },
+      "attributes": [
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        }
+      ]
+    },
+    {
+      "name": "main",
+      "description": {
+        "kind": "markdown",
+        "value": "The main content of a page, which lays out like a `div`."
+      },
+      "attributes": [
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        }
+      ]
+    },
+    {
+      "name": "article",
+      "description": {
+        "kind": "markdown",
+        "value": "A self-contained piece of content, such as a post or a card, which lays out like a `div`."
+      },
+      "attributes": [
+        {
+          "name": "onfocusin",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it gains keyboard focus."
+          }
+        },
+        {
+          "name": "onfocusout",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the element or an element inside it loses keyboard focus."
+          }
+        }
+      ]
+    },
+    {
+      "name": "aside",
+      "description": {
+        "kind": "markdown",
+        "value": "Content related to what's around it, such as a sidebar, which lays out like a `div`."
       },
       "attributes": [
         {

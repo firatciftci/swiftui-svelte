@@ -344,6 +344,13 @@ function read(): {
     "summary",
     "legend",
     "output",
+    "section",
+    "header",
+    "footer",
+    "nav",
+    "main",
+    "article",
+    "aside",
   ]);
   const entries = collect(elements);
   const markup = collect(markupElements);

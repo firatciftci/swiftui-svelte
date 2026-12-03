@@ -1,5 +1,14 @@
 export type LayoutNode = {
-  tag?: "div" | "p";
+  tag?:
+    | "div"
+    | "p"
+    | "section"
+    | "header"
+    | "footer"
+    | "nav"
+    | "main"
+    | "article"
+    | "aside";
   classes?: string;
   text?: string;
   children?: Array<LayoutNode>;
@@ -27,6 +36,12 @@ const text = (value: string, classes = ""): LayoutNode => ({
 });
 
 const words = "aa bbb c dddd ee fff gggg hh";
+
+const tagged = (
+  tag: NonNullable<LayoutNode["tag"]>,
+  classes: string,
+  children?: Array<LayoutNode>,
+): LayoutNode => ({ tag, classes, children });
 
 export const fixtures: Array<LayoutFixture> = [
   {
@@ -344,6 +359,34 @@ export const fixtures: Array<LayoutFixture> = [
     root: box("flex flex-col gap-4", [
       box("flex flex-col gap-1 p-2", [box("h-5"), box("h-5 w-10")]),
       box("h-8"),
+    ]),
+  },
+  {
+    name: "sectioning tags lay out as boxes",
+    category: "sectioning",
+    width: 300,
+    root: tagged("main", "p-2", [
+      tagged("header", "flex items-center gap-2 p-1", [
+        box("h-6 w-6 shrink-0"),
+        text(words),
+      ]),
+      tagged("nav", "flex gap-1", [box("h-4 w-10"), box("h-4 w-12")]),
+      tagged("article", "mt-2 border-2 p-2", [
+        tagged("section", "grid grid-cols-2 gap-2", [box("h-5"), box("h-8")]),
+        tagged("aside", "w-20 p-1", [text("aa bbb")]),
+      ]),
+      tagged("footer", "mt-1 h-4"),
+    ]),
+  },
+  {
+    name: "lowered sectioning column",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: tagged("section", "flex flex-col gap-2 p-3", [
+      tagged("header", "h-5"),
+      tagged("article", "p-1", [text(words)]),
+      tagged("footer", "h-5 w-20"),
     ]),
   },
 ];

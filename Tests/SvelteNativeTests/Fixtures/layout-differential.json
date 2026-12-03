@@ -3825,6 +3825,551 @@
      32
     ]
    }
+  },
+  {
+   "name": "sectioning tags lay out as boxes",
+   "category": "sectioning",
+   "width": 300,
+   "root": {
+    "id": 1,
+    "tag": "main",
+    "attributes": {
+     "padding": {
+      "top": 8,
+      "leading": 8,
+      "bottom": 8,
+      "trailing": 8
+     },
+     "boxstyle": [
+      29,
+      1,
+      8,
+      30,
+      1,
+      8,
+      31,
+      1,
+      8,
+      32,
+      1,
+      8
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "header",
+      "attributes": {
+       "padding": {
+        "top": 4,
+        "leading": 4,
+        "bottom": 4,
+        "trailing": 4
+       },
+       "boxstyle": [
+        1,
+        1,
+        10,
+        5,
+        29,
+        1,
+        4,
+        30,
+        1,
+        4,
+        31,
+        1,
+        4,
+        32,
+        1,
+        4,
+        41,
+        1,
+        8,
+        42,
+        1,
+        8
+       ]
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "div",
+        "attributes": {
+         "height": 24,
+         "boxsizing": "border-box",
+         "width": 24,
+         "shrink": false,
+         "boxstyle": [
+          15,
+          0,
+          19,
+          1,
+          24,
+          20,
+          1,
+          24
+         ]
+        },
+        "children": []
+       },
+       {
+        "id": 4,
+        "tag": "p",
+        "text": "aa bbb c dddd ee fff gggg hh",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": 5,
+      "tag": "nav",
+      "attributes": {
+       "boxstyle": [
+        1,
+        1,
+        41,
+        1,
+        4,
+        42,
+        1,
+        4
+       ]
+      },
+      "children": [
+       {
+        "id": 6,
+        "tag": "div",
+        "attributes": {
+         "height": 16,
+         "boxsizing": "border-box",
+         "width": 40,
+         "boxstyle": [
+          19,
+          1,
+          40,
+          20,
+          1,
+          16
+         ]
+        },
+        "children": []
+       },
+       {
+        "id": 7,
+        "tag": "div",
+        "attributes": {
+         "height": 16,
+         "boxsizing": "border-box",
+         "width": 48,
+         "boxstyle": [
+          19,
+          1,
+          48,
+          20,
+          1,
+          16
+         ]
+        },
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": 8,
+      "tag": "article",
+      "attributes": {
+       "margin": {
+        "top": 8
+       },
+       "padding": {
+        "top": 8,
+        "leading": 8,
+        "bottom": 8,
+        "trailing": 8
+       },
+       "border": {
+        "width": {
+         "top": 2,
+         "leading": 2,
+         "bottom": 2,
+         "trailing": 2
+        }
+       },
+       "boxstyle": [
+        25,
+        1,
+        8,
+        29,
+        1,
+        8,
+        30,
+        1,
+        8,
+        31,
+        1,
+        8,
+        32,
+        1,
+        8,
+        33,
+        1,
+        2,
+        34,
+        1,
+        2,
+        35,
+        1,
+        2,
+        36,
+        1,
+        2
+       ]
+      },
+      "children": [
+       {
+        "id": 9,
+        "tag": "section",
+        "attributes": {
+         "boxstyle": [
+          1,
+          2,
+          41,
+          1,
+          8,
+          42,
+          1,
+          8,
+          44,
+          1,
+          1,
+          2,
+          1,
+          1,
+          0,
+          5,
+          1
+         ]
+        },
+        "children": [
+         {
+          "id": 10,
+          "tag": "div",
+          "attributes": {
+           "height": 20,
+           "boxsizing": "border-box",
+           "boxstyle": [
+            20,
+            1,
+            20
+           ]
+          },
+          "children": []
+         },
+         {
+          "id": 11,
+          "tag": "div",
+          "attributes": {
+           "height": 32,
+           "boxsizing": "border-box",
+           "boxstyle": [
+            20,
+            1,
+            32
+           ]
+          },
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": 12,
+        "tag": "aside",
+        "attributes": {
+         "width": 80,
+         "boxsizing": "border-box",
+         "padding": {
+          "top": 4,
+          "leading": 4,
+          "bottom": 4,
+          "trailing": 4
+         },
+         "boxstyle": [
+          19,
+          1,
+          80,
+          29,
+          1,
+          4,
+          30,
+          1,
+          4,
+          31,
+          1,
+          4,
+          32,
+          1,
+          4
+         ]
+        },
+        "children": [
+         {
+          "id": 13,
+          "tag": "p",
+          "text": "aa bbb",
+          "attributes": {},
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 14,
+      "tag": "footer",
+      "attributes": {
+       "margin": {
+        "top": 4
+       },
+       "height": 16,
+       "boxsizing": "border-box",
+       "boxstyle": [
+        20,
+        1,
+        16,
+        25,
+        1,
+        4
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     162
+    ],
+    "2": [
+     8,
+     8,
+     284,
+     32
+    ],
+    "3": [
+     12,
+     12,
+     24,
+     24
+    ],
+    "4": [
+     44,
+     14,
+     244,
+     20
+    ],
+    "5": [
+     8,
+     40,
+     284,
+     16
+    ],
+    "6": [
+     8,
+     40,
+     40,
+     16
+    ],
+    "7": [
+     52,
+     40,
+     48,
+     16
+    ],
+    "8": [
+     8,
+     64,
+     284,
+     70
+    ],
+    "9": [
+     18,
+     74,
+     264,
+     32
+    ],
+    "10": [
+     18,
+     74,
+     128,
+     20
+    ],
+    "11": [
+     154,
+     74,
+     128,
+     32
+    ],
+    "12": [
+     18,
+     106,
+     80,
+     18
+    ],
+    "13": [
+     22,
+     110,
+     72,
+     10
+    ],
+    "14": [
+     8,
+     138,
+     284,
+     16
+    ]
+   }
+  },
+  {
+   "name": "lowered sectioning column",
+   "category": "lowered",
+   "width": 300,
+   "isLowered": true,
+   "root": {
+    "id": 1,
+    "tag": "vstack",
+    "attributes": {
+     "padding": {
+      "top": 12,
+      "leading": 12,
+      "bottom": 12,
+      "trailing": 12
+     },
+     "boxstyle": [
+      29,
+      1,
+      12,
+      30,
+      1,
+      12,
+      31,
+      1,
+      12,
+      32,
+      1,
+      12
+     ],
+     "spacing": 8,
+     "alignment": "leading",
+     "maxwidth": "infinity",
+     "framealignment": "leading"
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "header",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "boxstyle": [
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     },
+     {
+      "id": 3,
+      "tag": "article",
+      "attributes": {
+       "padding": {
+        "top": 4,
+        "leading": 4,
+        "bottom": 4,
+        "trailing": 4
+       },
+       "boxstyle": [
+        29,
+        1,
+        4,
+        30,
+        1,
+        4,
+        31,
+        1,
+        4,
+        32,
+        1,
+        4
+       ]
+      },
+      "children": [
+       {
+        "id": 4,
+        "tag": "p",
+        "text": "aa bbb c dddd ee fff gggg hh",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": 5,
+      "tag": "footer",
+      "attributes": {
+       "height": 20,
+       "boxsizing": "border-box",
+       "width": 80,
+       "boxstyle": [
+        19,
+        1,
+        80,
+        20,
+        1,
+        20
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     108
+    ],
+    "2": [
+     12,
+     12,
+     276,
+     20
+    ],
+    "3": [
+     12,
+     40,
+     276,
+     28
+    ],
+    "4": [
+     16,
+     44,
+     268,
+     20
+    ],
+    "5": [
+     12,
+     76,
+     80,
+     20
+    ]
+   }
   }
  ]
 }

@@ -29,9 +29,11 @@ struct BoxElement: View {
         layout { Children(node: node) }
     }
 
+    static let names: Set<String> = ["div", "section", "header", "footer", "nav", "main", "article", "aside"]
+
     static func isBox(_ node: Node) -> Bool {
         guard node.kind == .element else { return false }
-        if node.name == "div" { return true }
+        if names.contains(node.name) { return true }
         guard ["vstack", "hstack"].contains(node.name) else { return false }
         let style = BoxStyle.declared(node)
         return style.count > 1 && style[0] == 1 && [1, 2].contains(style[1])

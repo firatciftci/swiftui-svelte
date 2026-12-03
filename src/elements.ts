@@ -2349,8 +2349,22 @@ export interface NativeElements {
     /** Where the children sit: the vertical part, such as `top` or `bottom`, aligns them in a row, and the horizontal part, such as `leading` or `trailing`, aligns them in a column. Defaults to `center`. */
     alignment?: LayerAlignment;
   };
-  /** A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does. */
+  /** A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does. The sectioning elements `section`, `header`, `footer`, `nav`, `main`, `article`, and `aside` render as the same CSS box as `div`. */
   div: HTMLModifiers;
+  /** A thematic section of a page, which lays out like a `div`. */
+  section: HTMLModifiers;
+  /** Introductory content, such as a title or navigation, which lays out like a `div` except as a direct child of an `sn-section`, where it fills the section's header. */
+  header: HTMLModifiers;
+  /** Closing content, such as an author or links, which lays out like a `div` except as a direct child of an `sn-section`, where it fills the section's footer. */
+  footer: HTMLModifiers;
+  /** A block of navigation links, which lays out like a `div`. */
+  nav: HTMLModifiers;
+  /** The main content of a page, which lays out like a `div`. */
+  main: HTMLModifiers;
+  /** A self-contained piece of content, such as a post or a card, which lays out like a `div`. */
+  article: HTMLModifiers;
+  /** Content related to what's around it, such as a sidebar, which lays out like a `div`. */
+  aside: HTMLModifiers;
   /** A `ZStack`: layers its children on top of each other. */
   zstack: Modifiers & {
     /** The alignment of the children on both axes, such as `center`, `topLeading`, or `leadingFirstTextBaseline`. */
@@ -3116,14 +3130,6 @@ export interface MarkupElements {
   title: Bare;
 }
 
-/** The child elements that fill a slot of the element around them, whose names are also HTML elements. */
-interface SlotElements {
-  /** The header of an `sn-section`. */
-  header: Bare;
-  /** The footer of an `sn-section`. */
-  footer: Bare;
-}
-
 type BoundName<Attributes> = keyof Attributes extends infer Key
   ? Key extends `bind:${infer Name}`
     ? Name
@@ -3183,11 +3189,7 @@ declare global {
   /** The element types that `svelte-check` uses when `tsconfig.json` sets `svelteOptions.namespace` to `svelteNative`: the native elements, the HTML and SVG subset that the host draws, and Svelte's own elements. */
   namespace svelteNative {
     interface IntrinsicElements
-      extends
-        NativeElements,
-        MarkupElements,
-        SlotElements,
-        SvelteSpecialElements {}
+      extends NativeElements, MarkupElements, SvelteSpecialElements {}
     function mapElementTag(tag: string): never;
     function createElement<
       Elements extends IntrinsicElements,

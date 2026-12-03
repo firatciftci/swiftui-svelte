@@ -100,6 +100,18 @@ function decode(layout: unknown): Layout | null {
 
 type TemplateNode = AST.Fragment["nodes"][number];
 
+const boxes = new Set([
+  "div",
+  "section",
+  "header",
+  "footer",
+  "nav",
+  "main",
+  "article",
+  "aside",
+]);
+const sectionSlots = new Set(["header", "footer"]);
+
 function resolved(
   table: ClassTable,
   classes: string,
@@ -235,7 +247,7 @@ function isLowerableChild(
   isColumn: boolean,
   isAligned: boolean,
 ): boolean {
-  if (element.name !== "div") return false;
+  if (!boxes.has(element.name)) return false;
   const classes = staticClass(element);
   const child = classes === undefined ? null : resolved(table, classes ?? "");
   if (child == null) return false;
@@ -360,13 +372,21 @@ function visit(
   table: ClassTable,
   fragment: AST.Fragment,
   output: MagicString,
-  source: string,
+  { source, parent }: { source: string; parent?: string },
 ): void {
   for (const node of fragment.nodes) {
-    if (node.type === "RegularElement")
+    const isElement = node.type === "RegularElement";
+    if (
+      isElement &&
+      boxes.has(node.name) &&
+      !(parent === "sn-section" && sectionSlots.has(node.name))
+    )
       lowerElement(table, node, output, source);
     for (const inner of nestedFragments(node))
-      visit(table, inner, output, source);
+      visit(table, inner, output, {
+        source,
+        parent: isElement ? node.name : parent,
+      });
   }
 }
 
@@ -382,7 +402,7 @@ export function lowerMarkup(
     return null;
   }
   const output = new MagicString(source);
-  visit(table, root.fragment, output, source);
+  visit(table, root.fragment, output, { source });
   if (!output.hasChanged()) return null;
   return {
     code: output.toString(),

@@ -29,6 +29,19 @@ describe("the element map", () => {
     >();
   });
 
+  it("types the sectioning elements as the same box as div", () => {
+    expectTypeOf<
+      NativeElements[
+        | "section"
+        | "header"
+        | "footer"
+        | "nav"
+        | "main"
+        | "article"
+        | "aside"]
+    >().toEqualTypeOf<NativeElements["div"]>();
+  });
+
   it("types each markup element by what the host draws", () => {
     expectTypeOf<MarkupElements["br"]>().toEqualTypeOf<Record<string, never>>();
     expectTypeOf<MarkupElements["a"]["href"]>().toEqualTypeOf<

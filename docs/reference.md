@@ -1195,18 +1195,18 @@ This element doesn't take modifiers.
 
 ### `div`
 
-A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does.
+A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does. The sectioning elements `section`, `header`, `footer`, `nav`, `main`, `article`, and `aside` render as the same CSS box as `div`.
 
 This element has no attributes of its own.
 
 ```svelte
-<div class="flex flex-col gap-3">
-  <div class="flex items-center gap-2">
+<article class="flex flex-col gap-3">
+  <header class="flex items-center gap-2">
     <div class="size-8 shrink-0 rounded-full bg-blue-500"></div>
     <p class="grow font-semibold">Ada Lovelace</p>
     <p class="text-gray-500">1815</p>
-  </div>
-  <div class="grid grid-cols-3 gap-2">
+  </header>
+  <section class="grid grid-cols-3 gap-2">
     <div class="col-span-full rounded-md bg-gray-200 p-2">
       <p>Analyst</p>
     </div>
@@ -1214,8 +1214,8 @@ This element has no attributes of its own.
     <div class="col-span-2 rounded-md bg-gray-200 p-2">
       <p>Mathematician</p>
     </div>
-  </div>
-</div>
+  </section>
+</article>
 ```
 
 ### `vstack`
