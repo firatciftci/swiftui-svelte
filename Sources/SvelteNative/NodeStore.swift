@@ -12,6 +12,7 @@ final class NodeStore {
     @ObservationIgnored private var nodes: [Int: Node] = [:]
     @ObservationIgnored private var names: Array<String> = []
     @ObservationIgnored private var dirty: Set<Int> = []
+    @ObservationIgnored private var revision = 0
     @ObservationIgnored private var transitions: [Int: MotionCurve] = [:]
     @ObservationIgnored private var transitionEnds: [Int: Array<(id: Int, type: String)>] = [:]
     @ObservationIgnored var onTransitionEnd: (Int, String) -> Void = { _, _ in }
@@ -168,6 +169,7 @@ final class NodeStore {
     private func perform(_ batch: Batch) -> Bool {
         names = batch.names
         var hydrates = false
+        revision += 1
         for operation in batch.operations {
             switch operation {
             case let .root(id, mount):
@@ -179,6 +181,7 @@ final class NodeStore {
                 guard let parent = nodes[parentID] else { continue }
                 let node = make(record)
                 insert(node, into: parent, before: nodes[beforeID])
+                revise(parent)
                 if let curve = MotionTransition.curve(for: node.attributes) { transitions[parentID] = curve }
                 awaitTransition(of: node, in: parentID, type: "introend")
             case let .adopt(parentID, beforeID, record):
@@ -186,7 +189,9 @@ final class NodeStore {
                 insert(claim(record), into: parent, before: nodes[beforeID])
             case let .move(parentID, beforeID, id):
                 guard let parent = nodes[parentID], let node = nodes[id] else { continue }
+                if let previous = node.parentID.flatMap({ nodes[$0] }) { revise(previous) }
                 insert(node, into: parent, before: nodes[beforeID])
+                revise(parent)
                 if !presentationIDs.isEmpty { needsHosting = true }
             case let .remove(id):
                 remove(id)
@@ -195,10 +200,14 @@ final class NodeStore {
                 let value = signals.apply(Signals.Key(node: id, attribute: name), value)
                 if name == "signals" { signals.register(id, value) }
                 node.setOwnAttribute(name, value)
+                revise(node)
                 if ButtonFeedback.attributes.contains(name) { feedbackIDs.insert(id) }
                 if let value { AttributeChecks.check(name, value, on: node, diagnostics: diagnostics) }
             case let .text(id, text):
-                if let node = nodes[id], node.kind == .text, node.text != text { node.text = text }
+                if let node = nodes[id], node.kind == .text, node.text != text {
+                    node.text = text
+                    revise(node)
+                }
             }
         }
         return hydrates
@@ -206,6 +215,7 @@ final class NodeStore {
 
     private func remove(_ id: Int) {
         guard let node = nodes[id] else { return }
+        if let parent = node.parentID.flatMap({ nodes[$0] }) { revise(parent) }
         if let parentID = node.parentID {
             if let curve = MotionTransition.curve(for: node.attributes) { transitions[parentID] = curve }
             awaitTransition(of: node, in: parentID, type: "outroend")
@@ -214,6 +224,14 @@ final class NodeStore {
         forget(node)
         if node.kind == .fragment { roots = roots.filter { $0.value !== node } }
         if let mount = prerenderedMount, roots[mount] == nil { finishHydration() }
+    }
+
+    private func revise(_ node: Node) {
+        var current: Node? = node
+        while let node = current, node.layoutRevision != revision {
+            node.layoutRevision = revision
+            current = node.parentID.flatMap { nodes[$0] }
+        }
     }
 
     private func awaitTransition(of node: Node, in parentID: Int, type: String) {

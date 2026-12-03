@@ -44,7 +44,6 @@ final class FlexItemTests {
     @Test func growsAChildAlongARow() throws {
         #expect(try blues(in: row([:], grow: false), width: 200, height: 10, along: .horizontal) == 0)
         #expect(try blues(in: row([:], grow: true), width: 200, height: 10, along: .horizontal) == 150)
-        #expect(try blues(in: row(["css": .bool(true)], grow: true), width: 200, height: 10, along: .horizontal) == 150)
     }
 
     @Test func growsAChildAlongAColumn() throws {
@@ -52,15 +51,11 @@ final class FlexItemTests {
             "vstack", ["spacing": .number(0)],
             [element("hstack", ["background": .string("blue"), "grow": .bool(true)], [bar("red", 10, 20)]), bar("green", 10, 30)])
         #expect(try blues(in: column, width: 10, height: 200, along: .vertical) == 150)
-        let flex = row(["css": .bool(true), "direction": .string("vertical")], grow: true)
-        #expect(try blues(in: flex, width: 30, height: 200, along: .vertical) == 180)
     }
 
     @Test func readsTheMainAxisOfTheParent() {
         #expect(FlexItem.axis(of: element("hstack")) == .horizontal)
         #expect(FlexItem.axis(of: element("lazyvstack")) == .vertical)
-        #expect(FlexItem.axis(of: element("hstack", ["css": .bool(true), "direction": .string("vertical")])) == .vertical)
-        #expect(FlexItem.axis(of: element("vstack", ["css": .bool(true), "direction": .string("horizontal")])) == .horizontal)
         #expect(FlexItem.axis(of: element("zstack")) == nil)
         #expect(FlexItem.axis(of: element("scrollview")) == nil)
     }

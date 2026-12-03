@@ -3,8 +3,11 @@ import type {
   MarkupElements,
   NativeElements,
 } from "@sveltenative/swiftui/elements";
+import type { LayoutStyle } from "./layout-encoding.ts";
 import type { Attributes, Expression } from "./runtime.ts";
 import type { Lookup, Rgba } from "./values.ts";
+import { encodeLayout } from "./layout-encoding.ts";
+import { layoutStyle } from "./layout.ts";
 import { SYSTEM_COLORS } from "./system-colors.ts";
 import {
   compact,
@@ -213,36 +216,11 @@ const ALIGNMENTS: Readonly<
   "flex-end": { horizontal: "trailing", vertical: "bottom" },
 };
 
-function stack(
-  direction: "horizontal" | "vertical",
-  only?: Array<string>,
-): Array<Patch> {
-  return [{ attrs: { css: true, direction }, only }];
-}
-
 const TEXT_CASES: Readonly<Record<string, Modifier<"textcase">>> = {
   uppercase: "uppercase",
   lowercase: "lowercase",
   capitalize: "capitalize",
   none: "none",
-};
-
-const ALIGN_CONTENT = new Set([
-  "start",
-  "end",
-  "center",
-  "stretch",
-  "flex-start",
-  "flex-end",
-]);
-
-const ALIGN_SELF: Readonly<Record<string, Modifier<"selfalign">>> = {
-  start: "start",
-  "flex-start": "start",
-  center: "center",
-  end: "end",
-  "flex-end": "end",
-  stretch: "stretch",
 };
 
 function reason(property: string): string {
@@ -284,15 +262,41 @@ function isWideKeyword(value: string, lookup: Lookup): boolean {
   }
 }
 
+function layoutOf(
+  declaration: Declaration,
+  context: Context,
+): LayoutStyle | null {
+  try {
+    return layoutStyle(
+      declaration.property,
+      declaration.value,
+      context.lookup,
+      context.fontSize,
+    );
+  } catch (error) {
+    if (!(error instanceof Unsupported)) throw error;
+    return null;
+  }
+}
+
 function addDeclaration(
   declaration: Declaration,
   context: Context,
   mapping: Mapping,
 ): void {
+  const layout = layoutOf(declaration, context);
+  const segments =
+    layout == null || Object.keys(layout).length === 0
+      ? null
+      : encodeLayout(layout);
   let problem: string;
   try {
     const patches = mapDeclaration(declaration, context);
     if (patches != null) {
+      const shared = patches.find((patch) => patch.only == null);
+      if (segments != null && shared != null)
+        shared.attrs = { ...shared.attrs, $layout: segments };
+      else if (segments != null) patches.push({ attrs: { $layout: segments } });
       mapping.patches.push(...patches);
       return;
     }
@@ -301,6 +305,11 @@ function addDeclaration(
     if (!(error instanceof Unsupported)) throw error;
     problem = error.message;
   }
+  if (segments != null) {
+    mapping.patches.push({ attrs: { $layout: segments } });
+    return;
+  }
+  if (layout != null) return;
   if (isWideKeyword(declaration.value, context.lookup))
     mapping.patches.push({ attrs: {} });
   else mapping.problems.push(problem);
@@ -413,11 +422,12 @@ const HANDLERS = new Map<string, Handler>([
     (_value, _context, raw) => {
       if (raw === "none") return [{ attrs: { removed: true } }];
       const shown: Patch = { attrs: { removed: false } };
-      if (["flex", "inline-flex"].includes(raw))
-        return [...stack("horizontal", STACKS), shown];
-      if (["grid", "inline-grid"].includes(raw))
-        return [...stack("vertical", STACKS), shown];
       return [
+        "flex",
+        "inline-flex",
+        "grid",
+        "inline-grid",
+        "flow-root",
         "block",
         "inline",
         "inline-block",
@@ -433,12 +443,6 @@ const HANDLERS = new Map<string, Handler>([
     (_value, _context, raw) => {
       if (raw === "hidden") return [{ attrs: { hidden: true } }];
       return raw === "visible" ? [{ attrs: { hidden: false } }] : null;
-    },
-  ],
-  [
-    "position",
-    (_value, _context, raw) => {
-      return raw === "relative" || raw === "static" ? [{ attrs: {} }] : null;
     },
   ],
   [
@@ -515,34 +519,6 @@ const HANDLERS = new Map<string, Handler>([
     },
   ],
   [
-    "flex-direction",
-    (_value, _context, raw) => {
-      if (raw === "column") return stack("vertical", VERTICAL);
-      return raw === "row" ? stack("horizontal", HORIZONTAL) : null;
-    },
-  ],
-  [
-    "grid-template-columns",
-    (_value, _context, raw) => {
-      return compact(raw).replaceAll(" ", "") === "repeat(1,minmax(0,1fr))"
-        ? stack("vertical", VERTICAL)
-        : null;
-    },
-  ],
-  [
-    "grid-auto-flow",
-    (_value, _context, raw) => {
-      if (raw === "column") return stack("horizontal", HORIZONTAL);
-      return raw === "row" ? stack("vertical", VERTICAL) : null;
-    },
-  ],
-  [
-    "align-content",
-    (_value, _context, raw) => {
-      return ALIGN_CONTENT.has(raw) ? [{ attrs: {} }] : null;
-    },
-  ],
-  [
     "table-layout",
     (_value, _context, raw) => {
       return raw === "fixed" || raw === "auto" ? [{ attrs: {} }] : null;
@@ -586,20 +562,6 @@ const HANDLERS = new Map<string, Handler>([
     },
   ],
   [
-    "align-self",
-    (_value, _context, raw) => {
-      const side = ALIGN_SELF[raw];
-      return side == null ? null : [{ attrs: { selfalign: side } }];
-    },
-  ],
-  [
-    "justify-self",
-    (_value, _context, raw) => {
-      const side = ALIGN_SELF[raw];
-      return side == null ? null : [{ attrs: { selfalign: side } }];
-    },
-  ],
-  [
     "container-type",
     (_value, _context, raw) => {
       return raw === "inline-size" ? [{ attrs: { container: "" } }] : null;
@@ -621,13 +583,6 @@ const HANDLERS = new Map<string, Handler>([
       if (raw === "nowrap")
         return [{ attrs: { lines: 1 }, only: TEXT_ELEMENTS }];
       return null;
-    },
-  ],
-  [
-    "flex-wrap",
-    (_value, _context, raw) => {
-      if (raw === "wrap") return [{ attrs: {}, only: ["flowstack"] }];
-      return raw === "nowrap" ? [{ attrs: {} }] : null;
     },
   ],
   [

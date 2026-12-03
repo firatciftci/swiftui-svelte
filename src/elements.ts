@@ -650,12 +650,6 @@ type Insets =
       /** The inset of the top and bottom edges, in points. A shorthand for `top` and `bottom`. */
       vertical?: Inset;
     };
-type CSSStack = {
-  /** Marks a stack as a CSS grid or flex container, so its children stretch across it as they do in CSS. The grid and flex classes set this. */
-  css?: boolean;
-  /** The direction a CSS stack lays out its children in: `horizontal` for a row and `vertical` for a column. The flex and grid classes set this. */
-  direction?: "horizontal" | "vertical";
-};
 type MarginEdge = number | "auto";
 type Margin =
   | MarginEdge
@@ -1086,8 +1080,6 @@ type Modifiers = {
   container?: string;
   /** How a width or height is measured. `border-box` counts the padding and border inside the size, as CSS does, and `content-box` adds them outside it. The sizing classes set `border-box`, and the default is `content-box`. */
   boxsizing?: "content-box" | "border-box";
-  /** How this element aligns across its stack: start, center, end, or stretch. The self-* and justify-self-* classes set this. */
-  selfalign?: "start" | "center" | "end" | "stretch";
   /** The text style, which follows Dynamic Type, such as `headline` or `caption`. Applies to all the text inside the element. */
   font?: Font;
   /** The PostScript name of a font to use instead of a system font, such as `Georgia-Bold`. With `size`, the font has that fixed size. With `font`, the size scales with Dynamic Type relative to that text style. @platform ios */
@@ -2130,21 +2122,19 @@ export interface NativeElements {
     onavailabilitychange?: (available: boolean) => void;
   };
   /** A `VStack`: lays out its children in a vertical column. */
-  vstack: Modifiers &
-    CSSStack & {
-      /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
-      spacing?: number;
-      /** The horizontal alignment of the children, such as `leading`, `center`, or `trailing`. */
-      alignment?: HorizontalAlignment;
-    };
+  vstack: Modifiers & {
+    /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
+    spacing?: number;
+    /** The horizontal alignment of the children, such as `leading`, `center`, or `trailing`. */
+    alignment?: HorizontalAlignment;
+  };
   /** An `HStack`: lays out its children in a horizontal row. */
-  hstack: Modifiers &
-    CSSStack & {
-      /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
-      spacing?: number;
-      /** The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`. */
-      alignment?: VerticalAlignment;
-    };
+  hstack: Modifiers & {
+    /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
+    spacing?: number;
+    /** The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`. */
+    alignment?: VerticalAlignment;
+  };
   /** A wrapping layout: it puts its children in rows and starts a new row when the next child doesn't fit the width, the way words wrap in a paragraph. `spacing` sets the gap between children in a row, `linespacing` sets the gap between rows, and `alignment` sets how each row is aligned. */
   flowstack: Modifiers & {
     /** The space between children in a row, in points. Defaults to 8. */
@@ -2183,6 +2173,8 @@ export interface NativeElements {
     /** Where the children sit: the vertical part, such as `top` or `bottom`, aligns them in a row, and the horizontal part, such as `leading` or `trailing`, aligns them in a column. Defaults to `center`. */
     alignment?: LayerAlignment;
   };
+  /** A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does. */
+  div: Modifiers;
   /** A `ZStack`: layers its children on top of each other. */
   zstack: Modifiers & {
     /** The alignment of the children on both axes, such as `center`, `topLeading`, or `leadingFirstTextBaseline`. */
@@ -2225,25 +2217,23 @@ export interface NativeElements {
     viewBox?: string;
   };
   /** A `LazyVStack`: a vertical stack that creates its children as they scroll into view. */
-  lazyvstack: Modifiers &
-    CSSStack & {
-      /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
-      spacing?: number;
-      /** The horizontal alignment of the children, such as `leading`, `center`, or `trailing`. */
-      alignment?: HorizontalAlignment;
-      /** Keeps the headers, the footers, or both on screen while their rows scroll: `headers`, `footers`, or `both`. */
-      pinned?: Pinned;
-    };
+  lazyvstack: Modifiers & {
+    /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
+    spacing?: number;
+    /** The horizontal alignment of the children, such as `leading`, `center`, or `trailing`. */
+    alignment?: HorizontalAlignment;
+    /** Keeps the headers, the footers, or both on screen while their rows scroll: `headers`, `footers`, or `both`. */
+    pinned?: Pinned;
+  };
   /** A `LazyHStack`: a horizontal stack that creates its children as they scroll into view. */
-  lazyhstack: Modifiers &
-    CSSStack & {
-      /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
-      spacing?: number;
-      /** The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`. */
-      alignment?: VerticalAlignment;
-      /** Keeps the headers, the footers, or both on screen while their items scroll: `headers`, `footers`, or `both`. */
-      pinned?: Pinned;
-    };
+  lazyhstack: Modifiers & {
+    /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
+    spacing?: number;
+    /** The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`. */
+    alignment?: VerticalAlignment;
+    /** Keeps the headers, the footers, or both on screen while their items scroll: `headers`, `footers`, or `both`. */
+    pinned?: Pinned;
+  };
   /** A `LazyVGrid`: a grid of columns that creates its children as they scroll into view. */
   lazyvgrid: Modifiers & {
     /** The columns: a number of equal flexible columns, or an array of column items. An item is a number for a fixed width, `{ min, max }` for a flexible column, `{ fixed }` for a fixed width, or `{ adaptive }` for as many columns of at least that width as fit. */

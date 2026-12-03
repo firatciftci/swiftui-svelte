@@ -1,0 +1,347 @@
+import SvelteNativeLayout
+import SwiftUI
+
+nonisolated struct BoxItemKey: LayoutValueKey {
+    static let defaultValue: Node? = nil
+}
+
+struct BoxElement: View {
+    let node: Node
+    let isNested: Bool
+
+    var body: some View {
+        let layout = BoxLayout(style: BoxStyle.of(node), isNested: isNested)
+        layout { Children(node: node) }
+    }
+
+    static func isBox(_ node: Node) -> Bool {
+        guard node.kind == .element else { return false }
+        if node.name == "div" { return true }
+        guard ["vstack", "hstack"].contains(node.name) else { return false }
+        let style = BoxStyle.declared(node)
+        return style.count > 1 && style[0] == 1 && [1, 2].contains(style[1])
+    }
+}
+
+enum BoxStyle {
+    static let inline: Set<String> = [
+        "span", "a", "button", "img", "input", "select", "textarea", "label", "strong", "em", "code",
+        "small", "time", "output", "sn-icon", "iframe", "progress", "meter", "svg", "canvas",
+    ]
+    private static let fitContent: Array<Double> = [19, 5, 0]
+
+    static func of(_ node: Node) -> Array<Double> {
+        guard node.kind == .element else { return [] }
+        let style = declared(node) + attributed(node.attributes)
+        return inline.contains(node.name) ? fitContent + style : style
+    }
+
+    static func attributed(_ attributes: [String: JSONValue]) -> Array<Double> {
+        var style: Array<Double> = []
+        switch attributes["boxsizing"]?.string {
+        case "border-box": style += [3, 0]
+        case "content-box": style += [3, 1]
+        default: break
+        }
+        for (name, tag) in [("width", 19.0), ("height", 20), ("minwidth", 21), ("minheight", 22), ("maxwidth", 23), ("maxheight", 24)] {
+            switch attributes[name] {
+            case let .number(points): style += [tag, 1, points]
+            case .string("infinity") where tag < 21: style += [tag, 2, 1]
+            default: break
+            }
+        }
+        guard let margin = Edges(attributes["margin"]) else { return style }
+        for (edge, tag) in [(margin.top, 25.0), (margin.leading, 26), (margin.bottom, 27), (margin.trailing, 28)] {
+            switch edge {
+            case let .number(points): style += [tag, 1, points]
+            case .string("auto"): style += [tag, 0, 0]
+            default: break
+            }
+        }
+        return style
+    }
+
+    static func declared(_ node: Node) -> Array<Double> {
+        guard case let .array(values) = node.attributes["boxstyle"] else { return [] }
+        return values.compactMap(\.number)
+    }
+}
+
+struct BoxLayout: Layout {
+    let style: Array<Double>
+    let isNested: Bool
+
+    func makeCache(subviews: Subviews) -> BoxEngine {
+        let engine = BoxEngine()
+        engine.sync(style: style, subviews: subviews)
+        return engine
+    }
+
+    func updateCache(_ cache: inout BoxEngine, subviews: Subviews) {
+        cache.sync(style: style, subviews: subviews)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout BoxEngine) -> CGSize {
+        cache.size(for: proposal, isNested: isNested, subviews: subviews)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache: inout BoxEngine) {
+        cache.place(in: bounds, subviews: subviews)
+    }
+
+    func explicitAlignment(
+        of guide: VerticalAlignment, in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache: inout BoxEngine
+    ) -> CGFloat? {
+        guard guide == .firstTextBaseline || guide == .lastTextBaseline else { return nil }
+        return cache.baseline(in: bounds.size, subviews: subviews).map { bounds.minY + $0 }
+    }
+}
+
+nonisolated final class BoxEngine {
+    private let tree = sn_layout_tree_new()
+    private let root: UInt32
+    private var leaves: Array<UInt32> = []
+    private var styles: Array<Array<Double>> = []
+    private var revisions: Array<Int> = []
+    private var style: Array<Double>?
+    private var placed: CGSize?
+
+    init() {
+        root = sn_layout_node_new(tree)
+        sn_layout_node_set_tag(tree, root, -1)
+    }
+
+    deinit {
+        sn_layout_tree_free(tree)
+    }
+
+    func sync(style: Array<Double>, subviews: LayoutSubviews) {
+        var isChanged = false
+        if style != self.style {
+            self.style = style
+            Self.apply(style, to: root, in: tree)
+            isChanged = true
+        }
+        if leaves.count != subviews.count {
+            while leaves.count < subviews.count {
+                let leaf = sn_layout_node_new(tree)
+                sn_layout_node_set_tag(tree, leaf, Int64(leaves.count))
+                leaves.append(leaf)
+                styles.append([])
+                revisions.append(-1)
+            }
+            while leaves.count > subviews.count {
+                sn_layout_node_free(tree, leaves.removeLast())
+                styles.removeLast()
+                revisions.removeLast()
+            }
+            leaves.withUnsafeBufferPointer { sn_layout_node_set_children(tree, root, $0.baseAddress, $0.count) }
+            isChanged = true
+        }
+        let items = MainActor.assumeIsolated {
+            subviews.map { subview in
+                let node = subview[BoxItemKey.self]
+                return (style: node.map(BoxStyle.of) ?? [], revision: node?.layoutRevision ?? 0)
+            }
+        }
+        for (index, item) in items.enumerated() {
+            let style = item.style
+            if style != styles[index] {
+                styles[index] = style
+                Self.apply(style, to: leaves[index], in: tree)
+                isChanged = true
+            }
+            let revision = item.revision
+            if revision != revisions[index] {
+                revisions[index] = revision
+                sn_layout_node_mark_dirty(tree, leaves[index])
+                isChanged = true
+            }
+        }
+        if !isChanged {
+            for leaf in leaves { sn_layout_node_mark_dirty(tree, leaf) }
+        }
+        placed = nil
+    }
+
+    func size(for proposal: ProposedViewSize, isNested: Bool, subviews: LayoutSubviews) -> CGSize {
+        let width = Self.axis(proposal.width, isNested: isNested)
+        let height = Self.axis(proposal.height, isNested: isNested)
+        let flags = isNested ? 0 : UInt32(SNLayoutStretches)
+        let size = compute(width, height, flags: flags, subviews: subviews)
+        return CGSize(width: CGFloat(size.width), height: CGFloat(size.height))
+    }
+
+    func place(in bounds: CGRect, subviews: LayoutSubviews) {
+        if placed != bounds.size {
+            let width = Self.Axis(known: Float(bounds.width))
+            let height = Self.Axis(known: Float(bounds.height))
+            _ = compute(width, height, flags: UInt32(SNLayoutPerform), subviews: subviews)
+            placed = bounds.size
+        }
+        for (index, subview) in subviews.enumerated() {
+            let frame = sn_layout_node_frame(tree, leaves[index])
+            subview.place(
+                at: CGPoint(x: bounds.minX + CGFloat(frame.x), y: bounds.minY + CGFloat(frame.y)),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(width: CGFloat(frame.width), height: CGFloat(frame.height))
+            )
+        }
+    }
+
+    func baseline(in size: CGSize, subviews: LayoutSubviews) -> CGFloat? {
+        let width = Self.Axis(known: Float(size.width))
+        let height = Self.Axis(known: Float(size.height))
+        let baseline = compute(width, height, flags: UInt32(SNLayoutBaselines), subviews: subviews).baseline
+        return baseline.isFinite ? CGFloat(baseline) : nil
+    }
+
+    private struct Axis {
+        var known = Float.nan
+        var available = Float.nan
+        var parent = Float.nan
+
+        init(known: Float) {
+            self.known = known
+            available = known
+            parent = known
+        }
+
+        init(available: Float, parent: Float = .nan) {
+            self.available = available
+            self.parent = parent
+        }
+    }
+
+    private static func axis(_ proposal: CGFloat?, isNested: Bool) -> Axis {
+        guard let proposal, proposal.isFinite else { return Axis(available: .nan) }
+        if proposal <= 0 { return Axis(available: -1) }
+        return isNested ? Axis(known: Float(proposal)) : Axis(available: Float(proposal), parent: Float(proposal))
+    }
+
+    private func compute(_ width: Axis, _ height: Axis, flags: UInt32, subviews: LayoutSubviews) -> SNSize {
+        var probing = Probing(subviews: subviews)
+        return withUnsafeMutablePointer(to: &probing) { context in
+            sn_layout_compute(
+                tree, root, width.known, height.known, width.available, height.available, width.parent, height.parent, flags,
+                Probing.probe, context
+            )
+        }
+    }
+
+    private static func apply(_ style: Array<Double>, to node: UInt32, in tree: OpaquePointer?) {
+        style.withUnsafeBufferPointer { sn_layout_node_set_style(tree, node, $0.baseAddress, $0.count) }
+    }
+}
+
+nonisolated private struct Probing {
+    let subviews: LayoutSubviews
+
+    static let probe: SNProbe = { context, tag, width, height, wantsBaseline in
+        guard let context else { return SNSize(width: 0, height: 0, baseline: .nan) }
+        let subviews = context.assumingMemoryBound(to: Self.self).pointee.subviews
+        return MainActor.assumeIsolated {
+            let subview = subviews[Int(tag)]
+            let proposal = ProposedViewSize(width: dimension(width), height: dimension(height))
+            guard wantsBaseline else {
+                let size = subview.sizeThatFits(proposal)
+                return SNSize(width: Float(size.width), height: Float(size.height), baseline: .nan)
+            }
+            let dimensions = subview.dimensions(in: proposal)
+            return SNSize(
+                width: Float(dimensions.width), height: Float(dimensions.height),
+                baseline: Float(dimensions[VerticalAlignment.firstTextBaseline])
+            )
+        }
+    }
+
+    private static func dimension(_ value: Float) -> CGFloat? {
+        value.isNaN ? nil : CGFloat(value)
+    }
+}
+
+struct BoxFill: Layout {
+    let alignment: HorizontalAlignment
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout Void) -> CGSize {
+        guard let content = subviews.first else { return .zero }
+        if let width = proposal.width, let height = proposal.height, width.isFinite, height.isFinite {
+            return CGSize(width: width, height: height)
+        }
+        return content.sizeThatFits(proposal)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout Void) {
+        guard let content = subviews.first else { return }
+        let proposal = ProposedViewSize(bounds.size)
+        let width = alignment == .leading ? bounds.width : content.sizeThatFits(proposal).width
+        let factor: CGFloat = alignment == .center ? 0.5 : alignment == .trailing ? 1 : 0
+        content.place(
+            at: CGPoint(x: bounds.minX + (bounds.width - width) * factor, y: bounds.minY), anchor: .topLeading, proposal: proposal)
+    }
+}
+
+struct MinContent: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout Void) -> CGSize {
+        guard let content = subviews.first else { return .zero }
+        guard proposal.width == 0, subviews.count > 1 else { return content.sizeThatFits(proposal) }
+        let width = subviews[1].sizeThatFits(.unspecified).width
+        return CGSize(width: width, height: content.sizeThatFits(ProposedViewSize(width: width, height: proposal.height)).height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout Void) {
+        for subview in subviews {
+            subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
+        }
+    }
+}
+
+struct BoxItem: ViewModifier {
+    let node: Node
+
+    func body(content: Content) -> some View {
+        let fill = BoxFill(alignment: Self.alignment(node.attributes["alignment"]?.string))
+        fill { content }
+    }
+
+    private static func alignment(_ name: String?) -> HorizontalAlignment {
+        switch name {
+        case "center": .center
+        case "trailing": .trailing
+        default: .leading
+        }
+    }
+}
+
+struct MinContentWords: ViewModifier {
+    let node: Node
+
+    func body(content: Content) -> some View {
+        let words = Self.words(of: node)
+        if words.isEmpty {
+            content
+        } else {
+            MinContent {
+                content
+                Text(verbatim: words).fixedSize().hidden()
+            }
+        }
+    }
+
+    static let textual: Set<String> = ["p", "h1", "h2", "h3", "h4", "h5", "h6", "span", "strong", "em", "small", "code"]
+
+    static func words(of node: Node) -> String {
+        guard node.kind == .text || textual.contains(node.name) else { return "" }
+        var text = ""
+        collect(node, into: &text)
+        return text.split(whereSeparator: \.isWhitespace).joined(separator: "\n")
+    }
+
+    private static func collect(_ node: Node, into text: inout String) {
+        if node.kind == .text {
+            text += " " + node.text
+            return
+        }
+        for child in node.children { collect(child, into: &text) }
+    }
+}

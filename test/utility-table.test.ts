@@ -7,6 +7,14 @@ import type { State } from "../src/tailwind/runtime.ts";
 import { buildClassTable } from "../src/tailwind/build.ts";
 import { resolveClasses } from "../src/tailwind/runtime.ts";
 
+function withoutLayout(
+  attrs: Record<string, unknown>,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(attrs).filter(([key]) => key !== "boxstyle"),
+  );
+}
+
 const base: State = {
   dark: false,
   width: 390,
@@ -232,7 +240,7 @@ const rows: Array<Row> = [
     finding: "M7.7",
     tag: "vstack",
     classes: "hidden md:flex",
-    attrs: { css: true, direction: "horizontal" },
+    attrs: {},
     state: { width: 800 },
   },
   {
@@ -278,9 +286,9 @@ describe("tailwind utilities from the QA probes", async () => {
 
   it.each(rows)("$finding: $classes on $tag", (row) => {
     const state = { ...base, ...row.state };
-    expect(resolveClasses(table, row.tag, row.classes, state).attrs).toEqual(
-      row.attrs,
-    );
+    expect(
+      withoutLayout(resolveClasses(table, row.tag, row.classes, state).attrs),
+    ).toEqual(row.attrs);
     expect(warnedClasses(warnings, row)).toEqual(row.warns ?? []);
   });
 });

@@ -6,6 +6,14 @@ import type { State } from "../src/tailwind/runtime.ts";
 import { buildClassTable } from "../src/tailwind/build.ts";
 import { resolveClasses } from "../src/tailwind/runtime.ts";
 
+function withoutLayout(
+  attrs: Record<string, unknown>,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(attrs).filter(([key]) => key !== "boxstyle"),
+  );
+}
+
 const dir = path.join(import.meta.dirname, "shadcn");
 const light: State = {
   dark: false,
@@ -46,7 +54,9 @@ describe("shadcn/ui components", async () => {
   ): ReturnType<typeof resolveClasses>["attrs"] => {
     const element = elements[index];
     if (element == null) throw new Error(`No element ${String(index)}`);
-    return resolveClasses(table, element.tag, element.classes, state).attrs;
+    return withoutLayout(
+      resolveClasses(table, element.tag, element.classes, state).attrs,
+    );
   };
 
   it("drops the classes that style other elements, pseudo-elements, and ARIA states", () => {
@@ -119,8 +129,6 @@ describe("shadcn/ui components", async () => {
 
   it("lays out the Card, its title, and its description", () => {
     expect(resolve(2, light)).toEqual({
-      css: true,
-      direction: "vertical",
       spacing: 24,
       radius: 14,
       background: "#ffffff",

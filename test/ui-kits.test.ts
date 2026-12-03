@@ -6,6 +6,14 @@ import type { ClassTable, State } from "../src/tailwind/runtime.ts";
 import { buildClassTable } from "../src/tailwind/build.ts";
 import { resolveClasses } from "../src/tailwind/runtime.ts";
 
+function withoutLayout(
+  attrs: Record<string, unknown>,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(attrs).filter(([key]) => key !== "boxstyle"),
+  );
+}
+
 const light: State = {
   dark: false,
   width: 390,
@@ -55,7 +63,9 @@ async function kit(
     resolve: (index, state) => {
       const element = elements[index];
       if (element == null) throw new Error(`No element ${String(index)}`);
-      return resolveClasses(table, element.tag, element.classes, state).attrs;
+      return withoutLayout(
+        resolveClasses(table, element.tag, element.classes, state).attrs,
+      );
     },
   };
 }

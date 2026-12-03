@@ -56,6 +56,7 @@ final class Node: Identifiable {
         }
     }
     @ObservationIgnored private var extras: Extras?
+    @ObservationIgnored var layoutRevision = 0
     @ObservationIgnored private var parent = 0
     @ObservationIgnored private var previous = 0
     @ObservationIgnored private var next = 0

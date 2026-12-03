@@ -55,6 +55,9 @@ const config: KnipConfig = {
         "ffmpeg",
         "img2webp",
         "ruby",
+        "ar",
+        "libtool",
+        "lipo",
       ],
       ignoreUnresolved: [/^\$app\//, /\$types$/],
       ignoreFiles: [

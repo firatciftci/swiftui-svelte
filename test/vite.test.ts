@@ -33,6 +33,16 @@ import { ignoredProperties } from "../src/tailwind/utilities.ts";
 import { parseColor, toHex, Unsupported } from "../src/tailwind/values.ts";
 import { tailwind } from "../src/tailwind/vite.ts";
 
+function native(
+  attrs: Record<string, unknown> | undefined,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(attrs ?? {}).filter(
+      ([key]) => key !== "boxstyle" && key !== "$layout",
+    ),
+  );
+}
+
 const base: State = {
   dark: false,
   width: 800,
@@ -217,19 +227,19 @@ describe("the Vite plugin", () => {
     expect(development.code).toMatch(/["'`]development["'`]/);
   });
 
-  it("injects the class table only into modules that import mountApp", () => {
+  it("injects the class table only into modules that import mountApp", async () => {
     const { transform } = tailwind({ css: "app.css" });
     if (typeof transform !== "function")
       throw new TypeError("Expected a transform hook");
-    const inject = (code: string): unknown =>
+    const inject = async (code: string): Promise<unknown> =>
       Reflect.apply(transform, {}, [code, "/app/src/main.ts"]);
     expect(
-      inject(
+      await inject(
         'import { mountApp } from "@sveltenative/swiftui";\nmountApp(App);\n',
       ),
     ).not.toBeNull();
     expect(
-      inject(
+      await inject(
         "export function mountApp(root) {}\nthrow new Error(`Pass it to mountApp().`);\n",
       ),
     ).toBeNull();
@@ -612,11 +622,7 @@ describe("tailwind class table", () => {
     expect(table.tokens["md:p-2"]?.[0]).toMatchObject({ when: [">=768"] });
     expect(table.breakpoints).toContain(768);
     expect(files).toContain(dir);
-    expect(warnings).toEqual([
-      expect.stringMatching(
-        /^Tailwind class "grid-cols-2" in .*App\.svelte isn't supported by Svelte Native: .+\.$/,
-      ),
-    ]);
+    expect(warnings).toEqual([]);
   }, 60_000);
 });
 
@@ -749,7 +755,7 @@ describe("tailwind text and sizing utilities", () => {
       fonts: {},
     });
     const attrs = (token: string): Array<unknown> =>
-      (table.tokens[token] ?? []).map((rule) => rule.attrs);
+      (table.tokens[token] ?? []).map((rule) => native(rule.attrs));
     expect(attrs("aspect-video")).toContainEqual({ aspectratio: 16 / 9 });
     expect(attrs("line-clamp-2")).toContainEqual({ lines: 2 });
     expect(attrs("line-clamp-none")).toContainEqual({ lines: null });
@@ -822,8 +828,16 @@ describe("tailwind negated state variants", () => {
     expect(table.tokens["supports-grid:m-1"]?.[0]?.when).toBeUndefined();
     expect(table.tokens["not-supports-grid:m-2"]?.[0]?.when).toEqual(["web"]);
     expect(table.tokens["2xl:m-3"]?.[0]?.when).toEqual([">=1536"]);
-    expect(table.tokens["group-hover/item:m-4"]?.[0]?.attrs).toEqual({
-      hovered: { margin: { top: 16, leading: 16, bottom: 16, trailing: 16 } },
+    expect(native(table.tokens["group-hover/item:m-4"]?.[0]?.attrs)).toEqual({
+      hovered: {
+        margin: { top: 16, leading: 16, bottom: 16, trailing: 16 },
+        $layout: {
+          "margin-top": [25, 1, 16],
+          "margin-end": [28, 1, 16],
+          "margin-bottom": [27, 1, 16],
+          "margin-start": [26, 1, 16],
+        },
+      },
     });
     expect(table.tokens["not-hover:p-3"]).toBeUndefined();
     expect(table.tokens["not-active:p-4"]).toBeUndefined();
@@ -833,7 +847,9 @@ describe("tailwind negated state variants", () => {
     const enabled = { ...base, disabled: false };
     const disabled = { ...base, disabled: true };
     expect(
-      resolveClasses(table, "button", "not-disabled:p-1", enabled).attrs,
+      native(
+        resolveClasses(table, "button", "not-disabled:p-1", enabled).attrs,
+      ),
     ).toEqual({ padding: { top: 4, leading: 4, bottom: 4, trailing: 4 } });
     expect(
       resolveClasses(table, "button", "not-disabled:p-1", disabled).attrs,
@@ -1241,7 +1257,7 @@ describe("native Tailwind utilities", () => {
     expect(table.tokens["pt-safe"]?.[0]).toMatchObject({
       attrs: { padding: { top: { op: "insetTop", args: [] } } },
     });
-    expect(table.tokens["h-screen-safe"]?.[0]?.attrs).toEqual({
+    expect(native(table.tokens["h-screen-safe"]?.[0]?.attrs)).toEqual({
       height: "infinity",
       boxsizing: "border-box",
     });
@@ -1295,7 +1311,7 @@ describe("tailwind filters", () => {
       fonts: {},
     });
     const attrs = (classes: string): Record<string, unknown> =>
-      resolveClasses(table, "vstack", classes, base).attrs;
+      native(resolveClasses(table, "vstack", classes, base).attrs);
     expect(attrs("grayscale")).toEqual({ grayscale: 1 });
     expect(attrs("grayscale-50")).toEqual({ grayscale: 0.5 });
     expect(attrs("grayscale grayscale-0")).toEqual({ grayscale: 0 });
@@ -1377,7 +1393,7 @@ describe("tailwind layout, lengths, and containers", () => {
   );
   writeFileSync(
     path.join(dir, "Layout.svelte"),
-    '<vstack class="@container mx-auto -mt-2 mb-[env(safe-area-inset-bottom)] grid grid-cols-1 justify-items-center justify-center border-t border-x-red-500 border-b-0 focus:outline-none focus-visible:ring-2 md:p-2 @sm:p-4 @max-xs:min-w-88 justify-between decoration-2 text-balance text-pretty text-sm w-[50vw] w-[calc(10px*2)] gap-[min(4px,1vw)] rounded-[roundToNearestPixel(10px)] content-start table-fixed border-collapse ring-2 ring-red-500 drop-shadow-md"></vstack>\n<hstack class="@container/side flex-row grid-flow-col"></hstack>\n<vstack class="flex flex-col gap-2"></vstack>\n<hstack class="grid gap-1"></hstack>\n<vstack class="w-40 border-2 h-full"></vstack>\n<vstack class="overflow-hidden overflow-visible overflow-clip rounded-lg"></vstack>\n<p class="uppercase lowercase capitalize normal-case"></p>\n<p class="flex-1 grow grow-0 shrink-0 shrink flex-auto flex-none rounded-ss-lg rounded-ee-sm [border:2px_solid_#ff0000] [border-top:3px_solid_#000] [color:inherit]"></p>\n<p class="max-w-3xl max-w-full max-w-none text-sm leading-[normal]"></p>\n<vstack class="shadow-md shadow-lg/20 shadow-red-500/50 inset-shadow-sm inset-ring-2 inset-ring-red-500 shadow-none [box-shadow:inset_0_0_0_1px_#fff,0_1px_2px_#000]"></vstack>\n',
+    '<vstack class="@container mx-auto -mt-2 mb-[env(safe-area-inset-bottom)] grid grid-cols-1 justify-items-center justify-center border-t border-x-red-500 border-b-0 focus:outline-none focus-visible:ring-2 md:p-2 @sm:p-4 @max-xs:min-w-88 justify-between decoration-2 text-balance text-pretty text-sm w-[50vw] w-[calc(10px*2)] gap-[min(4px,1vw)] rounded-[roundToNearestPixel(10px)] content-start table-fixed border-collapse ring-2 ring-red-500 drop-shadow-md"></vstack>\n<hstack class="@container/side flex-row grid-flow-col"></hstack>\n<vstack class="flex flex-col gap-2"></vstack>\n<hstack class="grid gap-1"></hstack>\n<div class="grid grid-cols-[repeat(auto-fill,100px)] col-span-full w-1/2"></div>\n<vstack class="w-40 border-2 h-full"></vstack>\n<vstack class="overflow-hidden overflow-visible overflow-clip rounded-lg"></vstack>\n<p class="uppercase lowercase capitalize normal-case"></p>\n<p class="flex-1 grow grow-0 shrink-0 shrink flex-auto flex-none rounded-ss-lg rounded-ee-sm [border:2px_solid_#ff0000] [border-top:3px_solid_#000] [color:inherit]"></p>\n<p class="max-w-3xl max-w-full max-w-none text-sm leading-[normal]"></p>\n<vstack class="shadow-md shadow-lg/20 shadow-red-500/50 inset-shadow-sm inset-ring-2 inset-ring-red-500 shadow-none [box-shadow:inset_0_0_0_1px_#fff,0_1px_2px_#000]"></vstack>\n',
   );
   it("maps margins, stack layout, borders, and focus states", async () => {
     const { table, warnings } = await buildClassTable({
@@ -1386,18 +1402,20 @@ describe("tailwind layout, lengths, and containers", () => {
       sources: [dir],
       fonts: {},
     });
-    expect(table.tokens["mx-auto"]?.[0]?.attrs).toEqual({
+    expect(native(table.tokens["mx-auto"]?.[0]?.attrs)).toEqual({
       margin: { leading: "auto", trailing: "auto" },
     });
-    expect(table.tokens["-mt-2"]?.[0]?.attrs).toEqual({ margin: { top: -8 } });
-    expect(table.tokens.grid?.[0]).toMatchObject({
-      attrs: { css: true },
-      only: ["vstack", "lazyvstack", "hstack", "lazyhstack"],
+    expect(table.tokens["-mt-2"]?.[0]?.attrs).toEqual({
+      margin: { top: -8 },
+      $layout: { "margin-top": [25, 1, -8] },
     });
-    expect(table.tokens["grid-flow-col"]?.[0]?.only).toEqual([
-      "hstack",
-      "lazyhstack",
-    ]);
+    expect(table.tokens.grid?.[0]?.attrs).toEqual({
+      removed: false,
+      $layout: { display: [1, 2] },
+    });
+    expect(table.tokens["grid-flow-col"]?.[0]?.attrs).toEqual({
+      $layout: { "grid-auto-flow": [47, 1] },
+    });
     expect(table.tokens["justify-items-center"]?.[0]).toMatchObject({
       attrs: { alignment: "center" },
       only: ["vstack", "lazyvstack"],
@@ -1406,10 +1424,10 @@ describe("tailwind layout, lengths, and containers", () => {
       attrs: { framealignment: "center" },
       only: ["vstack", "lazyvstack"],
     });
-    expect(table.tokens["border-t"]?.[1]?.attrs).toEqual({
+    expect(native(table.tokens["border-t"]?.[1]?.attrs)).toEqual({
       $borderWidth: { top: 1 },
     });
-    expect(table.tokens["border-x-red-500"]?.[0]?.attrs).toEqual({
+    expect(native(table.tokens["border-x-red-500"]?.[0]?.attrs)).toEqual({
       $borderColor: "#fb2c36",
     });
     expect(
@@ -1418,13 +1436,10 @@ describe("tailwind layout, lengths, and containers", () => {
     expect(
       table.tokens["focus-visible:ring-2"]?.map((rule) => rule.attrs),
     ).toEqual([{}]);
-    expect(table.tokens["content-start"]?.[0]?.attrs).toEqual({});
-    expect(table.tokens["table-fixed"]?.[0]?.attrs).toEqual({});
-    expect(table.tokens["border-collapse"]?.[0]?.attrs).toEqual({});
+    expect(native(table.tokens["content-start"]?.[0]?.attrs)).toEqual({});
+    expect(native(table.tokens["table-fixed"]?.[0]?.attrs)).toEqual({});
+    expect(native(table.tokens["border-collapse"]?.[0]?.attrs)).toEqual({});
     expect(warnings).toEqual([
-      expect.stringMatching(
-        /^Tailwind class "justify-between" .+ distribution/,
-      ),
       expect.stringMatching(/^Tailwind class "decoration-2" .+/),
     ]);
   }, 60_000);
@@ -1452,28 +1467,30 @@ describe("tailwind layout, lengths, and containers", () => {
     ]);
   }, 60_000);
 
-  it("sets the direction of a CSS stack from its display and flex direction", async () => {
+  it("encodes display, direction, gaps, tracks, and placements for the layout engine", async () => {
     const { table } = await buildClassTable({
       root: process.cwd(),
       css: path.join(dir, "app.css"),
       sources: [dir],
       fonts: {},
     });
+    const layout = (tag: string, classes: string): unknown =>
+      resolveClasses(table, tag, classes, base).attrs.boxstyle;
     expect(resolveClasses(table, "hstack", "grid gap-1", base).attrs).toEqual({
-      css: true,
-      direction: "vertical",
       spacing: 4,
+      boxstyle: [1, 2, 41, 1, 4, 42, 1, 4],
     });
-    expect(resolveClasses(table, "vstack", "flex", base).attrs).toEqual({
-      css: true,
-      direction: "horizontal",
-    });
+    expect(layout("vstack", "flex")).toEqual([1, 1]);
+    expect(layout("vstack", "flex flex-col gap-2")).toEqual([
+      1, 1, 6, 1, 41, 1, 8, 42, 1, 8,
+    ]);
     expect(
-      resolveClasses(table, "vstack", "flex flex-col gap-2", base).attrs,
-    ).toEqual({ css: true, direction: "vertical", spacing: 8 });
-    expect(
-      resolveClasses(table, "hstack", "flex flex-col", base).attrs,
-    ).toEqual({ css: true, direction: "horizontal" });
+      layout("div", "grid grid-cols-[repeat(auto-fill,100px)] col-span-full"),
+    ).toEqual([1, 2, 44, 1, 1, -1, 1, 1, 100, 1, 100, 50, 1, 1, 51, 1, -1]);
+    expect(layout("div", "flex-1")).toEqual([14, 1, 15, 1, 16, 2, 0]);
+    expect(layout("div", "w-1/2 mx-auto")).toEqual([
+      19, 2, 0.5, 26, 0, 0, 28, 0, 0,
+    ]);
   }, 60_000);
 
   it("grows and keeps flex items along the parent stack, whatever the element", async () => {
@@ -1484,34 +1501,37 @@ describe("tailwind layout, lengths, and containers", () => {
       fonts: {},
     });
     for (const element of ["p", "hstack", "vstack", "img"]) {
-      expect(resolveClasses(table, element, "flex-1", base).attrs).toEqual({
-        grow: true,
-      });
-      expect(resolveClasses(table, element, "grow", base).attrs).toEqual({
-        grow: true,
-      });
-      expect(resolveClasses(table, element, "shrink-0", base).attrs).toEqual({
-        shrink: false,
-      });
+      expect(
+        native(resolveClasses(table, element, "flex-1", base).attrs),
+      ).toEqual({ grow: true });
+      expect(
+        native(resolveClasses(table, element, "grow", base).attrs),
+      ).toEqual({ grow: true });
+      expect(
+        native(resolveClasses(table, element, "shrink-0", base).attrs),
+      ).toEqual({ shrink: false });
     }
-    expect(resolveClasses(table, "p", "flex-1 grow-0", base).attrs).toEqual({
-      grow: false,
-    });
-    expect(resolveClasses(table, "p", "flex-auto", base).attrs).toEqual({
-      grow: true,
-    });
-    expect(resolveClasses(table, "p", "flex-none", base).attrs).toEqual({
-      grow: false,
-      shrink: false,
-    });
-    expect(resolveClasses(table, "p", "shrink", base).attrs).toEqual({
+    expect(
+      native(resolveClasses(table, "p", "flex-1 grow-0", base).attrs),
+    ).toEqual({ grow: false });
+    expect(native(resolveClasses(table, "p", "flex-auto", base).attrs)).toEqual(
+      { grow: true },
+    );
+    expect(native(resolveClasses(table, "p", "flex-none", base).attrs)).toEqual(
+      { grow: false, shrink: false },
+    );
+    expect(native(resolveClasses(table, "p", "shrink", base).attrs)).toEqual({
       shrink: true,
     });
     expect(
-      resolveClasses(table, "p", "rounded-ss-lg rounded-ee-sm", base).attrs,
+      native(
+        resolveClasses(table, "p", "rounded-ss-lg rounded-ee-sm", base).attrs,
+      ),
     ).toEqual({ clipshape: { topLeading: 8, bottomTrailing: 4 } });
     expect(
-      resolveClasses(table, "p", "[border:2px_solid_#ff0000]", base).attrs,
+      native(
+        resolveClasses(table, "p", "[border:2px_solid_#ff0000]", base).attrs,
+      ),
     ).toEqual({
       border: {
         width: { top: 2, leading: 2, bottom: 2, trailing: 2 },
@@ -1519,7 +1539,9 @@ describe("tailwind layout, lengths, and containers", () => {
       },
     });
     expect(
-      resolveClasses(table, "p", "[border-top:3px_solid_#000]", base).attrs,
+      native(
+        resolveClasses(table, "p", "[border-top:3px_solid_#000]", base).attrs,
+      ),
     ).toEqual({ border: { width: { top: 3 }, color: "#000000" } });
     expect(table.tokens["[color:inherit]"]).toMatchObject([{ attrs: {} }]);
   }, 60_000);
@@ -1532,31 +1554,36 @@ describe("tailwind layout, lengths, and containers", () => {
       fonts: {},
     });
     expect(
-      resolveClasses(table, "vstack", "w-40 border-2", base).attrs,
+      native(resolveClasses(table, "vstack", "w-40 border-2", base).attrs),
     ).toMatchObject({
       width: 160,
       boxsizing: "border-box",
       border: { width: { top: 2, leading: 2, bottom: 2, trailing: 2 } },
     });
-    expect(resolveClasses(table, "vstack", "h-full", base).attrs).toEqual({
-      height: "infinity",
-      boxsizing: "border-box",
-    });
     expect(
-      resolveClasses(table, "vstack", "ring-2 ring-red-500", base).attrs,
+      native(resolveClasses(table, "vstack", "h-full", base).attrs),
+    ).toEqual({ height: "infinity", boxsizing: "border-box" });
+    expect(
+      native(
+        resolveClasses(table, "vstack", "ring-2 ring-red-500", base).attrs,
+      ),
     ).toEqual({ ring: { width: 2, color: "#fb2c36" } });
     expect(
-      resolveClasses(table, "p", "max-w-3xl max-w-full", base).attrs,
+      native(resolveClasses(table, "p", "max-w-3xl max-w-full", base).attrs),
     ).toEqual({ boxsizing: "border-box" });
-    expect(resolveClasses(table, "p", "max-w-none", base).attrs).toEqual({});
     expect(
-      resolveClasses(table, "p", "text-sm leading-[normal]", base).attrs,
+      native(resolveClasses(table, "p", "max-w-none", base).attrs),
+    ).toEqual({});
+    expect(
+      native(
+        resolveClasses(table, "p", "text-sm leading-[normal]", base).attrs,
+      ),
     ).toEqual({ size: 14 });
-    expect(resolveClasses(table, "vstack", "ring-2", base).attrs).toEqual({
-      ring: { width: 2 },
-    });
     expect(
-      resolveClasses(table, "vstack", "drop-shadow-md", base).attrs,
+      native(resolveClasses(table, "vstack", "ring-2", base).attrs),
+    ).toEqual({ ring: { width: 2 } });
+    expect(
+      native(resolveClasses(table, "vstack", "drop-shadow-md", base).attrs),
     ).toMatchObject({ shadow: { radius: 3, y: 3 } });
     const shadow = (classes: string): unknown =>
       resolveClasses(table, "vstack", classes, base).attrs.boxshadow;
@@ -1589,9 +1616,6 @@ describe("tailwind layout, lengths, and containers", () => {
       { color: "#000000", y: 1, blur: 2 },
     ]);
     expect(warnings).toEqual([
-      expect.stringMatching(
-        /^Tailwind class "justify-between" .+ distribution/,
-      ),
       expect.stringMatching(/^Tailwind class "decoration-2" .+/),
     ]);
   }, 60_000);
@@ -1604,7 +1628,7 @@ describe("tailwind layout, lengths, and containers", () => {
       fonts: {},
     });
     const attrs = (classes: string): Record<string, unknown> =>
-      resolveClasses(table, "vstack", classes, base).attrs;
+      native(resolveClasses(table, "vstack", classes, base).attrs);
     expect(attrs("overflow-hidden")).toEqual({ clipped: true });
     expect(attrs("overflow-clip")).toEqual({ clipped: true });
     expect(attrs("overflow-hidden overflow-visible")).toEqual({
@@ -1639,9 +1663,9 @@ describe("tailwind layout, lengths, and containers", () => {
       fonts: {},
       ignore: [],
     });
-    expect(table.tokens["w-[calc(10px*2)]"]?.map((rule) => rule.attrs)).toEqual(
-      [{ width: 20, boxsizing: "border-box" }],
-    );
+    expect(
+      table.tokens["w-[calc(10px*2)]"]?.map((rule) => native(rule.attrs)),
+    ).toEqual([{ width: 20, boxsizing: "border-box" }]);
     expect(table.tokens["w-[50vw]"]?.[0]).toMatchObject({
       dynamic: true,
       attrs: {
@@ -1675,10 +1699,12 @@ describe("tailwind layout, lengths, and containers", () => {
     expect(fixed.attrs.size).toBe(14);
     expect(fixed.attrs.linebox as number).toBeCloseTo(20);
     expect(
-      resolveClasses(table, "vstack", "@sm:p-4", {
-        ...base,
-        containers: { "": 500 },
-      }).attrs,
+      native(
+        resolveClasses(table, "vstack", "@sm:p-4", {
+          ...base,
+          containers: { "": 500 },
+        }).attrs,
+      ),
     ).toEqual({ padding: { top: 16, leading: 16, bottom: 16, trailing: 16 } });
     expect(
       resolveClasses(table, "vstack", "@sm:p-4", {

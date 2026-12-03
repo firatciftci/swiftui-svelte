@@ -437,12 +437,13 @@ struct Lightening: ViewModifier {
 
 struct BorderBand: ViewModifier {
     let attributes: [String: JSONValue]
+    var isInset = true
 
     func body(content: Content) -> some View {
         let isBorderBox = attributes["boxsizing"]?.string == "border-box"
         let border = Effects.border(attributes["border"])
         content
-            .padding(isBorderBox ? EdgeInsets() : border?.widths ?? EdgeInsets())
+            .padding(isBorderBox || !isInset ? EdgeInsets() : border?.widths ?? EdgeInsets())
             .overlay {
                 if let border {
                     BorderRing(

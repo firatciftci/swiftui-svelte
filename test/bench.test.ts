@@ -41,7 +41,7 @@ const rowBudgets: Record<string, number> = {
   p: 1590,
   "vstack-p": 1710,
   attrs: 2100,
-  class: 1800,
+  class: 1850,
   snippet: 1730,
   pass: 3680,
   props: 3680,

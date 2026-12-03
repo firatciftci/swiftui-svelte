@@ -1,0 +1,81 @@
+# Layout engine
+
+Status: accepted, December 2026.
+
+## Decision
+
+`div` lays out with [Taffy](https://github.com/DioxusLabs/taffy) 0.16.1, a Rust implementation of CSS block, flexbox, and grid layout, and the crate in `crates/layout` wraps it in a C interface. `pnpm run layout` builds it into `Frameworks/SvelteNativeLayout.xcframework` for iOS, the iOS simulator, macOS, Mac Catalyst, and visionOS, and each `div` is a SwiftUI `Layout` that owns one level of the tree, with leaf children that the engine measures through a callback, which calls `sizeThatFits` on the real SwiftUI subview.
+
+The Android and web renderers will link the same crate, through JNI and WebAssembly, behind the same C interface, so that every platform computes the same frames.
+
+## Candidates
+
+- Taffy 0.16.1, built as a `no_std` static library.
+- [Yoga](https://github.com/facebook/yoga) 3.2.1, the latest release, which React Native uses.
+- The Swift engine from #38, at 9cb5f6b.
+- Lynx's Starlight, at lynx-family/lynx 97c3a8f.
+
+## Correctness
+
+Each fixture in `test/layout/fixtures.ts` is a tree of `div` and `p` elements with Tailwind classes, and `pnpm run layout:fixtures` renders the fixtures in Chromium with the Ahem font, whose glyphs are 10-point squares, and records every element's frame in `Tests/SvelteNativeTests/Fixtures/layout-differential.json`. The fixtures cover text whose height depends on its width, content-sized and nested containers, `col-span-full`, `repeat(auto-fill, 100px)`, grid tracks sized with `min-content` or `max-content`, margins, min and max sizes, baseline alignment, absolute positioning, and right-to-left layout, and a frame matches when each of its four numbers is within 0.5 points of Chromium's.
+
+| Engine | Fixtures that match Chromium                                   |
+| ------ | -------------------------------------------------------------- |
+| Taffy  | 27 of 27                                                       |
+| Yoga   | 17 of 27                                                       |
+| #38    | 103 of 103 of its own fixtures; it can't express 9 of these 27 |
+
+`LayoutEngineTests` renders the same fixtures with real SwiftUI in an offscreen window and checks every frame, so the 27 Taffy results hold in the app as well as in the engine, and five more fixtures there check the stacks that lowering produces, described below.
+
+Yoga fails the eight fixtures that use grid, because it has no grid layout, and it also fails text sized to its content with `w-fit` and the fixture that uses `order`. Yoga's main branch has `fit-content` sizing, but no release includes it yet, and Yoga has no block layout either, so the benchmark gives it a flex column in place of block layout.
+
+The #38 engine lays out one level of flex or grid children whose sizes are fixed, and it has no block layout, absolute positioning, or baseline alignment, which 9 of the 27 fixtures use.
+
+## Performance
+
+`pnpm run bench:layout` builds Taffy and Yoga into one C++ program and counts retired instructions with `proc_pid_rusage`. The scenario is a padded list of 300 rows, 1,801 nodes in all, where each row is a flex row with a label, a column of two wrapping texts, and a 40-point icon; the numbers are medians of 7 runs on Apple Silicon.
+
+| Engine | First layout | Relayout with no change | Relayout after one text changes | Relayout with every leaf dirty |
+| ------ | ------------ | ----------------------- | ------------------------------- | ------------------------------ |
+| Taffy  | 45.6 M       | 71 K                    | 748 K                           | 43.5 M                         |
+| Yoga   | 24.9 M       | 7.4 K                   | 1.52 M                          | 24.0 M                         |
+| #38    | 117.2 M      |                         | 2.16 M                          | 116.6 M                        |
+
+The #38 engine has no tree of its own, so its numbers come from a throwaway Swift test that runs its engine on the same scenario in a release build, where each node caches its measurements per proposal, the way SwiftUI caches a subview's size, and the single-text relayout clears only the changed text and its ancestors.
+
+Taffy's first layout costs 1.8 times as much as Yoga's, and its relayout after a single change costs half as much. Relayout after a change is the common case in an app, since a screen lays out once and then updates. In the app, `NodeStore` stamps a revision on each changed node and its ancestors, and the `Layout` cache marks only the leaves whose style or revision changed as dirty.
+
+## Size
+
+The following compares an iOS arm64 executable linked with dead stripping against the same executable without an engine:
+
+| Engine | Bytes added                                         |
+| ------ | --------------------------------------------------- |
+| Taffy  | 245,400                                             |
+| Yoga   | 78,768                                              |
+| #38    | about 120,000 bytes of `__TEXT` in its object files |
+
+Taffy is built without the standard library, with its own allocator over `malloc` and a panic handler that aborts, and with the standard library its code was about twice as large.
+
+## Build
+
+- Taffy needs a Rust toolchain only when someone changes `crates/layout`; the built xcframework is committed, and CI checks it against the crate's sources with `pnpm run layout:check`. visionOS is a tier 3 Rust target, so its slices build on nightly Rust with `-Zbuild-std`, and Android needs `cargo-ndk` and the web needs the `wasm32-unknown-unknown` target.
+- Yoga ships a `Package.swift`, so SwiftPM compiles it directly, and Android and the web have official bindings; it would be the simplest to build, but it has no grid or block layout.
+- The #38 engine is plain Swift, so Android and the web would need two more ports of it, and three engines can't guarantee identical frames.
+- Starlight is about 9,400 lines of C++ in a GN source set inside the Lynx repository, and that source set depends on Lynx's base library and rapidjson. It has no release of its own, so adopting it means maintaining an extracted fork, which is why it isn't in the tables.
+
+## Lowering
+
+When a native stack gives provably the same frames, the Vite plugin compiles a `div` into a `vstack` or `hstack` (`src/tailwind/lower.ts` parses the component with Svelte's parser, edits it with `magic-string`, and returns a source map), and lowers a `div` whose static classes describe:
+
+- a flex column whose children are all `div` elements, with `items-start`, `items-center`, or `items-end` when every child has a width, or with stretched children otherwise; or
+- a flex row whose children are all `div` elements with a fixed width and `shrink-0`.
+
+The stack always gets explicit spacing from the gap, an alignment, and a frame that fills the width, as a block-level `div` does, and any other class that affects layout, a dynamic `class`, a `style` attribute, text, or a component among the children keeps the `div`. Columns of text don't qualify, because a wrapped line of text in a CSS column is as wide as the column, while SwiftUI sizes it to its longest line. The lowered fixtures in `LayoutEngineTests` render the stacks in SwiftUI and compare them with Chromium's frames for the original `div`.
+
+## Reproducing
+
+- `pnpm run layout` rebuilds the xcframework.
+- `pnpm run layout:fixtures` measures the fixtures in Chromium again, and the weekly browser differential checks that the committed frames still match.
+- `JSC_useJIT=0 xcrun swift test --filter LayoutEngineTests` compares SwiftUI with Chromium.
+- `pnpm run bench:layout` downloads Yoga 3.2.1 and prints the correctness, instruction counts, and sizes above.

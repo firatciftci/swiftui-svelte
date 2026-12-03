@@ -45,7 +45,7 @@ When an attribute appears in both the `class` and the element itself, the elemen
 
 This stack has no padding. The order of classes in the string doesn't matter, as in a browser: when two utilities set the same attribute, the one that comes later in Tailwind's stylesheet wins. So `p-2 p-4` and `p-4 p-2` both pad by 16 points, and `cn` and `twMerge` give the same result they give on the web. Add `!` to a utility, such as `!p-0`, to make it win.
 
-`margin`, `container`, `css`, `axis`, `boxsizing`, `selfalign`, and `linebox` exist so that Tailwind classes can set them. They're public and they work by hand, but the classes are how you're meant to use them, and their values follow CSS rather than SwiftUI.
+`margin`, `container`, `axis`, `boxsizing`, and `linebox` exist so that Tailwind classes can set them. They're public and they work by hand, but the classes are how you're meant to use them, and their values follow CSS rather than SwiftUI.
 
 ## Variants
 
@@ -136,27 +136,42 @@ Margins sit outside an element, the way they do in CSS. They are applied outside
 
 Auto margins become flexible frames. In a horizontal stack, several flexible children share the free space, so the result matches CSS only when the element is the one that takes it. Use `spacer` when you need a precise split.
 
-## Stacks as CSS containers
+## CSS layout
 
-A stack can take the layout classes of CSS grid and flex when they describe the layout it already has:
+A `div` lays out its children the way a browser does: without a display class, it uses block layout, where children stack from the top and each one fills the width of the `div`'s content box, and margins, padding, and borders take space as they do in CSS. `flex` and `inline-flex` switch it to flexbox, `grid` and `inline-grid` switch it to CSS grid, and `hidden` removes it, and the same properties work in the `style` attribute, such as `style="display: grid; grid-template-columns: 1fr 2fr"`.
 
-- `flex` and `inline-flex` lay out a stack's children in a row. `grid` and `inline-grid` lay them out in a column. Both work on either stack, and they set its direction, so `<hstack class="grid gap-1">` stacks its children in a column, as CSS does.
-- `grid-cols-1` and `flex-col` on a `vstack` match its column layout. `flex-row` and `grid-flow-col` on an `hstack` match its row layout.
-- Any other combination has no effect. A development build logs a warning for it, such as `grid-flow-col` on a `vstack`. Use a `grid`, `lazyvgrid`, or `lazyhgrid` element for multi-column grids.
+A `div` supports these classes and their CSS properties:
 
-Once a stack carries one of these classes, it follows the CSS defaults for children. Its children stretch across the cross axis, so a `vstack` child takes the stack's full content width and its background, border, and shadow fill that width. An `hstack` child stretches to the height of the tallest child. The stack's own width follows its parent: if the parent stretches it, it fills the width, and if the parent centers or aligns it, it is only as wide as its content.
+- Flexbox: `flex-row`, `flex-col`, and their reverse forms, `flex-wrap`, `grow`, `shrink`, `basis-*`, `order-*`, `gap-*`, and every `justify-*`, `items-*`, `content-*`, and `self-*` value, including `items-baseline`.
+- Grid: `grid-cols-*` and `grid-rows-*` with fixed, `fr`, percentage, `min-content`, `max-content`, `minmax()`, `fit-content()`, and `repeat()` tracks, including `repeat(auto-fill, …)` and `repeat(auto-fit, …)`; `auto-rows-*` and `auto-cols-*`; `grid-flow-*`, including `dense`; and placement with `col-span-*`, `col-span-full`, `col-start-*`, `row-span-*`, and negative line numbers.
+- Sizing: `w-*`, `h-*`, `size-*`, `min-w-*`, `max-w-*`, `min-h-*`, and `max-h-*` with lengths, percentages, `w-min`, `w-max`, and `w-fit`; `aspect-*`; and `box-border` and `box-content`.
+- Positioning: `relative` and `absolute` with `top-*`, `start-*`, `inset-*`, and the other offsets.
 
-Turn stretching off with `items-*` on the stack, or with `self-*` and `justify-self-*` on one child. A stack without these classes keeps the SwiftUI behavior.
+Children that aren't boxes, such as `p`, images, and buttons, keep their native rendering. The layout measures them through SwiftUI, which means text wraps at the width that its block, flex, or grid container gives it, and the container grows to fit the wrapped lines. As in CSS, text and block-level elements fill the width of a block container, and inline elements such as `span`, `button`, `img`, and `input` are only as wide as their content.
 
-`flex-1` and `grow` make any child of a stack take the space left over along the stack's direction, as in CSS: a `p` with `flex-1` in an `hstack` grows wider, and one in a `vstack` grows taller, with its content at the start. `shrink-0` keeps a child at its ideal size along that direction, so a long label doesn't wrap or truncate to make room for its siblings. Outside a stack, these classes have no effect; a child can also set the `grow` and `shrink` attributes directly.
+In a right-to-left layout, a `div` mirrors the way a browser does, with `start` and `end` classes, flex items, and grid columns all following the layout direction. Classes that name a left or right side, such as `pl-4` and `left-2`, count as the start or end side too, so, unlike in a browser, they flip in a right-to-left layout.
 
-The keywords `content-*`, `table-fixed`, `table-auto`, and `border-collapse` are accepted and have no effect, since SwiftUI stacks have no equivalent.
+A `vstack` or `hstack` with a `flex` or `grid` class lays out the same way as a `div`. Without those classes, a stack keeps the SwiftUI behavior that the rest of this section describes.
+
+When a native stack gives the same frames as CSS, the build compiles a `div` into a `vstack` or `hstack` with explicit spacing. A static `flex flex-col gap-4` whose children are all `div` elements is one such case, where the markup doesn't change and the source maps point back to the `div`.
+
+A few CSS features work differently:
+
+- Text inside a `div` doesn't flow around inline elements on shared lines, because each run of text and each child is its own block or flex item.
+- A child's margin doesn't collapse with the margin of its parent.
+- Absolutely positioned children are drawn in source order, so a later sibling can cover them, whereas in CSS, positioned elements are drawn above the others.
+
+### Stacks without CSS layout
+
+`flex-1` and `grow` make any child of a stack take the space left over along the stack's direction, as in CSS: a `p` with `flex-1` in an `hstack` grows wider, and one in a `vstack` grows taller, with its content at the start. `shrink-0` keeps a child at its ideal size along that direction, which means a long label doesn't wrap or truncate to make room for its siblings; a child can also set the `grow` and `shrink` attributes directly.
+
+The keywords `table-fixed`, `table-auto`, and `border-collapse` are accepted and have no effect.
 
 Alignment follows these rules:
 
 - `items-*` and `justify-items-{start,center,end}` set the horizontal alignment of children in a `vstack`.
-- `justify-{start,center,end}` aligns a stack's content along its main axis, inside the space the stack is given. It has no effect in a stack that takes no more space than its content.
-- `justify-between`, `justify-around`, and `justify-evenly` produce a warning. Use a `spacer` instead.
+- `justify-{start,center,end}` aligns a stack's content along its main axis, inside the space the stack is given, and it has no effect in a stack that takes no more space than its content.
+- `justify-between`, `justify-around`, `justify-evenly`, and `content-*` take effect only in CSS layout, so add `flex` to the stack or use a `div`.
 
 ## Borders
 

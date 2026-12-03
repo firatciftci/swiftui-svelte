@@ -2,7 +2,7 @@ import SwiftUI
 
 struct NodeView: View {
     let node: Node
-    var placement: CSSPlacement?
+    var isBoxItem = false
     var flow: Axis?
 
     static let multiple: Set<String> = [
@@ -10,7 +10,7 @@ struct NodeView: View {
     ]
 
     var body: AnyView {
-        AnyView(NodeShape.view(of: node, placement: placement, flow: flow))
+        AnyView(NodeShape.view(of: node, isBoxItem: isBoxItem, flow: flow))
     }
 }
 
@@ -40,12 +40,10 @@ struct Children: View {
     let node: Node
 
     var body: some View {
-        let flow = FlexItem.axis(of: node)
+        let isBox = BoxElement.isBox(node)
+        let flow = isBox ? nil : FlexItem.axis(of: node)
         ForEach(node.renderedChildren) { child in
-            let placement = CSSPlacement.of(child, in: node)
-            NodeView(node: child, placement: placement, flow: flow)
-                .layoutValue(key: CSSPlacementKey.self, value: placement)
-                .layoutValue(key: CSSGrowthKey.self, value: CSSGrowth.of(FlexItem.resolved(child.attributes, along: flow)))
+            NodeView(node: child, isBoxItem: isBox, flow: flow).layoutValue(key: BoxItemKey.self, value: isBox ? child : nil)
         }
     }
 }
@@ -53,50 +51,56 @@ struct Children: View {
 enum NodeShape {
     static func isBuiltIn(_ name: String) -> Bool {
         Node.attachments.contains(name) || Node.childOnly.contains(name)
-            || !(element(of: Node(id: 0, kind: .element, name: name, text: ""), placement: nil) is CustomElement)
+            || !(element(of: Node(id: 0, kind: .element, name: name, text: ""), isBoxItem: false) is CustomElement)
     }
 
-    static func view(of node: Node, placement: CSSPlacement? = nil, flow: Axis? = nil) -> any View {
+    static func view(of node: Node, isBoxItem: Bool = false, flow: Axis? = nil) -> any View {
         switch node.kind {
+        case .text where isBoxItem:
+            Text(Whitespace.normal.collapsed(node.text)).modifier(MinContentWords(node: node)).modifier(BoxItem(node: node))
         case .text:
             Text(Whitespace.normal.collapsed(node.text))
         case .fragment:
             VStack(spacing: 0) { Children(node: node) }.modifier(Presentations(node: node))
         case .element:
-            view(of: node, rendering: element(of: node, placement: placement), placement: placement, flow: flow)
+            view(of: node, rendering: element(of: node, isBoxItem: isBoxItem), isBoxItem: isBoxItem, flow: flow)
         }
     }
 
-    static func view(of node: Node, rendering element: any View, placement: CSSPlacement? = nil, flow: Axis? = nil) -> any View {
-        traits(of: node, modified(element, node, placement, flow))
+    static func view(of node: Node, rendering element: any View, isBoxItem: Bool = false, flow: Axis? = nil) -> any View {
+        traits(of: node, modified(element, node, isBoxItem, flow))
     }
 
-    private static func modified(_ element: any View, _ node: Node, _ placement: CSSPlacement?, _ flow: Axis?) -> any View {
-        let modifiers = node.modifiers.subtracting(.traits)
+    private static func modified(_ element: any View, _ node: Node, _ isBoxItem: Bool, _ flow: Axis?) -> any View {
+        var modifiers = node.modifiers.subtracting(.traits)
+        if isBoxItem { modifiers.remove(.margins) }
         let shapedElement =
             ButtonElement.shapesLabel(node)
-            ? stretched(ButtonElement(node: node, labelFlow: flow), placement)
-            : shaped(element, node, modifiers, placement, flow)
+            ? boxed(ButtonElement(node: node, labelFlow: flow), node, isBoxItem)
+            : shaped(element, node, modifiers, isBoxItem, flow)
         return hosted(behaved(shapedElement, node, modifiers), node, modifiers)
     }
 
-    private static func stretched(_ element: any View, _ placement: CSSPlacement?) -> any View {
-        guard let placement, case let .stretch(axis) = placement else { return element }
-        return element.applying(StretchFrame(axis: axis))
+    private static func boxed(_ element: any View, _ node: Node, _ isBoxItem: Bool) -> any View {
+        isBoxItem ? element.applying(BoxItem(node: node)) : element
     }
 
-    static func shaped(
-        _ element: any View, _ node: Node, _ modifiers: ModifierSet, _ placement: CSSPlacement?, _ flow: Axis?
-    ) -> any View {
+    static func shaped(_ element: any View, _ node: Node, _ modifiers: ModifierSet, _ isBoxItem: Bool, _ flow: Axis?) -> any View {
         let attributes = node.attributes
-        var view = stretched(element, placement)
+        var view = element
         if modifiers.contains(.safeArea) { view = view.applying(SafeAreaInsets(node: node)) }
-        if modifiers.contains(.framing) {
+        if isBoxItem {
+            view = view.applying(MinContentWords(node: node))
+            if !BoxElement.isBox(node) { view = view.applying(Framing(attributes: Framing.unsized(attributes), isBounded: false)) }
+            view = view.applying(BoxItem(node: node))
+        } else if modifiers.contains(.framing), !BoxElement.isBox(node) {
             let sized = FlexItem.resolved(attributes, along: flow)
             let isBounded = modifiers.contains(.bounded) || ModifierSet(attributes: sized).contains(.bounded)
             view = view.applying(Framing(attributes: sized, isBounded: isBounded)).applying(Sizing(attributes: sized))
         }
-        if modifiers.contains(.decorations) { view = view.applying(BorderBand(attributes: attributes)) }
+        if modifiers.contains(.decorations) {
+            view = view.applying(BorderBand(attributes: attributes, isInset: !BoxElement.isBox(node)))
+        }
         if modifiers.contains(.typography) { view = view.applying(Typography(node: node)) }
         if modifiers.contains(.appearance) { view = view.applying(Appearance(attributes: attributes)) }
         if modifiers.contains(.decorations) { view = view.applying(Decorations(node: node)) }
@@ -164,12 +168,10 @@ enum NodeShape {
         return view
     }
 
-    private static func element(of node: Node, placement: CSSPlacement?) -> any View {
+    private static func element(of node: Node, isBoxItem: Bool) -> any View {
         if NodeView.multiple.contains(node.name) { return MultipleElement(node: node) }
         let attributes = node.attributes
-        if ["vstack", "hstack"].contains(node.name), attributes["css"]?.isTrue == true {
-            return CSSStack(node: node, placement: placement)
-        }
+        if BoxElement.isBox(node) { return BoxElement(node: node, isNested: isBoxItem) }
         let alignment = attributes["alignment"]?.string
         let spacing = attributes["spacing"]?.number.map { CGFloat($0) }
         switch node.name {

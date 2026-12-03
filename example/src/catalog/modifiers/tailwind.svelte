@@ -18,9 +18,7 @@
   </button>
 </hstack>
 <vstack
-  class="mt-2 gap-2 rounded-lg border-t border-neutral-300 pt-2 dark:border-neutral-700"
-  css
-  direction="vertical"
+  class="mt-2 flex flex-col gap-2 rounded-lg border-t border-neutral-300 pt-2 dark:border-neutral-700"
   container=""
 >
   <p boxsizing="border-box" width={160} border={{ width: 2, color: "orange" }}>
@@ -33,7 +31,7 @@
   >
     Centered with margin, and balanced across its lines
   </p>
-  <p selfalign="end" class="text-sm text-neutral-600 dark:text-neutral-300">
+  <p class="self-end text-sm text-neutral-600 dark:text-neutral-300">
     Aligned to the end of the stack
   </p>
   <p class="text-sm text-neutral-600 dark:text-neutral-300">

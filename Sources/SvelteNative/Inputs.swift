@@ -138,7 +138,7 @@ struct ButtonElement: View {
 
     @ViewBuilder private var label: some View {
         if Self.shapesLabel(node) {
-            AnyView(NodeShape.shaped(Children(node: node), node, node.modifiers.subtracting(.traits), nil, labelFlow))
+            AnyView(NodeShape.shaped(Children(node: node), node, node.modifiers.subtracting(.traits), false, labelFlow))
                 .ifLet(node.attributes["contentshape"] == nil ? Rectangle() : nil) { $0.contentShape($1) }
         } else {
             Children(node: node)

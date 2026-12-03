@@ -35,12 +35,12 @@ const typed = new Set([
 ]);
 const resolvedInJavaScript = new Set(["class", "style"]);
 const readInJavaScript = new Set(["href", "data-sveltekit-replacestate"]);
-const readByTheParent = new Set(["selfalign", "completion", "id"]);
+const readByTheParent = new Set(["completion", "id"]);
 const readByStateFeedback = new Set(["pressed", "hovered"]);
 const dispatchedPerAction = new Set(["ona11yaction"]);
 const dispatchedByTheStore = new Set(["onintroend", "onoutroend"]);
 const htmlAndSvgReaders = new Set(["Markup.swift", "Vector.swift"]);
-const internal = new Set(["listens", "signals"]);
+const internal = new Set(["listens", "signals", "boxstyle"]);
 const stampedInDevelopment = new Set(["data-loc"]);
 
 function stringEnd(text: string, start: number): number {
