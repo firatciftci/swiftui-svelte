@@ -5,7 +5,7 @@
 - [Coming from SvelteKit](coming-from-sveltekit.md): what carries over from SvelteKit, the native elements that replace HTML, styling with CSS and Tailwind, and apps without a server.
 - [Coming from React Native and Expo](coming-from-react-native.md): components, hooks, Expo Router, and Expo modules with their Svelte Native equivalents, and layout without flexbox.
 - [Element reference](reference.md): every element and modifier, with the type of each attribute and an example.
-- [Elements](elements.md): how the elements behave, from rich text, colors, and shapes to bindable components, refs and focus, transitions, presentations, and accessibility.
+- [Elements](elements.md): how the elements behave, from rich text, colors, and shapes to bindable components, element handles and focus, transitions, presentations, and accessibility.
 - [Icons](icons.md): the icon sets, how to name an icon, aliases, and how icons draw on each platform.
 - [Svelte features](svelte-features.md): which Svelte features work, how transitions and `animate:flip` become native animations, and what to use instead of the features that need the DOM.
 - [Svelte compatibility](svelte-compatibility.md): the few places where an app behaves differently from Svelte on the web because it draws native views, with what to write instead.

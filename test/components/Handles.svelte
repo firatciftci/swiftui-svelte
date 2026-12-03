@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { fields, formEvents, handles } from "./handle-state.svelte.ts";
+  import { fields, formEvents, handles, nodes } from "./handle-state.svelte.ts";
   import { state } from "./state.svelte.ts";
 </script>
 
@@ -9,7 +9,14 @@
   {/each}
 </sn-list>
 {#if state.show}
-  <input testid="field" value="ada" bind:this={handles.field} />
+  <input
+    testid="field"
+    value="ada"
+    bind:this={handles.field}
+    {@attach (node: unknown) => {
+      nodes.field = node;
+    }}
+  />
 {/if}
 <form
   testid="form"

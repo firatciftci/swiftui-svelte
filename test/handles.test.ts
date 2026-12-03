@@ -4,6 +4,7 @@ import { flushSync } from "svelte";
 import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { elements, markupElements } from "@sveltenative/swiftui/known";
+import renderer from "@sveltenative/swiftui/renderer";
 import {
   byTestId,
   invocations,
@@ -15,6 +16,7 @@ import {
   fields,
   formEvents,
   handles,
+  nodes,
 } from "./components/handle-state.svelte.ts";
 import Handles from "./components/Handles.svelte";
 import { resetState, state } from "./components/state.svelte.ts";
@@ -227,6 +229,26 @@ describe("element handles from bind:this", () => {
       { id: id("list"), method: "track", options: {} },
       { id: id("field"), method: "track", options: {} },
     ]);
+  });
+
+  it("tracks an element again after it leaves the host and comes back", async () => {
+    const field = nodes.field as Parameters<typeof renderer.getParent>[0];
+    const parent = renderer.getParent(field) as Parameters<
+      typeof renderer.insert
+    >[0];
+    const anchor = renderer.getNextSibling(field) as Parameters<
+      typeof renderer.insert
+    >[2];
+    handles.field?.getBoundingClientRect();
+    await settle();
+    renderer.insert(renderer.createFragment(), field, null);
+    await settle();
+    renderer.insert(parent, field, anchor);
+    await settle();
+    reset();
+    handles.field?.getBoundingClientRect();
+    await settle();
+    expect(sent()).toEqual([{ id: id("field"), method: "track", options: {} }]);
   });
 
   it("submits, validates, and resets a form", async () => {

@@ -209,6 +209,7 @@ const invocations: Array<
   [element: ElementNode, method: string, options: Record<string, unknown>]
 > = [];
 const completions = new Map<number, () => void>();
+const tracked = new WeakSet<ElementNode>();
 const focusDelegation = { count: 0 };
 const outros = new Map<
   number,
@@ -528,6 +529,7 @@ function flushInvocations(): void {
   for (const [element, method, options] of invocations) {
     if (method === "settled" || element.state === State.Native)
       __nativeInvoke(element.id, method, JSON.stringify(options));
+    else if (method === "track") tracked.delete(element);
   }
   invocations.length = 0;
 }
@@ -689,6 +691,7 @@ function materialize(node: ChildNode): void {
 function unmark(node: ChildNode): void {
   node.state = State.Local;
   if (node.kind !== "element") return;
+  tracked.delete(node);
   for (let child = node.first; child != null; child = child.next) {
     if (child.state !== State.Local) unmark(child);
   }
@@ -1969,8 +1972,6 @@ function isBarred(element: ElementNode, form: ElementNode): boolean {
   }
   return false;
 }
-
-const tracked = new WeakSet<ElementNode>();
 
 class ElementFacade extends EventTargetShim {
   static nodeOf(facade: ElementFacade): ElementNode {
