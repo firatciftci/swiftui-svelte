@@ -1,4 +1,4 @@
-export const protocol = 5;
+export const protocol = 6;
 
 export const version = "0.0.0";
 

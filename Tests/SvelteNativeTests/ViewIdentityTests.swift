@@ -50,7 +50,7 @@
         "a11yrotors": "[\"Warnings\"]", "a11ylinkedgroup": "\"total\"", "gesture": "{ \"priority\": \"high\" }",
         "focus": "\"email\"", "focusid": "\"email\"",
         "focusable": "true",
-        "focused": "false", "keys": "[\"left\"]", "draggable": "{ id: 1 }",
+        "focused": "false", "keys": "[\"left\"]", "draggable": "true",
         "submitscope": "true", "longpressduration": "1", "cellanchor": "\"top\"", "colspan": "2",
         "columnalignment": "\"leading\"",
         "dir": "\"rtl\"", "lang": "\"tr\"", "colorscheme": "\"dark\"", "dynamictypesize": "\"large\"", "feedbacktrigger": "1",
@@ -71,7 +71,7 @@
         "drawinggroup",
         "geometrygroup", "labelshidden", "privacysensitive", "colorinvert", "luminancetoalpha", "backgroundextensioneffect", "shader",
         "phases", "keyframes",
-        "hidden", "removed", "lighten", "linebox", "position", "tag", "focusable", "draggable", "listens drop", "listens a11yactivate",
+        "hidden", "removed", "lighten", "linebox", "position", "tag", "focusable", "draggable", "listens a11yactivate",
         "listens a11yadjust", "listens a11yescape", "toolbarrole", "a11yrotor", "a11yrotors", "a11ylinkedgroup",
     ]
 
@@ -96,7 +96,7 @@
         globalThis.drop = () => { ops.push(3, 50); commit(); };
         globalThis.__svelteMount = (id) => {
           const declared = \(Array(samples.keys).sorted())
-          ops.push(0, 1, 5, id);
+          ops.push(0, 1, 6, id);
           const stack = name("vstack"), probe = name("probe"), txt = name("span");
           const attributes = declared.map((attribute) => [name(attribute), null]);
           attributes.push([name("listens"), \(events)]);
@@ -127,7 +127,7 @@
         };
         const text = (value) => [-(ids++), value];
         globalThis.__svelteMount = (id) => {
-          ops.push(0, 1, 5, id);
+          ops.push(0, 1, 6, id);
           const scene = element("vstack", { font: "largeTitle", spacing: 8 }, [
             element("span", {}, [text("Hello")]),
             element("button", {}, [element("sn-icon", { name: "star" })]),

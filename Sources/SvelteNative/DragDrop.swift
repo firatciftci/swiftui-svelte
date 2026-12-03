@@ -13,9 +13,8 @@ nonisolated struct DragPayload: Transferable, Codable, Equatable {
         self.value = value
     }
 
-    init?(_ attributes: [String: JSONValue]) {
-        guard let value = attributes["draggable"], value != .null, value != false else { return nil }
-        self.value = value
+    static func isDraggable(_ value: JSONValue?) -> Bool {
+        value == true || value == "true"
     }
 
     init(from decoder: any Decoder) throws {
@@ -26,17 +25,17 @@ nonisolated struct DragPayload: Transferable, Codable, Equatable {
         try value.encode(to: encoder)
     }
 
-    private var text: String {
-        if case let .string(text) = value { text } else { "" }
+    private var plainText: String? {
+        if case let .object(formats) = value, case let .string(text) = formats["text/plain"] { text } else { nil }
     }
 
     static var transferRepresentation: some TransferRepresentation {
         CodableRepresentation(contentType: .svelteValue)
-        ProxyRepresentation(exporting: \.text).exportingCondition {
-            if case .string = $0.value { true } else { false }
+        ProxyRepresentation(exporting: { $0.plainText ?? "" }).exportingCondition { $0.plainText != nil }
+        ProxyRepresentation { (text: String) in Self(value: ["text/plain": .string(text)]) }
+        ProxyRepresentation { (url: URL) in
+            Self(value: ["text/uri-list": .string(url.absoluteString), "text/plain": .string(url.absoluteString)])
         }
-        ProxyRepresentation { (text: String) in Self(value: .string(text)) }
-        ProxyRepresentation { (url: URL) in Self(value: .string(url.absoluteString)) }
     }
 
     static func drop(_ items: Array<Self>, at location: CGPoint) -> JSONValue {
@@ -49,8 +48,8 @@ struct DragAndDrop: ViewModifier {
     @Environment(SvelteRuntime.self) private var runtime
 
     func body(content: Content) -> some View {
-        dragging(content, DragPayload(node.attributes), preview: node.attachment("dragpreview"))
-            .gated(node.listens(to: "drop")) {
+        dragging(content, isDraggable: DragPayload.isDraggable(node.attributes["draggable"]), preview: node.attachment("dragpreview"))
+            .gated(node.listens(to: "drop") || node.listens(to: "droptargetchange")) {
                 $0.dropDestination(for: DragPayload.self) { items, location in
                     runtime.dispatch(node.id, "drop", DragPayload.drop(items, at: location))
                     return true
@@ -60,11 +59,12 @@ struct DragAndDrop: ViewModifier {
             }
     }
 
-    @ViewBuilder private func dragging(_ content: Content, _ payload: DragPayload?, preview: Node?) -> some View {
-        if let payload, let preview {
-            content.draggable(payload) { Children(node: preview).environment(runtime) }
-        } else if let payload {
-            content.draggable(payload)
+    @ViewBuilder private func dragging(_ content: Content, isDraggable: Bool, preview: Node?) -> some View {
+        let id = node.id
+        if isDraggable, let preview {
+            content.draggable(runtime.dragData(id)) { Children(node: preview).environment(runtime) }
+        } else if isDraggable {
+            content.draggable(runtime.dragData(id))
         } else {
             content
         }

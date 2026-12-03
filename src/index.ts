@@ -3,7 +3,6 @@ export type {
   AnimationOptions,
   Color,
   CustomAlignment,
-  DropValue,
   JSONValue,
   MagnifyValue,
   Rect,

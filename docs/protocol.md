@@ -4,7 +4,7 @@ This document specifies what a host must implement to run a Svelte Native app. A
 
 The words "must," "must not," "should," and "may" are normative. Where a statement describes SwiftUI behavior, a Compose host must emulate the observable effect or document why it cannot.
 
-This is protocol version 5, and Section 10 explains what the version means and when it changes.
+This is protocol version 6, and Section 10 explains what the version means and when it changes.
 
 ## 1. Overview
 
@@ -181,28 +181,32 @@ __svelteDispatch(id, type, payload, request?)
 
 The payloads for the built-in event types that the iOS host sends are in this table. For any event that is not listed, the payload is `null`.
 
-| Type                                | Payload                                                                               | Notes                                                                                                                                                              |
-| ----------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `tap`, `longpress`, `primaryaction` | `null`                                                                                |                                                                                                                                                                    |
-| `appear`, `disappear`               | `null`                                                                                |                                                                                                                                                                    |
-| `focus`, `blur`                     | `null`                                                                                |                                                                                                                                                                    |
-| `scroll`                            | `{ "x", "y", "width", "height", "contentWidth", "contentHeight" }` in points          | Rounded to two decimals.                                                                                                                                           |
-| `scrollphase`                       | `{ "phase": "idle" \| "tracking" \| "interacting" \| "decelerating" \| "animating" }` |                                                                                                                                                                    |
-| `scrollvisibility`                  | `{ "visible": boolean }`                                                              | The threshold comes from `visibilitythreshold`.                                                                                                                    |
-| `resize`                            | `{ "width", "height" }` in points                                                     |                                                                                                                                                                    |
-| `pop`                               | integer count of popped path entries                                                  |                                                                                                                                                                    |
-| `refresh`                           | `null`                                                                                | Carries a request.                                                                                                                                                 |
-| `task`                              | `null`                                                                                | Carries a request. The bundle passes an `AbortSignal`.                                                                                                             |
-| `taskcancel`                        | the request number, in the payload position                                           | Aborts the task or refresh with that request.                                                                                                                      |
-| `click`                             | `null`                                                                                |                                                                                                                                                                    |
-| `submit`                            | `null`                                                                                |                                                                                                                                                                    |
-| `change`, `input`                   | the new value                                                                         | Text and control value changes.                                                                                                                                    |
-| `badinput`                          | `true` or `false`                                                                     | A number field sends it when its text stops or starts parsing as a number. The bundle reports it as `validity.badInput` and an empty `value` and runs no handlers. |
-| `load`, `error`                     | element-specific                                                                      | Image load results.                                                                                                                                                |
+| Type                                | Payload                                                                               | Notes                                                                                                                                                                  |
+| ----------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tap`, `longpress`, `primaryaction` | `null`                                                                                |                                                                                                                                                                        |
+| `appear`, `disappear`               | `null`                                                                                |                                                                                                                                                                        |
+| `focus`, `blur`                     | `null`                                                                                |                                                                                                                                                                        |
+| `scroll`                            | `{ "x", "y", "width", "height", "contentWidth", "contentHeight" }` in points          | Rounded to two decimals.                                                                                                                                               |
+| `scrollphase`                       | `{ "phase": "idle" \| "tracking" \| "interacting" \| "decelerating" \| "animating" }` |                                                                                                                                                                        |
+| `scrollvisibility`                  | `{ "visible": boolean }`                                                              | The threshold comes from `visibilitythreshold`.                                                                                                                        |
+| `resize`                            | `{ "width", "height" }` in points                                                     |                                                                                                                                                                        |
+| `pop`                               | integer count of popped path entries                                                  |                                                                                                                                                                        |
+| `refresh`                           | `null`                                                                                | Carries a request.                                                                                                                                                     |
+| `task`                              | `null`                                                                                | Carries a request. The bundle passes an `AbortSignal`.                                                                                                                 |
+| `taskcancel`                        | the request number, in the payload position                                           | Aborts the task or refresh with that request.                                                                                                                          |
+| `click`                             | `null`                                                                                |                                                                                                                                                                        |
+| `submit`                            | `null`                                                                                |                                                                                                                                                                        |
+| `change`, `input`                   | the new value                                                                         | Text and control value changes.                                                                                                                                        |
+| `badinput`                          | `true` or `false`                                                                     | A number field sends it when its text stops or starts parsing as a number. The bundle reports it as `validity.badInput` and an empty `value` and runs no handlers.     |
+| `load`, `error`                     | element-specific                                                                      | Image load results.                                                                                                                                                    |
+| `drop`                              | `{ "items": [{ format: data }], "location": { "x", "y" } }`                           | Each item maps formats to strings, as `__svelteDragStart` returned them, and text or a link from another app arrives as `text/plain` (a link also as `text/uri-list`). |
+| `droptargetchange`                  | `true` or `false`                                                                     | Sent when a drag moves onto or off an element that listens for `drop` or `droptargetchange`.                                                                           |
 
 A host must not send `input` while an input method is composing text in the field (marked text). It sends `input` once the composition ends, with the field's full text, so that a handler that transforms the value never sees or replaces text that the user hasn't confirmed.
 
 `introend` and `outroend` report that an element's transition has finished (Section 3.10). Their payload is `null`. The host sends `outroend` after it has removed the node, so it is the one event that names an ID the bundle has already removed.
+
+When the user starts dragging an element whose `draggable` is `true` or `"true"`, the host calls `__svelteDragStart(id)` synchronously. It returns a JSON string of an object that maps formats, such as `text/plain`, to strings, and the host carries that object as the drag's data. If a handler canceled `dragstart`, it returns `null` and the host carries no data.
 
 The bundle also has a `hover` event with the payload that its element documents, and three application events that are not element events (`memorywarning`, `openurl`, and `launch`, Section 5).
 
@@ -943,7 +947,7 @@ The host draws the shapes in order and scales the view box to fit a square of `s
 
 ### 10.1 What `protocol` means
 
-`protocol` is an integer that names the wire format of the render protocol (Section 3) and the `__native*` and `__svelte*` globals that carry it. It is sent in each `root` record. The `protocol` value in `src/protocol.ts` is `5`.
+`protocol` is an integer that names the wire format of the render protocol (Section 3) and the `__native*` and `__svelte*` globals that carry it. It is sent in each `root` record. The `protocol` value in `src/protocol.ts` is `6`.
 
 `protocol` does not describe the npm package version or the Swift package version. Those are separate, and a release may change one without changing the other.
 
@@ -977,18 +981,18 @@ When the bundle is evaluated, it sets the global `__svelteBundle` to `{ "version
 
 ### 10.4 Compatibility
 
-A host implements exactly one protocol version, and so does a bundle. A bundle runs only on a host with the same `protocol`. There are no version ranges and no support for the previous version, because the bundle always ships inside the app it was built with. Svelte Native 1.0 uses protocol 5, and a release that changes it is a major release of both the npm package and the Swift package.
+A host implements exactly one protocol version, and so does a bundle, which runs only on a host with the same `protocol`. There are no version ranges and no support for the previous version, because the bundle always ships inside the app it was built with. Svelte Native 1.0 uses protocol 6, and a release that changes it is a major release of both the npm package and the Swift package.
 
 ## 11. Planned changes
 
-These are known gaps in protocol 5 that can be added later without a bump, as Section 10.2 describes; until then, a host must not depend on them.
+These are known gaps in protocol 6 that can be added later without a bump, as Section 10.2 describes; until then, a host must not depend on them.
 
 - A standard way for a host to report unsupported values to the bundle, in addition to logs.
 - Writing each storage key separately for `localStorage`, instead of saving the whole map at once.
 
 ## 12. Conformance
 
-A host conforms to protocol 5 when it does all of these:
+A host conforms to protocol 6 when it does all of these:
 
 1. It checks the `root` protocol version before it applies any operation from that batch, and it refuses mismatches without applying any of the batch.
 2. It keeps the name table for the life of the engine instance, and it resets it when the engine restarts.

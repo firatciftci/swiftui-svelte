@@ -13,7 +13,7 @@ struct DragDropTests {
     }
 
     @Test func carriesAnyJSONValueToAnotherElement() async throws {
-        let value: JSONValue = ["name": "Apple", "count": 3, "tags": ["red", true, .null]]
+        let value: JSONValue = ["application/json": #"{"name":"Apple","count":3}"#, "text/plain": "Apple"]
         let provider = NSItemProvider()
         provider.register(DragPayload(value: value))
         #expect(provider.registeredContentTypes.first == .svelteValue)
@@ -31,33 +31,37 @@ struct DragDropTests {
 
     @Test func offersAStringToOtherAppsAsText() async throws {
         let text = NSItemProvider()
-        text.register(DragPayload(value: "Apple"))
+        text.register(DragPayload(value: ["text/plain": "Apple"]))
         #expect(try await load(String.self, from: text) == "Apple")
         let object = NSItemProvider()
-        object.register(DragPayload(value: ["name": "Apple"]))
+        object.register(DragPayload(value: ["application/json": #"{"name":"Apple"}"#]))
         #expect(!object.registeredContentTypes.contains { $0.conforms(to: .plainText) })
     }
 
     @Test func takesTextAndLinksFromOtherApps() async throws {
         let text = NSItemProvider()
         text.register("From another app")
-        #expect(try await load(DragPayload.self, from: text).value == "From another app")
+        #expect(try await load(DragPayload.self, from: text).value == ["text/plain": "From another app"])
         let url = try #require(URL(string: "https://www.swift.org"))
         let link = NSItemProvider()
         link.register(url)
-        #expect(try await load(DragPayload.self, from: link).value == "https://www.swift.org")
+        #expect(
+            try await load(DragPayload.self, from: link).value
+                == ["text/uri-list": "https://www.swift.org", "text/plain": "https://www.swift.org"])
     }
 
-    @Test func turnsDraggingOffForFalseOrNothing() {
-        #expect(DragPayload(["draggable": ["id": 1]])?.value == ["id": 1])
-        #expect(DragPayload(["draggable": 0])?.value == 0)
-        #expect(DragPayload(["draggable": false]) == nil)
-        #expect(DragPayload(["draggable": .null]) == nil)
-        #expect(DragPayload([:]) == nil)
+    @Test func dragsOnlyWhenDraggableIsTrue() {
+        #expect(DragPayload.isDraggable(true))
+        #expect(DragPayload.isDraggable("true"))
+        #expect(!DragPayload.isDraggable(false))
+        #expect(!DragPayload.isDraggable("false"))
+        #expect(!DragPayload.isDraggable(.null))
+        #expect(!DragPayload.isDraggable(nil))
     }
 
     @Test func reportsTheDroppedValuesAndWhereTheyLanded() {
-        let drop = DragPayload.drop([DragPayload(value: "a"), DragPayload(value: ["id": 2])], at: CGPoint(x: 12, y: 30.5))
-        #expect(drop == ["items": ["a", ["id": 2]], "location": ["x": 12, "y": 30.5]])
+        let drop = DragPayload.drop(
+            [DragPayload(value: ["text/plain": "a"]), DragPayload(value: ["application/json": "2"])], at: CGPoint(x: 12, y: 30.5))
+        #expect(drop == ["items": [["text/plain": "a"], ["application/json": "2"]], "location": ["x": 12, "y": 30.5]])
     }
 }

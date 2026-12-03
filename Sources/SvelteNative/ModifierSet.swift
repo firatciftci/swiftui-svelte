@@ -160,7 +160,7 @@ struct ModifierSet: OptionSet, Hashable {
         "longpress": .gestures, "tap": .gestures, "drag": .gestures, "magnify": .gestures, "rotate": .gestures,
         "hover": .pointer,
         "keypress": .keyboard, "submit": .keyboard, "focus": .keyboard, "blur": .keyboard, "focuschange": .keyboard,
-        "drop": .dragDrop, "droptargetchange": .dragDrop,
+        "dragstart": .dragDrop, "drop": .dragDrop, "droptargetchange": .dragDrop,
         "scrollvisibility": .scrolling,
         "resize": .resizing, "reservedregionschange": .resizing,
         "tipaction": [.attachments, .tipped],

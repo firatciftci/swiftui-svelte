@@ -10706,8 +10706,9 @@
       "name": "draggable",
       "description": {
         "kind": "markdown",
-        "value": "Lets the user touch and hold the element, then drag it onto an element with `ondrop`, which receives this value. Any JSON value works, such as a string, a number, or an object. A string also drops into other apps as text. `false` turns dragging off. To show something other than the element under the finger, add a `dragpreview` child."
-      }
+        "value": "Set `true` to turn dragging on, which lets the user touch and hold the element and drag it onto another element, as on the web. `ondragstart` puts the data to carry in `event.dataTransfer`, and data in `text/plain` also drops into other apps as text. To show something other than the element under the finger, add a `dragpreview` child."
+      },
+      "values": [{ "name": "true" }, { "name": "false" }]
     },
     {
       "name": "drawinggroup",
@@ -11232,17 +11233,38 @@
       }
     },
     {
-      "name": "ondrop",
+      "name": "ondragenter",
       "description": {
         "kind": "markdown",
-        "value": "Runs when the user drops values on the element: the `draggable` values of elements in this app, or text and links from other apps as strings."
+        "value": "Runs when a drag moves onto the element, so the element can highlight itself, and the element takes drops while it has `ondrop`, `ondragenter`, `ondragover`, or `ondragleave`."
       }
     },
     {
-      "name": "ondroptargetchange",
+      "name": "ondragleave",
       "description": {
         "kind": "markdown",
-        "value": "Runs with `true` when a drag that the element can take moves over it, and with `false` when the drag leaves or drops, so the element can highlight itself."
+        "value": "Runs when a drag leaves the element or drops on it."
+      }
+    },
+    {
+      "name": "ondragover",
+      "description": {
+        "kind": "markdown",
+        "value": "Runs when a drag moves over the element, right after `ondragenter`, and a drop is allowed without calling `preventDefault()` here, so web code that calls it still works."
+      }
+    },
+    {
+      "name": "ondragstart",
+      "description": {
+        "kind": "markdown",
+        "value": "Runs when the user starts dragging the element, which needs `draggable`, so you can put the data to carry in `event.dataTransfer` with `setData(format, data)` (calling `preventDefault()` here sends the drag with no data)."
+      }
+    },
+    {
+      "name": "ondrop",
+      "description": {
+        "kind": "markdown",
+        "value": "Runs when the user drops on the element, with the dropped data in `event.dataTransfer`, where `getData(format)` returns the first item's data in that format and `items` lists every item's data, and with the drop position in `offsetX` and `offsetY`. Text and links from other apps arrive as `text/plain` (links also as `text/uri-list`)."
       }
     },
     {

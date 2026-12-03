@@ -82,5 +82,12 @@
     "supportsopacity",
     "titlevisibility"
   ],
-  "events": ["ondrag", "onhover", "onkeypress", "onreject", "ontap"]
+  "events": [
+    "ondrag",
+    "ondroptargetchange",
+    "onhover",
+    "onkeypress",
+    "onreject",
+    "ontap"
+  ]
 }

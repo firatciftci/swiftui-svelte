@@ -182,6 +182,9 @@ const groupedEvents = between("byEvent", "byAttachment");
 
 const hostEvents: Readonly<Record<string, string>> = {
   click: "tap",
+  dragenter: "droptargetchange",
+  dragleave: "droptargetchange",
+  dragover: "droptargetchange",
   keydown: "keypress",
   pointerdown: "drag",
   pointerenter: "hover",
@@ -563,7 +566,7 @@ it("keeps the bridge protocol frozen at the version that 1.0 ships", () => {
   );
   const spec = readRepoFile("docs/protocol.md");
   expect({ protocol, opcodes }).toEqual({
-    protocol: 5,
+    protocol: 6,
     opcodes: {
       root: 0,
       insert: 1,

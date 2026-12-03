@@ -42,6 +42,7 @@ declare function __nativeLog(
 declare var __nativeDiagnostic: ((json: string) => void) | undefined;
 declare var __nativeReportError: ((error: unknown) => void) | undefined;
 declare var __svelteBundle: { version: string; protocol: number };
+declare var __svelteDragStart: (id: number) => string | null;
 declare var __svelteDispatch: (
   id: number,
   type: string,

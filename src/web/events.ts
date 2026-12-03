@@ -634,3 +634,92 @@ function invoke(node: EventTargetShim, event: EventShim, phase: number): void {
     report(error);
   }
 }
+
+const formats: Readonly<Record<string, string>> = {
+  text: "text/plain",
+  url: "text/uri-list",
+};
+
+function formatOf(format: string): string {
+  const lowered = format.toLowerCase();
+  return formats[lowered] ?? lowered;
+}
+
+export class DataTransferItemShim {
+  readonly #data: string;
+  readonly kind = "string";
+  readonly type: string;
+
+  constructor(type: string, data: string) {
+    this.type = type;
+    this.#data = data;
+  }
+
+  getAsString(callback: ((data: string) => void) | null): void {
+    if (callback != null) queueMicrotask(() => callback(this.#data));
+  }
+
+  getAsFile(): null {
+    return null;
+  }
+}
+
+export class DataTransferShim {
+  readonly #data = new Map<string, string>();
+  readonly #dropped: Array<DataTransferItemShim> = [];
+  dropEffect: "copy" | "link" | "move" | "none" = "none";
+  effectAllowed = "uninitialized";
+  readonly files: ReadonlyArray<never> = [];
+
+  constructor(items: ReadonlyArray<Readonly<Record<string, string>>> = []) {
+    const first = Object.entries(items[0] ?? {});
+    for (const [format, data] of first) this.#data.set(format, data);
+    for (const item of items) {
+      const entries = Object.entries(item);
+      for (const [format, data] of entries)
+        this.#dropped.push(new DataTransferItemShim(format, data));
+    }
+  }
+
+  get types(): Array<string> {
+    return [...this.#data].map(([format]) => format);
+  }
+
+  get items(): Array<DataTransferItemShim> {
+    if (this.#dropped.length > 0) return [...this.#dropped];
+    return [...this.#data].map(
+      ([format, data]) => new DataTransferItemShim(format, data),
+    );
+  }
+
+  getData(format: string): string {
+    return this.#data.get(formatOf(format)) ?? "";
+  }
+
+  setData(format: string, data: string): void {
+    this.#data.set(formatOf(format), data);
+  }
+
+  clearData(format?: string): void {
+    if (format == null) this.#data.clear();
+    else this.#data.delete(formatOf(format));
+  }
+
+  setDragImage(): void {}
+
+  toJSON(): Record<string, string> {
+    return Object.fromEntries(this.#data);
+  }
+}
+
+export class DragEventShim extends MouseEventShim {
+  readonly dataTransfer: DataTransferShim | null;
+
+  constructor(
+    type: string,
+    init: MouseEventInit & { dataTransfer?: DataTransferShim | null } = {},
+  ) {
+    super(type, init);
+    this.dataTransfer = init.dataTransfer ?? null;
+  }
+}

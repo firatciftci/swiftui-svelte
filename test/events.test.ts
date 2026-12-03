@@ -29,7 +29,7 @@ import {
 import Activation from "./components/Activation.svelte";
 import { activated, controls } from "./components/activation.ts";
 import Events from "./components/Events.svelte";
-import { entries, events, forms, seen } from "./components/events.ts";
+import { dropped, entries, events, forms, seen } from "./components/events.ts";
 import FormEntries from "./components/FormEntries.svelte";
 import NativeEvents from "./components/NativeEvents.svelte";
 import NativeHover from "./components/NativeHover.svelte";
@@ -500,6 +500,37 @@ describe("events of native elements", () => {
       ["pointerdown", "drag-card", 3, 1, "touch"],
       ["pointerup", "drag-card", 3, 0, "touch"],
     ]);
+  });
+
+  it("collect a drag's data from ondragstart and hand it to ondrop", async () => {
+    dropped.length = 0;
+    const source = byTestId("drag-source");
+    expect(source?.attributes.get("draggable")).toBe("true");
+    expect(source?.attributes.get("listens")).toEqual(["dragstart"]);
+    expect(byTestId("drop-zone")?.attributes.get("listens")).toEqual([
+      "drop",
+      "droptargetchange",
+    ]);
+    expect(
+      JSON.parse(globalThis.__svelteDragStart(source?.id ?? 0) ?? "null"),
+    ).toEqual({ "text/plain": "Apple", "application/json": '{"id":1}' });
+    await act(() => dispatch(byTestId("drop-zone"), "droptargetchange", true));
+    await act(() =>
+      dispatch(byTestId("drop-zone"), "drop", {
+        items: [{ "text/plain": "Apple" }, { "text/plain": "Pear" }],
+        location: { x: 6, y: 7 },
+      }),
+    );
+    await act(() => dispatch(byTestId("drop-zone"), "droptargetchange", false));
+    expect(
+      seen.map((event) => [event.type, (event as DragEvent).offsetX]),
+    ).toEqual([
+      ["dragenter", 0],
+      ["dragover", 0],
+      ["drop", 6],
+      ["dragleave", 0],
+    ]);
+    expect(dropped).toEqual(["Apple", "2"]);
   });
 
   it("keep a span's bounds from its latest tap for getClientRects()", async () => {

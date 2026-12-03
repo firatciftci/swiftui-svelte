@@ -1036,7 +1036,9 @@ This element doesn't take modifiers.
     padding
     background="orange"
     radius={8}
-    draggable="Ticket 42"
+    draggable="true"
+    ondragstart={(event) =>
+      event.dataTransfer?.setData("text/plain", "Ticket 42")}
   >
     <sn-icon name="sf:ticket" />
     <p>Ticket 42</p>
@@ -1056,8 +1058,8 @@ This element doesn't take modifiers.
     minheight={120}
     background="secondarySystemBackground"
     radius={12}
-    ondrop={({ detail: drop }) =>
-      (moved = `Moved ${drop.items.join(", ")} to the board`)}
+    ondrop={(event) =>
+      (moved = `Moved ${event.dataTransfer?.getData("text/plain") ?? ""} to the board`)}
   >
     <p testid="board-status">{moved}</p>
   </vstack>
@@ -5812,16 +5814,17 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ### Drag and drop
 
-| Attribute            | Type                                      | Description                                                                                                                                                                                                                                                                                                                                     |
-| -------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `draggable`          | `JSONValue`                               | Lets the user touch and hold the element, then drag it onto an element with `ondrop`, which receives this value. Any JSON value works, such as a string, a number, or an object. A string also drops into other apps as text. `false` turns dragging off. To show something other than the element under the finger, add a `dragpreview` child. |
-| `ondrop`             | `(event: CustomEvent<DropValue>) => void` | Runs when the user drops values on the element: the `draggable` values of elements in this app, or text and links from other apps as strings.                                                                                                                                                                                                   |
-| `ondroptargetchange` | `(event: CustomEvent<boolean>) => void`   | Runs with `true` when a drag that the element can take moves over it, and with `false` when the drag leaves or drops, so the element can highlight itself.                                                                                                                                                                                      |
+| Attribute     | Type                           | Description                                                                                                                                                                                                                                                                                                                                      |
+| ------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `draggable`   | `boolean \| "true" \| "false"` | Set `true` to turn dragging on, which lets the user touch and hold the element and drag it onto another element, as on the web. `ondragstart` puts the data to carry in `event.dataTransfer`, and data in `text/plain` also drops into other apps as text. To show something other than the element under the finger, add a `dragpreview` child. |
+| `ondragstart` | `EventHandler<DragEvent>`      | Runs when the user starts dragging the element, which needs `draggable`, so you can put the data to carry in `event.dataTransfer` with `setData(format, data)` (calling `preventDefault()` here sends the drag with no data).                                                                                                                    |
+| `ondragenter` | `EventHandler<DragEvent>`      | Runs when a drag moves onto the element, so the element can highlight itself, and the element takes drops while it has `ondrop`, `ondragenter`, `ondragover`, or `ondragleave`.                                                                                                                                                                  |
+| `ondragover`  | `EventHandler<DragEvent>`      | Runs when a drag moves over the element, right after `ondragenter`, and a drop is allowed without calling `preventDefault()` here, so web code that calls it still works.                                                                                                                                                                        |
+| `ondragleave` | `EventHandler<DragEvent>`      | Runs when a drag leaves the element or drops on it.                                                                                                                                                                                                                                                                                              |
+| `ondrop`      | `EventHandler<DragEvent>`      | Runs when the user drops on the element, with the dropped data in `event.dataTransfer`, where `getData(format)` returns the first item's data in that format and `items` lists every item's data, and with the drop position in `offsetX` and `offsetY`. Text and links from other apps arrive as `text/plain` (links also as `text/uri-list`).  |
 
 ```svelte
 <script lang="ts">
-  import type { DropValue } from "@sveltenative/swiftui";
-
   const fruits = [
     { name: "Apple", color: "red" },
     { name: "Pear", color: "green" },
@@ -5831,17 +5834,9 @@ Every element takes these attributes, except the few whose entries say they don'
   let isTargeted = $state(false);
   let highlights = $state(0);
 
-  function drop(event: DropValue): void {
-    for (const item of event.items) {
-      if (typeof item === "string") basket.push(item);
-      else if (
-        item != null &&
-        typeof item === "object" &&
-        "name" in item &&
-        typeof item.name === "string"
-      )
-        basket.push(item.name);
-    }
+  function drop(event: DragEvent): void {
+    const name = event.dataTransfer?.getData("text/plain") ?? "";
+    if (name !== "") basket.push(name);
   }
 </script>
 
@@ -5855,7 +5850,14 @@ Every element takes these attributes, except the few whose entries say they don'
         color="white"
         background={fruit.color}
         radius={8}
-        draggable={fruit}
+        draggable="true"
+        ondragstart={(event) => {
+          event.dataTransfer?.setData(
+            "application/json",
+            JSON.stringify(fruit),
+          );
+          event.dataTransfer?.setData("text/plain", fruit.name);
+        }}
       >
         {fruit.name}
       </p>
@@ -5865,7 +5867,9 @@ Every element takes these attributes, except the few whose entries say they don'
       padding
       background="secondarySystemBackground"
       radius={8}
-      draggable="Banana"
+      draggable="true"
+      ondragstart={(event) =>
+        event.dataTransfer?.setData("text/plain", "Banana")}
     >
       Banana
     </p>
@@ -5877,11 +5881,13 @@ Every element takes these attributes, except the few whose entries say they don'
     minheight={120}
     background={isTargeted ? "mint" : "secondarySystemBackground"}
     radius={12}
-    ondrop={({ detail }) => drop(detail)}
-    ondroptargetchange={({ detail: targeted }) => {
-      isTargeted = targeted;
-      if (targeted) highlights += 1;
+    ondragenter={() => {
+      isTargeted = true;
+      highlights += 1;
     }}
+    ondragover={(event) => event.preventDefault()}
+    ondragleave={() => (isTargeted = false)}
+    ondrop={drop}
   >
     <sn-icon name="sf:basket" font="largeTitle" color="secondary" />
     <p testid="basket-contents">
@@ -7002,8 +7008,11 @@ Every event that an element fires, with the elements that fire it and the type o
 | `oncompactcolumnchange`   | [`sn-split`](#sn-split)                                                                                                                                       | `(event: CustomEvent<SplitColumn>) => void`                                                   |
 | `ondelete`                | [`sn-list`](#sn-list), [`sn-section`](#sn-section)                                                                                                            | `(event: CustomEvent<Array<number>>) => void`                                                 |
 | `ondisappear`             | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<null>) => void`                                                          |
-| `ondrop`                  | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<DropValue>) => void`                                                     |
-| `ondroptargetchange`      | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<boolean>) => void`                                                       |
+| `ondragenter`             | Every element (see [modifiers](#modifiers))                                                                                                                   | `EventHandler<DragEvent>`                                                                     |
+| `ondragleave`             | Every element (see [modifiers](#modifiers))                                                                                                                   | `EventHandler<DragEvent>`                                                                     |
+| `ondragover`              | Every element (see [modifiers](#modifiers))                                                                                                                   | `EventHandler<DragEvent>`                                                                     |
+| `ondragstart`             | Every element (see [modifiers](#modifiers))                                                                                                                   | `EventHandler<DragEvent>`                                                                     |
+| `ondrop`                  | Every element (see [modifiers](#modifiers))                                                                                                                   | `EventHandler<DragEvent>`                                                                     |
 | `oneditingchange`         | [`sn-list`](#sn-list)                                                                                                                                         | `(event: CustomEvent<boolean>) => void`                                                       |
 | `onenabledchange`         | [`ios:scene-accessory`](#ios:scene-accessory)                                                                                                                 | `(event: CustomEvent<boolean>) => void`                                                       |
 | `onerror`                 | [`photospicker`](#photospicker), [`fileimporter`](#fileimporter), [`fileexporter`](#fileexporter), [`iframe`](#iframe)                                        | Differs by element; see its entry                                                             |
@@ -7524,19 +7533,6 @@ type DialogElement = EventElement & {
 };
 ```
 
-### `DropValue`
-
-The payload of `ondrop`: the dropped values, and where they landed.
-
-```ts
-type DropValue = {
-  /** The dropped values. Each one is the `draggable` value of an element in this app, or a string for text or a link from another app. */
-  items: Array<JSONValue>;
-  /** Where the values landed, in points from the element's top-left corner. */
-  location: GesturePoint;
-};
-```
-
 ### `DynamicTypeSize`
 
 ```ts
@@ -7693,12 +7689,6 @@ type FrameElement = EventElement & {
 type GesturePhase = "changed" | "ended";
 ```
 
-### `GesturePoint`
-
-```ts
-type GesturePoint = { x: number; y: number };
-```
-
 ### `GradientStop`
 
 ```ts
@@ -7795,20 +7785,6 @@ type Insets =
       /** The inset of the top and bottom edges, in points. A shorthand for `top` and `bottom`. */
       vertical?: Inset;
     };
-```
-
-### `JSONValue`
-
-A value that survives a trip through JSON: `null`, a boolean, a number, a string, or an array or object of these.
-
-```ts
-type JSONValue =
-  | null
-  | boolean
-  | number
-  | string
-  | Array<JSONValue>
-  | { [key: string]: JSONValue };
 ```
 
 ### `Keyframe`

@@ -464,7 +464,7 @@ On an iPad with a keyboard attached, or an iPhone with one connected, people exp
 
 ## Drag and drop
 
-`draggable` lets the user touch and hold an element, then drag it onto another element. Its value is what the drop receives: a string, a number, or an object, as long as it can be encoded as JSON. `ondrop` on the element underneath is called with `{ items, location }`, and `items` holds the dropped values; `location` is where they landed, in points from the element's top-left corner. Text and links that the user drags in from another app, such as Safari, arrive as strings, and a string value drops into other apps as text. `ondroptargetchange` is called with `true` when a drag moves over the element and with `false` when it leaves or drops, so the element can highlight itself:
+`draggable` lets the user touch and hold an element and then drag it onto another element, as with HTML drag and drop. `ondragstart` on the dragged element puts the data to carry in `event.dataTransfer` with `setData(format, data)`, and `ondrop` on the element underneath reads it with `getData(format)`, along with the position where it landed in `offsetX` and `offsetY`. Text and links that the user drags in from another app, such as Safari, arrive as `text/plain` (data in `text/plain` also drops into other apps as text). `ondragenter` runs when a drag moves over the element and `ondragleave` when it leaves or drops, so the element can highlight itself:
 
 ```svelte
 <script lang="ts">
@@ -474,19 +474,28 @@ On an iPad with a keyboard attached, or an iPhone with one connected, people exp
 </script>
 
 {#each tasks as task (task)}
-  <p padding background="yellow" radius={8} draggable={task}>{task}</p>
+  <p
+    padding
+    background="yellow"
+    radius={8}
+    draggable="true"
+    ondragstart={(event) => event.dataTransfer?.setData("text/plain", task)}
+  >
+    {task}
+  </p>
 {/each}
 <vstack
   padding
   background={isTargeted ? "mint" : "secondarySystemBackground"}
-  ondrop={({ detail: drop }) => done.push(...drop.items.map(String))}
-  ondroptargetchange={({ detail: targeted }) => (isTargeted = targeted)}
+  ondragenter={() => (isTargeted = true)}
+  ondragleave={() => (isTargeted = false)}
+  ondrop={(event) => done.push(event.dataTransfer?.getData("text/plain") ?? "")}
 >
   <p>Done: {done.join(", ")}</p>
 </vstack>
 ```
 
-An object value, such as `draggable={{ id: 7, title: task }}`, arrives in `items` as the same object. `draggable={false}` turns dragging off, so `draggable={editing && task}` lets the user drag tasks only while editing. iOS shows the element itself under the finger. To show something else, put a `dragpreview` inside the element, with the view you want to show as its children.
+To carry an object, store it as JSON with `setData("application/json", JSON.stringify(task))` and read it back with `JSON.parse()`. `draggable={editing}` lets the user drag tasks only while editing, and during the drag iOS shows the element itself under the finger. To show something else, put a `dragpreview` inside the element, with the view you want to show as its children.
 
 Dragged values travel as the `dev.sveltenative.value` type, which conforms to JSON, and apps made with `sveltenative create` declare it in their Info.plist. In an app you set up yourself, add a `UTExportedTypeDeclarations` entry with `UTTypeIdentifier` set to `dev.sveltenative.value` and `UTTypeConformsTo` set to `public.json`, and `sveltenative doctor` warns when an app uses `draggable` without it.
 

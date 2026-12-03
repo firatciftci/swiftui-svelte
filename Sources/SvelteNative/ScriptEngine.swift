@@ -206,6 +206,12 @@ actor ScriptEngine {
         return result?.isBoolean == true && result?.toBool() == true
     }
 
+    func string(_ function: String, _ arguments: Array<ScriptArgument>) -> String? {
+        guard let context, let callee = context.objectForKeyedSubscript(function), !callee.isUndefined else { return nil }
+        let result = callee.call(withArguments: arguments.map { $0.bridged(in: context) })
+        return result?.isString == true ? result?.toString() : nil
+    }
+
     private func install(into context: JSContext, maps: @escaping ScriptError.SourceMaps) {
         let commit: @convention(block) (JSValue, JSValue, JSValue) -> Void = { [weak self] json, animation, completion in
             self?.post(

@@ -960,7 +960,6 @@ type ShaderArgument =
   | "bounds"
   | { color: Color }
   | { floats: Array<number> };
-type GesturePoint = { x: number; y: number };
 type GesturePhase = "changed" | "ended";
 /** A rectangle in points: its top-left corner and its size. */
 export type Rect = Size & {
@@ -977,13 +976,6 @@ export type JSONValue =
   | string
   | Array<JSONValue>
   | { [key: string]: JSONValue };
-/** The payload of `ondrop`: the dropped values, and where they landed. */
-export type DropValue = {
-  /** The dropped values. Each one is the `draggable` value of an element in this app, or a string for text or a link from another app. */
-  items: Array<JSONValue>;
-  /** Where the values landed, in points from the element's top-left corner. */
-  location: GesturePoint;
-};
 type KeyName =
   | "return"
   | "escape"
@@ -1364,12 +1356,18 @@ type Modifiers = {
     priority?: "normal" | "high" | "simultaneous";
     sequence?: ["longpress", "drag"];
   };
-  /** Lets the user touch and hold the element, then drag it onto an element with `ondrop`, which receives this value. Any JSON value works, such as a string, a number, or an object. A string also drops into other apps as text. `false` turns dragging off. To show something other than the element under the finger, add a `dragpreview` child. */
-  draggable?: JSONValue;
-  /** Runs when the user drops values on the element: the `draggable` values of elements in this app, or text and links from other apps as strings. */
-  ondrop?: DetailHandler<DropValue>;
-  /** Runs with `true` when a drag that the element can take moves over it, and with `false` when the drag leaves or drops, so the element can highlight itself. */
-  ondroptargetchange?: DetailHandler<boolean>;
+  /** Set `true` to turn dragging on, which lets the user touch and hold the element and drag it onto another element, as on the web. `ondragstart` puts the data to carry in `event.dataTransfer`, and data in `text/plain` also drops into other apps as text. To show something other than the element under the finger, add a `dragpreview` child. */
+  draggable?: boolean | "true" | "false";
+  /** Runs when the user starts dragging the element, which needs `draggable`, so you can put the data to carry in `event.dataTransfer` with `setData(format, data)` (calling `preventDefault()` here sends the drag with no data). */
+  ondragstart?: EventHandler<DragEvent>;
+  /** Runs when a drag moves onto the element, so the element can highlight itself, and the element takes drops while it has `ondrop`, `ondragenter`, `ondragover`, or `ondragleave`. */
+  ondragenter?: EventHandler<DragEvent>;
+  /** Runs when a drag moves over the element, right after `ondragenter`, and a drop is allowed without calling `preventDefault()` here, so web code that calls it still works. */
+  ondragover?: EventHandler<DragEvent>;
+  /** Runs when a drag leaves the element or drops on it. */
+  ondragleave?: EventHandler<DragEvent>;
+  /** Runs when the user drops on the element, with the dropped data in `event.dataTransfer`, where `getData(format)` returns the first item's data in that format and `items` lists every item's data, and with the drop position in `offsetX` and `offsetY`. Text and links from other apps arrive as `text/plain` (links also as `text/uri-list`). */
+  ondrop?: EventHandler<DragEvent>;
   /** Lets the element take focus from a hardware keyboard, so `onkeydown`, `focused`, `onfocus`, and `onblur` work on it. Fields can always take focus. */
   focusable?: boolean;
   /** Whether the field, or an element with `focusable`, has keyboard focus. */

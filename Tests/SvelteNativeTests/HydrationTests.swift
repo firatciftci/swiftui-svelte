@@ -4,7 +4,7 @@ import Testing
 @testable import SvelteNative
 
 struct HydrationTests {
-    private static let snapshot = #"[7,"vstack",7,"span",7,"value",0,1,5,1,8,1,0,2,0,1,2,"a",1,3,1,0,1,-4,"snap"]"#
+    private static let snapshot = #"[7,"vstack",7,"span",7,"value",0,1,6,1,8,1,0,2,0,1,2,"a",1,3,1,0,1,-4,"snap"]"#
 
     private static func script(adopting record: String = #"2, 0, 1, 2, "a", 1, 3, 1, 0, 1, -4, "live""#) -> String {
         """
@@ -12,7 +12,7 @@ struct HydrationTests {
         globalThis.__svelteMount = (id, name, json) => {
           globalThis.mountJSON = json;
           const { hydrate } = JSON.parse(json);
-          const batch = (root, opcode) => JSON.stringify([0, root, 5, id, 7, "vstack", 7, "span", 7, "value", opcode, root, 0, \(record)]);
+          const batch = (root, opcode) => JSON.stringify([0, root, 6, id, 7, "vstack", 7, "span", 7, "value", opcode, root, 0, \(record)]);
           if (hydrate == null) {
             __nativeCommit(batch(1, 1));
             return;
@@ -41,7 +41,7 @@ struct HydrationTests {
     private static func header(
         bytes: Int, component: String = "default", props: String = "{}", storage: String = "{}"
     ) -> String {
-        #"{"format":1,"protocol":5,"component":"\#(component)","props":\#(props),"bundle":{"bytes":\#(bytes)},"storage":\#(storage),"keys":[],"variants":[{}]}"#
+        #"{"format":1,"protocol":6,"component":"\#(component)","props":\#(props),"bundle":{"bytes":\#(bytes)},"storage":\#(storage),"keys":[],"variants":[{}]}"#
     }
 
     private func events(_ runtime: SvelteRuntime) -> String? {
@@ -126,7 +126,7 @@ struct HydrationTests {
 
     @Test func picksTheVariantForTheEnvironmentAndTheLocalization() throws {
         let header =
-            #"{"format":1,"protocol":5,"component":"default","props":{},"bundle":{"bytes":0},"storage":{},"keys":["colorScheme","localization"],"variants":[{"colorScheme":"light","localization":"en"},{"colorScheme":"dark","localization":"en"},{"colorScheme":"dark","localization":"ar"}]}"#
+            #"{"format":1,"protocol":6,"component":"default","props":{},"bundle":{"bytes":0},"storage":{},"keys":["colorScheme","localization"],"variants":[{"colorScheme":"light","localization":"en"},{"colorScheme":"dark","localization":"en"},{"colorScheme":"dark","localization":"ar"}]}"#
         let snapshot = try #require(Snapshot([header, "light", "dark", "dark ar"].joined(separator: "\n"), bundleBytes: 0, storage: [:]))
         let dark: [String: JSONValue] = ["colorScheme": "dark"]
         #expect(snapshot.commit(for: "default", props: .object([:]), environment: dark, localization: "en") == "dark")

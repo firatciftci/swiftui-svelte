@@ -10,7 +10,9 @@
     padding
     background="orange"
     radius={8}
-    draggable="Ticket 42"
+    draggable="true"
+    ondragstart={(event) =>
+      event.dataTransfer?.setData("text/plain", "Ticket 42")}
   >
     <sn-icon name="sf:ticket" />
     <p>Ticket 42</p>
@@ -30,8 +32,8 @@
     minheight={120}
     background="secondarySystemBackground"
     radius={12}
-    ondrop={({ detail: drop }) =>
-      (moved = `Moved ${drop.items.join(", ")} to the board`)}
+    ondrop={(event) =>
+      (moved = `Moved ${event.dataTransfer?.getData("text/plain") ?? ""} to the board`)}
   >
     <p testid="board-status">{moved}</p>
   </vstack>

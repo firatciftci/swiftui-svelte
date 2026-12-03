@@ -64,13 +64,13 @@ struct RecoveryTests {
     }
 
     private let mountsRoot = """
-        globalThis.__svelteBundle = { version: "9.8.7", protocol: 5 };
-        globalThis.__svelteMount = (id) => __nativeCommit(JSON.stringify([0, 1, 5, id, 7, "span", 1, 1, 0, 2, 0, 0, 0]));
+        globalThis.__svelteBundle = { version: "9.8.7", protocol: 6 };
+        globalThis.__svelteMount = (id) => __nativeCommit(JSON.stringify([0, 1, 6, id, 7, "span", 1, 1, 0, 2, 0, 0, 0]));
         """
 
     @Test func readsWhichReleaseBuiltTheBundle() throws {
         let runtime = try runtime(mountsRoot)
-        #expect(runtime.bundleIdentity == BundleIdentity(version: "9.8.7", protocolVersion: 5))
+        #expect(runtime.bundleIdentity == BundleIdentity(version: "9.8.7", protocolVersion: 6))
         #expect(runtime.loads == 1)
         let unknown = try SvelteNativeTests.runtime("globalThis.__svelteBundle = { version: 1 };")
         #expect(unknown.bundleIdentity == nil)

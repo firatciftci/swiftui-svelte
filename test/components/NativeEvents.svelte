@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { seen } from "./events.ts";
+  import { dropped, seen } from "./events.ts";
 
   const record = (event: Event): void => {
     seen.push(event);
@@ -38,6 +38,31 @@
   >
     Knob
   </p>
+</div>
+<p
+  testid="drag-source"
+  draggable="true"
+  ondragstart={(event) => {
+    event.dataTransfer?.setData("text", "Apple");
+    event.dataTransfer?.setData("application/json", '{"id":1}');
+  }}
+>
+  Apple
+</p>
+<div
+  testid="drop-zone"
+  ondragenter={record}
+  ondragover={record}
+  ondragleave={record}
+  ondrop={(event) => {
+    record(event);
+    dropped.push(
+      event.dataTransfer?.getData("text/plain") ?? "",
+      String(event.dataTransfer?.items.length),
+    );
+  }}
+>
+  Zone
 </div>
 <div testid="card" onclick={record}>
   <p testid="word" tapcount={2} onclick={record}>Word</p>

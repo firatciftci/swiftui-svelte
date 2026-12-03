@@ -28,7 +28,9 @@ import {
 } from "./errors.ts";
 import {
   CustomEventShim,
+  DataTransferShim,
   DOMExceptionShim,
+  DragEventShim,
   EventShim,
   EventTargetShim,
   FocusEventShim,
@@ -113,6 +115,8 @@ export function installWebAPIs(): void {
   define("KeyboardEvent", () => KeyboardEventShim);
   define("MouseEvent", () => MouseEventShim);
   define("PointerEvent", () => PointerEventShim);
+  define("DragEvent", () => DragEventShim);
+  define("DataTransfer", () => DataTransferShim);
   define("FocusEvent", () => FocusEventShim);
   define("InputEvent", () => InputEventShim);
   define("SubmitEvent", () => SubmitEventShim);

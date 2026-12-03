@@ -1,6 +1,4 @@
 <script lang="ts">
-  import type { DropValue } from "@sveltenative/swiftui";
-
   const fruits = [
     { name: "Apple", color: "red" },
     { name: "Pear", color: "green" },
@@ -10,17 +8,9 @@
   let isTargeted = $state(false);
   let highlights = $state(0);
 
-  function drop(event: DropValue): void {
-    for (const item of event.items) {
-      if (typeof item === "string") basket.push(item);
-      else if (
-        item != null &&
-        typeof item === "object" &&
-        "name" in item &&
-        typeof item.name === "string"
-      )
-        basket.push(item.name);
-    }
+  function drop(event: DragEvent): void {
+    const name = event.dataTransfer?.getData("text/plain") ?? "";
+    if (name !== "") basket.push(name);
   }
 </script>
 
@@ -34,7 +24,14 @@
         color="white"
         background={fruit.color}
         radius={8}
-        draggable={fruit}
+        draggable="true"
+        ondragstart={(event) => {
+          event.dataTransfer?.setData(
+            "application/json",
+            JSON.stringify(fruit),
+          );
+          event.dataTransfer?.setData("text/plain", fruit.name);
+        }}
       >
         {fruit.name}
       </p>
@@ -44,7 +41,9 @@
       padding
       background="secondarySystemBackground"
       radius={8}
-      draggable="Banana"
+      draggable="true"
+      ondragstart={(event) =>
+        event.dataTransfer?.setData("text/plain", "Banana")}
     >
       Banana
     </p>
@@ -56,11 +55,13 @@
     minheight={120}
     background={isTargeted ? "mint" : "secondarySystemBackground"}
     radius={12}
-    ondrop={({ detail }) => drop(detail)}
-    ondroptargetchange={({ detail: targeted }) => {
-      isTargeted = targeted;
-      if (targeted) highlights += 1;
+    ondragenter={() => {
+      isTargeted = true;
+      highlights += 1;
     }}
+    ondragover={(event) => event.preventDefault()}
+    ondragleave={() => (isTargeted = false)}
+    ondrop={drop}
   >
     <sn-icon name="sf:basket" font="largeTitle" color="secondary" />
     <p testid="basket-contents">

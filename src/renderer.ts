@@ -38,7 +38,9 @@ import { environment, observeEnvironment } from "./web/environment.ts";
 import { ErrorEventShim, reportRejection } from "./web/errors.ts";
 import {
   CustomEventShim,
+  DataTransferShim,
   DOMExceptionShim,
+  DragEventShim,
   EventShim,
   EventTargetShim,
   FocusEventShim,
@@ -793,7 +795,7 @@ const observedEvents = new Set([
   "delete",
   "disappear",
   "drop",
-  "droptargetchange",
+  "dragstart",
   "editingchange",
   "expandedchange",
   "focus",
@@ -1073,6 +1075,9 @@ const hostClicks: ReadonlySet<string> = new Set([
 ]);
 
 const hostNames: Readonly<Record<string, string>> = {
+  dragenter: "droptargetchange",
+  dragleave: "droptargetchange",
+  dragover: "droptargetchange",
   keydown: "keypress",
   pointerdown: "drag",
   pointerenter: "hover",
@@ -1851,8 +1856,6 @@ const payloadEvents = new Set([
   "a11ymagictap",
   "appear",
   "disappear",
-  "drop",
-  "droptargetchange",
   "focuschange",
   "introend",
   "longpress",
@@ -1870,6 +1873,11 @@ const payloadEvents = new Set([
 const bubblingEvents = new Set([
   "change",
   "click",
+  "dragenter",
+  "dragleave",
+  "dragover",
+  "dragstart",
+  "drop",
   "input",
   "pointerdown",
   "pointermove",
@@ -1881,6 +1889,10 @@ const bubblingEvents = new Set([
 const cancelableEvents = new Set([
   "cancel",
   "click",
+  "dragenter",
+  "dragover",
+  "dragstart",
+  "drop",
   "invalid",
   "keydown",
   "reset",
@@ -2868,6 +2880,39 @@ function keyboardEvent(type: string, payload: unknown): EventShim {
   });
 }
 
+function dragEvent(
+  type: string,
+  init: EventInit,
+  payload: unknown,
+): DragEventShim {
+  const location = fieldOf(payload, "location");
+  const dataTransfer = fieldOf(payload, "dataTransfer");
+  return new DragEventShim(type, {
+    ...init,
+    clientX: numberIn(location, "x"),
+    clientY: numberIn(location, "y"),
+    dataTransfer:
+      dataTransfer instanceof DataTransferShim ? dataTransfer : null,
+  });
+}
+
+function pointerEvent(
+  type: string,
+  init: EventInit,
+  payload: unknown,
+): PointerEventShim {
+  const location = fieldOf(payload, "location");
+  const isDrag = dispatchState.gesture === "drag";
+  return new PointerEventShim(type, {
+    ...init,
+    clientX: numberIn(location, "x"),
+    clientY: numberIn(location, "y"),
+    buttons: isDrag && type !== "pointerup" ? 1 : 0,
+    isPrimary: true,
+    pointerType: isDrag ? "touch" : "mouse",
+  });
+}
+
 function createEvent(
   element: ElementNode,
   type: string,
@@ -2886,21 +2931,19 @@ function createEvent(
         pointerType: "touch",
       });
     }
+    case "dragenter":
+    case "dragleave":
+    case "dragover":
+    case "dragstart":
+    case "drop": {
+      return dragEvent(type, init, payload);
+    }
     case "pointerdown":
     case "pointerenter":
     case "pointerleave":
     case "pointermove":
     case "pointerup": {
-      const location = fieldOf(payload, "location");
-      const isDrag = dispatchState.gesture === "drag";
-      return new PointerEventShim(type, {
-        ...init,
-        clientX: numberIn(location, "x"),
-        clientY: numberIn(location, "y"),
-        buttons: isDrag && type !== "pointerup" ? 1 : 0,
-        isPrimary: true,
-        pointerType: isDrag ? "touch" : "mouse",
-      });
+      return pointerEvent(type, init, payload);
     }
     case "focus":
     case "blur": {
@@ -3138,6 +3181,51 @@ const hoverEvents: Readonly<Record<string, ReadonlyArray<string>>> = {
   move: ["pointermove"],
 };
 
+function deliverDropTarget(
+  element: ElementNode,
+  isTargeted: boolean,
+  request: number | undefined,
+): Array<unknown> {
+  const dataTransfer = new DataTransferShim();
+  const types = isTargeted ? ["dragenter", "dragover"] : ["dragleave"];
+  const results: Array<unknown> = [];
+  for (const type of types) {
+    dispatchState.gesture = "droptargetchange";
+    results.push(...dispatchEvent(element, type, { dataTransfer }, request));
+  }
+  return results;
+}
+
+function formatsOf(item: unknown): Record<string, string> {
+  const formats: Record<string, string> = {};
+  if (typeof item !== "object" || item == null) return formats;
+  const entries = Object.entries(item);
+  for (const [format, data] of entries)
+    if (typeof data === "string") formats[format] = data;
+  return formats;
+}
+
+function deliverDrop(
+  element: ElementNode,
+  payload: unknown,
+  request: number | undefined,
+): Array<unknown> {
+  const dropped: unknown = fieldOf(payload, "items");
+  const items = Array.isArray(dropped)
+    ? dropped.map((item: unknown) => formatsOf(item))
+    : [];
+  dispatchState.gesture = "drop";
+  return dispatchEvent(
+    element,
+    "drop",
+    {
+      dataTransfer: new DataTransferShim(items),
+      location: fieldOf(payload, "location"),
+    },
+    request,
+  );
+}
+
 const dragging = new WeakSet<ElementNode>();
 
 function deliverDrag(
@@ -3177,23 +3265,38 @@ function deliverHover(
   return results;
 }
 
+const hostDeliveries: Readonly<
+  Record<
+    string,
+    (
+      element: ElementNode,
+      payload: unknown,
+      request: number | undefined,
+    ) => Array<unknown>
+  >
+> = {
+  drag: deliverDrag,
+  drop: deliverDrop,
+  droptargetchange: (element, payload, request) =>
+    deliverDropTarget(element, payload === true, request),
+  hover: deliverHover,
+  keypress: (element, payload, request) =>
+    dispatchEvent(element, "keydown", payload, request),
+  tap: (element, payload, request) => {
+    keepSpanRects(element, payload);
+    dispatchState.gesture = "tap";
+    return dispatchEvent(element, "click", payload, request);
+  },
+};
+
 function deliver(
   element: ElementNode,
   type: string,
   payload: unknown,
   request: number | undefined,
 ): Array<unknown> {
-  if (!isNative(element.name)) {
-    if (type === "tap") {
-      keepSpanRects(element, payload);
-      dispatchState.gesture = type;
-      return dispatchEvent(element, "click", payload, request);
-    }
-    if (type === "hover") return deliverHover(element, payload, request);
-    if (type === "drag") return deliverDrag(element, payload, request);
-    if (type === "keypress")
-      return dispatchEvent(element, "keydown", payload, request);
-  }
+  const host = isNative(element.name) ? undefined : hostDeliveries[type];
+  if (host != null) return host(element, payload, request);
   if (type === "cancel" && element.name === "dialog")
     return requestDialogClose(
       element,
@@ -3205,6 +3308,19 @@ function deliver(
   return isDOMEvent(element, type)
     ? dispatchEvent(element, type, payload, request)
     : dispatchCustomEvent(element, type, payload, request);
+}
+
+globalThis.__svelteDragStart = (id) => {
+  dispatchState.isCanceled = false;
+  const found = elements.get(id)?.deref();
+  if (found?.state !== State.Native) return null;
+  const dataTransfer = new DataTransferShim();
+  dispatchEvent(found, "dragstart", { dataTransfer }, undefined);
+  return dragData(dataTransfer);
+};
+
+function dragData(dataTransfer: DataTransferShim): string | null {
+  return dispatchState.isCanceled ? null : JSON.stringify(dataTransfer);
 }
 
 globalThis.__svelteDispatch = (id, type, payload, request) => {

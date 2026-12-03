@@ -284,7 +284,14 @@ export const modifierGroups: Array<{
   {
     name: "drag-and-drop",
     title: "Drag and drop",
-    modifiers: ["draggable", "ondrop", "ondroptargetchange"],
+    modifiers: [
+      "draggable",
+      "ondragstart",
+      "ondragenter",
+      "ondragover",
+      "ondragleave",
+      "ondrop",
+    ],
   },
   {
     name: "keyboard",
