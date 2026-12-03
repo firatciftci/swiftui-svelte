@@ -188,6 +188,18 @@ struct FormsTests {
                 == #"[[7,"click",null],[7,"keypress",null],[1,"invalid","Fill out this field."],[4,"click",null]]"#)
     }
 
+    @Test func followsTheHTMLConstraintsInTheTableTheBundlesTestsShare() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "test/fixtures/validity.json")
+        let cases = try JSONDecoder().decode(Array<ValidityCase>.self, from: Data(contentsOf: url))
+        for entry in cases {
+            let control = element(1, "input", entry.attributes)
+            let isValid = Forms.firstInvalid(in: element(100, "form", [:], [control]), locale: english) == nil
+            #expect(isValid == entry.valid, "\(entry.attributes)")
+        }
+    }
+
     @Test func activatesTheControlThatALabelNames() {
         #expect(FormLabel.activation(of: element(1, "input")) == .focus)
         #expect(FormLabel.activation(of: element(1, "input", ["type": .string("email")])) == .focus)
@@ -221,4 +233,9 @@ struct FormsTests {
         let group = element(4, "optgroup", ["disabled": .bool(true)], [element(5, "option")])
         #expect(Choices.isDisabled(group.children[0], in: element(102, "select", [:], [group])))
     }
+}
+
+private struct ValidityCase: Decodable {
+    let attributes: [String: JSONValue]
+    let valid: Bool
 }

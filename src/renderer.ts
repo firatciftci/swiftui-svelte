@@ -1822,19 +1822,55 @@ function isMatching(pattern: string, value: string): boolean {
   }
 }
 
+const emailPattern =
+  /^[\w.!#$%&'*+/=?^`{|}~-]+@[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?)*$/i;
+const rangedTypes = new Set([
+  "number",
+  "range",
+  "date",
+  "month",
+  "week",
+  "time",
+  "datetime-local",
+]);
+
+const inputs = new Set(["input"]);
+
+function isGroupChecked(radio: ElementNode): boolean {
+  const name = textOf(radio, "name");
+  if (name === "") return false;
+  let owner: ElementNode = radio;
+  for (
+    let node: ParentNode | null = radio.parent;
+    node != null && isElement(node);
+    node = node.parent
+  ) {
+    owner = node;
+    if (node.name === "form") break;
+  }
+  return descendants(owner, inputs).some(
+    (node) =>
+      typeOf(node) === "radio" &&
+      textOf(node, "name") === name &&
+      isOn(liveOf(node, "checked")),
+  );
+}
+
 function validityOf(
   element: ElementNode,
   value: string,
   isChecked: boolean,
 ): ValidityState {
   const type = typeOf(element);
-  const isEmpty = isCheckable(element) ? !isChecked : value === "";
+  const isEmpty = isCheckable(element)
+    ? !isChecked && !(type === "radio" && isGroupChecked(element))
+    : value === "";
   const pattern = effective(element, "pattern");
   const minimum = numberOf(effective(element, "minlength"));
   const maximum = numberOf(effective(element, "maxlength"));
   const isNumeric = type === "number" || type === "range";
   const compare = (bound: unknown): number => {
-    if (value === "" || bound == null) return 0;
+    if (value === "" || bound == null || !rangedTypes.has(type)) return 0;
     if (isNumeric) {
       const limit = numberOf(bound);
       return limit == null ? 0 : Math.sign(Number(value) - limit);
@@ -1845,7 +1881,7 @@ function validityOf(
     valueMissing: isOn(effective(element, "required")) && isEmpty,
     typeMismatch:
       value !== "" &&
-      ((type === "email" && !/^[^\s@]+@[^\s@]+$/.test(value)) ||
+      ((type === "email" && !emailPattern.test(value)) ||
         (type === "url" && !URL.canParse(value))),
     patternMismatch:
       typeof pattern === "string" &&
@@ -2111,7 +2147,19 @@ class ElementFacade extends EventTargetShim {
   }
 
   checkValidity(): boolean {
-    return this.validity.valid;
+    const node = this.#node;
+    const controls =
+      node.name === "form"
+        ? descendants(node, listedControls).filter(
+            (control) => !isBarred(control, node),
+          )
+        : [node];
+    const invalid = controls
+      .map((control) => facadeOf(control))
+      .filter((control) => !control.validity.valid);
+    for (const control of invalid)
+      control.dispatchEvent(new EventShim("invalid", { cancelable: true }));
+    return invalid.length === 0;
   }
 
   override addEventListener(

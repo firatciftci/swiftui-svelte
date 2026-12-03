@@ -188,11 +188,11 @@ enum Forms {
     ) -> String? {
         if required, text.isEmpty { return Messages.missing }
         if text.isEmpty { return nil }
-        if let minimum = attributes["minlength"]?.integer, text.count < minimum { return Messages.tooShort(minimum) }
-        if let maximum = attributes["maxlength"]?.integer, text.count > maximum { return Messages.tooLong(maximum) }
+        if let minimum = attributes["minlength"]?.integer, text.utf16.count < minimum { return Messages.tooShort(minimum) }
+        if let maximum = attributes["maxlength"]?.integer, text.utf16.count > maximum { return Messages.tooLong(maximum) }
         if let pattern = attributes["pattern"]?.string, !matches("^(?:\(pattern))$", text) { return Messages.patternMismatch }
         switch type {
-        case "email" where !matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", text): return Messages.email
+        case "email" where !matches(emailPattern, text): return Messages.email
         case "url" where URL(string: text)?.scheme == nil: return Messages.url
         default: return nil
         }
@@ -224,6 +224,9 @@ enum Forms {
         }
         return nil
     }
+
+    private static let emailPattern =
+        #"^[\w.!#$%&'*+/=?^`{|}~-]+@[a-zA-Z\d](?:[a-zA-Z\d-]{0,61}[a-zA-Z\d])?(?:\.[a-zA-Z\d](?:[a-zA-Z\d-]{0,61}[a-zA-Z\d])?)*$"#
 
     private static func matches(_ pattern: String, _ text: String) -> Bool {
         text.range(of: pattern, options: .regularExpression) != nil

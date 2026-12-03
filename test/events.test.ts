@@ -13,6 +13,8 @@ import {
 import Events from "./components/Events.svelte";
 import { entries, events, forms, seen } from "./components/events.ts";
 import FormEntries from "./components/FormEntries.svelte";
+import ValidityCases from "./components/ValidityCases.svelte";
+import cases from "./fixtures/validity.json";
 
 let unmount: (() => void) | undefined;
 const opened: Array<unknown> = [];
@@ -274,5 +276,51 @@ describe("the FormData of a form", () => {
     expect(() => {
       Reflect.construct(FormData, [save]);
     }).toThrow(TypeError);
+  });
+});
+
+describe("form validity", () => {
+  beforeEach(async () => {
+    unmount?.();
+    reset();
+    forms.length = 0;
+    unmount = mountComponent(ValidityCases, { cases });
+    flushSync();
+    await settle();
+    await act(() => dispatch(byTestId("cases"), "submit", {}));
+  });
+
+  it("follows the HTML constraints in the table the host's tests share", () => {
+    const controls = [...(forms[0]?.elements ?? [])] as Array<HTMLInputElement>;
+    expect(
+      cases.map((entry, index) => ({
+        ...entry,
+        valid: controls[index]?.validity.valid,
+      })),
+    ).toEqual(cases);
+  });
+
+  it("counts a required radio as filled when another in its group is checked", () => {
+    const controls = (
+      [...(forms[0]?.elements ?? [])] as Array<HTMLInputElement>
+    ).slice(cases.length);
+    expect(controls.map((control) => control.validity.valueMissing)).toEqual([
+      false,
+      false,
+      true,
+    ]);
+  });
+
+  it("fires invalid at each invalid control from checkValidity", () => {
+    const form = forms[0];
+    const fired: Array<string> = [];
+    for (const control of [
+      ...(form?.elements ?? []),
+    ] as Array<HTMLInputElement>)
+      control.addEventListener("invalid", () => {
+        fired.push(control.name);
+      });
+    expect(form?.checkValidity()).toBe(false);
+    expect(fired).toContain("tone");
   });
 });
