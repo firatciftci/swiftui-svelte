@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 nonisolated struct Hinge: Equatable, Sendable {
     private static let statuses = ["unknown", "closed", "partiallyOpen", "fullyOpen"]

@@ -98,6 +98,10 @@ struct RuntimeTests {
         #expect(runtime.scrollRequest?.target == 9)
         #expect(runtime.scrollRequest?.anchor == .bottom)
         #expect(runtime.scrollRequest?.isAnimated == false)
+        #expect(node.pickerRequest == 0)
+        runtime.evaluate { _ = $0.evaluateScript(#"__nativeInvoke(2, "showPicker", "{}")"#) }
+        runtime.settle()
+        #expect(node.pickerRequest > 0)
         runtime.evaluate { _ = $0.evaluateScript(#"__nativeInvoke(8, "scrollIntoView", JSON.stringify({ anchor: "center" }))"#) }
         runtime.settle()
         #expect(runtime.scrollRequest?.target == 8)

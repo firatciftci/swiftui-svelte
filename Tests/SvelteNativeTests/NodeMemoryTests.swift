@@ -38,4 +38,14 @@ struct NodeMemoryTests {
         let perNode = samples.min() ?? 0
         #expect(perNode <= budget, "\(perNode) bytes per node")
     }
+
+    @MainActor @Test func storesFocusOnlyOnceANodeHasBeenFocused() {
+        let node = Node(id: 1, kind: .element, name: "input", text: "")
+        node.isFocused = false
+        #expect(!node.isFocused)
+        node.isFocused = true
+        #expect(node.isFocused)
+        node.isFocused = false
+        #expect(!node.isFocused)
+    }
 }
