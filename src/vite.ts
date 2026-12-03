@@ -12,6 +12,7 @@ import {
 import path from "node:path";
 import process from "node:process";
 import { build } from "vite";
+import type { Platform } from "./platform.ts";
 import type { PrerenderOptions } from "./prerender.ts";
 import { bytecodeFile, compileBytecode } from "./hermes.ts";
 import { annotate } from "./locations.ts";
@@ -26,6 +27,11 @@ import {
   sharedModulesPlugin,
 } from "./native-environment.ts";
 import { syncNativeTypes } from "./native-types.ts";
+import {
+  checkPlatformElements,
+  platformFile,
+  platformModule,
+} from "./platform.ts";
 import { prerender } from "./prerender.ts";
 import {
   appAliases,
@@ -72,12 +78,14 @@ export function svelteNative({
   swift,
   snapshot = false,
   hermes = false,
+  platform = "ios",
 }: {
   entry?: string;
   outFile: string;
   swift?: string | Array<string>;
   snapshot?: boolean | Omit<PrerenderOptions, "maximumVariants">;
   hermes?: boolean;
+  platform?: Platform;
 }): Array<Plugin> {
   if (!outFile.endsWith(".js")) {
     throw new Error(
@@ -203,10 +211,12 @@ export function svelteNative({
             code: `import "@sveltenative/swiftui/renderer";\n${code}`,
             map: null,
           };
-        if (id.endsWith(".svelte"))
+        if (id.endsWith(".svelte")) {
+          checkPlatformElements(code, id, platform);
           return annotate(code, id, root, {
             stamps: isDevelopment && !id.includes("/node_modules/"),
           });
+        }
         return fixSvelte(code, id);
       },
     },
@@ -386,5 +396,27 @@ export function svelteNative({
       });
     },
   };
-  return [plugin, ...styles(), sharedModulesPlugin(), devtoolsBridgePlugin()];
+  const platformPlugin: Plugin = {
+    name: "sveltenative:platform",
+    resolveId: {
+      order: "pre",
+      async handler(id, importer, options) {
+        if (!id.endsWith(".svelte")) return null;
+        const resolved = await this.resolve(id, importer, {
+          ...options,
+          skipSelf: true,
+        });
+        if (resolved == null) return null;
+        return { ...resolved, id: platformFile(resolved.id, platform) };
+      },
+    },
+    load: (id) => platformModule(id, platform),
+  };
+  return [
+    plugin,
+    platformPlugin,
+    ...styles(),
+    sharedModulesPlugin(),
+    devtoolsBridgePlugin(),
+  ];
 }

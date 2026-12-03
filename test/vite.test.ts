@@ -17,6 +17,7 @@ import { gzipSync } from "node:zlib";
 import { compile, VERSION } from "svelte/compiler";
 import { build, createServer } from "vite";
 import { describe, expect, it } from "vitest";
+import type { Platform } from "@sveltenative/swiftui/platform";
 import { annotate } from "@sveltenative/swiftui/locations";
 import { networkHost } from "@sveltenative/swiftui/native-environment";
 import { fixSvelte } from "@sveltenative/swiftui/svelte-fixes";
@@ -62,7 +63,7 @@ const base: State = {
 const budget = { minified: 271_400, gzipped: 82_800 };
 
 async function bundle(
-  options: { mode?: string; entry?: string } = {},
+  options: { mode?: string; entry?: string; platform?: Platform } = {},
 ): Promise<{ code: string; map: string; files: Array<string> }> {
   const result = await build({
     configFile: false,
@@ -73,6 +74,7 @@ async function bundle(
       svelteNative({
         entry: options.entry ?? "test/size/main.ts",
         outFile: "size/app.js",
+        platform: options.platform,
       }),
     ],
     build: { write: false },
@@ -259,6 +261,35 @@ describe("the Vite plugin", () => {
     expect(install).toBeGreaterThan(-1);
     expect(install).toBeLessThan(code.indexOf("extends URLSearchParams"));
   });
+
+  it("resolves a .svelte import to the file named for the platform when there is one", async () => {
+    const folder = mkdtempSync(path.join(tmpdir(), "platform-files-"));
+    const entry = path.join(folder, "main.ts");
+    const files: Record<string, string> = {
+      "main.ts":
+        'import Greeting from "./Greeting.svelte";\nimport Footer from "./Footer.svelte";\nexport { Greeting, Footer };\n',
+      "Greeting.svelte": "<p>Shared greeting</p>\n",
+      "Greeting.ios.svelte": "<p>ios greeting</p>\n",
+      "Greeting.android.svelte": "<p>android greeting</p>\n",
+      "Greeting.web.svelte": "<p>web greeting</p>\n",
+      "Footer.svelte": "<p>Shared footer</p>\n",
+      "Footer.ios.svelte": "<ios:tip><p>ios footer</p></ios:tip>\n",
+    };
+    for (const [name, content] of Object.entries(files))
+      writeFileSync(path.join(folder, name), content);
+    const platforms = ["ios", "android", "web"] as const;
+    for (const platform of platforms) {
+      const { code } = await bundle({ entry, platform });
+      expect(code).toContain(`${platform} greeting`);
+      for (const other of platforms) {
+        if (other !== platform) expect(code).not.toContain(`${other} greeting`);
+      }
+      expect(code).not.toContain("Shared greeting");
+      expect(code).toContain(
+        platform === "ios" ? "ios footer" : "Shared footer",
+      );
+    }
+  }, 60_000);
 
   it("bundles the linear keyed each fix into Svelte's each block", async () => {
     const { code } = await bundle({

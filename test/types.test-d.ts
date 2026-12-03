@@ -6,6 +6,7 @@ import type {
   NativeElements,
 } from "@sveltenative/swiftui/elements";
 import type { WEIGHTS } from "@sveltenative/swiftui/tailwind/utilities";
+import { platform } from "@sveltenative/swiftui/platform";
 
 type Txt = MarkupElements["p"];
 type CheckboxInput = Extract<NativeElements["input"], { type: "checkbox" }>;
@@ -131,6 +132,17 @@ describe("NativeElement", () => {
   it("replaces a built-in modifier with the component's own attribute", () => {
     expectTypeOf<Rating["color"]>().toEqualTypeOf<number | undefined>();
     expectTypeOf<Rating["weight"]>().toEqualTypeOf<Txt["weight"]>();
+  });
+});
+
+describe("the platform constant", () => {
+  it("is one of the build targets and narrows like any union", () => {
+    expectTypeOf(platform).toEqualTypeOf<"ios" | "android" | "web">();
+    if (platform === "android")
+      expectTypeOf(platform).toEqualTypeOf<"android">();
+    else expectTypeOf(platform).toEqualTypeOf<"ios" | "web">();
+    if (platform !== "web")
+      expectTypeOf(platform).toEqualTypeOf<"ios" | "android">();
   });
 });
 

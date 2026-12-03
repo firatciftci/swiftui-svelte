@@ -90,6 +90,10 @@
       "types": "./dist/native.d.ts",
       "default": "./dist/native.js"
     },
+    "./platform": {
+      "types": "./dist/platform.d.ts",
+      "default": "./dist/platform.js"
+    },
     "./present": {
       "types": "./dist/present/index.d.ts",
       "svelte": "./dist/present/index.js",

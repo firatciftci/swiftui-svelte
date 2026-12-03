@@ -1,6 +1,7 @@
 import type { AST, PreprocessorGroup } from "svelte/compiler";
 import MagicString from "magic-string";
 import { parse } from "svelte/compiler";
+import type { Platform } from "./platform.ts";
 import { isMarkup, isNative, warnOnce } from "./dev.ts";
 import {
   bindings,
@@ -10,6 +11,7 @@ import {
   typedBindings,
 } from "./known.ts";
 import { placeExecution, signalsModule } from "./placement.ts";
+import { checkPlatformElements } from "./platform.ts";
 
 type Span = { start: number; end: number };
 type Expression = Span & { type: string; expressions?: Array<Span> };
@@ -498,20 +500,28 @@ export function rewriteMarkup(
 
 const webFolder = `${import.meta.dirname.replaceAll("\\", "/")}/dom/`;
 
-export function svelteNativePreprocess(
-  options: { htmlSchemes?: ReadonlyArray<string> } = {},
-): PreprocessorGroup {
+export function svelteNativePreprocess({
+  platform,
+  ...options
+}: {
+  htmlSchemes?: ReadonlyArray<string>;
+  platform?: Platform;
+} = {}): PreprocessorGroup {
   return {
     name: "sveltenative",
-    markup: ({ content, filename }) =>
-      filename?.replaceAll("\\", "/").startsWith(webFolder) === true
-        ? undefined
-        : (rewriteMarkup(content, filename, options) ?? {
-            code: content,
-            map: new MagicString(content).generateMap({
-              hires: "boundary",
-              source: filename,
-            }),
+    markup: ({ content, filename }) => {
+      if (filename?.replaceAll("\\", "/").startsWith(webFolder) === true)
+        return;
+      if (platform != null) checkPlatformElements(content, filename, platform);
+      return (
+        rewriteMarkup(content, filename, options) ?? {
+          code: content,
+          map: new MagicString(content).generateMap({
+            hires: "boundary",
+            source: filename,
           }),
+        }
+      );
+    },
   };
 }

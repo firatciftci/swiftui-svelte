@@ -267,6 +267,32 @@ The names follow a few rules, so you can often guess one you haven't looked up:
 - `axis` takes one direction, `horizontal` or `vertical`, and `axes` takes `horizontal`, `vertical`, or `both`, and a CSS stack lays out its children in its `direction`.
 - Each idea has one name on every element that has it, such as `fit` for how an image scales into its frame and `tracking` for the space between letters.
 
+## Platform elements
+
+Elements and attributes that exist on only one platform carry a namespace, which is `ios:` for iOS and `android:` for Android, as in `ios:glass-effect`. The `platform` option of `svelteNative()` sets the platform a build targets: `"ios"` (the default), `"android"`, or `"web"`. An iOS build accepts `ios:` elements anywhere, so an app that targets only iOS needs nothing more. In a build for another platform, an `ios:` element or attribute fails the build with an error that names its line, unless it sits in a branch the build drops, and the same error applies to `android:` in an iOS or web build.
+
+If you want to branch on the platform, import `platform` from `@sveltenative/swiftui/platform` and compare it inside an `{#if}` block:
+
+```svelte
+<script lang="ts">
+  import { platform } from "@sveltenative/swiftui/platform";
+</script>
+
+{#if platform === "ios"}
+  <ios:glass-effect spacing={8}>
+    <button>Share</button>
+  </ios:glass-effect>
+{:else}
+  <button>Share</button>
+{/if}
+```
+
+The build replaces `platform` with the name of its target in components and in `.ts` modules alike, so the branches for other platforms never reach the bundle. The check follows `{:else if}` and `{:else}` branches and understands tests that use `!==`, `!`, `&&`, and `||`. `platform` is the build target, which never changes while the app runs, whereas `env.platform` is the operating system the app runs on, such as `"macos"` when an iOS build runs on a Mac.
+
+When a component differs too much for one branch, write one file per platform. An import of `./ShareButton.svelte` picks `ShareButton.ios.svelte` in an iOS build, `ShareButton.android.svelte` in an Android build, and `ShareButton.web.svelte` in a web build. If the platform has no file of its own, the import falls back to `ShareButton.svelte`. A file named for a platform can use that platform's elements directly, without wrapping them in a branch.
+
+The Vite plugin runs these checks, and you can see the same errors in svelte-check or your editor as well, by passing the platform to the preprocessor, as in `svelteNativePreprocess({ platform: "android" })`.
+
 ## Binding values
 
 `bind:` keeps your state in sync with an attribute that the user can change, such as the text in a field or whether a sheet is showing:
