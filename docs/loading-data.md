@@ -100,7 +100,7 @@ This screen loads Svelte's repositories from GitHub 20 at a time. It shows a spi
       {:else if failure != null}
         <sn-empty
           title="Couldn't load the repositories"
-          symbol="wifi.exclamationmark"
+          icon="sf:wifi.exclamationmark"
           description={failure}
         >
           <button variant="bordered" onclick={() => load()}>Try again</button>

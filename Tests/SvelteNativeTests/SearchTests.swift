@@ -8,16 +8,16 @@ struct SearchTests {
         let tokens = SearchToken.tokens(
             .array([
                 .string("Fruit"),
-                .object(["id": .number(2), "label": .string("Vegetable"), "symbol": .string("leaf")]),
+                .object(["id": .number(2), "label": .string("Vegetable"), "icon": .string("sf:leaf")]),
                 .object(["id": .string("fruit"), "label": .string("Fruit")]),
-                .object(["symbol": .string("star")]),
+                .object(["icon": .string("sf:star")]),
                 .number(4),
                 .string("Fruit"),
             ]))
         #expect(tokens.map(\.id) == ["Fruit", "2", "fruit"])
         #expect(tokens.map(\.label) == ["Fruit", "Vegetable", "Fruit"])
-        #expect(tokens[1].symbol == "leaf")
-        #expect(tokens[1].value == .object(["id": .number(2), "label": .string("Vegetable"), "symbol": .string("leaf")]))
+        #expect(tokens[1].icon == "sf:leaf")
+        #expect(tokens[1].value == .object(["id": .number(2), "label": .string("Vegetable"), "icon": .string("sf:leaf")]))
         #expect(SearchToken.tokens(.string("Fruit")).isEmpty)
         #expect(SearchToken.tokens(nil).isEmpty)
     }

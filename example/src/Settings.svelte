@@ -117,9 +117,9 @@
         <label>
           {m.tone()}
           <select variant="navigation" bind:value={tone}>
-            <option value="chime" symbol="bell">{m.tone_chime()}</option>
-            <option value="glass" symbol="wineglass">{m.tone_glass()}</option>
-            <option value="pulse" symbol="waveform">{m.tone_pulse()}</option>
+            <option value="chime" icon="sf:bell">{m.tone_chime()}</option>
+            <option value="glass" icon="sf:wineglass">{m.tone_glass()}</option>
+            <option value="pulse" icon="sf:waveform">{m.tone_pulse()}</option>
           </select>
         </label>
       </sn-section>

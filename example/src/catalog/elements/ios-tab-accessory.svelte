@@ -4,14 +4,14 @@
 </script>
 
 <sn-tabs minimize="onScrollDown">
-  <sn-tab title="Library" symbol="music.note.list">
+  <sn-tab title="Library" icon="sf:music.note.list">
     <sn-list>
       {#each tracks as track (track)}
         <p>{track}</p>
       {/each}
     </sn-list>
   </sn-tab>
-  <sn-tab title="Radio" symbol="dot.radiowaves.left.and.right">
+  <sn-tab title="Radio" icon="sf:dot.radiowaves.left.and.right">
     <p color="secondary">Nothing on the radio</p>
   </sn-tab>
   <ios:tab-accessory

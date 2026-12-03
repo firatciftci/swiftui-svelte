@@ -125,13 +125,13 @@ export const handleError: HandleClientError = ({ error, status, message }) => {
 
 ## Tabs
 
-Pass `tabs` to `<Router>` to show a tab bar, with one navigation stack for each tab. Each tab names the URL of its first screen, and its `title`, plus an optional SF Symbol in `symbol`, a `badge`, and `role: "search"`:
+Pass `tabs` to `<Router>` to show a tab bar, with one navigation stack for each tab, and each tab names the URL of its first screen and its `title`, plus an optional icon name in `icon`, a `badge`, and `role: "search"`:
 
 ```svelte
 <Router
   tabs={[
-    { href: "/", title: "To-dos", symbol: "checklist", badge: remaining },
-    { href: "/library", title: "Library", symbol: "books.vertical" },
+    { href: "/", title: "To-dos", icon: "sf:checklist", badge: remaining },
+    { href: "/library", title: "Library", icon: "sf:books.vertical" },
     { href: "/search", title: "Search", role: "search" },
   ]}
 />

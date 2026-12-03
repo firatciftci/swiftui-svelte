@@ -792,8 +792,8 @@ export type SearchToken =
       id?: string | number;
       /** The text shown on the token. */
       label: string;
-      /** The SF Symbol name shown on the token. @platform ios */
-      symbol?: string;
+      /** The icon shown on the token, as an icon name such as `sf:tag` or `lucide:tag`. @platform ios */
+      icon?: IconName;
     };
 /** A scope button for an `sn-search` field: a string, or an object with a `value` and an optional `title`. */
 export type SearchScope =
@@ -836,8 +836,8 @@ export type Tip = {
   title: string;
   /** A sentence or two under the title. */
   message?: string;
-  /** An SF Symbol shown beside the tip, such as `star`. */
-  symbol?: string;
+  /** The icon shown beside the tip, as an icon name such as `sf:star`. */
+  icon?: IconName;
   /** Buttons at the bottom of the tip. Each one runs `ontipaction` with its `id`, or with its `title` when it has no `id`. */
   actions?: Array<{ id?: string; title: string }>;
   /** The edge the tip's arrow points from: `top`, `bottom`, `leading`, or `trailing`. A `popovertip` points from the top by default, and an `ios:tip` shows an arrow only when `edge` is set. */
@@ -1898,8 +1898,8 @@ export interface NativeElements {
     selected?: boolean;
     /** Stops the user from picking the option. */
     disabled?: boolean;
-    /** The SF Symbol shown beside the option's title. @platform ios */
-    symbol?: string;
+    /** The icon shown beside the option's title, as an icon name such as `sf:bell`. @platform ios */
+    icon?: IconName;
   };
   /** A group of `option`s in a `select`, under a heading. */
   optgroup: HTMLModifiers & {
@@ -2214,8 +2214,8 @@ export interface NativeElements {
   "sn-tab": Omit<Modifiers, "role"> & {
     /** The title of the tab. */
     title: string;
-    /** The SF Symbol name for the tab's icon. @platform ios */
-    symbol?: string;
+    /** The tab's icon, as an icon name such as `sf:house` or `lucide:house`. @platform ios */
+    icon?: IconName;
     /** The value that `selection` and `onselectionchange` use for this tab. Without it, the tab's position, starting at 0, is used. */
     value?: string | number;
     /** A number or a short label shown on the tab. `0` or an empty string hides it. */
@@ -2720,8 +2720,8 @@ export interface NativeElements {
   "sn-empty": Modifiers & {
     /** The title of the empty state. */
     title?: string;
-    /** The SF Symbol shown above the title. @platform ios */
-    symbol?: string;
+    /** The icon shown above the title, as an icon name such as `sf:star`. @platform ios */
+    icon?: IconName;
     /** Explanatory text shown below the title. */
     description?: string;
     /** `search` shows the system's "No Results" message, and mentions `query` when it's set. */
@@ -2733,8 +2733,8 @@ export interface NativeElements {
   "sn-menu": Modifiers & {
     /** The menu shows its label with `symbol`, and a `label` child that holds no control replaces it when you want a custom label. */
     title?: string;
-    /** The SF Symbol shown beside the title. @platform ios */
-    symbol?: string;
+    /** The icon shown beside the title, as an icon name such as `sf:ellipsis.circle`. @platform ios */
+    icon?: IconName;
     /** The menu button style: `automatic`, `button`, or `borderlessButton`. */
     variant?: "automatic" | "button" | "borderlessButton";
     /** The order of the menu items: `automatic`, `fixed`, or `priority`. */

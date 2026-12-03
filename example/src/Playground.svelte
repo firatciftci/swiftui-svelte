@@ -772,7 +772,7 @@
         <hstack spacing={16}>
           <sn-menu
             title="Actions"
-            symbol="ellipsis.circle"
+            icon="sf:ellipsis.circle"
             testid="actions-menu"
           >
             <button onclick={() => (lastAction = "Copy")}>
@@ -800,7 +800,7 @@
                 <option value="date">Date</option>
               </select>
             </label>
-            <sn-menu title="Share" symbol="square.and.arrow.up">
+            <sn-menu title="Share" icon="sf:square.and.arrow.up">
               <button onclick={() => (lastAction = "Message")}>Message</button>
               <button onclick={() => (lastAction = "Mail")}>Mail</button>
             </sn-menu>
@@ -816,7 +816,7 @@
           </sn-menu>
           <sn-menu
             title="Add"
-            symbol="plus"
+            icon="sf:plus"
             onprimaryaction={() => (lastAction = "Add")}
           >
             <button onclick={() => (lastAction = "Photo")}>Photo</button>
@@ -835,7 +835,7 @@
         </p>
         <sn-empty
           title="No favorites"
-          symbol="star"
+          icon="sf:star"
           description="Tap the star on any item to keep it here."
         >
           <button variant="bordered">Browse items</button>
@@ -1261,7 +1261,7 @@
         </p>
       </sn-list>
       <sn-toolbar placement="primaryAction">
-        <sn-menu title="Edit" symbol="pencil.circle" testid="toolbar-menu">
+        <sn-menu title="Edit" icon="sf:pencil.circle" testid="toolbar-menu">
           <button onclick={() => (barAction = "Duplicate")}>Duplicate</button>
           <button onclick={() => (barAction = "Rename")}>Rename</button>
         </sn-menu>

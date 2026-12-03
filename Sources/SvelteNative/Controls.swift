@@ -112,8 +112,12 @@ enum Choices {
 
     static func label(_ choice: Node) -> some View {
         Group {
-            if let symbol = choice.attributes["symbol"]?.string {
-                Label(title(choice), systemImage: symbol)
+            if let icon = IconImage.image(choice.attributes) {
+                Label {
+                    Text(title(choice))
+                } icon: {
+                    icon
+                }
             } else {
                 Text(title(choice))
             }

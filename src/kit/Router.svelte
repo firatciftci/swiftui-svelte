@@ -2,6 +2,7 @@
   import { untrack } from "svelte";
   import { root } from "virtual:sveltenative/routes";
   import type { AnimationOptions } from "../elements.ts";
+  import type { IconName } from "../icons/types.ts";
   import type { Entry } from "./client.svelte.ts";
   import { router } from "./client.svelte.ts";
   import EntryView from "./EntryView.svelte";
@@ -19,7 +20,7 @@
     tabs?: Array<{
       href: string;
       title: string;
-      symbol?: string;
+      icon?: IconName;
       badge?: string | number;
       role?: "search";
     }>;
@@ -142,7 +143,7 @@
       {#each tabs as tab, index (tab.href)}
         <sn-tab
           title={tab.title}
-          symbol={tab.symbol}
+          icon={tab.icon}
           badge={tab.badge}
           role={tab.role}
           value={index}

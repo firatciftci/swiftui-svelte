@@ -200,13 +200,67 @@ function platformOf(name: string): IconPlatform | undefined {
   return platforms.find((platform) => platform === name);
 }
 
+const iconElementNames: ReadonlySet<unknown> = new Set([
+  "option",
+  "sn-empty",
+  "sn-icon",
+  "sn-label",
+  "sn-menu",
+  "sn-tab",
+]);
+
 function isIconElement(node: object): node is AST.RegularElement {
   return (
     "type" in node &&
     node.type === "RegularElement" &&
     "name" in node &&
-    (node.name === "sn-icon" || node.name === "sn-label")
+    iconElementNames.has(node.name)
   );
+}
+
+function iconProperty(
+  node: object,
+): { value: Expression; start: number } | undefined {
+  if (
+    !("type" in node) ||
+    node.type !== "Property" ||
+    !("key" in node) ||
+    !("value" in node) ||
+    !("start" in node)
+  )
+    return undefined;
+  const { key, value, start } = node;
+  const isIcon =
+    typeof key === "object" &&
+    key != null &&
+    (("name" in key && key.name === "icon") ||
+      ("value" in key && key.value === "icon"));
+  if (
+    !isIcon ||
+    typeof start !== "number" ||
+    typeof value !== "object" ||
+    value == null ||
+    !("type" in value)
+  )
+    return undefined;
+  return { value: value as Expression, start };
+}
+
+function propertyUses(
+  node: unknown,
+  at: (start: number) => string,
+  found: Array<IconUse> = [],
+): Array<IconUse> {
+  if (Array.isArray(node)) {
+    for (const child of node) propertyUses(child, at, found);
+  } else if (typeof node === "object" && node != null) {
+    const property = iconProperty(node);
+    if (property != null)
+      for (const name of literals(property.value))
+        found.push({ name, overrides: {}, where: at(property.start) });
+    for (const value of Object.values(node)) propertyUses(value, at, found);
+  }
+  return found;
 }
 
 function iconElements(
@@ -226,7 +280,7 @@ function slotOf(
   element: AST.RegularElement,
   attribute: string,
 ): "name" | IconPlatform | undefined {
-  if (element.name === "sn-label")
+  if (element.name !== "sn-icon")
     return attribute === "icon" ? "name" : undefined;
   return attribute === "name" ? "name" : platformOf(attribute);
 }
@@ -278,6 +332,13 @@ export function scanIconUses(folder: string, root: string): Array<IconUse> {
     const where = path.relative(root, file);
     for (const element of iconElements(ast))
       uses.push(...usesOf(element, where, source));
+    const fragment =
+      typeof ast === "object" && ast != null && "fragment" in ast
+        ? ast.fragment
+        : undefined;
+    const at = (start: number): string =>
+      `${where}:${String(source.slice(0, start).split("\n").length)}`;
+    uses.push(...propertyUses(fragment, at));
   }
   return uses;
 }

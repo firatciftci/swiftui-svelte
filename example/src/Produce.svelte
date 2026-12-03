@@ -1,9 +1,9 @@
 <script lang="ts">
   import type { SearchToken } from "@sveltenative/swiftui";
 
-  const kinds = [
-    { id: "fruit", label: "Fruit", symbol: "basket" },
-    { id: "vegetable", label: "Vegetable", symbol: "carrot" },
+  const kinds: Array<SearchToken & { id: string }> = [
+    { id: "fruit", label: "Fruit", icon: "sf:basket" },
+    { id: "vegetable", label: "Vegetable", icon: "sf:carrot" },
   ];
   const produce = [
     { name: "Apple", kind: "fruit" },

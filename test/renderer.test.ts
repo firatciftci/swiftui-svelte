@@ -35,6 +35,7 @@ import Declared from "./components/Declared.svelte";
 import DeclaredClasses from "./components/DeclaredClasses.svelte";
 import Gestures from "./components/Gestures.svelte";
 import Greeting from "./components/Greeting.svelte";
+import IconFields from "./components/IconFields.svelte";
 import Items from "./components/Items.svelte";
 import LabelIcons from "./components/LabelIcons.svelte";
 import Lifecycle from "./components/Lifecycle.svelte";
@@ -49,7 +50,12 @@ import "./components/native-elements.ts";
 import { pending, refreshSignals } from "./components/refresh.ts";
 import Scrolling from "./components/Scrolling.svelte";
 import Slots from "./components/Slots.svelte";
-import { effects, resetState, state } from "./components/state.svelte.ts";
+import {
+  effects,
+  iconFields,
+  resetState,
+  state,
+} from "./components/state.svelte.ts";
 import Texts from "./components/Texts.svelte";
 import Toasts from "./components/Toasts.svelte";
 import Transitions from "./components/Transitions.svelte";
@@ -862,6 +868,41 @@ describe("icons", () => {
       expect(inbox?.attributes.get("vector")).toBe("inbox");
       expect(inbox?.attributes.has("icon")).toBe(false);
       expect(pinned?.attributes.get("name")).toBe("pin.fill");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("resolves element icons, and sends a table for the icons in tokens and tips", async () => {
+    vi.stubGlobal("__sveltenativeIcons", {
+      "material-symbols:inbox": { vector: "inbox" },
+      "lucide:apple": { vector: "apple" },
+    });
+    try {
+      await render(IconFields);
+      const [tab] = findAll("sn-tab");
+      const [option] = findAll("option");
+      const [search] = findAll("sn-search");
+      expect(tab?.attributes.get("vector")).toBe("inbox");
+      expect(tab?.attributes.has("icon")).toBe(false);
+      expect(option?.attributes.get("name")).toBe("bell");
+      expect(search?.attributes.get("tokens")).toEqual([
+        { label: "Fruit", icon: "lucide:apple" },
+        "Plain",
+      ]);
+      expect(search?.attributes.get("icons")).toEqual({
+        "lucide:apple": { vector: "apple" },
+      });
+      iconFields.tokens = [{ label: "Mail", icon: "material-symbols:inbox" }];
+      flushSync();
+      await settle();
+      expect(search?.attributes.get("icons")).toEqual({
+        "material-symbols:inbox": { vector: "inbox" },
+      });
+      iconFields.tokens = ["Plain"];
+      flushSync();
+      await settle();
+      expect(search?.attributes.has("icons")).toBe(false);
     } finally {
       vi.unstubAllGlobals();
     }

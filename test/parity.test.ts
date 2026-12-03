@@ -37,7 +37,11 @@ const resolvedInJavaScript = new Set([
   "android",
   "class",
   "ios",
+  "option icon",
+  "sn-empty icon",
   "sn-label icon",
+  "sn-menu icon",
+  "sn-tab icon",
   "style",
   "web",
 ]);
@@ -54,6 +58,7 @@ const internal = new Set([
   "signals",
   "boxstyle",
   "boxqueries",
+  "icons",
   "vector",
 ]);
 const stampedInDevelopment = new Set(["data-loc"]);

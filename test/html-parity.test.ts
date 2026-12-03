@@ -168,7 +168,7 @@ const extensions: Readonly<Record<string, ReadonlyArray<string>>> = {
       "aside",
     ].map((element) => [element, ["container"]]),
   ),
-  option: ["symbol"],
+  option: ["icon"],
   button: ["variant", "bordershape", "repeat", "shortcut"],
   meter: ["current", "minlabel", "maxlabel", "variant"],
   time: ["date", "time", "monospaceddigit"],

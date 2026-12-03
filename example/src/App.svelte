@@ -33,21 +33,21 @@
 >
   <sn-tab
     title={m.tab_todos()}
-    symbol="checklist"
+    icon="sf:checklist"
     value="todos"
     badge={remaining}
   >
     <Router />
   </sn-tab>
   <sn-tab-group title={m.tab_section_examples()}>
-    <sn-tab title={m.tab_catalog()} symbol="square.grid.2x2" value="catalog">
+    <sn-tab title={m.tab_catalog()} icon="sf:square.grid.2x2" value="catalog">
       <Catalog initial={catalog} />
     </sn-tab>
-    <sn-tab title={m.tab_playground()} symbol="sparkles" value="playground">
+    <sn-tab title={m.tab_playground()} icon="sf:sparkles" value="playground">
       <Playground />
     </sn-tab>
   </sn-tab-group>
-  <sn-tab title={m.tab_settings()} symbol="gearshape" value="settings">
+  <sn-tab title={m.tab_settings()} icon="sf:gearshape" value="settings">
     <Settings />
   </sn-tab>
 </sn-tabs>

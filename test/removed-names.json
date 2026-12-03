@@ -95,5 +95,11 @@
     "onkeypress",
     "onreject",
     "ontap"
-  ]
+  ],
+  "elementAttributes": {
+    "option": ["symbol"],
+    "sn-empty": ["symbol"],
+    "sn-menu": ["symbol"],
+    "sn-tab": ["symbol"]
+  }
 }

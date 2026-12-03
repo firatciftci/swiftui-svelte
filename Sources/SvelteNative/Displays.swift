@@ -123,8 +123,12 @@ struct UnavailableElement: View {
             ContentUnavailableView {
                 if let label = node.attachment("label") {
                     Children(node: label)
-                } else if let symbol = attributes["symbol"]?.string {
-                    Label(attributes["title"]?.string ?? "", systemImage: symbol)
+                } else if let icon = IconImage.image(attributes, size: 48) {
+                    Label {
+                        Text(attributes["title"]?.string ?? "")
+                    } icon: {
+                        icon
+                    }
                 } else {
                     Text(attributes["title"]?.string ?? "")
                 }
@@ -180,8 +184,12 @@ struct MenuElement: View {
         let attributes = node.attributes
         if let label = node.attachment("label") {
             Children(node: label)
-        } else if let symbol = attributes["symbol"]?.string {
-            Label(attributes["title"]?.string ?? "", systemImage: symbol)
+        } else if let icon = IconImage.image(attributes) {
+            Label {
+                Text(attributes["title"]?.string ?? "")
+            } icon: {
+                icon
+            }
         } else {
             Text(attributes["title"]?.string ?? "")
         }

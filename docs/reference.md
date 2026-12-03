@@ -215,7 +215,7 @@ A `Tab` that appears in the nearest `sn-tabs`.
 | Attribute           | Type                                         | Description                                                                                                                                                                              |
 | ------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `title`             | `string`                                     | The title of the tab.                                                                                                                                                                    |
-| `symbol`            | `string`                                     | The SF Symbol name for the tab's icon. _iOS-specific._                                                                                                                                   |
+| `icon`              | `IconName`                                   | The tab's icon, as an icon name such as `sf:house` or `lucide:house`. _iOS-specific._                                                                                                    |
 | `value`             | `string \| number`                           | The value that `selection` and `onselectionchange` use for this tab. Without it, the tab's position, starting at 0, is used.                                                             |
 | `badge`             | `string \| number`                           | A number or a short label shown on the tab. `0` or an empty string hides it.                                                                                                             |
 | `role`              | `"search"`                                   | `search` makes this the search tab, which iOS 26 sets apart at the end of the tab bar.                                                                                                   |
@@ -230,16 +230,16 @@ A `Tab` that appears in the nearest `sn-tabs`.
 
 <sn-tabs>
   {#if hasDrafts}
-    <sn-tab title="Drafts" symbol="doc">
+    <sn-tab title="Drafts" icon="sf:doc">
       <p color="secondary">No drafts</p>
     </sn-tab>
   {/if}
-  <sn-tab title="Inbox" symbol="tray" badge={unread}>
+  <sn-tab title="Inbox" icon="sf:tray" badge={unread}>
     <button variant="bordered" onclick={() => (unread = 0)}
       >Mark all as read</button
     >
   </sn-tab>
-  <sn-tab title="Archive" symbol="archivebox">
+  <sn-tab title="Archive" icon="lucide:archive">
     <vstack spacing={12}>
       <p color="secondary">Nothing archived</p>
       {#if !hasDrafts}
@@ -249,7 +249,7 @@ A `Tab` that appears in the nearest `sn-tabs`.
       {/if}
     </vstack>
   </sn-tab>
-  <sn-tab title="Search" symbol="magnifyingglass" role="search">
+  <sn-tab title="Search" icon="sf:magnifyingglass" role="search">
     <p color="secondary">Search your mail</p>
   </sn-tab>
 </sn-tabs>
@@ -276,20 +276,20 @@ This element doesn't take modifiers.
   defaultplacement="sidebar"
   customizationid="catalog-tab-group"
 >
-  <sn-tab title="Home" symbol="house" value="home" customization="disabled">
+  <sn-tab title="Home" icon="sf:house" value="home" customization="disabled">
     <p>Home</p>
     <p testid="collections-added" color="secondary">Added: {added}</p>
   </sn-tab>
   <sn-tab-group title="Collections">
-    <sn-tab title="Favorites" symbol="star" value="favorites">
+    <sn-tab title="Favorites" icon="sf:star" value="favorites">
       <p>Favorites</p>
     </sn-tab>
-    <sn-tab title="Recent" symbol="clock" value="recent">
+    <sn-tab title="Recent" icon="sf:clock" value="recent">
       <p>Recent</p>
     </sn-tab>
     <sn-tab
       title="Archive"
-      symbol="archivebox"
+      icon="sf:archivebox"
       value="archive"
       defaultvisibility="hidden"
     >
@@ -321,14 +321,14 @@ This element doesn't take modifiers.
 </script>
 
 <sn-tabs minimize="onScrollDown">
-  <sn-tab title="Library" symbol="music.note.list">
+  <sn-tab title="Library" icon="sf:music.note.list">
     <sn-list>
       {#each tracks as track (track)}
         <p>{track}</p>
       {/each}
     </sn-list>
   </sn-tab>
-  <sn-tab title="Radio" symbol="dot.radiowaves.left.and.right">
+  <sn-tab title="Radio" icon="sf:dot.radiowaves.left.and.right">
     <p color="secondary">Nothing on the radio</p>
   </sn-tab>
   <ios:tab-accessory
@@ -358,10 +358,10 @@ This element doesn't take modifiers.
 
 ```svelte
 <sn-tabs variant="sidebarAdaptable">
-  <sn-tab title="Home" symbol="house">
+  <sn-tab title="Home" icon="sf:house">
     <p>Home</p>
   </sn-tab>
-  <sn-tab title="Settings" symbol="gearshape">
+  <sn-tab title="Settings" icon="sf:gearshape">
     <p>Settings</p>
   </sn-tab>
   <ios:sidebar-bottom-bar>
@@ -2696,7 +2696,7 @@ A `ContentUnavailableView`: an empty state with a symbol, a title, a description
 | Attribute     | Type                      | Description                                                                           |
 | ------------- | ------------------------- | ------------------------------------------------------------------------------------- |
 | `title`       | `string`                  | The title of the empty state.                                                         |
-| `symbol`      | `string`                  | The SF Symbol shown above the title. _iOS-specific._                                  |
+| `icon`        | `IconName`                | The icon shown above the title, as an icon name such as `sf:star`. _iOS-specific._    |
 | `description` | `string`                  | Explanatory text shown below the title.                                               |
 | `variant`     | `"automatic" \| "search"` | `search` shows the system's "No Results" message, and mentions `query` when it's set. |
 | `query`       | `string`                  | The search text to mention in the `search` message.                                   |
@@ -2704,7 +2704,7 @@ A `ContentUnavailableView`: an empty state with a symbol, a title, a description
 ```svelte
 <sn-empty
   title="No favorites"
-  symbol="star"
+  icon="sf:star"
   description="Tap the star on any item to keep it here."
 >
   <button variant="bordered">Browse items</button>
@@ -2874,7 +2874,7 @@ A `Menu`: opens a menu of its children when tapped.
 | Attribute         | Type                                            | Description                                                                                                                 |
 | ----------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `title`           | `string`                                        | The menu shows its label with `symbol`, and a `label` child that holds no control replaces it when you want a custom label. |
-| `symbol`          | `string`                                        | The SF Symbol shown beside the title. _iOS-specific._                                                                       |
+| `icon`            | `IconName`                                      | The icon shown beside the title, as an icon name such as `sf:ellipsis.circle`. _iOS-specific._                              |
 | `variant`         | `"automatic" \| "button" \| "borderlessButton"` | The menu button style: `automatic`, `button`, or `borderlessButton`.                                                        |
 | `order`           | `"automatic" \| "fixed" \| "priority"`          | The order of the menu items: `automatic`, `fixed`, or `priority`.                                                           |
 | `onprimaryaction` | `(event: CustomEvent<null>) => void`            | Runs when the menu is tapped, instead of opening it. A long press still opens the menu.                                     |
@@ -2886,7 +2886,7 @@ A `Menu`: opens a menu of its children when tapped.
 </script>
 
 <vstack spacing={12}>
-  <sn-menu title="Options" symbol="ellipsis.circle">
+  <sn-menu title="Options" icon="sf:ellipsis.circle">
     <button onclick={() => (action = "Duplicate")}>
       <sn-label title="Duplicate" icon="sf:plus.square.on.square" />
     </button>
@@ -2897,7 +2897,7 @@ A `Menu`: opens a menu of its children when tapped.
         onchange={(event) => (sort = event.currentTarget.value)}
       >
         <option value="name">Name</option>
-        <option value="date">Date</option>
+        <option value="date" icon="lucide:calendar">Date</option>
       </select>
     </label>
     <sn-menu title="More">
@@ -2933,7 +2933,7 @@ A `TipView`: shows a TipKit tip inline, with a button that closes it.
       id: "catalog-favorites",
       title: "Save favorites",
       message: "Tap the star to keep a page at the top of your list.",
-      symbol: "star",
+      icon: "sf:star",
       actions: [{ id: "learn", title: "Learn more" }],
       invalidated: saved,
     }}
@@ -6748,7 +6748,7 @@ Every element takes these attributes, except the few whose entries say they don'
       id: "catalog-share",
       title: "Share a page",
       message: "Send this page to a friend.",
-      symbol: "square.and.arrow.up",
+      icon: "sf:square.and.arrow.up",
       actions: [{ id: "later", title: "Maybe later" }],
     }}
     ontipaction={({ detail: id }) => (action = id)}
@@ -8179,8 +8179,8 @@ type SearchToken =
       id?: string | number;
       /** The text shown on the token. */
       label: string;
-      /** The SF Symbol name shown on the token. @platform ios */
-      symbol?: string;
+      /** The icon shown on the token, as an icon name such as `sf:tag` or `lucide:tag`. @platform ios */
+      icon?: IconName;
     };
 ```
 
@@ -8456,8 +8456,8 @@ type Tip = {
   title: string;
   /** A sentence or two under the title. */
   message?: string;
-  /** An SF Symbol shown beside the tip, such as `star`. */
-  symbol?: string;
+  /** The icon shown beside the tip, as an icon name such as `sf:star`. */
+  icon?: IconName;
   /** Buttons at the bottom of the tip. Each one runs `ontipaction` with its `id`, or with its `title` when it has no `id`. */
   actions?: Array<{ id?: string; title: string }>;
   /** The edge the tip's arrow points from: `top`, `bottom`, `leading`, or `trailing`. A `popovertip` points from the top by default, and an `ios:tip` shows an arrow only when `edge` is set. */

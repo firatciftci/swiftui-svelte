@@ -96,3 +96,36 @@ struct VectorIconView: View {
         }
     }
 }
+
+@MainActor enum IconImage {
+    private static var rendered: Dictionary<String, Image> = [:]
+
+    static func image(_ attributes: Dictionary<String, JSONValue>, size: CGFloat = 20) -> Image? {
+        image(name: attributes["name"]?.string, vector: attributes["vector"]?.string, size: size)
+    }
+
+    static func image(key: String?, in table: JSONValue?, size: CGFloat = 20) -> Image? {
+        guard let key, case let .object(entries) = table, case let .object(entry) = entries[key] else { return nil }
+        return image(entry, size: size)
+    }
+
+    static func image(name: String?, vector: String?, size: CGFloat) -> Image? {
+        if let vector {
+            let key = "\(size) \(vector)"
+            if let image = rendered[key] { return image }
+            if let image = render(vector, size: size) {
+                rendered[key] = image
+                return image
+            }
+        }
+        return name.map { Image(systemName: $0) }
+    }
+
+    private static func render(_ json: String, size: CGFloat) -> Image? {
+        guard let icon = VectorIcon.decode(json) else { return nil }
+        let renderer = ImageRenderer(content: VectorIconView(icon: icon, size: size, strokeWidth: nil))
+        renderer.scale = 3
+        guard let image = renderer.cgImage else { return nil }
+        return Image(decorative: image, scale: 3).renderingMode(.template)
+    }
+}

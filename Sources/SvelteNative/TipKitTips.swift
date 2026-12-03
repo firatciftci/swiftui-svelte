@@ -5,17 +5,17 @@ struct NodeTip: Tip {
     let id: String
     let heading: String
     let detail: String?
-    let symbol: String?
+    let icon: Image?
     let choices: Array<(id: String, title: String)>
 
     var title: Text { Text(heading) }
     var message: Text? { detail.map { Text($0) } }
-    var image: Image? { symbol.map { Image(systemName: $0) } }
+    var image: Image? { icon }
     var actions: Array<Action> { choices.map { Action(id: $0.id, title: $0.title) } }
 
     @MainActor private static var isConfigured = false
 
-    @MainActor static func parse(_ value: JSONValue?) -> Self? {
+    @MainActor static func parse(_ value: JSONValue?, icons: JSONValue? = nil) -> Self? {
         guard case let .object(fields) = value, let id = fields["id"]?.string, let title = fields["title"]?.string else { return nil }
         if !isConfigured {
             isConfigured = true
@@ -28,7 +28,9 @@ struct NodeTip: Tip {
                 choices.append((action["id"]?.string ?? title, title))
             }
         }
-        return Self(id: id, heading: title, detail: fields["message"]?.string, symbol: fields["symbol"]?.string, choices: choices)
+        return Self(
+            id: id, heading: title, detail: fields["message"]?.string, icon: IconImage.image(key: fields["icon"]?.string, in: icons),
+            choices: choices)
     }
 
     static func edge(_ value: JSONValue?) -> Edge? {
@@ -54,7 +56,7 @@ struct TipElement: View {
 
     var body: some View {
         let value = node.attributes["tip"]
-        if let tip = NodeTip.parse(value) {
+        if let tip = NodeTip.parse(value, icons: node.attributes["icons"]) {
             TipView(tip, arrowEdge: NodeTip.edge(value)) { action in
                 runtime.dispatch(node.id, "tipaction", .string(action.id))
             }
@@ -69,7 +71,7 @@ struct PopoverTip: ViewModifier {
 
     func body(content: Content) -> some View {
         let value = node.attributes["popovertip"]
-        let tip = NodeTip.parse(value)
+        let tip = NodeTip.parse(value, icons: node.attributes["icons"])
         content
             .popoverTip(tip, arrowEdge: NodeTip.edge(value) ?? .top) { action in
                 runtime.dispatch(node.id, "tipaction", .string(action.id))

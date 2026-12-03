@@ -42,7 +42,7 @@ it("renders a tab for each tab route, each with its own stack", () => {
   expect(
     tabs().map((tab) => [
       tab.attributes.get("title"),
-      tab.attributes.get("symbol"),
+      tab.attributes.get("name"),
       tab.attributes.get("badge"),
       tab.attributes.get("role"),
     ]),

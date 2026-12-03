@@ -5,16 +5,16 @@
 
 <sn-tabs>
   {#if hasDrafts}
-    <sn-tab title="Drafts" symbol="doc">
+    <sn-tab title="Drafts" icon="sf:doc">
       <p color="secondary">No drafts</p>
     </sn-tab>
   {/if}
-  <sn-tab title="Inbox" symbol="tray" badge={unread}>
+  <sn-tab title="Inbox" icon="sf:tray" badge={unread}>
     <button variant="bordered" onclick={() => (unread = 0)}
       >Mark all as read</button
     >
   </sn-tab>
-  <sn-tab title="Archive" symbol="archivebox">
+  <sn-tab title="Archive" icon="lucide:archive">
     <vstack spacing={12}>
       <p color="secondary">Nothing archived</p>
       {#if !hasDrafts}
@@ -24,7 +24,7 @@
       {/if}
     </vstack>
   </sn-tab>
-  <sn-tab title="Search" symbol="magnifyingglass" role="search">
+  <sn-tab title="Search" icon="sf:magnifyingglass" role="search">
     <p color="secondary">Search your mail</p>
   </sn-tab>
 </sn-tabs>

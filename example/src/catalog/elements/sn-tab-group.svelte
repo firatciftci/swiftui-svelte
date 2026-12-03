@@ -7,20 +7,20 @@
   defaultplacement="sidebar"
   customizationid="catalog-tab-group"
 >
-  <sn-tab title="Home" symbol="house" value="home" customization="disabled">
+  <sn-tab title="Home" icon="sf:house" value="home" customization="disabled">
     <p>Home</p>
     <p testid="collections-added" color="secondary">Added: {added}</p>
   </sn-tab>
   <sn-tab-group title="Collections">
-    <sn-tab title="Favorites" symbol="star" value="favorites">
+    <sn-tab title="Favorites" icon="sf:star" value="favorites">
       <p>Favorites</p>
     </sn-tab>
-    <sn-tab title="Recent" symbol="clock" value="recent">
+    <sn-tab title="Recent" icon="sf:clock" value="recent">
       <p>Recent</p>
     </sn-tab>
     <sn-tab
       title="Archive"
-      symbol="archivebox"
+      icon="sf:archivebox"
       value="archive"
       defaultvisibility="hidden"
     >

@@ -5,7 +5,7 @@
 </script>
 
 <sn-tabs>
-  <sn-tab title="Home" symbol="house">
+  <sn-tab title="Home" icon="sf:house">
     <sn-stack>
       <sn-screen title="__DISPLAY_NAME__">
         <sn-list>
@@ -24,7 +24,7 @@
       </sn-screen>
     </sn-stack>
   </sn-tab>
-  <sn-tab title="Settings" symbol="gearshape">
+  <sn-tab title="Settings" icon="sf:gearshape">
     <sn-stack>
       <sn-screen title="Settings">
         <sn-list>

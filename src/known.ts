@@ -242,7 +242,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "value",
     "variant",
   ],
-  option: ["label", "onfocusin", "onfocusout", "selected", "symbol", "value"],
+  option: ["icon", "label", "onfocusin", "onfocusout", "selected", "value"],
   optgroup: ["label", "onfocusin", "onfocusout"],
   details: ["onfocusin", "onfocusout", "ontoggle", "open"],
   dialog: [
@@ -386,7 +386,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "badge",
     "customization",
     "defaultvisibility",
-    "symbol",
+    "icon",
     "title",
     "value",
   ],
@@ -640,8 +640,8 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "variant",
   ],
   "sn-timeline": ["paused", "schedule"],
-  "sn-empty": ["description", "query", "symbol", "title", "variant"],
-  "sn-menu": ["onprimaryaction", "order", "symbol", "title", "variant"],
+  "sn-empty": ["description", "icon", "query", "title", "variant"],
+  "sn-menu": ["icon", "onprimaryaction", "order", "title", "variant"],
 };
 
 export const elementNames: ReadonlySet<string> = new Set([

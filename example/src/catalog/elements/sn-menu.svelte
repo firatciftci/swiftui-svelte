@@ -4,7 +4,7 @@
 </script>
 
 <vstack spacing={12}>
-  <sn-menu title="Options" symbol="ellipsis.circle">
+  <sn-menu title="Options" icon="sf:ellipsis.circle">
     <button onclick={() => (action = "Duplicate")}>
       <sn-label title="Duplicate" icon="sf:plus.square.on.square" />
     </button>
@@ -15,7 +15,7 @@
         onchange={(event) => (sort = event.currentTarget.value)}
       >
         <option value="name">Name</option>
-        <option value="date">Date</option>
+        <option value="date" icon="lucide:calendar">Date</option>
       </select>
     </label>
     <sn-menu title="More">

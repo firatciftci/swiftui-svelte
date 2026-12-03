@@ -38,6 +38,16 @@ struct ImageScaleTests {
         #expect(child.height >= 30)
     }
 
+    @Test func drawsAVectorIconAsATemplateImageForBarsAndMenus() throws {
+        let vector =
+            #"{"viewBox":[0,0,24,24],"shapes":[{"d":"M0 0H24V24H0Z","fill":"black","stroke":"none","strokeWidth":0,"lineCap":"butt","lineJoin":"miter","fillRule":"nonzero","opacity":1,"transform":[1,0,0,1,0,0]}]}"#
+        let image = try #require(IconImage.image(name: nil, vector: vector, size: 20))
+        #expect(IconImage.image(name: "star", vector: vector, size: 20) == image)
+        #expect(IconImage.image(key: "app:box", in: ["app:box": ["vector": .string(vector)]]) == image)
+        #expect(IconImage.image(name: "star", vector: "{}", size: 20) == Image(systemName: "star"))
+        #expect(IconImage.image(key: "app:none", in: ["app:box": ["vector": .string(vector)]]) == nil)
+    }
+
     @Test func scalesSymbolsAndPassesTheScaleDown() throws {
         let star = ["name": JSONValue.string("star.fill")]
         let medium = try height(element("sn-icon", star))

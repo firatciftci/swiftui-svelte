@@ -367,13 +367,14 @@ private struct TabEntry: @MainActor TabContent {
     var body: some TabContent<JSONValue> {
         let attributes = node.attributes
         let isSearch = attributes["role"]?.string == "search"
-        Tab(
-            attributes["title"]?.string ?? "",
-            systemImage: attributes["symbol"]?.string ?? (isSearch ? "magnifyingglass" : "circle"),
-            value: value,
-            role: isSearch ? .search : nil
-        ) {
+        Tab(value: value, role: isSearch ? .search : nil) {
             NodeView(node: node)
+        } label: {
+            Label {
+                Text(attributes["title"]?.string ?? "")
+            } icon: {
+                IconImage.image(attributes, size: 24) ?? Image(systemName: isSearch ? "magnifyingglass" : "circle")
+            }
         }
         .badge(Tabs.badge(attributes["badge"]))
         .customizationID(Tabs.customizationID(of: value))

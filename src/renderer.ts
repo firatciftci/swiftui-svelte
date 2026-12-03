@@ -331,22 +331,57 @@ function isSent(value: unknown): boolean {
   return value !== undefined && typeof value !== "function";
 }
 
+const iconAttribute: ReadonlySet<string> = new Set(["icon"]);
 const iconKeys: Readonly<Record<string, ReadonlySet<string>>> = {
+  option: iconAttribute,
+  "sn-empty": iconAttribute,
   "sn-icon": new Set(["name", "ios", "android", "web"]),
-  "sn-label": new Set(["icon"]),
+  "sn-label": iconAttribute,
+  "sn-menu": iconAttribute,
+  "sn-tab": iconAttribute,
 };
 const noIconKeys: ReadonlySet<string> = new Set();
+const iconFields: ReadonlySet<string> = new Set([
+  "popovertip",
+  "suggestedtokens",
+  "tip",
+  "tokens",
+]);
 
-function iconValues(element: ElementNode): {
-  name: string | undefined;
-  vector: string | undefined;
-} {
+type IconValues = { name: string | undefined; vector: string | undefined };
+
+function iconValues(element: ElementNode): IconValues {
   const platform = globalThis.__sveltenativeIconPlatform ?? "ios";
   const key =
-    element.name === "sn-label"
-      ? effective(element, "icon")
-      : (effective(element, platform) ?? effective(element, "name"));
+    element.name === "sn-icon"
+      ? (effective(element, platform) ?? effective(element, "name"))
+      : effective(element, "icon");
+  return iconEntry(element, key);
+}
+
+function iconTable(
+  element: ElementNode,
+): Record<string, IconValues> | undefined {
+  const attributes = element.attributes;
+  if (attributes == null) return undefined;
+  const table: Record<string, IconValues> = {};
+  let isEmpty = true;
+  for (const field of iconFields) {
+    const value = attributes[field];
+    const items: Array<unknown> = Array.isArray(value) ? value : [value];
+    for (const item of items) {
+      const key = fieldOf(item, "icon");
+      if (typeof key !== "string") continue;
+      table[key] = iconEntry(element, key);
+      isEmpty = false;
+    }
+  }
+  return isEmpty ? undefined : table;
+}
+
+function iconEntry(element: ElementNode, key: unknown): IconValues {
   if (typeof key !== "string") return { name: undefined, vector: undefined };
+  const platform = globalThis.__sveltenativeIconPlatform ?? "ios";
   const entry = globalThis.__sveltenativeIcons?.[key];
   if (entry == null && platform === "ios" && key.startsWith("sf:"))
     return { name: key.slice(3), vector: undefined };
@@ -386,6 +421,11 @@ function encodeAttributes(node: ElementNode, record: Array<unknown>): void {
     (record[count] as number)++;
   }
   if (keys.size > 0) encodeIconValues(node, record, count);
+  const table = iconTable(node);
+  if (table !== undefined) {
+    record.push(nameRef("icons"), table);
+    (record[count] as number)++;
+  }
   const derived = node.classes?.derived ?? noAttributes;
   const declared = node.declared ?? [];
   for (const name of declared) {
@@ -485,10 +525,13 @@ function flushAttributes(): void {
       sendAttribute(element, "name", icon.name);
       sendAttribute(element, "vector", icon.vector);
     }
+    let hasIconField = false;
     for (const name of changed) {
+      hasIconField ||= iconFields.has(name);
       if (keys.has(name)) continue;
       sendAttribute(element, name, effective(element, name));
     }
+    if (hasIconField) sendAttribute(element, "icons", iconTable(element));
     if (isDevelopment && (changed.has("font") || changed.has("size")))
       checkFonts(element);
   }

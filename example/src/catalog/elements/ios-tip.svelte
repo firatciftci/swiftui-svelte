@@ -10,7 +10,7 @@
       id: "catalog-favorites",
       title: "Save favorites",
       message: "Tap the star to keep a page at the top of your list.",
-      symbol: "star",
+      icon: "sf:star",
       actions: [{ id: "learn", title: "Learn more" }],
       invalidated: saved,
     }}

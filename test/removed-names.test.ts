@@ -28,6 +28,14 @@ const attribute = new RegExp(
   "g",
 );
 
+const scoped = Object.entries(removed.elementAttributes).map(
+  ([element, names]) =>
+    new RegExp(
+      String.raw`<${element}(?=[\s/>])[^>]*?\s(?:${names.join("|")})=`,
+      "g",
+    ),
+);
+
 const files = execFileSync("git", ["ls-files", "-z"], {
   cwd: root,
   encoding: "utf8",
@@ -56,6 +64,10 @@ describe("removed names", () => {
       ...[...removed.attributes, ...removed.events].filter((name) =>
         names.has(name),
       ),
+      ...Object.entries(removed.elementAttributes).flatMap(
+        ([element, scopedNames]) =>
+          scopedNames.filter((name) => elements[element]?.includes(name)),
+      ),
     ]).toEqual([]);
   });
 
@@ -66,11 +78,16 @@ describe("removed names", () => {
   it("finds no removed element, attribute, or event in tracked files", () => {
     const uses: Array<string> = [];
     for (const file of files) {
-      const lines = readFileSync(path.join(root, file), "utf8").split("\n");
-      for (const [index, line] of lines.entries())
+      const text = readFileSync(path.join(root, file), "utf8");
+      for (const [index, line] of text.split("\n").entries())
         for (const pattern of [tag, attribute])
           for (const match of line.matchAll(pattern))
             uses.push(`${file}:${index + 1}: ${match[0].trim()}`);
+      for (const pattern of scoped)
+        for (const match of text.matchAll(pattern))
+          uses.push(
+            `${file}:${text.slice(0, match.index).split("\n").length}: ${match[0].split(/\s/, 1)[0] ?? ""} ${match[0].split(/\s/).at(-1) ?? ""}`,
+          );
     }
     expect(uses).toEqual([]);
   });

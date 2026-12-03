@@ -4,19 +4,19 @@ struct SearchToken: Identifiable, Hashable {
     let value: JSONValue
     let id: String
     let label: String
-    let symbol: String?
+    let icon: String?
 
     init?(_ value: JSONValue) {
         switch value {
         case let .string(label):
             id = label
             self.label = label
-            symbol = nil
+            icon = nil
         case let .object(options):
             guard let label = options["label"]?.string else { return nil }
             id = options["id"]?.string ?? label
             self.label = label
-            symbol = options["symbol"]?.string
+            icon = options["icon"]?.string
         default:
             return nil
         }
@@ -112,14 +112,16 @@ struct Searching: ViewModifier {
                 runtime.edit(node, "tokens", to: .array(tokens.map(\.value)), event: "tokenschange")
             }
             view = content.searchable(text: text, tokens: tokens, isPresented: isPresented, placement: placement, prompt: prompt) {
-                TokenLabel(token: $0)
+                TokenLabel(token: $0, icons: attributes["icons"])
             }
         } else {
             view = content.searchable(text: text, isPresented: isPresented, placement: placement, prompt: prompt)
         }
         let suggestions = node.renderedChildren
         view = view.searchSuggestions {
-            ForEach(SearchToken.tokens(attributes["suggestedtokens"])) { TokenLabel(token: $0).searchCompletion($0) }
+            ForEach(SearchToken.tokens(attributes["suggestedtokens"])) {
+                TokenLabel(token: $0, icons: attributes["icons"]).searchCompletion($0)
+            }
             ForEach(suggestions) { child in
                 NodeView(node: child).ifLet(child.attributes["completion"]?.string) { $0.searchCompletion($1) }
             }
@@ -153,10 +155,15 @@ struct Searching: ViewModifier {
 
 private struct TokenLabel: View {
     let token: SearchToken
+    let icons: JSONValue?
 
     var body: some View {
-        if let symbol = token.symbol {
-            Label(token.label, systemImage: symbol)
+        if let icon = IconImage.image(key: token.icon, in: icons) {
+            Label {
+                Text(token.label)
+            } icon: {
+                icon
+            }
         } else {
             Text(token.label)
         }

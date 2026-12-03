@@ -88,6 +88,8 @@ icons: {
 
 TypeScript narrows `name` to the aliases, the configured prefixes, and the names in `include`, and an unprefixed name that isn't an alias is a type error.
 
+Every element that shows an icon takes an icon name, as `sn-icon`'s `name` and the `icon` of `sn-label`, `sn-tab`, `sn-menu`, `sn-empty`, and `option` do, and the same goes for the `icon` field of a search token, a tip, and a `<Router>` tab, and the compiler also collects a name written as text in such an object inside a template, such as `tokens={[{ label: "Fruit", icon: "lucide:apple" }]}`. On iOS, tab bars, menus, pickers, search tokens, and tips show a vector icon as a template image in the tint color, just as they show an SF Symbol.
+
 The compiler only reads the app's own source folder, so it never sees the icon names inside a library's components. An SF Symbol name in a library component still resolves on iOS, because it needs no bundled data, but a vector icon name needs an entry in the app's `include`, so a library that draws vector icons should tell its users which names to add there.
 
 ## Icons in labels

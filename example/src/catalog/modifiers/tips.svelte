@@ -9,7 +9,7 @@
       id: "catalog-share",
       title: "Share a page",
       message: "Send this page to a friend.",
-      symbol: "square.and.arrow.up",
+      icon: "sf:square.and.arrow.up",
       actions: [{ id: "later", title: "Maybe later" }],
     }}
     ontipaction={({ detail: id }) => (action = id)}

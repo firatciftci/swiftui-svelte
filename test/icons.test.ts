@@ -207,7 +207,7 @@ describe("iconProblems", () => {
 });
 
 describe("scanIconUses", () => {
-  it("collects static names, overrides, each branch of a conditional, and label icons", () => {
+  it("collects static names, overrides, each branch of a conditional, element icons, and icon fields in a template", () => {
     const uses = scanIconUses(fixtures, root);
     expect(uses.map((use) => use.name)).toEqual([
       "favorite",
@@ -217,7 +217,10 @@ describe("scanIconUses", () => {
       "sf:star.fill",
       "material-symbols:star",
       "material-symbols:inbox",
+      "sf:house",
+      "material-symbols:eco",
     ]);
+    expect(uses.at(-1)?.where).toMatch(/Sample\.svelte:15$/);
     const registry = iconRegistry(context, uses, [], "ios");
     expect(registry["sf:star.fill"]).toEqual({ name: "star.fill" });
     expect(registry["material-symbols:star"]).toHaveProperty("vector");

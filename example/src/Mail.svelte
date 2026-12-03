@@ -86,7 +86,7 @@
     {#if mailbox == null}
       <sn-empty
         title="No mailbox selected"
-        symbol="tray"
+        icon="sf:tray"
         description="Pick a mailbox to see its messages."
       />
     {:else}
@@ -108,7 +108,7 @@
     {#if message == null}
       <sn-empty
         title="No message selected"
-        symbol="envelope"
+        icon="sf:envelope"
         description="Pick a message to read it here."
       />
       <p testid="split-state" font="footnote" color="secondary">

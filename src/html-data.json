@@ -405,6 +405,13 @@
       },
       "attributes": [
         {
+          "name": "icon",
+          "description": {
+            "kind": "markdown",
+            "value": "The icon shown beside the option's title, as an icon name such as `sf:bell`."
+          }
+        },
+        {
           "name": "label",
           "description": {
             "kind": "markdown",
@@ -430,13 +437,6 @@
           "description": {
             "kind": "markdown",
             "value": "Selects the option when the `select` has no `value`, as on the web."
-          }
-        },
-        {
-          "name": "symbol",
-          "description": {
-            "kind": "markdown",
-            "value": "The SF Symbol shown beside the option's title."
           }
         },
         {
@@ -1853,10 +1853,10 @@
           ]
         },
         {
-          "name": "symbol",
+          "name": "icon",
           "description": {
             "kind": "markdown",
-            "value": "The SF Symbol name for the tab's icon."
+            "value": "The tab's icon, as an icon name such as `sf:house` or `lucide:house`."
           }
         },
         {
@@ -4809,17 +4809,17 @@
           }
         },
         {
+          "name": "icon",
+          "description": {
+            "kind": "markdown",
+            "value": "The icon shown above the title, as an icon name such as `sf:star`."
+          }
+        },
+        {
           "name": "query",
           "description": {
             "kind": "markdown",
             "value": "The search text to mention in the `search` message."
-          }
-        },
-        {
-          "name": "symbol",
-          "description": {
-            "kind": "markdown",
-            "value": "The SF Symbol shown above the title."
           }
         },
         {
@@ -4847,6 +4847,13 @@
       },
       "attributes": [
         {
+          "name": "icon",
+          "description": {
+            "kind": "markdown",
+            "value": "The icon shown beside the title, as an icon name such as `sf:ellipsis.circle`."
+          }
+        },
+        {
           "name": "onprimaryaction",
           "description": {
             "kind": "markdown",
@@ -4864,13 +4871,6 @@
             { "name": "fixed" },
             { "name": "priority" }
           ]
-        },
-        {
-          "name": "symbol",
-          "description": {
-            "kind": "markdown",
-            "value": "The SF Symbol shown beside the title."
-          }
         },
         {
           "name": "title",
