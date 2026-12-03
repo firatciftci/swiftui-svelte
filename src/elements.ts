@@ -561,8 +561,10 @@ type ScrollOptions = {
   "bind:scrollid"?: string | number | null;
   /** Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there. */
   onscrollidchange?: DetailHandler<string | number | null>;
-  /** Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`. */
-  onscrollphase?: DetailHandler<ScrollPhaseValue>;
+  /** Runs when scrolling stops, as on the web. */
+  onscrollend?: EventHandler;
+  /** Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`, and the scroll's `velocity` in points per second when SwiftUI reports one. */
+  onsnscrollphase?: DetailHandler<ScrollPhaseValue>;
 };
 /** The payload of an `iframe`'s `onload`: the page that finished loading. */
 export type WebPageLoad = {
@@ -571,10 +573,12 @@ export type WebPageLoad = {
   /** The page's title, or an empty string if it has none. */
   title: string;
 };
-/** The payload of `onscrollphase`: the scroll phase the content is in now. */
+/** The payload of `onsnscrollphase`: the scroll phase the content is in now. */
 export type ScrollPhaseValue = {
   /** The phase: `idle`, `tracking`, `interacting`, `decelerating`, or `animating`. */
   phase: "idle" | "tracking" | "interacting" | "decelerating" | "animating";
+  /** The scroll's velocity in points per second, when SwiftUI reports one. */
+  velocity?: { x: number; y: number };
 };
 /** The rows that moved in an `onmove` call: the positions they came from, and the position they moved to. */
 export type RowMove = {

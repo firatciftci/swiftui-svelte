@@ -110,10 +110,14 @@ struct ScrollOptions: ViewModifier {
                 }
             )
             .onDisappear { throttle.cancel() }
-            .onScrollPhaseChange { _, phase in
+            .onScrollPhaseChange { _, phase, context in
                 if let source { signals.scrollPhase(source.id, isActive: phase != .idle) }
                 guard node.listens(to: "scrollphase") else { return }
-                runtime.dispatch(id, "scrollphase", ["phase": .string(Self.phase(phase))])
+                var payload: [String: JSONValue] = ["phase": .string(Self.phase(phase))]
+                if let velocity = context.velocity {
+                    payload["velocity"] = ["x": .number(Gestures.rounded(velocity.dx)), "y": .number(Gestures.rounded(velocity.dy))]
+                }
+                runtime.dispatch(id, "scrollphase", .object(payload))
             }
     }
 

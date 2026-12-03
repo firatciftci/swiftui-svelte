@@ -853,7 +853,6 @@ const observedEvents = new Set([
   "resize",
   "scroll",
   "scrollidchange",
-  "scrollphase",
   "scrollvisibility",
   "selectionchange",
   "sortchange",
@@ -1127,6 +1126,8 @@ const hostNames: Readonly<Record<string, string>> = {
   pointerleave: "hover",
   pointermove: "hover",
   pointerup: "drag",
+  scrollend: "scrollphase",
+  snscrollphase: "scrollphase",
 };
 
 function hostType(element: ElementNode, type: string): string {
@@ -1908,7 +1909,6 @@ const payloadEvents = new Set([
   "resize",
   "scroll",
   "scrollidchange",
-  "scrollphase",
   "scrollvisibility",
   "tipaction",
 ]);
@@ -3340,6 +3340,22 @@ function deliverDrag(
   return results;
 }
 
+function deliverScrollPhase(
+  element: ElementNode,
+  payload: unknown,
+  request: number | undefined,
+): Array<unknown> {
+  const results = dispatchCustomEvent(
+    element,
+    "snscrollphase",
+    payload,
+    request,
+  );
+  if (fieldOf(payload, "phase") === "idle")
+    results.push(...dispatchEvent(element, "scrollend", null, request));
+  return results;
+}
+
 const pinching = new WeakSet<ElementNode>();
 
 function deliverPinch(
@@ -3395,6 +3411,7 @@ const hostDeliveries: Readonly<
     deliverDropTarget(element, payload === true, request),
   hover: deliverHover,
   pinch: deliverPinch,
+  scrollphase: deliverScrollPhase,
   keypress: (element, payload, request) =>
     dispatchEvent(element, "keydown", payload, request),
   tap: (element, payload, request) => {

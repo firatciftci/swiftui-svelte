@@ -554,7 +554,7 @@ function rewriteWindow(
         : (content.slice(attribute.start, attribute.end).split("=", 1)[0] ??
           "");
     const hint = name.toLowerCase().includes("scroll")
-      ? " For scrolling, use onscrollphase or bind:scrollid on a scrolling div or sn-list."
+      ? " For scrolling, use onscrollend or bind:scrollid on a scrolling div or sn-list."
       : "";
     fail(
       content,

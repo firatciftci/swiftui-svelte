@@ -9,6 +9,7 @@
   let watchesSize = $state(false);
   let offset = $state(0);
   let phase = $state("idle");
+  let ended = $state(0);
   let width = $state(0);
   let primaryActions = $state(0);
   let regions = $state<Array<ReservedRegion>>([]);
@@ -27,9 +28,10 @@
     class="overflow-y-auto"
     testid="scroller"
     onscroll={({ detail }) => scrolled(detail)}
-    onscrollphase={({ detail }) => (phase = detail.phase)}
+    onsnscrollphase={({ detail }) => (phase = detail.phase)}
+    onscrollend={() => (ended += 1)}
   >
-    <p>Offset {offset} {phase}</p>
+    <p>Offset {offset} {phase}, ended {ended}</p>
   </div>
 {:else}
   <div class="overflow-y-auto" testid="scroller"><p>Offset {offset}</p></div>

@@ -338,7 +338,13 @@ describe("observed events", () => {
     await update(() =>
       dispatch(byTestId("scroller"), "scrollphase", { phase: "decelerating" }),
     );
-    expect(findAll("p")[0]?.children[0]?.text).toBe("Offset 42 decelerating");
+    expect(findAll("p")[0]?.children[0]?.text).toBe(
+      "Offset 42 decelerating, ended 0",
+    );
+    await update(() =>
+      dispatch(byTestId("scroller"), "scrollphase", { phase: "idle" }),
+    );
+    expect(findAll("p")[0]?.children[0]?.text).toBe("Offset 42 idle, ended 1");
     await update(() => dispatch(byTestId("toggle-size"), "click"));
     expect(byTestId("box")?.attributes.get("listens")).toEqual(["resize"]);
     await update(() =>

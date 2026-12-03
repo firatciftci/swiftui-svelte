@@ -2132,6 +2132,13 @@
           }
         },
         {
+          "name": "onscrollend",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when scrolling stops, as on the web."
+          }
+        },
+        {
           "name": "onscrollidchange",
           "description": {
             "kind": "markdown",
@@ -2139,10 +2146,10 @@
           }
         },
         {
-          "name": "onscrollphase",
+          "name": "onsnscrollphase",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`."
+            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`, and the scroll's `velocity` in points per second when SwiftUI reports one."
           }
         },
         {
@@ -2262,6 +2269,13 @@
           }
         },
         {
+          "name": "onscrollend",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when scrolling stops, as on the web."
+          }
+        },
+        {
           "name": "onscrollidchange",
           "description": {
             "kind": "markdown",
@@ -2269,10 +2283,10 @@
           }
         },
         {
-          "name": "onscrollphase",
+          "name": "onsnscrollphase",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`."
+            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`, and the scroll's `velocity` in points per second when SwiftUI reports one."
           }
         },
         {
@@ -2392,6 +2406,13 @@
           }
         },
         {
+          "name": "onscrollend",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when scrolling stops, as on the web."
+          }
+        },
+        {
           "name": "onscrollidchange",
           "description": {
             "kind": "markdown",
@@ -2399,10 +2420,10 @@
           }
         },
         {
-          "name": "onscrollphase",
+          "name": "onsnscrollphase",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`."
+            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`, and the scroll's `velocity` in points per second when SwiftUI reports one."
           }
         },
         {
@@ -2522,6 +2543,13 @@
           }
         },
         {
+          "name": "onscrollend",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when scrolling stops, as on the web."
+          }
+        },
+        {
           "name": "onscrollidchange",
           "description": {
             "kind": "markdown",
@@ -2529,10 +2557,10 @@
           }
         },
         {
-          "name": "onscrollphase",
+          "name": "onsnscrollphase",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`."
+            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`, and the scroll's `velocity` in points per second when SwiftUI reports one."
           }
         },
         {
@@ -2652,6 +2680,13 @@
           }
         },
         {
+          "name": "onscrollend",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when scrolling stops, as on the web."
+          }
+        },
+        {
           "name": "onscrollidchange",
           "description": {
             "kind": "markdown",
@@ -2659,10 +2694,10 @@
           }
         },
         {
-          "name": "onscrollphase",
+          "name": "onsnscrollphase",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`."
+            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`, and the scroll's `velocity` in points per second when SwiftUI reports one."
           }
         },
         {
@@ -2782,6 +2817,13 @@
           }
         },
         {
+          "name": "onscrollend",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when scrolling stops, as on the web."
+          }
+        },
+        {
           "name": "onscrollidchange",
           "description": {
             "kind": "markdown",
@@ -2789,10 +2831,10 @@
           }
         },
         {
-          "name": "onscrollphase",
+          "name": "onsnscrollphase",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`."
+            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`, and the scroll's `velocity` in points per second when SwiftUI reports one."
           }
         },
         {
@@ -2912,6 +2954,13 @@
           }
         },
         {
+          "name": "onscrollend",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when scrolling stops, as on the web."
+          }
+        },
+        {
           "name": "onscrollidchange",
           "description": {
             "kind": "markdown",
@@ -2919,10 +2968,10 @@
           }
         },
         {
-          "name": "onscrollphase",
+          "name": "onsnscrollphase",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`."
+            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`, and the scroll's `velocity` in points per second when SwiftUI reports one."
           }
         },
         {
@@ -3042,6 +3091,13 @@
           }
         },
         {
+          "name": "onscrollend",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when scrolling stops, as on the web."
+          }
+        },
+        {
           "name": "onscrollidchange",
           "description": {
             "kind": "markdown",
@@ -3049,10 +3105,10 @@
           }
         },
         {
-          "name": "onscrollphase",
+          "name": "onsnscrollphase",
           "description": {
             "kind": "markdown",
-            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`."
+            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`, and the scroll's `velocity` in points per second when SwiftUI reports one."
           }
         },
         {
@@ -3873,6 +3929,13 @@
           }
         },
         {
+          "name": "onscrollend",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when scrolling stops, as on the web."
+          }
+        },
+        {
           "name": "onscrollidchange",
           "description": {
             "kind": "markdown",
@@ -3880,17 +3943,17 @@
           }
         },
         {
-          "name": "onscrollphase",
-          "description": {
-            "kind": "markdown",
-            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`."
-          }
-        },
-        {
           "name": "onselectionchange",
           "description": {
             "kind": "markdown",
             "value": "Runs when the selection changes, with the selected row's `tag`, or `null`."
+          }
+        },
+        {
+          "name": "onsnscrollphase",
+          "description": {
+            "kind": "markdown",
+            "value": "Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`, and the scroll's `velocity` in points per second when SwiftUI reports one."
           }
         },
         {

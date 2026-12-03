@@ -138,7 +138,7 @@
     testid="rows"
     bind:scrollid={topRow}
     scrolldisabled={locked}
-    onscrollphase={({ detail: event }) => (phase = event.phase)}
+    onsnscrollphase={({ detail: event }) => (phase = event.phase)}
   >
     {#each Array.from({ length: 20 }, (_, index) => index + 1) as row (row)}
       <p

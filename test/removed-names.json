@@ -117,7 +117,8 @@
     "ontap",
     "ontask",
     "onmagnify",
-    "onrotate"
+    "onrotate",
+    "onscrollphase"
   ],
   "elementAttributes": {
     "option": ["symbol"],

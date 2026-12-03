@@ -201,6 +201,8 @@ const hostEvents: Readonly<Record<string, string>> = {
   pointerleave: "hover",
   pointermove: "hover",
   pointerup: "drag",
+  scrollend: "scrollphase",
+  snscrollphase: "scrollphase",
 };
 
 describe("the element schema and the Swift host", () => {
@@ -212,6 +214,7 @@ describe("the element schema and the Swift host", () => {
         const key = name.startsWith("on") ? name.slice(2) : name;
         if (
           !read.has(key) &&
+          !read.has(hostEvents[key] ?? key) &&
           !resolvedInJavaScript.has(name) &&
           !resolvedInJavaScript.has(`${element} ${name}`) &&
           !dispatchedInJavaScript.has(name) &&
