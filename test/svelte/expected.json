@@ -974,7 +974,6 @@
       "typescript-as-expression": "bind-this",
       "typescript-non-null-expression": "html-controls",
       "untracked": "on-directive",
-      "value-attribute-isolated-update-spread": "html-controls",
       "video-src-object": "dom-nodes",
       "wrapped-$state": "on-directive",
       "wrapped-$state-2": "on-directive"

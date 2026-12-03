@@ -2395,15 +2395,12 @@ function resendControlled(element: ElementNode, type: string): void {
     controlledAttributes.get(element.name)?.[type] ??
     sharedControlledAttributes[type] ??
     (type === "input" || type === "change" ? "value" : undefined);
-  if (name == null) return;
   if (
-    !(
-      hasOwnAttribute(element, name) ||
-      (name === "checked" && element.listeners != null)
-    )
-  ) {
+    name == null ||
+    element.listeners?.some((listener) => listener.type === type) !== true ||
+    !(name === "checked" || hasOwnAttribute(element, name))
+  )
     return;
-  }
 
   changeAttribute(element, name);
   forgetLive(element, name);

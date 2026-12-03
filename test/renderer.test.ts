@@ -1028,10 +1028,14 @@ describe("controlled inputs", () => {
     }
   });
 
-  it("restores a value when no handler listens for the input", async () => {
+  it("keeps what the user typed when no handler or binding owns the value", async () => {
     await render(Controlled);
     await update(() => edit(byTestId("bare"), "input", "value", "typed"));
-    expect(byTestId("bare")?.attributes.get("value")).toBe("");
+    expect(byTestId("bare")?.attributes.get("value")).toBe("typed");
+    await update(() => edit(byTestId("draft"), "input", "value", "final"));
+    expect(byTestId("draft")?.attributes.get("value")).toBe("final");
+    await update(() => edit(byTestId("default"), "change", "checked", false));
+    expect(byTestId("default")?.attributes.get("checked")).toBe(false);
   });
 
   it("leaves a field without a value alone", async () => {

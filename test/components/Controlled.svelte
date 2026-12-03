@@ -19,6 +19,8 @@
   }}
 />
 <input testid="bare" value={rejected} />
+<input testid="draft" value="draft" />
+<input testid="default" type="checkbox" checked />
 <label
   ><input
     type="checkbox"
