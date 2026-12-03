@@ -1239,6 +1239,7 @@ const renderer = createRenderer<{
   },
 
   insert(parent, node, anchor) {
+    if (anchor?.parent === null) return;
     if (node.kind !== "fragment") {
       insertChild(parent, node, anchor);
       return;

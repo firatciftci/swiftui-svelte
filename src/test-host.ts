@@ -15,7 +15,7 @@ export type MirrorNode = {
   children: Array<MirrorNode>;
   parent: MirrorNode | null;
 };
-type NodeRecord = {
+export type NodeRecord = {
   id: number;
   kind: "element" | "text";
   name: string;
@@ -23,7 +23,7 @@ type NodeRecord = {
   attributes: Array<[string, unknown]>;
   children: Array<NodeRecord>;
 };
-type Op =
+export type Op =
   | { op: "root"; id: number; protocol: number; mount: number }
   | { op: "insert"; parent: number; before: number; node: NodeRecord }
   | { op: "move"; parent: number; before: number; id: number }
@@ -170,6 +170,13 @@ class Cursor {
       }
     }
   }
+}
+
+export function decode(json: string): Array<Op> {
+  const cursor = new Cursor(JSON.parse(json) as Array<unknown>);
+  const decoded: Array<Op> = [];
+  while (!cursor.isDone) decoded.push(cursor.op());
+  return decoded;
 }
 
 function build(record: NodeRecord): MirrorNode {
@@ -449,9 +456,7 @@ export function installBridge(): void {
       commits.push(json);
       animations.push(animation);
       const ended: Array<[id: number, type: string]> = [];
-      const cursor = new Cursor(JSON.parse(json) as Array<unknown>);
-      while (!cursor.isDone) {
-        const op = cursor.op();
+      for (const op of decode(json)) {
         ops.push(op);
         const before = op.op === "remove" ? nodes.get(op.id) : undefined;
         apply(op);
