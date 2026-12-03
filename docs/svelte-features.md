@@ -48,6 +48,22 @@ Svelte's own transition and animation directives need the DOM. `svelteNativePrep
 
 Any other transition or animation fails the build. That includes `draw` and `crossfade` and your own transition functions. To get more out of SwiftUI's transitions, such as `push` or combined transitions, use the attributes that [Transitions and animation](elements.md#transitions-and-animation) describes.
 
+### `{@html}`
+
+`{@html}` renders an HTML string with the HTML and SVG tags that the host draws, which lets Markdown renderers and rich text from a CMS work without changes:
+
+```svelte
+<script lang="ts">
+  import { marked } from "marked";
+
+  let { body }: { body: string } = $props();
+</script>
+
+<vstack>{@html marked.parse(body)}</vstack>
+```
+
+The string is parsed in JavaScript when it changes, which is why it works the same on every platform. Tags the host doesn't draw, such as `div` or a custom element, are left out, but the text inside them stays. Scripts, styles, forms, embedded frames, and the document `<title>` are dropped along with their content, while the `<title>` inside an SVG stays, because it gives the image its accessible name. Event attributes such as `onclick` are removed, and so is any `href` or `src` whose URL scheme isn't `http`, `https`, `mailto`, `tel`, or `sms`, which keeps the link's text but not the link. To allow your app's own schemes, pass them to the preprocessor with `svelteNativePreprocess({ htmlSchemes: ["myapp"] })`; `parseHtml` and the `Html` component from `@sveltenative/swiftui/html` take the same list as `schemes`. The `style` attribute keeps every declaration except `position`, `z-index`, and the inset properties (`inset`, `top`, `right`, `bottom`, and `left`), which stops a string from placing content over the rest of the screen, and `class` applies your app's classes as it does anywhere else. Svelte doesn't sanitize `{@html}` on the web either, so only render strings you trust or have sanitized.
+
 ## `<svelte:window>` and `<svelte:head>`
 
 `<svelte:window>` gets the view's size, the network state, and the hardware keyboard from the host:
@@ -78,7 +94,6 @@ These features fail the build, and the error names the native alternative:
 
 | Feature                         | Use instead                                                                                                            |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `{@html}`                       | `<p markdown>` for formatted text.                                                                                     |
 | `<svelte:document>`             | `onActive`, `onInactive`, and `onBackground` from `@sveltenative/swiftui/app` for app lifecycle events.                |
 | `<svelte:body>`                 | `ontap` or another handler on an element.                                                                              |
 | `bind:this` on a native element | `ref()` from `@sveltenative/swiftui` with `{@attach}`. `bind:this` works on the HTML and SVG tags that the host draws. |

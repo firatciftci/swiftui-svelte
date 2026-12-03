@@ -6,17 +6,12 @@ import {
   modifiers,
   modifierValues,
 } from "./known.ts";
-import { textContainers } from "./markup.ts";
-import { vectorElements } from "./tailwind/native-style.ts";
+import { markupTags } from "./markup.ts";
 
 const warned = new Set<string>();
-const markupOnly = "hr img ol table tbody tfoot thead tr ul";
 
 export function isMarkup(name: string): boolean {
-  return (
-    textContainers.has(name) ||
-    `${markupOnly} ${vectorElements}`.split(" ").includes(name)
-  );
+  return markupTags.has(name);
 }
 
 export function isNative(name: string): boolean {

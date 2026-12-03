@@ -135,7 +135,10 @@ export default antfu({
     rules: { "svelte/no-inspect": "off" },
   },
   {
-    files: ["test/components/features/Window.svelte"],
+    files: [
+      "test/components/features/HtmlString.svelte",
+      "test/components/features/Window.svelte",
+    ],
     rules: { "svelte/no-at-html-tags": "off" },
   },
   {
@@ -292,6 +295,7 @@ export default antfu({
   },
   {
     files: [
+      "src/html/**",
       "src/kit/**",
       "src/dom/**",
       "test/dom/**",

@@ -27,7 +27,6 @@ Since the app draws SwiftUI views, there's no `<div>`, so you use these elements
 | `<label>` and `<output>`            | `<label>` and `<output>` drawn as rows of a form                                        |
 | A long `<ul>`                       | `<sn-list>`                                                                             |
 | `<img src>`                         | `<img src>`, which loads remote images and caches them                                  |
-| `{@html}`                           | `<p markdown>`                                                                          |
 
 `bind:value`, `bind:checked`, and `bind:focused` work on the native controls, and the [element reference](reference.md) lists every element, including the HTML and SVG tags that Svelte Native draws.
 

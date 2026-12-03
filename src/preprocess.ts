@@ -32,6 +32,7 @@ type Node = Span & { type: string };
 const bindHelper = "__sveltenativeBind";
 const motionHelper = "__sveltenativeMotion";
 const windowHelper = "SvelteNativeWindow";
+const htmlHelper = "SvelteNativeHtml";
 const windowEvents = new Set(["onresize", "onkeydown", "onkeyup"]);
 const windowBindings = new Set([
   "innerWidth",
@@ -56,7 +57,6 @@ const triggers = [
 ];
 
 const unsupported: Readonly<Record<string, string>> = {
-  HtmlTag: "{@html} needs the DOM. To show formatted text, use <p markdown>.",
   SvelteDocument:
     "<svelte:document> needs the DOM. For app lifecycle events, such as the app going to the background, use onActive, onInactive, and onBackground from @sveltenative/swiftui/app.",
   SvelteBody:
@@ -395,9 +395,16 @@ function rewriteTransition(
   );
 }
 
+function htmlTag(expression: string, schemes: ReadonlyArray<string>): string {
+  const attribute =
+    schemes.length > 0 ? ` schemes={${JSON.stringify(schemes)}}` : "";
+  return `<${htmlHelper} html={${expression}}${attribute} />`;
+}
+
 export function rewriteMarkup(
   content: string,
   filename?: string,
+  { htmlSchemes = [] }: { htmlSchemes?: ReadonlyArray<string> } = {},
 ): { code: string; map: ReturnType<MagicString["generateMap"]> } | null {
   if (triggers.every((trigger) => !content.includes(trigger))) return null;
   const root = parse(content, { modern: true, filename });
@@ -424,6 +431,16 @@ export function rewriteMarkup(
     if (node.type === "SvelteWindow" && "attributes" in node) {
       helpers.add(windowHelper);
       rewriteWindow(content, filename, code, node as Element);
+      return;
+    }
+    if (node.type === "HtmlTag" && "expression" in node) {
+      const expression = node.expression as Span;
+      helpers.add(htmlHelper);
+      code.overwrite(
+        node.start,
+        node.end,
+        htmlTag(content.slice(expression.start, expression.end), htmlSchemes),
+      );
       return;
     }
     const message = unsupported[node.type];
@@ -464,6 +481,9 @@ export function rewriteMarkup(
     helpers.has(windowHelper)
       ? `import { Window as ${windowHelper} } from "@sveltenative/swiftui/window";`
       : "",
+    helpers.has(htmlHelper)
+      ? `import { Html as ${htmlHelper} } from "@sveltenative/swiftui/html";`
+      : "",
   ].join("");
   const script = root.instance ?? root.module;
   if (statements !== "") {
@@ -478,13 +498,15 @@ export function rewriteMarkup(
 
 const webFolder = `${import.meta.dirname.replaceAll("\\", "/")}/dom/`;
 
-export function svelteNativePreprocess(): PreprocessorGroup {
+export function svelteNativePreprocess(
+  options: { htmlSchemes?: ReadonlyArray<string> } = {},
+): PreprocessorGroup {
   return {
     name: "sveltenative",
     markup: ({ content, filename }) =>
       filename?.replaceAll("\\", "/").startsWith(webFolder) === true
         ? undefined
-        : (rewriteMarkup(content, filename) ?? {
+        : (rewriteMarkup(content, filename, options) ?? {
             code: content,
             map: new MagicString(content).generateMap({
               hires: "boundary",

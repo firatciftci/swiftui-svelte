@@ -1,6 +1,7 @@
 import { flushSync } from "svelte";
 import { compile } from "svelte/compiler";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { parseHtml } from "@sveltenative/swiftui/html";
 import { rewriteMarkup } from "@sveltenative/swiftui/preprocess";
 import { byTestId, dispatch, mountComponent, settle } from "./bridge.ts";
 import Action from "./components/features/Action.svelte";
@@ -8,6 +9,7 @@ import Awaiting from "./components/features/Awaiting.svelte";
 import Boundary from "./components/features/Boundary.svelte";
 import BoundNodes from "./components/features/BoundNodes.svelte";
 import Dynamic from "./components/features/Dynamic.svelte";
+import HtmlString from "./components/features/HtmlString.svelte";
 import Motion from "./components/features/Motion.svelte";
 import Runes from "./components/features/Runes.svelte";
 import Styled from "./components/features/Styled.svelte";
@@ -127,9 +129,6 @@ describe("transitions and animations", () => {
 
 describe("features that need the DOM", () => {
   it("fail at compile time with the native alternative", () => {
-    expect(rejects('<p>{@html "<b>Hi</b>"}</p>')).toBe(
-      "A.svelte:1:4: {@html} needs the DOM. To show formatted text, use <p markdown>.",
-    );
     expect(rejects("<svelte:window onscroll={() => {}} />")).toBe(
       "A.svelte:1:16: <svelte:window> supports onresize, onkeydown, onkeyup, bind:innerWidth, bind:innerHeight, bind:online, and bind:devicePixelRatio, not onscroll. For scrolling, use onscrollphase or bind:scrollid on a scrollview or sn-list.",
     );
@@ -161,6 +160,173 @@ describe("features that need the DOM", () => {
 });
 
 describe("features that work", () => {
+  it("parses {@html} strings into markup tags and drops what isn't safe", () => {
+    expect(
+      parseHtml(
+        '<p class="lead">Fish &amp; chips&nbsp;&#x2014; <b>now</b><p>Next<script>alert(1)</script>',
+      ),
+    ).toEqual([
+      {
+        tag: "p",
+        attributes: { class: "lead" },
+        children: [
+          "Fish & chips\u{A0}\u{2014} ",
+          { tag: "b", attributes: {}, children: ["now"] },
+        ],
+      },
+      { tag: "p", attributes: {}, children: ["Next"] },
+    ]);
+    expect(
+      parseHtml(
+        '<a href="javascript:alert(1)" onclick="x()" title="t">link</a><a href="https://svelte.dev">ok</a>',
+      ),
+    ).toEqual([
+      { tag: "a", attributes: { title: "t" }, children: ["link"] },
+      {
+        tag: "a",
+        attributes: { href: "https://svelte.dev" },
+        children: ["ok"],
+      },
+    ]);
+    expect(
+      parseHtml(
+        "<ul>\n  <li>One<li>Two</ul><custom>kept <i>text</i></custom><!-- note --><br/>",
+      ),
+    ).toEqual([
+      {
+        tag: "ul",
+        attributes: {},
+        children: [
+          { tag: "li", attributes: {}, children: ["One"] },
+          { tag: "li", attributes: {}, children: ["Two"] },
+        ],
+      },
+      "kept ",
+      { tag: "i", attributes: {}, children: ["text"] },
+      { tag: "br", attributes: {}, children: [] },
+    ]);
+    expect(
+      parseHtml('<svg viewBox="0 0 24 24"><path d="M0 0h24"/></svg>'),
+    ).toEqual([
+      {
+        tag: "svg",
+        attributes: { viewBox: "0 0 24 24" },
+        children: [{ tag: "path", attributes: { d: "M0 0h24" }, children: [] }],
+      },
+    ]);
+  });
+
+  it("keeps {@html} whitespace between inline tags but not between blocks", () => {
+    expect(parseHtml("<b>Hello</b> <i>world</i>")).toEqual([
+      { tag: "b", attributes: {}, children: ["Hello"] },
+      " ",
+      { tag: "i", attributes: {}, children: ["world"] },
+    ]);
+    expect(parseHtml("<p>One</p>\n<p>Two</p>\n")).toEqual([
+      { tag: "p", attributes: {}, children: ["One"] },
+      { tag: "p", attributes: {}, children: ["Two"] },
+    ]);
+  });
+
+  it("removes {@html} URLs whose scheme hides behind control characters", () => {
+    expect(
+      parseHtml(
+        '<a href="java&#9;script:alert(1)">a</a><a href="&#1;javascript:alert(1)">b</a><a href=" JaVa\nScRiPt:alert(1)">c</a><img src="data:image/png;base64,AA">',
+      ),
+    ).toEqual([
+      { tag: "a", attributes: {}, children: ["a"] },
+      { tag: "a", attributes: {}, children: ["b"] },
+      { tag: "a", attributes: {}, children: ["c"] },
+      { tag: "img", attributes: {}, children: [] },
+    ]);
+    expect(
+      parseHtml('<a href="myapp://item/1">a</a><a href="other:x">b</a>', {
+        schemes: ["MyApp"],
+      }),
+    ).toEqual([
+      { tag: "a", attributes: { href: "myapp://item/1" }, children: ["a"] },
+      { tag: "a", attributes: {}, children: ["b"] },
+    ]);
+    expect(
+      rewriteMarkup("<vstack>{@html body}</vstack>", "A.svelte", {
+        htmlSchemes: ["myapp"],
+      })?.code,
+    ).toContain('<SvelteNativeHtml html={body} schemes={["myapp"]} />');
+  });
+
+  it("decodes {@html} entities in attribute values as browsers do", () => {
+    expect(
+      parseHtml(
+        '<a href="?a=1&copy=2&amp;b=3&ampc" title="&copy 2026 &copyx">&copy 2026 &copyright &hellip &hellip;</a>',
+      ),
+    ).toEqual([
+      {
+        tag: "a",
+        attributes: { href: "?a=1&copy=2&b=3&ampc", title: "© 2026 &copyx" },
+        children: ["© 2026 ©right &hellip …"],
+      },
+    ]);
+  });
+
+  it("keeps the title of an {@html} SVG and drops the document title", () => {
+    expect(
+      parseHtml(
+        '<title>Page</title><svg viewBox="0 0 8 8"><title>Logo</title><circle r="4"/></svg>',
+      ),
+    ).toEqual([
+      {
+        tag: "svg",
+        attributes: { viewBox: "0 0 8 8" },
+        children: [
+          { tag: "title", attributes: {}, children: ["Logo"] },
+          { tag: "circle", attributes: { r: "4" }, children: [] },
+        ],
+      },
+    ]);
+  });
+
+  it("drops {@html} style properties that would position content over the screen", () => {
+    expect(
+      parseHtml(
+        String.raw`<p style="color: red; position: fixed; Z-Index: 9; inset: 0; top: 0; inset-inline-start: 0; posit\69 on: fixed; posi/**/tion: absolute; font-weight: bold">x</p>`,
+      ),
+    ).toEqual([
+      {
+        tag: "p",
+        attributes: { style: "color: red;font-weight: bold" },
+        children: ["x"],
+      },
+    ]);
+  });
+
+  it("parses {@html} strings with many dropped tags in linear time", () => {
+    const html = "<button>Buy</button>".repeat(50_000);
+    const start = performance.now();
+    expect(parseHtml(html)).toEqual([]);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
+  it("renders {@html} through the markup tags the host draws", async () => {
+    await mount(HtmlString, {
+      html: "<h2>Title</h2><p>Some <strong>bold</strong> text.</p><ul><li>One</li></ul>",
+    });
+    const shape = (node: unknown): unknown => {
+      const element = node as {
+        name: string;
+        text: string;
+        children: Array<unknown>;
+      };
+      return element.name === ""
+        ? element.text
+        : { [element.name]: element.children.map((child) => shape(child)) };
+    };
+    expect(byTestId("html")?.children.map((child) => shape(child))).toEqual([
+      { h2: ["Title"] },
+      { p: ["Some ", { strong: ["bold"] }, " text."] },
+      { ul: [{ li: ["One"] }] },
+    ]);
+  });
+
   it("runs use: actions with the native element", async () => {
     await mount(Action);
     expect(text("action")).toBe("marked");

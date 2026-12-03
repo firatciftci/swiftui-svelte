@@ -100,6 +100,11 @@
       "svelte": "./dist/window/index.js",
       "default": "./dist/window/index.js"
     },
+    "./html": {
+      "types": "./dist/html/index.d.ts",
+      "svelte": "./dist/html/index.js",
+      "default": "./dist/html/index.js"
+    },
     "./hmr": {
       "types": "./dist/hmr.d.ts",
       "default": "./dist/hmr.js"
@@ -153,7 +158,7 @@
     "bench": "vite build --mode bench",
     "bench:jsc": "node scripts/jsc-bench.ts",
     "bench:native": "node scripts/bench-native.ts",
-    "package": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json && publint --strict && attw --pack --profile esm-only --exclude-entrypoints ./kit ./sonner ./mode-watcher ./present ./window ./tailwind/theme.css",
+    "package": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json && publint --strict && attw --pack --profile esm-only --exclude-entrypoints ./kit ./sonner ./mode-watcher ./present ./window ./html ./tailwind/theme.css",
     "prepack": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json",
     "ios:project": "xcodegen generate --spec example/ios/project.yml",
     "check": "pnpm run compile-paraglide && wuchale --config test/ecosystem/wuchale/wuchale.config.ts --log-level error && node scripts/sync.ts && svelte-check --tsconfig ./tsconfig.json && SVELTENATIVE_TARGET=web svelte-check --tsconfig ./tsconfig.dom.json && node scripts/check-docs.ts",

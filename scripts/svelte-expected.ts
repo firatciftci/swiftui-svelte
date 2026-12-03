@@ -32,7 +32,6 @@ const rules: Array<Rule> = [
       /`(?:transition|in|out|animate):` is not compatible|has no native equivalent|animate:flip needs an element/,
   },
   { reason: "bind-this", message: /bind:this doesn't work on/ },
-  { reason: "html-tag", message: /\{@html\} needs the DOM/ },
   {
     reason: "dom-only-elements",
     message:
@@ -50,7 +49,7 @@ const rules: Array<Rule> = [
   {
     reason: "dom-globals",
     message:
-      /(?:document|customElements|HTMLElement|HTMLInputElement|getComputedStyle) is not defined/,
+      /(?:document|customElements|HTMLElement|HTMLInputElement|SVGElement|getComputedStyle) is not defined/,
   },
   { reason: "head", source: /<svelte:head/ },
   { reason: "events", source: /on\w+capture=|\|capture/ },
@@ -74,6 +73,7 @@ const rules: Array<Rule> = [
       /addEventListener is not a function|\.(?:focus|click|getBoundingClientRect) is not a function/,
   },
   { reason: "dom-nodes", source: /use:|\{@attach|bind:this/ },
+  { reason: "html-tag", source: /\{@html/ },
 ];
 
 function source(suite: string, sample: string): string {
