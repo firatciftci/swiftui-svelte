@@ -513,30 +513,6 @@ export type AlignmentGuide = {
     | "firstTextBaseline"
     | "lastTextBaseline";
 };
-type GridItemOptions = {
-  /** The space in points between this column or row and the next one. */
-  spacing?: number;
-  /** The alignment of the content inside the column or row. */
-  alignment?: LayerAlignment;
-};
-type GridItem =
-  | (GridItemOptions & {
-      /** A column or row of this fixed width in points. */
-      fixed: number;
-    })
-  | (GridItemOptions & {
-      /** As many columns or rows of at least this width in points as fit. */
-      adaptive: number;
-      /** The maximum width in points. */
-      max?: number;
-    })
-  | (GridItemOptions & {
-      /** The minimum width in points. */
-      min?: number;
-      /** The maximum width in points. */
-      max?: number;
-    });
-type Pinned = "headers" | "footers" | "both";
 /** A width and height in points. */
 export type Size = {
   /** The width in points. */
@@ -1323,12 +1299,6 @@ type Modifiers = {
   ona11yescape?: DetailHandler;
   /** Runs when the VoiceOver magic tap gesture is used on the element. @class ios */
   ona11ymagictap?: DetailHandler;
-  /** The number of grid columns the element spans inside a `grid`. @class html */
-  colspan?: number;
-  /** The alignment of the element's whole column inside a `grid`. @class ios */
-  columnalignment?: HorizontalAlignment;
-  /** Where the element sits inside its grid cell, as a unit point such as `topLeading`. @class ios */
-  cellanchor?: UnitPointName;
   /** The text that fills the search field when the user taps this suggestion inside an `sn-search`. @class ios */
   completion?: string;
   /** Identifies a list row for selection, as a string or a number. `onselectionchange` receives this tag. @class ios */
@@ -2327,44 +2297,6 @@ export interface NativeElements {
     viewBox?: string;
   };
 
-  /** A `LazyVGrid`: a grid of columns that creates its children as they scroll into view. */
-  lazyvgrid: Modifiers & {
-    /** The columns: a number of equal flexible columns, or an array of column items. An item is a number for a fixed width, `{ min, max }` for a flexible column, `{ fixed }` for a fixed width, or `{ adaptive }` for as many columns of at least that width as fit. */
-    columns?: number | Array<GridItem>;
-    /** The space between columns and rows, in points. */
-    spacing?: number;
-    /** The horizontal alignment of the content in each column. */
-    alignment?: HorizontalAlignment;
-    /** Keeps the headers, the footers, or both on screen while their items scroll: `headers`, `footers`, or `both`. */
-    pinned?: Pinned;
-  };
-  /** A `LazyHGrid`: a grid of rows that creates its children as they scroll into view. */
-  lazyhgrid: Modifiers & {
-    /** The rows: a number of equal flexible rows, or an array of row items. An item is a number for a fixed height, `{ min, max }` for a flexible row, `{ fixed }` for a fixed height, or `{ adaptive }` for as many rows of at least that height as fit. */
-    rows?: number | Array<GridItem>;
-    /** The space between rows and columns, in points. */
-    spacing?: number;
-    /** The vertical alignment of the content in each row. */
-    alignment?: VerticalAlignment;
-    /** Keeps the headers, the footers, or both on screen while their items scroll: `headers`, `footers`, or `both`. */
-    pinned?: Pinned;
-  };
-  /** A `Grid`: lays out its `gridrow` children as a table whose columns line up across rows. */
-  grid: Modifiers & {
-    /** The alignment of each child within its grid cell, such as `center` or `topLeading`. */
-    alignment?: LayerAlignment;
-    /** The horizontal and vertical space between cells, in points. `hspacing` and `vspacing` override each one. */
-    spacing?: number;
-    /** The horizontal space between columns, in points. Overrides `spacing`. */
-    hspacing?: number;
-    /** The vertical space between rows, in points. Overrides `spacing`. */
-    vspacing?: number;
-  };
-  /** A `GridRow`: one row of a `grid`. */
-  gridrow: Modifiers & {
-    /** The vertical alignment of the cells in this row. */
-    alignment?: VerticalAlignment;
-  };
   /** A `Group`: applies its modifiers to its children without adding a container. */
   group: Modifiers;
   /** A `ControlGroup`: joins its controls, such as buttons, into one control. */

@@ -8,7 +8,7 @@ struct ModifierSetTests {
         "Framing": .framing, "Typography": .typography, "Appearance": .appearance, "Compositing": .appearance, "Decorations": .decorations,
         "GlassSurface": .glass, "Transforms": .transforms, "Layers": .layers, "Accessible": .accessible,
         "AccessibleDescription": .accessible, "AccessibleActions": .accessible, "Lifecycle": .lifecycle,
-        "GestureHandlers": .gestures, "KeyboardHandlers": .keyboard, "DragAndDrop": .dragDrop, "GridCell": .gridCell,
+        "GestureHandlers": .gestures, "KeyboardHandlers": .keyboard, "DragAndDrop": .dragDrop,
         "Resizing": .resizing, "Localized": .localized, "Preferences": .preferences, "Availability": .availability,
         "AnimatedChildren": .animated, "Attachments": .attachments, "rowTraits": .rowTraits,
         "SafeAreaInsets": .safeArea, "PointerEvents": .pointer, "ScrollVisibility": .scrolling, "SharedNamespace": .shared,
@@ -17,7 +17,7 @@ struct ModifierSetTests {
     ]
     nonisolated private static let modifiers = [
         "Framing", "Typography", "Appearance", "Compositing", "Decorations", "GlassSurface", "Transforms", "Layers", "Accessible",
-        "AccessibleDescription", "AccessibleActions", "Lifecycle", "GestureHandlers", "KeyboardHandlers", "DragAndDrop", "GridCell",
+        "AccessibleDescription", "AccessibleActions", "Lifecycle", "GestureHandlers", "KeyboardHandlers", "DragAndDrop",
         "Resizing", "Localized", "Preferences", "Availability", "AnimatedChildren", "Attachments", "rowTraits",
         "SafeAreaInsets", "PointerEvents", "ScrollVisibility", "SharedNamespace", "MatchedGeometry", "Sizing", "LayoutPriority",
         "Margins", "BorderBand",

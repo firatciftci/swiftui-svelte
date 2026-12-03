@@ -47,6 +47,7 @@ const resolvedInJavaScript = new Set([
 ]);
 const readInJavaScript = new Set(["href", "data-sveltekit-replacestate"]);
 const readByTheParent = new Set(["completion", "id", "slot"]);
+const readOnlyOnTheWeb = new Set(["aria-valuemin", "aria-valuemax"]);
 const readByStateFeedback = new Set(["pressed", "hovered"]);
 const dispatchedPerAction = new Set(["ona11yaction"]);
 const dispatchedByTheStore = new Set(["onintroend", "onoutroend"]);
@@ -231,6 +232,7 @@ describe("the element schema and the Swift host", () => {
       [...modifiers].filter(
         (name) =>
           !resolvedInJavaScript.has(name) &&
+          !readOnlyOnTheWeb.has(name) &&
           !quoted.has(
             name.startsWith("on")
               ? (hostEvents[name.slice(2)] ?? name.slice(2))
@@ -265,6 +267,7 @@ describe("the element schema and the Swift host", () => {
           !dispatchedByTheStore.has(name)
         : !groupedAttributes.has(name) &&
           !resolvedInJavaScript.has(name) &&
+          !readOnlyOnTheWeb.has(name) &&
           !readByTheParent.has(name) &&
           !readByStateFeedback.has(name),
     );

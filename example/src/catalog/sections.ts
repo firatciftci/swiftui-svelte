@@ -41,8 +41,6 @@ export const sections: Array<{
       "zstack",
       "spacer",
       "hr",
-      "grid",
-      "gridrow",
       "group",
       "safeareabar",
       "safeareainset",
@@ -51,10 +49,6 @@ export const sections: Array<{
       "primary",
       "secondary",
     ],
-  },
-  {
-    title: "Scrolling and lazy containers",
-    elements: ["lazyvgrid", "lazyhgrid"],
   },
   {
     title: "Lists and forms",
@@ -355,11 +349,6 @@ export const modifierGroups: Array<{
       "a11ylinkedgroup",
       "testid",
     ],
-  },
-  {
-    name: "grid-cells",
-    title: "Grid cells",
-    modifiers: ["colspan", "columnalignment", "cellanchor"],
   },
   {
     name: "list-rows",

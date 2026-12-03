@@ -94,8 +94,8 @@ Every element is typed in `elements.ts`, rendered in Swift, shown in the example
 - [x] `vstack`, `hstack`, `zstack`, `spacer`, `hr`, `scrollview`, and `sn-list`
 - [x] Full parameters for `vstack`, `hstack`, and `zstack`: `alignment` for every alignment guide, and `spacing`
 - [x] `lazyvstack` and `lazyhstack`, with pinned section headers
-- [x] `lazyvgrid` and `lazyhgrid`, with fixed, flexible, and adaptive columns
-- [x] `grid` and `gridrow`, with cell spans and alignment
+- [x] lazy grids on a scrolling `div`, with fixed, flexible, and adaptive columns
+- [x] CSS grid on a `div`, with spans and alignment
 - [x] `viewthatfits`
 - [x] `group`, `groupbox`, `sn-control-group`, and `disclosuregroup` (with `expanded` and `ontoggle`)
 - [x] `scrollview` axes, indicators, scroll position, `onscroll`, paging, and `scrollTo`

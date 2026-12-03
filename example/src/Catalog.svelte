@@ -50,8 +50,6 @@
     "gestures",
     "icons",
     "keyboard",
-    "lazyhgrid",
-    "lazyvgrid",
     "liquid-glass",
     "sn-list",
     "list-rows",

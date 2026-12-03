@@ -4,50 +4,7 @@ import Testing
 @testable import SvelteNative
 
 struct LayoutTests {
-    private func describe(_ item: GridItem) -> String {
-        switch item.size {
-        case let .fixed(length): "fixed \(length)"
-        case let .flexible(minimum, maximum): "flexible \(minimum) \(maximum)"
-        case let .adaptive(minimum, maximum): "adaptive \(minimum) \(maximum)"
-        @unknown default: "unknown"
-        }
-    }
-
-    @Test func readsAColumnCountAsFlexibleColumns() {
-        let items = LayoutOptions.gridItems(.number(3))
-        #expect(items.map(describe) == Array(repeating: "flexible 10.0 inf", count: 3))
-        #expect(LayoutOptions.gridItems(nil).map(describe) == ["flexible 10.0 inf"])
-        #expect(LayoutOptions.gridItems(.number(0)).count == 1)
-        #expect(LayoutOptions.gridItems(.number(2.5)).count == 2)
-        #expect(LayoutOptions.gridItems(.number(.infinity)).count == 1)
-        #expect(LayoutOptions.gridItems(.number(1e300)).count == 1)
-        #expect(LayoutOptions.gridItems(.array([])).count == 1)
-    }
-
-    @Test func readsFixedFlexibleAndAdaptiveItems() {
-        let items = LayoutOptions.gridItems(
-            .array([
-                .object(["fixed": .number(44)]),
-                .object(["fixed": .number(60), "spacing": .number(4), "alignment": .string("leading")]),
-                .object(["adaptive": .number(80), "max": .number(120)]),
-                .object(["min": .number(50)]),
-                .object(["fixed": .number(-5)]),
-                .number(44),
-            ]))
-        #expect(
-            items.map(describe) == [
-                "fixed 44.0", "fixed 60.0", "adaptive 80.0 120.0", "flexible 50.0 inf", "fixed 0.0", "flexible 10.0 inf",
-            ])
-        #expect(items[1].spacing == 4)
-        #expect(items[1].alignment == .leading)
-        #expect(items[0].spacing == nil)
-        #expect(items[0].alignment == nil)
-    }
-
-    @Test func readsPinnedViewsAndAxes() {
-        #expect(LayoutOptions.pinnedViews(.string("headers")) == .sectionHeaders)
-        #expect(LayoutOptions.pinnedViews(.string("both")) == [.sectionHeaders, .sectionFooters])
-        #expect(LayoutOptions.pinnedViews(nil).isEmpty)
+    @Test func readsAxes() {
         #expect(LayoutOptions.axes(.string("vertical")) == .vertical)
         #expect(LayoutOptions.axes(nil) == [.horizontal, .vertical])
     }

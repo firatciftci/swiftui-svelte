@@ -66,18 +66,6 @@ enum Accessibility {
         }
     }
 
-    static func sliderRange(_ attributes: [String: JSONValue]) -> ClosedRange<Double> {
-        let minimum = attributes["aria-valuemin"]?.number ?? 0
-        let maximum = attributes["aria-valuemax"]?.number ?? 100
-        return minimum <= maximum ? minimum...maximum : minimum...minimum
-    }
-
-    static func arrows(from now: Double, to value: Double) -> Array<JSONValue> {
-        let steps = Int((value - now).rounded())
-        let event = arrow(steps > 0 ? .increment : .decrement)
-        return Array(repeating: event, count: min(abs(steps), 1000))
-    }
-
     static func children(_ name: String?) -> AccessibilityChildBehavior? {
         switch name {
         case "combine": .combine
@@ -144,11 +132,10 @@ enum Accessible {
     static func applied(to content: any View, _ node: Node, _ modifiers: ModifierSet) -> any View {
         let attributes = node.attributes
         var view = content
-        if let children = Accessibility.children(attributes["a11ychildren"]?.string) {
+        if let children = Accessibility.children(attributes["a11ychildren"]?.string)
+            ?? (attributes["role"]?.string == "slider" ? .ignore : nil)
+        {
             view = view.accessibilityElement(children: children)
-        }
-        if modifiers.contains(.acted), attributes["role"]?.string == "slider" {
-            view = view.applying(AccessibleSlider(node: node))
         }
         if modifiers.contains(.described) { view = view.applying(AccessibleDescription(attributes: attributes)) }
         if modifiers.contains(.acted) { view = view.applying(AccessibleActions(node: node)) }
@@ -261,27 +248,10 @@ private struct AccessibleActions: ViewModifier {
                 view.accessibilityAction(.escape) { runtime.dispatch(id, "a11yescape") }
             }
             .modifier(MagicTap(id: node.listens(to: "a11ymagictap") ? id : nil))
-    }
-}
-
-struct AccessibleSlider: ViewModifier {
-    let node: Node
-    @Environment(SvelteRuntime.self) private var runtime
-
-    func body(content: Content) -> some View {
-        let range = Accessibility.sliderRange(node.attributes)
-        let now = node.attributes["aria-valuenow"]?.number ?? (range.lowerBound + range.upperBound) / 2
-        content
-            .accessibilityRepresentation {
-                Slider(
-                    value: Binding(
-                        get: { now },
-                        set: { value in
-                            guard node.listens(to: "keypress") else { return }
-                            for event in Accessibility.arrows(from: now, to: value) { runtime.dispatch(node.id, "keypress", event) }
-                        }),
-                    in: range, step: 1
-                )
+            .ifLet(node.attributes["role"]?.string == "slider" && node.listens(to: "keypress") ? id : nil) { view, id in
+                view.accessibilityAdjustableAction { direction in
+                    runtime.dispatch(id, "keypress", Accessibility.arrow(direction))
+                }
             }
     }
 }

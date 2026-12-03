@@ -12,7 +12,6 @@ struct ModifierSet: OptionSet, Hashable {
     static let lifecycle = Self(rawValue: 1 << 8)
     static let gestures = Self(rawValue: 1 << 9)
     static let measured = Self(rawValue: 1 << 10)
-    static let gridCell = Self(rawValue: 1 << 11)
     static let resizing = Self(rawValue: 1 << 12)
     static let localized = Self(rawValue: 1 << 13)
     static let preferences = Self(rawValue: 1 << 14)
@@ -62,7 +61,7 @@ struct ModifierSet: OptionSet, Hashable {
     static let inputTraits = Self(rawValue: 1 << 59)
     static let focusIdentified = Self(rawValue: 1 << 61)
     static let doneLabeled = Self(rawValue: 1 << 62)
-    static let traits: Self = [.gridCell, .rowTraits, .aligned]
+    static let traits: Self = [.rowTraits, .aligned]
 
     static let byValue: [String: Self] = [
         "tint": .tinted, "weight": .weighted, "design": .designed, "italic": .italicized, "color": .colored,
@@ -109,7 +108,7 @@ struct ModifierSet: OptionSet, Hashable {
                 "a11ytraits", "role", "aria-selected", "aria-pressed", "aria-checked", "aria-modal", "aria-valuenow",
                 "aria-valuetext",
             ],
-            .acted: ["a11yactions", "role", "aria-valuenow", "aria-valuemin", "aria-valuemax"],
+            .acted: ["a11yactions", "role"],
             .identified: ["testid"],
             .a11yHidden: ["aria-hidden"],
             .navigated: ["a11yrotor", "a11yrotors", "a11ylinkedgroup"],
@@ -120,7 +119,6 @@ struct ModifierSet: OptionSet, Hashable {
             .attachments: ["toolbarrole", "popovertip"],
             .keyboard: ["focus", "focusable", "focused", "focusid", "keys", "submitscope"],
             .dragDrop: ["draggable"],
-            .gridCell: ["cellanchor", "colspan", "columnalignment"],
             .localized: ["dir", "lang"],
             .preferences: [
                 "colorscheme", "dynamictypesize", "feedbacktrigger", "preferredcolorscheme", "scrolldismisseskeyboard",

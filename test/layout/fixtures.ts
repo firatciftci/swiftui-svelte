@@ -241,6 +241,38 @@ export const fixtures: Array<LayoutFixture> = [
     ]),
   },
   {
+    name: "grid of auto columns as a table",
+    category: "grid",
+    width: 300,
+    root: box(
+      "grid grid-cols-[auto_auto] justify-items-start gap-x-6 gap-y-2",
+      [box("h-5 w-16"), box("h-5 w-10"), box("h-6 w-8"), box("h-5 w-24")],
+    ),
+  },
+  {
+    name: "grid auto-fill with minmax columns",
+    category: "grid",
+    width: 300,
+    root: box("grid grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-2", [
+      box("h-16"),
+      box("h-16"),
+      box("h-16"),
+      box("h-16"),
+      box("h-16"),
+    ]),
+  },
+  {
+    name: "grid flowing columns into three rows",
+    category: "grid",
+    width: 300,
+    root: box("grid h-60 grid-flow-col grid-rows-3 gap-3", [
+      box("size-16"),
+      box("size-16"),
+      box("size-16"),
+      box("size-16"),
+    ]),
+  },
+  {
     name: "grid auto rows and dense flow",
     category: "grid",
     width: 300,

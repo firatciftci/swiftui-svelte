@@ -241,7 +241,7 @@ function reason(property: string): string {
     property.startsWith("justify-") ||
     property.startsWith("place-")
   )
-    return "CSS grid and item distribution don't exist in SwiftUI. Use a grid, lazyvgrid, or lazyhgrid element, or a spacer";
+    return "CSS grid and item distribution can lay out only a div and the sectioning elements. Put the children in a div with the grid or flex class, or use a spacer";
   if (property === "content") return "Pseudo-elements don't exist in SwiftUI";
   if (property.startsWith("background"))
     return "Background images and positions don't exist in SwiftUI, which is why you should use an img element.";

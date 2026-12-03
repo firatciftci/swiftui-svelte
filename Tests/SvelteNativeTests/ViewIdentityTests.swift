@@ -45,8 +45,7 @@
         "aria-description": "\"Hint\"", "a11yinputlabels": "[\"Probe\"]", "aria-label": "\"Probe\"",
         "a11yremovetraits": "[\"button\"]", "a11ysortpriority": "1", "a11ytraits": "[\"playsSound\"]",
         "aria-selected": "true", "aria-pressed": "false", "aria-checked": "true", "aria-modal": "true",
-        "aria-valuetext": "\"Value\"", "aria-valuenow": "3", "aria-valuemin": "1", "aria-valuemax": "5", "a11yactions": "[\"Act\"]",
-        "a11yfocused": "false", "taskid": "1",
+        "aria-valuetext": "\"Value\"", "aria-valuenow": "3", "a11yactions": "[\"Act\"]", "a11yfocused": "false", "taskid": "1",
         "dragdistance": "5", "signals": "[]",
         "tapcount": "2", "hovereffect": "\"lift\"", "toolbarrole": "\"editor\"", "popovertip": "{ id: \"probe\", title: \"Probe\" }",
         "a11yrotor": "\"Warnings\"",
@@ -54,8 +53,7 @@
         "focus": "\"email\"", "focusid": "\"email\"",
         "focusable": "true",
         "focused": "false", "keys": "[\"left\"]", "draggable": "true",
-        "submitscope": "true", "longpressduration": "1", "cellanchor": "\"top\"", "colspan": "2",
-        "columnalignment": "\"leading\"",
+        "submitscope": "true", "longpressduration": "1",
         "dir": "\"rtl\"", "lang": "\"tr\"", "colorscheme": "\"dark\"", "dynamictypesize": "\"large\"", "feedbacktrigger": "1",
         "preferredcolorscheme": "\"dark\"", "scrolldismisseskeyboard": "\"immediately\"", "sensoryfeedback": "\"success\"",
         "disabled": "true", "hidden": "true", "removed": "true", "ignoressafearea": "true", "hittestable": "false", "animated": "true",
@@ -70,7 +68,7 @@
     private let events = ModifierSet.byEvent.keys.sorted()
 
     private let restructuring: Set<String> = [
-        "a11ychildren", "aspectratio", "cellanchor", "columnalignment", "compositinggroup", "containerrelativeframe", "contentshape",
+        "a11ychildren", "aspectratio", "compositinggroup", "containerrelativeframe", "contentshape",
         "drawinggroup",
         "geometrygroup", "labelshidden", "privacysensitive", "colorinvert", "luminancetoalpha", "backgroundextensioneffect", "shader",
         "phases", "keyframes",
@@ -121,7 +119,7 @@
         const element = (tag, attributes, children = []) => {
           const record = [ids++, name(tag)];
           const pairs = Object.entries(attributes);
-          for (const attribute of tag === "gridrow" ? [] : declared) if (!(attribute in attributes)) pairs.push([attribute, null]);
+          for (const attribute of declared) if (!(attribute in attributes)) pairs.push([attribute, null]);
           record.push(pairs.length);
           for (const [key, value] of pairs) record.push(name(key), value);
           record.push(children.length);
@@ -135,11 +133,9 @@
             element("span", {}, [text("Hello")]),
             element("button", {}, [element("sn-icon", { name: "star" })]),
             element("hstack", { weight: "bold", design: "serif" }, [element("span", {}, [text("Bold")])]),
-            element("grid", { alignment: "leading", hspacing: 16 }, [
-              element("gridrow", {}, [
-                element("circleshape", { fill: "teal", width: 12, height: 12 }),
-                element("span", {}, [text("Wrote the first published algorithm for a computing machine.")]),
-              ]),
+            element("hstack", { alignment: "top", spacing: 16 }, [
+              element("circleshape", { fill: "teal", width: 12, height: 12 }),
+              element("span", {}, [text("Wrote the first published algorithm for a computing machine.")]),
             ]),
           ]);
           ops.push(1, 1, 0, ...scene);
@@ -242,7 +238,7 @@
             #expect(Set(samples.keys) == Set(ModifierSet.byAttribute.keys))
         }
 
-        @Test(arguments: ["group", "details", "sn-section", "sn-tab", "gridrow"])
+        @Test(arguments: ["group", "details", "sn-section", "sn-tab"])
         func keepsSiblingsWhenAChildRendersSeveralViews(tag: String) async throws {
             let identities = Identities()
             let (runtime, host) = try await render(identities)

@@ -351,24 +351,23 @@
 
       <details bind:open={showsLayouts}>
         <summary>Layouts</summary>
-        <lazyvgrid columns={[{ adaptive: 44 }]} spacing={8} padding={4}>
+        <div
+          class="grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-2 p-1"
+        >
           {#each swatches as color, index (color)}
             <zstack width={44} height={44} background={color} radius={10}>
               <p font="caption" weight="bold" color="white">{index + 1}</p>
             </zstack>
           {/each}
-        </lazyvgrid>
-        <grid alignment="leading" hspacing={24} vspacing={6}>
-          <gridrow>
-            <p weight="semibold">Eager</p>
-            <p weight="semibold">Lazy</p>
-          </gridrow>
-          <hr colspan={2} />
-          <gridrow>
-            <p design="monospaced">vstack</p>
-            <p design="monospaced">div lazy</p>
-          </gridrow>
-        </grid>
+        </div>
+        <div
+          class="grid grid-cols-[auto_auto] justify-items-start gap-x-6 gap-y-1.5"
+        >
+          <p weight="semibold">Eager</p>
+          <p weight="semibold">Lazy</p>
+          <p design="monospaced">vstack</p>
+          <p design="monospaced">div lazy</p>
+        </div>
         <hstack spacing={8} testid="shapes">
           <roundedrectangle
             cornerradius={10}

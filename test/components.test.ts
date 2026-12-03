@@ -359,7 +359,10 @@ describe("the bind: preprocess", () => {
     expect(isLazy(scrollingEach("items", "overflow-x-auto"))).toBe(true);
     expect(isLazy(scrollingEach("items", "flex"))).toBe(false);
     expect(isLazy(scrollingEach("items", "overflow-auto"))).toBe(false);
-    expect(isLazy(scrollingEach("items", "grid overflow-y-auto"))).toBe(false);
+    expect(isLazy(scrollingEach("items", "grid overflow-y-auto"))).toBe(true);
+    expect(
+      isLazy(scrollingEach("items", "flex flex-wrap overflow-y-auto")),
+    ).toBe(false);
     expect(isLazy(scrollingEach("items", "md:overflow-y-auto"))).toBe(false);
     expect(
       isLazy(

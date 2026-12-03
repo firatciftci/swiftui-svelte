@@ -9,8 +9,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Navigation](#navigation): [`sn-stack`](#sn-stack), [`sn-link`](#sn-link), [`sn-screen`](#sn-screen), [`sn-split`](#sn-split), [`sn-tabs`](#sn-tabs), [`sn-tab`](#sn-tab), [`sn-tab-group`](#sn-tab-group), [`ios:tab-accessory`](#ios:tab-accessory), [`ios:sidebar-bottom-bar`](#ios:sidebar-bottom-bar)
 - [Toolbars and search](#toolbars-and-search): [`sn-toolbar`](#sn-toolbar), [`sn-toolbar-spacer`](#sn-toolbar-spacer), [`sn-search`](#sn-search)
 - [Presentations](#presentations): [`dialog`](#dialog), [`sn-inspector`](#sn-inspector), [`sn-context-menu`](#sn-context-menu), [`sn-drag-image`](#sn-drag-image), [`ios:scene-accessory`](#ios:scene-accessory)
-- [Stacks and grids](#stacks-and-grids): [`div`](#div), [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`hr`](#hr), [`grid`](#grid), [`gridrow`](#gridrow), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`ios:arrangement`](#ios:arrangement), [`primary`](#primary), [`secondary`](#secondary)
-- [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
+- [Stacks and grids](#stacks-and-grids): [`div`](#div), [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`hr`](#hr), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`ios:arrangement`](#ios:arrangement), [`primary`](#primary), [`secondary`](#secondary)
 - [Lists and forms](#lists-and-forms): [`sn-list`](#sn-list), [`sn-table`](#sn-table), [`sn-table-column`](#sn-table-column), [`sn-table-row`](#sn-table-row), [`sn-edit-button`](#sn-edit-button), [`sn-section`](#sn-section), [`sn-swipe-actions`](#sn-swipe-actions), [`sn-section-actions`](#sn-section-actions), [`form`](#form), [`fieldset`](#fieldset), [`details`](#details), [`label`](#label), [`sn-control-group`](#sn-control-group)
 - [Text and images](#text-and-images): [`p`](#p), [`time`](#time), [`sn-timeline`](#sn-timeline), [`sn-icon`](#sn-icon), [`sn-label`](#sn-label), [`img`](#img), [`iframe`](#iframe), [`sn-empty`](#sn-empty)
 - [Controls](#controls): [`button`](#button), [`a`](#a), [`sn-share`](#sn-share), [`sn-menu`](#sn-menu), [`ios:tip`](#ios:tip), [`input`](#input), [`progress`](#progress), [`meter`](#meter)
@@ -19,7 +18,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Shapes](#shapes): [`rectangle`](#rectangle), [`roundedrectangle`](#roundedrectangle), [`unevenroundedrectangle`](#unevenroundedrectangle), [`circleshape`](#circleshape), [`ellipseshape`](#ellipseshape), [`capsule`](#capsule), [`pathshape`](#pathshape), [`canvasview`](#canvasview)
 - [Layers and Liquid Glass](#layers-and-liquid-glass): [`background`](#background), [`overlay`](#overlay), [`maskview`](#maskview), [`ios:glass-effect`](#ios:glass-effect)
 - [HTML and SVG](#html-and-svg)
-- [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [gesture composition](#gesture-composition), [drag and drop](#drag-and-drop), [hardware keyboards](#hardware-keyboards), [focus across fields](#focus-across-fields), [appearing, tasks, and size](#appearing-tasks-and-size), [accessibility](#accessibility), [grid cells](#grid-cells), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [phases and keyframes](#phases-and-keyframes), [metal shaders](#metal-shaders), [popover tips](#popover-tips), [toolbar roles and customization](#toolbar-roles-and-customization), [search suggestions](#search-suggestions), [css](#css), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
+- [Modifiers](#modifiers): [typography](#typography), [color and style](#color-and-style), [frame and layout](#frame-and-layout), [transforms and shapes](#transforms-and-shapes), [animation and transitions](#animation-and-transitions), [gestures](#gestures), [gesture composition](#gesture-composition), [drag and drop](#drag-and-drop), [hardware keyboards](#hardware-keyboards), [focus across fields](#focus-across-fields), [appearing, tasks, and size](#appearing-tasks-and-size), [accessibility](#accessibility), [list rows](#list-rows), [environment and feedback](#environment-and-feedback), [liquid glass](#liquid-glass), [phases and keyframes](#phases-and-keyframes), [metal shaders](#metal-shaders), [popover tips](#popover-tips), [toolbar roles and customization](#toolbar-roles-and-customization), [search suggestions](#search-suggestions), [css](#css), [tailwind css](#tailwind-css), [tailwind native utilities](#tailwind-native-utilities)
 - [Events](#events)
 - [Value types](#value-types)
 
@@ -921,6 +920,11 @@ A CSS box that lays out its children with block, flexbox, or grid layout, based 
   const letters = ["A", "B", "C", "D"];
   const numbers = Array.from({ length: 12 }, (_, index) => index + 1);
   const cards = Array.from({ length: 50 }, (_, index) => index + 1);
+  const plans = [
+    { name: "Basic", price: "Free" },
+    { name: "Pro", price: "$4.99" },
+  ];
+  const cells = Array.from({ length: 90 }, (_, index) => index + 1);
 </script>
 
 <article class="flex flex-col gap-3">
@@ -938,6 +942,27 @@ A CSS box that lays out its children with block, flexbox, or grid layout, based 
       <p>Mathematician</p>
     </div>
   </section>
+  <div class="grid grid-cols-[auto_auto] justify-items-start gap-x-6 gap-y-2">
+    <p class="font-semibold">Plan</p>
+    <p class="font-semibold" testid="price-heading">Price</p>
+    {#each plans as plan (plan.name)}
+      <p>{plan.name}</p>
+      <p>{plan.price}</p>
+    {/each}
+  </div>
+  <div
+    class="grid h-48 grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-2 overflow-y-auto"
+    testid="cells"
+  >
+    {#each cells as cell (cell)}
+      <p
+        class="h-16 rounded-lg bg-teal-500 p-2 font-bold text-white"
+        testid="cell-{cell}"
+      >
+        {cell}
+      </p>
+    {/each}
+  </div>
   <div class="@container flex flex-col gap-2">
     <div class="flex flex-col gap-2 @sm:flex-row">
       <button variant="bordered">Save the draft</button>
@@ -1031,6 +1056,14 @@ A CSS box that lays out its children with block, flexbox, or grid layout, based 
   <p font="caption" color="secondary">
     Phase: {phase}. Last row shown: {lastShown}.
   </p>
+  <div
+    class="grid h-60 grid-flow-col grid-rows-3 gap-3 overflow-x-auto p-4"
+    indicators={false}
+  >
+    {#each cells as cell (cell)}
+      <p class="size-16 rounded-lg bg-emerald-200 p-2">{cell}</p>
+    {/each}
+  </div>
   <div class="flex gap-3 overflow-x-auto p-4" indicators={false}>
     {#each cards as card (card)}
       <div
@@ -1125,57 +1158,6 @@ A `Spacer`: takes up the free space along the axis of its stack.
   <spacer minlength={20} />
   <p weight="semibold">$42.00</p>
 </hstack>
-```
-
-### `grid`
-
-A `Grid`: lays out its `gridrow` children as a table whose columns line up across rows.
-
-| Attribute   | Type             | Description                                                                                              |
-| ----------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
-| `alignment` | `LayerAlignment` | The alignment of each child within its grid cell, such as `center` or `topLeading`.                      |
-| `spacing`   | `number`         | The horizontal and vertical space between cells, in points. `hspacing` and `vspacing` override each one. |
-| `hspacing`  | `number`         | The horizontal space between columns, in points. Overrides `spacing`.                                    |
-| `vspacing`  | `number`         | The vertical space between rows, in points. Overrides `spacing`.                                         |
-
-```svelte
-<grid alignment="leading" hspacing={24} vspacing={8} padding>
-  <gridrow>
-    <p weight="semibold">Plan</p>
-    <p weight="semibold">Price</p>
-  </gridrow>
-  <hr />
-  <gridrow>
-    <p>Basic</p>
-    <p>Free</p>
-  </gridrow>
-  <gridrow>
-    <p>Pro</p>
-    <p>$4.99</p>
-  </gridrow>
-</grid>
-```
-
-### `gridrow`
-
-A `GridRow`: one row of a `grid`.
-
-| Attribute   | Type                | Description                                      |
-| ----------- | ------------------- | ------------------------------------------------ |
-| `alignment` | `VerticalAlignment` | The vertical alignment of the cells in this row. |
-
-```svelte
-<grid spacing={8} padding>
-  <gridrow alignment="bottom">
-    <p font="largeTitle">A</p>
-    <p font="caption">b</p>
-    <p>c</p>
-  </gridrow>
-  <gridrow>
-    <p colspan={2} maxwidth="infinity" background="yellow">Two columns</p>
-    <p>One</p>
-  </gridrow>
-</grid>
 ```
 
 ### `group`
@@ -1483,78 +1465,6 @@ This element doesn't take modifiers.
     </p>
   </secondary>
 </ios:arrangement>
-```
-
-## Scrolling and lazy containers
-
-### `lazyvgrid`
-
-A `LazyVGrid`: a grid of columns that creates its children as they scroll into view.
-
-| Attribute   | Type                        | Description                                                                                                                                                                                                                                                    |
-| ----------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `columns`   | `number \| Array<GridItem>` | The columns: a number of equal flexible columns, or an array of column items. An item is a number for a fixed width, `{ min, max }` for a flexible column, `{ fixed }` for a fixed width, or `{ adaptive }` for as many columns of at least that width as fit. |
-| `spacing`   | `number`                    | The space between columns and rows, in points.                                                                                                                                                                                                                 |
-| `alignment` | `HorizontalAlignment`       | The horizontal alignment of the content in each column.                                                                                                                                                                                                        |
-| `pinned`    | `Pinned`                    | Keeps the headers, the footers, or both on screen while their items scroll: `headers`, `footers`, or `both`.                                                                                                                                                   |
-
-```svelte
-<script lang="ts">
-  const symbols: Array<`sf:${string}`> = [
-    "sf:sun.max",
-    "sf:moon",
-    "sf:cloud",
-    "sf:cloud.rain",
-    "sf:snowflake",
-    "sf:wind",
-    "sf:bolt",
-    "sf:rainbow",
-    "sf:tornado",
-    "sf:thermometer.sun",
-    "sf:umbrella",
-    "sf:drop",
-  ];
-</script>
-
-<div class="overflow-y-auto">
-  <lazyvgrid columns={[{ adaptive: 80 }]} spacing={12} padding>
-    {#each symbols as name (name)}
-      <sn-icon
-        {name}
-        font="title"
-        width={80}
-        height={80}
-        background="secondarySystemBackground"
-        radius={12}
-      />
-    {/each}
-  </lazyvgrid>
-</div>
-```
-
-### `lazyhgrid`
-
-A `LazyHGrid`: a grid of rows that creates its children as they scroll into view.
-
-| Attribute   | Type                        | Description                                                                                                                                                                                                                                        |
-| ----------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rows`      | `number \| Array<GridItem>` | The rows: a number of equal flexible rows, or an array of row items. An item is a number for a fixed height, `{ min, max }` for a flexible row, `{ fixed }` for a fixed height, or `{ adaptive }` for as many rows of at least that height as fit. |
-| `spacing`   | `number`                    | The space between rows and columns, in points.                                                                                                                                                                                                     |
-| `alignment` | `VerticalAlignment`         | The vertical alignment of the content in each row.                                                                                                                                                                                                 |
-| `pinned`    | `Pinned`                    | Keeps the headers, the footers, or both on screen while their items scroll: `headers`, `footers`, or `both`.                                                                                                                                       |
-
-```svelte
-<script lang="ts">
-  const numbers = Array.from({ length: 60 }, (_, index) => index + 1);
-</script>
-
-<div class="overflow-x-auto">
-  <lazyhgrid rows={3} spacing={12} padding height={240}>
-    {#each numbers as number (number)}
-      <p width={60} height={60} background="mint" radius={8}>{number}</p>
-    {/each}
-  </lazyhgrid>
-</div>
 ```
 
 ## Lists and forms
@@ -6044,36 +5954,6 @@ Every element takes these attributes, except the few whose entries say they don'
 </vstack>
 ```
 
-### Grid cells
-
-| Attribute         | Type                  | Description                                                                        |
-| ----------------- | --------------------- | ---------------------------------------------------------------------------------- |
-| `colspan`         | `number`              | The number of grid columns the element spans inside a `grid`.                      |
-| `columnalignment` | `HorizontalAlignment` | The alignment of the element's whole column inside a `grid`.                       |
-| `cellanchor`      | `UnitPointName`       | Where the element sits inside its grid cell, as a unit point such as `topLeading`. |
-
-```svelte
-<grid alignment="leading" hspacing={16} vspacing={12} padding>
-  <gridrow>
-    <p weight="semibold" columnalignment="trailing">Name</p>
-    <p>Ada Lovelace</p>
-  </gridrow>
-  <gridrow>
-    <p weight="semibold">Born</p>
-    <p>1815</p>
-  </gridrow>
-  <gridrow>
-    <circleshape fill="teal" width={12} height={12} cellanchor="topTrailing" />
-    <p>Wrote the first published algorithm for a computing machine.</p>
-  </gridrow>
-  <gridrow>
-    <p colspan={2} maxwidth="infinity" padding={8} background="yellow">
-      Spans both columns
-    </p>
-  </gridrow>
-</grid>
-```
-
 ### List rows
 
 | Attribute           | Type               | Description                                                                                                                  |
@@ -7512,39 +7392,6 @@ type GradientStop =
     };
 ```
 
-### `GridItem`
-
-```ts
-type GridItem =
-  | (GridItemOptions & {
-      /** A column or row of this fixed width in points. */
-      fixed: number;
-    })
-  | (GridItemOptions & {
-      /** As many columns or rows of at least this width in points as fit. */
-      adaptive: number;
-      /** The maximum width in points. */
-      max?: number;
-    })
-  | (GridItemOptions & {
-      /** The minimum width in points. */
-      min?: number;
-      /** The maximum width in points. */
-      max?: number;
-    });
-```
-
-### `GridItemOptions`
-
-```ts
-type GridItemOptions = {
-  /** The space in points between this column or row and the next one. */
-  spacing?: number;
-  /** The alignment of the content inside the column or row. */
-  alignment?: LayerAlignment;
-};
-```
-
 ### `HorizontalAlignment`
 
 ```ts
@@ -7778,12 +7625,6 @@ One step of `phases`: the effects at that step, and the `animation` curve that l
 
 ```ts
 type PhaseStep = SequenceEffects & { animation?: AnimationOptions };
-```
-
-### `Pinned`
-
-```ts
-type Pinned = "headers" | "footers" | "both";
 ```
 
 ### `Point`

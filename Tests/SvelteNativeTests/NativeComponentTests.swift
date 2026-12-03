@@ -36,7 +36,7 @@ struct NativeComponentTests {
             contentsOf: URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../src/known.ts"), encoding: .utf8)
         let start = try #require(known.range(of: "export const elements"))
         let end = try #require(known.range(of: "export const modifierValues"))
-        let vocabulary = known[start.upperBound..<end.lowerBound].matches(of: /\n  "?([a-z0-9]+)"?: \[/).map { String($0.output.1) }
+        let vocabulary = known[start.upperBound..<end.lowerBound].matches(of: /\n  "?([a-z0-9:-]+)"?: \[/).map { String($0.output.1) }
         #expect(vocabulary.count > 50)
         let missing = vocabulary.filter { !NodeShape.isBuiltIn($0) }
         #expect(missing.isEmpty, "\(missing)")

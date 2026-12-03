@@ -12,7 +12,7 @@ const boxNames = new Set([
   "article",
   "aside",
 ]);
-const gridTokens = new Set(["grid", "inline-grid", "flex-wrap"]);
+const wrapTokens = new Set(["flex-wrap", "flex-wrap-reverse"]);
 
 function field(value: unknown, key: string): unknown {
   return value != null && typeof value === "object"
@@ -161,7 +161,7 @@ function isInferredLazy(
     boxNames.has(element.name) &&
     attribute(element, "lazy") == null &&
     scrollAxes(element).size === 1 &&
-    tokens(element).every((token) => !gridTokens.has(token)) &&
+    tokens(element).every((token) => !wrapTokens.has(token)) &&
     element.fragment.nodes.some((node) => isLongEach(node, constants))
   );
 }

@@ -4,13 +4,14 @@ struct NodeView: View {
     let node: Node
     var isBoxItem = false
     var flow: Axis?
+    var stretches = false
 
     static let multiple: Set<String> = [
         "dialog", "sn-inspector", "sn-swipe-actions", "sn-tab", "sn-toolbar", "sn-section", "group",
     ]
 
     var body: AnyView {
-        AnyView(NodeShape.view(of: node, isBoxItem: isBoxItem, flow: flow))
+        AnyView(NodeShape.view(of: node, isBoxItem: isBoxItem, flow: flow, stretches: stretches))
     }
 }
 
@@ -65,7 +66,7 @@ enum NodeShape {
             || !(element(of: Node(id: 0, kind: .element, name: name, text: ""), isBoxItem: false) is CustomElement)
     }
 
-    static func view(of node: Node, isBoxItem: Bool = false, flow: Axis? = nil) -> any View {
+    static func view(of node: Node, isBoxItem: Bool = false, flow: Axis? = nil, stretches: Bool = false) -> any View {
         switch node.kind {
         case .text:
             Text(Whitespace.normal.collapsed(node.text))
@@ -73,21 +74,27 @@ enum NodeShape {
             VStack(spacing: 0) { Children(node: node) }.background { Presentations(node: node) }
                 .gated(node.hostsInspector) { $0.modifier(InspectorColumn(node: node)) }
         case .element:
-            view(of: node, rendering: element(of: node, isBoxItem: isBoxItem), isBoxItem: isBoxItem, flow: flow)
+            view(
+                of: node, rendering: element(of: node, isBoxItem: isBoxItem), isBoxItem: isBoxItem, flow: flow,
+                stretches: stretches)
         }
     }
 
-    static func view(of node: Node, rendering element: any View, isBoxItem: Bool = false, flow: Axis? = nil) -> any View {
-        traits(of: node, modified(element, node, isBoxItem, flow))
+    static func view(
+        of node: Node, rendering element: any View, isBoxItem: Bool = false, flow: Axis? = nil, stretches: Bool = false
+    ) -> any View {
+        traits(of: node, modified(element, node, isBoxItem, flow, stretches))
     }
 
-    private static func modified(_ element: any View, _ node: Node, _ isBoxItem: Bool, _ flow: Axis?) -> any View {
+    private static func modified(
+        _ element: any View, _ node: Node, _ isBoxItem: Bool, _ flow: Axis?, _ stretches: Bool
+    ) -> any View {
         var modifiers = node.modifiers.subtracting(.traits)
         if isBoxItem { modifiers.remove(.margins) }
         let shapedElement =
             ButtonElement.shapesLabel(node)
             ? boxed(ButtonElement(node: node, labelFlow: flow), node, isBoxItem)
-            : shaped(element, node, modifiers, isBoxItem, flow)
+            : shaped(element, node, modifiers, isBoxItem, flow, stretches)
         return hosted(behaved(shapedElement, node, modifiers), node, modifiers)
     }
 
@@ -95,7 +102,10 @@ enum NodeShape {
         isBoxItem ? element.applying(BoxItem(node: node)) : element
     }
 
-    static func shaped(_ element: any View, _ node: Node, _ modifiers: ModifierSet, _ isBoxItem: Bool, _ flow: Axis?) -> any View {
+    static func shaped(
+        _ element: any View, _ node: Node, _ modifiers: ModifierSet, _ isBoxItem: Bool, _ flow: Axis?,
+        _ stretches: Bool = false
+    ) -> any View {
         let attributes = node.attributes
         var view = element
         if modifiers.contains(.safeArea) { view = view.applying(SafeAreaInsets(node: node)) }
@@ -103,8 +113,8 @@ enum NodeShape {
             view = view.applying(MinContentWords(node: node))
             if !BoxElement.isBox(node) { view = view.applying(Framing(attributes: Framing.unsized(attributes), isBounded: false)) }
             view = view.applying(BoxItem(node: node))
-        } else if modifiers.contains(.framing), !BoxElement.isBox(node) {
-            let sized = FlexItem.resolved(attributes, along: flow)
+        } else if modifiers.contains(.framing) || stretches, !BoxElement.isBox(node) {
+            let sized = FlexItem.resolved(attributes, along: flow, stretching: stretches)
             let isBounded = modifiers.contains(.bounded) || ModifierSet(attributes: sized).contains(.bounded)
             view = view.applying(Framing(attributes: sized, isBounded: isBounded)).applying(Sizing(attributes: sized))
         }
@@ -171,7 +181,6 @@ enum NodeShape {
         if isSpacer || node.modifiers.contains(.framing) {
             view = view.applying(LayoutPriority(priority: node.attributes["layoutpriority"]?.number ?? (isSpacer ? -1 : 0)))
         }
-        if node.modifiers.contains(.gridCell) { view = view.applying(GridCell(attributes: node.attributes)) }
         if node.modifiers.contains(.aligned) {
             view = view.applying(AlignmentGuides(node.attributes["alignmentguide"]) ?? AlignmentGuides(guides: []))
         }
@@ -220,7 +229,7 @@ enum NodeShape {
         case "vstack": return VStack(alignment: Styles.horizontalAlignment(alignment), spacing: spacing) { Children(node: node) }
         case "hstack": return HStack(alignment: Styles.verticalAlignment(alignment), spacing: spacing) { Children(node: node) }
         case "zstack": return ZStack(alignment: Styles.alignment(alignment)) { Children(node: node) }
-        case "lazyvgrid", "lazyhgrid", "grid", "gridrow", "fieldset", "sn-control-group":
+        case "fieldset", "sn-control-group":
             return Container(node: node)
         case "rectangle", "roundedrectangle", "unevenroundedrectangle", "circleshape", "ellipseshape", "capsule", "pathshape":
             return ShapeElement(node: node)

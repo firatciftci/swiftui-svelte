@@ -211,11 +211,6 @@ export const radial: SvelteHTMLElements["circleshape"] = {
   // @ts-expect-error a radial gradient needs endRadius, because it doesn't scale to the frame
   fill: { radial: ["red", "blue"] },
 };
-// @ts-expect-error a bare number inside columns is ambiguous; use { fixed: 80 }
-export const bareColumn: SvelteHTMLElements["lazyvgrid"] = { columns: [80] };
-export const columns: SvelteHTMLElements["lazyvgrid"] = {
-  columns: [{ fixed: 80 }, { adaptive: 40 }],
-};
 export const impact: MarkupElements["p"] = {
   // @ts-expect-error the object form of sensoryfeedback is always an impact
   sensoryfeedback: { type: "impact" },

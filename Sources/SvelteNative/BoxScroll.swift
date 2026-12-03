@@ -54,12 +54,32 @@ private struct LazyRows: View {
         let rows = node.renderedChildren(isRemoved: containers.isRemoved)
         let layout = BoxScroll.LazyLayout(source.base)
         let pinned = BoxScroll.pinned(rows)
+        let tail = BoxGrid.isGrid(source.base) ? BoxGrid.tail(of: source.base) : nil
         Group {
             switch axis {
+            case .horizontal where tail != nil:
+                LazyHGrid(
+                    rows: BoxGrid.gridItems(BoxGrid.template(tail?[43]), spacing: layout.rowGap), alignment: layout.vertical,
+                    spacing: layout.columnGap, pinnedViews: pinned
+                ) {
+                    ForEach(rows) { NodeView(node: $0, flow: .horizontal, stretches: layout.stretches) }
+                }
+            case .vertical where tail != nil:
+                LazyVGrid(
+                    columns: BoxGrid.gridItems(BoxGrid.template(tail?[44]), spacing: layout.columnGap), alignment: layout.horizontal,
+                    spacing: layout.rowGap, pinnedViews: pinned
+                ) {
+                    ForEach(rows) { row in
+                        NodeView(node: row, flow: .vertical, stretches: layout.stretches)
+                            .frame(
+                                maxWidth: layout.stretches ? .infinity : nil,
+                                alignment: Alignment(horizontal: layout.horizontal, vertical: .top))
+                    }
+                }
             case .horizontal:
                 LazyHStack(alignment: layout.vertical, spacing: layout.columnGap, pinnedViews: pinned) {
                     ForEach(rows) { row in
-                        NodeView(node: row, flow: .horizontal)
+                        NodeView(node: row, flow: .horizontal, stretches: layout.stretches)
                             .frame(
                                 maxHeight: layout.stretches ? .infinity : nil,
                                 alignment: Alignment(horizontal: .leading, vertical: layout.vertical))
@@ -68,7 +88,7 @@ private struct LazyRows: View {
             case .vertical:
                 LazyVStack(alignment: layout.horizontal, spacing: layout.rowGap, pinnedViews: pinned) {
                     ForEach(rows) { row in
-                        NodeView(node: row, flow: .vertical)
+                        NodeView(node: row, flow: .vertical, stretches: layout.stretches)
                             .frame(
                                 maxWidth: layout.stretches ? .infinity : nil,
                                 alignment: Alignment(horizontal: layout.horizontal, vertical: .top))
@@ -207,8 +227,10 @@ enum BoxScroll {
             var ignored: Array<String> = []
             let direction = values[6] ?? 0
             let stacksInRow = values[1] == 1 && (direction == 0 || direction == 2)
-            if stacksInRow != (axis == .horizontal) { ignored.append(values[1] == 1 ? "its flex-direction" : "its block layout") }
-            if direction == 2 || direction == 3 { ignored.append("its reversed flex-direction") }
+            if values[1] != 2, stacksInRow != (axis == .horizontal) {
+                ignored.append(values[1] == 1 ? "its flex-direction" : "its block layout")
+            }
+            if values[1] != 2, direction == 2 || direction == 3 { ignored.append("its reversed flex-direction") }
             if (values[7] ?? 0) != 0 { ignored.append("flex-wrap") }
             if (values[8] ?? 0) != 0 { ignored.append("justify-content") }
             if (values[9] ?? 0) != 0 { ignored.append("align-content") }
@@ -220,6 +242,7 @@ enum BoxScroll {
                 }
             }
             if hasMargins { ignored.append("its children's margins") }
+            if rows.prefix(50).contains(where: { BoxGrid.spans(BoxStyle.declared($0)) }) { ignored.append("its children's grid spans") }
             return ignored
         }
 

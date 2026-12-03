@@ -21,6 +21,11 @@
   const letters = ["A", "B", "C", "D"];
   const numbers = Array.from({ length: 12 }, (_, index) => index + 1);
   const cards = Array.from({ length: 50 }, (_, index) => index + 1);
+  const plans = [
+    { name: "Basic", price: "Free" },
+    { name: "Pro", price: "$4.99" },
+  ];
+  const cells = Array.from({ length: 90 }, (_, index) => index + 1);
 </script>
 
 <article class="flex flex-col gap-3">
@@ -38,6 +43,27 @@
       <p>Mathematician</p>
     </div>
   </section>
+  <div class="grid grid-cols-[auto_auto] justify-items-start gap-x-6 gap-y-2">
+    <p class="font-semibold">Plan</p>
+    <p class="font-semibold" testid="price-heading">Price</p>
+    {#each plans as plan (plan.name)}
+      <p>{plan.name}</p>
+      <p>{plan.price}</p>
+    {/each}
+  </div>
+  <div
+    class="grid h-48 grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-2 overflow-y-auto"
+    testid="cells"
+  >
+    {#each cells as cell (cell)}
+      <p
+        class="h-16 rounded-lg bg-teal-500 p-2 font-bold text-white"
+        testid="cell-{cell}"
+      >
+        {cell}
+      </p>
+    {/each}
+  </div>
   <div class="@container flex flex-col gap-2">
     <div class="flex flex-col gap-2 @sm:flex-row">
       <button variant="bordered">Save the draft</button>
@@ -131,6 +157,14 @@
   <p font="caption" color="secondary">
     Phase: {phase}. Last row shown: {lastShown}.
   </p>
+  <div
+    class="grid h-60 grid-flow-col grid-rows-3 gap-3 overflow-x-auto p-4"
+    indicators={false}
+  >
+    {#each cells as cell (cell)}
+      <p class="size-16 rounded-lg bg-emerald-200 p-2">{cell}</p>
+    {/each}
+  </div>
   <div class="flex gap-3 overflow-x-auto p-4" indicators={false}>
     {#each cards as card (card)}
       <div
