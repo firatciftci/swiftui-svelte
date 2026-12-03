@@ -38,7 +38,7 @@ function sampleImport(id: string, importer: string): string | undefined {
 
 export default defineConfig({
   plugins: [
-    pluginCacheKey([import.meta.filename, path.join(src, "svelte-fixes.ts")]),
+    pluginCacheKey([path.join(import.meta.dirname, "svelte.config.js")]),
     sveltePlugin({
       exclude: [`${cache}/**`],
       experimental: { compileModule: { exclude: [`${cache}/**`] } },

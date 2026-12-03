@@ -21,11 +21,7 @@ const src = path.join(import.meta.dirname, "src");
 export default defineConfig({
   plugins: [
     pluginCacheKey([
-      import.meta.filename,
-      path.join(src, "locations.ts"),
-      path.join(src, "svelte-fixes.ts"),
-      path.join(src, "tailwind", "styles.ts"),
-      path.join(src, "routes.ts"),
+      path.join(import.meta.dirname, "svelte.config.js"),
       path.join(src, "superforms", "SuperDebug.svelte"),
       path.resolve("test/ecosystem/wuchale/wuchale.config.ts"),
     ]),
