@@ -41,6 +41,11 @@ afterEach(() => {
   unmount = undefined;
 });
 
+function scrollingEach(list: string, classes = "overflow-y-auto"): string {
+  const row = "<p>{item}</p>";
+  return `<div class="${classes}">{#each ${list} as item}${row}{/each}</div>`;
+}
+
 describe("bind: on elements", () => {
   it("bind values that the native controls change", async () => {
     await update(() => edit(byTestId("name"), "input", "value", "Ada"));
@@ -326,6 +331,55 @@ describe("the bind: preprocess", () => {
       code: "<vstack></vstack>",
       map: { sources: ["A.svelte"] },
     });
+  });
+
+  it("makes a scrolling div lazy when its children come from a long or unbounded each", () => {
+    const isLazy = (markup: string, script = ""): boolean =>
+      (
+        rewriteMarkup(`<script>${script}</script>${markup}`, "A.svelte")
+          ?.code ?? ""
+      ).includes(" lazy");
+    expect(isLazy(scrollingEach("items"))).toBe(true);
+    expect(isLazy(scrollingEach("data.rows"))).toBe(true);
+    expect(isLazy(scrollingEach("{ length: 21 }"))).toBe(true);
+    expect(isLazy(scrollingEach("{ length: 20 }"))).toBe(false);
+    expect(isLazy(scrollingEach("[1, 2, 3]"))).toBe(false);
+    expect(
+      isLazy(scrollingEach("Array.from({ length: 100 }, (_, i) => i)")),
+    ).toBe(true);
+    expect(isLazy(scrollingEach("short"), "const short = ['a', 'b'];")).toBe(
+      false,
+    );
+    expect(
+      isLazy(
+        scrollingEach("rows"),
+        "const rows = Array.from({ length: 10_000 });",
+      ),
+    ).toBe(true);
+    expect(isLazy(scrollingEach("items", "overflow-x-auto"))).toBe(true);
+    expect(isLazy(scrollingEach("items", "flex"))).toBe(false);
+    expect(isLazy(scrollingEach("items", "overflow-auto"))).toBe(false);
+    expect(isLazy(scrollingEach("items", "grid overflow-y-auto"))).toBe(false);
+    expect(isLazy(scrollingEach("items", "md:overflow-y-auto"))).toBe(false);
+    expect(
+      isLazy(
+        '<section style="overflow-y: scroll">{#each items as item}<p>{item}</p>{/each}</section>',
+      ),
+    ).toBe(true);
+    expect(
+      isLazy(
+        '<div class="overflow-y-auto">{#if open}{#each items as item}<p>{item}</p>{/each}{/if}</div>',
+      ),
+    ).toBe(false);
+    expect(
+      rewriteMarkup(
+        '<div class="overflow-y-auto" lazy={false}>{#each items as item}<p>{item}</p>{/each}</div>',
+        "A.svelte",
+      ),
+    ).toBeNull();
+    expect(rewriteMarkup(scrollingEach("items"), "A.svelte")?.code).toBe(
+      '<div lazy class="overflow-y-auto">{#each items as item}<p>{item}</p>{/each}</div>',
+    );
   });
 
   it("leaves components and files without element bindings alone", () => {

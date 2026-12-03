@@ -1688,6 +1688,8 @@ type BoxModifiers = HTMLModifiers &
   ScrollOptions & {
     /** Stops a scrolling box at each screen-sized page when set to `paging`, or at the start of each of its children when set to `view`. */
     snap?: "paging" | "view";
+    /** Creates the children of a scrolling box only as they scroll into view, the way SwiftUI's `LazyVStack` and `LazyHStack` do. The build turns it on for a box that scrolls on one axis when its children come from an `{#each}` over a list it can't count, or over more than 20 items; set `lazy` if you want it on for a shorter list, or `lazy={false}` if you want every child built up front. A lazy box stacks its children along the axis it scrolls, with the gap between them, its padding, and `items-*` for their alignment across that axis, and it keeps a `sticky` header or footer of an `sn-section` on screen while its rows scroll. */
+    lazy?: boolean;
     /** Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`. */
     container?: string;
   };
@@ -2321,24 +2323,7 @@ export interface NativeElements {
     /** The coordinates of the drawing, such as `0 0 100 100`. They scale to fit the canvas, keep their aspect ratio, and are centered. Without it, the children draw in points. */
     viewBox?: string;
   };
-  /** A `LazyVStack`: a vertical stack that creates its children as they scroll into view. */
-  lazyvstack: Modifiers & {
-    /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
-    spacing?: number;
-    /** The horizontal alignment of the children, such as `leading`, `center`, or `trailing`. */
-    alignment?: HorizontalAlignment;
-    /** Keeps the headers, the footers, or both on screen while their rows scroll: `headers`, `footers`, or `both`. */
-    pinned?: Pinned;
-  };
-  /** A `LazyHStack`: a horizontal stack that creates its children as they scroll into view. */
-  lazyhstack: Modifiers & {
-    /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
-    spacing?: number;
-    /** The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`. */
-    alignment?: VerticalAlignment;
-    /** Keeps the headers, the footers, or both on screen while their items scroll: `headers`, `footers`, or `both`. */
-    pinned?: Pinned;
-  };
+
   /** A `LazyVGrid`: a grid of columns that creates its children as they scroll into view. */
   lazyvgrid: Modifiers & {
     /** The columns: a number of equal flexible columns, or an array of column items. An item is a number for a fixed width, `{ min, max }` for a flexible column, `{ fixed }` for a fixed width, or `{ adaptive }` for as many columns of at least that width as fit. */

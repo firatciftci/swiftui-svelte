@@ -163,7 +163,7 @@
     },
     "@tanstack/svelte-virtual": {
       "status": "none",
-      "note": "It measures scroll containers in the DOM. Use `sn-list` or `lazyvstack`, which only build the rows on screen."
+      "note": "It measures scroll containers in the DOM; use `sn-list` or a scrolling `div`, which only build the rows on screen."
     },
     "@testing-library/svelte": {
       "status": "none",
@@ -447,7 +447,7 @@
     },
     "virtua": {
       "status": "none",
-      "note": "It measures scroll containers in the DOM. Use `sn-list` or `lazyvstack`, which only build the rows on screen."
+      "note": "It measures scroll containers in the DOM; use `sn-list` or a scrolling `div`, which only build the rows on screen."
     },
     "vitest": {
       "status": "setup",

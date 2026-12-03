@@ -173,6 +173,7 @@ const extensions: Readonly<Record<string, ReadonlyArray<string>>> = {
         "anchor",
         "bounce",
         "indicators",
+        "lazy",
         "onrefresh",
         "onscrollidchange",
         "onscrollphase",

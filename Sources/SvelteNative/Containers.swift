@@ -57,10 +57,6 @@ struct Container: View {
         let alignment = attributes["alignment"]?.string
         let pinned = LayoutOptions.pinnedViews(attributes["pinned"])
         switch node.name {
-        case "lazyvstack":
-            LazyVStack(alignment: Styles.horizontalAlignment(alignment), spacing: spacing, pinnedViews: pinned) { children }
-        case "lazyhstack":
-            LazyHStack(alignment: Styles.verticalAlignment(alignment), spacing: spacing, pinnedViews: pinned) { children }
         case "lazyvgrid":
             LazyVGrid(
                 columns: LayoutOptions.gridItems(attributes["columns"]),
@@ -157,8 +153,8 @@ struct GridCell: ViewModifier {
 enum FlexItem {
     static func axis(of parent: Node) -> Axis? {
         switch parent.name {
-        case "hstack", "lazyhstack": .horizontal
-        case "vstack", "lazyvstack": .vertical
+        case "hstack": .horizontal
+        case "vstack": .vertical
         default: nil
         }
     }

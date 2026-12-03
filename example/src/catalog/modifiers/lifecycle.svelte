@@ -42,14 +42,12 @@
     <option value="Tokyo">Tokyo</option>
   </select>
   <p ontask={({ detail }) => load(detail)} taskid={city}>{status}</p>
-  <div class="overflow-y-auto" height={120}>
-    <lazyvstack>
-      {#each rows as row (row)}
-        <p onappear={() => visible++} ondisappear={() => visible--}>
-          Row {row}
-        </p>
-      {/each}
-    </lazyvstack>
+  <div class="flex h-30 flex-col gap-2 overflow-y-auto">
+    {#each rows as row (row)}
+      <p onappear={() => visible++} ondisappear={() => visible--}>
+        Row {row}
+      </p>
+    {/each}
   </div>
   <p color="secondary">{visible} rows on screen</p>
   <p testid="root-regions">

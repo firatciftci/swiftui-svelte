@@ -2,7 +2,7 @@
   import { tick } from "svelte";
   import { nativeModule } from "@sveltenative/swiftui/native";
 
-  const { kind }: { kind: "sn-list" | "lazyvstack" } = $props();
+  const { kind }: { kind: "sn-list" | "div" } = $props();
   const diagnostics = nativeModule("diagnostics");
   const rows = Array.from({ length: 10_000 }, (_, index) => index + 1);
   let marker = $state<HTMLElement | null>(null);
@@ -60,12 +60,13 @@
       {@render controls()}
     </sn-list>
   {:else}
-    <div class="overflow-y-auto" onappear={open}>
-      <lazyvstack alignment="leading" spacing={12} padding>
-        {#each rows as row (row)}
-          {@render line(row)}
-        {/each}
-      </lazyvstack>
+    <div
+      class="flex flex-col items-start gap-3 overflow-y-auto p-4"
+      onappear={open}
+    >
+      {#each rows as row (row)}
+        {@render line(row)}
+      {/each}
       {@render controls()}
     </div>
   {/if}

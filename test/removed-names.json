@@ -30,6 +30,8 @@
     "inspector",
     "labeledcontent",
     "labelview",
+    "lazyhstack",
+    "lazyvstack",
     "linkview",
     "list",
     "menuview",

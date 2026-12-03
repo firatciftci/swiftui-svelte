@@ -278,9 +278,7 @@ describe("the Svelte language server", () => {
       const labels = (items: Array<Completion>): Array<string> =>
         items.map((item) => item.label);
       const tags = await complete(3, 5);
-      expect(labels(tags)).toEqual(
-        expect.arrayContaining(["vstack", "lazyvstack"]),
-      );
+      expect(labels(tags)).toEqual(expect.arrayContaining(["vstack", "div"]));
       expect(
         JSON.stringify(tags.find((item) => item.label === "vstack")),
       ).toContain("VStack");

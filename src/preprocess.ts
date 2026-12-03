@@ -10,6 +10,7 @@ import {
   sharedBindings,
   typedBindings,
 } from "./known.ts";
+import { lazyScrollers } from "./lazy.ts";
 import { placeExecution, signalsModule } from "./placement.ts";
 import { checkPlatformElements } from "./platform.ts";
 
@@ -135,6 +136,7 @@ const triggers = [
   "svelte:body",
   "<svg",
   "namespace=",
+  "overflow",
   signalsModule,
 ];
 
@@ -1008,6 +1010,7 @@ export function rewriteMarkup(
     fixSvgCasing(code, node, ancestors, isSvgRoot);
     if (isBindable(node)) rewriteDirectives(rewrite, node, ancestors, groups);
   });
+  for (const offset of lazyScrollers(root)) code.appendLeft(offset, " lazy");
   if (!code.hasChanged()) return null;
   addScripts(content, code, root, helpers, groups.declarations);
   return {

@@ -70,122 +70,6 @@ struct BoxElement: View {
     }
 }
 
-private struct ScrollBox: View {
-    let node: Node
-    let axes: Axis.Set
-    let environment: BoxEnvironment
-    let isNested: Bool
-    let scope: QueryScope
-    let outcomes: Array<Bool?>
-
-    var body: some View {
-        let sources = BoxScroll.sources(of: node)
-        let frame = BoxLayout(
-            node: node, style: sources.frame, environment: environment, isNested: isNested, scope: QueryScope(containers: scope.containers),
-            outcomes: outcomes, part: .frame(fills: BoxScroll.fills(axes, sources.frame.base)))
-        let content = BoxLayout(
-            node: node, style: sources.content, environment: environment.uncollapsed, isNested: true, scope: scope, outcomes: outcomes,
-            part: .content)
-        let isTargeted = node.attributes["snap"]?.string == "view" || ScrollIDBinding.tracks(node)
-        let wrapsStack = BoxScroll.wrapsStack(node)
-        frame {
-            ScrollView(axes) {
-                content { Children(node: node).gated(isTargeted && wrapsStack) { $0.scrollTargetLayout() } }
-                    .gated(isTargeted && !wrapsStack) { $0.scrollTargetLayout() }
-            }
-            .modifier(ScrollIDBinding(node: node, anchor: axes == .horizontal ? .leading : .top))
-            .modifier(Scrollable(node: node))
-            .gated(node.modifiers.contains(.scrollStyled) || node.modifiers.contains(.scrollObserved)) {
-                $0.modifier(ScrollOptions(node: node))
-            }
-            .padding(BoxScroll.border(of: node))
-            .layoutValue(key: BoxScrollerKey.self, value: true)
-        }
-    }
-}
-
-nonisolated struct BoxScrollerKey: LayoutValueKey {
-    static let defaultValue = false
-}
-
-enum BoxScroll {
-    private static let contentTags: Set<Double> = [1, 6, 7, 8, 9, 10, 12, 29, 30, 31, 32, 41, 42]
-    private static let borderTags: ClosedRange<Double> = 33...36
-    private static let tailTag: Double = 43
-
-    static func axes(of node: Node) -> Axis.Set {
-        guard node.kind == .element, BoxElement.names.contains(node.name) else { return [] }
-        var axes: Axis.Set = []
-        for segment in segments(of: BoxStyle.declared(node)) where segment.count == 2 && segment.last == 3 {
-            if segment.first == 4 { axes.insert(.horizontal) }
-            if segment.first == 5 { axes.insert(.vertical) }
-        }
-        return axes
-    }
-
-    static func wrapsStack(_ node: Node) -> Bool {
-        let children = node.renderedChildren
-        guard children.count == 1, let child = children.first else { return false }
-        return child.kind == .element && !BoxElement.isBox(child)
-    }
-
-    static func sources(of node: Node) -> (frame: BoxSource, content: BoxSource) {
-        let parts = [BoxStyle.declared(node), BoxStyle.attributed(node.attributes)].map(split)
-        let queries = BoxQuery.all(of: node).map { ($0, split($0.style)) }
-        return (
-            BoxSource(
-                base: parts.flatMap(\.frame), queries: queries.map { BoxQuery(conditions: $0.0.conditions, style: $0.1.frame) }),
-            BoxSource(
-                base: parts.flatMap(\.content), queries: queries.map { BoxQuery(conditions: $0.0.conditions, style: $0.1.content) })
-        )
-    }
-
-    static func fills(_ axes: Axis.Set, _ frame: Array<Double>) -> Axis.Set {
-        guard axes.contains(.vertical) else { return [] }
-        let isSized = segments(of: frame).contains { [20, 24].contains($0.first) && $0.count == 3 && $0.dropFirst().first != 0 }
-        return isSized ? [] : .vertical
-    }
-
-    static func border(of node: Node) -> EdgeInsets {
-        var edges: [Double: CGFloat] = [:]
-        for segment in segments(of: BoxStyle.declared(node)) {
-            guard let tag = segment.first, borderTags.contains(tag), segment.count == 3, segment.dropFirst().first == 1 else { continue }
-            edges[tag] = CGFloat(segment.last ?? 0)
-        }
-        return EdgeInsets(top: edges[33] ?? 0, leading: edges[34] ?? 0, bottom: edges[35] ?? 0, trailing: edges[36] ?? 0)
-    }
-
-    private static func split(_ style: Array<Double>) -> (frame: Array<Double>, content: Array<Double>) {
-        var frame: Array<Double> = []
-        var content: Array<Double> = []
-        for segment in segments(of: style) {
-            guard let tag = segment.first else { continue }
-            if tag >= tailTag || contentTags.contains(tag) {
-                content += segment
-            } else if !borderTags.contains(tag) {
-                frame += segment
-            }
-        }
-        return (frame, content)
-    }
-
-    private static func segments(of style: Array<Double>) -> Array<ArraySlice<Double>> {
-        var segments: Array<ArraySlice<Double>> = []
-        var index = 0
-        while index < style.count {
-            let tag = style[index]
-            guard tag < tailTag else {
-                segments.append(style[index...])
-                break
-            }
-            let end = min(index + (tag == 16 || tag >= 19 ? 3 : 2), style.count)
-            segments.append(style[index..<end])
-            index = end
-        }
-        return segments
-    }
-}
-
 nonisolated enum BoxPart: Equatable {
     case whole
     case frame(fills: Axis.Set)
@@ -538,7 +422,8 @@ nonisolated final class BoxEngine {
         }
     }
 
-    private static func apply(_ style: Array<Double>, to node: UInt32, in tree: OpaquePointer?) {
+    private static func apply(_ declared: Array<Double>, to node: UInt32, in tree: OpaquePointer?) {
+        let style = BoxScroll.segments(of: declared).flatMap { $0.count == 2 && $0.first == 2 && $0.last == 3 ? [2, 1] : Array($0) }
         style.withUnsafeBufferPointer { sn_layout_node_set_style(tree, node, $0.baseAddress, $0.count) }
     }
 }

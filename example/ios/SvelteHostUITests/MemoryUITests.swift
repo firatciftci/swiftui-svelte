@@ -6,7 +6,7 @@ final class MemoryUITests: UITestCase {
         let section = app.buttons["Navigation"]
         scroll(to: section)
         section.tap()
-        for title in ["Open 10,000 rows in a list", "Open 10,000 rows in a lazy stack"] {
+        for title in ["Open 10,000 rows in a list", "Open 10,000 rows in a scrolling div"] {
             let open = app.buttons[title]
             scroll(to: open)
             open.tap()

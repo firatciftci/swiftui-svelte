@@ -10,7 +10,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Toolbars and search](#toolbars-and-search): [`sn-toolbar`](#sn-toolbar), [`sn-toolbar-spacer`](#sn-toolbar-spacer), [`sn-search`](#sn-search)
 - [Presentations](#presentations): [`dialog`](#dialog), [`sn-inspector`](#sn-inspector), [`contextmenu`](#contextmenu), [`a11yrepresentation`](#a11yrepresentation), [`preview`](#preview), [`dragpreview`](#dragpreview), [`ios:scene-accessory`](#ios:scene-accessory)
 - [Stacks and grids](#stacks-and-grids): [`div`](#div), [`vstack`](#vstack), [`hstack`](#hstack), [`zstack`](#zstack), [`spacer`](#spacer), [`hr`](#hr), [`grid`](#grid), [`gridrow`](#gridrow), [`group`](#group), [`safeareabar`](#safeareabar), [`safeareainset`](#safeareainset), [`flowstack`](#flowstack), [`ios:arrangement`](#ios:arrangement), [`primary`](#primary), [`secondary`](#secondary)
-- [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`lazyvstack`](#lazyvstack), [`lazyhstack`](#lazyhstack), [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
+- [Scrolling and lazy containers](#scrolling-and-lazy-containers): [`lazyvgrid`](#lazyvgrid), [`lazyhgrid`](#lazyhgrid)
 - [Lists and forms](#lists-and-forms): [`sn-list`](#sn-list), [`sn-table`](#sn-table), [`sn-table-column`](#sn-table-column), [`sn-table-row`](#sn-table-row), [`sn-edit-button`](#sn-edit-button), [`sn-section`](#sn-section), [`sn-swipe-actions`](#sn-swipe-actions), [`sn-section-actions`](#sn-section-actions), [`form`](#form), [`fieldset`](#fieldset), [`details`](#details), [`label`](#label), [`sn-control-group`](#sn-control-group)
 - [Text and images](#text-and-images): [`p`](#p), [`time`](#time), [`sn-timeline`](#sn-timeline), [`sn-icon`](#sn-icon), [`sn-label`](#sn-label), [`img`](#img), [`iframe`](#iframe), [`sn-empty`](#sn-empty)
 - [Controls](#controls): [`button`](#button), [`a`](#a), [`sn-share`](#sn-share), [`sn-menu`](#sn-menu), [`ios:tip`](#ios:tip), [`input`](#input), [`progress`](#progress), [`meter`](#meter)
@@ -921,20 +921,21 @@ This element doesn't take modifiers.
 
 A CSS box that lays out its children with block, flexbox, or grid layout, based on its classes and `style`, the same way a browser does. With `overflow-y-auto`, `overflow-x-auto`, `overflow-auto`, or `overflow-scroll`, or the same `overflow` in `style`, it scrolls its children like a SwiftUI `ScrollView`, along each axis that scrolls. Its size, border, background, and margin then belong to the scroll container, and its padding and the layout of its children belong to the content that scrolls. When its parent isn't a CSS box, a box that scrolls vertically fills the height it's offered, unless it has a height or a maximum height. The scrolling attributes, such as `indicators`, `snap`, and `onscroll`, only take effect while it scrolls. The sectioning elements `section`, `header`, `footer`, `nav`, `main`, `article`, and `aside` render as the same CSS box as `div`.
 
-| Attribute          | Type                                                            | Description                                                                                                                                                                                                                                                                   |
-| ------------------ | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `indicators`       | `boolean \| "automatic" \| "visible" \| "hidden" \| "never"`    | Whether the scroll indicators show: `automatic`, `visible`, `hidden`, or `never`, or a boolean where `false` hides them. `hidden` hides them where the system allows it, and `never` hides them even where the system would otherwise show them.                              |
-| `bounce`           | `"automatic" \| "always" \| "basedOnSize"`                      | When the content bounces past its edges: `automatic`, `always`, or `basedOnSize`, which bounces only when the content is larger than the view.                                                                                                                                |
-| `anchor`           | `UnitPointName`                                                 | The point the scroll starts at, as a unit point such as `bottom`, which suits a chat.                                                                                                                                                                                         |
-| `onscroll`         | `(event: CustomEvent<ScrollGeometry>) => void`                  | Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame.                |
-| `onrefresh`        | `(event: CustomEvent<AbortSignal>) => Promise<unknown> \| void` | Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request.                                                |
-| `scrolldisabled`   | `boolean`                                                       | Stops the content from scrolling, and keeps it in place.                                                                                                                                                                                                                      |
-| `scrollid`         | `string \| number \| null`                                      | The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged children of a scrolling `div` or the rows of an `sn-list`.                                                          |
-| `bind:scrollid`    | `string \| number \| null`                                      | Keeps your state in sync with `scrollid`, in both directions.                                                                                                                                                                                                                 |
-| `onscrollidchange` | `(event: CustomEvent<string \| number \| null>) => void`        | Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there.                                                                                                                                            |
-| `onscrollphase`    | `(event: CustomEvent<ScrollPhaseValue>) => void`                | Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`.                                                                                                                             |
-| `snap`             | `"paging" \| "view"`                                            | Stops a scrolling box at each screen-sized page when set to `paging`, or at the start of each of its children when set to `view`.                                                                                                                                             |
-| `container`        | `string`                                                        | Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`. |
+| Attribute          | Type                                                            | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------------ | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `indicators`       | `boolean \| "automatic" \| "visible" \| "hidden" \| "never"`    | Whether the scroll indicators show: `automatic`, `visible`, `hidden`, or `never`, or a boolean where `false` hides them. `hidden` hides them where the system allows it, and `never` hides them even where the system would otherwise show them.                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `bounce`           | `"automatic" \| "always" \| "basedOnSize"`                      | When the content bounces past its edges: `automatic`, `always`, or `basedOnSize`, which bounces only when the content is larger than the view.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `anchor`           | `UnitPointName`                                                 | The point the scroll starts at, as a unit point such as `bottom`, which suits a chat.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `onscroll`         | `(event: CustomEvent<ScrollGeometry>) => void`                  | Runs as the content scrolls, with the scroll position and sizes in points, at most 30 times a second and always for the final position. To change how an element looks as it scrolls, use `scrolltransition` or `parallax`, which run in Swift on every frame.                                                                                                                                                                                                                                                                                                                                                                                     |
+| `onrefresh`        | `(event: CustomEvent<AbortSignal>) => Promise<unknown> \| void` | Runs when the user pulls to refresh. If it returns a promise, the spinner stays until the promise settles. The signal aborts when the view goes away before the refresh finishes, so pass it to `fetch` to cancel the request.                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `scrolldisabled`   | `boolean`                                                       | Stops the content from scrolling, and keeps it in place.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `scrollid`         | `string \| number \| null`                                      | The `tag` of the row at the top of the scrolled content, or `null` when no tagged row is there. Set it to scroll that row to the top. Rows are the tagged children of a scrolling `div` or the rows of an `sn-list`.                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `bind:scrollid`    | `string \| number \| null`                                      | Keeps your state in sync with `scrollid`, in both directions.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `onscrollidchange` | `(event: CustomEvent<string \| number \| null>) => void`        | Runs with the `tag` of the row at the top when the user scrolls a different row there, or with `null` when no tagged row is there.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `onscrollphase`    | `(event: CustomEvent<ScrollPhaseValue>) => void`                | Runs when the scroll phase changes, with `phase`: `idle`, `tracking` (a finger is on the content), `interacting`, `decelerating`, or `animating`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `snap`             | `"paging" \| "view"`                                            | Stops a scrolling box at each screen-sized page when set to `paging`, or at the start of each of its children when set to `view`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `lazy`             | `boolean`                                                       | Creates the children of a scrolling box only as they scroll into view, the way SwiftUI's `LazyVStack` and `LazyHStack` do. The build turns it on for a box that scrolls on one axis when its children come from an `{#each}` over a list it can't count, or over more than 20 items; set `lazy` if you want it on for a shorter list, or `lazy={false}` if you want every child built up front. A lazy box stacks its children along the axis it scrolls, with the gap between them, its padding, and `items-*` for their alignment across that axis, and it keeps a `sticky` header or footer of an `sn-section` on screen while its rows scroll. |
+| `container`        | `string`                                                        | Makes the element a size container for container variants such as `@sm:`, which compare the width of its content box. An empty string is the unnamed container, and any other value names it. The `@container` class sets an empty string, and `@container/name` sets `name`.                                                                                                                                                                                                                                                                                                                                                                      |
 
 ```svelte
 <script lang="ts">
@@ -957,6 +958,9 @@ A CSS box that lays out its children with block, flexbox, or grid layout, based 
   let phase = $state("idle");
   let lastShown = $state(0);
   let topRow: string | number | null = $state(null);
+  const letters = ["A", "B", "C", "D"];
+  const numbers = Array.from({ length: 12 }, (_, index) => index + 1);
+  const cards = Array.from({ length: 50 }, (_, index) => index + 1);
 </script>
 
 <article class="flex flex-col gap-3">
@@ -1067,6 +1071,36 @@ A CSS box that lays out its children with block, flexbox, or grid layout, based 
   <p font="caption" color="secondary">
     Phase: {phase}. Last row shown: {lastShown}.
   </p>
+  <div class="flex gap-3 overflow-x-auto p-4" indicators={false}>
+    {#each cards as card (card)}
+      <div
+        class="flex size-24 items-center justify-center rounded-2xl bg-orange-500"
+        testid="card-{card}"
+      >
+        <p class="text-2xl font-bold text-white">{card}</p>
+      </div>
+    {/each}
+  </div>
+  <div class="flex h-60 flex-col gap-2 overflow-y-auto" lazy testid="letters">
+    {#each letters as letter (letter)}
+      <sn-section>
+        <header class="sticky top-0">
+          <p
+            font="headline"
+            padding={8}
+            maxwidth="infinity"
+            framealignment="leading"
+            background="bar"
+          >
+            {letter}
+          </p>
+        </header>
+        {#each numbers as number (number)}
+          <p class="px-2">{letter}{number}</p>
+        {/each}
+      </sn-section>
+    {/each}
+  </div>
 </article>
 ```
 
@@ -1492,72 +1526,6 @@ This element doesn't take modifiers.
 ```
 
 ## Scrolling and lazy containers
-
-### `lazyvstack`
-
-A `LazyVStack`: a vertical stack that creates its children as they scroll into view.
-
-| Attribute   | Type                  | Description                                                                                                 |
-| ----------- | --------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `spacing`   | `number`              | The space between children, in points. Leave it out for SwiftUI's default spacing.                          |
-| `alignment` | `HorizontalAlignment` | The horizontal alignment of the children, such as `leading`, `center`, or `trailing`.                       |
-| `pinned`    | `Pinned`              | Keeps the headers, the footers, or both on screen while their rows scroll: `headers`, `footers`, or `both`. |
-
-```svelte
-<script lang="ts">
-  const letters = ["A", "B", "C", "D"];
-  const numbers = Array.from({ length: 12 }, (_, index) => index + 1);
-</script>
-
-<div class="overflow-y-auto">
-  <lazyvstack alignment="leading" spacing={8} pinned="headers">
-    {#each letters as letter (letter)}
-      <sn-section>
-        <header>
-          <p
-            font="headline"
-            padding={8}
-            maxwidth="infinity"
-            framealignment="leading"
-            background="bar"
-          >
-            {letter}
-          </p>
-        </header>
-        {#each numbers as number (number)}
-          <p padding={{ horizontal: 8 }}>{letter}{number}</p>
-        {/each}
-      </sn-section>
-    {/each}
-  </lazyvstack>
-</div>
-```
-
-### `lazyhstack`
-
-A `LazyHStack`: a horizontal stack that creates its children as they scroll into view.
-
-| Attribute   | Type                | Description                                                                                                    |
-| ----------- | ------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `spacing`   | `number`            | The space between children, in points. Leave it out for SwiftUI's default spacing.                             |
-| `alignment` | `VerticalAlignment` | The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`. |
-| `pinned`    | `Pinned`            | Keeps the headers, the footers, or both on screen while their items scroll: `headers`, `footers`, or `both`.   |
-
-```svelte
-<script lang="ts">
-  const items = Array.from({ length: 50 }, (_, index) => index + 1);
-</script>
-
-<div class="overflow-x-auto" indicators={false}>
-  <lazyhstack spacing={12} padding>
-    {#each items as item (item)}
-      <zstack width={100} height={100} background="orange.gradient" radius={16}>
-        <p font="title" weight="bold" color="white">{item}</p>
-      </zstack>
-    {/each}
-  </lazyhstack>
-</div>
-```
 
 ### `lazyvgrid`
 
@@ -5915,14 +5883,12 @@ Every element takes these attributes, except the few whose entries say they don'
     <option value="Tokyo">Tokyo</option>
   </select>
   <p ontask={({ detail }) => load(detail)} taskid={city}>{status}</p>
-  <div class="overflow-y-auto" height={120}>
-    <lazyvstack>
-      {#each rows as row (row)}
-        <p onappear={() => visible++} ondisappear={() => visible--}>
-          Row {row}
-        </p>
-      {/each}
-    </lazyvstack>
+  <div class="flex h-30 flex-col gap-2 overflow-y-auto">
+    {#each rows as row (row)}
+      <p onappear={() => visible++} ondisappear={() => visible--}>
+        Row {row}
+      </p>
+    {/each}
   </div>
   <p color="secondary">{visible} rows on screen</p>
   <p testid="root-regions">

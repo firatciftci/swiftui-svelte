@@ -2113,6 +2113,13 @@
           ]
         },
         {
+          "name": "lazy",
+          "description": {
+            "kind": "markdown",
+            "value": "Creates the children of a scrolling box only as they scroll into view, the way SwiftUI's `LazyVStack` and `LazyHStack` do. The build turns it on for a box that scrolls on one axis when its children come from an `{#each}` over a list it can't count, or over more than 20 items; set `lazy` if you want it on for a shorter list, or `lazy={false}` if you want every child built up front. A lazy box stacks its children along the axis it scrolls, with the gap between them, its padding, and `items-*` for their alignment across that axis, and it keeps a `sticky` header or footer of an `sn-section` on screen while its rows scroll."
+          }
+        },
+        {
           "name": "onfocusin",
           "description": {
             "kind": "markdown",
@@ -2234,6 +2241,13 @@
             { "name": "visible" },
             { "name": "never" }
           ]
+        },
+        {
+          "name": "lazy",
+          "description": {
+            "kind": "markdown",
+            "value": "Creates the children of a scrolling box only as they scroll into view, the way SwiftUI's `LazyVStack` and `LazyHStack` do. The build turns it on for a box that scrolls on one axis when its children come from an `{#each}` over a list it can't count, or over more than 20 items; set `lazy` if you want it on for a shorter list, or `lazy={false}` if you want every child built up front. A lazy box stacks its children along the axis it scrolls, with the gap between them, its padding, and `items-*` for their alignment across that axis, and it keeps a `sticky` header or footer of an `sn-section` on screen while its rows scroll."
+          }
         },
         {
           "name": "onfocusin",
@@ -2359,6 +2373,13 @@
           ]
         },
         {
+          "name": "lazy",
+          "description": {
+            "kind": "markdown",
+            "value": "Creates the children of a scrolling box only as they scroll into view, the way SwiftUI's `LazyVStack` and `LazyHStack` do. The build turns it on for a box that scrolls on one axis when its children come from an `{#each}` over a list it can't count, or over more than 20 items; set `lazy` if you want it on for a shorter list, or `lazy={false}` if you want every child built up front. A lazy box stacks its children along the axis it scrolls, with the gap between them, its padding, and `items-*` for their alignment across that axis, and it keeps a `sticky` header or footer of an `sn-section` on screen while its rows scroll."
+          }
+        },
+        {
           "name": "onfocusin",
           "description": {
             "kind": "markdown",
@@ -2480,6 +2501,13 @@
             { "name": "visible" },
             { "name": "never" }
           ]
+        },
+        {
+          "name": "lazy",
+          "description": {
+            "kind": "markdown",
+            "value": "Creates the children of a scrolling box only as they scroll into view, the way SwiftUI's `LazyVStack` and `LazyHStack` do. The build turns it on for a box that scrolls on one axis when its children come from an `{#each}` over a list it can't count, or over more than 20 items; set `lazy` if you want it on for a shorter list, or `lazy={false}` if you want every child built up front. A lazy box stacks its children along the axis it scrolls, with the gap between them, its padding, and `items-*` for their alignment across that axis, and it keeps a `sticky` header or footer of an `sn-section` on screen while its rows scroll."
+          }
         },
         {
           "name": "onfocusin",
@@ -2605,6 +2633,13 @@
           ]
         },
         {
+          "name": "lazy",
+          "description": {
+            "kind": "markdown",
+            "value": "Creates the children of a scrolling box only as they scroll into view, the way SwiftUI's `LazyVStack` and `LazyHStack` do. The build turns it on for a box that scrolls on one axis when its children come from an `{#each}` over a list it can't count, or over more than 20 items; set `lazy` if you want it on for a shorter list, or `lazy={false}` if you want every child built up front. A lazy box stacks its children along the axis it scrolls, with the gap between them, its padding, and `items-*` for their alignment across that axis, and it keeps a `sticky` header or footer of an `sn-section` on screen while its rows scroll."
+          }
+        },
+        {
           "name": "onfocusin",
           "description": {
             "kind": "markdown",
@@ -2726,6 +2761,13 @@
             { "name": "visible" },
             { "name": "never" }
           ]
+        },
+        {
+          "name": "lazy",
+          "description": {
+            "kind": "markdown",
+            "value": "Creates the children of a scrolling box only as they scroll into view, the way SwiftUI's `LazyVStack` and `LazyHStack` do. The build turns it on for a box that scrolls on one axis when its children come from an `{#each}` over a list it can't count, or over more than 20 items; set `lazy` if you want it on for a shorter list, or `lazy={false}` if you want every child built up front. A lazy box stacks its children along the axis it scrolls, with the gap between them, its padding, and `items-*` for their alignment across that axis, and it keeps a `sticky` header or footer of an `sn-section` on screen while its rows scroll."
+          }
         },
         {
           "name": "onfocusin",
@@ -2851,6 +2893,13 @@
           ]
         },
         {
+          "name": "lazy",
+          "description": {
+            "kind": "markdown",
+            "value": "Creates the children of a scrolling box only as they scroll into view, the way SwiftUI's `LazyVStack` and `LazyHStack` do. The build turns it on for a box that scrolls on one axis when its children come from an `{#each}` over a list it can't count, or over more than 20 items; set `lazy` if you want it on for a shorter list, or `lazy={false}` if you want every child built up front. A lazy box stacks its children along the axis it scrolls, with the gap between them, its padding, and `items-*` for their alignment across that axis, and it keeps a `sticky` header or footer of an `sn-section` on screen while its rows scroll."
+          }
+        },
+        {
           "name": "onfocusin",
           "description": {
             "kind": "markdown",
@@ -2972,6 +3021,13 @@
             { "name": "visible" },
             { "name": "never" }
           ]
+        },
+        {
+          "name": "lazy",
+          "description": {
+            "kind": "markdown",
+            "value": "Creates the children of a scrolling box only as they scroll into view, the way SwiftUI's `LazyVStack` and `LazyHStack` do. The build turns it on for a box that scrolls on one axis when its children come from an `{#each}` over a list it can't count, or over more than 20 items; set `lazy` if you want it on for a shorter list, or `lazy={false}` if you want every child built up front. A lazy box stacks its children along the axis it scrolls, with the gap between them, its padding, and `items-*` for their alignment across that axis, and it keeps a `sticky` header or footer of an `sn-section` on screen while its rows scroll."
+          }
         },
         {
           "name": "onfocusin",
@@ -3705,90 +3761,6 @@
           "description": {
             "kind": "markdown",
             "value": "The coordinates of the drawing, such as `0 0 100 100`. They scale to fit the canvas, keep their aspect ratio, and are centered. Without it, the children draw in points."
-          }
-        }
-      ]
-    },
-    {
-      "name": "lazyvstack",
-      "description": {
-        "kind": "markdown",
-        "value": "A `LazyVStack`: a vertical stack that creates its children as they scroll into view."
-      },
-      "attributes": [
-        {
-          "name": "alignment",
-          "description": {
-            "kind": "markdown",
-            "value": "The horizontal alignment of the children, such as `leading`, `center`, or `trailing`."
-          },
-          "values": [
-            { "name": "center" },
-            { "name": "leading" },
-            { "name": "trailing" },
-            { "name": "listRowSeparatorLeading" },
-            { "name": "listRowSeparatorTrailing" }
-          ]
-        },
-        {
-          "name": "pinned",
-          "description": {
-            "kind": "markdown",
-            "value": "Keeps the headers, the footers, or both on screen while their rows scroll: `headers`, `footers`, or `both`."
-          },
-          "values": [
-            { "name": "both" },
-            { "name": "headers" },
-            { "name": "footers" }
-          ]
-        },
-        {
-          "name": "spacing",
-          "description": {
-            "kind": "markdown",
-            "value": "The space between children, in points. Leave it out for SwiftUI's default spacing."
-          }
-        }
-      ]
-    },
-    {
-      "name": "lazyhstack",
-      "description": {
-        "kind": "markdown",
-        "value": "A `LazyHStack`: a horizontal stack that creates its children as they scroll into view."
-      },
-      "attributes": [
-        {
-          "name": "alignment",
-          "description": {
-            "kind": "markdown",
-            "value": "The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`."
-          },
-          "values": [
-            { "name": "center" },
-            { "name": "top" },
-            { "name": "bottom" },
-            { "name": "firstTextBaseline" },
-            { "name": "lastTextBaseline" }
-          ]
-        },
-        {
-          "name": "pinned",
-          "description": {
-            "kind": "markdown",
-            "value": "Keeps the headers, the footers, or both on screen while their items scroll: `headers`, `footers`, or `both`."
-          },
-          "values": [
-            { "name": "both" },
-            { "name": "headers" },
-            { "name": "footers" }
-          ]
-        },
-        {
-          "name": "spacing",
-          "description": {
-            "kind": "markdown",
-            "value": "The space between children, in points. Leave it out for SwiftUI's default spacing."
           }
         }
       ]

@@ -141,4 +141,15 @@ struct ScrollingTests {
         #expect(ScrollOptions.phase(.decelerating) == "decelerating")
         #expect(ScrollOptions.phase(.idle) == "idle")
     }
+
+    @Test func namesTheLayoutALazyBoxIgnores() {
+        let plain = BoxSource(base: [1, 1, 6, 1, 41, 1, 8])
+        #expect(BoxScroll.ignored(by: .vertical, source: plain, rows: []).isEmpty)
+        let row = BoxSource(base: [1, 1, 8, 5, 7, 1])
+        #expect(BoxScroll.ignored(by: .vertical, source: row, rows: []) == ["its flex-direction", "flex-wrap", "justify-content"])
+        #expect(BoxScroll.ignored(by: .horizontal, source: BoxSource(), rows: []) == ["its block layout"])
+        let child = Node(id: 1, kind: .element, name: "p", text: "")
+        child.setOwnAttribute("boxstyle", style([25, 1, 8]))
+        #expect(BoxScroll.ignored(by: .vertical, source: BoxSource(), rows: [child]) == ["its children's margins"])
+    }
 }

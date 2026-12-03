@@ -46,8 +46,8 @@ type Context = {
   notes: Array<string>;
 };
 
-const VERTICAL = ["vstack", "lazyvstack"];
-const HORIZONTAL = ["hstack", "lazyhstack"];
+const VERTICAL = ["vstack"];
+const HORIZONTAL = ["hstack"];
 const STACKS = [...VERTICAL, ...HORIZONTAL];
 
 type Modifier<Name extends keyof ElementModifiers> = NonNullable<

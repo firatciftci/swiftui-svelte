@@ -36,7 +36,7 @@
   let isPinched = false;
   let haptics = $state(0);
   let showsNative = $state(false);
-  let longList: "sn-list" | "lazyvstack" | null = $state(null);
+  let longList: "sn-list" | "div" | null = $state(null);
   let place = $state({
     latitude: 41.7886,
     longitude: -87.5987,
@@ -366,11 +366,7 @@
           <hr colspan={2} />
           <gridrow>
             <p design="monospaced">vstack</p>
-            <p design="monospaced">lazyvstack</p>
-          </gridrow>
-          <gridrow>
-            <p design="monospaced">hstack</p>
-            <p design="monospaced">lazyhstack</p>
+            <p design="monospaced">div lazy</p>
           </gridrow>
         </grid>
         <hstack spacing={8} testid="shapes">
@@ -924,8 +920,8 @@
         <button onclick={() => (longList = "sn-list")}>
           Open 10,000 rows in a list
         </button>
-        <button onclick={() => (longList = "lazyvstack")}>
-          Open 10,000 rows in a lazy stack
+        <button onclick={() => (longList = "div")}>
+          Open 10,000 rows in a scrolling div
         </button>
         <dialog bind:open={showsMail} presentation="full-screen">
           <Mail onclose={() => (showsMail = false)} />

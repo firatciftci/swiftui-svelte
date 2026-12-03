@@ -1505,11 +1505,11 @@ describe("tailwind layout, lengths, and containers", () => {
     });
     expect(table.tokens["justify-items-center"]?.[0]).toMatchObject({
       attrs: { alignment: "center" },
-      only: ["vstack", "lazyvstack"],
+      only: ["vstack"],
     });
     expect(table.tokens["justify-center"]?.[0]).toMatchObject({
       attrs: { framealignment: "center" },
-      only: ["vstack", "lazyvstack"],
+      only: ["vstack"],
     });
     expect(native(table.tokens["border-t"]?.[1]?.attrs)).toEqual({
       $borderWidth: { top: 1 },

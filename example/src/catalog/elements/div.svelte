@@ -18,6 +18,9 @@
   let phase = $state("idle");
   let lastShown = $state(0);
   let topRow: string | number | null = $state(null);
+  const letters = ["A", "B", "C", "D"];
+  const numbers = Array.from({ length: 12 }, (_, index) => index + 1);
+  const cards = Array.from({ length: 50 }, (_, index) => index + 1);
 </script>
 
 <article class="flex flex-col gap-3">
@@ -128,4 +131,34 @@
   <p font="caption" color="secondary">
     Phase: {phase}. Last row shown: {lastShown}.
   </p>
+  <div class="flex gap-3 overflow-x-auto p-4" indicators={false}>
+    {#each cards as card (card)}
+      <div
+        class="flex size-24 items-center justify-center rounded-2xl bg-orange-500"
+        testid="card-{card}"
+      >
+        <p class="text-2xl font-bold text-white">{card}</p>
+      </div>
+    {/each}
+  </div>
+  <div class="flex h-60 flex-col gap-2 overflow-y-auto" lazy testid="letters">
+    {#each letters as letter (letter)}
+      <sn-section>
+        <header class="sticky top-0">
+          <p
+            font="headline"
+            padding={8}
+            maxwidth="infinity"
+            framealignment="leading"
+            background="bar"
+          >
+            {letter}
+          </p>
+        </header>
+        {#each numbers as number (number)}
+          <p class="px-2">{letter}{number}</p>
+        {/each}
+      </sn-section>
+    {/each}
+  </div>
 </article>

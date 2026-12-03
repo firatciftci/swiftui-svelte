@@ -220,7 +220,7 @@ enum NodeShape {
         case "vstack": return VStack(alignment: Styles.horizontalAlignment(alignment), spacing: spacing) { Children(node: node) }
         case "hstack": return HStack(alignment: Styles.verticalAlignment(alignment), spacing: spacing) { Children(node: node) }
         case "zstack": return ZStack(alignment: Styles.alignment(alignment)) { Children(node: node) }
-        case "lazyvstack", "lazyhstack", "lazyvgrid", "lazyhgrid", "grid", "gridrow", "fieldset", "sn-control-group":
+        case "lazyvgrid", "lazyhgrid", "grid", "gridrow", "fieldset", "sn-control-group":
             return Container(node: node)
         case "rectangle", "roundedrectangle", "unevenroundedrectangle", "circleshape", "ellipseshape", "capsule", "pathshape":
             return ShapeElement(node: node)

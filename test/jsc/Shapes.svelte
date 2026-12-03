@@ -10,7 +10,7 @@
 
 {#snippet row(label: string)}<p>{label}</p>{/snippet}
 
-<lazyvstack spacing={0}>
+<div class="overflow-y-auto" lazy>
   {#if shape === "each-empty"}
     {#each rows.items as item (item.id)}{/each}
   {:else if shape === "p-static"}
@@ -59,4 +59,4 @@
       >
     {/each}
   {/if}
-</lazyvstack>
+</div>

@@ -132,14 +132,14 @@ The **Components** column says how many of the package's `.svelte` files compile
 
 ## Individual components
 
-| Package                                                                              | Status           | Components | Render test | Notes                                                                                                           |
-| ------------------------------------------------------------------------------------ | ---------------- | ---------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
-| [`@tanstack/svelte-table`](https://www.npmjs.com/package/@tanstack/svelte-table)     | Works            | All        | Passes      | Rows you render in your own markup, such as an `sn-list`, sort whenever the column's sorting changes.           |
-| [`@ai-sdk/svelte`](https://www.npmjs.com/package/@ai-sdk/svelte)                     | Works with setup | All        | Passes      | Its `Chat` streams replies over `fetch`. Give its transport a full URL, as [AI SDK](libraries.md#ai-sdk) shows. |
-| [`@tanstack/svelte-virtual`](https://www.npmjs.com/package/@tanstack/svelte-virtual) | Doesn't run      |            |             | It measures scroll containers in the DOM. Use `sn-list` or `lazyvstack`, which only build the rows on screen.   |
-| [`virtua`](https://www.npmjs.com/package/virtua)                                     | Doesn't run      | Some       |             | It measures scroll containers in the DOM. Use `sn-list` or `lazyvstack`, which only build the rows on screen.   |
-| [`@event-calendar/core`](https://www.npmjs.com/package/@event-calendar/core)         | Doesn't run      | Some       |             | Its calendar is built on HTML elements and DOM measurements.                                                    |
-| [`@c15t/svelte`](https://www.npmjs.com/package/@c15t/svelte)                         | Doesn't run      | Some       |             | Its consent banners are built on HTML elements and manage browser cookies.                                      |
+| Package                                                                              | Status           | Components | Render test | Notes                                                                                                              |
+| ------------------------------------------------------------------------------------ | ---------------- | ---------- | ----------- | ------------------------------------------------------------------------------------------------------------------ |
+| [`@tanstack/svelte-table`](https://www.npmjs.com/package/@tanstack/svelte-table)     | Works            | All        | Passes      | Rows you render in your own markup, such as an `sn-list`, sort whenever the column's sorting changes.              |
+| [`@ai-sdk/svelte`](https://www.npmjs.com/package/@ai-sdk/svelte)                     | Works with setup | All        | Passes      | Its `Chat` streams replies over `fetch`. Give its transport a full URL, as [AI SDK](libraries.md#ai-sdk) shows.    |
+| [`@tanstack/svelte-virtual`](https://www.npmjs.com/package/@tanstack/svelte-virtual) | Doesn't run      |            |             | It measures scroll containers in the DOM; use `sn-list` or a scrolling `div`, which only build the rows on screen. |
+| [`virtua`](https://www.npmjs.com/package/virtua)                                     | Doesn't run      | Some       |             | It measures scroll containers in the DOM; use `sn-list` or a scrolling `div`, which only build the rows on screen. |
+| [`@event-calendar/core`](https://www.npmjs.com/package/@event-calendar/core)         | Doesn't run      | Some       |             | Its calendar is built on HTML elements and DOM measurements.                                                       |
+| [`@c15t/svelte`](https://www.npmjs.com/package/@c15t/svelte)                         | Doesn't run      | Some       |             | Its consent banners are built on HTML elements and manage browser cookies.                                         |
 
 ## Animations
 

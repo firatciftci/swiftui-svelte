@@ -22,7 +22,7 @@ const acceptedEvents: Readonly<Record<string, ReadonlyArray<string>>> = {
   focused: ["focus", "blur"],
   open: ["toggle"],
 };
-const stacks = new Set(["vstack", "hstack", "lazyvstack", "lazyhstack"]);
+const stacks = new Set(["vstack", "hstack"]);
 const directions = new Set(["horizontal", "vertical"]);
 const superseded: ReadonlyArray<{
   name: string;

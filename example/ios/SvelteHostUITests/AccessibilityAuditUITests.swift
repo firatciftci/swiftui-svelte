@@ -85,7 +85,7 @@ extension UITestCase {
             return "UIKit's calendar draws its day numbers and month title at a fixed size."
         case .elementDetection where issue.element == nil && !landmarks.calendars.isEmpty:
             return "UIKit's calendar draws its weekday initials without exposing them, and VoiceOver reads each day's full date."
-        case .elementDetection where page == "lazyvstack":
+        case .elementDetection where page == "div":
             return "Rows scroll under the translucent pinned headers, and the audit reads their text through the header."
         case .textClipped where !atLargestSize:
             return "At the default size the audit guesses at clipping. The audit at the largest size checks the real layout."

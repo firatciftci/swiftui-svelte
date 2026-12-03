@@ -47,7 +47,7 @@ const DISPLAYS: Readonly<Record<string, string>> = {
 const POSITIONS: Readonly<Record<string, string>> = {
   static: "static",
   relative: "relative",
-  sticky: "relative",
+  sticky: "sticky",
   absolute: "absolute",
   fixed: "absolute",
 };

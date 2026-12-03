@@ -13,7 +13,7 @@ type Encoded = Array<Expression>;
 
 const KEYWORDS: Readonly<Record<string, Readonly<Record<string, number>>>> = {
   display: { block: 0, flex: 1, grid: 2, none: 3 },
-  position: { static: 0, relative: 1, absolute: 2 },
+  position: { static: 0, relative: 1, absolute: 2, sticky: 3 },
   "box-sizing": { "border-box": 0, "content-box": 1 },
   "overflow-x": { visible: 0, clip: 1, hidden: 2, scroll: 3 },
   "overflow-y": { visible: 0, clip: 1, hidden: 2, scroll: 3 },

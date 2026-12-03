@@ -56,7 +56,7 @@ export const sections: Array<{
   },
   {
     title: "Scrolling and lazy containers",
-    elements: ["lazyvstack", "lazyhstack", "lazyvgrid", "lazyhgrid"],
+    elements: ["lazyvgrid", "lazyhgrid"],
   },
   {
     title: "Lists and forms",

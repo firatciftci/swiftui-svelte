@@ -41,12 +41,12 @@ final class PlaygroundUITests: UITestCase {
         app.swipeUp()
         let layouts = app.buttons["Layouts"]
         waitFor(layouts)
-        XCTAssertFalse(app.staticTexts["lazyvstack"].exists)
+        XCTAssertFalse(app.staticTexts["div lazy"].exists)
         layouts.tap()
-        waitFor(app.staticTexts["lazyvstack"])
+        waitFor(app.staticTexts["div lazy"])
         for number in 1...10 { XCTAssertTrue(app.staticTexts["\(number)"].exists, "swatch \(number)") }
         let eager = app.staticTexts["vstack"].frame
-        let lazy = app.staticTexts["lazyvstack"].frame
+        let lazy = app.staticTexts["div lazy"].frame
         XCTAssertEqual(eager.midY, lazy.midY, accuracy: 1)
         XCTAssertLessThan(eager.maxX, lazy.minX)
 
