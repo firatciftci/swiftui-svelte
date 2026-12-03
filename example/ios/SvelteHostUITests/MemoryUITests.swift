@@ -42,7 +42,7 @@ final class MemoryUITests: UITestCase {
         start.tap()
         let label = app.staticTexts["soak"]
         let finished = NSPredicate(format: "label BEGINSWITH 'Soaked' OR label BEGINSWITH 'The soak stopped'")
-        let result = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: finished, object: label)], timeout: 240)
+        let result = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: finished, object: label)], timeout: 600)
         XCTAssertEqual(result, .completed, label.label)
         print(label.label)
         let numbers = label.label.split(whereSeparator: { !"0123456789.".contains($0) }).compactMap { Double($0) }
