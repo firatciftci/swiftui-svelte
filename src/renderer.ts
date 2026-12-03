@@ -455,8 +455,11 @@ function locationOf(element: ElementNode): string | undefined {
 }
 
 function isNamedDrawing(element: ElementNode): boolean {
-  if (effective(element, "aria-label") != null) return true;
-  if (effective(element, "aria-labelledby") != null) return true;
+  if (
+    effective(element, "aria-label") != null ||
+    effective(element, "aria-labelledby") != null
+  )
+    return true;
   for (let child = element.first; child != null; child = child.next) {
     if (child.kind === "element" && child.name === "title") return true;
   }
