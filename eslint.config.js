@@ -161,6 +161,7 @@ export default antfu({
     files: [
       "test/jsc/run.ts",
       "test/timings/js.spec.ts",
+      "scripts/bench-native.ts",
       "scripts/timings.ts",
       "src/create.ts",
       "src/ios.ts",
